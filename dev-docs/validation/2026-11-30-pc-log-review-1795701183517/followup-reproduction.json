@@ -1,0 +1,28 @@
+{
+  "diagnosticReproduction": "PASS",
+  "module": "src/streaming/runtime/browser-playback-trace.ts",
+  "conditions": {
+    "healthDeadlineMs": 1000,
+    "latestSampleMs": 999,
+    "collectionStartMs": 1250,
+    "collectionCompleteMs": 1251
+  },
+  "pendingFirst": {
+    "order": "pending-first",
+    "alarm": true,
+    "sampleAgeMs": 251,
+    "collectionAgeMs": 0,
+    "observationState": "fresh",
+    "receivedFps": 60.06,
+    "healthCoverageRatio": 1
+  },
+  "observeFirst": {
+    "order": "observe-first",
+    "alarm": false,
+    "sampleAgeMs": 0,
+    "observationState": "fresh",
+    "receivedFps": 60,
+    "healthCoverageRatio": 1
+  },
+  "conclusion": "samplingUnavailable可以由刚开始的采样触发；判定使用健康发布逾期250ms，与采样已耗时独立。"
+}

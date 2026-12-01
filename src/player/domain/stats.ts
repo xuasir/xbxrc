@@ -122,6 +122,8 @@ export interface BrowserAudioStatsDelta {
   packetsLostDelta?: number
   bytesReceivedDelta?: number
   jitterBufferDelayDelta?: number
+  jitterBufferTargetDelayDelta?: number
+  jitterBufferMinimumDelayDelta?: number
   jitterBufferEmittedCountDelta?: number
   totalSamplesReceivedDelta?: number
   concealedSamplesDelta?: number
@@ -138,6 +140,8 @@ export interface BrowserAudioStatsSummary {
   bitrateKbps?: number
   samplesPerSecond?: number
   jitterBufferMs?: number
+  jitterBufferTargetMs?: number
+  jitterBufferMinimumMs?: number
   concealedRatio?: number
   concealmentEventsDelta?: number
   packetsReceivedTotal?: number

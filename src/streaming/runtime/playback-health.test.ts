@@ -70,6 +70,46 @@ describe('production playback buckets', () => {
 })
 
 describe('production playback lifecycle and hard budgets', () => {
+  it('publishes a late fresh heartbeat while a new sample completes without a sampling alarm', () => {
+    let at = 0
+    const rows: Array<{ event: string, payload: any }> = []
+    const trace = createBrowserPlaybackTrace({ enabled: () => true, now: () => at, facts: () => facts, trace: () => ({}), write: (event, payload) => {
+      rows.push({ event, payload })
+      return true
+    } })
+    trace.begin()
+    for (const time of [0, 250, 500, 750, 999]) {
+      at = time
+      trace.observe(observation(at))
+    }
+    at = 1250
+    trace.collectionState({ pending: true, startedAtMs: at })
+    expect(rows.find(row => row.event === 'browserPlaybackHealthObserved')?.payload).toMatchObject({ sampleAgeMs: 251, observationState: 'fresh', collection: { state: 'pending', ageMs: 0 }, coverage: { ratio: 1 } })
+    at = 1251
+    trace.observe(observation(at))
+    trace.collectionState({ pending: false, startedAtMs: 1250 })
+    expect(rows.some(row => row.event === 'browserPlaybackAnomalyObserved' && row.payload.reason === 'samplingUnavailable')).toBe(false)
+    trace.end()
+  })
+
+  it('reports a sample gap when collection remains pending beyond freshness', () => {
+    let at = 0
+    const rows: Array<{ event: string, payload: any }> = []
+    const trace = createBrowserPlaybackTrace({ enabled: () => true, now: () => at, facts: () => facts, trace: () => ({}), write: (event, payload) => {
+      rows.push({ event, payload })
+      return true
+    } })
+    trace.begin()
+    trace.observe(observation(0))
+    at = 250
+    trace.collectionState({ pending: true, startedAtMs: at })
+    at = 1251
+    trace.tick()
+    expect(rows.find(row => row.event === 'browserPlaybackHealthObserved')?.payload).toMatchObject({ sampleAgeMs: 1251, observationState: 'stale', collection: { state: 'pending', ageMs: 1001 } })
+    expect(rows.some(row => row.event === 'browserPlaybackAnomalyObserved' && row.payload.reason === 'samplingUnavailable')).toBe(true)
+    trace.end()
+  })
+
   it('closes a previous observation epoch on begin and retains a heartbeat-derived gap in the ending summary', () => {
     let at = 0
     const rows: Array<{ event: string, payload: any }> = []

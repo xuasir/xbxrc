@@ -1,0 +1,212 @@
+{
+  "peak": {
+    "seq": 769,
+    "tsMs": 1795701237232,
+    "time": "21:53:57.232",
+    "elapsedMs": 251,
+    "collectionDurationMs": 1,
+    "video": {
+      "packetsReceivedDelta": 505,
+      "bytesReceivedDelta": 553481,
+      "framesReceivedDelta": 15,
+      "framesDecodedDelta": 15,
+      "packetsLostDelta": 0,
+      "totalFreezesDurationDelta": 0,
+      "nackCountDelta": 0,
+      "retransmittedPacketsReceivedDelta": 0
+    },
+    "audio": {
+      "packets": 13,
+      "lost": 0,
+      "jitterMs": 7.0,
+      "bufferMs": 280.0,
+      "targetMs": 280.0,
+      "minimumMs": 280.0,
+      "concealed": 0,
+      "inserted": 0,
+      "removed": 0,
+      "samples": 12000,
+      "emitted": 12480,
+      "estimatedPlayoutTimestamp": null
+    },
+    "network": {
+      "rttMs": 5.0,
+      "pairBytesDelta": 581470,
+      "pairPacketsDelta": 534
+    },
+    "videoTimestampDeltaMs": 247.821044921875
+  },
+  "target100": {
+    "seq": 1033,
+    "tsMs": 1795701246052,
+    "time": "21:54:06.052",
+    "elapsedMs": 253,
+    "collectionDurationMs": 2,
+    "video": {
+      "packetsReceivedDelta": 820,
+      "bytesReceivedDelta": 901619,
+      "framesReceivedDelta": 15,
+      "framesDecodedDelta": 15,
+      "packetsLostDelta": 0,
+      "totalFreezesDurationDelta": 0,
+      "nackCountDelta": 0,
+      "retransmittedPacketsReceivedDelta": 0
+    },
+    "audio": {
+      "packets": 13,
+      "lost": 0,
+      "jitterMs": 4.0,
+      "bufferMs": 260.0,
+      "targetMs": 100.0,
+      "minimumMs": 100.0,
+      "concealed": 0,
+      "inserted": 0,
+      "removed": 0,
+      "samples": 12000,
+      "emitted": 12480,
+      "estimatedPlayoutTimestamp": null
+    },
+    "network": {
+      "rttMs": 5.0,
+      "pairBytesDelta": 944247,
+      "pairPacketsDelta": 865
+    },
+    "videoTimestampDeltaMs": 251.794921875
+  },
+  "raw80": {
+    "seq": 1599,
+    "tsMs": 1795701267220,
+    "time": "21:54:27.220",
+    "elapsedMs": 252,
+    "collectionDurationMs": 1,
+    "video": {
+      "packetsReceivedDelta": 15,
+      "bytesReceivedDelta": 6119,
+      "framesReceivedDelta": 15,
+      "framesDecodedDelta": 16,
+      "packetsLostDelta": 0,
+      "totalFreezesDurationDelta": 0,
+      "nackCountDelta": 0,
+      "retransmittedPacketsReceivedDelta": 0
+    },
+    "audio": {
+      "packets": 13,
+      "lost": 0,
+      "jitterMs": 6.0,
+      "bufferMs": 72.5,
+      "targetMs": 40.0,
+      "minimumMs": 40.0,
+      "concealed": 0,
+      "inserted": 0,
+      "removed": 360,
+      "samples": 12000,
+      "emitted": 11520,
+      "estimatedPlayoutTimestamp": null
+    },
+    "network": {
+      "rttMs": 3.0,
+      "pairBytesDelta": 9002,
+      "pairPacketsDelta": 35
+    },
+    "videoTimestampDeltaMs": 248.31982421875
+  },
+  "minimum40": {
+    "seq": 1543,
+    "tsMs": 1795701265205,
+    "time": "21:54:25.205",
+    "elapsedMs": 252,
+    "collectionDurationMs": 1,
+    "video": {
+      "packetsReceivedDelta": 867,
+      "bytesReceivedDelta": 951984,
+      "framesReceivedDelta": 16,
+      "framesDecodedDelta": 15,
+      "packetsLostDelta": 0,
+      "totalFreezesDurationDelta": 0,
+      "nackCountDelta": 0,
+      "retransmittedPacketsReceivedDelta": 0
+    },
+    "audio": {
+      "packets": 12,
+      "lost": 0,
+      "jitterMs": 5.0,
+      "bufferMs": 100.71,
+      "targetMs": 40.0,
+      "minimumMs": 40.0,
+      "concealed": 0,
+      "inserted": 0,
+      "removed": 0,
+      "samples": 12480,
+      "emitted": 13440,
+      "estimatedPlayoutTimestamp": null
+    },
+    "network": {
+      "rttMs": 6.0,
+      "pairBytesDelta": 996586,
+      "pairPacketsDelta": 907
+    },
+    "videoTimestampDeltaMs": 256.74609375
+  },
+  "firstAcceleration": {
+    "seq": 1072,
+    "tsMs": 1795701247565,
+    "time": "21:54:07.565",
+    "elapsedMs": 253,
+    "collectionDurationMs": 1,
+    "video": {
+      "packetsReceivedDelta": 858,
+      "bytesReceivedDelta": 943056,
+      "framesReceivedDelta": 15,
+      "framesDecodedDelta": 15,
+      "packetsLostDelta": 0,
+      "totalFreezesDurationDelta": 0,
+      "nackCountDelta": 0,
+      "retransmittedPacketsReceivedDelta": 0
+    },
+    "audio": {
+      "packets": 12,
+      "lost": 0,
+      "jitterMs": 4.0,
+      "bufferMs": 257.69,
+      "targetMs": 100.0,
+      "minimumMs": 100.0,
+      "concealed": 0,
+      "inserted": 0,
+      "removed": 120,
+      "samples": 12480,
+      "emitted": 12480,
+      "estimatedPlayoutTimestamp": null
+    },
+    "network": {
+      "rttMs": 4.0,
+      "pairBytesDelta": 1013370,
+      "pairPacketsDelta": 924
+    },
+    "videoTimestampDeltaMs": 260.74609375
+  },
+  "phases": {
+    "holdAfterVideoResume": {
+      "startMs": 1795701235974,
+      "endMs": 1795701246052,
+      "durationMs": 10078,
+      "samples": 40,
+      "removedSamples": 0,
+      "insertedSamples": 0,
+      "audioLostPackets": 0,
+      "audioJitterMedianMs": 4.0,
+      "audioJitterMaxMs": 15.0
+    },
+    "catchupAfterTarget100": {
+      "startMs": 1795701246052,
+      "endMs": 1795701267220,
+      "durationMs": 21168,
+      "samples": 84,
+      "removedSamples": 9453,
+      "insertedSamples": 0,
+      "audioLostPackets": 0,
+      "audioJitterMedianMs": 4.0,
+      "audioJitterMaxMs": 6.0
+    }
+  },
+  "rawSampleVsHealthBucketQualification": "原始250ms样本首次≤80ms为seq1599，1秒健康桶首次≤80ms为seq1615"
+}

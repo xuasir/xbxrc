@@ -1,0 +1,36 @@
+{
+  "status": "PASS",
+  "sourceCodeChanged": false,
+  "validation": {
+    "diagnosticReproductionRuns": 1,
+    "evidenceSmokeRuns": 1,
+    "checks": [
+      "原始gzip SHA256与3175行锚点",
+      "726个构建输入源码指纹与实机一致",
+      "健康发布逾期与采样自身耗时的事件顺序复现",
+      "音频target/min累计差分与10.078秒/21.168秒阶段",
+      "9453个加速删除样本与原始/健康窗口资格",
+      "pressNexus后345ms的操作关联",
+      "本地证据链接与源码保持",
+      "前轮临时目录存在性核验"
+    ]
+  },
+  "cleanup": {
+    "method": "gzip和TypeScript均在内存处理",
+    "temporaryPathsCreatedThisTurn": [],
+    "previousTemporaryDirectory": "/private/tmp/xbxrc-log-review-20261130-1tozzzab",
+    "previousTemporaryDirectoryExists": false,
+    "processes": "本轮同步分析和定向复现均已结束",
+    "freeDiskBytes": 83968000000
+  },
+  "retainedFiles": [
+    "followup.md",
+    "followup-samples.json",
+    "followup-audio-phases.json",
+    "followup-anchors.json",
+    "followup-reproduction.json",
+    "followup-source-identity.json",
+    "followup-checks.json"
+  ],
+  "completedAt": "2026-11-30T16:28:26.368025+08:00"
+}

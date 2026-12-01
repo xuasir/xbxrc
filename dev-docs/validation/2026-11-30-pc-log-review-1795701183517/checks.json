@@ -1,0 +1,49 @@
+{
+  "smoke": {
+    "status": "PASS",
+    "runs": 1,
+    "checks": [
+      "gzip/SHA256与完整解压原件一致",
+      "3175行完整唯一连续序号",
+      "64.044秒稳态counter与四次freeze",
+      "六维五PASS与submit/present FAIL、ending和traceLoss PASS",
+      "原始事件锚点与NACK/retransmission/neutral事实",
+      "Browser原生恢复指标缺证资格",
+      "全部本地证据链接"
+    ]
+  },
+  "analysisCommands": [
+    {
+      "name": "summarize_runtime_trace",
+      "exitCode": 0
+    },
+    {
+      "name": "trace_production_health_report --fail-on-gate --require-clean-ending",
+      "exitCode": 2,
+      "acceptanceGate": "FAIL"
+    },
+    {
+      "name": "trace_browser_webrtc_behavior_report --require-stability",
+      "exitCode": 2,
+      "stabilityGate": "FAIL"
+    }
+  ],
+  "productionCodeChanged": false,
+  "temporaryDirectory": "/private/tmp/xbxrc-log-review-20261130-1tozzzab",
+  "cleanup": {
+    "status": "PASS",
+    "path": "/private/tmp/xbxrc-log-review-20261130-1tozzzab",
+    "existsAfter": false,
+    "removedFiles": 1,
+    "removedBytes": 8430352,
+    "removedMiB": 8.04,
+    "freeDiskBytesBefore": 82739200000,
+    "freeDiskBytesAfter": 82739200000,
+    "processes": "全部同步分析与证据冒烟命令已结束，本轮未启动后台构建、测试或导出进程",
+    "retained": [
+      "原始gzip归档",
+      "本轮事实、锚点、分析输出、报告、manifest与checks"
+    ],
+    "completedAt": "2026-11-30T13:50:27.348398+08:00"
+  }
+}

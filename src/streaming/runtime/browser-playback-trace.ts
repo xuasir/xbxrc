@@ -302,10 +302,12 @@ export function createBrowserPlaybackTrace(input: {
     if (episode && at >= episode.endAtMs)
       finishEpisode('completed')
     if (at >= nextHealthAtMs && (!latest || at - latest.sample.sampledAtMs > 1000 || (collecting && at >= nextHealthAtMs + 250))) {
+      // 健康发布逾期保留心跳；采样告警由样本年龄和实际在途耗时决定。
+      const samplingUnavailable = !latest || at - latest.sample.sampledAtMs > 1000 || (collecting && at - collectingAtMs > 1000)
       const facts = input.facts()
       publishHealth(at, true)
       while (nextHealthAtMs <= at) nextHealthAtMs += 1000
-      if (facts.lifecyclePhase === 'connected' || latest?.sample.connectionState === 'connected')
+      if (samplingUnavailable && (facts.lifecyclePhase === 'connected' || latest?.sample.connectionState === 'connected'))
         trigger('samplingUnavailable')
     }
     if (symptomSinceMs !== undefined && at - lastSymptomAtMs > 1000)

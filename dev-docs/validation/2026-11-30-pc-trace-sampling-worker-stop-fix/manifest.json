@@ -1,0 +1,31 @@
+{
+  "task": "2026-11-30-pc-trace-sampling-worker-stop",
+  "evidenceDirectory": "/Users/guo.xu/Documents/code/games/xbxrc/dev-docs/validation/2026-11-30-pc-trace-sampling-worker-stop-fix",
+  "temporaryPaths": [],
+  "commands": [
+    "pnpm lint:fix",
+    "targeted vitest run",
+    "pnpm typecheck"
+  ],
+  "scope": [
+    "采样可用性告警时序",
+    "Worker最终资源观察订阅与flush"
+  ],
+  "completedAt": "2026-12-01T09:18:05.544594+08:00",
+  "sourceFiles": [
+    "src/player/app/stats/audio-stats.test.ts",
+    "src/player/app/stats/audio-stats.ts",
+    "src/player/domain/stats.ts",
+    "src/shared/diagnostics/production-trace-contract.json",
+    "src/shared/diagnostics/production-trace-contract.test.ts",
+    "src/streaming/runtime/browser-playback-trace.ts",
+    "src/streaming/runtime/browser-runtime.test.ts",
+    "src/streaming/runtime/browser-runtime.ts",
+    "src/streaming/runtime/playback-health.test.ts",
+    "src/streaming/runtime/playback-health.ts",
+    "src/streaming/runtime/browser-client-retirement.ts",
+    "src/streaming/runtime/browser-client-retirement.test.ts"
+  ],
+  "sourceFingerprintSha256": "213455a2d0d17f545118fa493a526b45a455358db634a52cf831ea79b6ac6c7f",
+  "verificationProcessesCompleted": true
+}

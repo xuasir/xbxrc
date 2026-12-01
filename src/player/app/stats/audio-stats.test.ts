@@ -13,6 +13,15 @@ function sample(at: number, offset = 0): BrowserWebRtcStatsSample {
 }
 
 describe('audio statistics coverage', () => {
+  it('separates actual, target and minimum buffering on the same emitted-sample coverage', () => {
+    const before = sample(1000)
+    const after = sample(2000, 100)
+    Object.assign(before.inboundAudio!, { jitterBufferTargetDelay: 1000, jitterBufferMinimumDelay: 500 })
+    Object.assign(after.inboundAudio!, { jitterBufferDelay: 13060, jitterBufferTargetDelay: 13480, jitterBufferMinimumDelay: 12020, insertedSamplesForDeceleration: 5 })
+    Object.assign(after, buildAudioStatsDelta(before, after))
+    expect(summarizeAudioStats(after)).toMatchObject({ coverageMs: 1000, jitterBufferMs: 270, jitterBufferTargetMs: 260, jitterBufferMinimumMs: 240, insertedSamplesDelta: 0, removedSamplesDelta: 100 })
+  })
+
   it('measures buffering, concealment, compensation and comparable A/V estimates', () => {
     const before = sample(1000)
     const after = sample(2000, 100)
@@ -47,7 +56,7 @@ describe('audio statistics coverage', () => {
     before.inboundAudio!.concealedSamples = after.inboundAudio!.concealedSamples = undefined
     after.inboundVideo = undefined
     Object.assign(after, buildAudioStatsDelta(before, after))
-    expect(summarizeAudioStats(after)).toMatchObject({ supported: true, progressObserved: false, jitterBufferMs: undefined, concealedRatio: undefined, playoutEstimateState: 'unavailable' })
+    expect(summarizeAudioStats(after)).toMatchObject({ supported: true, progressObserved: false, jitterBufferMs: undefined, jitterBufferTargetMs: undefined, jitterBufferMinimumMs: undefined, concealedRatio: undefined, playoutEstimateState: 'unavailable' })
     expect(buildAudioStatsDelta(before, sample(4000)).audioDeltaResetReason).toBe('audioSampleGap')
   })
 })

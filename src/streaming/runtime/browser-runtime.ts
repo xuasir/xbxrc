@@ -33,6 +33,7 @@ import { inputController } from '../../shared/gamepad/runtime'
 import { monotonicNowMs } from '../clock'
 import { withOperationTimeout } from '../execution/async-operation'
 import { normalizeDisplayOptions } from '../utils'
+import { observeRetiringRenderers } from './browser-client-retirement'
 import { buildLocalSupervisionFacts } from './browser-local-recovery'
 import { createBrowserNegotiation } from './browser-negotiation'
 import { createBrowserPlaybackTrace } from './browser-playback-trace'
@@ -440,6 +441,8 @@ export function createBrowserRuntime(options: {
     write: params => rpc.runtimeTrace.recordEvent(params),
     context: () => ({ sessionId: currentSpec?.sessionId ?? null, runtimeGeneration: resourceGeneration, clientGeneration }),
   })
+  const retiringClients = new Set<Promise<void>>()
+  let observeClientRetirement: (() => Promise<void>) | undefined
   let backendTraceState: Record<string, unknown> | undefined
   let backendTraceObservedAtMs = 0
   let tracePolicyGeneration: number | undefined
@@ -998,6 +1001,12 @@ export function createBrowserRuntime(options: {
     microphoneAbort = undefined
     const currentClient = client
     client = null
+    const retirement = observeClientRetirement?.()
+    observeClientRetirement = undefined
+    if (retirement) {
+      retiringClients.add(retirement)
+      void retirement.then(() => retiringClients.delete(retirement))
+    }
     clearClientSubscriptions()
     clearVisibilityGovernor()
     clearDisplayGeometryObserver()
@@ -1374,6 +1383,17 @@ export function createBrowserRuntime(options: {
 
   function bindClientEvents(nextClient: PlayerClient): void {
     const eventBus = nextClient.events()
+    const traceContext = { sessionId: currentSpec?.sessionId ?? null, runtimeGeneration: resourceGeneration, clientGeneration }
+    const observedWorkers = new Map<number, { generation: number, execution: { mode: string, state?: string } }>()
+    observeClientRetirement = () => runtimeTrace.snapshot().profile === 'off'
+      ? Promise.resolve()
+      : observeRetiringRenderers({
+          renderers: [...observedWorkers.values(), ...nextClient.snapshotMediaResources().renderers],
+          subscribe: listener => eventBus.on('media.resourcesObserved', listener),
+          write: (event, payload) => {
+            runtimeTrace.record(event, { ...payload, runtimeGeneration: traceContext.runtimeGeneration, clientGeneration: traceContext.clientGeneration }, { sessionId: traceContext.sessionId, importance: 'essential', intervalManaged: true })
+          },
+        })
     clientCleanups.push(
       eventBus.on('stats.browserObservation', (observation) => {
         latestTraceStats = observation.stats
@@ -1386,6 +1406,14 @@ export function createBrowserRuntime(options: {
       }),
       eventBus.on('media.resourcesObserved', (payload) => {
         if (payload.reason === 'rendererExecutionObserved' || payload.reason === 'rendererExecutionStopped') {
+          const generation = payload.resources.rendererGeneration
+          const execution = payload.resources.execution as { mode?: string, state?: string } | undefined
+          if (typeof generation === 'number') {
+            if (payload.reason === 'rendererExecutionStopped')
+              observedWorkers.delete(generation)
+            else if (execution?.mode && execution.mode !== 'main')
+              observedWorkers.set(generation, { generation, execution: { mode: execution.mode, state: execution.state } })
+          }
           recordRuntimeTraceEvent(payload.reason === 'rendererExecutionObserved' ? 'renderExecutionObserved' : 'renderExecutionStopped', () => ({ ...payload.resources }))
           return
         }
@@ -2332,6 +2360,7 @@ export function createBrowserRuntime(options: {
       estimatedDisplayRefreshHz = undefined
 
       destroyClient(closingSessionId)
+      await Promise.all([...retiringClients])
       const producerFlushed = await runtimeTrace.flush(2000)
       runtimeTrace.record('traceProducerDrainObserved', { stage: 'runtime', status: producerFlushed ? 'flushed' : 'timeout', trace: runtimeTrace.snapshot() }, { sessionId: closingSessionId, importance: 'essential' })
       await runtimeTrace.flush(500)

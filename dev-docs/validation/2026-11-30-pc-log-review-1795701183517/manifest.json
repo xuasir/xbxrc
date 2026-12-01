@@ -1,0 +1,11 @@
+{
+  "source": "/Users/guo.xu/Documents/code/games/xbxrc/dev-docs/validation/2026-11-26-pc-latest-log-1795701183517/runtime-trace-1795701183517-1.jsonl.gz",
+  "temporaryDirectory": "/private/tmp/xbxrc-log-review-20261130-1tozzzab",
+  "trace": "/private/tmp/xbxrc-log-review-20261130-1tozzzab/runtime-trace-1795701183517-1.jsonl",
+  "archive": "/Users/guo.xu/Documents/code/games/xbxrc/dev-docs/validation/2026-11-30-pc-log-review-1795701183517",
+  "bytes": 8430352,
+  "sha256": "b798d2c33ee73acf83cbe50abc49d97407ad63e6cf22bc810226e2d88a956497",
+  "createdPaths": [
+    "/private/tmp/xbxrc-log-review-20261130-1tozzzab/runtime-trace-1795701183517-1.jsonl"
+  ]
+}

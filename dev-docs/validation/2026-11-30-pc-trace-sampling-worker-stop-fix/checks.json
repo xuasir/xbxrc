@@ -1,0 +1,65 @@
+{
+  "status": "PASS",
+  "scope": [
+    "采样时序告警",
+    "退出Worker终端观察",
+    "音频target/min与补偿差分健康记录"
+  ],
+  "finalValidation": {
+    "runtimeTests": 43,
+    "statisticsLifecycleContractTests": 20,
+    "productionBudgetTests": 2,
+    "initialWorkerAndRuntimeTests": 60,
+    "typecheck": "PASS",
+    "lintFix": "PASS",
+    "diffCheck": "PASS"
+  },
+  "failureDiagnostics": {
+    "initialLint": "5项声明顺序/单行多语句提示已修正",
+    "retained": "lint-fix-initial.log"
+  },
+  "sourceFingerprintSha256": "213455a2d0d17f545118fa493a526b45a455358db634a52cf831ea79b6ac6c7f",
+  "sourceFingerprintInputs": 728,
+  "sourceFiles": [
+    "src/player/app/stats/audio-stats.test.ts",
+    "src/player/app/stats/audio-stats.ts",
+    "src/player/domain/stats.ts",
+    "src/shared/diagnostics/production-trace-contract.json",
+    "src/shared/diagnostics/production-trace-contract.test.ts",
+    "src/streaming/runtime/browser-playback-trace.ts",
+    "src/streaming/runtime/browser-runtime.test.ts",
+    "src/streaming/runtime/browser-runtime.ts",
+    "src/streaming/runtime/playback-health.test.ts",
+    "src/streaming/runtime/playback-health.ts",
+    "src/streaming/runtime/browser-client-retirement.ts",
+    "src/streaming/runtime/browser-client-retirement.test.ts"
+  ],
+  "sourceSha256": {
+    "src/player/app/stats/audio-stats.test.ts": "5794f9a99d6fdc0d6c073b99a8484fa450920816d3e3a39be631e5f78d36d123",
+    "src/player/app/stats/audio-stats.ts": "0c5e349b515ade7fb9f9df747ea8f6e091f7414fd15cc4985c176cb69a8134b5",
+    "src/player/domain/stats.ts": "046926c9e1ed68fa4454d31e0ca99dcc42c5d6f2a04497082786140c874db16e",
+    "src/shared/diagnostics/production-trace-contract.json": "95127eb5fb64653e1de764935796b4f2dbcae28571e09536ba370e1f1e7f00a6",
+    "src/shared/diagnostics/production-trace-contract.test.ts": "89f60cafe3b2274cfb0ce5f0bddad9d981e50062c1dca2669bae65647df26a2b",
+    "src/streaming/runtime/browser-playback-trace.ts": "e568acdaea0a8f5098eaba32c2449a285382e15254e5a429b5f4bb7445c4f410",
+    "src/streaming/runtime/browser-runtime.test.ts": "c44e958d61b757cc813868b97f5795f6bf0dcb251f076b116978ad828ac8a01e",
+    "src/streaming/runtime/browser-runtime.ts": "46429a73e3d420bf263c00a1a8fcb868ee7fc6de2093c37f93398d16367eb317",
+    "src/streaming/runtime/playback-health.test.ts": "d9d092fca84eae03557740c476d99d5507a0225c8f051b1d7fb7038c01045d2e",
+    "src/streaming/runtime/playback-health.ts": "5dbb7d2ff88fc6db17b8224a1781b06d04f49d8ea32511fadbb470c575819efd",
+    "src/streaming/runtime/browser-client-retirement.ts": "d6e1f3e0a3ebe6806aec582fb751155e97e928f92890a5591f88c267a5d62d72",
+    "src/streaming/runtime/browser-client-retirement.test.ts": "dadeb79be722f37c07c6f1d793d44b6b4f9b72a636273c3bc99bec19ca7e13eb"
+  },
+  "resourceQualification": {
+    "workerReply": "当前、待切换及已观察旧Worker；原session/runtime/client；终端或1250ms期限后flush",
+    "audio": "缓冲观测补齐，浏览器WebRTC继续调节播放缓冲",
+    "deviceValidation": "用户短串流与正常退出接续新日志验收"
+  },
+  "cleanup": {
+    "status": "PASS",
+    "temporaryPaths": [],
+    "method": "命令输出直接归档，一次性脚本在内存执行",
+    "processes": "全部本轮lint、Vitest、typecheck及预算命令已完成",
+    "freeDiskBytes": 83148800000,
+    "retained": "源码、最终验证日志、首轮lint诊断和本轮分析证据"
+  },
+  "completedAt": "2026-12-01T09:18:05.544594+08:00"
+}

@@ -1,0 +1,10 @@
+{
+  "method": "src-tauri/build.rs source_fingerprint",
+  "files": 726,
+  "currentSourceFingerprintSha256": "39b5f808166db4b2bc55004e107f270d1c0a16f8e352f1fb5d1bd2bb80597e46",
+  "traceSourceFingerprintSha256": "39b5f808166db4b2bc55004e107f270d1c0a16f8e352f1fb5d1bd2bb80597e46",
+  "matches": true,
+  "gitHead": "41dfc65f",
+  "traceGitCommitShort": "37e4fb43",
+  "traceWorkspaceDirty": true
+}

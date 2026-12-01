@@ -2228,6 +2228,41 @@ describe('browser-runtime super resolution state', () => {
       vi.useRealTimers()
     }
   })
+  it.each(['dev', 'production'] as const)('flushes the old client Worker stop evidence in its original scope for %s', async (profile) => {
+    vi.useFakeTimers()
+    try {
+      testState.rpc.config.get.mockResolvedValue({ runtime_trace_mode: profile })
+      const runtime = createBrowserRuntime({ playerElementId: 'player', initialAudioVolume: 1 })
+      const spec = createLaunchSpec()
+      await runtime.launch(spec)
+      const client = getClient()
+      const empty = client.snapshotMediaResources()
+      client.eventBus.emit('media.resourcesObserved', { reason: 'rendererExecutionObserved', resources: { rendererGeneration: 3, execution: { mode: 'worker-direct', state: 'ready' } } })
+      client.snapshotMediaResources.mockReturnValue({ ...empty, currentRenderers: 1, renderers: [{ generation: 4, execution: { mode: 'worker-direct', state: 'ready' }, gpuObjects: 5 }] } as any)
+      client.close.mockImplementation(() => {
+        client.snapshotMediaResources.mockReturnValue(empty)
+        setTimeout(() => client.eventBus.emit('media.resourcesObserved', { reason: 'rendererExecutionStopped', resources: { rendererGeneration: 3, gpuObjects: 0, execution: { mode: 'worker-direct', state: 'stopped', stop: { acknowledged: true, heldFrames: 0, gpuObjects: 0 } } } }), 25)
+        setTimeout(() => client.eventBus.emit('media.resourcesObserved', { reason: 'rendererExecutionStopped', resources: { rendererGeneration: 4, gpuObjects: 0, execution: { mode: 'worker-direct', state: 'stopped', stop: { acknowledged: true, heldFrames: 0, gpuObjects: 0 } } } }), 50)
+      })
+      const stopped = vi.fn()
+      const closing = runtime.stop().then(stopped)
+      await vi.advanceTimersByTimeAsync(49)
+      expect(stopped).not.toHaveBeenCalled()
+      await vi.advanceTimersByTimeAsync(1)
+      await closing
+      const index = testState.rpc.runtimeTrace.recordEvent.mock.calls.findIndex(([entry]) => entry.event === 'renderExecutionStopped' && (entry.payload as Record<string, unknown>).rendererGeneration === 4)
+      expect(index).toBeGreaterThanOrEqual(0)
+      expect(testState.rpc.runtimeTrace.recordEvent.mock.calls[index]?.[0]).toMatchObject({ sessionId: spec.sessionId, payload: { runtimeGeneration: 1, clientGeneration: 1, rendererGeneration: 4, execution: { stop: { acknowledged: true, heldFrames: 0, gpuObjects: 0 } } } })
+      expect(testState.rpc.runtimeTrace.recordEvent.mock.calls.filter(([entry]) => entry.event === 'renderExecutionStopped').map(([entry]) => (entry.payload as Record<string, unknown>).rendererGeneration)).toEqual([3, 4])
+      expect(testState.rpc.runtimeTrace.recordEvent.mock.invocationCallOrder[index]).toBeLessThan(testState.rpc.runtimeTrace.flush.mock.invocationCallOrder[0]!)
+      const count = testState.rpc.runtimeTrace.recordEvent.mock.calls.length
+      client.eventBus.emit('media.resourcesObserved', { reason: 'rendererExecutionStopped', resources: { rendererGeneration: 4 } })
+      expect(testState.rpc.runtimeTrace.recordEvent.mock.calls).toHaveLength(count)
+    }
+    finally {
+      vi.useRealTimers()
+    }
+  })
   it('revokes a hung restart at the parent deadline and absorbs a late SDP answer', async () => {
     vi.useFakeTimers()
     try {
