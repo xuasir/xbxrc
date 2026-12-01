@@ -3,6 +3,7 @@ import SwiftUI
 struct StreamingTouchLayoutPickerPanel: View {
     @ObservedObject var controller: StreamingTouchLayoutController
     let onClose: () -> Void
+    var onSelected: (() -> Void)? = nil
     @EnvironmentObject private var settings: AppSettingsStore
     @EnvironmentObject private var library: SavedTouchLayoutsStore
     @EnvironmentObject private var auth: AuthStore
@@ -10,6 +11,32 @@ struct StreamingTouchLayoutPickerPanel: View {
     @Environment(\.locale) private var locale
     @Environment(\.displayScale) private var displayScale
     @State private var search = ""
+    @State private var showsMoreSources = false
+    private var localGameLayouts: [XboxSavedTouchLayout] {
+        guard let game = controller.cloudGame else { return [] }
+        return library.layouts.filter { $0.matches(game) }.sorted { a, b in
+            let preferred = settings.mobile.gameTouchLayoutIDs[a.xboxTitleId]
+            if (a.id == preferred) != (b.id == preferred) { return a.id == preferred }
+            return a.lastUsedAtMs > b.lastUsedAtMs
+        }
+    }
+    private var favoriteLayouts: [XboxSavedTouchLayout] {
+        library.groups.compactMap {
+            settings.mobile.favoriteTouchLayout(for: $0.id, in: $0.layouts)
+        }
+        .filter { favorite in !recentLayouts.contains(where: { $0.id == favorite.id }) }
+    }
+    private var currentName: String {
+        controller.displayName(
+            for: controller.effectiveSelection(preferences: settings.mobile),
+            preferences: settings.mobile, library: library)
+    }
+    private var recentLayouts: [XboxSavedTouchLayout] {
+        Array(
+            library.layouts.filter { $0.lastUsedAtMs > 0 }.sorted {
+                $0.lastUsedAtMs > $1.lastUsedAtMs
+            }.prefix(3))
+    }
     @State private var selectionTask: Task<Void, Never>?
     @State private var catalogTask: Task<Void, Never>?
 
@@ -31,6 +58,9 @@ struct StreamingTouchLayoutPickerPanel: View {
                     .buttonStyle(.plain).accessibilityLabel("关闭布局选择")
                     .accessibilityIdentifier("stream-touch-layout-close")
                 }.padding(.leading, 16).padding(.trailing, 4)
+                Text("当前：\(currentName)")
+                    .font(.subheadline).padding(.horizontal, 16).padding(.bottom, 8)
+                    .accessibilityIdentifier("stream-touch-current-layout")
                 HStack(spacing: 8) {
                     Image(systemName: "magnifyingglass").accessibilityHidden(true)
                     TextField("搜索游戏或布局", text: $search).submitLabel(.search)
@@ -48,7 +78,21 @@ struct StreamingTouchLayoutPickerPanel: View {
                                 selection: .standard, identifier: "standard")
                         }
                         if controller.streamTarget == .cloud {
-                            currentGameLayouts
+                            ForEach(localGameLayouts.filter { matches($0.layoutName) }) { item in
+                                row(
+                                    name: item.layoutName,
+                                    detail: settings.mobile.gameTouchLayoutIDs[item.xboxTitleId]
+                                        == item.id ? "此游戏常用" : "已保存到本机",
+                                    selection: .saved(item.id), identifier: item.id)
+                            }
+                            if !localGameLayouts.isEmpty {
+                                Button(showsMoreSources ? "收起更多布局" : "查找更多布局") {
+                                    showsMoreSources.toggle()
+                                    if showsMoreSources { refreshCatalog() }
+                                }.frame(minHeight: 44).accessibilityIdentifier(
+                                    "stream-touch-more-layouts")
+                            }
+                            if localGameLayouts.isEmpty || showsMoreSources { currentGameLayouts }
                         } else {
                             ForEach(
                                 settings.mobile.touchLayoutTemplates.filter { matches($0.name) }
@@ -67,9 +111,35 @@ struct StreamingTouchLayoutPickerPanel: View {
                             if library.isLoading && library.layouts.isEmpty {
                                 ProgressView("正在读取已保存布局")
                             }
+                            if !recentLayouts.isEmpty {
+                                Text("最近使用").font(.subheadline.weight(.semibold))
+                                ForEach(
+                                    recentLayouts.filter {
+                                        matches($0.layoutName) || matches($0.gameName)
+                                    }
+                                ) { item in
+                                    row(
+                                        name: item.layoutName, detail: item.gameName,
+                                        selection: .saved(item.id), identifier: item.id)
+                                }
+                            }
+                            if !favoriteLayouts.isEmpty {
+                                Text("此游戏常用").font(.subheadline.weight(.semibold))
+                                ForEach(
+                                    favoriteLayouts.filter {
+                                        matches($0.gameName) || matches($0.layoutName)
+                                    }
+                                ) { item in
+                                    row(
+                                        name: item.layoutName, detail: item.gameName,
+                                        selection: .saved(item.id), identifier: item.id)
+                                }
+                            }
                             ForEach(library.groups) { group in
-                                let items = group.layouts.filter {
-                                    matches(group.name) || matches($0.layoutName)
+                                let items = group.layouts.filter { item in
+                                    (matches(group.name) || matches(item.layoutName))
+                                        && !recentLayouts.contains(where: { $0.id == item.id })
+                                        && !favoriteLayouts.contains(where: { $0.id == item.id })
                                 }
                                 if !items.isEmpty {
                                     Text(verbatim: group.name).font(.subheadline.weight(.semibold))
@@ -77,8 +147,10 @@ struct StreamingTouchLayoutPickerPanel: View {
                                     ForEach(items) { item in
                                         row(
                                             name: item.layoutName,
-                                            detail: appLocalizedFormat(
-                                                "版本 %@", locale: locale, item.bundleVersion),
+                                            detail: settings.mobile.gameTouchLayoutIDs[
+                                                item.xboxTitleId] == item.id
+                                                ? "此游戏常用"
+                                                : appLocalizedString("已保存到本机", locale: locale),
                                             selection: .saved(item.id), identifier: item.id
                                         )
                                         .disabled(library.deletingIDs.contains(item.id))
@@ -102,7 +174,7 @@ struct StreamingTouchLayoutPickerPanel: View {
                 Text(
                     LocalizedStringKey(
                         controller.streamTarget == .cloud
-                            ? "点选后下载并切换当前游戏的布局" : "新会话使用触屏设置中的默认布局")
+                            ? "点选后直接使用当前游戏的布局" : "点选布局后回到游戏")
                 )
                 .font(.caption).foregroundStyle(.white.opacity(0.7)).padding(12)
             }
@@ -197,6 +269,7 @@ struct StreamingTouchLayoutPickerPanel: View {
     }
 
     private func queryCloudCatalog(refresh: Bool) async {
+        guard localGameLayouts.isEmpty || showsMoreSources else { return }
         await controller.loadCloudCatalog(
             client: library.client, serverRegion: settings.mobile.cloudServerRegion,
             locale: locale.identifier.replacingOccurrences(of: "_", with: "-"),
@@ -218,7 +291,7 @@ struct StreamingTouchLayoutPickerPanel: View {
             if await controller.select(
                 selection, library: library, preferences: settings.mobile), !Task.isCancelled
             {
-                onClose()
+                (onSelected ?? onClose)()
             }
         }
     }

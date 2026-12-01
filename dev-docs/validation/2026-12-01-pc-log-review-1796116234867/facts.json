@@ -1,0 +1,477 @@
+{
+  "source": "/Users/guo.xu/Library/Logs/com.xuasir.xbxrc/runtime-logs/runtime-trace-1796116234867-1.jsonl",
+  "sha256": "70db91d8487cc1a3be909a960002616b3b42da86763524a0daaa961b4f4e439b",
+  "timeRange": {
+    "first": "2026-12-01T17:10:34.867+08:00",
+    "last": "2026-12-01T17:16:06.682+08:00",
+    "durationMs": 331815
+  },
+  "rowCount": 3597,
+  "profile": "dev",
+  "schemaVersion": 3,
+  "build": {
+    "buildTimestampUnixMs": "1796116217570",
+    "cargoProfile": "debug",
+    "edition": "browser",
+    "gitCommitShort": "a7cda524",
+    "sourceFingerprintSha256": "213455a2d0d17f545118fa493a526b45a455358db634a52cf831ea79b6ac6c7f",
+    "workspaceDirty": true
+  },
+  "runtime": "macOS Browser home / WebGL2 quality USM sharpness=3 / worker-direct / 2560x1440 @60 target",
+  "attempts": [
+    {
+      "summarySeq": 405,
+      "sessionId": "AE971ABD-E736-4872-B4F9-C034525246C3",
+      "durationMs": 9441,
+      "reason": "launch-failed"
+    },
+    {
+      "summarySeq": 574,
+      "sessionId": "AF44BA68-67B3-4D0D-B7D6-123FEE88A06A",
+      "durationMs": 2231,
+      "reason": "launch-failed"
+    },
+    {
+      "summarySeq": 3555,
+      "sessionId": "AF44BA68-67B3-4D0D-B7D6-123FEE88A06A",
+      "durationMs": 107353,
+      "reason": "powerOff"
+    }
+  ],
+  "successfulPlayback": {
+    "summarySeq": 3555,
+    "runtimeDurationMs": 107353,
+    "productionSegmentDurationMs": 104204.0,
+    "coverage": {
+      "startMs": 220665.0,
+      "endMs": 324869.0,
+      "durationMs": 104204.0,
+      "samples": 105,
+      "publishedMs": 103362.0,
+      "publicationRatio": 0.9919,
+      "mediaValidMs": 103072.0,
+      "mediaValidRatio": 0.9891,
+      "longestPublicationGapMs": 27.0,
+      "maxSampleGapMs": 271.0,
+      "missingHealthSequences": 0,
+      "observationStates": {
+        "fresh": 105
+      },
+      "collectionStates": {
+        "pending": 104,
+        "fresh": 1
+      },
+      "maxCollectionAgeMs": 20.0,
+      "counterCoverageMs": {
+        "received": 103583.0,
+        "decoded": 103583.0,
+        "videoPresent": 103317.0,
+        "callbacks": 103317.0,
+        "rendererSubmit": 103072.0
+      },
+      "fps": {
+        "received": 58.094,
+        "decoded": 58.095,
+        "videoPresent": 58.181,
+        "callbacks": 49.737,
+        "rendererSubmit": 58.484
+      },
+      "deltaTotals": {
+        "bytesReceived": 267653147,
+        "callbackGaps": 4,
+        "callbacks": 5177,
+        "decoded": 6047,
+        "fir": 0,
+        "framesDropped": 0,
+        "freezeCount": 2,
+        "keyframes": 9,
+        "nack": 120,
+        "packetsReceived": 244183,
+        "pli": 4,
+        "presentedJumps": 842,
+        "received": 6047,
+        "videoPresent": 6056,
+        "delivered": 6028,
+        "duplicates": 0,
+        "overwrites": 0,
+        "rateLimitDrops": 0,
+        "read": 6028,
+        "readerOverwrites": 0,
+        "rendererSubmit": 6028,
+        "staleDrops": 0,
+        "submitFailures": 0
+      }
+    },
+    "sectionStatuses": {
+      "networkHealth": "PASS",
+      "recoveryChainHealth": "PASS",
+      "mediaSupply": "FAIL",
+      "steadySupply": "FAIL",
+      "submitPresentTail": "PASS",
+      "frameSupplyDelta": "FAIL"
+    },
+    "diagnoses": [
+      {
+        "classification": "sourceSupplyDeficit",
+        "windows": [
+          {
+            "startMs": 270569.0,
+            "endMs": 273594.0,
+            "durationMs": 3025.0,
+            "firstSeq": 2124,
+            "samples": 3
+          }
+        ]
+      },
+      {
+        "classification": "videoPresentDeficit",
+        "windows": [
+          {
+            "startMs": 270569.0,
+            "endMs": 273594.0,
+            "durationMs": 3025.0,
+            "firstSeq": 2124,
+            "samples": 3
+          }
+        ]
+      },
+      {
+        "classification": "rendererSupplyDeficit",
+        "windows": [
+          {
+            "startMs": 270569.0,
+            "endMs": 273594.0,
+            "durationMs": 3025.0,
+            "firstSeq": 2124,
+            "samples": 3
+          }
+        ]
+      },
+      {
+        "classification": "callbackSparseBatching",
+        "windows": [
+          {
+            "startMs": 241590.0,
+            "endMs": 246630.0,
+            "durationMs": 5040.0,
+            "firstSeq": 1345,
+            "samples": 5
+          },
+          {
+            "startMs": 258725.0,
+            "endMs": 262758.0,
+            "durationMs": 4033.0,
+            "firstSeq": 1829,
+            "samples": 4
+          },
+          {
+            "startMs": 273594.0,
+            "endMs": 288713.0,
+            "durationMs": 15119.0,
+            "firstSeq": 2203,
+            "samples": 15
+          },
+          {
+            "startMs": 290729.0,
+            "endMs": 293754.0,
+            "durationMs": 3025.0,
+            "firstSeq": 2637,
+            "samples": 3
+          },
+          {
+            "startMs": 294761.0,
+            "endMs": 308627.0,
+            "durationMs": 13866.0,
+            "firstSeq": 2732,
+            "samples": 14
+          },
+          {
+            "startMs": 310642.0,
+            "endMs": 314674.0,
+            "durationMs": 4032.0,
+            "firstSeq": 3143,
+            "samples": 4
+          }
+        ]
+      }
+    ]
+  },
+  "network": {
+    "rttMs": {
+      "method": "floor((n-1)*q); unweighted recorded health samples",
+      "count": 105,
+      "min": 10,
+      "p50": 14,
+      "p95": 36,
+      "p99": 41,
+      "max": 88
+    },
+    "jitterMs": {
+      "method": "floor((n-1)*q); unweighted recorded health samples",
+      "count": 105,
+      "min": 1,
+      "p50": 5,
+      "p95": 8,
+      "p99": 11,
+      "max": 14
+    },
+    "packetLossRatio": {
+      "method": "floor((n-1)*q); unweighted recorded health samples",
+      "count": 104,
+      "min": 0,
+      "p50": 0,
+      "p95": 0.0014,
+      "p99": 0.0031,
+      "max": 0.1984
+    },
+    "packetAgeMs": {
+      "method": "floor((n-1)*q); unweighted recorded health samples",
+      "count": 105,
+      "min": 0,
+      "p50": 0,
+      "p95": 0,
+      "p99": 0,
+      "max": 507
+    },
+    "bitrateKbps": {
+      "method": "floor((n-1)*q); unweighted recorded health samples",
+      "count": 104,
+      "min": 284.68,
+      "p50": 25296.57,
+      "p95": 28382.41,
+      "p99": 29802.98,
+      "max": 31018.37
+    }
+  },
+  "packetLossFinal": {
+    "packetsReceived": 244208,
+    "packetsLost": 405,
+    "ratio": 0.0016556765176012722
+  },
+  "finalVideoCounters": {
+    "framesReceived": 6047,
+    "framesDecoded": 6047,
+    "keyFramesDecoded": 9,
+    "framesDropped": 0,
+    "nackCount": 120,
+    "pliCount": 5,
+    "firCount": 0,
+    "retransmittedPacketsReceived": 612,
+    "retransmittedBytesReceived": 657984,
+    "freezeCount": 2,
+    "totalFreezesDuration": 2.313
+  },
+  "rendererAge": {
+    "submitAgeMs": {
+      "method": "floor((n-1)*q); unweighted recorded health samples",
+      "count": 105,
+      "min": 2,
+      "p50": 8,
+      "p95": 23,
+      "p99": 62,
+      "max": 479
+    },
+    "videoPresentAgeMs": {
+      "method": "floor((n-1)*q); unweighted recorded health samples",
+      "count": 105,
+      "min": 1,
+      "p50": 10,
+      "p95": 32,
+      "p99": 50,
+      "max": 576
+    },
+    "maxSubmitAgeMs": {
+      "method": "floor((n-1)*q); unweighted recorded health samples",
+      "count": 106,
+      "min": 0,
+      "p50": 17,
+      "p95": 47,
+      "p99": 479,
+      "max": 996
+    },
+    "maxVideoPresentAgeMs": {
+      "method": "floor((n-1)*q); unweighted recorded health samples",
+      "count": 106,
+      "min": 0,
+      "p50": 17,
+      "p95": 55,
+      "p99": 576,
+      "max": 1078
+    }
+  },
+  "browserCadence": {
+    "trackingSource": {
+      "videoFrameCallback": 103
+    },
+    "renderCause": {
+      "renderStable": 101,
+      "frameDeliveryLimited": 2
+    },
+    "sourceFpsUnavailableReason": {
+      "mediaTimeDeltaTooSmall": 103
+    },
+    "droppedLikeSamples": 103,
+    "maxCallbackIntervalMs": 1216,
+    "nativePictureRecovery": "UNSUPPORTED",
+    "nativeChainBuildSuccessRate": "UNSUPPORTED",
+    "nackEffectiveRate": "UNAVAILABLE",
+    "repairabilityPersistence": "UNSUPPORTED",
+    "nativeRecoveryEffectivenessScore": "UNSUPPORTED"
+  },
+  "audio": {
+    "jitterBufferMs": {
+      "method": "floor((n-1)*q); unweighted recorded health samples",
+      "count": 104,
+      "min": 55.83,
+      "p50": 109.29,
+      "p95": 143.85,
+      "p99": 253.08,
+      "max": 296.67
+    },
+    "jitterBufferTargetMs": {
+      "method": "floor((n-1)*q); unweighted recorded health samples",
+      "count": 104,
+      "min": 40,
+      "p50": 80,
+      "p95": 120,
+      "p99": 120,
+      "max": 140
+    },
+    "jitterBufferMinimumMs": {
+      "method": "floor((n-1)*q); unweighted recorded health samples",
+      "count": 104,
+      "min": 40,
+      "p50": 80,
+      "p95": 120,
+      "p99": 120,
+      "max": 140
+    },
+    "concealedRatio": {
+      "method": "floor((n-1)*q); unweighted recorded health samples",
+      "count": 105,
+      "min": 0,
+      "p50": 0,
+      "p95": 0,
+      "p99": 0.1057,
+      "max": 1
+    },
+    "insertedSamplesDelta": {
+      "method": "floor((n-1)*q); unweighted recorded health samples",
+      "count": 105,
+      "min": 0,
+      "p50": 0,
+      "p95": 0,
+      "p99": 0,
+      "max": 480
+    },
+    "removedSamplesDelta": {
+      "method": "floor((n-1)*q); unweighted recorded health samples",
+      "count": 105,
+      "min": 0,
+      "p50": 0,
+      "p95": 360,
+      "p99": 480,
+      "max": 515
+    }
+  },
+  "samplingUnavailableCount": 0,
+  "workerStops": [
+    {
+      "seq": 410,
+      "sessionId": "AE971ABD-E736-4872-B4F9-C034525246C3",
+      "runtimeGeneration": 1,
+      "clientGeneration": 1,
+      "stop": {
+        "acknowledged": true,
+        "elapsedMs": 55,
+        "gpuObjects": 0,
+        "heldFrames": 0
+      },
+      "nextFlushSeq": 412
+    },
+    {
+      "seq": 578,
+      "sessionId": "AF44BA68-67B3-4D0D-B7D6-123FEE88A06A",
+      "runtimeGeneration": 1,
+      "clientGeneration": 1,
+      "stop": {
+        "acknowledged": true,
+        "elapsedMs": 5,
+        "gpuObjects": 0,
+        "heldFrames": 0
+      },
+      "nextFlushSeq": 580
+    },
+    {
+      "seq": 3558,
+      "sessionId": "AF44BA68-67B3-4D0D-B7D6-123FEE88A06A",
+      "runtimeGeneration": 1,
+      "clientGeneration": 1,
+      "stop": {
+        "acknowledged": true,
+        "elapsedMs": 8,
+        "gpuObjects": 0,
+        "heldFrames": 0
+      },
+      "nextFlushSeq": 3560
+    }
+  ],
+  "ending": {
+    "status": "PASS",
+    "partialEnding": false,
+    "sessions": [
+      {
+        "sessionId": "AE971ABD-E736-4872-B4F9-C034525246C3",
+        "status": "PASS",
+        "summarySeq": 405,
+        "cleanupSeq": 424.0,
+        "cleanupState": "completed",
+        "flushed": true,
+        "reason": "launch-failed"
+      },
+      {
+        "sessionId": "AF44BA68-67B3-4D0D-B7D6-123FEE88A06A",
+        "status": "PASS",
+        "summarySeq": 3555,
+        "cleanupSeq": 3573.0,
+        "cleanupState": "completed",
+        "flushed": true,
+        "reason": "powerOff"
+      }
+    ]
+  },
+  "traceLoss": {
+    "status": "PASS",
+    "producerMaxCounters": {
+      "dropped": 0,
+      "droppedEssential": 0,
+      "ipcFailed": 0,
+      "ipcTimedOut": 0,
+      "producerRowOversized": 0,
+      "payloadFailed": 0,
+      "ackMissing": 0,
+      "coalesced": 0,
+      "profileFiltered": 0,
+      "queueFull": 0,
+      "rowOversized": 0,
+      "writerUnavailable": 0
+    },
+    "backendMaxCounters": {
+      "essentialDropped": 0,
+      "keyDropped": 0,
+      "debugDropped": 0,
+      "rawDropped": 0,
+      "ioDropped": 0,
+      "ioFailures": 0,
+      "oversizedDropped": 0
+    },
+    "counterScope": "maxObservedCumulativeWithinRun"
+  },
+  "reportInterpretation": [
+    "生产observationEpoch=1段是本轮六维结论权威；devCollectionInterval与productionBucket覆盖相同播放时间，顶层steadyDurationMs包含重叠覆盖。",
+    "同一sessionId AF44在第二次失败和第三次成功启动中复用；成功peerGeneration=5/videoGeneration=3。",
+    "browser behavior脚本selectedRemoteAnswer指向首轮seq334；第三轮answer以seq787/789为准。",
+    "firstDecoded.elapsedSinceConnectedMs=266使用采样锚点，与connectionStateChanged锚点不同；首屏以observedAtMs计算约508ms。",
+    "Browser公开统计提供收帧/解码/呈现证据；Native ReferenceChain、cleanAnchorCommitted、DisplayStable、逐请求NACK disposition及物理scanout属于当前能力缺口。"
+  ]
+}

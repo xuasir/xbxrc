@@ -3,6 +3,91 @@ import XCTest
 
 @MainActor
 final class SavedOfficialTouchLayoutInteractionTests: XCTestCase {
+  func testSaveFavoriteLocalPreviewAndCloudUseSmoke() {
+    continueAfterFailure = false
+    XCUIDevice.shared.orientation = .portrait
+    let app = XCUIApplication()
+    app.launchArguments = [
+      "--pc-pages-ui-test", "--official-touch-layouts-ui-test",
+      "-AppleLanguages", "(zh-Hans)", "-AppleLocale", "zh_CN",
+    ]
+    app.launch()
+    XCTAssertTrue(app.buttons["primary-navigation-library"].waitForExistence(timeout: 10))
+    app.buttons["primary-navigation-library"].tap()
+    let game = app.buttons.matching(identifier: "cloud-game-HALO00000001").firstMatch
+    reveal(game, in: app)
+    game.tap()
+    let entry = app.buttons["cloud-official-touch-layouts"]
+    reveal(entry, in: app)
+    entry.tap()
+    let saveButton = app.buttons["game-touch-save-fixture-1:default"]
+    XCTAssertTrue(saveButton.waitForExistence(timeout: 10))
+    saveButton.tap()
+    waitSaved(app.buttons["game-touch-preview-fixture-1:default"])
+    waitEnabled(saveButton)
+    saveButton.tap()
+    XCTAssertTrue(app.staticTexts["此游戏常用"].firstMatch.waitForExistence(timeout: 5))
+    app.buttons["saved-touch-preview-official:fixture-1:default"].tap()
+    XCTAssertTrue(app.buttons["saved-touch-preview-save"].waitForExistence(timeout: 5))
+    app.buttons["touch-workspace-settings"].tap()
+    XCTAssertTrue(app.buttons["saved-touch-set-favorite"].waitForExistence(timeout: 5))
+    XCTAssertFalse(app.buttons["saved-touch-set-favorite"].isEnabled)
+    save(app, "saved-layout-local-favorite-preview")
+    app.buttons["saved-touch-preview-save"].tap()
+    app.terminate()
+    app.launchArguments = [
+      "--settings-ui-test", "--preserve-settings-ui-test", "--streaming-panels-ui-test",
+      "--cloud-touch-layouts-ui-test", "--official-touch-layouts-ui-test",
+      "--seed-saved-touch-layouts",
+      "-AppleLanguages", "(zh-Hans)", "-AppleLocale", "zh_CN",
+    ]
+    app.launch()
+    waitForSelection(app, id: "official:fixture-1:default")
+    XCTAssertEqual(app.staticTexts["stream-touch-downloaded-bundles"].label, "0")
+    openPicker(app)
+    XCTAssertTrue(app.staticTexts["stream-touch-current-layout"].label.contains("标准操作"))
+    app.buttons["stream-touch-layout-choice-standard"].tap()
+    XCTAssertTrue(app.buttons["stream-controls-close"].waitForNonExistence(timeout: 5))
+    waitForSelection(app, id: "standard")
+    openPicker(app)
+    app.buttons["stream-touch-layout-choice-official:fixture-1:default"].tap()
+    XCTAssertTrue(app.buttons["stream-controls-close"].waitForNonExistence(timeout: 5))
+    waitForSelection(app, id: "official:fixture-1:default")
+    save(app, "cloud-favorite-local-use")
+  }
+
+  func testHomeFavoritePickAndStreamingEditorSmoke() {
+    continueAfterFailure = false
+    XCUIDevice.shared.orientation = .portrait
+    let app = XCUIApplication()
+    app.launchArguments = [
+      "--settings-ui-test", "--streaming-panels-ui-test",
+      "--official-touch-layouts-ui-test", "--seed-saved-touch-layouts",
+      "-AppleLanguages", "(zh-Hans)", "-AppleLocale", "zh_CN",
+    ]
+    app.launch()
+    openPicker(app)
+    let layout = app.buttons["stream-touch-layout-choice-official:fixture-1:default"]
+    revealInPicker(layout, in: app)
+    layout.tap()
+    waitForSelection(app, id: "official:fixture-1:default")
+    XCTAssertTrue(app.buttons["stream-controls-close"].waitForNonExistence(timeout: 5))
+    app.buttons["stream-controls-open"].tap()
+    app.buttons["stream-touch-layout-adjust"].tap()
+    XCTAssertTrue(app.buttons["saved-touch-preview-save"].waitForExistence(timeout: 5))
+    app.buttons["touch-workspace-settings"].tap()
+    app.buttons["saved-touch-set-favorite"].tap()
+    XCTAssertFalse(app.buttons["saved-touch-set-favorite"].isEnabled)
+    app.buttons["saved-touch-preview-save"].tap()
+    XCTAssertTrue(app.buttons["stream-controls-close"].waitForNonExistence(timeout: 5))
+    openPicker(app)
+    XCTAssertTrue(layout.waitForExistence(timeout: 5))
+    XCTAssertTrue(layout.label.contains("标准操作"))
+    save(app, "home-favorite-picker-after-streaming-editor")
+    app.buttons["stream-touch-layout-choice-standard"].tap()
+    waitForSelection(app, id: "standard")
+  }
+
   func testCommunityProtocolLayoutRunsAndSaves() {
     continueAfterFailure = false
     XCUIDevice.shared.orientation = .portrait
@@ -220,6 +305,12 @@ final class SavedOfficialTouchLayoutInteractionTests: XCTestCase {
     ]
     app.launch()
     openPicker(app)
+    if app.buttons["stream-touch-more-layouts"].exists {
+      app.buttons["stream-touch-more-layouts"].tap()
+    }
+    if app.buttons["stream-touch-more-layouts"].exists {
+      app.buttons["stream-touch-more-layouts"].tap()
+    }
     XCTAssertEqual(app.staticTexts["stream-touch-current-game"].label, "Halo Infinite")
     let official = app.buttons["stream-touch-layout-choice-cloud-bundle-fixture-1"]
     XCTAssertTrue(official.waitForExistence(timeout: 8))
@@ -232,27 +323,33 @@ final class SavedOfficialTouchLayoutInteractionTests: XCTestCase {
     official.tap()
     waitForDock(app)
     waitForSelection(app, id: "cloud:fixture-1:default")
-    app.buttons["stream-controls-close"].tap()
+    if app.buttons["stream-controls-close"].exists { app.buttons["stream-controls-close"].tap() }
     let a = app.buttons["touch-control-right/inner/1"]
     a.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).press(forDuration: 0.3)
     waitForButtons(app, mask: "16")
     XCTAssertEqual(app.staticTexts["stream-touch-downloaded-bundles"].label, "1")
     save(app, "cloud-official-layout-applied")
     openPicker(app)
+    if app.buttons["stream-touch-more-layouts"].exists {
+      app.buttons["stream-touch-more-layouts"].tap()
+    }
     let alternative = app.buttons["stream-touch-layout-choice-cloud-layout-fixture-1:alternative"]
     revealInPicker(alternative, in: app)
     alternative.tap()
     waitForDock(app)
-    app.buttons["stream-controls-close"].tap()
+    if app.buttons["stream-controls-close"].exists { app.buttons["stream-controls-close"].tap() }
     XCTAssertEqual(app.staticTexts["stream-touch-downloaded-bundles"].label, "1")
     waitForSelection(app, id: "cloud:fixture-1:alternative")
     openPicker(app)
+    if app.buttons["stream-touch-more-layouts"].exists {
+      app.buttons["stream-touch-more-layouts"].tap()
+    }
     let communityID = "community:better-xcloud:4416b1ab07588a3244a5c02ce1fa5dfa64d8df74"
     let community = app.buttons["stream-touch-layout-choice-cloud-bundle-" + communityID]
     revealInPicker(community, in: app)
     community.tap()
     waitForDock(app)
-    app.buttons["stream-controls-close"].tap()
+    if app.buttons["stream-controls-close"].exists { app.buttons["stream-controls-close"].tap() }
     XCTAssertEqual(app.staticTexts["stream-touch-downloaded-bundles"].label, "2")
     waitForSelection(app, id: "cloud:" + communityID + ":default")
     save(app, "cloud-community-layout-applied")
@@ -264,13 +361,16 @@ final class SavedOfficialTouchLayoutInteractionTests: XCTestCase {
     XCUIDevice.shared.orientation = .landscapeLeft
     waitForLandscape(app)
     openPicker(app)
+    if app.buttons["stream-touch-more-layouts"].exists {
+      app.buttons["stream-touch-more-layouts"].tap()
+    }
     let communityAlternative = app.buttons[
       "stream-touch-layout-choice-cloud-layout-" + communityID + ":alternative"]
     revealInPicker(communityAlternative, in: app)
     save(app, "cloud-current-game-picker-landscape")
     communityAlternative.tap()
     waitForDock(app)
-    app.buttons["stream-controls-close"].tap()
+    if app.buttons["stream-controls-close"].exists { app.buttons["stream-controls-close"].tap() }
     waitForSelection(app, id: "cloud:" + communityID + ":alternative")
     XCTAssertEqual(app.staticTexts["stream-touch-downloaded-bundles"].label, "2")
     XCUIDevice.shared.orientation = .portrait
@@ -473,12 +573,15 @@ final class SavedOfficialTouchLayoutInteractionTests: XCTestCase {
       .firstMatch
     XCTAssertTrue(first.waitForExistence(timeout: 5))
     save(app, "official-touch-saved-library")
-    let remove = app.buttons["saved-touch-delete-official:fixture-1:alternative"]
-    reveal(remove, in: app)
-    remove.tap()
+    let row = app.descendants(matching: .any)["saved-touch-layout-official:fixture-1:alternative"]
+      .firstMatch
+    let actions = app.buttons["saved-touch-actions-official:fixture-1:alternative"]
+    reveal(actions, in: app)
+    actions.tap()
+    app.buttons["删除布局"].tap()
     app.buttons.matching(identifier: "saved-touch-confirm-delete").firstMatch.tap()
     let gone = XCTNSPredicateExpectation(
-      predicate: NSPredicate(format: "exists == false"), object: remove)
+      predicate: NSPredicate(format: "exists == false"), object: row)
     XCTAssertEqual(XCTWaiter.wait(for: [gone], timeout: 5), .completed)
     XCTAssertTrue(first.exists)
     save(app, "official-touch-library-after-delete")
@@ -499,7 +602,7 @@ final class SavedOfficialTouchLayoutInteractionTests: XCTestCase {
     revealInPicker(first, in: app)
     first.tap()
     waitForDock(app)
-    app.buttons["stream-controls-close"].tap()
+    if app.buttons["stream-controls-close"].exists { app.buttons["stream-controls-close"].tap() }
     assertControlsInPortraitLowerHalf(app)
     let a = app.buttons["touch-control-right/inner/1"]
     a.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).press(forDuration: 0.3)
@@ -525,7 +628,7 @@ final class SavedOfficialTouchLayoutInteractionTests: XCTestCase {
     XCTAssertFalse(app.buttons["stream-touch-layout-choice-official:fixture-1:default"].exists)
     second.tap()
     waitForDock(app)
-    app.buttons["stream-controls-close"].tap()
+    if app.buttons["stream-controls-close"].exists { app.buttons["stream-controls-close"].tap() }
     XCUIDevice.shared.orientation = .landscapeLeft
     waitForLandscape(app)
     save(app, "official-touch-stream-saved-landscape-left")
@@ -536,7 +639,7 @@ final class SavedOfficialTouchLayoutInteractionTests: XCTestCase {
     revealInPicker(template, in: app)
     template.tap()
     waitForDock(app)
-    app.buttons["stream-controls-close"].tap()
+    if app.buttons["stream-controls-close"].exists { app.buttons["stream-controls-close"].tap() }
     save(app, "official-touch-stream-custom-landscape")
     quickSwitch.tap()
     waitForSelection(app, id: "standard")
@@ -548,7 +651,7 @@ final class SavedOfficialTouchLayoutInteractionTests: XCTestCase {
     openPicker(app)
     app.buttons["stream-touch-layout-choice-standard"].tap()
     waitForDock(app)
-    app.buttons["stream-controls-close"].tap()
+    if app.buttons["stream-controls-close"].exists { app.buttons["stream-controls-close"].tap() }
     save(app, "official-touch-stream-standard-landscape-right")
     XCUIDevice.shared.orientation = .portrait
   }
@@ -600,7 +703,7 @@ final class SavedOfficialTouchLayoutInteractionTests: XCTestCase {
   }
 
   private func waitForDock(_ app: XCUIApplication) {
-    XCTAssertTrue(app.buttons["stream-controls-close"].waitForExistence(timeout: 5))
+    XCTAssertTrue(app.buttons["stream-controls-close"].waitForNonExistence(timeout: 5))
     XCTAssertFalse(
       app.descendants(matching: .any)["stream-touch-layout-panel"].firstMatch.exists)
   }

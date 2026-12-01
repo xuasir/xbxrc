@@ -102,6 +102,7 @@ enum StreamingControlsSurface: Equatable, Sendable {
     case pictureSheet
     case debugSheet
     case touchLayoutPicker
+    case touchLayoutEditor
     case sharing
     case confirmingExit
     case confirmingPowerOff

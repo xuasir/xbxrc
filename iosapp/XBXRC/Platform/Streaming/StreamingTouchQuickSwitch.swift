@@ -48,10 +48,16 @@ struct StreamingTouchQuickSwitch: View {
     .streamingQuickControlSurface()
     .disabled(nextSelection == nil)
     .accessibilityLabel(
-      Text(LocalizedStringKey(nextSelection == .standard ? "切换标准布局" : "切换最近自定义布局"))
+      Text(
+        verbatim: nextSelection.map {
+          "切换到 " + controller.displayName(for: $0, preferences: settings.mobile, library: library)
+        } ?? "暂无最近布局")
     )
     .accessibilityValue(
-      Text(LocalizedStringKey(nextSelection == nil ? "暂无最近布局" : isStandard ? "标准" : "最近"))
+      Text(
+        verbatim: controller.displayName(
+          for: controller.effectiveSelection(preferences: settings.mobile),
+          preferences: settings.mobile, library: library))
     )
     .accessibilityIdentifier("stream-touch-quick-switch")
     .onDisappear {

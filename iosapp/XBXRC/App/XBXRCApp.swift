@@ -154,10 +154,16 @@ struct XBXRCApp: App {
                         preferences: preferences, library: savedTouchLayouts)
                 }
                 .onChange(of: savedTouchLayouts.layouts) { _, _ in
+                    if savedTouchLayouts.hasLoadedLayouts {
+                        settingsStore.mobile.reconcileSavedTouchLayouts(savedTouchLayouts.layouts)
+                    }
                     streamingStore.touchLayout.reconcile(
                         preferences: settingsStore.mobile, library: savedTouchLayouts)
                 }
-                .onChange(of: savedTouchLayouts.hasLoadedLayouts) { _, _ in
+                .onChange(of: savedTouchLayouts.hasLoadedLayouts) { _, loaded in
+                    if loaded {
+                        settingsStore.mobile.reconcileSavedTouchLayouts(savedTouchLayouts.layouts)
+                    }
                     streamingStore.touchLayout.reconcile(
                         preferences: settingsStore.mobile, library: savedTouchLayouts)
                 }

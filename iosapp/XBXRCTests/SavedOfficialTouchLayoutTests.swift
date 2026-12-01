@@ -6,6 +6,85 @@ import XCTest
 
 @MainActor
 final class SavedOfficialTouchLayoutTests: XCTestCase {
+  func testCloudFavoriteRestoresLocalAndUsesDynamicCommands() async throws {
+    let (controller, session, library, _) = try await setup()
+    var preferences = MobilePreferences()
+    preferences.gameTouchLayoutIDs["1"] = "second"
+    controller.beginSession(generation: 2, target: .cloud)
+    controller.setCloudGame(CloudLibraryGame(gameSummary: PCPageFixtures.games[0]), generation: 2)
+    await controller.restoreGameFavorite(preferences: preferences, library: library)
+    XCTAssertEqual(controller.selection, .saved("second"))
+    XCTAssertEqual(controller.cloudDownloadedBundleCount, 0)
+    XCTAssertNil(controller.cloudCatalog)
+    await controller.apply(.init(kind: "showlayout", layoutId: "first-layout", patchBase64: nil))
+    XCTAssertEqual(controller.selection, .saved("first"))
+    XCTAssertNil(controller.loadError)
+    await controller.apply(.init(kind: "hide", layoutId: nil, patchBase64: nil))
+    XCTAssertTrue(controller.isGameHidden)
+    XCTAssertEqual(session.outputState(now: 3), .neutral)
+    _ = await controller.select(.standard, library: library, preferences: preferences)
+    await controller.restoreGameFavorite(preferences: preferences, library: library)
+    XCTAssertEqual(controller.selection, .standard)
+    XCTAssertEqual(
+      controller.nextQuickSelection(preferences: preferences, library: library), .saved("first"))
+  }
+
+  func testCloudFavoriteFailureAndTitleMismatchKeepEffectiveLayout() async throws {
+    let (controller, _, library, client) = try await setup()
+    await client.removeSnapshot("second")
+    var preferences = MobilePreferences()
+    preferences.gameTouchLayoutIDs["1"] = "second"
+    controller.beginSession(generation: 2, target: .cloud)
+    controller.setCloudGame(CloudLibraryGame(gameSummary: PCPageFixtures.games[0]), generation: 2)
+    await controller.restoreGameFavorite(preferences: preferences, library: library)
+    XCTAssertEqual(controller.selection, .standard)
+    XCTAssertNotNil(controller.loadError)
+    let applied = await controller.select(
+      .saved("first"), library: library, preferences: preferences)
+    XCTAssertTrue(applied)
+    let other = CloudLibraryGame(
+      gameSummary: GameSummary(
+        id: "OTHER", titleID: "2", name: "其他游戏",
+        artworkURL: nil, lastPlayedAt: nil, playtimeMinutes: nil, achievementProgress: nil,
+        productID: "OTHER"))
+    controller.setCloudGame(other, generation: 2)
+    await controller.restoreGameFavorite(preferences: preferences, library: library)
+    let mismatched = await controller.select(
+      .saved("first"), library: library, preferences: preferences)
+    XCTAssertFalse(mismatched)
+    XCTAssertEqual(controller.selection, .standard)
+  }
+
+  func testLateFavoriteRestoreCannotReplaceNewSession() async throws {
+    let (controller, _, library, client) = try await setup()
+    await client.blockLoad("second")
+    var preferences = MobilePreferences()
+    preferences.gameTouchLayoutIDs["1"] = "second"
+    controller.beginSession(generation: 2, target: .cloud)
+    controller.setCloudGame(CloudLibraryGame(gameSummary: PCPageFixtures.games[0]), generation: 2)
+    let operation = Task {
+      await controller.restoreGameFavorite(preferences: preferences, library: library)
+    }
+    await client.waitForLoad("second")
+    controller.beginSession(generation: 3, target: .home)
+    await client.releaseLoad("second")
+    await operation.value
+    XCTAssertEqual(controller.selection, .preferences)
+    XCTAssertEqual(controller.input.gamepad, .neutral)
+  }
+
+  func testLocalDynamicCommandRejectsUpdatedResourceRevision() async throws {
+    let (controller, _, library, client) = try await setup()
+    controller.beginSession(generation: 2, target: .cloud)
+    controller.setCloudGame(CloudLibraryGame(gameSummary: PCPageFixtures.games[0]), generation: 2)
+    let applied = await controller.select(.saved("first"), library: library, preferences: .init())
+    XCTAssertTrue(applied)
+    await client.updateRevision("second")
+    await controller.apply(.init(kind: "showlayout", layoutId: "second-layout", patchBase64: nil))
+    XCTAssertEqual(controller.selection, .saved("first"))
+    XCTAssertNotNil(controller.loadError)
+  }
+
   func testCommunityRequestsSurviveCloudAccessFailureAndCancellation() async throws {
     let game = CloudLibraryGame(gameSummary: PCPageFixtures.games[0])
     XCTAssertEqual(game.productID, "HALO00000001")
@@ -335,7 +414,7 @@ final class SavedOfficialTouchLayoutTests: XCTestCase {
     let queried = await calls.values
     XCTAssertFalse(queried.contains { $0.hasPrefix("download:") })
     await assertSelection(
-      .saved("second"), controller: controller, library: library, expected: false)
+      .saved("missing"), controller: controller, library: library, expected: false)
     XCTAssertEqual(controller.selection, .standard)
     await assertSelection(
       .gameBundle("official-cloud"), controller: controller, library: library, expected: true)

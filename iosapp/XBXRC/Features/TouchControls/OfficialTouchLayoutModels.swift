@@ -14,7 +14,8 @@ enum GameTouchLayoutSource: String, Sendable {
   var shortTitle: String { self == .official ? "官方" : "社区" }
 
   static func identify(_ bundleID: String) -> Self {
-    bundleID.hasPrefix("community:better-xcloud") ? .community : .official
+    bundleID.replacingOccurrences(of: "local:", with: "").hasPrefix("community:better-xcloud")
+      ? .community : .official
   }
 }
 
@@ -25,6 +26,12 @@ extension XboxOfficialTouchBundleChoice {
 
 extension XboxSavedTouchLayout {
   var source: GameTouchLayoutSource { .identify(bundleId) }
+  func matches(_ game: CloudLibraryGame) -> Bool {
+    if let titleID = game.xboxTitleID, !titleID.isEmpty { return xboxTitleId == titleID }
+    return productId.caseInsensitiveCompare(game.productID) == .orderedSame
+  }
+  var localBundleID: String { "local:" + bundleId }
+
 }
 
 struct TouchCatalogSourceResult: Sendable {
@@ -136,4 +143,29 @@ struct SavedTouchLayoutGroup: Identifiable {
   let name: String
   let layouts: [XboxSavedTouchLayout]
   var lastUsedAt: UInt64 { layouts.map(\.lastUsedAtMs).max() ?? 0 }
+}
+
+/// 本机资源复用原 Rust 快照，包内身份继续用于游戏动态命令。
+struct SavedTouchLayoutBundle: OfficialTouchBundleProviding {
+  let items: [XboxSavedTouchLayout]
+  let client: any XboxTouchLayoutClient
+  var version: String { items.first?.bundleVersion ?? "" }
+  var choices: [XboxTouchLayoutChoice] {
+    items.map { .init(id: $0.layoutId, name: $0.layoutName, isDefault: $0.isDefault, issues: []) }
+  }
+  func preview(layoutID: String) async throws -> XboxTouchLayoutSnapshot {
+    guard let item = items.first(where: { $0.layoutId == layoutID }) else {
+      throw TouchLayoutError.invalid("请保存游戏请求的布局后重试")
+    }
+    let before = try await client.savedLayouts()
+    guard before.contains(where: { $0.id == item.id && $0.revision == item.revision }) else {
+      throw TouchLayoutError.invalid("本机布局已更新，请重新选择")
+    }
+    let snapshot = try await client.load(id: item.id)
+    let after = try await client.savedLayouts()
+    guard after.contains(where: { $0.id == item.id && $0.revision == item.revision }) else {
+      throw TouchLayoutError.invalid("本机布局已更新，请重新选择")
+    }
+    return snapshot
+  }
 }

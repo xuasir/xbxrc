@@ -9,6 +9,9 @@ struct StreamingControlsOverlay: View {
     let revealSource: StreamingControlsRevealSource
     var autoHideAfter: Duration? = .seconds(5)
     @EnvironmentObject private var settings: AppSettingsStore
+    @EnvironmentObject private var library: SavedTouchLayoutsStore
+    @State private var layoutEditor: StreamingTouchEditorPresentation?
+    @State private var editorTask: Task<Void, Never>?
     @State private var controls = StreamingControlsState()
     @State private var audioMuted = false
     @State private var microphoneEnabled = false
@@ -60,7 +63,7 @@ struct StreamingControlsOverlay: View {
                     HStack(alignment: .center) {
                         rail(
                             height: min(
-                                geometry.size.height * 0.5, capabilities.canPowerOff ? 368 : 324)
+                                geometry.size.height * 0.5, capabilities.canPowerOff ? 412 : 368)
                         ) {
                             operationButtons
                         }
@@ -80,13 +83,38 @@ struct StreamingControlsOverlay: View {
                 StreamingDiagnosticsFloatingPanel(store: store, onClose: resumeDock)
             }
             if controls.surface == .touchLayoutPicker {
-                StreamingTouchLayoutPickerPanel(controller: store.touchLayout, onClose: resumeDock)
+                StreamingTouchLayoutPickerPanel(
+                    controller: store.touchLayout, onClose: resumeDock, onSelected: hideDock)
             }
             if controls.surface == .pictureSheet {
                 StreamingPictureControlsPanel(store: store, onClose: resumeDock)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .fullScreenCover(
+            item: $layoutEditor,
+            onDismiss: {
+                AppOrientationCoordinator.shared.refresh()
+                if controls.surface != .hidden { resumeDock() }
+            }
+        ) { presentation in
+            NavigationStack {
+                switch presentation.kind {
+                case .personal(let template, let appearance):
+                    TouchLayoutEditorView(
+                        template: template, appearance: appearance,
+                        onApply: { id in
+                            let applied = await store.touchLayout.select(
+                                .template(id), library: library, preferences: settings.mobile)
+                            if applied { hideDock() }
+                            return applied
+                        })
+                case .saved(let item):
+                    SavedTouchLayoutPreviewView(item: item, onApplied: hideDock)
+                }
+            }.environment(\.appFloatingNavigationInset, 0).environment(\.appCanvasBounds, nil)
+                .preferredColorScheme(.dark)
+        }
         .accessibilityAction(named: "打开串流控制") { reveal(source: .accessibility) }
         .onChange(of: revealToken) { _, _ in
             guard controls.surface == .hidden || controls.dockVisible else { return }
@@ -165,6 +193,7 @@ struct StreamingControlsOverlay: View {
         .onDisappear {
             cancelAutoHide()
             messageTask?.cancel()
+            editorTask?.cancel()
             store.input.setSuppressed(false)
         }
     }
@@ -177,6 +206,11 @@ struct StreamingControlsOverlay: View {
             ) {
                 cancelAutoHide()
                 controls.present(.touchLayoutPicker)
+            }
+            dockButton(
+                systemName: "hand.draw", label: "调整布局与试按", identifier: "stream-touch-layout-adjust"
+            ) {
+                openLayoutEditor()
             }
             dockButton(
                 systemName: "slider.horizontal.3", label: "画面设置",
@@ -305,6 +339,49 @@ struct StreamingControlsOverlay: View {
         }
         .buttonStyle(.plain).accessibilityLabel(label).accessibilityIdentifier(identifier)
         .accessibilityValue(active ? "已开启" : "")
+    }
+
+    private func openLayoutEditor() {
+        cancelAutoHide()
+        editorTask?.cancel()
+        editorTask = Task { @MainActor in
+            let choice = store.touchLayout.effectiveSelection(preferences: settings.mobile)
+            let presentation: StreamingTouchEditorPresentation
+            switch choice {
+            case .saved(let id):
+                guard let item = library.layouts.first(where: { $0.id == id }) else { return }
+                presentation = .init(kind: .saved(item))
+            case .gameLayout:
+                do {
+                    let item = try await store.touchLayout.saveCurrentGameLayout(library: library)
+                    guard
+                        await store.touchLayout.select(
+                            .saved(item.id), library: library, preferences: settings.mobile)
+                    else { return }
+                    presentation = .init(kind: .saved(item))
+                } catch {
+                    if !Task.isCancelled { message = CloudLibraryDiagnostics.safeError(error) }
+                    return
+                }
+            default:
+                let template: TouchLayoutTemplate?
+                if case .template(let id) = choice {
+                    template = settings.mobile.touchLayoutTemplates.first { $0.id == id }
+                } else {
+                    template = nil
+                }
+                presentation = .init(
+                    kind: .personal(
+                        template,
+                        template?.appearance
+                            ?? .init(
+                                opacity: settings.mobile.touchOpacity,
+                                scale: settings.mobile.touchScale)))
+            }
+            guard !Task.isCancelled, store.isPresentingPlayer else { return }
+            controls.present(.touchLayoutEditor)
+            layoutEditor = presentation
+        }
     }
 
     private func reveal(source: StreamingControlsRevealSource) {
@@ -456,4 +533,13 @@ struct StreamingActivityView: UIViewControllerRepresentable {
 private struct StreamingTraceShareItem: Identifiable {
     let id = UUID()
     let url: URL
+}
+
+private struct StreamingTouchEditorPresentation: Identifiable {
+    enum Kind {
+        case personal(TouchLayoutTemplate?, TouchLayoutAppearance)
+        case saved(XboxSavedTouchLayout)
+    }
+    let id = UUID()
+    let kind: Kind
 }

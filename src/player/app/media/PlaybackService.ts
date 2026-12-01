@@ -130,17 +130,87 @@ export class PlaybackService {
     }
     video.addEventListener('loadedmetadata', onSize)
     video.addEventListener('resize', onSize)
+    const cleanupPlayback = this.bindVideoPlayback(video)
     this.videoListenersCleanup = () => {
       video.removeEventListener('loadedmetadata', onSize)
       video.removeEventListener('resize', onSize)
+      cleanupPlayback()
     }
     this.getContainer().appendChild(video)
     this.beginRenderer(video, this.effectiveSpec())
-    video.play().catch((error) => {
-      if (this.videoElement === video)
-        this.emitter.emit('error', { error })
-    })
     this.startVideoFrameTracking(video)
+  }
+
+  /** 可见性切换导致的播放中断保留原媒体，前台在同一视频元素上续播。 */
+  private bindVideoPlayback(video: HTMLVideoElement): () => void {
+    let hidden = document.hidden
+    let visibilityRevision = 0
+    let pending = false
+    let resumeNeeded = false
+    const report = (reason: string, operation: 'attach' | 'foreground', error?: unknown) => {
+      this.emitter.emit('media.resourcesObserved', {
+        reason,
+        resources: {
+          ...this.snapshotResources(),
+          videoPlayback: {
+            source: 'video.play',
+            operation,
+            visibility: document.visibilityState,
+            visibilityRevision,
+            paused: video.paused,
+            error: error && typeof error === 'object'
+              ? { name: (error as Error).name, message: (error as Error).message }
+              : error === undefined ? undefined : String(error),
+          },
+        },
+      })
+    }
+    const play = async (operation: 'attach' | 'foreground'): Promise<void> => {
+      if (this.videoElement !== video || pending)
+        return
+      if (document.hidden) {
+        resumeNeeded = true
+        report('videoPlaybackDeferred', operation)
+        return
+      }
+      const startedRevision = visibilityRevision
+      pending = true
+      resumeNeeded = false
+      try {
+        await video.play()
+        if (this.videoElement === video && operation === 'foreground')
+          report('videoPlaybackResumed', operation)
+      }
+      catch (error) {
+        if (this.videoElement !== video)
+          return
+        const aborted = error && typeof error === 'object' && (error as Error).name === 'AbortError'
+        if (aborted && (document.hidden || visibilityRevision !== startedRevision)) {
+          resumeNeeded = true
+          report('videoPlaybackInterrupted', operation, error)
+        }
+        else {
+          report('videoPlaybackFailed', operation, error)
+          this.emitter.emit('error', { error })
+        }
+      }
+      finally {
+        pending = false
+        if (this.videoElement === video && resumeNeeded && !document.hidden)
+          void play('foreground')
+      }
+    }
+    const onVisibilityChanged = () => {
+      if (hidden !== document.hidden)
+        visibilityRevision++
+      hidden = document.hidden
+      if (!hidden && resumeNeeded)
+        void play('foreground')
+    }
+    document.addEventListener('visibilitychange', onVisibilityChanged)
+    // 先安装本元素的释放回调，再处理同步抛错或已完成的 play promise。
+    void Promise.resolve().then(() => play('attach'))
+    return () => document.removeEventListener('visibilitychange', onVisibilityChanged)
   }
 
   attachAudioStream(stream: MediaStream): HTMLAudioElement {

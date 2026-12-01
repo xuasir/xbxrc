@@ -293,9 +293,7 @@ struct ControllerTouchSettingsView: View {
         Text("触屏")
       }
       Section("布局与外观") {
-        AppSettingsActionButton("自定义布局") { present(.editor) }
-          .accessibilityIdentifier("controller-touch-customize")
-        AppSettingsActionButton("触屏手柄调整") { present(.adjustment) }
+        AppSettingsActionButton("调整布局与试按") { present() }
           .accessibilityIdentifier("controller-touch-adjust")
         NavigationLink {
           SavedTouchLayoutsView()
@@ -313,12 +311,7 @@ struct ControllerTouchSettingsView: View {
       },
       content: { item in
         NavigationStack {
-          switch item.kind {
-          case .editor:
-            TouchLayoutEditorView(template: item.template, appearance: item.appearance)
-          case .adjustment:
-            TouchLayoutAdjustmentView(template: item.template, appearance: item.appearance)
-          }
+          TouchLayoutEditorView(template: item.template, appearance: item.appearance)
         }
         .environment(\.appFloatingNavigationInset, 0)
         .environment(\.appCanvasBounds, nil)
@@ -327,17 +320,15 @@ struct ControllerTouchSettingsView: View {
     )
   }
 
-  private func present(_ kind: TouchWorkspacePresentation.Kind) {
+  private func present() {
     presentation = TouchWorkspacePresentation(
-      kind: kind, template: settings.mobile.selectedTouchTemplate,
+      template: settings.mobile.selectedTouchTemplate,
       appearance: settings.mobile.selectedTouchAppearance)
   }
 }
 
 private struct TouchWorkspacePresentation: Identifiable {
-  enum Kind { case editor, adjustment }
   let id = UUID()
-  let kind: Kind
   let template: TouchLayoutTemplate?
   let appearance: TouchLayoutAppearance
 }

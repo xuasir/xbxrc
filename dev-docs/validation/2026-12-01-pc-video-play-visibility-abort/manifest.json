@@ -1,0 +1,21 @@
+{
+  "task": "2026-12-01-pc-video-play-visibility-abort",
+  "baselineTrace": "../2026-12-01-pc-log-review-1796116234867/README.md",
+  "ownedFiles": [
+    "src/player/app/media/PlaybackService.ts",
+    "src/player/app/media/PlaybackService.test.ts"
+  ],
+  "createdTemporaryPaths": [],
+  "evidenceDirectory": "/Users/guo.xu/Documents/code/games/xbxrc/dev-docs/validation/2026-12-01-pc-video-play-visibility-abort",
+  "preValidationHashes": {
+    "src/player/app/media/PlaybackService.ts": "beadb85b7dd68b1d7e241e35b8c717453f7d2e4eb53ad17fb17cc0818aa8dc4b",
+    "src/player/app/media/PlaybackService.test.ts": "b18699c3fb8f5dfe64866cb3992efc485844badda1941b35819d4ddbf065075a"
+  },
+  "finalSourceHashes": {
+    "src/player/app/media/PlaybackService.ts": "beadb85b7dd68b1d7e241e35b8c717453f7d2e4eb53ad17fb17cc0818aa8dc4b",
+    "src/player/app/media/PlaybackService.test.ts": "7b857cdef68f333735eaf9045d6cf9e22e1db2f4faf06aa3329514dcd475b819"
+  },
+  "sourcePatchSha256": "6cc21c854b2109f61dc3c6add4ede7c35a51c9cccf491f1499764d25821a52dd",
+  "validationProcessesCompleted": true,
+  "temporaryCleanupCompleted": true
+}

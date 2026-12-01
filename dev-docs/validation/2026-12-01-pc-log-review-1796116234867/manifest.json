@@ -1,0 +1,19 @@
+{
+  "source": "/Users/guo.xu/Library/Logs/com.xuasir.xbxrc/runtime-logs/runtime-trace-1796116234867-1.jsonl",
+  "archive": "/Users/guo.xu/Documents/code/games/xbxrc/dev-docs/validation/2026-12-01-pc-log-review-1796116234867",
+  "temporaryDirectory": "/private/tmp/xbxrc-pc-log-review-20261201-2vysa9lo",
+  "trace": "/private/tmp/xbxrc-pc-log-review-20261201-2vysa9lo/runtime-trace-1796116234867-1.jsonl",
+  "createdTemporaryPaths": [
+    "/private/tmp/xbxrc-pc-log-review-20261201-2vysa9lo/production-health.stdout.json",
+    "/private/tmp/xbxrc-pc-log-review-20261201-2vysa9lo/runtime-trace-1796116234867-1.jsonl"
+  ],
+  "bytes": 8161509,
+  "sha256": "70db91d8487cc1a3be909a960002616b3b42da86763524a0daaa961b4f4e439b",
+  "sourceStableWhileCopying": true,
+  "sourceMtime": "2026-12-01T17:16:06.682603+08:00",
+  "parseErrors": [],
+  "retainedSnapshot": "/Users/guo.xu/Documents/code/games/xbxrc/dev-docs/validation/2026-12-01-pc-log-review-1796116234867/runtime-trace-1796116234867-1.jsonl.gz",
+  "compressedBytes": 1151304,
+  "cleanupCompleted": true,
+  "temporaryBytesRemoved": 8161509
+}

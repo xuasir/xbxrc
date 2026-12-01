@@ -63,6 +63,10 @@ final class StreamingTouchLayoutController: ObservableObject {
   @Published private(set) var cloudDownloadFailures: [String: SectionRequestFailure] = [:]
   @Published private var cloudDownloadedBundles: [String: any OfficialTouchBundleProviding] = [:]
   private let standard: TouchLayout?
+  @Published private(set) var cloudScopeRevision: UInt64 = 0
+  private var favoriteRestoreAttempted = false
+  private var localCloudBundles: [String: SavedTouchLayoutBundle] = [:]
+  private var activeCloudBundleID: String?
   private var sessionGeneration: UInt64?
   private var selectionRevision: UInt64 = 0
   private var savedRevision: String?
@@ -153,6 +157,7 @@ final class StreamingTouchLayoutController: ObservableObject {
     let hadGame = cloudGame != nil
     cancelPendingSelection()
     cloudGame = game
+    cloudScopeRevision &+= 1
     resetCloudResources()
     if hadGame, let standard { commit(standard, assets: .empty, selection: .standard) }
   }
@@ -212,6 +217,9 @@ final class StreamingTouchLayoutController: ObservableObject {
   }
 
   private func resetCloudResources() {
+    favoriteRestoreAttempted = false
+    localCloudBundles = [:]
+    activeCloudBundleID = nil
     cloudCatalogRevision &+= 1
     cloudCatalog = nil
     cloudCatalogLoading = false
@@ -241,6 +249,55 @@ final class StreamingTouchLayoutController: ObservableObject {
   func surfaceClosed() {
     input.cancelAll(reason: "streamLayoutSurfaceClosed")
     session?.releaseTouches()
+  }
+
+  func saveCurrentGameLayout(library: SavedTouchLayoutsStore) async throws -> XboxSavedTouchLayout {
+    guard case .gameLayout(let bundleID, let layoutID) = selection,
+      let bundle = cloudDownloadedBundles[bundleID], let game = cloudGame
+    else {
+      throw TouchLayoutError.invalid("当前游戏布局暂缺")
+    }
+    let generation = sessionGeneration
+    let request = selectionRevision
+    let snapshot = try await bundle.preview(layoutID: layoutID)
+    let prepared = try await PreparedTouchLayout.prepare(snapshot)
+    try await library.save(bundle: bundle, prepared: prepared)
+    guard generation == sessionGeneration, request == selectionRevision,
+      let item = library.layouts.first(where: {
+        $0.matches(game) && $0.layoutId == layoutID && $0.bundleVersion == bundle.version
+          && $0.bundleId
+            == (GameTouchLayoutSource.identify(bundleID) == .community
+              ? "community:better-xcloud" : bundleID)
+      })
+    else { throw StreamingRuntimeError.superseded }
+    return item
+  }
+
+  func restoreGameFavorite(preferences: MobilePreferences, library: SavedTouchLayoutsStore) async {
+    guard streamTarget == .cloud, let game = cloudGame, library.hasLoadedLayouts,
+      !favoriteRestoreAttempted, selection == .standard, pendingSelection == nil
+    else { return }
+    favoriteRestoreAttempted = true
+    guard let titleID = game.xboxTitleID,
+      let item = preferences.favoriteTouchLayout(for: titleID, in: library.layouts)
+    else { return }
+    _ = await select(.saved(item.id), library: library, preferences: preferences)
+  }
+
+  func displayName(
+    for choice: TouchLayoutSelection, preferences: MobilePreferences,
+    library: SavedTouchLayoutsStore
+  ) -> String {
+    switch choice {
+    case .preferences: return preferences.selectedTouchLayoutName
+    case .standard: return "通用 Xbox"
+    case .template(let id):
+      return preferences.touchLayoutTemplates.first { $0.id == id }?.name ?? "个人布局"
+    case .saved(let id): return library.layouts.first { $0.id == id }?.layoutName ?? "游戏布局"
+    case .gameLayout(let bundleID, let layoutID):
+      return cloudDownloadedBundles[bundleID]?.choices.first { $0.id == layoutID }?.name ?? "游戏布局"
+    case .gameBundle(let id): return GameTouchLayoutSource.identify(id).title
+    }
   }
 
   func effectiveSelection(preferences: MobilePreferences) -> TouchLayoutSelection {
@@ -291,7 +348,12 @@ final class StreamingTouchLayoutController: ObservableObject {
   ) -> Bool {
     switch choice {
     case .template(let id): preferences.touchLayoutTemplates.contains { $0.id == id }
-    case .saved(let id): library.isAvailable(id)
+    case .saved(let id):
+      library.isAvailable(id)
+        && (streamTarget == .home
+          || library.layouts.first(where: { $0.id == id }).map { item in
+            cloudGame.map { item.matches($0) } ?? false
+          } == true)
     case .gameLayout(let bundleID, let layoutID):
       streamTarget == .cloud
         && cloudLayoutChoices.contains {
@@ -313,9 +375,13 @@ final class StreamingTouchLayoutController: ObservableObject {
         identity: id, positions: template.positions(for: orientation),
         scale: template.appearance.scale)
     }
-    return .init(
-      identity: savedRevision ?? TouchLayoutTemplate.standardID, scale: preferences.touchScale
-    )
+    let appearance: TouchLayoutAppearance
+    if case .saved(let id) = selection {
+      appearance = preferences.savedTouchAppearance(for: id)
+    } else {
+      appearance = .init(opacity: preferences.touchOpacity, scale: preferences.touchScale)
+    }
+    return .init(identity: savedRevision ?? TouchLayoutTemplate.standardID, scale: appearance.scale)
   }
 
   func opacity(preferences: MobilePreferences) -> Double {
@@ -325,6 +391,7 @@ final class StreamingTouchLayoutController: ObservableObject {
     {
       return template.appearance.opacity
     }
+    if case .saved(let id) = selection { return preferences.savedTouchAppearance(for: id).opacity }
     return preferences.touchOpacity
   }
 
@@ -335,11 +402,13 @@ final class StreamingTouchLayoutController: ObservableObject {
   ) async -> Bool {
     guard
       streamTarget == .cloud
-        ? (next == .standard || next.isGameSelection) : !next.isGameSelection
+        ? (next == .standard || next.isGameSelection
+          || isAvailable(next, preferences: preferences, library: library)) : !next.isGameSelection
     else {
       loadError = "请选择当前会话的布局"
       return false
     }
+    if streamTarget == .cloud { favoriteRestoreAttempted = true }
     selectionRevision &+= 1
     let request = selectionRevision
     let generation = sessionGeneration
@@ -350,7 +419,8 @@ final class StreamingTouchLayoutController: ObservableObject {
     let startedAt = Date()
     trace("touchLayoutPrepareStarted", source: next.source, revision: request)
     do {
-      let prepared: PreparedTouchLayout
+      var prepared: PreparedTouchLayout
+      var localBundle: SavedTouchLayoutBundle?
       var item: XboxSavedTouchLayout?
       var appliedSelection = next
       var resourceRevision: String?
@@ -361,6 +431,21 @@ final class StreamingTouchLayoutController: ObservableObject {
         }
         item = saved
         prepared = try await library.load(saved)
+        if streamTarget == .cloud {
+          let items = library.layouts.filter {
+            $0.xboxTitleId == saved.xboxTitleId && $0.bundleId == saved.bundleId
+              && $0.bundleVersion == saved.bundleVersion && library.isAvailable($0.id)
+          }
+          localBundle = SavedTouchLayoutBundle(items: items, client: library.client)
+          if case .gameLayout(let sourceID, _) = selection,
+            (GameTouchLayoutSource.identify(sourceID) == .community
+              ? "community:better-xcloud" : sourceID) == saved.bundleId,
+            let state = cloudBundleStates[sourceID]
+          {
+            cloudBundleStates[saved.localBundleID] = state
+          }
+          prepared = try applyingState(to: prepared, bundleID: saved.localBundleID)
+        }
       case .template(let id):
         guard preferences.touchLayoutTemplates.contains(where: { $0.id == id }) else {
           throw TouchLayoutError.invalid("自定义模板已删除")
@@ -397,16 +482,23 @@ final class StreamingTouchLayoutController: ObservableObject {
         !next.isGameSelection || catalogRevision == cloudCatalogRevision,
         item.map({ library.isAvailable($0.id, revision: $0.revision) }) ?? true
       else { return false }
+      if let localBundle, let item {
+        localCloudBundles[item.localBundleID] = localBundle
+        activeCloudBundleID = item.localBundleID
+      } else if case .gameLayout(let bundleID, _) = appliedSelection {
+        activeCloudBundleID = bundleID
+      }
       savedRevision = resourceRevision ?? item?.revision
       commit(prepared.layout, assets: prepared.assets, selection: appliedSelection)
       if streamTarget == .cloud {
-        if appliedSelection.isGameSelection { recentGameSelection = appliedSelection }
+        if appliedSelection != .standard { recentGameSelection = appliedSelection }
       } else {
         rememberCustomSelection(effectiveSelection(preferences: preferences))
       }
       pendingSelection = nil
       trace(
         "touchLayoutApplied", source: next.source, revision: request, startedAt: startedAt)
+      if streamTarget == .cloud { startCommands() }
       if let item { await library.markUsed(item.id) }
       return request == selectionRevision && generation == sessionGeneration
     } catch {
@@ -432,6 +524,7 @@ final class StreamingTouchLayoutController: ObservableObject {
   private func loadCloudBundle(
     _ id: String, request: UInt64, generation: UInt64?, catalogRevision: UInt64
   ) async throws -> any OfficialTouchBundleProviding {
+    if streamTarget == .cloud, let local = localCloudBundles[id] { return local }
     guard streamTarget == .cloud, cloudCatalog?.bundles.contains(where: { $0.id == id }) == true,
       let download = cloudDownload
     else { throw TouchLayoutError.invalid("当前游戏的布局来源暂缺") }
@@ -452,6 +545,11 @@ final class StreamingTouchLayoutController: ObservableObject {
   }
 
   func prepareForDeletion(_ id: String) throws {
+    localCloudBundles = localCloudBundles.compactMapValues { bundle in
+      let items = bundle.items.filter { $0.id != id }
+      return items.isEmpty ? nil : SavedTouchLayoutBundle(items: items, client: bundle.client)
+    }
+    if recentGameSelection == .saved(id) { recentGameSelection = nil }
     if recentCustomSelection == .saved(id) {
       recentCustomSelection = nil
       onRecentSelectionChanged?(nil)
@@ -506,6 +604,8 @@ final class StreamingTouchLayoutController: ObservableObject {
   private func commit(
     _ layout: TouchLayout, assets: TouchLayoutAssets, selection: TouchLayoutSelection
   ) {
+    if selection == .standard || selection == .preferences { activeCloudBundleID = nil }
+
     // 资源已准备完成；旧触点、sticky、toggle 和 layer 经同一输出出口释放。
     input.cancelAll(reason: "touchLayoutReplaced")
     session?.releaseTouchesForLayoutChange()
@@ -536,8 +636,12 @@ final class StreamingTouchLayoutController: ObservableObject {
 
   private func startCommands() {
     guard commandTask == nil, !pendingCommands.isEmpty else { return }
-    // show 可早于目录返回；目录准备好后继续消费。
-    if cloudCatalog == nil, pendingCommands.first?.kind.hasPrefix("show") == true { return }
+    // show 可早于目录返回；本机常用包或远端目录就绪后继续消费。
+    if cloudCatalog == nil, activeCloudBundleID == nil,
+      pendingCommands.first?.kind.hasPrefix("show") == true
+    {
+      return
+    }
     let epoch = commandEpoch
     commandTask = Task { @MainActor [weak self] in
       guard let self else { return }
@@ -563,7 +667,7 @@ final class StreamingTouchLayoutController: ObservableObject {
   }
 
   private func rememberState(_ layout: TouchLayout) {
-    guard case .gameLayout(let bundleID, _) = selection, let source = layout.runtimeDocument,
+    guard let bundleID = activeCloudBundleID, let source = layout.runtimeDocument,
       let document = try? JSONDecoder().decode(TouchJSON.self, from: Data(source.utf8)),
       let state = document["_xbxrcRuntime"]?["context"]?["state"]
     else { return }
@@ -605,7 +709,9 @@ final class StreamingTouchLayoutController: ObservableObject {
         rememberState(updated)
       case "showlayout", "showlayoutv2", "showtitledefault":
         let bundleID: String
-        if case .gameLayout(let id, _) = selection {
+        if let id = activeCloudBundleID {
+          bundleID = id
+        } else if case .gameLayout(let id, _) = selection {
           bundleID = id
         } else if case .gameLayout(let id, _) = recentGameSelection {
           bundleID = id
@@ -645,8 +751,12 @@ final class StreamingTouchLayoutController: ObservableObject {
         guard prepared.layout.report.isRunnable else {
           throw TouchLayoutError.invalid("游戏请求的布局能力等待适配")
         }
-        savedRevision = bundle.version + ":" + choice.id
-        let next = TouchLayoutSelection.gameLayout(bundleID: bundleID, layoutID: choice.id)
+        let localItem = localCloudBundles[bundleID]?.items.first { $0.layoutId == choice.id }
+        savedRevision = localItem?.revision ?? bundle.version + ":" + choice.id
+        activeCloudBundleID = bundleID
+        let next =
+          localItem.map { TouchLayoutSelection.saved($0.id) }
+          ?? .gameLayout(bundleID: bundleID, layoutID: choice.id)
         commit(prepared.layout, assets: prepared.assets, selection: next)
         recentGameSelection = next
       default: return

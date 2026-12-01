@@ -43,6 +43,7 @@ struct TouchLayoutSurface: UIViewRepresentable {
   var configuration: TouchLayoutConfiguration? = nil
   var onMoveControl: ((String, CGPoint, CGSize, TouchSurfaceInsets) -> Void)? = nil
   var onEditingChanged: ((Bool) -> Void)? = nil
+  var onSelectControl: ((String) -> Void)? = nil
   var onPress: (() -> Void)? = nil
 
   func makeUIView(context: Context) -> TouchLayoutSurfaceView {
@@ -54,7 +55,11 @@ struct TouchLayoutSurface: UIViewRepresentable {
     view.controlOpacity = Float(opacity)
     view.assets = assets
     view.capturesEmptySpace = capturesEmptySpace
+    if (view.onMoveControl != nil) != (onMoveControl != nil) {
+      view.cancel(reason: "editModeChanged")
+    }
     view.onMoveControl = onMoveControl
+    view.onSelectControl = onSelectControl
     view.onEditingChanged = onEditingChanged
     view.onPress = onPress
     input.setConfiguration(configuration)
@@ -77,6 +82,7 @@ final class TouchLayoutSurfaceView: UIView {
   var capturesEmptySpace = true
   var onMoveControl: ((String, CGPoint, CGSize, TouchSurfaceInsets) -> Void)?
   var onEditingChanged: ((Bool) -> Void)?
+  var onSelectControl: ((String) -> Void)?
   var onPress: (() -> Void)?
   private var draggedControl: (pointer: ObjectIdentifier, id: String, offset: CGPoint)?
   private var selectedControlID: String?
@@ -342,6 +348,7 @@ final class TouchLayoutSurfaceView: UIView {
         let socket = TouchLayoutGeometry.hitTest(point, sockets: input.sockets)
       {
         selectedControlID = socket.id
+        onSelectControl?(socket.id)
         draggedControl = (
           pointer, socket.id,
           CGPoint(x: socket.center.x - point.x, y: socket.center.y - point.y)

@@ -1,0 +1,64 @@
+{
+  "date": "2026-12-01",
+  "branch": "main",
+  "baseCommit": "a7cda524db418838a1405a278ef0c81dcad08af1",
+  "temporaryRoot": "/private/tmp/xbxrc-ios-touch-usability-20261201/r1",
+  "tests": {
+    "contractsPassed": 8,
+    "uiPassed": 3
+  },
+  "processCompletion": "最终构建、两轮测试、格式、lint、边界与截图导出命令已返回exit code 0；初轮构建语法失败已修正。",
+  "simulator": {
+    "id": "BC445E76-02C7-4B6A-997F-8EFE30B15E80",
+    "initialState": "Shutdown",
+    "finalState": "Shutdown",
+    "note": "测试结束已为Shutdown；额外shutdown返回405，状态已确认。"
+  },
+  "sourceHashes": {
+    "iosapp/XBXRC/App/XBXRCApp.swift": "8b74e15ea1cf59544388a8abdf6c952aa31d1af39629c1f625d3e1d922129c85",
+    "iosapp/XBXRC/Features/Controllers/ControllerView.swift": "3e525272abd5af8aaebebf63a5bdc08a931d7025db26cad9d390042da955c995",
+    "iosapp/XBXRC/Features/Settings/MobilePreferences.swift": "e4b32faaf1f26ed165910c1fffc111a2026a90f987e08269f813624415e3282e",
+    "iosapp/XBXRC/Features/TouchControls/OfficialTouchLayoutModels.swift": "065ff4fe670e08aff207e86ea4b86c242b7bac7eb282b9fd590e71405a123a6a",
+    "iosapp/XBXRC/Features/TouchControls/OfficialTouchLayoutPreviewView.swift": "16838aac9c1690c41fc17937778aa752189de557a5b870981830be5045386ed8",
+    "iosapp/XBXRC/Features/TouchControls/OfficialTouchLayoutsView.swift": "7164efe0dc48ed72fe381d4e9cf46d3f40cc2a9b82fb6fddc1cda1d5ffa39dc1",
+    "iosapp/XBXRC/Features/TouchControls/SavedTouchLayoutsView.swift": "9def593a47495f2b01148d8ba5484919fac4fb821b6b250297189d4b63c1d136",
+    "iosapp/XBXRC/Features/TouchControls/TouchLayoutSettingsViews.swift": "e17e4361be79e52833d72e7a8d6e1a4d8a772c5ca3ae484a39551ec09110aef6",
+    "iosapp/XBXRC/Features/TouchControls/TouchLayoutSurface.swift": "e504db96e3884f929dc53575e2c8796ba421f62b871ec00ee891441ab1f1df27",
+    "iosapp/XBXRC/Features/TouchControls/TouchLayoutTemplate.swift": "f208a28280b6b83a00adb7d5b20183aa74eff1699d811cce6d1034fe65c993e5",
+    "iosapp/XBXRC/Platform/Streaming/StreamingControlsOverlay.swift": "3e604ab79de41439347a0bd730c66a231f6a984cf7dba123c31268c0a358656d",
+    "iosapp/XBXRC/Platform/Streaming/StreamingControlsState.swift": "323bcf777518dfe6931e783088012972065c19e05d58c1a28e03bf764c7f9f07",
+    "iosapp/XBXRC/Platform/Streaming/StreamingTouchLayoutController.swift": "db32b8b95938ea5c30dd78e5b9db1dfe4599218ccafb38c73a6528f9028d6cdf",
+    "iosapp/XBXRC/Platform/Streaming/StreamingTouchLayoutPickerPanel.swift": "41bb188489e4921e3f1fadd31f90c6be792d0f03e26e8b74bfef7f37867bd47f",
+    "iosapp/XBXRC/Platform/Streaming/StreamingTouchQuickSwitch.swift": "e4794fd0ca522c4dba603e8849a3959779dc5b908a9626304a6e43e509e20413",
+    "iosapp/XBXRC/Platform/Streaming/TouchGamepadOverlay.swift": "89cb127147d4a96522d81af7bc670640754854006045cf692aa387318fbf56f3",
+    "iosapp/XBXRC/Resources/Localizable.xcstrings": "fbbb731e44fb778ec3964b8a63e5d9532f37a6721fdae6a3dd3ac20a8c027889",
+    "iosapp/XBXRCTests/SavedOfficialTouchLayoutTests.swift": "3852af1c9673ba2881d6fdc87325d4aae1ea1474b411d9c6111056cb7353e28d",
+    "iosapp/XBXRCTests/TouchLayoutCustomizationTests.swift": "c834f6d7bff3f5dd1be75f890d3de9faaa988023c54f47050bde9aa8dc1e81af",
+    "iosapp/XBXRCUITests/SavedOfficialTouchLayoutInteractionTests.swift": "532232870442c8182e01b787185c313faa2d2f0ddb1ff745f5ef344bd5fe2d81",
+    "iosapp/XBXRCUITests/TouchLayoutInteractionTests.swift": "54c01ca64703c087a00c2e1b0d9f78ad8df19cc59b045bc11919969b295e3b1a",
+    "docs/isu/2026-12-01-ios-touch-layout-usability.md": "f5a7adc3fc3304fedc0d14158cb6361efac3bc5d754add2b194614826d3b0f5a",
+    "docs/rfcs/2026-12-01-ios-touch-layout-usability.md": "9404d3373a596a4252ce21f3901c52766abc632a6ab804d807dc6994c9b3aba9",
+    "docs/reports/2026-12-01-ios-touch-layout-usability.md": "ee9e5ffce78f87666e684e7c618ce03f0041a615c4db6022f645decdf0411075"
+  },
+  "retained": [
+    "README.md",
+    "boundary.log",
+    "build-initial.log",
+    "build.log",
+    "home-summary.json",
+    "home.log",
+    "lint.log",
+    "screenshots/cloud-favorite-local-use.png",
+    "screenshots/home-favorite-picker-after-streaming-editor.png",
+    "screenshots/saved-layout-local-favorite-preview.png",
+    "screenshots/unified-layout-restored.png",
+    "screenshots/unified-layout-trial.png",
+    "smoke-summary.json",
+    "smoke.log"
+  ],
+  "preservedSharedCaches": [
+    "target/ios",
+    "target/ios-bindgen",
+    "target/ios-webrtc/137.7151.04/SourcePackages"
+  ]
+}

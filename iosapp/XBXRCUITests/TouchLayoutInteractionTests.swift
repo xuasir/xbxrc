@@ -3,6 +3,51 @@ import XCTest
 
 @MainActor
 final class TouchLayoutInteractionTests: XCTestCase {
+    func testUnifiedLayoutUndoTrialAndSavedAppearanceSmoke() {
+        continueAfterFailure = false
+        XCUIDevice.shared.orientation = .portrait
+        let app = XCUIApplication()
+        app.launchArguments = [
+            "--settings-ui-test", "-AppleLanguages", "(zh-Hans)", "-AppleLocale", "zh_CN",
+        ]
+        app.launch()
+        openTouchSettings(app)
+        app.buttons["controller-touch-adjust"].tap()
+        let a = app.buttons["touch-control-right/inner/1"]
+        XCTAssertTrue(a.waitForExistence(timeout: 5))
+        let initial = a.frame
+        let start = a.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        start.press(forDuration: 0.3, thenDragTo: start.withOffset(CGVector(dx: -45, dy: -25)))
+        XCTAssertLessThan(a.frame.midX, initial.midX - 25)
+        app.buttons["touch-template-undo"].tap()
+        XCTAssertEqual(a.frame.midX, initial.midX, accuracy: 3)
+        start.press(forDuration: 0.3, thenDragTo: start.withOffset(CGVector(dx: -45, dy: -25)))
+        let adjusted = a.frame
+        app.buttons["touch-template-test-mode"].tap()
+        let trialStart = a.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        trialStart.press(
+            forDuration: 0.3, thenDragTo: trialStart.withOffset(CGVector(dx: 35, dy: 0)))
+        XCTAssertEqual(a.frame.midX, adjusted.midX, accuracy: 3)
+        save(app, "unified-layout-trial")
+        app.buttons["touch-template-test-mode"].tap()
+        app.buttons["touch-workspace-settings"].tap()
+        app.sliders["touch-opacity"].adjust(toNormalizedSliderPosition: 0.4)
+        let opacity = app.staticTexts["touch-opacity-value"].label
+        app.buttons["touch-workspace-settings"].tap()
+        app.buttons["touch-template-save"].tap()
+        XCTAssertTrue(app.buttons["controller-touch-adjust"].waitForExistence(timeout: 5))
+        app.terminate()
+        app.launchArguments.append("--preserve-settings-ui-test")
+        app.launch()
+        openTouchSettings(app)
+        app.buttons["controller-touch-adjust"].tap()
+        XCTAssertTrue(a.waitForExistence(timeout: 5))
+        XCTAssertEqual(a.frame.midX, adjusted.midX, accuracy: 3)
+        app.buttons["touch-workspace-settings"].tap()
+        XCTAssertEqual(app.staticTexts["touch-opacity-value"].label, opacity)
+        save(app, "unified-layout-restored")
+    }
+
     func testControllerPagesExposeTouchAndExternalGamepadControls() {
         continueAfterFailure = false
         XCUIDevice.shared.orientation = .portrait
@@ -99,7 +144,7 @@ final class TouchLayoutInteractionTests: XCTestCase {
         XCTAssertFalse(app.buttons["controller-touch-playground"].exists)
         XCTAssertTrue(app.buttons["controller-touch-adjust"].exists)
         save(app, "touch-template-settings")
-        app.buttons["controller-touch-customize"].tap()
+        app.buttons["controller-touch-adjust"].tap()
         let a = app.buttons["touch-control-right/inner/1"]
         XCTAssertTrue(a.waitForExistence(timeout: 5))
         assertActualTouchViewport(app)
@@ -113,16 +158,18 @@ final class TouchLayoutInteractionTests: XCTestCase {
         app.buttons["touch-template-save"].tap()
         let picker = app.buttons["controller-touch-layout"]
         XCTAssertTrue(picker.waitForExistence(timeout: 5))
-        app.buttons["controller-touch-customize"].tap()
+        app.buttons["controller-touch-adjust"].tap()
         XCTAssertTrue(a.waitForExistence(timeout: 5))
         XCTAssertLessThan(a.frame.midX, before.midX - 30)
         app.buttons["touch-workspace-back"].tap()
+        if app.buttons["放弃调整"].exists { app.buttons["放弃调整"].tap() }
         picker.tap()
         app.buttons["通用 Xbox"].tap()
-        app.buttons["controller-touch-customize"].tap()
+        app.buttons["controller-touch-adjust"].tap()
         XCTAssertTrue(a.waitForExistence(timeout: 5))
         XCTAssertEqual(a.frame.midX, before.midX, accuracy: 3)
         app.buttons["touch-workspace-back"].tap()
+        if app.buttons["放弃调整"].exists { app.buttons["放弃调整"].tap() }
         picker.tap()
         app.buttons["自定义布局 1"].tap()
         app.buttons["controller-touch-adjust"].tap()
@@ -142,7 +189,7 @@ final class TouchLayoutInteractionTests: XCTestCase {
         XCTAssertFalse(size.exists)
         assertActualTouchViewport(app)
         save(app, "touch-template-adjusted-full-viewport")
-        app.buttons["touch-appearance-save"].tap()
+        app.buttons["touch-template-save"].tap()
         app.terminate()
         app.launchArguments.append("--preserve-settings-ui-test")
         app.launch()
@@ -156,6 +203,7 @@ final class TouchLayoutInteractionTests: XCTestCase {
         save(app, "touch-template-restored-after-relaunch")
         size.adjust(toNormalizedSliderPosition: 0)
         app.buttons["touch-workspace-back"].tap()
+        if app.buttons["放弃调整"].exists { app.buttons["放弃调整"].tap() }
         app.buttons["controller-touch-adjust"].tap()
         app.buttons["touch-workspace-settings"].tap()
         XCTAssertTrue(size.waitForExistence(timeout: 5))
@@ -174,7 +222,7 @@ final class TouchLayoutInteractionTests: XCTestCase {
         ]
         app.launch()
         openTouchSettings(app)
-        app.buttons["controller-touch-customize"].tap()
+        app.buttons["controller-touch-adjust"].tap()
         let portrait = app.buttons["touch-preview-orientation-portrait"]
         XCTAssertTrue(portrait.waitForExistence(timeout: 5))
         if portrait.isEnabled { portrait.tap() }
@@ -224,13 +272,14 @@ final class TouchLayoutInteractionTests: XCTestCase {
         start.press(forDuration: 0.3, thenDragTo: start.withOffset(CGVector(dx: -40, dy: -35)))
         XCTAssertLessThan(a.frame.midX, originalX - 20)
         app.buttons["touch-workspace-back"].tap()
-        app.buttons["controller-touch-customize"].tap()
+        if app.buttons["放弃调整"].exists { app.buttons["放弃调整"].tap() }
+        app.buttons["controller-touch-adjust"].tap()
         XCTAssertTrue(portrait.waitForExistence(timeout: 5))
         if portrait.isEnabled { portrait.tap() }
         assertActualTouchViewport(app)
         XCTAssertEqual(a.frame.midX, originalX, accuracy: 3)
         app.buttons["touch-template-save"].tap()
-        app.buttons["controller-touch-customize"].tap()
+        app.buttons["controller-touch-adjust"].tap()
         app.buttons["touch-workspace-settings"].tap()
         XCTAssertTrue(app.buttons["touch-template-delete"].waitForExistence(timeout: 5))
         app.buttons["touch-template-delete"].tap()
@@ -244,7 +293,7 @@ final class TouchLayoutInteractionTests: XCTestCase {
         XCTAssertTrue(app.buttons["primary-navigation-controller"].waitForExistence(timeout: 10))
         app.buttons["primary-navigation-controller"].tap()
         if app.buttons["section-touch"].exists { app.buttons["section-touch"].tap() }
-        XCTAssertTrue(app.buttons["controller-touch-customize"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["controller-touch-adjust"].waitForExistence(timeout: 5))
     }
 
     private func assertActualTouchViewport(_ app: XCUIApplication) {

@@ -13,7 +13,7 @@ struct GameTouchLayoutsLink: View {
         AppIconView(.touch).foregroundStyle(AppThemePalette.brand)
         VStack(alignment: .leading, spacing: 4) {
           Text("查看游戏布局").appFont(.body, weight: .semibold)
-          Text("保存游戏适配布局，用于 Home 串流")
+          Text("试按、保存并设为此游戏常用")
             .appFont(.caption).foregroundStyle(AppThemePalette.textSecondary)
           if library.layouts.contains(where: { $0.productId == game.productID }) {
             Text("已保存到本机").appFont(.caption).foregroundStyle(AppThemePalette.brand)
@@ -35,6 +35,9 @@ struct OfficialTouchLayoutsView: View {
   @EnvironmentObject private var cloud: CloudLibraryStore
   @EnvironmentObject private var library: SavedTouchLayoutsStore
   @EnvironmentObject private var settings: AppSettingsStore
+  @State private var showsMoreSources = false
+  @State private var savedPreview: XboxSavedTouchLayout?
+  private var savedItems: [XboxSavedTouchLayout] { library.layouts.filter { $0.matches(game) } }
   @State private var catalog: OfficialTouchCatalog?
   @State private var querying = false
   @State private var queryError: SectionRequestFailure?
@@ -49,52 +52,72 @@ struct OfficialTouchLayoutsView: View {
         AppAccountRequestNotice()
         VStack(alignment: .leading, spacing: 8) {
           Text(verbatim: game.name).appFont(.section, weight: .semibold)
-          Text("保存后可在 Home 串流菜单中切换布局。")
+          Text("保存后设为此游戏常用，串流时即可使用。")
             .appFont(.caption).foregroundStyle(AppThemePalette.textSecondary)
         }.padding(.bottom, 8)
-        if !auth.isSignedIn {
-          Text("登录后查看游戏触屏布局").appFont(.body)
-        } else if querying {
-          ProgressView("正在查询游戏布局").frame(minHeight: 80)
-        } else if let queryError {
-          GameTouchRequestFailure(
-            error: queryError, title: "游戏触屏布局", identifier: "official-touch-query"
-          ) { queryRevision += 1 }
-        } else if let catalog {
-          ForEach(catalog.sources.filter { $0.failure != nil }, id: \.source.rawValue) {
-            source in
-            if let failure = source.failure {
-              GameTouchRequestFailure(
-                error: failure, title: source.source.title,
-                identifier: "game-touch-source-\(source.source.rawValue)"
-              ) { queryRevision += 1 }
+        if !savedItems.isEmpty {
+          VStack(alignment: .leading, spacing: 12) {
+            Text("本机布局").appFont(.section, weight: .semibold)
+            ForEach(savedItems) { item in
+              SavedTouchLayoutRow(item: item, onPreview: { savedPreview = item })
             }
           }
-          if catalog.bundles.isEmpty && catalog.sources.allSatisfy({ $0.failure == nil }) {
-            VStack(alignment: .leading, spacing: 8) {
-              Text("此游戏暂无可用的手柄布局").appFont(.body)
-              if game.supportedInputTypes.contains(where: {
-                $0.lowercased().contains("nativetouch")
-              }) {
-                Text("游戏提供原生触屏操作，本机布局库使用手柄映射布局。")
-                  .appFont(.caption).foregroundStyle(
-                    AppThemePalette.textSecondary)
+          Button(showsMoreSources ? "收起更多布局" : "查找更多布局") { showsMoreSources.toggle() }
+            .frame(minHeight: 44).accessibilityIdentifier("game-touch-more-layouts")
+        }
+        if savedItems.isEmpty || showsMoreSources {
+          if !auth.isSignedIn {
+            Text("登录后查看游戏触屏布局").appFont(.body)
+          } else if querying {
+            ProgressView("正在查询游戏布局").frame(minHeight: 80)
+          } else if let queryError {
+            GameTouchRequestFailure(
+              error: queryError, title: "游戏触屏布局", identifier: "official-touch-query"
+            ) { queryRevision += 1 }
+          } else if let catalog {
+            ForEach(catalog.sources.filter { $0.failure != nil }, id: \.source.rawValue) {
+              source in
+              if let failure = source.failure {
+                GameTouchRequestFailure(
+                  error: failure, title: source.source.title,
+                  identifier: "game-touch-source-\(source.source.rawValue)"
+                ) { queryRevision += 1 }
               }
-              Button("重新查询") { queryRevision += 1 }.frame(minHeight: 44)
-            }.accessibilityIdentifier("official-touch-empty")
-          }
-          ForEach(catalog.bundles) { descriptor in
-            GameTouchBundleCards(
-              game: game, titleID: catalog.titleID, descriptor: descriptor
-            )
-            .id("\(queryIdentity):\(descriptor.id)")
+            }
+            if catalog.bundles.isEmpty && catalog.sources.allSatisfy({ $0.failure == nil }) {
+              VStack(alignment: .leading, spacing: 8) {
+                Text("此游戏暂无可用的手柄布局").appFont(.body)
+                if game.supportedInputTypes.contains(where: {
+                  $0.lowercased().contains("nativetouch")
+                }) {
+                  Text("游戏提供原生触屏操作，本机布局库使用手柄映射布局。")
+                    .appFont(.caption).foregroundStyle(
+                      AppThemePalette.textSecondary)
+                }
+                Button("重新查询") { queryRevision += 1 }.frame(minHeight: 44)
+              }.accessibilityIdentifier("official-touch-empty")
+            }
+            ForEach(catalog.bundles) { descriptor in
+              GameTouchBundleCards(
+                game: game, titleID: catalog.titleID, descriptor: descriptor
+              )
+              .id("\(queryIdentity):\(descriptor.id)")
+            }
           }
         }
       }.padding(AppLayoutPolicy.pageInset)
         .frame(maxWidth: AppLayoutPolicy.contentMaximumWidth, alignment: .leading).frame(
           maxWidth: .infinity)
     }.appThemeCanvas().appPageToolbar("游戏触屏布局").appInformationTypography()
-      .task(id: queryIdentity) { await queryCatalog() }
+      .onAppear { if savedItems.isEmpty { showsMoreSources = true } }
+      .task(id: "\(queryIdentity):\(showsMoreSources)") {
+        if savedItems.isEmpty || showsMoreSources { await queryCatalog() }
+      }
+      .fullScreenCover(
+        item: $savedPreview, onDismiss: { AppOrientationCoordinator.shared.refresh() }
+      ) {
+        SavedTouchLayoutPreviewView(item: $0)
+      }
       .appRefreshable { await queryCatalog(refresh: true) }
       .toolbar {
         ToolbarItem(placement: .topBarTrailing) {
@@ -240,6 +263,7 @@ private struct GameTouchLayoutCard: View {
   let context: GameTouchLayoutContext
   @EnvironmentObject private var auth: AuthStore
   @EnvironmentObject private var library: SavedTouchLayoutsStore
+  @EnvironmentObject private var settings: AppSettingsStore
   @State private var saving = false
   @State private var capabilityIssues: [String] = []
   @State private var errorMessage: String?
@@ -247,6 +271,9 @@ private struct GameTouchLayoutCard: View {
   @State private var previewContext: GameTouchLayoutContext?
   @State private var saveButtonWidth: CGFloat = 110
   private var saved: XboxSavedTouchLayout? { context.saved(in: library.layouts) }
+  private var isFavorite: Bool {
+    saved.map { settings.mobile.gameTouchLayoutIDs[$0.xboxTitleId] == $0.id } ?? false
+  }
   var body: some View {
     VStack(alignment: .leading, spacing: 8) {
       ZStack(alignment: .trailing) {
@@ -258,7 +285,7 @@ private struct GameTouchLayoutCard: View {
               Text(verbatim: context.choice.name).appFont(.body, weight: .semibold)
                 .lineLimit(1)
               if context.choice.isDefault {
-                Text("默认布局").appFont(.caption).foregroundStyle(
+                Text("包内默认").appFont(.caption).foregroundStyle(
                   AppThemePalette.brand
                 )
                 .fixedSize()
@@ -273,7 +300,8 @@ private struct GameTouchLayoutCard: View {
                 saved == nil
                   ? "尚未保存"
                   : saved?.bundleVersion == context.bundle.version
-                    ? "已保存到本机" : "有新版本可更新"
+                    ? isFavorite ? "此游戏常用" : "已保存到本机"
+                    : "有新版本可更新"
               )
               .appFont(.caption)
               .foregroundStyle(
@@ -289,14 +317,26 @@ private struct GameTouchLayoutCard: View {
         }
         .buttonStyle(.plain).disabled(saving)
         .accessibilityIdentifier("game-touch-preview-\(context.id)")
-        Button(action: saveLayout) {
+        Button(action: {
+          if let saved, saved.bundleVersion == context.bundle.version {
+            if settings.mobile.gameTouchLayoutIDs[saved.xboxTitleId] == saved.id {
+              previewContext = context
+            } else {
+              settings.mobile.setFavoriteTouchLayout(saved)
+            }
+          } else {
+            saveLayout()
+          }
+        }) {
           if saving {
             ProgressView()
           } else {
             Text(
               saved == nil
                 ? "保存到本机"
-                : saved?.bundleVersion == context.bundle.version ? "重新保存" : "更新布局")
+                : saved?.bundleVersion == context.bundle.version
+                  ? isFavorite ? "试按布局" : "设为常用"
+                  : "更新布局")
           }
         }
         .buttonStyle(AppContentCapsuleButtonStyle()).frame(minHeight: 44)

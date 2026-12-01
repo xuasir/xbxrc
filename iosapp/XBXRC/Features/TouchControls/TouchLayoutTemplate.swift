@@ -176,3 +176,59 @@ extension MobilePreferences {
         }
     }
 }
+
+/// 一次拖动或滑块手势只记录一次，撤销保留另一方向及其余按键。
+struct TouchLayoutEditHistory {
+    var draft: TouchLayoutTemplate
+    private let original: TouchLayoutTemplate
+    private var previous: [TouchLayoutTemplate] = []
+    private var changeStart: TouchLayoutTemplate?
+    var canUndo: Bool { !previous.isEmpty }
+    var hasChanges: Bool { draft != original }
+
+    init(_ template: TouchLayoutTemplate) {
+        draft = template
+        original = template
+    }
+    mutating func beginChange() { if changeStart == nil { changeStart = draft } }
+    mutating func endChange() {
+        guard let before = changeStart else { return }
+        changeStart = nil
+        guard before != draft else { return }
+        previous.append(before)
+        if previous.count > 32 { previous.removeFirst() }
+    }
+    mutating func undo() {
+        endChange()
+        if let before = previous.popLast() { draft = before }
+    }
+    mutating func resetControl(_ id: String, orientation: TouchLayoutOrientation) {
+        beginChange()
+        if orientation == .landscape {
+            draft.landscape.removeValue(forKey: id)
+        } else {
+            draft.portrait.removeValue(forKey: id)
+        }
+        endChange()
+    }
+}
+
+extension MobilePreferences {
+    func favoriteTouchLayout(for titleID: String, in layouts: [XboxSavedTouchLayout])
+        -> XboxSavedTouchLayout?
+    {
+        guard let id = gameTouchLayoutIDs[titleID] else { return nil }
+        return layouts.first { $0.id == id && $0.xboxTitleId == titleID }
+    }
+    mutating func setFavoriteTouchLayout(_ item: XboxSavedTouchLayout) {
+        gameTouchLayoutIDs[item.xboxTitleId] = item.id
+    }
+    mutating func reconcileSavedTouchLayouts(_ layouts: [XboxSavedTouchLayout]) {
+        let identities = Dictionary(uniqueKeysWithValues: layouts.map { ($0.id, $0.xboxTitleId) })
+        gameTouchLayoutIDs = gameTouchLayoutIDs.filter { identities[$0.value] == $0.key }
+        savedTouchAppearances = savedTouchAppearances.filter { identities[$0.key] != nil }
+    }
+    func savedTouchAppearance(for id: String) -> TouchLayoutAppearance {
+        savedTouchAppearances[id] ?? .init(opacity: touchOpacity, scale: touchScale)
+    }
+}

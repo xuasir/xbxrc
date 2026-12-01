@@ -58,27 +58,205 @@ const config: RendererRuntimeConfig = { enabled: true, pipelineType: 'video', mo
 async function flush(): Promise<void> {
   for (let i = 0; i < 8; i++) await Promise.resolve()
 }
-function fixture(fallback = false) {
+function fixture(fallback = false, configureVideo?: (video: Video) => void) {
   mocks.resources.length = 0
   const elements: Video[] = []
-  vi.stubGlobal('document', { createElement: () => {
+  const page = Object.assign(new EventTarget(), { hidden: false, visibilityState: 'visible', createElement: () => {
     const video = new Video()
     if (fallback)
       Object.assign(video, { requestVideoFrameCallback: undefined })
+    configureVideo?.(video)
     elements.push(video)
     return video
   } })
+  vi.stubGlobal('document', page)
   const emitter = new TypedEventEmitter<PlayerEvents>()
   const input = { addProcessedFrame: vi.fn(), observeFrameFeedbackAvailability: vi.fn() }
   const service = new PlaybackService(() => ({ appendChild: vi.fn() } as unknown as HTMLElement), input as unknown as InputService, emitter, config, deriveRendererAttachSpec(config))
   const stream = {} as MediaStream
-  return { elements, emitter, service, input, stream }
+  const setHidden = (hidden: boolean) => {
+    page.hidden = hidden
+    page.visibilityState = hidden ? 'hidden' : 'visible'
+    page.dispatchEvent(new Event('visibilitychange'))
+  }
+  return { elements, emitter, service, input, stream, page, setHidden }
 }
 
 afterEach(() => {
   vi.useRealTimers()
   vi.unstubAllGlobals()
   vi.restoreAllMocks()
+})
+
+describe('video playback visibility interruptions', () => {
+  it('defers hidden startup and resumes the same video once when it becomes visible', async () => {
+    const { service, stream, elements, emitter, setHidden } = fixture()
+    const resources = vi.fn()
+    const errors = vi.fn()
+    emitter.on('media.resourcesObserved', resources)
+    emitter.on('error', errors)
+    setHidden(true)
+    service.attachVideoStream(stream)
+    await flush()
+    expect(elements[0]!.play).toHaveBeenCalledTimes(0)
+    expect(resources).toHaveBeenCalledWith(expect.objectContaining({ reason: 'videoPlaybackDeferred' }))
+    setHidden(false)
+    setHidden(false)
+    await flush()
+    expect(elements[0]!.play).toHaveBeenCalledTimes(1)
+    expect(elements).toHaveLength(1)
+    expect(mocks.resources).toHaveLength(1)
+    expect(resources).toHaveBeenCalledWith(expect.objectContaining({ reason: 'videoPlaybackResumed', resources: expect.objectContaining({ videoPlayback: expect.objectContaining({ source: 'video.play', operation: 'foreground', visibility: 'visible' }) }) }))
+    expect(errors).toHaveBeenCalledTimes(0)
+    service.destroy()
+  })
+
+  it('keeps a background-aborted play local and resumes without replacing its media or renderer', async () => {
+    let reject!: (error: unknown) => void
+    const { service, stream, elements, emitter, setHidden } = fixture(false, video => video.play.mockReturnValueOnce(new Promise<void>((_resolve, fail) => {
+      reject = fail
+    })))
+    const resources = vi.fn()
+    const errors = vi.fn()
+    emitter.on('media.resourcesObserved', resources)
+    emitter.on('error', errors)
+    service.attachVideoStream(stream)
+    await flush()
+    setHidden(true)
+    reject(new DOMException('The operation was aborted.', 'AbortError'))
+    await flush()
+    expect(errors).toHaveBeenCalledTimes(0)
+    expect(elements[0]!.play).toHaveBeenCalledTimes(1)
+    expect(resources).toHaveBeenCalledWith(expect.objectContaining({ reason: 'videoPlaybackInterrupted', resources: expect.objectContaining({ videoPlayback: expect.objectContaining({ visibility: 'hidden', error: { name: 'AbortError', message: 'The operation was aborted.' } }) }) }))
+    setHidden(false)
+    await flush()
+    expect(elements[0]!.play).toHaveBeenCalledTimes(2)
+    expect(elements[0]!.srcObject).toBe(stream)
+    expect(mocks.resources).toHaveLength(1)
+    expect(mocks.resources[0]!.destroy).toHaveBeenCalledTimes(0)
+    service.destroy()
+  })
+
+  it('resumes a late background rejection after visibility has already returned and coalesces pending requests', async () => {
+    let reject!: (error: unknown) => void
+    const { service, stream, elements, emitter, setHidden } = fixture(false, video => video.play.mockReturnValueOnce(new Promise<void>((_resolve, fail) => {
+      reject = fail
+    })))
+    const errors = vi.fn()
+    emitter.on('error', errors)
+    service.attachVideoStream(stream)
+    await flush()
+    setHidden(true)
+    setHidden(false)
+    setHidden(false)
+    expect(elements[0]!.play).toHaveBeenCalledTimes(1)
+    reject(new DOMException('The operation was aborted.', 'AbortError'))
+    await flush()
+    expect(elements[0]!.play).toHaveBeenCalledTimes(2)
+    expect(errors).toHaveBeenCalledTimes(0)
+    service.destroy()
+  })
+
+  it('preserves an AbortError with unchanged visibility as a terminal playback error', async () => {
+    const failure = new DOMException('The operation was aborted.', 'AbortError')
+    const { service, stream, elements, emitter, setHidden } = fixture(false, video => video.play.mockRejectedValue(failure))
+    const errors = vi.fn()
+    const resources = vi.fn()
+    emitter.on('error', errors)
+    emitter.on('media.resourcesObserved', resources)
+    service.attachVideoStream(stream)
+    await flush()
+    expect(errors).toHaveBeenCalledExactlyOnceWith({ error: failure })
+    expect(resources).toHaveBeenCalledWith(expect.objectContaining({ reason: 'videoPlaybackFailed', resources: expect.objectContaining({ videoPlayback: expect.objectContaining({ source: 'video.play', visibility: 'visible' }) }) }))
+    setHidden(true)
+    setHidden(false)
+    await flush()
+    expect(elements[0]!.play).toHaveBeenCalledTimes(1)
+    service.destroy()
+  })
+
+  it('preserves autoplay permission failures across a background transition', async () => {
+    let reject!: (error: unknown) => void
+    const { service, stream, emitter, setHidden } = fixture(false, video => video.play.mockReturnValueOnce(new Promise<void>((_resolve, fail) => {
+      reject = fail
+    })))
+    const failure = new DOMException('Autoplay requires a user gesture.', 'NotAllowedError')
+    const errors = vi.fn()
+    emitter.on('error', errors)
+    service.attachVideoStream(stream)
+    await flush()
+    setHidden(true)
+    reject(failure)
+    await flush()
+    expect(errors).toHaveBeenCalledExactlyOnceWith({ error: failure })
+    service.destroy()
+  })
+
+  it('terminates a failed foreground retry after the visibility interruption', async () => {
+    let reject!: (error: unknown) => void
+    const failure = new DOMException('The operation was aborted.', 'AbortError')
+    const { service, stream, elements, emitter, setHidden } = fixture(false, video => video.play.mockReturnValueOnce(new Promise<void>((_resolve, fail) => {
+      reject = fail
+    })).mockRejectedValue(failure))
+    const errors = vi.fn()
+    emitter.on('error', errors)
+    service.attachVideoStream(stream)
+    await flush()
+    setHidden(true)
+    reject(failure)
+    await flush()
+    setHidden(false)
+    await flush()
+    expect(elements[0]!.play).toHaveBeenCalledTimes(2)
+    expect(errors).toHaveBeenCalledExactlyOnceWith({ error: failure })
+    service.destroy()
+  })
+
+  it.each(['rebuild', 'stop'])('releases visibility listeners and discards old play results after %s', async (action) => {
+    let reject!: (error: unknown) => void
+    let first = true
+    const { service, stream, elements, emitter, setHidden, page } = fixture(false, (video) => {
+      if (first)
+        video.play.mockReturnValueOnce(new Promise<void>((_resolve, fail) => { reject = fail }))
+      first = false
+    })
+    const remove = vi.spyOn(page, 'removeEventListener')
+    const errors = vi.fn()
+    emitter.on('error', errors)
+    service.attachVideoStream(stream)
+    await flush()
+    setHidden(true)
+    if (action === 'rebuild')
+      service.rebuildVideoPlayback()
+    else service.destroy()
+    reject(new DOMException('The operation was aborted.', 'AbortError'))
+    await flush()
+    setHidden(false)
+    await flush()
+    expect(elements[0]!.play).toHaveBeenCalledTimes(1)
+    expect(remove).toHaveBeenCalledWith('visibilitychange', expect.any(Function))
+    expect(errors).toHaveBeenCalledTimes(0)
+    if (action === 'rebuild')
+      expect(elements[1]!.play).toHaveBeenCalledTimes(1)
+    service.destroy()
+    expect(remove.mock.calls.filter(call => call[0] === 'visibilitychange')).toHaveLength(elements.length)
+  })
+
+  it('reports synchronous play failures with the same operation provenance', async () => {
+    const failure = new Error('videoPlaybackUnavailable')
+    const { service, stream, emitter } = fixture(false, video => video.play.mockImplementation(() => {
+      throw failure
+    }))
+    const errors = vi.fn()
+    const resources = vi.fn()
+    emitter.on('error', errors)
+    emitter.on('media.resourcesObserved', resources)
+    service.attachVideoStream(stream)
+    await flush()
+    expect(errors).toHaveBeenCalledExactlyOnceWith({ error: failure })
+    expect(resources).toHaveBeenCalledWith(expect.objectContaining({ reason: 'videoPlaybackFailed', resources: expect.objectContaining({ videoPlayback: expect.objectContaining({ source: 'video.play', operation: 'attach' }) }) }))
+    service.destroy()
+  })
 })
 
 describe('playback resource ownership', () => {

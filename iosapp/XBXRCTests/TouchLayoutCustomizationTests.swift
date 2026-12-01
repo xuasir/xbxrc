@@ -5,6 +5,53 @@ import XCTest
 
 @MainActor
 final class TouchLayoutCustomizationTests: XCTestCase {
+    func testGameFavoriteAndAppearancePersistAndReconcileSavedIdentity() throws {
+        let suite = "XBXRC.TouchFavorites.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let item = XboxSavedTouchLayout(
+            id: "official:bundle:default", productId: "GAME", xboxTitleId: "1",
+            gameName: "游戏", bundleId: "bundle", bundleVersion: "1", layoutId: "default",
+            layoutName: "操作",
+            isDefault: true, contentHash: "hash", revision: "rev", savedAtMs: 1, lastUsedAtMs: 0,
+            byteCount: 1)
+        let store = AppSettingsStore(defaults: defaults)
+        store.mobile.setFavoriteTouchLayout(item)
+        store.mobile.savedTouchAppearances[item.id] = .init(opacity: 0.4, scale: 1.2)
+        let restored = AppSettingsStore(defaults: defaults)
+        XCTAssertEqual(restored.mobile.favoriteTouchLayout(for: "1", in: [item])?.id, item.id)
+        XCTAssertNil(restored.mobile.favoriteTouchLayout(for: "2", in: [item]))
+        XCTAssertEqual(restored.mobile.savedTouchAppearance(for: item.id).scale, 1.2)
+        restored.mobile.reconcileSavedTouchLayouts([])
+        XCTAssertTrue(restored.mobile.gameTouchLayoutIDs.isEmpty)
+        XCTAssertTrue(restored.mobile.savedTouchAppearances.isEmpty)
+    }
+
+    func testDraftHistoryCoalescesDragAndRestoresOnlySelectedControl() {
+        let a = "right/inner/1"
+        let b = "left/outer/1"
+        var draft = TouchLayoutTemplate(name: "我的布局")
+        draft.setPosition(CGPoint(x: 0.8, y: 0.5), for: a, orientation: .portrait)
+        draft.setPosition(CGPoint(x: 0.2, y: 0.5), for: b, orientation: .portrait)
+        draft.setPosition(CGPoint(x: 0.7, y: 0.6), for: a, orientation: .landscape)
+        var history = TouchLayoutEditHistory(draft)
+        history.beginChange()
+        for x in [0.7, 0.6, 0.5] {
+            history.draft.setPosition(CGPoint(x: x, y: 0.5), for: a, orientation: .portrait)
+        }
+        history.endChange()
+        XCTAssertTrue(history.canUndo)
+        history.undo()
+        XCTAssertEqual(history.draft, draft)
+        XCTAssertFalse(history.canUndo)
+        history.resetControl(a, orientation: .portrait)
+        XCTAssertNil(history.draft.portrait[a])
+        XCTAssertEqual(history.draft.portrait[b], draft.portrait[b])
+        XCTAssertEqual(history.draft.landscape, draft.landscape)
+        history.undo()
+        XCTAssertFalse(history.hasChanges)
+    }
+
     func testTemplatesPersistBothOrientationsAndIndependentAppearance() throws {
         let suite = "XBXRC.TouchTemplates.\(UUID().uuidString)"
         let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))

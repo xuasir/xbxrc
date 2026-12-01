@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-01",
+  "deletedRoot": "/private/tmp/xbxrc-ios-touch-usability-20261201/r1",
+  "processCheck": "通过本轮命令完成回执确认构建、测试、格式和导出已结束；沙箱ps受限采用完成回执。",
+  "removedFileCount": 4958,
+  "allocatedBytesBefore": 711131136,
+  "availableBytesBefore": 75366400000,
+  "availableBytesAfter": 76185600000,
+  "observedAvailableDeltaBytes": 819200000,
+  "pathAbsent": true,
+  "simulatorFinalState": "Shutdown",
+  "retained": "5张截图、测试摘要、构建/测试诊断与源码指纹；共享SDK/Rust缓存和应用数据。"
+}

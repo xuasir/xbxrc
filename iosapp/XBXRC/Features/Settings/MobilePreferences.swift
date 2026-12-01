@@ -57,6 +57,8 @@ struct MobilePreferences: Codable, Equatable, Sendable {
     var touchScale = 1.0
     var touchLayoutTemplates: [TouchLayoutTemplate] = []
     var recentCustomTouchLayoutID: String?
+    var gameTouchLayoutIDs: [String: String] = [:]
+    var savedTouchAppearances: [String: TouchLayoutAppearance] = [:]
     var picture = MobilePicturePreferences()
     var menuShortcut: MobileMenuShortcut = .menuView
     var customMenuButtons: [MobileShortcutButton]?
@@ -97,6 +99,20 @@ struct MobilePreferences: Codable, Equatable, Sendable {
         value.videoFit = MobileVideoFormat(rawValue: videoFit)?.rawValue ?? "fit"
         value.picture = picture.normalized()
         value.gamepadBindings = MobileControlBinding.normalized(gamepadBindings)
+        value.gameTouchLayoutIDs = Dictionary(
+            uniqueKeysWithValues:
+                gameTouchLayoutIDs.sorted { $0.key < $1.key }.filter {
+                    UInt64($0.key) != nil && $0.key.count <= 20
+                        && TouchLayoutSelection.fromPersistentID($0.value).map {
+                            if case .saved = $0 { return true }
+                            return false
+                        } == true
+                }.prefix(100).map { ($0.key, $0.value) })
+        value.savedTouchAppearances = Dictionary(
+            uniqueKeysWithValues:
+                savedTouchAppearances.sorted { $0.key < $1.key }.filter {
+                    TouchLayoutSelection.fromPersistentID($0.key) != nil
+                }.prefix(200).map { ($0.key, $0.value.normalized()) })
         value.touchLayoutTemplates = TouchLayoutTemplate.normalized(touchLayoutTemplates)
         value.touchLayoutID = UUID(uuidString: touchLayoutID)?.uuidString ?? touchLayoutID
         // 旧测试目录身份继续回到标准布局，本地模板按有效身份恢复。
@@ -171,6 +187,8 @@ extension MobilePreferences {
         gamepadBindings = value(.gamepadBindings, gamepadBindings)
         touchLayoutID = value(.touchLayoutID, touchLayoutID)
         recentCustomTouchLayoutID = value(.recentCustomTouchLayoutID, recentCustomTouchLayoutID)
+        gameTouchLayoutIDs = value(.gameTouchLayoutIDs, gameTouchLayoutIDs)
+        savedTouchAppearances = value(.savedTouchAppearances, savedTouchAppearances)
         touchScale = value(.touchScale, touchScale)
         touchLayoutTemplates =
             (try? c.decode(

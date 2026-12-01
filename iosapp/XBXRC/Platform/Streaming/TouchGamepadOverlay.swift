@@ -4,6 +4,7 @@ import SwiftUI
 struct TouchGamepadOverlay: View {
     let input: StreamInputSession
     @EnvironmentObject private var settings: AppSettingsStore
+    @EnvironmentObject private var library: SavedTouchLayoutsStore
     @ObservedObject private var layout: StreamingTouchLayoutController
     @State private var isSuppressed: Bool
 
@@ -41,6 +42,9 @@ struct TouchGamepadOverlay: View {
         .ignoresSafeArea()
         .allowsHitTesting(!isSuppressed)
         .onAppear { layout.bind(to: input) }
+        .task(id: "\(layout.cloudScopeRevision):\(library.hasLoadedLayouts)") {
+            await layout.restoreGameFavorite(preferences: settings.mobile, library: library)
+        }
         .onReceive(input.$isSuppressed.removeDuplicates()) { suppressed in
             isSuppressed = suppressed
             if suppressed { layout.input.cancelAll(reason: "inputSuppressed") }

@@ -30,7 +30,7 @@ struct OfficialTouchLayoutPreviewView: View {
           configuration: .init(identity: prepared.id, scale: settings.mobile.touchScale),
           preparedLayout: prepared, onBack: saveAndClose,
           backIdentifier: "official-touch-preview-close",
-          backLabel: canSave ? "保存并退出" : "退出预览", saving: saving,
+          backLabel: canSave ? "保存并返回" : "退出预览", saving: saving,
           saveDisabled: !canSave || library.isSaving,
           backDisabled: canSave && library.isSaving
         ) {
@@ -42,6 +42,17 @@ struct OfficialTouchLayoutPreviewView: View {
               .appFont(.caption)
           }
           Text("触摸按键体验布局").appFont(.caption)
+          if let item = library.layouts.first(where: {
+            $0.layoutId == choice.id && $0.bundleVersion == bundle.version
+              && $0.gameName == gameName
+          }) {
+            AppSettingsActionButton(
+              settings.mobile.gameTouchLayoutIDs[item.xboxTitleId] == item.id
+                ? "此游戏常用" : "设为此游戏常用"
+            ) {
+              settings.mobile.setFavoriteTouchLayout(item)
+            }.accessibilityIdentifier("official-touch-preview-favorite")
+          }
           if !prepared.layout.report.issues.isEmpty {
             Text(canSave ? "已加载可用操作" : "布局等待适配").appFont(.bodySmall)
             ForEach(prepared.layout.report.diagnosticMessages, id: \.self) { message in

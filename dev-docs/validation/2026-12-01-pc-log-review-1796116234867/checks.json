@@ -1,0 +1,57 @@
+{
+  "status": "PASS",
+  "minimalVerification": {
+    "jsonArtifactsParsed": 6,
+    "jsonlRows": 3597,
+    "sequenceContiguous": true,
+    "compressedSnapshotSha256Matches": true,
+    "attempts": 3,
+    "freezes": 2,
+    "freezeDurationSeconds": 2.313,
+    "samplingUnavailableCount": 0,
+    "workerStopsAcknowledgedAndCleared": 3,
+    "workerStopBeforeFlush": true,
+    "sourceRetained": true
+  },
+  "analysisCommands": [
+    {
+      "name": "summarize_runtime_trace.py --json",
+      "runs": 1,
+      "exitCode": 0
+    },
+    {
+      "name": "trace_production_health_report.py --fail-on-gate --require-clean-ending",
+      "runs": 1,
+      "exitCode": 2,
+      "meaning": "recorded media/steady/frame-supply quality gate FAIL"
+    },
+    {
+      "name": "trace_browser_webrtc_behavior_report.py --require-stability",
+      "runs": 1,
+      "exitCode": 2,
+      "meaning": "same production stability quality gate FAIL"
+    }
+  ],
+  "cleanup": {
+    "analysisProcessesCompleted": true,
+    "temporaryDirectory": "/private/tmp/xbxrc-pc-log-review-20261201-2vysa9lo",
+    "removedPaths": [
+      "/private/tmp/xbxrc-pc-log-review-20261201-2vysa9lo/production-health.stdout.json",
+      "/private/tmp/xbxrc-pc-log-review-20261201-2vysa9lo/runtime-trace-1796116234867-1.jsonl"
+    ],
+    "temporaryDirectoryRemoved": true,
+    "logicalBytesRemoved": 8161509,
+    "freeBytesBefore": 75776000000,
+    "freeBytesAfter": 75776000000,
+    "retainedFiles": [
+      "README.md",
+      "browser-behavior.json",
+      "evidence-anchors.json",
+      "facts.json",
+      "manifest.json",
+      "production-health.json",
+      "runtime-trace-1796116234867-1.jsonl.gz",
+      "trace-summary.json"
+    ]
+  }
+}

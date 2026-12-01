@@ -1,0 +1,47 @@
+{
+  "status": "PASS",
+  "validation": [
+    {
+      "command": "pnpm exec vitest run src/player/app/media/PlaybackService.test.ts src/player/infra/render/realtime-frame-copy-contract.test.ts --reporter=verbose",
+      "exitCode": 0,
+      "runs": 1,
+      "files": 2,
+      "tests": 25,
+      "newRegressionCases": 9
+    },
+    {
+      "command": "pnpm lint:fix",
+      "exitCode": 0,
+      "runs": 2,
+      "initialExitCode": 1,
+      "initialFailure": "five single-line multiple-statement lint diagnostics; corrected before tests"
+    },
+    {
+      "command": "pnpm typecheck",
+      "exitCode": 0,
+      "runs": 1
+    },
+    {
+      "command": "git diff --check -- src/player/app/media/PlaybackService.ts src/player/app/media/PlaybackService.test.ts docs/project-task.md",
+      "exitCode": 0
+    }
+  ],
+  "evidenceFiles": [
+    "README.md",
+    "lint-fix-initial.log",
+    "lint-fix.log",
+    "manifest.json",
+    "source.patch",
+    "targeted-tests.log",
+    "typecheck.log"
+  ],
+  "cleanup": {
+    "createdTemporaryPaths": [],
+    "processesCompleted": true,
+    "logicalBytesRemoved": 0,
+    "freeBytes": 77414400000,
+    "originalTraceRetained": true,
+    "sharedCachesRetained": true
+  },
+  "physicalAcceptance": "Validation Pending: user restarts desktop app and switches visibility during connection"
+}
