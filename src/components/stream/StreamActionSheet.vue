@@ -19,6 +19,7 @@ interface StreamActionSheetProps {
   eyebrow?: string
   items: readonly StreamActionItem[]
   error?: string
+  hint?: string
 }
 
 const props = withDefaults(defineProps<StreamActionSheetProps>(), {
@@ -96,6 +97,9 @@ onBeforeUnmount(() => {
           <p v-if="error" class="stream-action-sheet__error" role="alert">
             {{ error }}
           </p>
+          <p v-if="hint" class="stream-action-sheet__hint">
+            {{ hint }}
+          </p>
 
           <div class="stream-action-sheet__list" data-nav-scroll-container>
             <Focusable
@@ -119,6 +123,10 @@ onBeforeUnmount(() => {
     </div>
   </Transition>
 </template>
+
+<style scoped>
+.stream-action-sheet__hint { margin: 0 0 12px; font-size: 13px; line-height: 1.6; color: var(--color-text-secondary); }
+</style>
 
 <style scoped>
 .stream-action-sheet__error { margin: 0 16px 12px; color: var(--ui-status-danger); font-size: 13px; line-height: 1.5; }

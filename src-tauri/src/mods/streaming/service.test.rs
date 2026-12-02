@@ -1,9 +1,10 @@
 use super::{
     apply_streaming_preferences, build_console_ready_snapshot, build_fallback_progress_snapshot,
     build_smartglass_ready_candidates, build_startup_diagnostic_summary_fallback,
-    classify_startup_error_kind_fallback, is_startup_error_retryable_fallback, map_auth_error,
-    map_domain_progress_snapshot, parse_audio_bitrate_preference, parse_bitrate_preference,
-    parse_codec_preference, parse_runtime_preference, startup_error_message_key, SessionFlowError,
+    classify_startup_error_kind_fallback, is_startup_error_retryable_fallback,
+    load_hosts_for_console_ready, map_auth_error, map_domain_progress_snapshot,
+    parse_audio_bitrate_preference, parse_bitrate_preference, parse_codec_preference,
+    parse_runtime_preference, power_on_home_console, startup_error_message_key, SessionFlowError,
     StreamingStartupErrorKind, StreamingStartupPhase,
 };
 use crate::mods::data::DataHostSummary;
@@ -19,6 +20,200 @@ use xbox_streaming::{
     SessionFlowStartupErrorKind as DomainStartupErrorKind, SessionPhase as DomainSessionPhase,
     SessionProgressSnapshot as DomainSessionProgressSnapshot,
 };
+use xbox_webapi::{NetworkErrorKind, WebApiError};
+
+#[tokio::test]
+async fn home_console_wake_resolves_command_identity_for_all_target_aliases() {
+    let cache = tokio::sync::Mutex::new(None);
+    let mut fetch_count = 0;
+    let mut command_count = 0;
+    for target_id in ["stream-id", "command-id", "device-id"] {
+        let accepted = power_on_home_console(
+            &cache,
+            target_id,
+            async || {
+                fetch_count += 1;
+                Ok(vec![
+                    DataHostSummary {
+                        id: Some("other-command-id".into()),
+                        server_id: Some("other-stream-id".into()),
+                        ..Default::default()
+                    },
+                    DataHostSummary {
+                        id: Some("command-id".into()),
+                        server_id: Some("stream-id".into()),
+                        device_id: Some("device-id".into()),
+                        ..Default::default()
+                    },
+                ])
+            },
+            async |command_id| {
+                assert_eq!(command_id, "command-id");
+                command_count += 1;
+                Ok(command_count < 3)
+            },
+        )
+        .await
+        .unwrap();
+        assert_eq!(accepted, command_count < 3);
+    }
+    assert_eq!(fetch_count, 1);
+    assert_eq!(command_count, 3);
+}
+
+#[tokio::test]
+async fn home_console_wake_accepts_single_identity_and_skips_empty_command_id() {
+    for host in [
+        DataHostSummary {
+            id: Some("console-id".into()),
+            ..Default::default()
+        },
+        DataHostSummary {
+            server_id: Some("console-id".into()),
+            ..Default::default()
+        },
+        DataHostSummary {
+            device_id: Some("console-id".into()),
+            ..Default::default()
+        },
+        DataHostSummary {
+            id: Some(" \n ".into()),
+            server_id: Some(" console-id ".into()),
+            ..Default::default()
+        },
+    ] {
+        let cache = tokio::sync::Mutex::new(None);
+        let accepted = power_on_home_console(
+            &cache,
+            "console-id",
+            async || Ok(vec![host]),
+            async |command_id| {
+                assert_eq!(command_id, "console-id");
+                Ok(true)
+            },
+        )
+        .await
+        .unwrap();
+        assert!(accepted);
+    }
+}
+
+#[tokio::test]
+async fn home_console_wake_reports_missing_target_before_sending_command() {
+    let cache = tokio::sync::Mutex::new(None);
+    for target_id in ["unknown-stream-id", " \n "] {
+        let error = power_on_home_console(
+            &cache,
+            target_id,
+            async || {
+                Ok(vec![DataHostSummary {
+                    id: Some("command-id".into()),
+                    server_id: Some("stream-id".into()),
+                    ..Default::default()
+                }])
+            },
+            async |_| panic!("身份缺失应在发送命令前返回错误"),
+        )
+        .await
+        .unwrap_err();
+        let hint = error.startup_hint.unwrap();
+        assert_eq!(hint.kind, DomainStartupErrorKind::Target);
+        assert!(hint.retryable);
+        assert_eq!(hint.diagnostic_summary, "homeCommandIdentityMissing");
+    }
+}
+
+#[tokio::test]
+async fn home_console_wake_preserves_query_and_command_errors() {
+    let cache = tokio::sync::Mutex::new(None);
+    let error = power_on_home_console(
+        &cache,
+        "stream-id",
+        async || Err(WebApiError::http_with_code(401, "Unauthorized", "raw-response").into()),
+        async |_| panic!("主机查询失败应在发送命令前返回错误"),
+    )
+    .await
+    .unwrap_err();
+    assert_eq!(error.status, Some(401));
+    assert_eq!(
+        error.startup_hint.unwrap().kind,
+        DomainStartupErrorKind::Auth
+    );
+    assert!(cache.lock().await.is_none());
+
+    let error = power_on_home_console(
+        &cache,
+        "stream-id",
+        async || {
+            Ok(vec![DataHostSummary {
+                id: Some("command-id".into()),
+                server_id: Some("stream-id".into()),
+                ..Default::default()
+            }])
+        },
+        async |command_id| {
+            assert_eq!(command_id, "command-id");
+            Err(
+                WebApiError::http_with_code(400, "WaitingForServerToRegister", "raw-response")
+                    .into(),
+            )
+        },
+    )
+    .await
+    .unwrap_err();
+    assert_eq!(error.status, Some(400));
+    assert!(error.message.contains("WaitingForServerToRegister"));
+}
+
+#[tokio::test]
+async fn console_ready_query_preserves_auth_failure_without_caching_it() {
+    let cache = tokio::sync::Mutex::new(None);
+    let error = load_hosts_for_console_ready(&cache, async || {
+        Err(WebApiError::http_with_code(401, "Unauthorized", "raw-response").into())
+    })
+    .await
+    .unwrap_err();
+
+    assert_eq!(error.status, Some(401));
+    assert!(error.body.is_none());
+    assert!(!error.message.contains("raw-response"));
+    let hint = error.startup_hint.unwrap();
+    assert_eq!(hint.kind, DomainStartupErrorKind::Auth);
+    assert!(!hint.retryable);
+    let summary: serde_json::Value = serde_json::from_str(&hint.diagnostic_summary).unwrap();
+    assert_eq!(summary["statusCode"], 401);
+    assert_eq!(summary["serviceCode"], "Unauthorized");
+    assert!(cache.lock().await.is_none());
+}
+
+#[tokio::test]
+async fn console_ready_query_can_retry_network_failure_and_cache_empty_success() {
+    let cache = tokio::sync::Mutex::new(None);
+    let error = load_hosts_for_console_ready(&cache, async || {
+        Err(WebApiError::network_kind(NetworkErrorKind::Timeout).into())
+    })
+    .await
+    .unwrap_err();
+
+    let hint = error.startup_hint.unwrap();
+    assert_eq!(hint.kind, DomainStartupErrorKind::Network);
+    assert!(hint.retryable);
+    let summary: serde_json::Value = serde_json::from_str(&hint.diagnostic_summary).unwrap();
+    assert_eq!(summary["networkErrorKind"], "timeout");
+    assert!(cache.lock().await.is_none());
+
+    let hosts = load_hosts_for_console_ready(&cache, async || Ok(Vec::new()))
+        .await
+        .unwrap();
+    assert!(hosts.is_empty());
+
+    let cached = load_hosts_for_console_ready(&cache, async || {
+        panic!("成功返回的空列表应命中缓存");
+    })
+    .await
+    .unwrap();
+    assert!(cached.is_empty());
+}
 
 #[test]
 fn context_request_failure_preserves_status_kind_and_safe_diagnostics() {

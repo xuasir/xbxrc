@@ -1,5 +1,7 @@
 # iOS Trace 完善度审计
 
+> 2026-12-02 证据精简：本地保留报告入口、必要摘要与诊断；历史验收明细按[清理记录](../2026-12-02-dev-docs-evidence-cleanup/README.md)收尾。下文的原始数量、哈希和采集过程对应[清理前版本](https://github.com/xuasir/xbxrc/tree/5e887ac37222ca4e86decbd5c596cf7d957f785f/dev-docs/validation/2026-11-20-ios-trace-completeness-audit)。
+
 审计日期：2026-11-20。范围为当前工作区的 Swift Trace writer、串流埋点、Rust/Swift 调用边界和两个 Python 分析器。结论来自源码审计、17 项既有分析器测试及隔离故障注入；本轮运行时代码保持原样。
 
 **现有 Trace 已覆盖应用与串流主流程。落盘可靠性、轻量记录、采样口径和性能门禁存在明确缺口，精确卡顿与恢复效果分析需要先补齐这些环节。** 日志交付沿现有设置页导出，目标目录为项目 `runtime-logs/ios`。

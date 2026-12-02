@@ -1005,12 +1005,13 @@ describe.each(['webgl2', 'webgl2_sr'] as const)('%s decoded-only fallback integr
     })
     const createElement = document.createElement.bind(document)
     document.createElement = ((tag: string) => tag === 'video' ? video : createElement(tag)) as typeof document.createElement
-    Object.assign(document, { documentElement: { appendChild: vi.fn() } })
+    const pageEvents = new EventTarget()
+    Object.assign(document, { documentElement: { appendChild: vi.fn() }, hidden: false, visibilityState: 'visible', addEventListener: pageEvents.addEventListener.bind(pageEvents), removeEventListener: pageEvents.removeEventListener.bind(pageEvents) })
     const emitter = new TypedEventEmitter<PlayerEvents>()
     const observations = vi.fn()
     emitter.on('media.resourcesObserved', observations)
     const cfg = { ...config, sharpness: 3, brightness: 110, superResolutionEnabled: kind === 'webgl2_sr', superResolutionOutputWidth: 1920, superResolutionOutputHeight: 1080, mode: 'webgl2' as const, pipelineType: 'webgl2' as const }
-    const service = new PlaybackService(() => ({ appendChild: vi.fn() } as unknown as HTMLElement), { addProcessedFrame: vi.fn() } as unknown as InputService, emitter, cfg, deriveRendererAttachSpec(cfg))
+    const service = new PlaybackService(() => ({ appendChild: vi.fn() } as unknown as HTMLElement), { addProcessedFrame: vi.fn(), observeFrameFeedbackAvailability: vi.fn() } as unknown as InputService, emitter, cfg, deriveRendererAttachSpec(cfg))
     const flush = async () => {
       for (let i = 0; i < 12; i++)
         await Promise.resolve()

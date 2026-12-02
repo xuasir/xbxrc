@@ -1,0 +1,30 @@
+{
+  "command": "pnpm exec vitest run src/player/app/input/input-worker-runtime.test.ts src/player/infra/render/render-worker-frame-source.test.ts src/streaming/runtime/browser-runtime-profile.test.ts src/player/app/stats/audio-stats.test.ts --reporter=json --outputFile=<temporaryDirectory>/vitest.json",
+  "exitCode": 0,
+  "runs": 1,
+  "tests": 22,
+  "passed": 22,
+  "failed": 0,
+  "files": [
+    {
+      "path": "src/streaming/runtime/browser-runtime-profile.test.ts",
+      "status": "passed",
+      "tests": 6
+    },
+    {
+      "path": "src/player/app/input/input-worker-runtime.test.ts",
+      "status": "passed",
+      "tests": 7
+    },
+    {
+      "path": "src/player/app/stats/audio-stats.test.ts",
+      "status": "passed",
+      "tests": 4
+    },
+    {
+      "path": "src/player/infra/render/render-worker-frame-source.test.ts",
+      "status": "passed",
+      "tests": 5
+    }
+  ]
+}

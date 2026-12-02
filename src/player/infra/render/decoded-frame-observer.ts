@@ -2,6 +2,7 @@ import type { DecodedFrameSupplyObservation } from '../../domain/media'
 import type { DecodedFrameDelivery, DecodedFrameWorkerTiming } from './decoded-video-frame-reader'
 import { LatencyWindow } from '../../../shared/latency-window'
 import { DecodedFrameClock, FRAME_CLOCK_QUANTIZATION_MS } from './decoded-frame-clock'
+import { FrameDeliveryBudget } from './frame-delivery-budget'
 import { FrameSupplyDiagnostics } from './frame-supply-diagnostics'
 
 export const DECODED_FRAME_DELIVERY_BUDGET_MS = 50
@@ -13,6 +14,7 @@ export class DecodedFrameObserver {
   receivedFrames = 0
   readonly clock = new DecodedFrameClock()
   private readonly diagnostics = new FrameSupplyDiagnostics()
+  private readonly deliveryBudget = new FrameDeliveryBudget()
   private unknownClockCount = 0
   private adjustedClockCount = 0
   private framePixelFormat?: VideoPixelFormat | null
@@ -57,7 +59,7 @@ export class DecodedFrameObserver {
       diagnostics: this.diagnostics.snapshot(),
       ackDeliveryStatus: this.workerTiming?.lastAckDeliveryStatus,
       framePixelFormat: this.framePixelFormat,
-      deliveryBudgetMs: DECODED_FRAME_DELIVERY_BUDGET_MS,
+      deliveryBudgetMs: this.deliveryBudget.budgetMs,
       workerReadFrames: this.workerTiming?.readCount ?? 0,
       workerSentFrames: this.workerTiming?.sentCount ?? 0,
       workerOverwriteCount: this.workerTiming?.overwriteCount ?? 0,
@@ -79,6 +81,7 @@ export class DecodedFrameObserver {
 
   accept(frame: VideoFrame, consume: (frame: VideoFrame, delivery: DecodedFrameDelivery) => void, workerTiming?: DecodedFrameWorkerTiming): void {
     const receivedAtMs = performance.now()
+    const deliveryBudgetMs = this.deliveryBudget.observe(frame.timestamp)
     this.framePixelFormat = frame.format
     const receivedAtEpochMs = performance.timeOrigin + receivedAtMs
     const receiveIntervalMs = this.lastReceivedAtMs === undefined ? 0 : receivedAtMs - this.lastReceivedAtMs
@@ -123,7 +126,7 @@ export class DecodedFrameObserver {
             this.timing.transfer.record(Math.max(0, transferMs))
             readFinishedAtEpochMs = finished + (sent.atMs - sentAtEpochMs)
             // 有界误差下只释放年龄下界已超预算的帧。
-            stale = receivedAtEpochMs - readFinishedAtEpochMs - sent.uncertaintyMs > DECODED_FRAME_DELIVERY_BUDGET_MS
+            stale = receivedAtEpochMs - readFinishedAtEpochMs - sent.uncertaintyMs > deliveryBudgetMs
           }
           else { clockReason = 'outsideCalibration' }
         }

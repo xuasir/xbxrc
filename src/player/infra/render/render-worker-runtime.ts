@@ -3,11 +3,12 @@ import type { TrackProcessorConstructor } from './decoded-video-frame-reader'
 import type { RenderCapturePixels, RenderWorkerCommand, RenderWorkerReply, RenderWorkerSnapshot, SerializableRenderConfig } from './render-worker-protocol'
 import { RenderWorkerFrameSource } from './render-worker-frame-source'
 import { sameFrameScope } from './render-worker-protocol'
+import { WebglAsyncCapture } from './webgl-async-capture'
 import { readWebglDefaultFramebufferToPixels } from './webgl-frame-capture'
 import { WebGLFrameProcessor } from './webgl-frame-processor'
 
 interface WorkerEndpoint { postMessage: (message: RenderWorkerReply, transfer?: Transferable[]) => void }
-interface CaptureBatch { scope: RenderWorkerSnapshot['scope'], abort: AbortController, requests: Set<number> }
+interface CaptureBatch { scope: RenderWorkerSnapshot['scope'], abort: AbortController, requests: Set<number>, renderEpoch: number }
 
 /** GL、候选、截图和诊断存储全部在同一个 Render 执行域内修改。 */
 export class RenderWorkerRuntime {
@@ -22,6 +23,7 @@ export class RenderWorkerRuntime {
   private sampleTimer?: ReturnType<typeof setTimeout>
   private readonly captures = new Map<number, CaptureBatch>()
   private captureBatch?: CaptureBatch
+  private readonly captureReader = new WebglAsyncCapture()
   private readonly captureDraws = new Map<number, ReturnType<typeof setTimeout>>()
   private nextCaptureDraw = 0
   private nextAggregateAtMs = 0
@@ -66,6 +68,7 @@ export class RenderWorkerRuntime {
     try {
       if (command.type === 'configure') {
         if (command.revision > this.revision) {
+          this.cancelCaptures()
           this.revision = command.revision
           this.config = command.config
           this.processor?.configure(this.ownedConfig(command.config))
@@ -76,6 +79,7 @@ export class RenderWorkerRuntime {
         this.snapshotInFlight = false
       }
       else if (command.type === 'pause') {
+        this.cancelCaptures()
         this.source.pause()
       }
       else if (command.type === 'capture') {
@@ -112,7 +116,10 @@ export class RenderWorkerRuntime {
       remove: () => {},
       requestCaptureDraw: callback => this.requestCaptureDraw(callback),
       cancelCaptureDraw: id => this.cancelCaptureDraw(id),
-      capture: (gl, width, height) => ({ ...readWebglDefaultFramebufferToPixels(gl, width, height), frameSequence: this.processor?.captureFrameSequence }),
+      capture: (gl, width, height, signal) => {
+        const frameSequence = this.processor?.captureFrameSequence
+        return this.captureReader.read(gl, width, height, signal).then(frame => frame ? { ...frame, frameSequence } : null)
+      },
     })
     this.processor = processor
     try {
@@ -158,7 +165,7 @@ export class RenderWorkerRuntime {
       this.captures.set(requestId, this.captureBatch)
       return
     }
-    const batch: CaptureBatch = { scope, abort: new AbortController(), requests: new Set([requestId]) }
+    const batch: CaptureBatch = { scope, abort: new AbortController(), requests: new Set([requestId]), renderEpoch: this.processor.renderEpoch }
     this.captureBatch = batch
     this.captures.set(requestId, batch)
     try {
@@ -166,9 +173,9 @@ export class RenderWorkerRuntime {
       const requestIds = [...batch.requests]
       if (!requestIds.length)
         return
-      if (!this.stopped && sameFrameScope(scope, this.scope) && !batch.abort.signal.aborted && frame) {
-        // 读回已经在 draw 的同步 turn 完成；跨域仅在显式截图时交接 RGBA。
-        const result = { type: 'captureResult' as const, scope, requestId: requestIds[0]!, requestIds, renderEpoch: this.processor.renderEpoch, frameSequence: frame.frameSequence }
+      if (!this.stopped && sameFrameScope(scope, this.scope) && batch.renderEpoch === this.processor.renderEpoch && !batch.abort.signal.aborted && frame) {
+        // PBO提交绑定绘制turn，读回完成后交接该批次的固定帧身份。
+        const result = { type: 'captureResult' as const, scope, requestId: requestIds[0]!, requestIds, renderEpoch: batch.renderEpoch, frameSequence: frame.frameSequence }
         let image: ImageBitmap | undefined
         let captureCanvas: OffscreenCanvas | undefined
         try {
@@ -212,6 +219,7 @@ export class RenderWorkerRuntime {
       batch.abort.abort()
     this.captures.clear()
     this.captureBatch = undefined
+    this.captureReader.dispose()
   }
 
   private collect(): RenderWorkerSnapshot {
@@ -231,6 +239,11 @@ export class RenderWorkerRuntime {
       context: this.processor?.snapshotContext() ?? { contextLost: null, contextAttributes: null },
       link: this.source.snapshotLink(),
       observation: { ...this.observation },
+    }
+    const readback = this.captureReader.snapshot()
+    if (readback.requests > 0) {
+      snapshot.resources.captureReadback = readback
+      snapshot.resources.gpuObjects += readback.gpuObjects
     }
     const elapsed = performance.now() - started
     this.observation.snapshots++
@@ -264,6 +277,7 @@ export class RenderWorkerRuntime {
     if (!this.scope || this.stopped || this.failed)
       return
     this.failed = true
+    this.cancelCaptures()
     this.endpoint.postMessage({ type: 'failed', scope: this.scope, renderEpoch: this.renderEpoch, reason })
   }
 

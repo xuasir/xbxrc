@@ -1,0 +1,21 @@
+{
+  "status": "PASS",
+  "checks": {
+    "archivedJsonParsed": true,
+    "baselineSha256MatchesArchive": true,
+    "baselineRows": true,
+    "cleanerTargetAndCompletedEnding": true,
+    "currentDefaultLogDirectoryAbsent": true,
+    "baselineStopResourceRelease": true,
+    "summaryRowCountAndExpectedGate": true,
+    "reportLocalLinks": true,
+    "taskRegistration": true,
+    "temporaryDirectoryAbsent": true
+  },
+  "scriptExitCodes": {
+    "summary": 0,
+    "productionHealth": 2,
+    "browserBehavior": 2
+  },
+  "validationScope": "一次解析、原始哈希、关键退出与清理证据校验；本轮业务源码变更为0"
+}

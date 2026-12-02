@@ -1,5 +1,7 @@
 # iOS 导航、背景与页面留白修订
 
+> 2026-12-02 证据精简：本地保留报告入口、必要摘要与诊断；历史验收明细按[清理记录](../2026-12-02-dev-docs-evidence-cleanup/README.md)收尾。下文的原始数量、哈希和采集过程对应[清理前版本](https://github.com/xuasir/xbxrc/tree/5e887ac37222ca4e86decbd5c596cf7d957f785f/dev-docs/validation/2026-11-17-ios-navigation-surface)。
+
 本轮按用户连续批注直接实施。前序证据保留历史版本。
 
 | 清单 | 修改 | 验收 |
@@ -19,7 +21,7 @@
 
 ## 2026-11-18 最新十条批注
 
-原图：[用户批注前布局](2026-11-18-review/user-review-before.jpg)。以下要求覆盖前一轮的独立说明展开方案。
+原图：[用户批注前布局](https://github.com/xuasir/xbxrc/blob/5e887ac37222ca4e86decbd5c596cf7d957f785f/dev-docs/validation/2026-11-17-ios-navigation-surface/2026-11-18-review/user-review-before.jpg)。以下要求覆盖前一轮的独立说明展开方案。
 
 | 批注 | 当前执行要求 | 验收 |
 | --- | --- | --- |
@@ -38,10 +40,10 @@
 
 | 清单 | 当前执行要求 | 原图 |
 | --- | --- | --- |
-| C01 | 所有根页与子页的顶部使用同一画布遮盖滚动内容，身份图片连续延伸 | [顶部遮挡](2026-11-18-review/user-top-occlusion.png) |
-| C02 | 头像固定40pt圆形、标题位置统一；根页正文统一淡入，子页采用原生转场；底栏抬高并保留8pt安全区外留白 | [头像与底栏](2026-11-18-review/user-avatar-navigation.png) |
-| C03 | 所有设置提示位于控件表面下方，4pt间隔、前置说明图标 | [提示位置](2026-11-18-review/user-hint-placement.png) |
-| C04 | 单台设备直接展示居中的主机身份区，多台设备保留横向切换 | [单台设备](2026-11-18-review/user-single-host.png) |
+| C01 | 所有根页与子页的顶部使用同一画布遮盖滚动内容，身份图片连续延伸 | [顶部遮挡](https://github.com/xuasir/xbxrc/blob/5e887ac37222ca4e86decbd5c596cf7d957f785f/dev-docs/validation/2026-11-17-ios-navigation-surface/2026-11-18-review/user-top-occlusion.png) |
+| C02 | 头像固定40pt圆形、标题位置统一；根页正文统一淡入，子页采用原生转场；底栏抬高并保留8pt安全区外留白 | [头像与底栏](https://github.com/xuasir/xbxrc/blob/5e887ac37222ca4e86decbd5c596cf7d957f785f/dev-docs/validation/2026-11-17-ios-navigation-surface/2026-11-18-review/user-avatar-navigation.png) |
+| C03 | 所有设置提示位于控件表面下方，4pt间隔、前置说明图标 | [提示位置](https://github.com/xuasir/xbxrc/blob/5e887ac37222ca4e86decbd5c596cf7d957f785f/dev-docs/validation/2026-11-17-ios-navigation-surface/2026-11-18-review/user-hint-placement.png) |
+| C04 | 单台设备直接展示居中的主机身份区，多台设备保留横向切换 | [单台设备](https://github.com/xuasir/xbxrc/blob/5e887ac37222ca4e86decbd5c596cf7d957f785f/dev-docs/validation/2026-11-17-ios-navigation-surface/2026-11-18-review/user-single-host.png) |
 
 本次接续临时文件位于 `/private/tmp/xbxrc-ios-navigation-reading-20261118/r3`，复用r1的临时DerivedData。本次与前两轮证据归档后，统一清理该任务根目录。
 

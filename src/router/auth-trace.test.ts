@@ -1,9 +1,11 @@
 import type { RouteRecordRaw } from 'vue-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { usePlayPreferences } from '../app/play-preferences'
 import { router } from './index'
 
-const harness = vi.hoisted(() => ({ getState: vi.fn(), recordEvent: vi.fn(async (_params: any) => ({ accepted: true })) }))
-vi.mock('../services/rpc', () => ({ rpc: { auth: { getState: harness.getState }, runtimeTrace: { recordEvent: harness.recordEvent } } }))
+const harness = vi.hoisted(() => ({ config: vi.fn(), preferences: vi.fn(), getState: vi.fn(), recordEvent: vi.fn(async (_params: any) => ({ accepted: true })) }))
+vi.mock('../services/events', () => ({ events: { on: vi.fn() } }))
+vi.mock('../services/rpc', () => ({ rpc: { config: { get: harness.config }, data: { getPlayPreferences: harness.preferences, updatePlayPreferences: vi.fn(async () => ({ lastPage: 'xhome' })) }, auth: { getState: harness.getState }, runtimeTrace: { recordEvent: harness.recordEvent } } }))
 vi.mock('vue-router', async (original) => {
   const mod = await original<typeof import('vue-router')>()
   return {
@@ -21,11 +23,28 @@ function traceRows(event: string) {
 }
 
 beforeEach(() => {
+  usePlayPreferences().clear()
+  harness.config.mockReset().mockResolvedValue({ startup_page: 'xhome' })
+  harness.preferences.mockReset().mockResolvedValue(['account', { lastPage: 'my', recentHome: null, recentCloud: null }])
   harness.recordEvent.mockClear()
   harness.getState.mockReset()
 })
 
 describe('认证路由trace', () => {
+  it('冷启动采用云游戏或上次一级页面，显式串流入口保留原目标', async () => {
+    harness.getState.mockResolvedValue({ isAuthenticated: true })
+    harness.config.mockResolvedValue({ startup_page: 'xcloud' })
+    await router.replace('/')
+    expect(router.currentRoute.value.path).toBe('/xcloud')
+    usePlayPreferences().clear()
+    harness.config.mockResolvedValue({ startup_page: 'last' })
+    await router.replace('/')
+    expect(router.currentRoute.value.path).toBe('/my/account')
+    harness.config.mockClear()
+    await router.replace('/xhome/stream/console')
+    expect(router.currentRoute.value.params.targetId).toBe('console')
+    expect(harness.config).not.toHaveBeenCalled()
+  })
   it('导航成功时关联开始与完成，保留耗时并过滤参数', async () => {
     harness.getState.mockResolvedValue({ isAuthenticated: true, isAuthenticating: false, appLevel: 1 })
     await router.replace('/my/account/friends/secret-account?token=secret-token')

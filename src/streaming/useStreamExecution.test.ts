@@ -3,6 +3,7 @@ import type { EffectScope } from 'vue'
 import type { RouteLocationNormalizedLoaded, Router } from 'vue-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { effectScope, nextTick, ref } from 'vue'
+import { usePlayPreferences } from '../app/play-preferences'
 import { normalizeRenderControls } from '../shared/config/render-controls'
 import { useStreamExecution } from './useStreamExecution'
 
@@ -17,6 +18,8 @@ const harness = vi.hoisted(() => ({
   saveConfig: vi.fn(),
   logout: vi.fn(),
   powerOff: vi.fn(),
+  playPreferences: vi.fn(),
+  savePlayPreferences: vi.fn(),
   captureInput: vi.fn(),
   applyRenderControls: vi.fn(),
   progress: vi.fn(),
@@ -40,7 +43,7 @@ vi.mock('../services/rpc', () => ({
   rpc: {
     config: { get: harness.config, set: harness.saveConfig },
     auth: { logout: harness.logout },
-    data: { powerOffConsole: harness.powerOff },
+    data: { powerOffConsole: harness.powerOff, getPlayPreferences: harness.playPreferences, updatePlayPreferences: harness.savePlayPreferences },
     streaming: {
       startSession: harness.startSession,
       cancelStartup: harness.cancelStartup,
@@ -98,10 +101,10 @@ function started(id = 'session-1'): StreamingStartSessionResult {
 }
 
 let scope: EffectScope
-function setup(router = { push: vi.fn(async () => {}) }) {
+function setup(router = { push: vi.fn(async () => {}) }, from = '') {
   scope = effectScope()
   return scope.run(() => useStreamExecution({
-    route: { meta: {}, params: { targetId: 'console-1' }, query: { remoteManagementEnabled: '1' }, fullPath: '/xhome/stream/console-1' } as unknown as RouteLocationNormalizedLoaded,
+    route: { meta: {}, params: { targetId: 'console-1' }, query: { remoteManagementEnabled: '1', from }, fullPath: '/xhome/stream/console-1' } as unknown as RouteLocationNormalizedLoaded,
     router: router as unknown as Router,
     t: key => key,
   }))!
@@ -130,6 +133,9 @@ beforeEach(() => {
   harness.logout.mockResolvedValue({ loggedOut: true })
   harness.powerOff.mockResolvedValue({ accepted: true })
   harness.saveConfig.mockResolvedValue({})
+  usePlayPreferences().clear()
+  harness.playPreferences.mockResolvedValue(['account', { lastPage: 'xhome', recentHome: null, recentCloud: null }])
+  harness.savePlayPreferences.mockResolvedValue({ lastPage: 'xhome', recentHome: null, recentCloud: null })
 })
 afterEach(() => {
   scope?.stop()
@@ -139,6 +145,35 @@ afterEach(() => {
 })
 
 describe('stream execution resource lifecycle', () => {
+  it('连接和首帧分别表达，成功出画后只记录一次最近目标', async () => {
+    const vm = setup()
+    harness.mount[0]()
+    await flush()
+    harness.runtimeOptions?.onPresentationMilestoneChange({ milestone: 'connected' })
+    expect(vm.execution.hasPresentedFrame.value).toBe(false)
+    expect(harness.savePlayPreferences).not.toHaveBeenCalled()
+    harness.runtimeOptions?.onFrameReady()
+    harness.runtimeOptions?.onFrameReady()
+    await flush()
+    expect(vm.execution.hasPresentedFrame.value).toBe(true)
+    expect(harness.savePlayPreferences).toHaveBeenCalledTimes(1)
+    expect(harness.savePlayPreferences).toHaveBeenCalledWith(expect.objectContaining({ scopeKey: 'account', patch: { recent: expect.objectContaining({ targetType: 'home', targetId: 'console-1' }) } }))
+  })
+  it('资源清理完成后返回原游戏详情', async () => {
+    const router = { push: vi.fn(async () => {}) }
+    const vm = setup(router, '/xhome/console-1/games/game')
+    harness.mount[0]()
+    await flush()
+    const stop = deferred<void>()
+    harness.closeRuntime.mockReturnValueOnce(stop.promise)
+    const exit = vm.actions.disconnectStream({ navigateBack: true })
+    await flush()
+    expect(router.push).not.toHaveBeenCalled()
+    stop.resolve()
+    await exit
+    expect(router.push).toHaveBeenCalledWith('/xhome/console-1/games/game')
+    expect(vm.execution.cleanupState.value).toBe('completed')
+  })
   it('waits for each cleanup result and the final execution record before flushing the writer', async () => {
     const vm = setup()
     harness.mount[0]()

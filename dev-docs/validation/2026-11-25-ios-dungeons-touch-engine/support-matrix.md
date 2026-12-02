@@ -2,7 +2,7 @@
 
 本表记录地下城保存修复交付时的兼容范围。后续动态状态、连发、色板及图标进展见[能力补齐矩阵](../2026-11-25-ios-tak-completeness/support-matrix.md)。本轮目标是补齐用户截图暴露的保存阻断，以及已有手柄输出合同内的触控能力。
 
-字段依据为微软 `xbox-game-streaming-tools` commit `99d5449bb054908876ceb867f948652f3b9cb41b` 的 [TAK v4.1 schema](https://raw.githubusercontent.com/microsoft/xbox-game-streaming-tools/99d5449bb054908876ceb867f948652f3b9cb41b/touch-adaptation-kit/schemas/layout/v4.1/layout.json)；[driving 原件](driving-original.json)和[fighting 原件](fighting-original.json)声明官方 `v3.1` schema。
+字段依据为微软 `xbox-game-streaming-tools` commit `99d5449bb054908876ceb867f948652f3b9cb41b` 的 [TAK v4.1 schema](https://raw.githubusercontent.com/microsoft/xbox-game-streaming-tools/99d5449bb054908876ceb867f948652f3b9cb41b/touch-adaptation-kit/schemas/layout/v4.1/layout.json)；[driving 原件](https://github.com/xuasir/xbxrc/blob/5e887ac37222ca4e86decbd5c596cf7d957f785f/dev-docs/validation/2026-11-25-ios-dungeons-touch-engine/driving-original.json)和[fighting 原件](https://github.com/xuasir/xbxrc/blob/5e887ac37222ca4e86decbd5c596cf7d957f785f/dev-docs/validation/2026-11-25-ios-dungeons-touch-engine/fighting-original.json)声明官方 `v3.1` schema。
 
 | 能力 | 当前实现范围 | 代码依据 |
 | --- | --- | --- |

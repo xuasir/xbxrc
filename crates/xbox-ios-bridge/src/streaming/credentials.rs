@@ -3,6 +3,7 @@ use crate::cloud_access::{
     renew_bound_stream_access, renew_bound_web_access, validate_bound_stream_access,
     StreamingAccessContext,
 };
+use crate::query_failure::credential_error;
 use crate::{AuthSession, XboxBridgeError};
 use std::future::Future;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -94,6 +95,62 @@ mod tests {
             token_cache_json: None,
         };
         (access, auth)
+    }
+
+    #[tokio::test]
+    async fn api_parity_renewal_keeps_network_subtypes_and_retryability() {
+        use xbox_webapi::NetworkErrorKind;
+        for kind in [
+            NetworkErrorKind::Dns,
+            NetworkErrorKind::Connect,
+            NetworkErrorKind::Tls,
+            NetworkErrorKind::Timeout,
+            NetworkErrorKind::Body,
+            NetworkErrorKind::Request,
+            NetworkErrorKind::Unknown,
+        ] {
+            let credentials = fixture();
+            let source = WebApiError::network_kind(kind);
+            let retryable = source.is_retriable();
+            let error = credentials
+                .access_with("cloud", Some("old-token"), None, |_, _| async {
+                    Err(crate::query_failure::query_error(source))
+                })
+                .await
+                .unwrap_err();
+            assert_eq!(error.network_error_kind(), Some(kind));
+            assert_eq!(error.is_retriable(), retryable);
+            assert!(credentials.pending_update().await.is_none());
+        }
+    }
+
+    #[tokio::test]
+    async fn api_parity_renewal_keeps_http_status_service_code_and_backoff() {
+        for status in [401, 403, 408, 429, 503, 504] {
+            let credentials = fixture();
+            let source = WebApiError::http_with_code(status, "ErrorCallingWNS", "private-response");
+            let retryable = source.is_retriable();
+            let error = credentials
+                .access_with("cloud", Some("old-token"), None, |_, _| async {
+                    Err(crate::query_failure::query_error(source))
+                })
+                .await
+                .unwrap_err();
+            assert_eq!(error.to_status_code(), Some(status));
+            assert_eq!(
+                error.safe_service_code().as_deref(),
+                Some("ErrorCallingWNS")
+            );
+            assert_eq!(error.is_retriable(), retryable);
+            assert!(!error.to_string().contains("private-response"));
+            let cached = credentials
+                .access_with("cloud", Some("old-token"), None, |_, _| async {
+                    panic!("续期失败冷却应复用原错误");
+                })
+                .await
+                .unwrap_err();
+            assert_eq!(cached.safe_summary(), error.safe_summary());
+        }
     }
 
     #[tokio::test]
@@ -560,34 +617,5 @@ impl SessionCredentials {
         state.pending = None;
         state.delivered = None;
         Ok(())
-    }
-}
-
-fn credential_error(error: XboxBridgeError) -> WebApiError {
-    match error {
-        XboxBridgeError::Query { failure } => match failure.kind {
-            crate::XboxQueryFailureKind::Timeout => {
-                WebApiError::network_kind(xbox_webapi::NetworkErrorKind::Timeout)
-            }
-            crate::XboxQueryFailureKind::Network => {
-                WebApiError::network_kind(xbox_webapi::NetworkErrorKind::Connect)
-            }
-            _ if failure.status_code.is_some() => WebApiError::http(
-                failure.status_code.unwrap(),
-                "streaming credential renewal unavailable",
-            ),
-            crate::XboxQueryFailureKind::Authentication => {
-                WebApiError::http(401, "streaming credential renewal rejected")
-            }
-            _ => WebApiError::parse("streaming credential response unavailable"),
-        },
-        XboxBridgeError::RetryableAuthentication(_) => {
-            WebApiError::http(503, "streaming credential renewal temporarily unavailable")
-        }
-        XboxBridgeError::Authentication(_) => {
-            WebApiError::http(401, "streaming credential renewal rejected")
-        }
-        XboxBridgeError::Cancelled => WebApiError::parse("operationCancelled:stage=authRenewal"),
-        _ => WebApiError::parse("streaming credential response unavailable"),
     }
 }

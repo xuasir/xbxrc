@@ -1,5 +1,7 @@
 # iOS 触屏布局模板与可视化调整验收
 
+> 2026-12-02 证据精简：本地保留报告入口、必要摘要与诊断；历史验收明细按[清理记录](../2026-12-02-dev-docs-evidence-cleanup/README.md)收尾。下文的原始数量、哈希和采集过程对应[清理前版本](https://github.com/xuasir/xbxrc/tree/5e887ac37222ca4e86decbd5c596cf7d957f785f/dev-docs/validation/2026-11-20-ios-touch-layout-customization)。 关键截图历史记录：[phone-touch-template-portrait-lower-half](https://github.com/xuasir/xbxrc/blob/5e887ac37222ca4e86decbd5c596cf7d957f785f/dev-docs/validation/2026-11-20-ios-touch-layout-customization/phone-touch-template-portrait-lower-half.png) · [ipad-touch-template-settings](https://github.com/xuasir/xbxrc/blob/5e887ac37222ca4e86decbd5c596cf7d957f785f/dev-docs/validation/2026-11-20-ios-touch-layout-customization/ipad-touch-template-settings.png)。
+
 2026-11-20。[RFC](../../../docs/rfcs/2026-11-20-ios-touch-layout-customization.md) · [Report](../../../docs/reports/2026-11-20-ios-touch-layout-customization.md)。
 
 ## 交付行为

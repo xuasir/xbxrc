@@ -1,0 +1,5 @@
+首次文档冒烟把上一轮暂存区hash作为固定基线，检测到暂存区更新后停止该断言。
+四个上一轮已验收源码/测试文件hash全部一致。
+本轮Git命令均为只读，按当前索引状态记录收口，保留现有暂存结果。
+previousStagedDiffSha256=8ca6119ab3f84f66eeb8c846fee50e09f857b4f054e24cb4d65edd41c16a01b1
+currentStagedDiffSha256=d0bd563684dfbea42c5951123235fe45dd96b4ae44e2ed22b10486b3bb0cc3f3

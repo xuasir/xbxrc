@@ -1,13 +1,13 @@
 use crate::error::{AppError, AppResult};
 use crate::mods::auth::AuthProviderRef;
 use crate::mods::config::ConfigProviderRef;
-use crate::mods::data::DataHostSummary;
-use crate::mods::data::DataProviderRef;
+use crate::mods::data::{DataError, DataHostSummary, DataProviderRef};
 use crate::mods::runtime_trace::RuntimeTraceRecorderRef;
 use crate::mods::streaming::events;
 use crate::mods::streaming::types::*;
 use serde_json::Value;
 use std::collections::BTreeMap;
+use std::ops::AsyncFnOnce;
 use std::sync::{Arc, Mutex};
 use tauri::AppHandle;
 use xbox_streaming::input::{
@@ -21,6 +21,7 @@ use xbox_streaming::policy::{
 use xbox_streaming::runtime::{
     RuntimeCapabilities as DomainRuntimeCapabilities, TurnContext as DomainTurnContext,
 };
+use xbox_streaming::session::operation::CONSOLE_READY_SMARTGLASS_CACHE_TTL;
 use xbox_streaming::{
     compile as compile_plan, decide_runtime_recovery, parse_session_access_context,
     project_render_plan, project_runtime_plan, project_session_capabilities,
@@ -50,8 +51,6 @@ use super::runtime_state::SessionControlTraces;
 use crate::mods::runtime_trace::RuntimeTraceProfile;
 use config_policy::*;
 
-const CONSOLE_READY_SMARTGLASS_CACHE_MS: u64 =
-    xbox_streaming::session::operation::CONSOLE_READY_SMARTGLASS_CACHE_TTL.as_millis() as u64;
 static SDP_TRACE_SEQUENCE: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(1);
 
 #[derive(Clone)]
@@ -244,27 +243,71 @@ impl StartupAttemptRecorder {
     }
 }
 
-impl TauriSessionFlowProvider {
-    async fn load_hosts_for_console_ready_trace(&self) -> Vec<DataHostSummary> {
-        {
-            let cache = self.console_ready_smartglass_cache.lock().await;
-            if let Some(cache) = cache.as_ref() {
-                if cache.recorded_at.elapsed().as_millis()
-                    < CONSOLE_READY_SMARTGLASS_CACHE_MS as u128
-                {
-                    return cache.hosts.clone();
-                }
-            }
-        }
-
-        let hosts = self.data_provider.get_hosts().await.unwrap_or_default();
-        let mut cache = self.console_ready_smartglass_cache.lock().await;
-        *cache = Some(CachedHostSnapshot {
-            recorded_at: std::time::Instant::now(),
-            hosts: hosts.clone(),
-        });
-        hosts
+async fn load_hosts_for_console_ready(
+    cache: &tokio::sync::Mutex<Option<CachedHostSnapshot>>,
+    fetch_hosts: impl AsyncFnOnce() -> Result<Vec<DataHostSummary>, DataError>,
+) -> Result<Vec<DataHostSummary>, SessionFlowError> {
+    if let Some(snapshot) = cache
+        .lock()
+        .await
+        .as_ref()
+        .filter(|snapshot| snapshot.recorded_at.elapsed() < CONSOLE_READY_SMARTGLASS_CACHE_TTL)
+    {
+        return Ok(snapshot.hosts.clone());
     }
+
+    let hosts = fetch_hosts()
+        .await
+        .map_err(context::map_context_data_error)?;
+    *cache.lock().await = Some(CachedHostSnapshot {
+        recorded_at: std::time::Instant::now(),
+        hosts: hosts.clone(),
+    });
+    Ok(hosts)
+}
+
+async fn power_on_home_console(
+    cache: &tokio::sync::Mutex<Option<CachedHostSnapshot>>,
+    target_id: &str,
+    fetch_hosts: impl AsyncFnOnce() -> Result<Vec<DataHostSummary>, DataError>,
+    send_command: impl AsyncFnOnce(&str) -> Result<bool, SessionFlowError>,
+) -> Result<bool, SessionFlowError> {
+    let hosts = load_hosts_for_console_ready(cache, fetch_hosts).await?;
+    let target_id = target_id.trim();
+    // 串流 serverId 与 XCCS linkedXboxId 分别解析；命令身份与手动电源操作保持一致。
+    let command_id = hosts
+        .iter()
+        .find(|host| {
+            !target_id.is_empty()
+                && [
+                    host.server_id.as_deref(),
+                    host.id.as_deref(),
+                    host.device_id.as_deref(),
+                ]
+                .into_iter()
+                .flatten()
+                .any(|id| id.trim() == target_id)
+        })
+        .and_then(|host| {
+            [
+                host.id.as_deref(),
+                host.server_id.as_deref(),
+                host.device_id.as_deref(),
+            ]
+            .into_iter()
+            .flatten()
+            .map(str::trim)
+            .find(|id| !id.is_empty())
+        })
+        .ok_or_else(|| {
+            SessionFlowError::message("主机唤醒身份暂不可用，请刷新主机列表后重试")
+                .with_startup_hint(DomainStartupErrorHint {
+                    kind: DomainStartupErrorKind::Target,
+                    retryable: true,
+                    diagnostic_summary: "homeCommandIdentityMissing".to_string(),
+                })
+        })?;
+    send_command(command_id).await
 }
 
 impl SessionStartupObserver for StartupAttemptRecorder {
@@ -367,42 +410,56 @@ impl SessionFlowProvider for TauriSessionFlowProvider {
             .map_err(map_auth_error)
     }
 
-    async fn power_on_console(&self, console_id: &str) -> Result<bool, SessionFlowError> {
-        let result = self
-            .data_provider
-            .power_on_console(console_id)
-            .await
-            .map_err(|error| {
+    async fn power_on_console(&self, target_id: &str) -> Result<bool, SessionFlowError> {
+        power_on_home_console(
+            &self.console_ready_smartglass_cache,
+            target_id,
+            async || self.data_provider.get_hosts().await,
+            async |console_id| {
+                let result = self
+                    .data_provider
+                    .power_on_console(console_id)
+                    .await
+                    .map_err(|error| {
+                        self.runtime_trace.record_event(
+                            "streaming",
+                            "powerOnConsoleFailed",
+                            None,
+                            serde_json::json!({
+                                "targetId": target_id,
+                                "consoleId": console_id,
+                                "error": error.safe_summary(),
+                            }),
+                        );
+                        match error {
+                            crate::mods::data::DataError::Request { source, .. } => source.into(),
+                            crate::mods::data::DataError::Message(message) => {
+                                SessionFlowError::message(message)
+                            }
+                        }
+                    })?;
                 self.runtime_trace.record_event(
                     "streaming",
-                    "powerOnConsoleFailed",
+                    "powerOnConsoleResult",
                     None,
                     serde_json::json!({
+                        "targetId": target_id,
                         "consoleId": console_id,
-                        "error": error.safe_summary(),
+                        "accepted": result.accepted,
                     }),
                 );
-                match error {
-                    crate::mods::data::DataError::Request { source, .. } => source.into(),
-                    crate::mods::data::DataError::Message(message) => {
-                        SessionFlowError::message(message)
-                    }
-                }
-            })?;
-        self.runtime_trace.record_event(
-            "streaming",
-            "powerOnConsoleResult",
-            None,
-            serde_json::json!({
-                "consoleId": console_id,
-                "accepted": result.accepted,
-            }),
-        );
-        Ok(result.accepted)
+                Ok(result.accepted)
+            },
+        )
+        .await
     }
 
     async fn get_remote_consoles(&self) -> Result<Vec<RemoteConsoleSnapshot>, SessionFlowError> {
-        let smartglass_hosts = self.load_hosts_for_console_ready_trace().await;
+        let smartglass_hosts =
+            load_hosts_for_console_ready(&self.console_ready_smartglass_cache, async || {
+                self.data_provider.get_hosts().await
+            })
+            .await?;
         let smartglass_ready_consoles = build_smartglass_ready_candidates(&smartglass_hosts);
         self.runtime_trace.record_snapshot(
             "streaming",

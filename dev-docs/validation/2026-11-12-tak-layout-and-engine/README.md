@@ -1,5 +1,7 @@
 # better-xcloud 布局协议与 TAK/Babylon 引擎核对证据
 
+> 2026-12-02 证据精简：本地保留报告入口、必要摘要与诊断；历史验收明细按[清理记录](../2026-12-02-dev-docs-evidence-cleanup/README.md)收尾。下文的原始数量、哈希和采集过程对应[清理前版本](https://github.com/xuasir/xbxrc/tree/5e887ac37222ca4e86decbd5c596cf7d957f785f/dev-docs/validation/2026-11-12-tak-layout-and-engine)。
+
 核对日期：2026-11-12。本目录保存公开发布脚本的来源与哈希、关键原文摘录、社区布局样本、官方 schema 最小文件，以及直接提取原方法执行的隔离回放。
 
 分析正文：[布局协议](/Users/guo.xu/Documents/code/games/xbxrc/docs/references/better-xcloud-touch-layout-protocol.md) · [TAK/Babylon 引擎](/Users/guo.xu/Documents/code/games/xbxrc/docs/references/tak-babylon-touch-engine.md)。
@@ -15,7 +17,7 @@
 | [examples/layout.json](/Users/guo.xu/Documents/code/games/xbxrc/dev-docs/validation/2026-11-12-tak-layout-and-engine/examples/layout.json)、[context.json](/Users/guo.xu/Documents/code/games/xbxrc/dev-docs/validation/2026-11-12-tak-layout-and-engine/examples/context.json)、[manifest.json](/Users/guo.xu/Documents/code/games/xbxrc/dev-docs/validation/2026-11-12-tak-layout-and-engine/examples/manifest.json) | 通过冻结官方 latest 编译校验器的最小文件 |
 | [replay.cjs](/Users/guo.xu/Documents/code/games/xbxrc/dev-docs/validation/2026-11-12-tak-layout-and-engine/replay.cjs) | 哈希验证、AST 方法提取、VM 回放与结果断言 |
 | [replay-results.json](/Users/guo.xu/Documents/code/games/xbxrc/dev-docs/validation/2026-11-12-tak-layout-and-engine/replay-results.json) | 41 个行为核对场景及具体观测值 |
-| [document-checks.json](/Users/guo.xu/Documents/code/games/xbxrc/dev-docs/validation/2026-11-12-tak-layout-and-engine/document-checks.json) | 原件/可读文件哈希、36 段原文一致性、文档链接与源码行号核验 |
+| [document-checks.json](https://github.com/xuasir/xbxrc/blob/5e887ac37222ca4e86decbd5c596cf7d957f785f/dev-docs/validation/2026-11-12-tak-layout-and-engine/document-checks.json) | 原件/可读文件哈希、36 段原文一致性、文档链接与源码行号核验 |
 
 发布原件保存于清单的 `localRawFile`，完整可读文件保存于 `localReadableFile`。格式化使用 Terser 5.46.0，`compress=false / mangle=false / beautify=true`。仓库内摘录保留原可读文件文本，按章节选择区间；每段头部明确源文件行号，完整上下文可由清单中的发布 URL 恢复并校验。
 

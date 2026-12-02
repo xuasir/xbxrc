@@ -78,6 +78,8 @@ const testState = vi.hoisted(() => {
     readonly addIceCandidates = vi.fn(async () => {})
     readonly getIceCandidates = vi.fn(() => [])
     readonly getPeer = vi.fn(() => undefined)
+    readonly snapshotAudioBufferTarget = vi.fn(() => ({ supported: true, trackId: 'selected-audio', targetMs: null }))
+    readonly applyAudioBufferTarget = vi.fn((_kind: 'reduce' | 'restore', _targetMs = 40) => ({ status: 'applied' as const }))
     readonly pressButton = vi.fn()
     readonly close = vi.fn()
     readonly snapshotMediaResources = vi.fn(() => ({ actualPipeline: undefined, videoElements: 0, audioElements: 0, currentRenderers: 0, pendingRenderers: 0, nativeFrameCallbacks: 0, frameRequests: 0, renderers: [], captureRequests: 0, buttonReleaseTimers: 0 }))
@@ -373,6 +375,37 @@ describe('browser-runtime super resolution state', () => {
     } as unknown as Document
   })
 
+  it('executes a scoped audio hint and acknowledges it once before a restore', async () => {
+    vi.useFakeTimers()
+    vi.setSystemTime(0)
+    vi.spyOn(performance, 'now').mockImplementation(() => Date.now())
+    const runtime = createBrowserRuntime({ playerElementId: 'player', initialAudioVolume: 1 })
+    try {
+      await runtime.launch(createLaunchSpec())
+      const client = getClient()
+      client.statsController.snapshot.mockResolvedValue({ inboundVideoFps: 60, decodeFps: 60, presentFps: 60, presentAgeMs: 0, audioPlayback: { state: 'ready', generation: 1 }, audioStats: { supported: true, sampledAtMs: 1000, coverageMs: 250, progressObserved: true, jitterBufferMs: 280, jitterBufferTargetMs: 280, jitterBufferMinimumMs: 280, concealedRatio: 0 } })
+      client.eventBus.emit('transport.connectionState', { state: 'connected' })
+      client.eventBus.emit('stats.browserWebRtc', { sampleId: 'audio-sample', peerGeneration: 1, sampledAtMs: 1000, inboundAudio: { id: 'audio-1' } })
+      const completions: unknown[] = []
+      let actions = 0
+      testState.rpc.streaming.decideRecovery.mockImplementation(async (request) => {
+        if (request.fact.type !== 'supervision')
+          return { shouldReconnect: false }
+        completions.push(request.fact.sample.audioBufferCompletion)
+        const kind = actions++ === 0 ? 'reduce' as const : 'restore' as const
+        return { shouldReconnect: false, supervision: { fresh: true, duplicate: false, stallThresholdMs: 5000, hasInboundProgress: true, decodeRecoveryEligible: false, decodePressureSustainedMs: 0, healthyEpisodeComplete: false, mediaConnectionEligible: false, networkPressure: 'stable', audioBuffer: { phase: 'targetHeld', identity: 'audio-1', generation: 1, action: actions <= 2 ? { id: actions, kind, targetMs: 40 } : undefined } } }
+      })
+      await vi.advanceTimersByTimeAsync(3000)
+      expect(client.applyAudioBufferTarget.mock.calls).toEqual([['reduce', 40], ['restore', 40]])
+      expect(completions.filter(value => value !== undefined)).toEqual([{ id: 1, result: 'applied', identity: 'audio-1', generation: 1 }, { id: 2, result: 'applied', identity: 'audio-1', generation: 1 }])
+    }
+    finally {
+      await runtime.stop()
+      vi.restoreAllMocks()
+      vi.useRealTimers()
+    }
+  })
+
   it.each(['decode', 'presentation'] as const)('executes confirmed Rust local %s recovery through its existing owner', async (domain) => {
     vi.useFakeTimers()
     vi.setSystemTime(0)
@@ -538,6 +571,8 @@ describe('browser-runtime super resolution state', () => {
     const client = getClient()
 
     client.eventBus.emit('stats.browserWebRtc', {
+      sampleId: 'stats-1',
+      peerGeneration: 1,
       sampledAtMs: 1234,
       connectionState: 'connected',
       selectedCodec: {
@@ -562,6 +597,7 @@ describe('browser-runtime super resolution state', () => {
         nackCount: 0,
         codecId: 'RTCCodec_124',
       },
+      delta: { elapsedMs: 250, packetsReceivedDelta: 2, retransmittedPacketsReceivedDelta: 2, framesReceivedDelta: 0, framesDecodedDelta: 0 },
       selectedCandidatePair: {
         id: 'candidate-pair',
         state: 'succeeded',
@@ -622,6 +658,7 @@ describe('browser-runtime super resolution state', () => {
         event: 'browserWebRtcStatsObserved',
         payload: expect.objectContaining({
           connectionState: 'connected',
+          videoProgress: expect.objectContaining({ state: 'retransmission-only-without-complete-frames', nonRetransmittedPacketsDelta: 0 }),
           selectedCodec: expect.objectContaining({
             mimeType: 'video/H264',
             payloadType: 124,
@@ -670,6 +707,24 @@ describe('browser-runtime super resolution state', () => {
         }),
       }),
     )
+
+    const stats = { statsSampleId: 'stats-1', statsPeerGeneration: 1, statsSampledAtMs: 1234, statsObservationState: 'fresh' }
+    client.statsController.snapshot.mockResolvedValue(stats)
+    testState.rpc.runtimeTrace.recordEvent.mockClear()
+    await runtime.snapshotStats()
+    expect(testState.rpc.runtimeTrace.recordEvent).toHaveBeenCalledWith(expect.objectContaining({
+      event: 'browserObservationConsumed',
+      payload: expect.objectContaining({ facts: expect.objectContaining({ videoProgress: expect.objectContaining({ state: 'retransmission-only-without-complete-frames' }) }) }),
+    }))
+    for (const override of [{ statsSampleId: 'stats-2' }, { statsPeerGeneration: 2 }, { statsSampledAtMs: 1500 }, { statsObservationState: 'stale' }]) {
+      client.statsController.snapshot.mockResolvedValue({ ...stats, ...override })
+      testState.rpc.runtimeTrace.recordEvent.mockClear()
+      await runtime.snapshotStats()
+      expect(testState.rpc.runtimeTrace.recordEvent).toHaveBeenCalledWith(expect.objectContaining({
+        event: 'browserObservationConsumed',
+        payload: expect.objectContaining({ facts: expect.objectContaining({ videoProgress: { state: 'unknown' } }) }),
+      }))
+    }
 
     await runtime.stop()
   })

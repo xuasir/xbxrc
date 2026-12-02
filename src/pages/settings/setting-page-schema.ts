@@ -34,6 +34,7 @@ export const CONFIG_FIELD_RPC_GROUP: Record<string, RpcConfigGroupKey> = {
   locale: 'app',
   theme: 'app',
   fullscreen: 'app',
+  startup_page: 'app',
   background_keepalive: 'app',
   ui_haptics: 'app',
   ui_audio: 'app',
@@ -70,7 +71,7 @@ export const CONFIG_FIELD_RPC_GROUP: Record<string, RpcConfigGroupKey> = {
 }
 
 export function getSettingEffect(fieldKey: string): SettingEffect {
-  if (fieldKey === 'fullscreen')
+  if (fieldKey === 'fullscreen' || fieldKey === 'startup_page')
     return 'nextLaunch'
   if (fieldKey === 'force_region_ip')
     return 'nextAuthorization'
@@ -99,6 +100,7 @@ const PAGE_GENERAL: SettingSchemaSectionDef[] = [
     { kind: 'field', fieldKey: 'theme' },
   ] },
   { key: 'startup', labelKey: 'setting.experience.sections.startup', items: [
+    { kind: 'field', fieldKey: 'startup_page' },
     { kind: 'field', fieldKey: 'fullscreen' },
   ] },
   { key: 'feedback', labelKey: 'setting.experience.sections.feedback', items: [

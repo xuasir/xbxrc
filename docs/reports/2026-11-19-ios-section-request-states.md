@@ -35,16 +35,16 @@ Rust bridge新增稳定错误分类及账户、安装库、目录来源查询，
 
 用例覆盖单来源请求次数、成功空结果后刷新失败、原continuation恢复、相册部分失败、账户与语言的迟到响应隔离、多个401共用一次续期、并发栏目合并与成功时间持久化、取消busy及技术错误的本地文案投影。
 
-19张最终截图与标准字号中英文[预览](../../dev-docs/validation/2026-11-19-ios-section-request-states/implementation/preview.jpg)、机器测试摘要、源码哈希和已解决诊断归档到证据目录。
+19张最终截图与标准字号中英文[预览](https://github.com/xuasir/xbxrc/blob/5e887ac37222ca4e86decbd5c596cf7d957f785f/dev-docs/validation/2026-11-19-ios-section-request-states/implementation/preview.jpg)、机器测试摘要、源码哈希和已解决诊断归档到证据目录。
 
-接续复核将资料持久化的既有断言调整为四个来源各请求一次，重复激活持续去重；时长失败的既有断言核验游戏列表成功状态与更新时间保留，失败归入时长分区。两项回归及错误文案回归共3项通过，26条提示的中英文与格式占位符通过静态核验。[补充证据](../../dev-docs/validation/2026-11-19-ios-section-request-states/implementation/continuation/checks.json)保留当前源码哈希、测试摘要及环境诊断；其他测试改动与暂存区通过哈希核验完整保留。
+接续复核将资料持久化的既有断言调整为四个来源各请求一次，重复激活持续去重；时长失败的既有断言核验游戏列表成功状态与更新时间保留，失败归入时长分区。两项回归及错误文案回归共3项通过，26条提示的中英文与格式占位符通过静态核验。[补充证据](https://github.com/xuasir/xbxrc/blob/5e887ac37222ca4e86decbd5c596cf7d957f785f/dev-docs/validation/2026-11-19-ios-section-request-states/implementation/continuation/checks.json)保留当前源码哈希、测试摘要及环境诊断；其他测试改动与暂存区通过哈希核验完整保留。
 
-收口期间同一测试文件新增了串流相关用例，新增块完整保留；其余代码与r4验收源码哈希一致，本轮分区回归及共享替身保持验收版本。[并发变动记录](../../dev-docs/validation/2026-11-19-ios-section-request-states/implementation/continuation/concurrent-update.json)。
+收口期间同一测试文件新增了串流相关用例，新增块完整保留；其余代码与r4验收源码哈希一致，本轮分区回归及共享替身保持验收版本。[并发变动记录](https://github.com/xuasir/xbxrc/blob/5e887ac37222ca4e86decbd5c596cf7d957f785f/dev-docs/validation/2026-11-19-ios-section-request-states/implementation/continuation/concurrent-update.json)。
 
 ## 收尾
 
-确认构建、测试、导出进程结束后清理`/private/tmp/xbxrc-ios-section-states-20261119/r1`、`r2`、`r3`，临时目标核验全部结束；清理1.336GiB，磁盘可用空间增加1.144GiB。`target/ios-section-states-packages`缓存及WebRTC资源保留，暂存区哈希与开工基线一致。[清理记录](../../dev-docs/validation/2026-11-19-ios-section-request-states/implementation/cleanup.json)。
+确认构建、测试、导出进程结束后清理`/private/tmp/xbxrc-ios-section-states-20261119/r1`、`r2`、`r3`，临时目标核验全部结束；清理1.336GiB，磁盘可用空间增加1.144GiB。`target/ios-section-states-packages`缓存及WebRTC资源保留，暂存区哈希与开工基线一致。[清理记录](https://github.com/xuasir/xbxrc/blob/5e887ac37222ca4e86decbd5c596cf7d957f785f/dev-docs/validation/2026-11-19-ios-section-request-states/implementation/cleanup.json)。
 
-r4测试和导出进程结束后清理0.472GiB，磁盘可用空间增加0.381GiB；本任务累计清理1.808GiB，临时目录目标全部结束。19张截图及依赖缓存继续保留。[补充清理记录](../../dev-docs/validation/2026-11-19-ios-section-request-states/implementation/continuation/cleanup.json)。
+r4测试和导出进程结束后清理0.472GiB，磁盘可用空间增加0.381GiB；本任务累计清理1.808GiB，临时目录目标全部结束。19张截图及依赖缓存继续保留。[补充清理记录](https://github.com/xuasir/xbxrc/blob/5e887ac37222ca4e86decbd5c596cf7d957f785f/dev-docs/validation/2026-11-19-ios-section-request-states/implementation/continuation/cleanup.json)。
 
 真实账户的服务覆盖、访问受限和登录恢复由实机使用继续验收。优先核验断网后各区块的提示、恢复网络后的局部重试，以及登录恢复后的原来源续载。

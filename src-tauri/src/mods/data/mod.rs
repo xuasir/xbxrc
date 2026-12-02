@@ -34,6 +34,16 @@ pub trait DataProvider: Send + Sync {
     async fn get_cloud_preferences(&self) -> Result<(String, DataCloudPreferences), DataError> {
         Ok((String::new(), Default::default()))
     }
+    async fn get_play_preferences(&self) -> Result<(String, DataPlayPreferences), DataError> {
+        Err("游玩记录暂不可用".into())
+    }
+    async fn update_play_preferences(
+        &self,
+        _scope: &str,
+        _patch: DataPlayPreferencesPatch,
+    ) -> Result<DataPlayPreferences, DataError> {
+        Err("游玩记录暂不可用".into())
+    }
     async fn set_cloud_preferences(
         &self,
         _scope: &str,

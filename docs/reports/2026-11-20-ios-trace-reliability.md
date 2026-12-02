@@ -38,6 +38,6 @@ GPU完成时间在commandBuffer完成回调入口采样，MainActor处理等待�
 
 ## 收尾与验收边界
 
-最终日志、机器摘要、源码哈希与可复现harness已归档。确认本轮构建、测试和导出进程结束后，清理`/private/tmp/xbxrc-ios-trace-reliability-20261120/r1`及空任务父目录，删除逻辑大小1.022GiB，磁盘可用增加0.763GiB；共享WebRTC资源、前序xHome系统日志及其他任务临时目录保留。[清理记录](../../dev-docs/validation/2026-11-20-ios-trace-reliability/cleanup.json)。
+最终日志、机器摘要、源码哈希与可复现harness已归档。确认本轮构建、测试和导出进程结束后，清理`/private/tmp/xbxrc-ios-trace-reliability-20261120/r1`及空任务父目录，删除逻辑大小1.022GiB，磁盘可用增加0.763GiB；共享WebRTC资源、前序xHome系统日志及其他任务临时目录保留。[清理记录](https://github.com/xuasir/xbxrc/blob/5e887ac37222ca4e86decbd5c596cf7d957f785f/dev-docs/validation/2026-11-20-ios-trace-reliability/cleanup.json)。
 
 自动验证证明采集行为、统计投影与编译有效。实际网络健康、恢复效果、稳态供帧和呈现长尾需要新版本真实会话的完整JSONL。建议在“My Mac (Designed for iPad)”再运行一次xHome，导出全部Trace到`runtime-logs/ios`核验六维证据。

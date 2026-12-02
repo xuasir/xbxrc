@@ -1,0 +1,58 @@
+{
+  "date": "2026-12-02",
+  "sourceRevision": "5e887ac3",
+  "archive": "/Users/guo.xu/Documents/code/games/xbxrc/dev-docs/validation/2026-12-02-home-wake-state-service-code",
+  "runtimeTrace": {
+    "latest": "runtime-trace-1796179308193-1.jsonl",
+    "rows": 1893,
+    "firstTsMs": 1796179308193,
+    "lastTsMs": 1796179424067,
+    "traceProfile": "dev",
+    "budgetNotices": 0,
+    "homeStartupEvents": 0,
+    "firstPresentedSeq": 198
+  },
+  "checks": [
+    {
+      "command": "cargo test --offline -p xbox-webapi --lib wake_command",
+      "exitCode": 0,
+      "passed": 1
+    },
+    {
+      "command": "cargo test --offline -p xbox-webapi --lib protocol_diagnostics",
+      "exitCode": 0,
+      "passed": 1
+    },
+    {
+      "command": "cargo test --offline -p xbox-webapi --lib interprets_service_status",
+      "exitCode": 0,
+      "passed": 1
+    },
+    {
+      "command": "cargo test --offline -p xbox-streaming --lib wake",
+      "exitCode": 0,
+      "passed": 10
+    }
+  ],
+  "passedTotal": 13,
+  "format": {
+    "command": "cargo fmt -p xbox-webapi -p xbox-streaming",
+    "exitCode": 0
+  },
+  "diffCheck": {
+    "command": "git diff --check",
+    "exitCode": 0
+  },
+  "validationStatus": "device Home wake validation pending",
+  "createdTemporaryPaths": [],
+  "temporaryBytesRemoved": 0,
+  "cleanupCompleted": true,
+  "availableDiskBytesAfterCleanup": 77004800000,
+  "retained": [
+    "README.md",
+    "smoke.log",
+    "manifest.json",
+    "existing app traces",
+    "existing target/browser build cache"
+  ]
+}

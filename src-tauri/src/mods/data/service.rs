@@ -1,5 +1,7 @@
 #[path = "cloud_queries.rs"]
 mod cloud_queries;
+#[path = "play_preferences.rs"]
+mod play_preferences;
 use crate::mods::auth::{AuthProviderRef, AuthTokenScope};
 use crate::mods::config::ConfigProviderRef;
 use crate::mods::data::cache_repository::DataCacheRepository;
@@ -34,6 +36,7 @@ pub struct DataService {
     cache_repository: Arc<DataCacheRepository>,
     runtime_state: Arc<DataRuntimeState>,
     cloud_queries: cloud_queries::CloudQueryState,
+    play_preferences_mutation: std::sync::Mutex<()>,
     host_service: HostService,
     profile_service: ProfileService,
     streaming_query_service: StreamingQueryService,
@@ -152,6 +155,7 @@ impl DataService {
             cache_repository,
             runtime_state: Arc::new(DataRuntimeState::new()),
             cloud_queries: cloud_queries::CloudQueryState::new(),
+            play_preferences_mutation: std::sync::Mutex::new(()),
             host_service: HostService::new(),
             profile_service: ProfileService::new(),
             streaming_query_service: StreamingQueryService::new(
@@ -689,6 +693,18 @@ impl DataProvider for DataService {
         &self,
     ) -> Result<(String, super::types::DataCloudPreferences), DataError> {
         self.cloud_preferences()
+    }
+    async fn get_play_preferences(
+        &self,
+    ) -> Result<(String, super::types::DataPlayPreferences), DataError> {
+        self.play_preferences()
+    }
+    async fn update_play_preferences(
+        &self,
+        scope: &str,
+        patch: super::types::DataPlayPreferencesPatch,
+    ) -> Result<super::types::DataPlayPreferences, DataError> {
+        self.save_play_preferences(scope, patch)
     }
     async fn set_cloud_preferences(
         &self,

@@ -362,14 +362,7 @@ struct IosSessionFlowProvider {
     credentials: Arc<SessionCredentials>,
     target: Target,
     projection: Arc<StdMutex<SessionFlowProjection>>,
-    console_ready_cache: Arc<
-        Mutex<
-            Option<(
-                std::time::Instant,
-                Vec<xbox_streaming::RemoteConsoleSnapshot>,
-            )>,
-        >,
-    >,
+    console_ready_cache: Arc<home_context::ConsoleReadyCache>,
 }
 
 #[async_trait]
@@ -446,17 +439,8 @@ impl SessionFlowProvider for IosSessionFlowProvider {
         if self.target != Target::Home {
             return Ok(Vec::new());
         }
-        let mut cache = self.console_ready_cache.lock().await;
-        if let Some((recorded_at, consoles)) = cache.as_ref() {
-            if recorded_at.elapsed()
-                < xbox_streaming::session::operation::CONSOLE_READY_SMARTGLASS_CACHE_TTL
-            {
-                return Ok(consoles.clone());
-            }
-        }
-        let result = self
-            .credentials
-            .run_web_query(|access| async move {
+        home_context::load_consoles_for_ready(&self.console_ready_cache, || {
+            self.credentials.run_web_query(|access| async move {
                 let response = SmartglassApi::new(access.web_uhs, access.web_token)
                     .get_consoles_list()
                     .await?;
@@ -465,11 +449,8 @@ impl SessionFlowProvider for IosSessionFlowProvider {
                     .map_err(|_| xbox_webapi::WebApiError::parse("home facts unavailable"))?;
                 Ok(home_context::smartglass_ready_candidates(facts))
             })
-            .await;
-        // PC 以本轮 Smartglass 事实判断就绪，查询失败交给公共就绪等待继续处理。
-        let consoles = result.unwrap_or_default();
-        *cache = Some((std::time::Instant::now(), consoles.clone()));
-        Ok(consoles)
+        })
+        .await
     }
 
     fn on_session_created(

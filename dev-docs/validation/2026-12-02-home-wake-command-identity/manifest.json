@@ -1,0 +1,59 @@
+{
+  "task": "2026-12-02-home-wake-command-identity",
+  "date": "2026-12-02",
+  "status": "Validation Pending",
+  "sourceHashes": {
+    "src-tauri/src/mods/streaming/service.rs": "1c3575fe435376520310c1c14401ae73fa82f28f93f0eeab1f18dbaae09c4e79",
+    "src-tauri/src/mods/streaming/service.test.rs": "af77d11ae883c9e3287792c9646ea95e83c77ffe8da092cbee1b921eadabd6c1"
+  },
+  "checks": [
+    {
+      "command": "cargo test --offline -p xbxrc --lib home_console_wake",
+      "exitCode": 0,
+      "passed": 4,
+      "failed": 0,
+      "attempts": 3,
+      "diagnostics": "test-diagnostics.txt"
+    },
+    {
+      "command": "cargo fmt -p xbxrc",
+      "exitCode": 0
+    },
+    {
+      "command": "git diff --check -- src-tauri/src/mods/streaming/service.rs src-tauri/src/mods/streaming/service.test.rs docs/project-task.md dev-docs/validation/2026-12-02-pc-api-call-audit/README.md",
+      "exitCode": 0
+    },
+    {
+      "check": "final README and source JSON whitespace",
+      "passed": true
+    }
+  ],
+  "manualAcceptance": "不同 serverId/id 的待机主机，启动唤醒、命令受理、就绪与首帧。",
+  "cleanup": {
+    "root": "/private/tmp/xbxrc-home-wake-id-20261202-4j60axgg",
+    "files": [
+      "8128.1aca8038.chunk.js",
+      "chunk-map.txt",
+      "client.909e27db.js",
+      "official-excerpts.json",
+      "project-task.md.before",
+      "rust-smoke-final.log",
+      "rust-smoke-passed.log",
+      "rust-smoke.log",
+      "service.rs.before",
+      "service.test.rs.before",
+      "sources.json",
+      "task-only.patch"
+    ],
+    "relevantTestSessionsCompleted": true,
+    "rootRemoved": true,
+    "allocatedBytesRemoved": 622592,
+    "diskFreeBytesBefore": 76595200000,
+    "diskFreeBytesAfter": 76595200000,
+    "retained": [
+      "target/browser shared cache",
+      "earlier task evidence",
+      "final evidence in this directory"
+    ]
+  }
+}

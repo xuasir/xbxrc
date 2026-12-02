@@ -17,24 +17,24 @@
 | Rust bridge | 67项通过，0失败 | [测试摘要](rust-tests-summary.txt) |
 | iOS设备目标 | 构建通过，CODE_SIGNING_ALLOWED=NO | [构建摘要](device-build-summary.txt) |
 | Swift格式、前端lint、Rust格式、串流边界 | 全部通过 | [Swift](swift-format-summary.txt)、[lint](lint-summary.txt)、[Rust格式](cargo-fmt-summary.txt)、[边界](streaming-boundary-summary.txt) |
-| r4接续回归与资源核验 | 3项回归、26条中英文提示通过 | [机器摘要](continuation/test-summary.json)、[用例摘要](continuation/test-summary.txt)、[完整核验](continuation/checks.json) |
+| r4接续回归与资源核验 | 3项回归、26条中英文提示通过 | [机器摘要](continuation/test-summary.json)、[用例摘要](continuation/test-summary.txt)、[完整核验](https://github.com/xuasir/xbxrc/blob/5e887ac37222ca4e86decbd5c596cf7d957f785f/dev-docs/validation/2026-11-19-ios-section-request-states/implementation/continuation/checks.json) |
 
 定向用例覆盖部分来源失败与单来源请求次数、成功空结果的刷新失败、分页游标恢复、相册成功来源及时展示、并发栏目合并与成功时间持久化、账户/语言切换的迟到响应隔离、共享401续期、取消结束busy及错误本地化。
 
-r4补齐资料持久化/四来源去重、时长局部失败两条既有回归，同时验证当前编译资源的英文错误文案。31份源码与r3基线一致；本地化资源文件有后续变化，当前26条提示均具备中英文资源及匹配的格式占位符。测试文件的其他改动和暂存区通过[源码基线](continuation/source-hashes.json)核验完整保留。
+r4补齐资料持久化/四来源去重、时长局部失败两条既有回归，同时验证当前编译资源的英文错误文案。31份源码与r3基线一致；本地化资源文件有后续变化，当前26条提示均具备中英文资源及匹配的格式占位符。测试文件的其他改动和暂存区通过[源码基线](https://github.com/xuasir/xbxrc/blob/5e887ac37222ca4e86decbd5c596cf7d957f785f/dev-docs/validation/2026-11-19-ios-section-request-states/implementation/continuation/source-hashes.json)核验完整保留。
 
-收口期间测试文件新增串流用例，新增块完整保留；其余代码与r4验收源码哈希一致。本轮分区回归和共用替身保持验收版本，详见[并发变动](continuation/concurrent-update.json)。
+收口期间测试文件新增串流用例，新增块完整保留；其余代码与r4验收源码哈希一致。本轮分区回归和共用替身保持验收版本，详见[并发变动](https://github.com/xuasir/xbxrc/blob/5e887ac37222ca4e86decbd5c596cf7d957f785f/dev-docs/validation/2026-11-19-ios-section-request-states/implementation/continuation/concurrent-update.json)。
 
 ## 截图与字号
 
-[预览](preview.jpg)展示320pt窄屏的中英文系统标准字号。SwiftUI `.large` 对应系统标准字号；`.accessibility3` 是测试主动启用的无障碍字号。实际应用通过现有 Dynamic Type 跟随系统设置。
+[预览](https://github.com/xuasir/xbxrc/blob/5e887ac37222ca4e86decbd5c596cf7d957f785f/dev-docs/validation/2026-11-19-ios-section-request-states/implementation/preview.jpg)展示320pt窄屏的中英文系统标准字号。SwiftUI `.large` 对应系统标准字号；`.accessibility3` 是测试主动启用的无障碍字号。实际应用通过现有 Dynamic Type 跟随系统设置。
 
-19张截图的来源、尺寸和SHA-256见[清单](manifest.json)。`phone/`保存手机交互与布局矩阵，`ipad/`保存iPad原生交互及宽屏布局；无障碍大字号样例独立命名。
+19张截图的来源、尺寸和SHA-256见[清单](https://github.com/xuasir/xbxrc/blob/5e887ac37222ca4e86decbd5c596cf7d957f785f/dev-docs/validation/2026-11-19-ios-section-request-states/implementation/manifest.json)。`phone/`保存手机交互与布局矩阵，`ipad/`保存iPad原生交互及宽屏布局；无障碍大字号样例独立命名。
 
 ## 归档与清理
 
-[总核验](checks.json)、[源码与暂存基线](source-hashes.json)及[已解决诊断](resolved-diagnostics.json)保留验证证据；三轮临时目录按本任务清单收尾，结果见[清理记录](cleanup.json)。SwiftPM依赖缓存保存在 `target/ios-section-states-packages`。
+[总核验](https://github.com/xuasir/xbxrc/blob/5e887ac37222ca4e86decbd5c596cf7d957f785f/dev-docs/validation/2026-11-19-ios-section-request-states/implementation/checks.json)、[源码与暂存基线](https://github.com/xuasir/xbxrc/blob/5e887ac37222ca4e86decbd5c596cf7d957f785f/dev-docs/validation/2026-11-19-ios-section-request-states/implementation/source-hashes.json)及[已解决诊断](resolved-diagnostics.json)保留验证证据；三轮临时目录按本任务清单收尾，结果见[清理记录](https://github.com/xuasir/xbxrc/blob/5e887ac37222ca4e86decbd5c596cf7d957f785f/dev-docs/validation/2026-11-19-ios-section-request-states/implementation/cleanup.json)。SwiftPM依赖缓存保存在 `target/ios-section-states-packages`。
 
-r4临时目录按[清单](continuation/inventory.json)清理0.472GiB；本任务累计清理1.808GiB，19张最终截图和依赖缓存保留。[接续诊断](continuation/resolved-diagnostics.json)与[补充清理记录](continuation/cleanup.json)已归档。
+r4临时目录按[清单](https://github.com/xuasir/xbxrc/blob/5e887ac37222ca4e86decbd5c596cf7d957f785f/dev-docs/validation/2026-11-19-ios-section-request-states/implementation/continuation/inventory.json)清理0.472GiB；本任务累计清理1.808GiB，19张最终截图和依赖缓存保留。[接续诊断](continuation/resolved-diagnostics.json)与[补充清理记录](https://github.com/xuasir/xbxrc/blob/5e887ac37222ca4e86decbd5c596cf7d957f785f/dev-docs/validation/2026-11-19-ios-section-request-states/implementation/continuation/cleanup.json)已归档。
 
 实机验收重点覆盖真实账户的断网重试、登录恢复与访问受限提示。

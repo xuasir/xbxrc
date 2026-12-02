@@ -114,6 +114,7 @@ export interface PresentedVideoFrameMetadata {
   expectedDisplayLeadMs?: number
   rawSourceFpsEstimate?: number
   sourceFpsEstimate?: number
+  sourceFpsClock?: 'mediaTime' | 'rtpTimestamp'
   sourceFrameIntervalMs?: number
   sourceFpsUnavailableReason?: VideoFrameSourceFpsUnavailableReason
   trackingSource?: VideoFrameTrackingSource

@@ -7,7 +7,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import { navigationEngine } from '@/navigation/core/engine'
-import { FocusScope } from '@/navigation/core/vue'
+import { Focusable, FocusScope } from '@/navigation/core/vue'
 import xboxLogoIcon from '../assets/nav/xbox-logo.svg'
 import streamDiagnosticsIcon from '../assets/stream/stream-diagnostics.svg'
 import BrandedLoading from '../components/common/BrandedLoading.vue'
@@ -94,8 +94,29 @@ const menuBusy = computed(() => exportInFlight.value || Object.values(operations
 const localFailure = ref<ReturnType<typeof captureStreamFailure> | null>(null)
 const pageFailure = computed(() => failure.value ?? localFailure.value)
 const pageHasError = computed(() => pageFailure.value !== null)
+const waitingForFirstFrame = computed(() => isConnected.value && !execution.hasPresentedFrame.value && !pageHasError.value)
+const waitingForConnection = computed(() => (isLoading.value || waitingForFirstFrame.value) && !pageHasError.value && !execution.closing.value)
+const waitingSeconds = ref(0)
+let waitingTimer: ReturnType<typeof setInterval> | undefined
+let waitingStartedAt = 0
+watch(() => execution.sessionUiPhase.value, (phase) => {
+  if (phase === 'subscribing') {
+    waitingStartedAt = performance.now()
+    waitingSeconds.value = 0
+  }
+}, { flush: 'sync' })
+watch(waitingForConnection, (waiting) => {
+  clearInterval(waitingTimer)
+  waitingTimer = undefined
+  if (waiting) {
+    waitingStartedAt ||= performance.now()
+    waitingTimer = setInterval(() => {
+      waitingSeconds.value = Math.floor((performance.now() - waitingStartedAt) / 1_000)
+    }, 1_000)
+  }
+}, { immediate: true })
 const exportSrComparisonError = ref('')
-const busyStatusText = computed(() => operations.pending.exit ? t('streamPage.failure.returning') : operations.pending.powerOff ? t('streamPage.failure.poweringOff') : execution.closing.value ? t('streamPage.failure.ending') : statusText.value || t('streamPage.status.preparing'))
+const busyStatusText = computed(() => operations.pending.exit ? t('streamPage.failure.returning') : operations.pending.powerOff ? t('streamPage.failure.poweringOff') : execution.closing.value ? t('streamPage.failure.ending') : waitingForFirstFrame.value ? t('streamPage.waiting.firstFrame') : statusText.value || t('streamPage.status.preparing'))
 
 interface StreamMenuActionViewModel {
   id: string
@@ -107,7 +128,7 @@ interface StreamMenuActionViewModel {
 
 const pageUi = useXStreamPageUi({
   getIsConnected: () => isConnected.value,
-  getIsLoading: () => isLoading.value,
+  getIsLoading: () => isLoading.value || waitingForFirstFrame.value,
   getHasError: () => pageHasError.value,
   getErrorKind: () => errorKind.value,
   getWarningVisible: () => warningVisible.value,
@@ -129,6 +150,7 @@ const {
   isAudioSheetOpen,
   isTextSheetOpen,
   isExportErrorSheetOpen,
+  isPowerOffConfirmOpen,
 } = pageState
 const {
   revealChrome,
@@ -180,6 +202,7 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
+  clearInterval(waitingTimer)
   pageDisposed = true
   operations.invalidate()
   applyStreamUiWindowClass(false)
@@ -274,7 +297,7 @@ const streamMenuActions = computed<StreamMenuActionViewModel[]>(() => {
       ...(lastMenuAction.value && menuError.value ? [{ id: 'retryOperation', label: t('streamPage.failure.tryAgain') }] : []),
       {
         id: 'exit',
-        label: t('streamPage.actions.exit'),
+        label: t(streamRoute.targetType.value === 'home' ? 'streamPage.actions.disconnect' : 'streamPage.actions.endCloud'),
         danger: true,
       },
     ]
@@ -341,7 +364,7 @@ const streamMenuActions = computed<StreamMenuActionViewModel[]>(() => {
 
   items.push({
     id: 'exit',
-    label: t('streamPage.actions.exit'),
+    label: t(streamRoute.targetType.value === 'home' ? 'streamPage.actions.disconnect' : 'streamPage.actions.endCloud'),
     danger: true,
   })
 
@@ -396,7 +419,7 @@ const failedSheetActions = computed(() => {
   else if (pageFailure.value?.error.retryable) {
     list.push({ id: 'stream.failure.retry', label: t(operations.pending.retry ? 'streamPage.failure.reconnecting' : cleanupState.value === 'pending' ? 'streamPage.failure.retryCleanup' : 'streamPage.failure.reconnect'), primary: true, busy: operations.pending.retry === true || cleanupState.value === 'running' })
   }
-  list.push({ id: 'stream.failure.exit', label: t(operations.pending.exit ? 'streamPage.failure.returning' : streamRoute.targetType.value === 'home' ? 'streamPage.failure.backHome' : 'streamPage.failure.backCloud'), primary: list.length === 0, busy: operations.pending.exit === true })
+  list.push({ id: 'stream.failure.exit', label: t(operations.pending.exit ? 'streamPage.failure.returning' : streamRoute.exitRoute.value !== (streamRoute.targetType.value === 'home' ? '/xhome' : '/xcloud') ? 'streamPage.failure.backSource' : streamRoute.targetType.value === 'home' ? 'streamPage.failure.backHome' : 'streamPage.failure.backCloud'), primary: list.length === 0, busy: operations.pending.exit === true })
   list.push({ id: 'stream.failure.exportTrace', label: t(operations.pending.traceExport ? 'streamPage.diagnosticsMenu.exportingRuntimeTrace' : 'streamPage.diagnosticsMenu.exportRuntimeTrace'), busy: operations.pending.traceExport === true || cleanupState.value === 'running' })
   return list
 })
@@ -437,6 +460,7 @@ watch(isConnected, (connected) => {
   if (!connected) {
     closeSheet('menu')
     closeSheet('diagnosticsMenu')
+    closeSheet('powerOffConfirm')
   }
 }, { flush: 'sync' })
 watch(() => [operations.errors.exit, operations.errors.powerOff], ([exitError, powerOffError]) => {
@@ -485,6 +509,21 @@ async function toggleFullscreen(): Promise<void> {
 
 async function powerOffAndDisconnect(): Promise<void> {
   await actions.powerOffAndDisconnect()
+}
+function closePowerOffConfirmation(): void {
+  if (operations.pending.powerOff)
+    return
+  closeSheet('powerOffConfirm')
+  void moveStreamSpatialNavFocusToPostOverlaySink()
+}
+async function confirmPowerOff(): Promise<void> {
+  if (!isConnected.value || pageHasError.value || menuBusy.value)
+    return
+  lastMenuAction.value = 'powerOffExit'
+  await operations.run('powerOff', powerOffAndDisconnect)
+}
+async function cancelConnection(): Promise<void> {
+  await operations.run('exit', () => disconnectStream({ navigateBack: true, reason: 'cancelConnection' }))
 }
 
 function openActionSheet(): void {
@@ -863,6 +902,10 @@ async function handleExportErrorAction(id: string): Promise<void> {
 }
 
 async function handleStreamMenuAction(id: string): Promise<void> {
+  if (id === 'powerOffExit') {
+    openSheet('powerOffConfirm')
+    return
+  }
   if (id === 'retryOperation' && lastMenuAction.value) {
     await handleStreamMenuAction(lastMenuAction.value)
     return
@@ -885,7 +928,6 @@ async function handleStreamMenuAction(id: string): Promise<void> {
   const operationsByAction = {
     microphone: { operation: 'microphone', perform: actions.toggleMicrophone },
     fullscreen: { operation: 'fullscreen', perform: toggleFullscreen },
-    powerOffExit: { operation: 'powerOff', perform: powerOffAndDisconnect },
     exit: { operation: 'exit', perform: () => disconnectStream({ navigateBack: true, reason: 'menuActionExit' }) },
   } as const
   const selected = operationsByAction[id as keyof typeof operationsByAction]
@@ -1015,6 +1057,9 @@ async function handleDiagnosticsMenuAction(id: string): Promise<void> {
         <div v-if="showBusyOverlay" class="stream-page__overlay stream-page__overlay--immersive stream-page__overlay--keep-chrome">
           <div class="stream-page__loading-stack">
             <BrandedLoading size="xl" :label="busyStatusText" />
+            <p v-if="waitingForConnection" class="stream-page__loading-detail" role="status">
+              {{ t('streamPage.waiting.elapsed', { seconds: waitingSeconds }) }}
+            </p>
             <p v-if="hostRegistrationRetryingNotice" class="stream-page__loading-detail stream-page__loading-detail--notice">
               {{ hostRegistrationRetryingNotice }}
             </p>
@@ -1028,6 +1073,9 @@ async function handleDiagnosticsMenuAction(id: string): Promise<void> {
                 <strong>{{ formatQueueSeconds(metric.seconds as number) }}</strong>
               </div>
             </div>
+            <Focusable v-if="waitingForConnection" id="stream.cancel-connection" as="button" type="button" class="ui-action-button stream-page__cancel" :busy="operations.pending.exit" @click="cancelConnection">
+              {{ t(queueMetrics.length ? 'streamPage.waiting.cancelQueue' : 'streamPage.waiting.cancelConnection') }}
+            </Focusable>
           </div>
         </div>
       </Transition>
@@ -1040,8 +1088,22 @@ async function handleDiagnosticsMenuAction(id: string): Promise<void> {
         :eyebrow="eyebrow"
         :items="streamMenuActions.map(item => ({ ...item, busy: item.busy || (item.id !== 'exit' && menuBusy) }))"
         :error="menuError"
+        :hint="t(streamRoute.targetType.value === 'home' ? 'streamPage.actions.disconnectHint' : 'streamPage.actions.endCloudHint')"
         @close="closeActionSheet"
         @select="handleStreamMenuAction"
+      />
+      <StreamAlertSheet
+        :open="isPowerOffConfirmOpen"
+        scope-id="stream.power-off-confirm"
+        :title="t('streamPage.actions.powerOffExit')"
+        :body="t('streamPage.actions.powerOffConfirm')"
+        :actions="[
+          { id: 'stream.power-off.cancel', label: t('setting.editor.cancel'), primary: true, busy: operations.pending.powerOff },
+          { id: 'stream.power-off.confirm', label: t('streamPage.actions.powerOffExit'), danger: true, busy: operations.pending.powerOff },
+        ]"
+        :busy="operations.pending.powerOff"
+        @close="closePowerOffConfirmation"
+        @select="$event === 'stream.power-off.confirm' ? confirmPowerOff() : closePowerOffConfirmation()"
       />
       <StreamActionSheet
         :open="isDiagnosticsMenuSheetOpen"
@@ -1188,6 +1250,16 @@ async function handleDiagnosticsMenuAction(id: string): Promise<void> {
   flex-direction: column;
   align-items: center;
   gap: 20px;
+  max-height: calc(100dvh - 48px);
+  max-width: calc(100vw - 48px);
+  overflow-y: auto;
+  padding: var(--ui-focus-safe-inset);
+}
+
+.stream-page__loading-stack > * { flex-shrink: 0; }
+@media (max-height: 480px) {
+  .stream-page__loading-stack { gap: 12px; }
+  .stream-page__loading-stack :deep(.branded-loading__visual) { width: 80px; height: 80px; }
 }
 
 .stream-page__loading-detail {

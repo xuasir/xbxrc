@@ -1,15 +1,17 @@
 # 云游戏 P0–P2 验证证据
 
+> 2026-12-02 证据精简：本地保留报告入口、必要摘要与诊断；历史验收明细按[清理记录](../2026-12-02-dev-docs-evidence-cleanup/README.md)收尾。下文的原始截图、数量与采集过程对应[清理前版本](https://github.com/xuasir/xbxrc/tree/5e887ac37222ca4e86decbd5c596cf7d957f785f/dev-docs/validation/2026-11-12-cloud-menu-performance-implementation)。
+
 > 2026-11-12 整理：本页保留验证摘要；带 Git 链接的截图、夹具和中间输出按采样时提交读取。
 
-日期：2026-11-12。实施与本轮自动验证完成。汇总见 [results.json](/Users/guo.xu/Documents/code/games/xbxrc/dev-docs/validation/2026-11-12-cloud-menu-performance-implementation/results.json)，结论见 [Report](/Users/guo.xu/Documents/code/games/xbxrc/docs/reports/2026-11-12-cloud-menu-performance-implementation.md)。
+日期：2026-11-12。实施与本轮自动验证完成。汇总见 [results.json](https://github.com/xuasir/xbxrc/blob/5e887ac37222ca4e86decbd5c596cf7d957f785f/dev-docs/validation/2026-11-12-cloud-menu-performance-implementation/results.json)，结论见 [Report](/Users/guo.xu/Documents/code/games/xbxrc/docs/reports/2026-11-12-cloud-menu-performance-implementation.md)。
 
 ## 方法与范围
 
 - 生命周期回放执行实际 `XCloud` / `CloudGameDetail` setup、Vue watcher、KeepAlive hooks 和 App 路由 key，使用受控 RPC 与空渲染宿主统计查询和实例。目录缓存策略由 Rust 回归验证。
 - 浏览器回放使用 production Vite 构建、实际 App/router/页面/几何导航和模拟 Rust RPC。固定目录包含最近、官方栏目、大量收藏及完整目录，覆盖 500、2,000、10,000 项。
 - Node 模型实验在 Apple M2 Pro / Darwin arm64 / Node v24.21.0 执行，比较已保存旧模型和生产索引、查询、窗口模型，测量计算时间与 JSON 字节。
-- [源码清单](/Users/guo.xu/Documents/code/games/xbxrc/dev-docs/validation/2026-11-12-cloud-menu-performance-implementation/preview-source.json)记录 8 个核心文件 SHA-256；收口时工作区、验证快照及记录全部一致。
+- [源码清单](https://github.com/xuasir/xbxrc/blob/5e887ac37222ca4e86decbd5c596cf7d957f785f/dev-docs/validation/2026-11-12-cloud-menu-performance-implementation/preview-source.json)记录 8 个核心文件 SHA-256；收口时工作区、验证快照及记录全部一致。
 
 ## 核心结果
 
@@ -26,7 +28,7 @@
 
 设置页活动目录视图订阅为 0；进程共享目录 owner 保留一个订阅。生命周期 fixture 的单商品请求使用受控响应，详情缓存命中和过期行为由 Rust 回归覆盖。
 
-10,000 项 Node 模型的旧空查询为 37–43ms，新空查询约 0.01ms；首次索引总计 61.75ms，最长时间片 6.10ms；75 项更新只归一化 75 项，耗时 5.67ms。全量事件 22,124,268 bytes，75 项 patch 165,642 bytes。见 [规模实验](/Users/guo.xu/Documents/code/games/xbxrc/dev-docs/validation/2026-11-12-cloud-menu-performance-implementation/scale-results.json)。
+10,000 项 Node 模型的旧空查询为 37–43ms，新空查询约 0.01ms；首次索引总计 61.75ms，最长时间片 6.10ms；75 项更新只归一化 75 项，耗时 5.67ms。全量事件 22,124,268 bytes，75 项 patch 165,642 bytes。见 [规模实验](https://github.com/xuasir/xbxrc/blob/5e887ac37222ca4e86decbd5c596cf7d957f785f/dev-docs/validation/2026-11-12-cloud-menu-performance-implementation/scale-results.json)。
 
 官方 CDN 响应核验：原图 2160×2160 / 1,118,479 bytes；128×128 / 7,623 bytes；384×384 / 51,475 bytes。见 [图片尺寸](https://github.com/xuasir/xbxrc/blob/b864eb1733751b9a57ffdad65ee4bb496175bb71/dev-docs/validation/2026-11-12-cloud-menu-performance-implementation/image-sizing.json)。
 

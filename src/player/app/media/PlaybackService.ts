@@ -233,8 +233,9 @@ export class PlaybackService {
 
   snapshotResources() {
     const video = this.videoElement
+    const current = this.current
     const frameSource = video ? getVideoFrameSource(video).snapshotResources() : undefined
-    const rendererResources = this.current?.renderer.snapshotResources()
+    const rendererResources = current?.renderer.snapshotResources()
     return {
       videoElements: Number(video !== null),
       audioElements: Number(this.audioElement !== null),
@@ -272,11 +273,11 @@ export class PlaybackService {
       actualBrightness: this.current?.config.brightness,
       actualContrast: this.current?.config.contrast,
       actualSaturation: this.current?.config.saturation,
-      actualSuperResolutionActive: this.current?.renderer.snapshotResources()?.superResolutionActive,
+      actualSuperResolutionActive: rendererResources?.superResolutionActive,
       actualFallbackReason: this.current?.config.renderFallbackReason ?? (this.current?.fallbackReason ? 'failed' : undefined),
       rendererGeneration: this.current?.generation,
-      rendererObservation: this.snapshotRendererObservation(),
-      renderers: [this.current, this.pending].filter((r): r is RendererResource => r !== undefined).map(r => ({ generation: r.generation, kind: r.renderer.kind, ready: r.ready, lifecycle: { ...r.lifecycle }, ...r.renderer.snapshotResources() ?? { gpuObjects: 0, frameRequests: 0, animationCallbacks: 0, captureWaiters: 0, domNodes: 0 } })),
+      rendererObservation: current ? this.projectRendererObservation(current, rendererResources) : undefined,
+      renderers: [current, this.pending].filter((r): r is RendererResource => r !== undefined).map(r => ({ generation: r.generation, kind: r.renderer.kind, ready: r.ready, lifecycle: { ...r.lifecycle }, ...(r === current ? rendererResources : r.renderer.snapshotResources()) ?? { gpuObjects: 0, frameRequests: 0, animationCallbacks: 0, captureWaiters: 0, domNodes: 0 } })),
     }
   }
 
@@ -285,8 +286,12 @@ export class PlaybackService {
     const resource = this.current
     if (!resource)
       return undefined
+    return this.projectRendererObservation(resource, resource.renderer.snapshotResources())
+  }
+
+  /** 同次采样复用当前renderer事实，避免面板、观察和资源列表重复读取。 */
+  private projectRendererObservation(resource: RendererResource, rendererResources: RendererResources | undefined): RendererObservationSnapshot {
     const source = getVideoFrameSource(resource.video)
-    const rendererResources = resource.renderer.snapshotResources()
     const worker = rendererResources?.execution?.mode && rendererResources.execution.mode !== 'main' ? rendererResources.execution : undefined
     const sourceFrame = resource.renderer.kind === 'video' ? source.lastFrame : source.lastRenderFrame
     const sourceSize = resource.renderer.kind === 'video'
@@ -382,7 +387,7 @@ export class PlaybackService {
         this.commitRenderer(resource)
       },
       rendererRuntimeFailureNotifier: (reason: string) => this.failRenderer(resource, reason),
-      rendererExecutionNotifier: (reason: string, resources: RendererResources) => this.emitter.emit('media.resourcesObserved', { reason, resources: { rendererGeneration: resource.generation, execution: resources.execution, gpuObjects: resources.gpuObjects, frameRequests: resources.frameRequests, captureWaiters: resources.captureWaiters } }),
+      rendererExecutionNotifier: (reason: string, resources: RendererResources) => this.emitter.emit('media.resourcesObserved', { reason, resources: { rendererGeneration: resource.generation, execution: resources.execution, gpuObjects: resources.gpuObjects, frameRequests: resources.frameRequests, captureWaiters: resources.captureWaiters, captureReadback: resources.captureReadback } }),
     }
     const renderer = spec.kind === 'webgl2_sr'
       ? new SuperResolutionWebGL2Renderer(ownedConfig)
@@ -483,6 +488,8 @@ export class PlaybackService {
     let lastCallbackAt: number | undefined
     let lastPresentedFrames: number | undefined
     let lastMediaTime: number | undefined
+    let lastRtpTimestamp: number | undefined
+    let lastRtpPresentedFrames: number | undefined
     let frameCallbackHandle: number | null = null
     const loop = (now: number, metadata: ObservedVideoFrameMetadata): void => {
       if (this.videoElement !== video) {
@@ -526,9 +533,25 @@ export class PlaybackService {
         ? metadata.expectedDisplayTime - now
         : undefined
       // 源节拍只从原始 metadata 对齐，轮询交付使用独立的统一帧增量。
-      const rawSourceFpsEstimate = mediaTimeDeltaSec !== undefined && mediaTimeDeltaSec > 0.005 && mediaTimeDeltaSec < 1
+      const mediaFpsEstimate = mediaTimeDeltaSec !== undefined && mediaTimeDeltaSec > 0.005 && mediaTimeDeltaSec < 1
         ? (nativeFramesDelta !== undefined && nativeFramesDelta > 0 ? nativeFramesDelta : 1) / mediaTimeDeltaSec
         : undefined
+      const rtpTimestamp = metadata.rtpTimestamp
+      const validRtp = rtpTimestamp !== undefined && Number.isInteger(rtpTimestamp) && rtpTimestamp >= 0 && rtpTimestamp <= 0xFFFFFFFF
+      const rtpDelta = validRtp && lastRtpTimestamp !== undefined ? (rtpTimestamp - lastRtpTimestamp) >>> 0 : undefined
+      const rtpFramesDelta = nextPresentedFrames !== undefined && lastRtpPresentedFrames !== undefined ? nextPresentedFrames - lastRtpPresentedFrames : undefined
+      // 补帧轮询保留原生RTP基线；原生字段缺失时同时清空时间和计数。
+      if (metadata.trackingSource === 'videoFrameCallback') {
+        lastRtpTimestamp = validRtp ? rtpTimestamp : undefined
+        lastRtpPresentedFrames = validRtp ? nextPresentedFrames : undefined
+      }
+      // 视频RTP使用90kHz时钟；同一呈现窗口补齐mediaTime缺证，并保持32位回绕语义。
+      const rtpFpsEstimate = rtpDelta !== undefined && rtpDelta > 450 && rtpDelta < 90000 && rtpFramesDelta !== undefined && rtpFramesDelta > 0
+        ? rtpFramesDelta * 90000 / rtpDelta
+        : undefined
+      const validFps = (fps: number | undefined) => fps !== undefined && Number.isFinite(fps) && fps >= 10 && fps <= 120
+      const sourceFpsClock = validFps(mediaFpsEstimate) ? 'mediaTime' : validFps(rtpFpsEstimate) ? 'rtpTimestamp' : undefined
+      const rawSourceFpsEstimate = sourceFpsClock === 'rtpTimestamp' ? rtpFpsEstimate : mediaFpsEstimate
       const sourceFpsEstimate = rawSourceFpsEstimate !== undefined
         && Number.isFinite(rawSourceFpsEstimate)
         && rawSourceFpsEstimate >= 10
@@ -569,6 +592,7 @@ export class PlaybackService {
         expectedDisplayLeadMs,
         rawSourceFpsEstimate,
         sourceFpsEstimate,
+        sourceFpsClock,
         sourceFrameIntervalMs,
         sourceFpsUnavailableReason,
         trackingSource: metadata.trackingSource,

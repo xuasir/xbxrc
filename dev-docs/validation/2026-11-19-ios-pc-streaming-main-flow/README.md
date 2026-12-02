@@ -1,5 +1,7 @@
 # iOS 与 PC 串流主流程核对
 
+> 2026-12-02 证据精简：本地保留报告入口、必要摘要与诊断；历史验收明细按[清理记录](../2026-12-02-dev-docs-evidence-cleanup/README.md)收尾。下文的原始数量、哈希和采集过程对应[清理前版本](https://github.com/xuasir/xbxrc/tree/5e887ac37222ca4e86decbd5c596cf7d957f785f/dev-docs/validation/2026-11-19-ios-pc-streaming-main-flow)。
+
 日期：2026-11-19。范围：当前 `main` 工作区的 iOS 客户端与 PC Browser 主线，包含已暂存、未暂存和新增源码。PC Native WIP 的运行时按 `rust` 开发线独立演进。
 
 两端共享 Rust 会话控制主链；宿主认证恢复、xHome 区域上下文、媒体恢复和帧反馈仍有具体差异。本轮进行源码审计与现有门禁回归，真实账号串流和设备性能沿后续实机验收。
@@ -62,6 +64,6 @@
 
 - `sh iosapp/scripts/check-streaming-session-boundary.sh`：通过，确认共享 Rust session 与唯一 libwebrtc/Metal 装配。
 - `python3 -B -m unittest discover -s iosapp/scripts/tests -p 'test_check_streaming_core_trace.py'`：14项通过，验证 trace 分析器的确定性回归。
-- 检查结果及源码指纹见 [checks.json](checks.json)。
+- 检查结果及源码指纹见 [https://github.com/xuasir/xbxrc/blob/5e887ac37222ca4e86decbd5c596cf7d957f785f/dev-docs/validation/2026-11-19-ios-pc-streaming-main-flow/checks.json](https://github.com/xuasir/xbxrc/blob/5e887ac37222ca4e86decbd5c596cf7d957f785f/dev-docs/validation/2026-11-19-ios-pc-streaming-main-flow/checks.json)。
 - 本轮保留本目录审计与检查摘要；单元测试的临时目录由 `TemporaryDirectory` 上下文回收。本轮持久临时构建、日志、截图、结果包为0，清理释放量为0。
 - 生产代码沿审计开始时的工作区版本，账本和证据目录登记本次核对结论。

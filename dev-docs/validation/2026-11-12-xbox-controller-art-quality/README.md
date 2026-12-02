@@ -1,12 +1,14 @@
 # Xbox 手柄高清图片验证
 
+> 2026-12-02 证据精简：本地保留报告入口、必要摘要与诊断；历史验收明细按[清理记录](../2026-12-02-dev-docs-evidence-cleanup/README.md)收尾。下文的原始截图、数量与采集过程对应[清理前版本](https://github.com/xuasir/xbxrc/tree/5e887ac37222ca4e86decbd5c596cf7d957f785f/dev-docs/validation/2026-11-12-xbox-controller-art-quality)。
+
 > 2026-11-12 整理：本页保留验证摘要；带 Git 链接的截图、夹具和中间输出按采样时提交读取。
 
 日期：2026-11-12。共用手柄图替换为微软商店 Carbon Black 官方透明正面图，输出 1488×1032 RGBA；原图为 372×258，透明边界只有全透明和全不透明两个取值。
 
 ## 图片与定位
 
-- [来源、裁切参数和哈希](asset-results.json)；来源说明位于 [素材目录](../../../src/assets/ctrl/README.md)。
+- [来源、裁切参数和哈希](https://github.com/xuasir/xbxrc/blob/5e887ac37222ca4e86decbd5c596cf7d957f785f/dev-docs/validation/2026-11-12-xbox-controller-art-quality/asset-results.json)；来源说明位于 [素材目录](../../../src/assets/ctrl/README.md)。
 - [深浅背景、两倍展示对照](https://github.com/xuasir/xbxrc/blob/b864eb1733751b9a57ffdad65ee4bb496175bb71/dev-docs/validation/2026-11-12-xbox-controller-art-quality/asset-dark-light-comparison.png)验证外轮廓和握把边缘。
 - [17 个按键校准图](https://github.com/xuasir/xbxrc/blob/b864eb1733751b9a57ffdad65ee4bb496175bb71/dev-docs/validation/2026-11-12-xbox-controller-art-quality/asset-hotspot-calibration.png)确认标记均位于不透明主体上；左右扳机、Xbox、摇杆和方向键按新图校准。
 - 画布继续使用 372×258 逻辑坐标。键盘摇杆方向从相同按键坐标派生，图像、热点和引线同步缩放。

@@ -6,6 +6,7 @@ use crate::cloud_access::{
 };
 use crate::data::extract_home_host_facts;
 use std::collections::BTreeMap;
+use std::future::Future;
 use std::hash::{Hash, Hasher};
 use std::sync::{Arc, Mutex, OnceLock};
 use xbox_streaming::session::{
@@ -25,6 +26,36 @@ struct HomeDiscoveryCache {
 static HOME_DISCOVERY: OnceLock<Mutex<Option<HomeDiscoveryCache>>> = OnceLock::new();
 static FALLBACK_TURN: OnceLock<tokio::sync::Mutex<xbox_streaming::FallbackTurnProvider>> =
     OnceLock::new();
+
+pub(super) type ConsoleReadyCache = tokio::sync::Mutex<
+    Option<(
+        std::time::Instant,
+        Vec<xbox_streaming::RemoteConsoleSnapshot>,
+    )>,
+>;
+
+pub(super) async fn load_consoles_for_ready<F, Fut>(
+    cache: &ConsoleReadyCache,
+    fetch: F,
+) -> Result<Vec<xbox_streaming::RemoteConsoleSnapshot>, SessionFlowError>
+where
+    F: FnOnce() -> Fut,
+    Fut: Future<
+        Output = Result<Vec<xbox_streaming::RemoteConsoleSnapshot>, xbox_webapi::WebApiError>,
+    >,
+{
+    let mut cache = cache.lock().await;
+    if let Some((_, consoles)) = cache.as_ref().filter(|(recorded_at, _)| {
+        recorded_at.elapsed()
+            < xbox_streaming::session::operation::CONSOLE_READY_SMARTGLASS_CACHE_TTL
+    }) {
+        return Ok(consoles.clone());
+    }
+    // 成功空列表与查询失败分别处理，失败保留公共错误事实并允许下一轮重查。
+    let consoles = fetch().await.map_err(SessionFlowError::from)?;
+    *cache = Some((std::time::Instant::now(), consoles.clone()));
+    Ok(consoles)
+}
 
 pub(super) async fn resolve_fallback_turn() -> Option<xbox_streaming::TurnServer> {
     FALLBACK_TURN
@@ -240,6 +271,105 @@ pub(super) fn smartglass_ready_candidates(
 mod tests {
     use super::*;
     use xbox_streaming::{HostAddr, RemoteConsoleSnapshot};
+
+    #[tokio::test]
+    async fn api_parity_ready_failures_keep_auth_network_and_service_facts() {
+        use super::super::startup::{map_startup_error, XboxStartupFailureKind};
+        use xbox_streaming::SessionStartupPhase;
+        use xbox_webapi::{NetworkErrorKind, WebApiError};
+
+        for (source, kind, retryable) in [
+            (
+                WebApiError::http(401, "private-response"),
+                XboxStartupFailureKind::Auth,
+                false,
+            ),
+            (
+                WebApiError::http_with_code(503, "ErrorCallingWNS", "private-response"),
+                XboxStartupFailureKind::Network,
+                true,
+            ),
+            (
+                WebApiError::network_kind(NetworkErrorKind::Timeout),
+                XboxStartupFailureKind::Network,
+                true,
+            ),
+        ] {
+            let cache = ConsoleReadyCache::new(None);
+            let status = source.to_status_code();
+            let summary = source.safe_summary();
+            let error = load_consoles_for_ready(&cache, || async { Err(source) })
+                .await
+                .unwrap_err();
+            assert!(cache.lock().await.is_none());
+            assert_eq!(error.status, status);
+            assert_eq!(
+                serde_json::from_str::<serde_json::Value>(
+                    &error.startup_hint.as_ref().unwrap().diagnostic_summary
+                )
+                .unwrap(),
+                summary
+            );
+            let super::super::XboxStreamingError::Startup { failure } =
+                map_startup_error(error, SessionStartupPhase::CreatingSession)
+            else {
+                panic!("expected typed startup failure");
+            };
+            assert_eq!(
+                (failure.kind, failure.retryable, failure.status_code),
+                (kind, retryable, status)
+            );
+            assert!(!format!("{failure:?}").contains("private-response"));
+        }
+    }
+
+    #[tokio::test]
+    async fn api_parity_ready_empty_success_uses_cache() {
+        let cache = ConsoleReadyCache::new(None);
+        assert!(load_consoles_for_ready(&cache, || async { Ok(Vec::new()) })
+            .await
+            .unwrap()
+            .is_empty());
+        assert!(load_consoles_for_ready(&cache, || async {
+            panic!("成功空列表应复用缓存")
+        })
+        .await
+        .unwrap()
+        .is_empty());
+    }
+
+    #[tokio::test]
+    async fn api_parity_ready_expired_failure_allows_fresh_query() {
+        let ttl = xbox_streaming::session::operation::CONSOLE_READY_SMARTGLASS_CACHE_TTL;
+        let cache = ConsoleReadyCache::new(Some((
+            std::time::Instant::now() - ttl - std::time::Duration::from_secs(1),
+            Vec::new(),
+        )));
+        let error = load_consoles_for_ready(&cache, || async {
+            Err(xbox_webapi::WebApiError::network_kind(
+                xbox_webapi::NetworkErrorKind::Timeout,
+            ))
+        })
+        .await
+        .unwrap_err();
+        assert!(error.startup_hint.unwrap().retryable);
+        let consoles = load_consoles_for_ready(&cache, || async {
+            Ok(vec![RemoteConsoleSnapshot {
+                id: Some("fixture-console".into()),
+                power_state: Some("On".into()),
+                ..Default::default()
+            }])
+        })
+        .await
+        .unwrap();
+        assert_eq!(consoles.len(), 1);
+        assert_eq!(consoles[0].id.as_deref(), Some("fixture-console"));
+        let cached =
+            load_consoles_for_ready(&cache, || async { panic!("新结果应写入缓存") })
+                .await
+                .unwrap();
+        assert_eq!(cached[0].power_state.as_deref(), Some("On"));
+    }
 
     #[test]
     fn ready_candidates_follow_pc_identity_fallback_and_deduplication() {

@@ -1,0 +1,43 @@
+{
+  "archive": "/Users/guo.xu/Documents/code/games/xbxrc/dev-docs/validation/2026-12-02-pc-api-call-audit",
+  "temporaryDirectory": "/private/tmp/xbxrc-pc-api-audit-20261202-l3s_zoan",
+  "createdTemporaryPaths": [],
+  "sourceRevision": "5e887ac3",
+  "runtimeTrace": {
+    "latest": "runtime-trace-1796179308193-1.jsonl",
+    "previous": "runtime-trace-1796175601175-1.jsonl",
+    "latestRows": 1893,
+    "sameCloudTarget": true,
+    "latestFirstPresentedSeq": 198
+  },
+  "checks": [
+    {
+      "command": "cargo test --offline -p xbox-streaming --lib session::signaling",
+      "passed": 26,
+      "exitCode": 0
+    },
+    {
+      "command": "pnpm test src/streaming/stream-errors.test.ts src/streaming/runtime/browser-negotiation.test.ts",
+      "passed": 21,
+      "exitCode": 0
+    }
+  ],
+  "reportLinksVerified": 32,
+  "cleanupCompleted": true,
+  "temporaryBytesRemoved": 0,
+  "availableDiskBytesAfterCleanup": 77004800000,
+  "retained": [
+    "README.md",
+    "manifest.json",
+    "existing app traces",
+    "existing build caches"
+  ],
+  "homeWakeSourceReview": {
+    "betterXcloud": "76db611e610c45ea996f6d35a9df5f980e8f0f85",
+    "xstreaming": "dc55470ff96733d176af528a4b89ceed76e1953a",
+    "externalAnchorsVerified": 6,
+    "localAnchorsVerified": 33,
+    "identityMismatchStatus": "requires device evidence",
+    "temporaryFilesCreated": 0
+  }
+}

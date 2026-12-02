@@ -246,7 +246,7 @@ async function play() {
       accessError.value = t(`xcloudUx.${entitlement(value)}`)
       return
     }
-    await router.push({ name: 'xcloud-stream', params: { targetId: value.titleId }, query: { name: name.value } })
+    await router.push({ name: 'xcloud-stream', params: { targetId: value.titleId }, query: { name: name.value, productId: value.productId, from: route.fullPath } })
   }
   catch (cause) {
     if (current === generation)

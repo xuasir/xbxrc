@@ -1,0 +1,10 @@
+$ vitest run src/App.test.ts src/pages/stream/stream-experience-ui.test.ts
+
+ RUN  v4.1.4 /Users/guo.xu/Documents/code/games/xbxrc
+
+
+ Test Files  2 passed (2)
+      Tests  3 passed (3)
+   Start at  14:32:16
+   Duration  928ms (transform 571ms, setup 0ms, import 1.04s, tests 279ms, environment 0ms)
+

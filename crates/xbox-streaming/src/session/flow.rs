@@ -653,10 +653,17 @@ impl From<xbox_webapi::WebApiError> for SessionFlowError {
             _ => None,
         };
         let summary = error.safe_summary().to_string();
+        let service_code = error.safe_service_code();
         let mut flow_error = match error {
             WebApiError::Http {
                 status, message, ..
-            } => Self::http(status, format!("HTTP {status}: {message}"), Some(message)),
+            } => {
+                let diagnostic_message = match service_code {
+                    Some(code) => format!("HTTP {status} [{code}]: {message}"),
+                    None => format!("HTTP {status}: {message}"),
+                };
+                Self::http(status, diagnostic_message, Some(message))
+            }
             other => Self::message(other.to_string()),
         };
         if let Some(kind) = kind {
@@ -916,7 +923,7 @@ fn should_retry_wake_during_ready_wait(
     last_wake_attempt_at_ms: Option<u64>,
     now_ms: u64,
 ) -> bool {
-    if !matches!(power_state, Some("ConnectedStandby") | Some("Off")) {
+    if !is_remote_console_wakeable_power_state(power_state) {
         return false;
     }
 
@@ -924,6 +931,14 @@ fn should_retry_wake_during_ready_wait(
         .map(|last_ms| now_ms.saturating_sub(last_ms))
         .unwrap_or(u64::MAX);
     elapsed_since_last_wake_ms >= 5_000
+}
+
+fn is_remote_console_wakeable_power_state(power_state: Option<&str>) -> bool {
+    // XCCS 列表兼容 Connected，首页已将它归为可远程唤醒的待机状态。
+    matches!(
+        power_state,
+        Some("ConnectedStandby") | Some("Connected") | Some("Off")
+    )
 }
 
 fn is_session_cleanup_terminal_state(state: Option<&str>) -> bool {

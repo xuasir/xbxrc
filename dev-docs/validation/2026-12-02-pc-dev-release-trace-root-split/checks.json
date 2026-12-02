@@ -1,0 +1,11 @@
+{
+  "status": "PASS",
+  "checks": {
+    "debugApplicationAndWriterSmoke": true,
+    "releasePolicySmoke": true,
+    "debugBranchCompileTimeSourceRoot": true,
+    "projectTraceGitIgnored": true,
+    "taskDone": true,
+    "temporaryDirectoryAbsent": true
+  }
+}

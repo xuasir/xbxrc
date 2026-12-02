@@ -64,6 +64,7 @@ export class InputWorkerHost {
   private pendingFrames: GamepadFrame[] = []
   private pendingFeedback: Array<{ frame: ProcessedVideoFrameMetadata, enqueuedAtEpochMs: number }> = []
   private feedbackAvailable?: boolean
+  private lastFeedbackAvailable?: boolean
   private streamOwner = false
   private lastDispatchedState = neutralState()
   private barrierFlight?: number
@@ -150,6 +151,7 @@ export class InputWorkerHost {
     this.active = false
     this.pendingFrames = []
     this.pendingFeedback = []
+    this.feedbackAvailable = this.lastFeedbackAvailable = undefined
     this.flight = undefined
     this.remotePending = 0
     this.resetReason = undefined
@@ -245,8 +247,9 @@ export class InputWorkerHost {
   }
 
   observeFeedbackAvailability(available: boolean): void {
-    if (!this.active || this.closed)
+    if (!this.active || this.closed || available === this.lastFeedbackAvailable)
       return
+    this.lastFeedbackAvailable = available
     this.feedbackAvailable = available
     this.scheduleFlush()
   }

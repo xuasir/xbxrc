@@ -85,6 +85,12 @@ pub enum DataCommand {
         product_id: String,
     },
     GetCloudPreferences,
+    GetPlayPreferences,
+    #[serde(rename_all = "camelCase")]
+    UpdatePlayPreferences {
+        scope_key: String,
+        patch: super::types::DataPlayPreferencesPatch,
+    },
     #[serde(rename_all = "camelCase")]
     SetCloudPreferences {
         scope_key: String,
@@ -150,6 +156,12 @@ pub async fn handle_rpc(
         DataCommand::GetCloudPreferences => {
             Ok(serde_json::to_value(data.get_cloud_preferences().await?)?)
         }
+        DataCommand::GetPlayPreferences => {
+            Ok(serde_json::to_value(data.get_play_preferences().await?)?)
+        }
+        DataCommand::UpdatePlayPreferences { scope_key, patch } => Ok(serde_json::to_value(
+            data.update_play_preferences(&scope_key, patch).await?,
+        )?),
         DataCommand::SetCloudPreferences {
             scope_key,
             preferences,

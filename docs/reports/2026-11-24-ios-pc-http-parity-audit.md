@@ -11,8 +11,8 @@
 
 - [完整边界与差异矩阵](/Users/guo.xu/Documents/code/games/xbxrc/dev-docs/validation/2026-11-24-ios-pc-http-parity-audit/http-diff-matrix.md)：15个共享provider、55个公开异步方法、12处Swift平台托管调用，覆盖发起、预算、重试、401恢复、缓存、取消、错误和下载。
 - [锁定版本上游证据](/Users/guo.xu/Documents/code/games/xbxrc/dev-docs/validation/2026-11-24-ios-pc-http-parity-audit/upstream-evidence.md)：reqwest 0.13.2 / hyper-util 0.1.20 的包checksum、系统代理平台条件与TLS摘录。
-- [来源指纹](/Users/guo.xu/Documents/code/games/xbxrc/dev-docs/validation/2026-11-24-ios-pc-http-parity-audit/source-hashes.json)：146个候选快照文件、原8处并发变化和补充关键来源。
-- [验证摘要](/Users/guo.xu/Documents/code/games/xbxrc/dev-docs/validation/2026-11-24-ios-pc-http-parity-audit/validation.json)、[续接验收原始记录](/Users/guo.xu/Documents/code/games/xbxrc/dev-docs/validation/2026-11-24-ios-pc-http-parity-audit/closure-verification.json)、[快照后变更](/Users/guo.xu/Documents/code/games/xbxrc/dev-docs/validation/2026-11-24-ios-pc-http-parity-audit/post-snapshot-drift.json)与[清理摘要](/Users/guo.xu/Documents/code/games/xbxrc/dev-docs/validation/2026-11-24-ios-pc-http-parity-audit/cleanup.json)。
+- [来源指纹](https://github.com/xuasir/xbxrc/blob/5e887ac37222ca4e86decbd5c596cf7d957f785f/dev-docs/validation/2026-11-24-ios-pc-http-parity-audit/source-hashes.json)：146个候选快照文件、原8处并发变化和补充关键来源。
+- [验证摘要](https://github.com/xuasir/xbxrc/blob/5e887ac37222ca4e86decbd5c596cf7d957f785f/dev-docs/validation/2026-11-24-ios-pc-http-parity-audit/validation.json)、[续接验收原始记录](https://github.com/xuasir/xbxrc/blob/5e887ac37222ca4e86decbd5c596cf7d957f785f/dev-docs/validation/2026-11-24-ios-pc-http-parity-audit/closure-verification.json)、[快照后变更](https://github.com/xuasir/xbxrc/blob/5e887ac37222ca4e86decbd5c596cf7d957f785f/dev-docs/validation/2026-11-24-ios-pc-http-parity-audit/post-snapshot-drift.json)与[清理摘要](https://github.com/xuasir/xbxrc/blob/5e887ac37222ca4e86decbd5c596cf7d957f785f/dev-docs/validation/2026-11-24-ios-pc-http-parity-audit/cleanup.json)。
 
 ## Key Findings
 

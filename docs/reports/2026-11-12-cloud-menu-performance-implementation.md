@@ -6,7 +6,7 @@
 
 - [实施 RFC](/Users/guo.xu/Documents/code/games/xbxrc/docs/rfcs/2026-11-12-cloud-menu-performance-implementation.md)
 - [原方案](/Users/guo.xu/Documents/code/games/xbxrc/docs/isu/2026-11-12-cloud-menu-performance-plan.md)
-- [验证说明](/Users/guo.xu/Documents/code/games/xbxrc/dev-docs/validation/2026-11-12-cloud-menu-performance-implementation/README.md) · [结果汇总](/Users/guo.xu/Documents/code/games/xbxrc/dev-docs/validation/2026-11-12-cloud-menu-performance-implementation/results.json)
+- [验证说明](/Users/guo.xu/Documents/code/games/xbxrc/dev-docs/validation/2026-11-12-cloud-menu-performance-implementation/README.md) · [结果汇总](https://github.com/xuasir/xbxrc/blob/5e887ac37222ca4e86decbd5c596cf7d957f785f/dev-docs/validation/2026-11-12-cloud-menu-performance-implementation/results.json)
 
 ## Delivered
 

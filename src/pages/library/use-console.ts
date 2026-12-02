@@ -68,7 +68,7 @@ export function useConsole(key: () => string) {
     const h = host.value
     if (!h || !canStream.value)
       return
-    void router.push({ name: 'xhome-stream', params: { targetId: h.serverId || h.id }, query: { name: h.name || h.deviceName || 'Xbox', consoleId: h.id || h.deviceId, powerState: h.powerState, remoteManagementEnabled: h.remoteManagementEnabled ? '1' : '0' } })
+    void router.push({ name: 'xhome-stream', params: { targetId: h.serverId || h.id }, query: { name: h.name || h.deviceName || 'Xbox', consoleId: h.id || h.deviceId, powerState: h.powerState, remoteManagementEnabled: h.remoteManagementEnabled ? '1' : '0', from: router.currentRoute.value.fullPath } })
   }
   return { host, streamAvailable, canStream, stream, refresh, loading }
 }

@@ -31,7 +31,8 @@
       "play": "开始串流",
       "wake": "唤醒并连接",
       "error": "主机状态加载失败，请重试"
-    }
+    },
+    "lastUsed": "上次使用"
   },
   "xcloudPage": {
     "ariaLabel": "云游戏页面",
@@ -106,19 +107,19 @@
       "wakingConsole": "正在唤醒主机...",
       "waitingConsoleReady": "正在等待主机完成唤醒并进入可串流状态...",
       "startingStream": "正在启动串流...",
-      "retryingTurn": "直连失败，正在切换 TURN 中继重试...",
+      "retryingTurn": "正在尝试备用连接路径…",
       "creatingSession": "正在创建串流会话...",
       "waitingSession": "正在等待串流会话就绪...",
       "waitingForHostRegistrationRetry": "主机端仍在完成远程串流注册，正在自动重试一次连接...",
       "preparing": "正在准备串流...",
-      "startingPlayer": "正在启动播放器...",
-      "exchangingOffer": "正在交换串流 Offer/Answer...",
-      "gatheringIce": "正在收集本地 ICE 候选...",
-      "exchangingIce": "正在交换 ICE 候选...",
+      "startingPlayer": "正在准备画面…",
+      "exchangingOffer": "正在建立游戏连接…",
+      "gatheringIce": "正在准备连接路径…",
+      "exchangingIce": "正在连接远端设备…",
       "waitingResources": "正在等待串流资源...",
       "waitingQueue": "正在排队，预计还需 {seconds} 秒",
       "connected": "已连接",
-      "connectedWaitingMedia": "已连接，正在等待画面稳定...",
+      "connectedWaitingMedia": "连接已建立，正在等待画面…",
       "mediaReady": "画面已稳定",
       "reconnecting": "正在尝试恢复连接...",
       "connecting": "正在连接..."
@@ -149,7 +150,12 @@
       "powerOffExit": "关机并退出",
       "exit": "退出",
       "retry": "重试",
-      "back": "返回"
+      "back": "返回",
+      "disconnect": "断开串流",
+      "endCloud": "结束云游戏",
+      "disconnectHint": "断开串流后，主机继续运行。",
+      "endCloudHint": "结束前请在游戏内保存进度，再次游玩时可能需要排队。",
+      "powerOffConfirm": "将关闭当前 Xbox 主机，并结束主机上的游玩。请确认游戏进度已保存。"
     },
     "actionSheet": {
       "title": "串流操作"
@@ -770,7 +776,8 @@
         "unknown": "有效性待确认"
       },
       "ending": "正在结束串流…",
-      "poweringOff": "串流正在结束，正在请求主机关机…"
+      "poweringOff": "串流正在结束，正在请求主机关机…",
+      "backSource": "返回上一页"
     },
     "operations": {
       "retry": "上一轮连接仍有资源待清理，请重试清理或返回列表。",
@@ -784,6 +791,12 @@
       "fullscreen": "全屏切换失败，串流继续运行。请重新尝试。",
       "superResolution": "超分设置保存失败，已恢复原设置。请重新尝试。",
       "traceExport": "运行日志导出失败，请重新尝试。"
+    },
+    "waiting": {
+      "firstFrame": "连接已建立，正在等待画面…",
+      "elapsed": "已等待 {seconds} 秒",
+      "cancelQueue": "取消排队",
+      "cancelConnection": "取消连接"
     }
   },
   "login": {
@@ -1607,6 +1620,21 @@
       "xcloud_region_name": {
         "label": "串流地区",
         "description": "选择云游戏服务器，自动采用服务推荐。"
+      },
+      "startup_page": {
+        "label": "启动页面",
+        "description": "选择应用启动后打开的页面。",
+        "options": {
+          "xhome": {
+            "label": "主机"
+          },
+          "xcloud": {
+            "label": "云游戏"
+          },
+          "last": {
+            "label": "上次一级页面"
+          }
+        }
       }
     },
     "experience": {
@@ -2068,6 +2096,7 @@
     "waitShort": "预计 {seconds} 秒",
     "heroHint": "随时开始，随处继续。",
     "previousImage": "上一张画面",
-    "nextImage": "下一张画面"
+    "nextImage": "下一张画面",
+    "playRecent": "再次游玩 · {name}"
   }
 }

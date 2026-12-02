@@ -43,4 +43,4 @@
 
 最终手机、iPad 各 8 组原生快照与方向/草稿/保存流程通过；7 项模板单元和两端拖动、外观持久化流程复验通过。来源页下拉恢复、资料页返回、栏目独立重试及 iPad 宽窗/相册返回也有通过记录。最终 iPhoneOS arm64 构建、Swift 格式/解析、前端 lint、工程与串流边界检查通过，最低系统保持 26.0。
 
-27 张必要截图、各轮摘要、源码哈希、失败诊断和临时源码还原记录已归档。临时探针已精确还原；本轮清理路径、释放量和保留项见 [cleanup.json](../../dev-docs/validation/2026-11-23-ios-touch-workspace-refresh/cleanup.json)。真机按键大小、拖动手感及本地/云游戏共同输入沿仓库约定手动验收。
+27 张必要截图、各轮摘要、源码哈希、失败诊断和临时源码还原记录已归档。临时探针已精确还原；本轮清理路径、释放量和保留项见 [cleanup.json](https://github.com/xuasir/xbxrc/blob/5e887ac37222ca4e86decbd5c596cf7d957f785f/dev-docs/validation/2026-11-23-ios-touch-workspace-refresh/cleanup.json)。真机按键大小、拖动手感及本地/云游戏共同输入沿仓库约定手动验收。

@@ -1,0 +1,36 @@
+{
+  "jsonParse": {
+    "pass": true,
+    "files": [
+      "dev-docs/validation/2026-12-02-pc-log-review-1796197920201/browser-behavior.json",
+      "dev-docs/validation/2026-12-02-pc-log-review-1796197920201/evidence-anchors.json",
+      "dev-docs/validation/2026-12-02-pc-log-review-1796197920201/facts.json",
+      "dev-docs/validation/2026-12-02-pc-log-review-1796197920201/manifest.json",
+      "dev-docs/validation/2026-12-02-pc-log-review-1796197920201/production-health.json",
+      "dev-docs/validation/2026-12-02-pc-log-review-1796197920201/receive-feedback.json",
+      "dev-docs/validation/2026-12-02-pc-log-review-1796197920201/trace-summary.json"
+    ]
+  },
+  "sourceSha256": true,
+  "gzipSha256": true,
+  "sourceSnapshotBytesEqual": true,
+  "rowCount": true,
+  "sequenceContinuity": true,
+  "anchorIdentity": true,
+  "currentBuildFingerprintMatch": true,
+  "foregroundSingleLaneCounts": true,
+  "freezeDuration": true,
+  "cleanEnding": true,
+  "nativeRecoveryQualification": true,
+  "temporaryPathsCreated": [],
+  "temporaryArtifactsRemaining": 0,
+  "markdownTrailingWhitespace": true,
+  "diffCheck": {
+    "pass": true,
+    "output": ""
+  },
+  "sourcePathExists": true,
+  "snapshotPathExists": true,
+  "freeDiskBytes": 77824000000,
+  "pass": true
+}

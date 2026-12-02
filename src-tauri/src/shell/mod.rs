@@ -111,13 +111,12 @@ async fn build_services(
         )
     };
 
-    // trace 属于诊断设施，不能因为落盘失败阻断启动：
-    // 先绑定应用日志目录，再让初始化失败降级为 off。
-    let trace_root = app_handle
-        .path()
-        .app_log_dir()
-        .map(|dir| dir.join("runtime-logs"))
-        .unwrap_or_else(|_| std::env::temp_dir().join("xbxrc").join("runtime-logs"));
+    // 开发日志随当前源码 checkout 保存；发行版使用运行期应用目录。
+    #[cfg(debug_assertions)]
+    let app_log_dir = None;
+    #[cfg(not(debug_assertions))]
+    let app_log_dir = app_handle.path().app_log_dir().ok();
+    let trace_root = mods::runtime_trace::resolve_trace_root_dir(app_log_dir);
     mods::runtime_trace::set_trace_root_dir(trace_root);
 
     let runtime_trace = {

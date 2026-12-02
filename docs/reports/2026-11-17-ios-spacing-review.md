@@ -2,7 +2,7 @@
 
 ## 范围与行为
 
-关联聊天最新一轮的 11 张图片是本次最终范围，编号和文件 SHA-256 见[原图清单](../../dev-docs/validation/2026-11-17-ios-spacing-review/source-manifest.json)。对应连接测试、菜单操作、震动、游戏输入、账户、游玩统计、玩家详情、游戏概览、相册、安装库与主机；共性调整作用于公共组件和相关页面。
+关联聊天最新一轮的 11 张图片是本次最终范围，编号和文件 SHA-256 见[原图清单](https://github.com/xuasir/xbxrc/blob/5e887ac37222ca4e86decbd5c596cf7d957f785f/dev-docs/validation/2026-11-17-ios-spacing-review/source-manifest.json)。对应连接测试、菜单操作、震动、游戏输入、账户、游玩统计、玩家详情、游戏概览、相册、安装库与主机；共性调整作用于公共组件和相关页面。
 
 页面边距统一 16pt；信息细节 4pt，同组条目 8pt，标题与内容/工具组 12pt，独立分区 32pt；媒体集合维持16pt列间距和24pt行间距。设置选项保留12pt行间隔及44pt触屏目标，页尾保留内容留白与壳层底栏区域。
 
@@ -28,9 +28,9 @@
 | iPhoneOS | 最终源码构建通过：`/tmp/xbxrc-ios-spacing-complete-device.log`。 |
 | 静态检查 | Swift 格式、`pnpm lint:fix`、`cargo fmt --all --check`、streaming session boundary 与暂存/未暂存 diff 检查通过。 |
 
-交互结果按各项最后一次回归汇总，逐项状态见[交互清单](../../dev-docs/validation/2026-11-17-ios-spacing-review/interaction-results.json)，日志来源与校验信息见[验证清单](../../dev-docs/validation/2026-11-17-ios-spacing-review/validation.json)。最终布局结果包为 `/tmp/xbxrc-ios-spacing-complete-phone.xcresult` 和 `/tmp/xbxrc-ios-spacing-complete-ipad.xcresult`；对应日志均为 `TEST EXECUTE SUCCEEDED`。
+交互结果按各项最后一次回归汇总，逐项状态见[交互清单](https://github.com/xuasir/xbxrc/blob/5e887ac37222ca4e86decbd5c596cf7d957f785f/dev-docs/validation/2026-11-17-ios-spacing-review/interaction-results.json)，日志来源与校验信息见[验证清单](https://github.com/xuasir/xbxrc/blob/5e887ac37222ca4e86decbd5c596cf7d957f785f/dev-docs/validation/2026-11-17-ios-spacing-review/validation.json)。最终布局结果包为 `/tmp/xbxrc-ios-spacing-complete-phone.xcresult` 和 `/tmp/xbxrc-ios-spacing-complete-ipad.xcresult`；对应日志均为 `TEST EXECUTE SUCCEEDED`。
 
-[视觉目录](../../dev-docs/validation/2026-11-17-ios-spacing-review/README.md)当轮归档55张代表PNG；2026-11-18精简后保留[十一页预览](../../dev-docs/validation/2026-11-17-ios-spacing-review/preview.jpg)、原图来源和交互/构建摘要。已查看总览、窄屏英文相册/控制器及宽屏账户/统计，核对间距层级、透明分类、英文日期与秒单位和六项指标排列。截图采用确定性测试数据，图片加载回退也在画布中呈现。
+[视觉目录](../../dev-docs/validation/2026-11-17-ios-spacing-review/README.md)当轮归档55张代表PNG；2026-11-18精简后保留[十一页预览](https://github.com/xuasir/xbxrc/blob/5e887ac37222ca4e86decbd5c596cf7d957f785f/dev-docs/validation/2026-11-17-ios-spacing-review/preview.jpg)、原图来源和交互/构建摘要。已查看总览、窄屏英文相册/控制器及宽屏账户/统计，核对间距层级、透明分类、英文日期与秒单位和六项指标排列。截图采用确定性测试数据，图片加载回退也在画布中呈现。
 
 ## 交付边界
 

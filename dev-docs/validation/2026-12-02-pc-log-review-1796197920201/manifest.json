@@ -1,0 +1,67 @@
+{
+  "task": "2026-12-02-pc-log-review-1796197920201",
+  "date": "2026-12-02",
+  "sourceTrace": "/Users/guo.xu/Documents/code/games/xbxrc/runtime-logs/runtime-trace-1796197920201-1.jsonl",
+  "sourceBytes": 6286833,
+  "sourceSha256": "4365a53aae45cdc5dd1211a96c0bbc1b52264e8a23e77803190543c49cd2ccd2",
+  "sourceRows": 2526,
+  "sourceSnapshot": "/Users/guo.xu/Documents/code/games/xbxrc/runtime-logs/analysis-archive/1796197920201/runtime-trace-1796197920201-1.snapshot.jsonl.gz",
+  "snapshotBytes": 900459,
+  "snapshotStorage": "runtime-logs/下的最终分析归档，沿既有gitignore保留完整原始诊断。仓库文档仅存最小事件字段。",
+  "buildFingerprintMatch": true,
+  "commands": [
+    {
+      "script": "summarize_runtime_trace.py",
+      "arguments": [
+        "--json"
+      ],
+      "exitCode": 0
+    },
+    {
+      "script": "trace_browser_webrtc_behavior_report.py",
+      "arguments": [
+        "--require-stability"
+      ],
+      "exitCode": 2
+    },
+    {
+      "script": "trace_production_health_report.py",
+      "arguments": [
+        "--require-clean-ending"
+      ],
+      "exitCode": 0,
+      "gate": "FAIL",
+      "exitQualification": "缺少--fail-on-gate时退出码0只代表报告生成成功。"
+    },
+    {
+      "script": "trace_receive_feedback_report.py",
+      "arguments": [],
+      "exitCode": 0,
+      "qualification": "Browser公开统计缺少Native receive/ReferenceChain事件，原脚本PASS只表达零已观测违规；Native恢复验收为UNSUPPORTED。"
+    }
+  ],
+  "temporaryPaths": [],
+  "cleanup": {
+    "temporaryArtifactsCreated": 0,
+    "temporaryArtifactsRemaining": 0,
+    "preserved": [
+      "原始trace",
+      "最终gzip归档",
+      "本轮分析与最小证据"
+    ],
+    "freeDiskBytes": 77824000000
+  },
+  "validation": "checks.json",
+  "validationPass": true,
+  "evidenceFiles": [
+    "README.md",
+    "browser-behavior.json",
+    "checks.json",
+    "evidence-anchors.json",
+    "facts.json",
+    "manifest.json",
+    "production-health.json",
+    "receive-feedback.json",
+    "trace-summary.json"
+  ]
+}

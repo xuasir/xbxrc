@@ -1,0 +1,22 @@
+{
+  "sourceHash": true,
+  "sourceRows": true,
+  "anchorIdentity": true,
+  "rtxOnlyWindow": true,
+  "pathIdentityReplay": true,
+  "transportIdentityConstant": true,
+  "byteScopeRegressions": true,
+  "supervisionMatchesReplay": true,
+  "temporaryPaths": [],
+  "temporaryArtifactsRemaining": 0,
+  "markdownWhitespace": true,
+  "links": {
+    "pass": true,
+    "count": 12
+  },
+  "diffCheck": {
+    "pass": true,
+    "output": ""
+  },
+  "pass": true
+}

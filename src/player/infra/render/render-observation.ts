@@ -9,6 +9,7 @@ export interface RendererResources {
   frameRequests: number
   animationCallbacks: number
   captureWaiters: number
+  captureReadback?: { mode: 'pbo' | 'sync', pending: number, gpuObjects: number, allocatedBytes: number, requests: number, completed: number, timeouts: number, failures: number, cpuReadbackMaxMs: number, waitMaxMs: number }
   domNodes: number
   drawCount?: number
   captureDrawCount?: number

@@ -1,5 +1,7 @@
 # 官方触屏协议验证
 
+> 2026-12-02 证据精简：本地保留报告入口、必要摘要与诊断；历史验收明细按[清理记录](../2026-12-02-dev-docs-evidence-cleanup/README.md)收尾。下文的原始数量、哈希和采集过程对应[清理前版本](https://github.com/xuasir/xbxrc/tree/5e887ac37222ca4e86decbd5c596cf7d957f785f/dev-docs/validation/2026-11-13-official-touchscreen-protocol)。
+
 2026-11-13 完成源码审计，使用 2026-11-12 冻结的三份公开官方发布脚本。原件 URL、文件大小和 SHA-256 见 [sources.json](sources.json)，正文见[协议拆解](../../../docs/references/official-touchscreen-protocol.md)。
 
 `replay.cjs` 从原件提取并执行 InputReporter、InputChannelBase、传统/状态输入通道和领域模型，执行原 CircularBuffer。宿主提供模拟 WebRTC 通道、日志、属性初始化 helper 和确定性时钟，polyfill require 在 Node 中为空操作。回放始终使用原文；源码摘录由 TypeScript AST 排版并记录原件偏移与内容哈希。

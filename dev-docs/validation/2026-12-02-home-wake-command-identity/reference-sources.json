@@ -1,0 +1,52 @@
+{
+  "checkedOn": "2026-12-02",
+  "sources": [
+    {
+      "kind": "official-public-javascript",
+      "url": "https://assets.play.xbox.com/playxbox/static/js/8128.1aca8038.chunk.js",
+      "bytes": 177333,
+      "sha256": "b8f69c5f1c14e589eb665b84ad36dcff54f25e82cbac2640998a8766b32e50d2",
+      "excerpts": [
+        {
+          "name": "enumerate-home",
+          "offset": 134157,
+          "excerpt": "async enumerateConsoles(e,t,i){let n=`${e.endpointSettings.getDomain()}/v6/servers/home?mr=${t}`;i&&(n=`${n}&ct=${i}`);const s=oe(this.playFetch,e);try{const e=await s(n,{method:\"GET\"}),t=await e.text(),i=JSON.parse(t);return i||this.logger.throw(\"enumerateConsoles returned invalid json\",c.ws.BadConfiguration),i}catch(o){this.throwCaughtError(o,\"enumerateConsoles\")}}async deleteSession(e,t,i){const n=`${t.getDomain()}/${i}`,s=oe(this.playFetch,e);try{await s(n,{method:\"DELETE\"})}catch(o){this.throwCaughtError(o,\"deleteSession\")}}async sendSessionKeepAliv"
+        },
+        {
+          "name": "play-home",
+          "offset": 124638,
+          "excerpt": "eech:this.configuration.options.enableNarrator,magnifier:this.configuration.options.enableMagnifier,highContrast:this.configuration.options.highContrastMode,locale:this.locale,useIceConnection:!1,timezoneOffsetMinutes:this.configuration.options.timezoneOffsetMinutes,sdkType:\"web\",osName:Tt(e),enableOptionalDataCollection:this.configuration.options.enableOptionalDataCollection},serverId:this.consoleId,fallbackRegionNames:[],clientSessionId:this.telemetryContext.getClientSessionId()};return await this.triggerPlayRequest(t)}async sendPlayRequest(e,t){return this.playClient.sendPlayHome(e,t)}connectionType(){return ct.Tu.Home}}class Pt extends Et{construct"
+        },
+        {
+          "name": "send-play-home",
+          "offset": 124835,
+          "excerpt": "it this.triggerPlayRequest(t)}async sendPlayRequest(e,t){return this.playClient.sendPlayHome(e,t)}connectionType(){return ct.Tu.Home}}class Pt extends Et{constructor(e,t,i,n,s,o,a,l,d){super(e,t,i,n,s,o,new kt(i,bt.ManagedDevkit,void 0,void 0,ct.Tu.ManagedDevkit),a,l,void 0),r()(this,\"path\",void 0),d||this.logger.throw(\"No play path specified\",c.ws.InvalidArgument),this.path=d}async startProcessingRequest(){this.logger.info(\"C"
+        }
+      ]
+    },
+    {
+      "kind": "official-public-javascript",
+      "url": "https://assets.play.xbox.com/playxbox/static/js/client.909e27db.js",
+      "bytes": 116190,
+      "sha256": "c5cffc084e8200115494bdfa30926fac038cf1a3690f6e5371a84032f7754000"
+    },
+    {
+      "kind": "better-xcloud",
+      "commit": "76db611e610c45ea996f6d35a9df5f980e8f0f85",
+      "url": "https://github.com/redphx/better-xcloud/blob/76db611e610c45ea996f6d35a9df5f980e8f0f85/src/modules/remote-play-manager.ts#L185-L227",
+      "sha256": "4a9c963b7c1f80be5b23722c161d471456137da4bdbe8af316c805e4bf860676",
+      "lineStart": 185,
+      "lineEnd": 227,
+      "excerpt": "                },\n            };\n\n        // Start with \"isDefault\" = true first\n        this.regions.sort((a: RemotePlayRegion, b: RemotePlayRegion) => {\n            return a.isDefault ? -1 : 0;\n        })\n\n        // Test servers one by one\n        for (const region of this.regions) {\n            try {\n                const request = new Request(`${region.baseUri}/v6/servers/home?mr=50`, options);\n                const resp = await fetch(request);\n\n                const json = await resp.json();\n                if (json.results.length === 0) {\n                    continue;\n                }\n\n                this.consoles = json.results;\n\n                // Store working server\n                STATES.remotePlay.server = region.baseUri;\n\n                break;\n            } catch (e) {}\n        }\n\n        // None of the servers worked\n        if (!STATES.remotePlay.server) {\n            this.consoles = [];\n        }\n\n        callback();\n    }\n\n    play(serverId: string, resolution?: string) {\n        if (resolution) {\n            setGlobalPref(GlobalPref.REMOTE_PLAY_STREAM_RESOLUTION, resolution, 'ui');\n        }\n\n        localRedirect('/consoles/launch/' + serverId);\n    }"
+    },
+    {
+      "kind": "better-xcloud",
+      "commit": "76db611e610c45ea996f6d35a9df5f980e8f0f85",
+      "url": "https://github.com/redphx/better-xcloud/blob/76db611e610c45ea996f6d35a9df5f980e8f0f85/src/utils/xhome-interceptor.ts#L123-L136",
+      "sha256": "8b14be0fd0d5af35f12169bd3e2d0057dc8b7997eb4acd4d3e0f021c037fea1f",
+      "lineStart": 123,
+      "lineEnd": 136,
+      "excerpt": "    private static async handlePlay(request: RequestInfo | URL) {\n        BxEventBus.Stream.emit('state.loading', {});\n\n        const clone = (request as Request).clone();\n        const body = await clone.json();\n\n        // body.settings.useIceConnection = true;\n\n        const newRequest = new Request(request, {\n            body: JSON.stringify(body),\n        });\n\n        return NATIVE_FETCH(newRequest);\n    }"
+    }
+  ]
+}

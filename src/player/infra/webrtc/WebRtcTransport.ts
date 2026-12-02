@@ -5,6 +5,7 @@ import type {
   VideoSenderPolicyResult,
 } from '../../domain/session'
 import { TypedEventEmitter } from '../../api/events'
+import { AudioBufferTargetController } from './audio-buffer-target'
 
 function debugLog(..._args: Array<unknown>): void {}
 
@@ -19,6 +20,7 @@ export class WebRtcTransport {
   private readonly emitter = new TypedEventEmitter<WebRtcTransportEvents>()
   private readonly channels = new Map<string, RTCDataChannel>()
   private readonly iceCandidates: Array<IceCandidateLike> = []
+  private readonly audioBufferTarget = new AudioBufferTargetController(() => this.peer?.getReceivers() ?? [])
 
   private configuration: RTCConfiguration = {
     iceServers: [
@@ -226,7 +228,12 @@ export class WebRtcTransport {
     return this.ensurePeer()
   }
 
+  snapshotAudioBufferTarget(trackId?: string) { return this.audioBufferTarget.snapshot(trackId) }
+  setAudioBufferTarget(targetMs: number, trackId?: string) { return this.audioBufferTarget.set(targetMs, trackId) }
+  restoreAudioBufferTarget() { return this.audioBufferTarget.restore() }
+
   close(afterInput?: Promise<void>): void {
+    this.audioBufferTarget.restore()
     const peer = this.peer
     this.peer = undefined
     const channels = [...this.channels.values()]

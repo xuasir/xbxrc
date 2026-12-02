@@ -1,14 +1,16 @@
 # 主机页缓存与更新验证证据
 
+> 2026-12-02 证据精简：本地保留报告入口、必要摘要与诊断；历史验收明细按[清理记录](../2026-12-02-dev-docs-evidence-cleanup/README.md)收尾。下文的原始截图、数量与采集过程对应[清理前版本](https://github.com/xuasir/xbxrc/tree/5e887ac37222ca4e86decbd5c596cf7d957f785f/dev-docs/validation/2026-11-12-home-host-cache)。
+
 > 2026-11-12 整理：本页保留验证摘要；带 Git 链接的截图、夹具和中间输出按采样时提交读取。
 
-日期：2026-11-12。实施与本轮自动验证完成。汇总见 [results.json](/Users/guo.xu/Documents/code/games/xbxrc/dev-docs/validation/2026-11-12-home-host-cache/results.json)，结论见 [Report](/Users/guo.xu/Documents/code/games/xbxrc/docs/reports/2026-11-12-home-host-cache.md)。
+日期：2026-11-12。实施与本轮自动验证完成。汇总见 [results.json](https://github.com/xuasir/xbxrc/blob/5e887ac37222ca4e86decbd5c596cf7d957f785f/dev-docs/validation/2026-11-12-home-host-cache/results.json)，结论见 [Report](/Users/guo.xu/Documents/code/games/xbxrc/docs/reports/2026-11-12-home-host-cache.md)。
 
 ## 方法
 
 production Vite 构建运行实际 App/router/KeepAlive/Home、几何导航与受控 Rust RPC fixture。Rust 主机缓存通过独立回归覆盖单调时钟时效、在途合并、取消、失败保留、账户隔离和 LRU。前端生命周期回归覆盖活动定时更新、失活暂停及认证代次。
 
-[源码清单](/Users/guo.xu/Documents/code/games/xbxrc/dev-docs/validation/2026-11-12-home-host-cache/preview-source.json)的 10 个文件在收口时与工作区、验证快照全部一致。fixture 中两台主机使用独立 console id、deviceId、serverId，账户 B 使用独立设备列表；全部操作由可见验证控件驱动。
+[源码清单](https://github.com/xuasir/xbxrc/blob/5e887ac37222ca4e86decbd5c596cf7d957f785f/dev-docs/validation/2026-11-12-home-host-cache/preview-source.json)的 10 个文件在收口时与工作区、验证快照全部一致。fixture 中两台主机使用独立 console id、deviceId、serverId，账户 B 使用独立设备列表；全部操作由可见验证控件驱动。
 
 ## 行为证据
 

@@ -20,6 +20,8 @@ let disposeAuthSessionReady: (() => void) | undefined
 let disposeUiDensity: (() => void) | undefined
 let xcloudWarmupPromise: Promise<unknown> | undefined
 const streamUiInputEnabled = ref(false)
+const shellEpoch = ref(0)
+let disposeAuthStateChanged: (() => void) | undefined
 const pageMotion = ref<ReturnType<typeof resolvePageMotion>>({ direction: 'fade', axis: 'auto' })
 const disposePageMotion = router.afterEach((to, from, failure) => {
   if (!failure && to.fullPath !== from.fullPath)
@@ -102,10 +104,15 @@ onMounted(() => {
   disposeAuthSessionReady = events.on('auth.sessionReady', () => {
     warmupXcloudCatalog()
   })
+  disposeAuthStateChanged = events.on('auth.stateChanged', (state) => {
+    if (!state.isAuthenticated && !state.isAuthenticating)
+      shellEpoch.value++
+  })
   window.addEventListener('stream-ui-input-mode', handleStreamUiInputMode)
 })
 
 onUnmounted(() => {
+  disposeAuthStateChanged?.()
   disposePageMotion()
   if (disposeUiDensity !== undefined) {
     disposeUiDensity()
@@ -129,19 +136,21 @@ onUnmounted(() => {
         为了保持头部导航稳定，不再将 AppShellLayout 置于 Transition 内部。
         只有内容区域进行切换动画。
       -->
-      <AppShellLayout v-if="currentRoute.meta.layout === 'shell'">
-        <UiMotionTransition :direction="pageMotion.direction" :axis="pageMotion.axis">
-          <KeepAlive>
-            <component
-              :is="Component"
-              :key="resolveRouteViewKey(currentRoute)"
-            />
-          </KeepAlive>
-        </UiMotionTransition>
-      </AppShellLayout>
+      <KeepAlive :max="1">
+        <AppShellLayout v-if="currentRoute.meta.layout === 'shell'" :key="shellEpoch">
+          <UiMotionTransition :direction="pageMotion.direction" :axis="pageMotion.axis">
+            <KeepAlive>
+              <component
+                :is="Component"
+                :key="resolveRouteViewKey(currentRoute)"
+              />
+            </KeepAlive>
+          </UiMotionTransition>
+        </AppShellLayout>
+      </KeepAlive>
 
       <div
-        v-else
+        v-if="currentRoute.meta.layout !== 'shell'"
         class="app-view-plain"
         :class="{ 'app-view-plain--stream': isStreamRoute }"
       >

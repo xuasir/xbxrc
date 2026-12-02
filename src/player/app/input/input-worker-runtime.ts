@@ -151,7 +151,8 @@ export class InputWorkerRuntime {
     this.listeners.push(() => channel.removeEventListener('message', onMessage))
     this.core = new InputCore({
       isStreamOwner: () => this.owner,
-      currentState: () => this.latestFrame ? { ...this.latestFrame, observedAtMs: performance.now() } : undefined,
+      // 心跳保留Main源时间，真实新消息负责续期，Worker独立执行源过期归零。
+      currentState: () => this.latestFrame,
       wireNow: () => performance.timeOrigin + performance.now() + this.offsetMs - this.mainTimeOriginMs,
       packet: (packet) => {
         for (const key of ['packetBytes', 'metadataFrames', 'gamepadFrames', 'pointerFrames', 'mouseFrames', 'keyboardFrames'] as const)

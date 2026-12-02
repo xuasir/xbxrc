@@ -1,0 +1,43 @@
+{
+  "task": "2026-12-02-pc-hot-path-contention",
+  "recorded_at": "2026-12-02T17:38:09+08:00",
+  "scope": [
+    "输入与反馈软预算",
+    "Main→Input Worker 资格通知",
+    "Main renderer 单轮采样",
+    "Render context 固定属性缓存"
+  ],
+  "source_files_sha256": {
+    "src/player/app/input/InputCore.ts": "4982ab2bb786be96d93cb125a9120b3be1429a387b1a06faf6b2b0c7330fe280",
+    "src/player/app/input/InputService.test.ts": "e6beda354f457986b5fad102483b6b1ce81481999b72b8e8db987cb2df8e9990",
+    "src/player/app/input/input-worker-host.ts": "0a3cde694c27a1128716767d62445fa9473539112c8092193244a30347846f0d",
+    "src/player/app/input/input-worker-host.test.ts": "2b679c59412d7a6f420fd9c8f795dfe3f5b2c4a038d316477c47867df7e00735",
+    "src/player/app/media/PlaybackService.ts": "d505ae210711804bb34a738f0d59e19bae5cac4b5ee9085fc45642f60775c9d7",
+    "src/player/app/media/PlaybackService.test.ts": "d6ce15421d41caa9eb124ce98e192ebbe36437a1ce8a37be0e7758c3fdbeae0d",
+    "src/player/infra/render/webgl-frame-processor.ts": "47fc167b9fd371f817dc7a9cf477d3867a8ea9fdf20ea6d156aa0ab080e97f47",
+    "src/player/infra/render/Renderers.test.ts": "5ca42c5b7017ad3421f08af72496fde24c805c8173ea4893ff186a9a3681bab0",
+    "src/player/infra/render/renderer-scheduling.test.ts": "3aec60ec4c6089775eeaacd8d2f33cbf8895a6def251e29e579991a33124c138"
+  },
+  "documents_sha256": {
+    "docs/rfcs/2026-12-02-pc-hot-path-contention.md": "4bc96b008a98e3a3fa3ae1344113d545002ec9982ac8ac079e68dbf5bbe7c615",
+    "docs/reports/2026-12-02-pc-hot-path-contention.md": "fde9feaa2d6c0b6c2ffaef8db6cf98e3fd212d58e936655225f68e0e232709be"
+  },
+  "evidence_sha256": {
+    "dev-docs/validation/2026-12-02-pc-hot-path-contention/README.md": "2f58bd976bd821cccee20510d4de4e7628edab17a92df5e40943dff6bb93a97f",
+    "dev-docs/validation/2026-12-02-pc-hot-path-contention/checks.json": "ecbc9c45a4f7700425dd8c8e44f4f2822561336f06a8449bb8dc0772a43c0057",
+    "dev-docs/validation/2026-12-02-pc-hot-path-contention/index-before.json": "5d85f162821a82932982736939abd5b2dff44746b91eba0ff34a35217d8a35ea",
+    "dev-docs/validation/2026-12-02-pc-hot-path-contention/lint.txt": "af96fb4719e5f2363e9cfe2217ae9b8742a397194be30b372eeca0bcd2f8d237",
+    "dev-docs/validation/2026-12-02-pc-hot-path-contention/tests-initial-diagnostic.txt": "1f3e5d97a8111ae0fcd0e03e6452b2f46227910c1ce188555275e6469d712746",
+    "dev-docs/validation/2026-12-02-pc-hot-path-contention/tests-repair.txt": "087f9626288795cfb0b8e131a66c9a47c9a5382c0ea7794534c4b786158b4825",
+    "dev-docs/validation/2026-12-02-pc-hot-path-contention/tests.txt": "e7e9711a0655bb0fffe72c5bf975f0c10233e6e4c214cf4269a40445d64c64ee",
+    "dev-docs/validation/2026-12-02-pc-hot-path-contention/typecheck-initial-diagnostic.txt": "217548e8dbd653a1b6fa0b78c2e9e59a878e6bbbe46cfdccd73942947d6194b3",
+    "dev-docs/validation/2026-12-02-pc-hot-path-contention/typecheck.txt": "aacdfedc485449151e8f0cedfb8264a7d15047256a7b3c3a4a9e848e28e7b178"
+  },
+  "latest_device_log": {
+    "path": "runtime-logs/runtime-trace-1796197920201-1.jsonl",
+    "sha256": "4365a53aae45cdc5dd1211a96c0bbc1b52264e8a23e77803190543c49cd2ccd2",
+    "role": "优化前基线，实机收益待新构建验证"
+  },
+  "temporary_paths": [],
+  "retention": "本目录保留最小最终证据、失败诊断和索引保护记录。"
+}

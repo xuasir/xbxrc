@@ -171,6 +171,11 @@ pub(crate) fn validate_remote_management_response(
             "remote management rejected",
         )),
         (Some(status), None) => Err(WebApiError::http(status, "remote management rejected")),
+        // HTTP 成功正文中的注册等待码沿现有错误合同透传，供唤醒流程执行有界重试。
+        (_, Some(code)) => Err(WebApiError::parse(format!(
+            "{}{code}",
+            crate::error::REMOTE_MANAGEMENT_REJECTED_PREFIX
+        ))),
         _ => Err(WebApiError::parse("主机远程管理查询暂不可用")),
     }
 }

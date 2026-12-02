@@ -400,6 +400,20 @@ export interface StreamingRuntimeObservationWindow {
 }
 
 export interface StreamingRuntimeSupervisionSample {
+  audioObservation?: {
+    identity: string
+    generation: number
+    sampledAtMs: number
+    coverageMs: number
+    ready: boolean
+    progress: boolean
+    hintSupported: boolean
+    bufferMs?: number
+    targetMs?: number
+    minimumMs?: number
+    concealedRatio?: number
+  }
+  audioBufferCompletion?: { id: number, result: 'applied' | 'unsupported' | 'failed', identity: string, generation: number }
   nowMs: number
   sampledAtMs?: number
   sampleId?: string
@@ -455,6 +469,7 @@ export interface StreamingRuntimeSupervisionSample {
 }
 
 export interface StreamingRuntimeSupervisionDecision {
+  audioBuffer?: { phase: string, identity?: string | null, generation: number, effect?: string | null, action?: { id: number, kind: 'reduce' | 'restore', targetMs?: number | null } | null } | null
   fresh: boolean
   duplicate: boolean
   stallThresholdMs: number

@@ -5,7 +5,7 @@
 主机页已采用缓存即显与后台更新：60 秒内菜单热返回复用已取得的列表；过期更新保留内容和操作，手动刷新合并在途请求，失败保留最近成功结果。加载期间离开页面后，当前账户请求继续填充缓存，返回使用原结果。
 
 - [RFC](/Users/guo.xu/Documents/code/games/xbxrc/docs/rfcs/2026-11-12-home-host-cache.md)
-- [验证说明](/Users/guo.xu/Documents/code/games/xbxrc/dev-docs/validation/2026-11-12-home-host-cache/README.md) · [结果汇总](/Users/guo.xu/Documents/code/games/xbxrc/dev-docs/validation/2026-11-12-home-host-cache/results.json)
+- [验证说明](/Users/guo.xu/Documents/code/games/xbxrc/dev-docs/validation/2026-11-12-home-host-cache/README.md) · [结果汇总](https://github.com/xuasir/xbxrc/blob/5e887ac37222ca4e86decbd5c596cf7d957f785f/dev-docs/validation/2026-11-12-home-host-cache/results.json)
 
 ## Delivered
 

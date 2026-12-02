@@ -1,0 +1,90 @@
+
+ RUN  v4.1.4 /Users/guo.xu/Documents/code/games/xbxrc
+
+ ❯ src/player/app/input/InputService.test.ts (29 tests | 2 failed) 38ms
+     × reserves immediate press and release space while feedback fills the browser soft budget 7ms
+     × leaves room for queued button edges when feedback and input resume together 2ms
+ ❯ src/player/infra/render/renderer-scheduling.test.ts (106 tests | 6 failed) 703ms
+     × falls back to video on unsupported and restores decoded rendering only after an explicit retry 4ms
+     × falls back to video on readerFailed and restores decoded rendering only after an explicit retry 1ms
+     × falls back to video on firstFrameTimeout and restores decoded rendering only after an explicit retry 0ms
+     × falls back to video on unsupported and restores decoded rendering only after an explicit retry 1ms
+     × falls back to video on readerFailed and restores decoded rendering only after an explicit retry 0ms
+     × falls back to video on firstFrameTimeout and restores decoded rendering only after an explicit retry 7ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 8 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/player/app/input/InputService.test.ts > input delivery under pressure > reserves immediate press and release space while feedback fills the browser soft budget
+AssertionError: expected { pendingFrames: 2, …(8) } to match object { pendingFrames: +0, …(2) }
+(15 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+    "expiredFrames": 0,
+-   "pendingFrames": 0,
+-   "sentFrames": 30,
++   "pendingFrames": 2,
++   "sentFrames": 28,
+  }
+
+ ❯ src/player/app/input/InputService.test.ts:159:42
+    157|     f.buffer(0)
+    158|     f.writable()
+    159|     expect(f.service.snapshotFeedback()).toMatchObject({ pendingFrames…
+       |                                          ^
+    160|   })
+    161|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/8]⎯
+
+ FAIL  src/player/app/input/InputService.test.ts > input delivery under pressure > leaves room for queued button edges when feedback and input resume together
+AssertionError: expected { pendingFrames: 8, …(8) } to match object { pendingFrames: +0, sentFrames: 30 }
+(16 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "pendingFrames": 0,
+-   "sentFrames": 30,
++   "pendingFrames": 8,
++   "sentFrames": 22,
+  }
+
+ ❯ src/player/app/input/InputService.test.ts:175:42
+    173|     f.buffer(0)
+    174|     f.writable()
+    175|     expect(f.service.snapshotFeedback()).toMatchObject({ pendingFrames…
+       |                                          ^
+    176|   })
+    177|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/8]⎯
+
+ FAIL  src/player/infra/render/renderer-scheduling.test.ts > webgl2 decoded-only fallback integration > falls back to video on unsupported and restores decoded rendering only after an explicit retry
+ FAIL  src/player/infra/render/renderer-scheduling.test.ts > webgl2 decoded-only fallback integration > falls back to video on readerFailed and restores decoded rendering only after an explicit retry
+ FAIL  src/player/infra/render/renderer-scheduling.test.ts > webgl2 decoded-only fallback integration > falls back to video on firstFrameTimeout and restores decoded rendering only after an explicit retry
+ FAIL  src/player/infra/render/renderer-scheduling.test.ts > webgl2_sr decoded-only fallback integration > falls back to video on unsupported and restores decoded rendering only after an explicit retry
+ FAIL  src/player/infra/render/renderer-scheduling.test.ts > webgl2_sr decoded-only fallback integration > falls back to video on readerFailed and restores decoded rendering only after an explicit retry
+ FAIL  src/player/infra/render/renderer-scheduling.test.ts > webgl2_sr decoded-only fallback integration > falls back to video on firstFrameTimeout and restores decoded rendering only after an explicit retry
+TypeError: document.addEventListener is not a function
+ ❯ PlaybackService.bindVideoPlayback src/player/app/media/PlaybackService.ts:210:14
+    208|         void play('foreground')
+    209|     }
+    210|     document.addEventListener('visibilitychange', onVisibilityChanged)
+       |              ^
+    211|     // 先安装本元素的释放回调，再处理同步抛错或已完成的 play promise。
+    212|     void Promise.resolve().then(() => play('attach'))
+ ❯ PlaybackService.attachVideoStream src/player/app/media/PlaybackService.ts:133:34
+ ❯ src/player/infra/render/renderer-scheduling.test.ts:1018:13
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/8]⎯
+
+
+ Test Files  2 failed | 7 passed (9)
+      Tests  8 failed | 203 passed (211)
+   Start at  17:27:33
+   Duration  1.38s (transform 2.30s, setup 0ms, import 2.88s, tests 880ms, environment 2ms)
+

@@ -13,7 +13,7 @@
 - 串流core总gate为FAIL：第一段缺完整peer epoch及playing；第二段独立PASS，连接、握手、首帧、稳态和退出链齐全。core PASS证明流程链，其性能结果由下述计数与时间分析给出。
 - 文件头storageFailures/storageDroppedRows/durabilityUncertainRows为0，文件中持续写入至导出请求，未出现存储恢复或丢弃摘要。writer队列等待全文件P95约0.64ms、P99约1.26ms。
 
-完整结果见[基础分析](base-analysis.json)、[串流core](core-analysis.json)、[输入哈希](input.json)及[验算摘要](validation.json)。
+完整结果见[基础分析](https://github.com/xuasir/xbxrc/blob/5e887ac37222ca4e86decbd5c596cf7d957f785f/dev-docs/validation/2026-11-20-xhome-mac-trace-analysis/latest-trace/base-analysis.json)、[串流core](https://github.com/xuasir/xbxrc/blob/5e887ac37222ca4e86decbd5c596cf7d957f785f/dev-docs/validation/2026-11-20-xhome-mac-trace-analysis/latest-trace/core-analysis.json)、[输入哈希](https://github.com/xuasir/xbxrc/blob/5e887ac37222ca4e86decbd5c596cf7d957f785f/dev-docs/validation/2026-11-20-xhome-mac-trace-analysis/latest-trace/input.json)及[验算摘要](https://github.com/xuasir/xbxrc/blob/5e887ac37222ca4e86decbd5c596cf7d957f785f/dev-docs/validation/2026-11-20-xhome-mac-trace-analysis/latest-trace/validation.json)。
 
 ## 最小时间线
 
@@ -29,7 +29,7 @@
 | 第二段稳态 | 17:21:01.040，seq3731 | steadyMediaObserved；后续持续约146秒媒体供给。 |
 | 第二段正常退出 | 17:23:26.900–27.606，seq36165/36181/36191 | 主机关机被接受，user.stop，peer与远端session关闭、access释放。 |
 
-原始关联信息和代表帧见[evidence-anchors.json](evidence-anchors.json)。第一段中的媒体事实与连接状态确认存在脱节：`hasEverConnected`仍为false，初始连接期限继续运行。具体connected事件/重建归属问题需要定向复现。
+原始关联信息和代表帧见[evidence-anchors.json](https://github.com/xuasir/xbxrc/blob/5e887ac37222ca4e86decbd5c596cf7d957f785f/dev-docs/validation/2026-11-20-xhome-mac-trace-analysis/latest-trace/evidence-anchors.json)。第一段中的媒体事实与连接状态确认存在脱节：`hasEverConnected`仍为false，初始连接期限继续运行。具体connected事件/重建归属问题需要定向复现。
 
 ## 六维健康评估：第二段
 
@@ -46,7 +46,7 @@ supervision的滑动窗口present FPS中位20.71，常见20–25；每秒Trace�
 
 RTC与display快照间存在异步采样边界；末次8606解码帧对5957丢弃+2642呈现留有7帧差额。采用同sampleId的delta/真实sampleWindowMs计算速率，避免以末尾异步累计量强求逐帧等式。全部掉帧事件5990为截至退出的入口丢弃计数，末次快照5957为前一秒采样值。
 
-数值见[health-summary.json](health-summary.json)、[逐窗口CSV](steady-windows.csv)、[因果计算](causal-analysis.json)及[网络恢复摘要](recovery-network-summary.json)。
+数值见[health-summary.json](health-summary.json)、[逐窗口CSV](https://github.com/xuasir/xbxrc/blob/5e887ac37222ca4e86decbd5c596cf7d957f785f/dev-docs/validation/2026-11-20-xhome-mac-trace-analysis/latest-trace/steady-windows.csv)、[因果计算](https://github.com/xuasir/xbxrc/blob/5e887ac37222ca4e86decbd5c596cf7d957f785f/dev-docs/validation/2026-11-20-xhome-mac-trace-analysis/latest-trace/causal-analysis.json)及[网络恢复摘要](recovery-network-summary.json)。
 
 ## 20多帧的直接机制与代码疑因
 
@@ -57,7 +57,7 @@ RTC与display快照间存在异步采样边界；末次8606解码帧对5957丢�
 
 代表帧1534：seq15641接收、15642提交、15649呈现；同帧`sourceMonotonicMs-presentedAtMonotonicMs`=51.754ms。该差分包含GPU回调排队、Swift锁内帧反馈记账和写Trace之前的遥测处理；writerQueueDelay独立计算，使用同一单调时钟。具体排队/执行占比由后续分段埋点或Time Profiler确定。
 
-源码锚点：`StreamingMetalRenderer.swift:733/1198/1232/1848`，`StreamSessionActor.swift:572`，`StreamingRuntime.swift:614`。相关当前源码哈希和片段已保存到[source-hashes.json](source-hashes.json)与[source-excerpts.txt](source-excerpts.txt)。
+源码锚点：`StreamingMetalRenderer.swift:733/1198/1232/1848`，`StreamSessionActor.swift:572`，`StreamingRuntime.swift:614`。相关当前源码哈希和片段已保存到[https://github.com/xuasir/xbxrc/blob/5e887ac37222ca4e86decbd5c596cf7d957f785f/dev-docs/validation/2026-11-20-xhome-mac-trace-analysis/latest-trace/source-hashes.json](https://github.com/xuasir/xbxrc/blob/5e887ac37222ca4e86decbd5c596cf7d957f785f/dev-docs/validation/2026-11-20-xhome-mac-trace-analysis/latest-trace/source-hashes.json)与[source-excerpts.txt](https://github.com/xuasir/xbxrc/blob/5e887ac37222ca4e86decbd5c596cf7d957f785f/dev-docs/validation/2026-11-20-xhome-mac-trace-analysis/latest-trace/source-excerpts.txt)。
 
 ## 锐化与超分有效性
 
@@ -70,4 +70,4 @@ RTC与display快照间存在异步采样边界；末次8606解码帧对5957丢�
 
 优先给playing状态发布去重、合并高频显示健康回报，检查GPU完成后帧槽释放的及时性；保留低延迟latest-only策略。补齐实际锐化、兼容模式、MetalFX支持/激活/回退原因、drawable像素/输出尺寸及安全的主线程处理延迟字段，再做同场景A/B与60FPS回归。
 
-本轮运行时代码保持原样，原始Trace在项目`runtime-logs/ios`及Downloads保留。临时分析目录仅清理本轮r2；前序r1系统日志继续保留。清理记录见[cleanup.json](cleanup.json)，证据哈希见[artifact-manifest.json](artifact-manifest.json)。
+本轮运行时代码保持原样，原始Trace在项目`runtime-logs/ios`及Downloads保留。临时分析目录仅清理本轮r2；前序r1系统日志继续保留。清理记录见[https://github.com/xuasir/xbxrc/blob/5e887ac37222ca4e86decbd5c596cf7d957f785f/dev-docs/validation/2026-11-20-xhome-mac-trace-analysis/latest-trace/cleanup.json](https://github.com/xuasir/xbxrc/blob/5e887ac37222ca4e86decbd5c596cf7d957f785f/dev-docs/validation/2026-11-20-xhome-mac-trace-analysis/latest-trace/cleanup.json)，证据哈希见[https://github.com/xuasir/xbxrc/blob/5e887ac37222ca4e86decbd5c596cf7d957f785f/dev-docs/validation/2026-11-20-xhome-mac-trace-analysis/latest-trace/artifact-manifest.json](https://github.com/xuasir/xbxrc/blob/5e887ac37222ca4e86decbd5c596cf7d957f785f/dev-docs/validation/2026-11-20-xhome-mac-trace-analysis/latest-trace/artifact-manifest.json)。

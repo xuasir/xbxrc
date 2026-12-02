@@ -18,6 +18,7 @@ export interface InputCoreHooks {
 const MAX_INPUT_BUFFERED_BYTES = 16 * 1024
 export const MAX_PENDING_INPUTS = 128
 const MAX_INPUT_AGE_MS = 250
+const MAX_SOURCE_AGE_BUDGET_MS = 2000
 const RELEASE_BUFFER_BYTES = 1024
 const MAX_PENDING_METADATA = 58
 const INPUT_RETRY_INTERVAL_MS = 50
@@ -26,6 +27,8 @@ const INPUT_TRACE_INTERVAL_MS = 100
 const FEEDBACK_BATCH_MS = 8
 const FEEDBACK_SEND_BUDGET_MS = 16
 const MAX_FEEDBACK_AGE_MS = 100
+const INPUT_PACKET_BYTES = 39
+const NEXT_INPUT_RESERVE_BYTES = INPUT_PACKET_BYTES * 2
 
 interface PendingFrameFeedback {
   frame: ProcessedVideoFrameMetadata
@@ -38,6 +41,11 @@ interface PendingInput {
   edge: boolean
   release: boolean
   reset: boolean
+}
+
+function sourceIsFresh(frame: GamepadFrame, now: number): boolean {
+  const budget = Number.isFinite(frame.sourceAgeBudgetMs) ? Math.max(MAX_INPUT_AGE_MS, Math.min(MAX_SOURCE_AGE_BUDGET_MS, frame.sourceAgeBudgetMs!)) : MAX_INPUT_AGE_MS
+  return now - (frame.observedAtMs ?? now) <= budget
 }
 
 function sameDigitalButtons(a: GamepadFrame['state'], b: GamepadFrame['state']): boolean {
@@ -107,6 +115,7 @@ export class InputCore {
   private dispatchTimer?: ReturnType<typeof setTimeout>
   private nextDispatchAtMs = 0
   private inputBlocked = false
+  private sourceExpired = false
 
   constructor(private readonly hooks: InputCoreHooks, config?: Partial<InputRuntimeConfig>, private readonly dispatchIntervalMs = 0) {
     this.updateConfig(config ?? {})
@@ -177,6 +186,7 @@ export class InputCore {
     clearTimeout(this.dispatchTimer)
     this.dispatchTimer = undefined
     this.inputBlocked = false
+    this.sourceExpired = false
     this.pendingInputs = []
     this.frameMetadataQueue = []
     this.cancelFeedbackFlush()
@@ -218,6 +228,20 @@ export class InputCore {
   private enqueue(frame: GamepadFrame): void {
     const now = performance.now()
     const next = { ...frame, state: clonePadState(frame.state), observedAtMs: Number.isFinite(frame.observedAtMs) ? Math.min(now, frame.observedAtMs!) : now }
+    if (!sourceIsFresh(next, now)) {
+      if (!this.sourceExpired) {
+        this.hooks.trace('gamepadInputBackpressure', { reason: 'source-lease-expired', oldestAgeMs: now - next.observedAtMs, retained: 1 })
+        this.sourceExpired = true
+        this.resetInputs({ ...next, state: neutralState(), observedAtMs: now }, 'source-lease-expired', now)
+        return
+      }
+      next.state = neutralState()
+      next.observedAtMs = now
+      next.resetReason = undefined
+    }
+    else {
+      this.sourceExpired = false
+    }
     const neutral = stateEquals(next.state, neutralState())
     // 交接取消旧源未发送状态，再建立中性基线。
     if (next.resetReason || (neutral && !this.hooks.isStreamOwner())) {
@@ -242,7 +266,7 @@ export class InputCore {
     const oldestAgeMs = discarded ? now - this.pendingInputs[0].enqueuedAtMs : 0
     const neutral = { gamepadIndex: latest.gamepadIndex, state: neutralState(), observedAtMs: now }
     this.pendingInputs = [{ frame: neutral, enqueuedAtMs: now, edge: true, release: true, reset: true }]
-    const fresh = now - (latest.observedAtMs ?? now) <= MAX_INPUT_AGE_MS
+    const fresh = sourceIsFresh(latest, now)
     if (fresh && !stateEquals(latest.state, neutral.state)) {
       this.pendingInputs.push({ frame: latest, enqueuedAtMs: now, edge: true, release: false, reset: false })
     }
@@ -269,8 +293,8 @@ export class InputCore {
       let inputAllowance = forceInput || this.dispatchIntervalMs <= 0 ? MAX_PENDING_INPUTS : Number(now >= this.nextDispatchAtMs)
       this.bufferBudget.observe(transport.bufferedAmount(), now)
       const oldest = this.pendingInputs.find(pending => !pending.reset)
-      if (oldest && now - (oldest.frame.observedAtMs ?? oldest.enqueuedAtMs) > MAX_INPUT_AGE_MS)
-        this.resetInputs(this.pendingInputs.at(-1)!.frame, 'input-age-exhausted', now)
+      if (oldest && (!sourceIsFresh(oldest.frame, now) || now - oldest.enqueuedAtMs > MAX_INPUT_AGE_MS))
+        this.resetInputs(this.pendingInputs.at(-1)!.frame, now - oldest.enqueuedAtMs > MAX_INPUT_AGE_MS ? 'input-age-exhausted' : 'source-lease-expired', now)
       if (this.clientMetadataPending) {
         if (transport.bufferedAmount() >= MAX_INPUT_BUFFERED_BYTES) {
           this.inputBlocked = true
@@ -303,10 +327,11 @@ export class InputCore {
           this.blockFeedback('browserBufferAged')
           return
         }
-        if (!drainingRelease) {
-          const packetOverhead = frame ? 39 : 15
-          metadataQueue = metadataQueue.slice(0, Math.max(0, Math.floor((limit - buffered - packetOverhead) / 28)))
-        }
+        // 反馈占用软预算后的余量；待发控制和下一组按下/释放优先保留字节空间。
+        const packetOverhead = frame ? INPUT_PACKET_BYTES : 15
+        const inputReserve = NEXT_INPUT_RESERVE_BYTES + Math.max(0, this.pendingInputs.length - Number(frame !== undefined)) * INPUT_PACKET_BYTES
+        const metadataLimit = Math.min(limit, this.bufferBudget.softLimitBytes) - inputReserve
+        metadataQueue = metadataQueue.slice(0, Math.max(0, Math.floor((metadataLimit - buffered - packetOverhead) / 28)))
         if (buffered >= MAX_INPUT_BUFFERED_BYTES)
           metadataQueue = []
         const packet = new InputPacketEncoder((this.inputSequenceNum + 1) >>> 0, this.hooks.wireNow)

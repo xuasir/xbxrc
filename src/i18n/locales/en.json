@@ -31,7 +31,8 @@
       "play": "Start streaming",
       "wake": "Wake and connect",
       "error": "Could not load console status. Try again."
-    }
+    },
+    "lastUsed": "Last used"
   },
   "xcloudPage": {
     "ariaLabel": "Cloud gaming page",
@@ -106,19 +107,19 @@
       "wakingConsole": "Waking console...",
       "waitingConsoleReady": "Waiting for the console to wake and become stream-ready...",
       "startingStream": "Starting the stream...",
-      "retryingTurn": "Direct connection failed, retrying with TURN relay...",
+      "retryingTurn": "Trying a fallback connection path…",
       "creatingSession": "Creating stream session...",
       "waitingSession": "Waiting for stream session readiness...",
       "waitingForHostRegistrationRetry": "The console is still finishing remote streaming registration. Retrying the connection once automatically...",
       "preparing": "Preparing stream...",
-      "startingPlayer": "Starting player...",
-      "exchangingOffer": "Exchanging stream offer/answer...",
-      "gatheringIce": "Gathering local ICE candidates...",
-      "exchangingIce": "Exchanging ICE candidates...",
+      "startingPlayer": "Preparing the picture…",
+      "exchangingOffer": "Establishing the game connection…",
+      "gatheringIce": "Preparing connection paths…",
+      "exchangingIce": "Connecting to the remote device…",
       "waitingResources": "Waiting for streaming resources...",
       "waitingQueue": "Waiting in queue... {seconds}s",
       "connected": "Connected",
-      "connectedWaitingMedia": "Connected, waiting for stable video...",
+      "connectedWaitingMedia": "Connected. Waiting for the picture…",
       "mediaReady": "Video is stable",
       "reconnecting": "Restoring connection...",
       "connecting": "Connecting..."
@@ -149,7 +150,12 @@
       "powerOffExit": "Power Off & Exit",
       "exit": "Exit",
       "retry": "Retry",
-      "back": "Back"
+      "back": "Back",
+      "disconnect": "Disconnect stream",
+      "endCloud": "End cloud game",
+      "disconnectHint": "Your console keeps running after you disconnect.",
+      "endCloudHint": "Save your progress in the game before ending. Playing again may require queuing.",
+      "powerOffConfirm": "This will turn off the Xbox console and end play on it. Confirm that your game progress has been saved."
     },
     "actionSheet": {
       "title": "Stream Actions"
@@ -770,7 +776,8 @@
         "unknown": "Validity unknown"
       },
       "ending": "Ending the stream…",
-      "poweringOff": "Ending the stream and requesting console shutdown…"
+      "poweringOff": "Ending the stream and requesting console shutdown…",
+      "backSource": "Return to previous page"
     },
     "operations": {
       "retry": "Resources from the previous connection still need cleanup. Retry cleanup or return to the list.",
@@ -784,6 +791,12 @@
       "fullscreen": "Fullscreen could not be changed. Streaming continues. Try again.",
       "superResolution": "Super-resolution settings could not be saved. The previous setting is restored. Try again.",
       "traceExport": "Runtime trace export failed. Please try again."
+    },
+    "waiting": {
+      "firstFrame": "Connected. Waiting for the picture…",
+      "elapsed": "Waiting for {seconds} seconds",
+      "cancelQueue": "Cancel queue",
+      "cancelConnection": "Cancel connection"
     }
   },
   "login": {
@@ -1607,6 +1620,21 @@
       "xcloud_region_name": {
         "label": "Stream region",
         "description": "Choose a cloud gaming server. Auto uses the service recommendation."
+      },
+      "startup_page": {
+        "label": "Startup page",
+        "description": "Choose the page to open when the app starts.",
+        "options": {
+          "xhome": {
+            "label": "Consoles"
+          },
+          "xcloud": {
+            "label": "Cloud gaming"
+          },
+          "last": {
+            "label": "Last main page"
+          }
+        }
       }
     },
     "experience": {
@@ -2068,6 +2096,7 @@
     "waitShort": "Est. {seconds}s",
     "heroHint": "Start anytime. Continue anywhere.",
     "previousImage": "Previous screenshot",
-    "nextImage": "Next screenshot"
+    "nextImage": "Next screenshot",
+    "playRecent": "Play again · {name}"
   }
 }

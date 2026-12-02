@@ -2,6 +2,24 @@ import { describe, expect, it, vi } from 'vitest'
 import { FrameCaptureQueue } from './frame-capture-queue'
 
 describe('capture cancellation', () => {
+  it('shares asynchronous readback and isolates a late completion after cancellation', async () => {
+    const queue = new FrameCaptureQueue<number>()
+    let finish: ((frame: number) => void) | undefined
+    const capture = queue.request()
+    queue.complete(() => new Promise<number>((resolve) => {
+      finish = resolve
+    }))
+    queue.cancel()
+    expect(await capture).toBeNull()
+    const next = queue.request()
+    finish?.(1)
+    await Promise.resolve()
+    await Promise.resolve()
+    expect(queue.size).toBe(1)
+    queue.complete(() => 2)
+    expect(await next).toBe(2)
+  })
+
   it('removes timed out waiters and batches active captures into one readback', async () => {
     const queue = new FrameCaptureQueue()
     const controller = new AbortController()

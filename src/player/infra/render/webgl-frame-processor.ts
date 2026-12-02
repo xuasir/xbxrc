@@ -42,7 +42,7 @@ export interface WebGLProcessorSurface<CaptureFrame> {
   remove: () => void
   requestCaptureDraw: (callback: () => void) => number
   cancelCaptureDraw: (id: number) => void
-  capture: (gl: WebGL2RenderingContext, width: number, height: number) => CaptureFrame
+  capture: (gl: WebGL2RenderingContext, width: number, height: number, signal?: AbortSignal) => CaptureFrame | null | Promise<CaptureFrame | null>
   observe?: (gl: WebGL2RenderingContext | null) => RenderSurfaceObservation
 }
 
@@ -311,6 +311,7 @@ export class WebGLFrameProcessor<CaptureFrame> extends BaseCanvasVideoProcessor<
   private uniformUsesSharpenTarget = false
   private hasDrawnFrame = false
   private contextListenersBound = false
+  private contextAttributes: WebGLContextAttributes | null = null
   private outputResolutionUniform: WebGLUniformLocation | null = null
   private sourceTexelSizeUniform: WebGLUniformLocation | null = null
   private sourceResolutionUniform: WebGLUniformLocation | null = null
@@ -327,6 +328,7 @@ export class WebGLFrameProcessor<CaptureFrame> extends BaseCanvasVideoProcessor<
   private presentApplyColorUniform: WebGLUniformLocation | null = null
   private readonly frameCaptures = new FrameCaptureQueue<CaptureFrame>()
   private captureRafId?: number
+  private captureReadbackAbort?: AbortController
   private onFrameReady?: () => void
   private drewToScreenThisFrame = false
   private readonly shaders: WebGLShader[] = []
@@ -360,7 +362,7 @@ export class WebGLFrameProcessor<CaptureFrame> extends BaseCanvasVideoProcessor<
   }
 
   snapshotContext() {
-    return { contextLost: this.gl?.isContextLost?.() ?? null, contextAttributes: this.gl?.getContextAttributes?.() ?? null }
+    return { contextLost: this.gl?.isContextLost?.() ?? null, contextAttributes: this.contextAttributes ? { ...this.contextAttributes } : null }
   }
 
   configure(config: RendererRuntimeConfig): void {
@@ -453,6 +455,8 @@ export class WebGLFrameProcessor<CaptureFrame> extends BaseCanvasVideoProcessor<
     }
     this.gl = gl
     this.contextEpoch++
+    // 固定属性按context setup代次采集，100ms观测复用，恢复时重新读取。
+    this.contextAttributes = gl.getContextAttributes?.() ?? null
     this.uniformOptions = undefined
     this.guard = new WebglRuntimeGuard(gl)
     this.guard.assertSize(this.surface.sourceSize().width, this.surface.sourceSize().height, this.currentOutputWidth, this.currentOutputHeight)
@@ -750,6 +754,11 @@ void main() {
   }
 
   private cancelCaptureDraw(): void {
+    if (this.frameCaptures.size === 0) {
+      this.captureReadbackAbort?.abort()
+      this.captureReadbackAbort = undefined
+      this.frameCaptures.cancel()
+    }
     if (this.captureRafId !== undefined && this.frameCaptures.size === 0) {
       this.surface.cancelCaptureDraw(this.captureRafId)
       this.captureRafId = undefined
@@ -761,9 +770,11 @@ void main() {
       return
     this.frameCaptures.complete(() => {
       const gl = this.gl
-      return this.drewToScreenThisFrame && gl !== null && this.currentOutputWidth >= 2 && this.currentOutputHeight >= 2
-        ? this.surface.capture(gl, this.currentOutputWidth, this.currentOutputHeight)
-        : null
+      if (!this.drewToScreenThisFrame || gl === null || this.currentOutputWidth < 2 || this.currentOutputHeight < 2)
+        return null
+      const abort = new AbortController()
+      this.captureReadbackAbort = abort
+      return this.surface.capture(gl, this.currentOutputWidth, this.currentOutputHeight, abort.signal)
     })
     this.cancelCaptureDraw()
   }
@@ -991,6 +1002,9 @@ void main() {
   }
 
   private releaseGl(): void {
+    this.captureReadbackAbort?.abort()
+    this.captureReadbackAbort = undefined
+    this.frameCaptures.cancel()
     this.reconstruction?.dispose()
     this.reconstruction = undefined
     this.releaseSharpenTarget()
@@ -1005,6 +1019,7 @@ void main() {
     }
     this.shaders.length = 0
     this.videoTexture = this.program = this.presentProgram = this.gl = null
+    this.contextAttributes = null
     this.guard?.timer.dispose()
     this.guard = undefined
     this.invalidateVideoTexture()
@@ -1012,7 +1027,7 @@ void main() {
 
   override destroy(): void {
     this.stopPresentationLoop()
-    this.frameCaptures.complete(() => null)
+    this.frameCaptures.cancel()
     this.cancelCaptureDraw()
     if (this.contextListenersBound) {
       this.canvas.removeEventListener('webglcontextlost', this.onContextLost as EventListener)

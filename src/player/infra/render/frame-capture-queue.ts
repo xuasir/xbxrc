@@ -1,6 +1,8 @@
 /** 截图等待项随取消或资源销毁结算；同一绘制批次只做一次 GPU 读回。 */
 export class FrameCaptureQueue<Frame = HTMLCanvasElement> {
   private readonly pending = new Set<(frame: Frame | null) => void>()
+  private completing = false
+  private generation = 0
 
   get size(): number {
     return this.pending.size
@@ -23,14 +25,35 @@ export class FrameCaptureQueue<Frame = HTMLCanvasElement> {
     })
   }
 
-  complete(read: () => Frame | null): void {
-    if (this.size === 0)
+  complete(read: () => Frame | null | Promise<Frame | null>): void {
+    if (this.size === 0 || this.completing)
       return
-    let frame: Frame | null = null
+    const generation = this.generation
     try {
-      frame = read()
+      const frame = read()
+      if (frame && typeof (frame as Promise<Frame>).then === 'function') {
+        this.completing = true
+        void Promise.resolve(frame).catch(() => null).then((result) => {
+          if (generation === this.generation) {
+            this.completing = false
+            this.settle(result)
+          }
+        })
+      }
+      else {
+        this.settle(frame as Frame | null)
+      }
     }
-    catch { /* 读回失败仍结算本批等待项。 */ }
+    catch { this.settle(null) }
+  }
+
+  cancel(): void {
+    ++this.generation
+    this.completing = false
+    this.settle(null)
+  }
+
+  private settle(frame: Frame | null): void {
     for (const finish of [...this.pending])
       finish(frame)
   }

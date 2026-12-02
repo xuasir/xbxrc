@@ -127,7 +127,7 @@ export const CONFIG_GROUP_DEFINITIONS: Record<string, SettingGroupDefinition> = 
       {
         key: 'appearance',
         label: 'Appearance',
-        keys: ['locale', 'theme', 'fullscreen'],
+        keys: ['locale', 'theme', 'fullscreen', 'startup_page'],
       },
       {
         key: 'runtime',
@@ -259,6 +259,16 @@ export const CONFIG_FIELD_DEFINITIONS: Record<string, SettingFieldDefinition> = 
   fullscreen: {
     label: 'Launch in fullscreen',
     control: 'toggle',
+  },
+  startup_page: {
+    label: 'Startup page',
+    description: 'Choose the page to open when the app starts.',
+    control: 'singleSelect',
+    options: [
+      { value: 'xhome', label: 'Consoles' },
+      { value: 'xcloud', label: 'Cloud gaming' },
+      { value: 'last', label: 'Last main page' },
+    ],
   },
   resolution: {
     label: 'Cloud gaming max resolution',

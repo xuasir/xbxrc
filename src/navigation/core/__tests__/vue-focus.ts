@@ -15,7 +15,7 @@ import { focusFixture } from './focus-dom'
 export function enableClientTemplate(component: object, filename: URL) {
   const { descriptor } = parse(readFileSync(filename, 'utf8'))
   const bindings = compileScript(descriptor, { id: 'vue-focus-test' }).bindings
-  const template = compileTemplate({ source: descriptor.template!.content, filename: filename.pathname, id: 'vue-focus-test', compilerOptions: { bindingMetadata: bindings } })
+  const template = compileTemplate({ source: descriptor.template!.content, filename: filename.pathname, id: 'vue-focus-test', compilerOptions: { bindingMetadata: bindings, hoistStatic: false } })
   if (template.errors.length)
     throw new Error(template.errors.map(String).join('\n'))
   const code = template.code

@@ -8,7 +8,7 @@
 - 1 个 iOS 会话，37 行，20,851 字节，schema v3，production trace；应用 `0.1.0`、build `1`、debug 构建。
 - UTC 时间：2026-11-24 05:36:05.782 至 05:37:44.346；北京时间：13:36:05.782 至 13:37:44.346，共 98.564 秒。
 - 输入 SHA-256：`e065ed89f0f32df2463c8f9bcfb632c23d6742108c504bbccff9c77e65180457`。
-- 完整机器可读锚点、源文件哈希和检查范围见 [analysis.json](/Users/guo.xu/Documents/code/games/xbxrc/dev-docs/validation/2026-11-24-ios-login-instability/diagnostic-39a03964/analysis.json)。
+- 完整机器可读锚点、源文件哈希和检查范围见 [analysis.json](https://github.com/xuasir/xbxrc/blob/5e887ac37222ca4e86decbd5c596cf7d957f785f/dev-docs/validation/2026-11-24-ios-login-instability/diagnostic-39a03964/analysis.json)。
 
 ## 2. Gate
 

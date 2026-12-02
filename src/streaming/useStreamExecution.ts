@@ -4,6 +4,7 @@ import type {
 } from '@shared/rpc/streaming'
 import type { RouteLocationNormalizedLoaded, Router } from 'vue-router'
 import type { RenderControlsValue } from '../shared/config/render-controls'
+import type { PlayTarget } from '../shared/rpc/play'
 import type { StreamExecutionViewAction, StreamExecutionViewState } from './execution/view-state'
 import type { SessionHealthSnapshot } from './session'
 import type {
@@ -18,6 +19,7 @@ import type {
   StreamSessionMetadataProjection,
 } from './types'
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
+import { usePlayPreferences } from '../app/play-preferences'
 import { streamInputRouteController } from '../pages/stream/stream-input-route-controller'
 import { retainDiagnosticIssue } from '../services/diagnostics'
 import { events } from '../services/events'
@@ -96,6 +98,9 @@ function resolveIceCandidatePolicySpec(input: {
  */
 export function useStreamExecution(options: UseStreamExecutionOptions) {
   const routeState = createStreamRouteState(options.route)
+  const playPreferences = usePlayPreferences()
+  let playbackPreferenceScope: Promise<string> | undefined
+  let recordedPlayback = false
   const diagnosticsTe = options.te ?? (() => false)
 
   const viewState = shallowRef<StreamExecutionViewState>({
@@ -213,11 +218,29 @@ export function useStreamExecution(options: UseStreamExecutionOptions) {
         warningVisible.value = false
         warningDismissed = false
         dispatchViewAction({ type: 'frameReady' })
+        recordSuccessfulPlayback()
         if (warningTimer === null)
           scheduleExecutionWarning()
       }
     },
   })
+
+  function recordSuccessfulPlayback(): void {
+    if (recordedPlayback || !playbackPreferenceScope || !sessionId.value)
+      return
+    const productId = options.route.query.productId
+    if (routeState.targetType.value === 'cloud' && typeof productId !== 'string')
+      return
+    recordedPlayback = true
+    const target: PlayTarget = {
+      targetType: routeState.targetType.value,
+      targetId: routeState.targetId.value,
+      name: routeState.displayName.value,
+      consoleId: routeState.targetType.value === 'home' ? routeState.controlConsoleId.value : null,
+      productId: typeof productId === 'string' ? productId : null,
+    }
+    void playbackPreferenceScope.then(scope => scope ? playPreferences.record(target, scope) : undefined)
+  }
 
   const renderProjection = computed(() => sessionExecution.value?.render ?? null)
   const sessionMetadata = computed<StreamSessionMetadataProjection | null>(
@@ -466,6 +489,8 @@ export function useStreamExecution(options: UseStreamExecutionOptions) {
     }
 
     const generation = ++executionGeneration
+    playbackPreferenceScope = playPreferences.load()
+    recordedPlayback = false
     const attemptId = createStartupAttemptId()
     const active = () => !disposed && !closing.value && generation === executionGeneration
     try {
@@ -922,6 +947,7 @@ export function useStreamExecution(options: UseStreamExecutionOptions) {
     },
     execution: {
       isLoading,
+      hasPresentedFrame: computed(() => viewState.value.hasPresentedFrame === true),
       isConnected,
       statusText,
       failure,

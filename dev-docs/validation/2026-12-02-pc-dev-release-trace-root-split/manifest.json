@@ -1,0 +1,52 @@
+{
+  "task": "2026-12-02-pc-dev-release-trace-root-split",
+  "temporaryDirectory": "/private/tmp/xbxrc-trace-root-split-20261202-extrjpzg",
+  "createdTemporaryPaths": [
+    "/private/tmp/xbxrc-trace-root-split-20261202-extrjpzg/release-policy-tests",
+    "/private/tmp/xbxrc-trace-root-split-20261202-extrjpzg/release-policy-smoke.txt",
+    "/private/tmp/xbxrc-trace-root-split-20261202-extrjpzg/manifest.json",
+    "/private/tmp/xbxrc-trace-root-split-20261202-extrjpzg/debug-and-writer-smoke.txt"
+  ],
+  "retainedCaches": [
+    "target/browser"
+  ],
+  "date": "2026-12-02",
+  "status": "Done",
+  "sourceSha256": {
+    "src-tauri/src/mods/runtime_trace/trace_path_policy.rs": "12b7522f851070cdfbadb8b8a91bb186a028c371c2ef851a6f0d944779d24f83",
+    "src-tauri/src/mods/runtime_trace/trace_path_policy.test.rs": "7658245ecbf684e4f2f60fed4aaaf894566461329366f04015ba531318b5a8f4",
+    "src-tauri/src/mods/runtime_trace/mod.rs": "b77ad70f6b219e82745cb5e7facec6b726c9bd2c25cadaa9c1cc230ebd7fcd0c",
+    "src-tauri/src/mods/runtime_trace/service.rs": "5c825e1284a188a956cc635c36974234b9108bbf8da8f3c7bd703f9ae00830c9",
+    "src-tauri/src/shell/mod.rs": "c9c459c652dae218b58b67419f147eaffe6ef04a4dbf8d579f644233fa591b06"
+  },
+  "commands": [
+    "cargo fmt --all",
+    "cargo test -p xbxrc --lib -- mods::runtime_trace::trace_path_policy::tests mods::runtime_trace::service::tests::records_lines_via_background_writer",
+    "env -u CARGO_MANIFEST_DIR rustc --edition=2021 --test src-tauri/src/mods/runtime_trace/trace_path_policy.rs -C opt-level=2 -C debug-assertions=no -o <本轮临时目录>/release-policy-tests",
+    "<本轮临时目录>/release-policy-tests"
+  ],
+  "results": {
+    "fmt": 0,
+    "debugApplicationTests": {
+      "exitCode": 0,
+      "passed": 3
+    },
+    "releasePolicyTests": {
+      "exitCode": 0,
+      "passed": 2
+    }
+  },
+  "cleanup": {
+    "buildAndTestProcesses": "completed; both exec sessions exited0",
+    "temporaryDirectoryAbsent": true,
+    "removedFileBytes": 964929,
+    "removedAllocatedBytes": 978944,
+    "diskFreeBeforeBytes": 77824000000,
+    "diskFreeAfterBytes": 77824000000,
+    "retained": [
+      "最终源码和验收摘要",
+      "target/browser共享增量缓存",
+      "既有runtime-logs历史日志及其他任务产物"
+    ]
+  }
+}

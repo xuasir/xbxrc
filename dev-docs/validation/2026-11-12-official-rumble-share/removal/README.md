@@ -21,4 +21,4 @@
 
 [scope.json](https://github.com/xuasir/xbxrc/blob/b864eb1733751b9a57ffdad65ee4bb496175bb71/dev-docs/validation/2026-11-12-official-rumble-share/removal/scope.json) 记录已审阅并撤销的 32 个 Share 专用文件及暂存状态核验。混合文件仅移除 Share 部分；六个专用源文件/测试/夹具路径已清理。官方字节夹具归档到 [历史证据](https://github.com/xuasir/xbxrc/blob/b864eb1733751b9a57ffdad65ee4bb496175bb71/dev-docs/validation/2026-11-12-official-rumble-share/unreliable-share-official.json)，回放脚本将夹具写入验证目录。
 
-[results.json](results.json) 汇总最终检查。首次实现输出继续保留在父目录的 checks/；本目录对应用户要求撤销后的代码。
+[results.json](https://github.com/xuasir/xbxrc/blob/5e887ac37222ca4e86decbd5c596cf7d957f785f/dev-docs/validation/2026-11-12-official-rumble-share/removal/results.json) 汇总最终检查。首次实现输出继续保留在父目录的 checks/；本目录对应用户要求撤销后的代码。

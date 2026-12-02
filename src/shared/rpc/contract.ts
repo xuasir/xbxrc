@@ -2,6 +2,7 @@ import type { RuntimeFeatureCapabilities } from '../config/runtime-features'
 import type { CloudCatalog, CloudCatalogStatus, CloudDetail, CloudPreferences, CloudTitle, CloudTitleSummary, CloudWait } from './cloud'
 import type { HostsSnapshot, HostSummary } from './hosts'
 import type { ConsoleLibrary, LibraryAchievement, LibraryGame, LibraryMedia, LibraryPage, MediaKind, PersonalAccount, Playtime, QueryResult } from './library'
+import type { PlayPreferences, PlayPreferencesPatch } from './play'
 import type {
   DiagnosticCapture,
   DiagnosticSaveParams,
@@ -111,6 +112,8 @@ export interface XBoxRpcSchema {
     >
   }
   data: {
+    getPlayPreferences: RpcMethod<void, [string, PlayPreferences]>
+    updatePlayPreferences: RpcMethod<{ scopeKey: string, patch: PlayPreferencesPatch }, PlayPreferences>
     getLibraryGame: RpcMethod<{ targetXuid?: string, xboxTitleId: string }, QueryResult<LibraryGame | null>>
     getPersonalAccount: RpcMethod<{ targetXuid?: string }, QueryResult<PersonalAccount>>
     getGameHistory: RpcMethod<{ targetXuid?: string, continuation?: string }, QueryResult<LibraryPage<LibraryGame>>>

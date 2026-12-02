@@ -1,0 +1,148 @@
+{
+  "task": "2026-12-02-pc-hot-path-contention",
+  "recorded_at": "2026-12-02T17:38:09+08:00",
+  "engineering_status": "passed",
+  "device_validation_status": "pending_new_build",
+  "tests": {
+    "status": "passed",
+    "unique_files": 9,
+    "unique_cases": 211,
+    "initial": {
+      "files": 9,
+      "cases": 211,
+      "passed": 203,
+      "failed": 8,
+      "retained_fully_passing_files": 7,
+      "retained_cases": 76,
+      "evidence": "tests-initial-diagnostic.txt"
+    },
+    "repair": {
+      "files": [
+        "src/player/app/input/InputService.test.ts",
+        "src/player/infra/render/renderer-scheduling.test.ts"
+      ],
+      "cases": 135,
+      "passed": 135,
+      "exit_code": 0,
+      "evidence": "tests-repair.txt"
+    },
+    "aggregate_evidence": "tests.txt",
+    "repair_scope": "测试预算假设、旧 DOM/反馈资格夹具和新增测试泛型；最终通过后源码保持原样。"
+  },
+  "lint": {
+    "command": "pnpm lint:fix",
+    "status": "passed",
+    "exit_code": 0,
+    "evidence": "lint.txt"
+  },
+  "typecheck": {
+    "command": "pnpm typecheck",
+    "status": "passed",
+    "exit_code": 0,
+    "evidence": "typecheck.txt",
+    "initial_diagnostic": "typecheck-initial-diagnostic.txt"
+  },
+  "diff_check": {
+    "command": "git diff --check",
+    "status": "passed",
+    "exit_code": 0
+  },
+  "git_index_protection": {
+    "operations": "本轮 Git 操作只读，现有索引保持。",
+    "all_baseline_entries_unchanged": true,
+    "entries": [
+      {
+        "path": "src/player/app/input/InputCore.ts",
+        "before_sha256": "acdc3855c10f9a98fd314b246d3e7287adcc69a1a71a44e9f5471f52d04d89ca",
+        "current_sha256": "acdc3855c10f9a98fd314b246d3e7287adcc69a1a71a44e9f5471f52d04d89ca",
+        "unchanged": true
+      },
+      {
+        "path": "src/player/app/input/InputService.test.ts",
+        "before_sha256": "930862f63b3f4ec752f18c0af9b7bcc1d109aeff90d29ba30e0843304d00cfed",
+        "current_sha256": "930862f63b3f4ec752f18c0af9b7bcc1d109aeff90d29ba30e0843304d00cfed",
+        "unchanged": true
+      },
+      {
+        "path": "src/player/app/input/input-worker-host.ts",
+        "before_sha256": "4b42aad1248719b57fdf7d0a9d1e9b978e1c7c397dabfcf3178fa6bf8a4b0344",
+        "current_sha256": "4b42aad1248719b57fdf7d0a9d1e9b978e1c7c397dabfcf3178fa6bf8a4b0344",
+        "unchanged": true
+      },
+      {
+        "path": "src/player/app/input/input-worker-host.test.ts",
+        "before_sha256": "668cf2cde09c98248819bec5b11e5834202e803dd746e0cf82fd57e86a7d73fe",
+        "current_sha256": "668cf2cde09c98248819bec5b11e5834202e803dd746e0cf82fd57e86a7d73fe",
+        "unchanged": true
+      },
+      {
+        "path": "src/player/app/media/PlaybackService.ts",
+        "before_sha256": "39bc1dfe90ffeeaa6b2d03ecb765f6fff50c95132f8cc6b84fc08d9783099e26",
+        "current_sha256": "39bc1dfe90ffeeaa6b2d03ecb765f6fff50c95132f8cc6b84fc08d9783099e26",
+        "unchanged": true
+      },
+      {
+        "path": "src/player/app/media/PlaybackService.test.ts",
+        "before_sha256": "08493f2a77a2fa2fa7202a5a3badd7f00c8d42c3f35ffa7630937c5dc05ba27d",
+        "current_sha256": "08493f2a77a2fa2fa7202a5a3badd7f00c8d42c3f35ffa7630937c5dc05ba27d",
+        "unchanged": true
+      },
+      {
+        "path": "src/player/infra/render/webgl-frame-processor.ts",
+        "before_sha256": "9f16fef9a2cb09b4c31a8dc07d51987e750fccaf16b7032afb10adeb7d8472ee",
+        "current_sha256": "9f16fef9a2cb09b4c31a8dc07d51987e750fccaf16b7032afb10adeb7d8472ee",
+        "unchanged": true
+      },
+      {
+        "path": "src/player/infra/render/Renderers.test.ts",
+        "before_sha256": "02eb83907b7db902496bc0c03a7be08cfbd080b79a87246174d8b332e47a4c14",
+        "current_sha256": "02eb83907b7db902496bc0c03a7be08cfbd080b79a87246174d8b332e47a4c14",
+        "unchanged": true
+      },
+      {
+        "path": "src/player/infra/render/renderer-scheduling.test.ts",
+        "before_sha256": "2ce0a16c3fc4ee6772b3c92c698e07580086e6fd8dfc6760ed3bbad9a41fddc3",
+        "current_sha256": "2ce0a16c3fc4ee6772b3c92c698e07580086e6fd8dfc6760ed3bbad9a41fddc3",
+        "unchanged": true
+      }
+    ],
+    "external_updates_policy": "索引出现外部更新时只记录现状并保留。"
+  },
+  "final_source_sha256": {
+    "src/player/app/input/InputCore.ts": "4982ab2bb786be96d93cb125a9120b3be1429a387b1a06faf6b2b0c7330fe280",
+    "src/player/app/input/InputService.test.ts": "e6beda354f457986b5fad102483b6b1ce81481999b72b8e8db987cb2df8e9990",
+    "src/player/app/input/input-worker-host.ts": "0a3cde694c27a1128716767d62445fa9473539112c8092193244a30347846f0d",
+    "src/player/app/input/input-worker-host.test.ts": "2b679c59412d7a6f420fd9c8f795dfe3f5b2c4a038d316477c47867df7e00735",
+    "src/player/app/media/PlaybackService.ts": "d505ae210711804bb34a738f0d59e19bae5cac4b5ee9085fc45642f60775c9d7",
+    "src/player/app/media/PlaybackService.test.ts": "d6ce15421d41caa9eb124ce98e192ebbe36437a1ce8a37be0e7758c3fdbeae0d",
+    "src/player/infra/render/webgl-frame-processor.ts": "47fc167b9fd371f817dc7a9cf477d3867a8ea9fdf20ea6d156aa0ab080e97f47",
+    "src/player/infra/render/Renderers.test.ts": "5ca42c5b7017ad3421f08af72496fde24c805c8173ea4893ff186a9a3681bab0",
+    "src/player/infra/render/renderer-scheduling.test.ts": "3aec60ec4c6089775eeaacd8d2f33cbf8895a6def251e29e579991a33124c138"
+  },
+  "cleanup": {
+    "created_temporary_paths": [],
+    "remaining_temporary_paths": [],
+    "created_count": 0,
+    "remaining_count": 0,
+    "released_bytes": 0,
+    "validation_commands_finished": true,
+    "process_completion_evidence": "前段测试、lint、typecheck 和 diff 命令均已返回最终结果；本轮临时目录为 0。",
+    "system_process_scan": "sandbox_unavailable",
+    "available_disk_bytes": 79052800000,
+    "retained": [
+      "最终测试摘要",
+      "首轮失败诊断",
+      "最终 lint/typecheck 输出",
+      "源码和索引哈希",
+      "共享依赖与缓存"
+    ],
+    "duplicate_initial_output": "tests.txt 已覆盖为最终汇总；首轮输出由 tests-initial-diagnostic.txt 保留。"
+  },
+  "structure_checks": {
+    "json_parse": "passed",
+    "source_hashes": "passed",
+    "local_links": 14,
+    "task_state": "Validation Pending"
+  },
+  "validation_reuse": "收尾复用已通过命令，结构、JSON、哈希、链接做最小核对。"
+}

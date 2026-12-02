@@ -87,14 +87,26 @@ pub(super) fn map_startup_error(
         "operationTimeout",
     ];
     let normalized = error.message.to_ascii_lowercase();
+    let diagnostic_facts = error
+        .startup_hint
+        .as_ref()
+        .and_then(|hint| serde_json::from_str::<serde_json::Value>(&hint.diagnostic_summary).ok());
     let failure_code = codes
         .into_iter()
         .find(|code| normalized.contains(&code.to_ascii_lowercase()))
-        .map(str::to_owned);
-    let network_error_kind = error
-        .startup_hint
+        .map(str::to_owned)
+        .or_else(|| {
+            diagnostic_facts
+                .as_ref()?
+                .get("protocolErrorCode")?
+                .as_str()
+                .filter(|code| {
+                    ["invalidSdpExchangeResponse", "invalidIceExchangeResponse"].contains(code)
+                })
+                .map(str::to_owned)
+        });
+    let network_error_kind = diagnostic_facts
         .as_ref()
-        .and_then(|hint| serde_json::from_str::<serde_json::Value>(&hint.diagnostic_summary).ok())
         .and_then(|facts| facts["networkErrorKind"].as_str().map(str::to_owned))
         .filter(|kind| {
             [
@@ -423,6 +435,36 @@ mod tests {
             );
             assert_eq!(failure.phase, "resolvingContext");
             assert!(!format!("{failure:?}").contains("private-"));
+        }
+    }
+
+    #[test]
+    fn api_parity_signaling_errors_reach_runtime_with_safe_protocol_codes() {
+        for (message, code) in [
+            (
+                "invalid SDP exchange response",
+                "invalidSdpExchangeResponse",
+            ),
+            (
+                "invalid ICE exchange response",
+                "invalidIceExchangeResponse",
+            ),
+        ] {
+            let source = xbox_webapi::WebApiError::parse(message);
+            assert_eq!(
+                XboxQueryFailure::from_web_api(&source)
+                    .protocol_error_code
+                    .as_deref(),
+                Some(code)
+            );
+            let super::super::XboxStreamingError::Startup { failure } =
+                super::super::map_session_flow_error(source.into())
+            else {
+                panic!("expected typed signaling failure");
+            };
+            assert_eq!(failure.phase, "startingRuntime");
+            assert_eq!(failure.failure_code.as_deref(), Some(code));
+            assert_eq!(failure.status_code, None);
         }
     }
 

@@ -1,0 +1,54 @@
+{
+  "task": "2026-12-02-pc-stall-deep-dive-1796197920201",
+  "date": "2026-12-02",
+  "sourceTrace": "/Users/guo.xu/Documents/code/games/xbxrc/runtime-logs/runtime-trace-1796197920201-1.jsonl",
+  "sourceSha256": "4365a53aae45cdc5dd1211a96c0bbc1b52264e8a23e77803190543c49cd2ccd2",
+  "sourceBytes": 6286833,
+  "sourceRows": 2526,
+  "baselineEvidence": "../2026-12-02-pc-log-review-1796197920201/README.md",
+  "commands": [
+    {
+      "kind": "currentProjectionReplay",
+      "module": "src/player/app/stats/browser-stats.ts",
+      "comparison": "保留transport现有路径身份，RTT缺失资格沿原样本。",
+      "exitCode": 0
+    },
+    {
+      "kind": "currentProjectionByteScopeReplay",
+      "module": "src/player/app/stats/browser-stats.ts",
+      "comparison": "累计字节与transport累计事实对齐。",
+      "exitCode": 0
+    }
+  ],
+  "sourceCodeChanged": false,
+  "temporaryPaths": [],
+  "cleanup": {
+    "createdTemporaryArtifacts": 0,
+    "remainingTemporaryArtifacts": 0,
+    "preserved": [
+      "本轮最小证据与两项定向回放",
+      "上一轮完整gzip归档"
+    ],
+    "freeDiskBytes": 79872000000
+  },
+  "sourceHashes": {
+    "src/player/app/stats/browser-stats.ts": "7038e9b876fa8c39811bcfe0dba1b3fa4b94ecac7ba8f326852cf7b2853df8b2",
+    "src/player/app/stats/StatsService.ts": "30d68c32cac1a2f250b3fc2a78c07882ec87cc54009e8f4fd7e96d5981fd8470",
+    "src/streaming/runtime/browser-runtime.ts": "f8f4820892bbb2083e15ca9fdc67f88cf8fb1c58b34b888ff6f434d78ce6fe24",
+    "src/player/protocol/channels/ControlChannel.ts": "9d89b3259479d125d97be7e73d5eb8ddc778354625e2f38b70f9ffb7eaade47f",
+    "crates/xbox-streaming/src/session/recovery/local_stall.rs": "faa8a4dfffd9fc9ea1b35aed9b850c591dccc38af0c97c5dc2296bad3fad27c8",
+    "crates/xbox-streaming/src/session/recovery/quality.rs": "ba947448d53925ba046b2fa580b340d6c4857f635a8d16493452d758768b80d2",
+    "crates/xbox-streaming/src/session/recovery/supervision.rs": "f49039293b4929a3b1d35beb5402ef5a9e0ada913a8263a9df4f052f363a4a8f"
+  },
+  "validation": "checks.json",
+  "validationPass": true,
+  "evidenceFiles": [
+    "README.md",
+    "byte-counter-scope-replay.json",
+    "checks.json",
+    "evidence-anchors.json",
+    "findings.json",
+    "manifest.json",
+    "projection-replay.json"
+  ]
+}

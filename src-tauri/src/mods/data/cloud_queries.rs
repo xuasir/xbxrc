@@ -36,6 +36,9 @@ struct DetailCache {
 
 impl DataService {
     pub(super) fn cloud_scope_key(&self) -> Result<String, DataError> {
+        self.account_preferences_scope_key("cloud")
+    }
+    pub(super) fn account_preferences_scope_key(&self, kind: &str) -> Result<String, DataError> {
         let session = self
             .session_resolver
             .current_session()
@@ -47,10 +50,8 @@ impl DataService {
             })
             .map(|c| c.account_scope().to_string())
             .unwrap_or_else(|| "anonymous".into());
-        use sha2::{Digest, Sha256};
-        Ok(format!(
-            "data.cloudPreferences.v1.{:x}",
-            Sha256::digest(account.as_bytes())
+        Ok(super::play_preferences::preferences_scope_key(
+            kind, &account,
         ))
     }
     pub(super) async fn cloud_detail(

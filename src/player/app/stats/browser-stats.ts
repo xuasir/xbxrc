@@ -1,6 +1,65 @@
 import type { StreamStats } from '../../domain/media'
 import type { BrowserStatsWindowSummary, BrowserWebRtcStatsSample } from '../../domain/stats'
 
+function resolveSelectedPair(sample: BrowserWebRtcStatsSample) {
+  const pair = sample.selectedCandidatePair
+  const selectedId = sample.transport?.selectedCandidatePairId
+  return selectedId === undefined || pair?.id === selectedId ? pair : undefined
+}
+
+function resolveTotalInboundCounter(sample: BrowserWebRtcStatsSample) {
+  // transport 与 candidate-pair 各有累计口径；旧采样沿候选对，视频累计单独保留。
+  const counter = sample.transport ?? resolveSelectedPair(sample)
+  const bytes = counter?.bytesReceived
+  return counter && bytes !== undefined && Number.isFinite(bytes) && bytes >= 0
+    ? { source: sample.transport ? 'transport' : 'candidate-pair', id: counter.id, bytes }
+    : undefined
+}
+
+export interface BrowserVideoProgressDiagnostic {
+  state: 'unknown' | 'decoded-progress' | 'complete-frames-without-decode' | 'retransmission-only-without-complete-frames' | 'video-packets-without-complete-frames' | 'video-packet-idle'
+  elapsedMs?: number
+  packetsReceivedDelta?: number
+  retransmittedPacketsReceivedDelta?: number
+  nonRetransmittedPacketsDelta?: number
+  framesReceivedDelta?: number
+  framesDecodedDelta?: number
+}
+
+/** 仅用于 trace 归因：并列检查到包、RTX、完整帧与解码，恢复决策继续消费既有事实。 */
+export function resolveBrowserVideoProgressDiagnostic(sample: BrowserWebRtcStatsSample | null): BrowserVideoProgressDiagnostic {
+  const d = sample?.delta
+  const elapsedMs = d?.elapsedMs
+  const collectionMs = sample?.collectionDurationMs ?? 0
+  if (!sample?.inboundVideo || sample.deltaResetReason || elapsedMs === undefined || !Number.isFinite(elapsedMs)
+    || elapsedMs <= 0 || elapsedMs > 1000 || !Number.isFinite(collectionMs) || collectionMs > 1000) {
+    return { state: 'unknown' }
+  }
+  const packets = d?.packetsReceivedDelta
+  const rtx = d?.retransmittedPacketsReceivedDelta
+  const frames = d?.framesReceivedDelta
+  const decoded = d?.framesDecodedDelta
+  if ([packets, rtx, frames, decoded].some(n => n === undefined || !Number.isFinite(n) || n < 0)
+    || rtx! > packets!) {
+    return { state: 'unknown' }
+  }
+  return {
+    state: decoded! > 0
+      ? 'decoded-progress'
+      : frames! > 0
+        ? 'complete-frames-without-decode'
+        : packets! > 0
+          ? rtx === packets ? 'retransmission-only-without-complete-frames' : 'video-packets-without-complete-frames'
+          : 'video-packet-idle',
+    elapsedMs,
+    packetsReceivedDelta: packets,
+    retransmittedPacketsReceivedDelta: rtx,
+    nonRetransmittedPacketsDelta: packets! - rtx!,
+    framesReceivedDelta: frames,
+    framesDecodedDelta: decoded,
+  }
+}
+
 /**
  * webrtc-direct 下视频由 webview 解码，Rust 引擎没有视频管线，
  * `snapshotStats` 里的码率 / 分辨率 / FPS 全是空值或 0，面板因此「不显示码率」。
@@ -30,7 +89,7 @@ export function resolveBrowserStatsFallback(
   }
   const video = sample.inboundVideo
   const delta = sample.delta
-  const pair = sample.selectedCandidatePair
+  const pair = resolveSelectedPair(sample)
   const elapsedMs = delta?.elapsedMs ?? 0
   const perSecond = (value: number | undefined): number | undefined =>
     value !== undefined && elapsedMs > 0 ? (value * 1000) / elapsedMs : undefined
@@ -60,6 +119,8 @@ export function resolveBrowserStatsFallback(
     fallback.inboundBitrateKbps = totalKbps ?? Math.round(videoKbps)
     fallback.actualVideoBitrateSource = 'browser-webrtc'
   }
+  if (totalKbps !== undefined)
+    fallback.inboundBitrateKbps = totalKbps
   if (pair?.currentRoundTripTime !== undefined) {
     fallback.rtt = `${Math.round(pair.currentRoundTripTime * 1000)}ms`
   }
@@ -124,6 +185,8 @@ export class BrowserStatsProjection {
     const previous = this.previous
     const video = sample.inboundVideo
     const d = sample.delta
+    const pair = resolveSelectedPair(sample)
+    const candidatePairId = sample.transport?.selectedCandidatePairId ?? pair?.id
     if (sample.deltaResetReason || (d?.elapsedMs ?? 0) > 1000 || (sample.collectionDurationMs ?? 0) > 1000)
       this.lossSamples = []
     if (d && d.elapsedMs !== undefined && d.elapsedMs > 0 && d.elapsedMs <= 1000 && (sample.collectionDurationMs ?? 0) <= 1000) {
@@ -132,7 +195,7 @@ export class BrowserStatsProjection {
         atMs: sample.sampledAtMs,
         elapsedMs: d.elapsedMs,
         lossKnown: d.packetsReceivedDelta !== undefined && d.packetsLostDelta !== undefined,
-        candidatePairId: sample.selectedCandidatePair?.id,
+        candidatePairId,
         decodeDurationMs: (d.framesDecodedDelta ?? 0) > 0 && d.totalDecodeTimeDelta !== undefined ? d.totalDecodeTimeDelta * 1000 / d.framesDecodedDelta! : undefined,
         repairPacketsPerSecond: d.retransmittedPacketsReceivedDelta === undefined ? undefined : d.retransmittedPacketsReceivedDelta * 1000 / d.elapsedMs,
         packetsLost: d.packetsLostDelta ?? 0,
@@ -140,7 +203,7 @@ export class BrowserStatsProjection {
         framesDropped: d.framesDroppedDelta ?? 0,
         framesReceived: d.framesReceivedDelta ?? 0,
         jitterMs: video?.jitter === undefined ? undefined : video.jitter * 1000,
-        rttMs: sample.selectedCandidatePair?.currentRoundTripTime === undefined ? undefined : sample.selectedCandidatePair.currentRoundTripTime * 1000,
+        rttMs: pair?.currentRoundTripTime === undefined ? undefined : pair.currentRoundTripTime * 1000,
         decodeFps: d.framesDecodedDelta === undefined ? undefined : d.framesDecodedDelta * 1000 / d.elapsedMs,
         inboundFps: d.framesReceivedDelta === undefined ? undefined : d.framesReceivedDelta * 1000 / d.elapsedMs,
         jitterBufferMs: (d.jitterBufferEmittedCountDelta ?? 0) > 0 && d.jitterBufferDelayDelta !== undefined
@@ -151,11 +214,12 @@ export class BrowserStatsProjection {
     this.lossSamples = this.lossSamples.filter(s => s.atMs >= sample.sampledAtMs - 15000).slice(-100)
     const loss = this.window(sample.sampledAtMs, 5000).reduce((a, { sample: b, fraction }) => ({ packetsLost: a.packetsLost + b.packetsLost * fraction, packetsReceived: a.packetsReceived + b.packetsReceived * fraction, framesDropped: a.framesDropped + b.framesDropped * fraction, framesReceived: a.framesReceived + b.framesReceived * fraction }), { packetsLost: 0, packetsReceived: 0, framesDropped: 0, framesReceived: 0 })
     loss.packetsLost = Math.max(0, loss.packetsLost)
-    const pair = sample.selectedCandidatePair
-    const oldPair = previous?.selectedCandidatePair
+    const total = resolveTotalInboundCounter(sample)
+    const oldTotal = previous ? resolveTotalInboundCounter(previous) : undefined
     const elapsed = previous ? sample.sampledAtMs - previous.sampledAtMs : 0
-    const totalKbps = pair?.id === oldPair?.id && pair?.bytesReceived !== undefined && oldPair?.bytesReceived !== undefined && pair.bytesReceived >= oldPair.bytesReceived && elapsed > 0
-      ? Math.round((pair.bytesReceived - oldPair.bytesReceived) * 8 / elapsed)
+    const totalKbps = !sample.deltaResetReason && sample.peerGeneration === previous?.peerGeneration
+      && total && oldTotal && total.source === oldTotal.source && total.id === oldTotal.id && total.bytes >= oldTotal.bytes && elapsed > 0
+      ? Math.round((total.bytes - oldTotal.bytes) * 8 / elapsed)
       : undefined
     if (sample.deltaResetReason)
       this.lastIngressAt = undefined
@@ -176,14 +240,14 @@ export class BrowserStatsProjection {
       ...stats,
       browserStatsWindows: { short: this.summarize(sample.sampledAtMs, 3000), long: this.summarize(sample.sampledAtMs, 15000) },
       fps: video?.framesPerSecond ?? 0,
-      statsCandidatePairId: pair?.id,
+      statsCandidatePairId: candidatePairId,
       br: stats.inboundVideoBitrateKbps === undefined ? '' : `${(stats.inboundVideoBitrateKbps / 1000).toFixed(2)} Mbps`,
       decode: decodeMs === undefined ? '' : `${decodeMs.toFixed(2)}ms`,
       jitterBufferMs: emitted > 0 && d?.jitterBufferDelayDelta !== undefined ? d.jitterBufferDelayDelta * 1000 / emitted : undefined,
       networkPacketLossRatio: lossRatio,
       networkJitterMs: video?.jitter === undefined ? undefined : video.jitter * 1000,
       networkRttMs: pair?.currentRoundTripTime === undefined ? undefined : pair.currentRoundTripTime * 1000,
-      inboundBytesTotal: pair?.bytesReceived ?? video?.bytesReceived,
+      inboundBytesTotal: total?.bytes,
       inboundVideoBytesTotal: video?.bytesReceived,
       inboundVideoPacketCountTotal: video?.packetsReceived,
       inboundVideoFrameCountTotal: video?.framesReceived,

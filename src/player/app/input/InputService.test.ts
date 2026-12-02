@@ -142,6 +142,45 @@ function buttonMask(packet: DataView): number {
 }
 
 describe('input delivery under pressure', () => {
+  it('reserves immediate press and release space while feedback fills the browser soft budget', () => {
+    const f = reliabilityFixture()
+    f.service.start(f.transport)
+    f.fillBuffer()
+    for (let key = 1; key <= 30; key++) f.metadata(key)
+    vi.advanceTimersByTime(8)
+    expect(f.buffered()).toBeGreaterThan(0)
+    expect(f.buffered()).toBeLessThanOrEqual(512 - 78)
+    f.queue(1)
+    f.queue(0)
+    expect(f.sent.filter(packet => packet.getUint16(0, true) & 2).map(buttonMask)).toEqual([16, 0])
+    expect(f.buffered()).toBeLessThanOrEqual(512)
+    for (let i = 0; i < 3 && f.service.snapshotFeedback().pendingFrames; i++) {
+      f.buffer(0)
+      f.writable()
+      expect(f.buffered()).toBeLessThanOrEqual(512)
+    }
+    expect(f.service.snapshotFeedback()).toMatchObject({ pendingFrames: 0, sentFrames: 30, expiredFrames: 0 })
+  })
+
+  it('leaves room for queued button edges when feedback and input resume together', () => {
+    const f = reliabilityFixture()
+    f.service.start(f.transport)
+    f.fillBuffer()
+    f.accepting(false)
+    for (let key = 1; key <= 30; key++) f.metadata(key)
+    for (let i = 0; i < 6; i++) f.queue(i % 2 === 0 ? 1 : 0)
+    f.accepting(true)
+    vi.advanceTimersByTime(50)
+    expect(f.sent.filter(packet => packet.getUint16(0, true) & 2).map(buttonMask)).toEqual([16, 0, 16, 0, 16, 0])
+    expect(f.buffered()).toBeLessThanOrEqual(512)
+    for (let i = 0; i < 3 && f.service.snapshotFeedback().pendingFrames; i++) {
+      f.buffer(0)
+      f.writable()
+      expect(f.buffered()).toBeLessThanOrEqual(512)
+    }
+    expect(f.service.snapshotFeedback()).toMatchObject({ pendingFrames: 0, sentFrames: 30 })
+  })
+
   it.each([30, 60])('delivers stationary-controller video feedback at %i fps within one short batch', (fps) => {
     const f = reliabilityFixture()
     f.service.start(f.transport)

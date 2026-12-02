@@ -1,0 +1,12 @@
+   Compiling xbxrc v0.1.0 (/Users/guo.xu/Documents/code/games/xbxrc/src-tauri)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 14.18s
+     Running unittests src/lib.rs (target/browser/debug/deps/xbxrc_lib-b2a57d4371e50401)
+
+running 4 tests
+test mods::data::service::play_preferences::tests::field_patches_preserve_both_targets_and_use_server_time ... ok
+test mods::data::service::play_preferences::tests::account_scopes_are_isolated_and_legacy_cloud_key_is_preserved ... ok
+test mods::data::service::play_preferences::tests::stale_account_and_invalid_targets_are_rejected ... ok
+test mods::data::service::play_preferences::tests::play_preferences_startup_config_has_safe_default_and_enum ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 193 filtered out; finished in 0.01s
+

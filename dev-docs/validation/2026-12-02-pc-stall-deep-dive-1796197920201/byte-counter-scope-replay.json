@@ -1,0 +1,32 @@
+{
+  "mode": "当前BrowserStatsProjection的累计字节scope回放；相同transport的真实累计字节继续增长。",
+  "regressions": [
+    {
+      "seq": 431,
+      "sampledAtMs": 45255,
+      "previousProjectedBytes": 22722526,
+      "projectedBytes": 21871796,
+      "transportBytes": 22944235,
+      "videoBytes": 21871796,
+      "selectedPairPresent": false
+    },
+    {
+      "seq": 1313,
+      "sampledAtMs": 75497,
+      "previousProjectedBytes": 88738646,
+      "projectedBytes": 84511711,
+      "transportBytes": 88740938,
+      "videoBytes": 84511711,
+      "selectedPairPresent": false
+    },
+    {
+      "seq": 1601,
+      "sampledAtMs": 86336,
+      "previousProjectedBytes": 92665082,
+      "projectedBytes": 88076386,
+      "transportBytes": 92699502,
+      "videoBytes": 88076386,
+      "selectedPairPresent": false
+    }
+  ]
+}

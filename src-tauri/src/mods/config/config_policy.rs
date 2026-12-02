@@ -330,6 +330,7 @@ fn normalize_device_mappings(value: Option<&Value>, buttons: &[&str]) -> Vec<Val
 
 fn normalize_value(key: &str, value: &Value, fallback: &Value) -> Value {
     match key {
+        "startup_page" => normalize_string_enum(key, value, "xhome", &["xhome", "xcloud", "last"]),
         "locale"
         | "theme"
         | "preferred_game_language"

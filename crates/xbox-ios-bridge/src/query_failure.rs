@@ -95,6 +95,8 @@ impl XboxQueryFailure {
                         "missingConsoleStorage",
                         "invalidStatistics",
                         "invalidProfile",
+                        "invalidSdpExchangeResponse",
+                        "invalidIceExchangeResponse",
                     ]
                     .contains(code)
                 })
@@ -123,6 +125,12 @@ pub(crate) fn credential_error(error: XboxBridgeError) -> WebApiError {
     use xbox_webapi::NetworkErrorKind;
     match error {
         XboxBridgeError::Query { failure } => match failure.kind {
+            _ if failure.status_code.is_some() => WebApiError::Http {
+                status: failure.status_code.unwrap(),
+                code: failure.service_code,
+                message: "streaming credential renewal unavailable".into(),
+                retriable: failure.retriable,
+            },
             XboxQueryFailureKind::Network | XboxQueryFailureKind::Timeout => {
                 let kind = match failure.network_error_kind.as_deref() {
                     Some("dns") => NetworkErrorKind::Dns,
@@ -134,14 +142,12 @@ pub(crate) fn credential_error(error: XboxBridgeError) -> WebApiError {
                     _ if failure.kind == XboxQueryFailureKind::Timeout => NetworkErrorKind::Timeout,
                     _ => NetworkErrorKind::Unknown,
                 };
-                WebApiError::network_kind(kind)
+                let mut error = WebApiError::network_kind(kind);
+                if let WebApiError::Network { retriable, .. } = &mut error {
+                    *retriable = failure.retriable;
+                }
+                error
             }
-            _ if failure.status_code.is_some() => WebApiError::Http {
-                status: failure.status_code.unwrap(),
-                code: failure.service_code,
-                message: "streaming credential renewal unavailable".into(),
-                retriable: failure.retriable,
-            },
             XboxQueryFailureKind::Authentication => {
                 WebApiError::http(401, "streaming credential renewal rejected")
             }

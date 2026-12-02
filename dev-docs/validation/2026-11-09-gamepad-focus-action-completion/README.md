@@ -1,5 +1,7 @@
 # 手柄焦点、交互导航与超窄屏完成验证
 
+> 2026-12-02 证据精简：本地保留报告入口、必要摘要与诊断；历史验收明细按[清理记录](../2026-12-02-dev-docs-evidence-cleanup/README.md)收尾。下文的原始截图、数量与采集过程对应[清理前版本](https://github.com/xuasir/xbxrc/tree/5e887ac37222ca4e86decbd5c596cf7d957f785f/dev-docs/validation/2026-11-09-gamepad-focus-action-completion)。
+
 > 2026-11-12 整理：本页保留验证摘要；带 Git 链接的截图、夹具和中间输出按采样时提交读取。
 
 - 日期：2026-11-09，Asia/Shanghai。

@@ -1,0 +1,496 @@
+{
+  "scope": {
+    "platform": "macos",
+    "target": "Home",
+    "configuration": "1440p60 / WebGL2 USM quality / sharpness 3 / Reader+Render+Input Worker",
+    "sourceTrace": "/Users/guo.xu/Documents/code/games/xbxrc/runtime-logs/runtime-trace-1796197920201-1.jsonl",
+    "sourceSha256": "4365a53aae45cdc5dd1211a96c0bbc1b52264e8a23e77803190543c49cd2ccd2",
+    "rows": 2526,
+    "rawSamples": 328,
+    "validForegroundMs": 82398,
+    "currentCodeQualification": "统计连续性与dev联合诊断已完成工程验证，实机原日志采集早于该修复。"
+  },
+  "overall": "稳态解码和绘制吞吐较好；视频供给、输入浏览器队列与音频缓冲存在体验长尾。",
+  "decode": {
+    "decodedFrames": 4725,
+    "decodeSeconds": 15.454596999999998,
+    "weightedMeanDecodeMs": 3.2708141798941797,
+    "receivedDecodedDifference": 0,
+    "supplyFreezeCount": 8,
+    "totalFreezeMs": 6878,
+    "rtxOnlyMs": 2018,
+    "rtxOnlyPackets": 1487,
+    "rtxOnlyCompleteFrames": 0,
+    "rtxOnlyDecodedFrames": 0,
+    "qualification": "样本级decode平均和计数用于吞吐；逐帧decode长尾、硬件占用和队列由Browser内部管理。"
+  },
+  "render": {
+    "foreground": {
+      "name": "allValidForeground",
+      "startMs": 36445,
+      "endMs": 118843,
+      "counterCoverageMs": 82398,
+      "samples": 83,
+      "firstSeq": 238,
+      "lastSeq": 2484,
+      "deltaTotals": {
+        "bytesReceived": 105585126,
+        "callbackGaps": 24,
+        "callbacks": 3554,
+        "decoded": 4725,
+        "delivered": 4707,
+        "duplicates": 0,
+        "fir": 0,
+        "framesDropped": 0,
+        "freezeCount": 8,
+        "keyframes": 11,
+        "nack": 64,
+        "overwrites": 0,
+        "packetsReceived": 97434,
+        "pli": 2,
+        "presentedJumps": 1082,
+        "rateLimitDrops": 0,
+        "read": 4724,
+        "readerOverwrites": 17,
+        "received": 4725,
+        "rendererSubmit": 4707,
+        "staleDrops": 0,
+        "submitFailures": 0,
+        "videoPresent": 4732
+      },
+      "fps": {
+        "received": 57.344,
+        "decoded": 57.344,
+        "videoPresent": 57.429,
+        "callbacks": 43.132,
+        "rendererSubmit": 57.125
+      },
+      "maxSubmitAgeMs": 4221,
+      "maxVideoPresentAgeMs": 4008
+    },
+    "timing": {
+      "duration": {
+        "maxReportedP95Ms": 9,
+        "maxReportedP99Ms": 9,
+        "maxObservedMs": 9,
+        "latest": {
+          "capacity": 256,
+          "count": 4660,
+          "maxMs": 1,
+          "maxObservedMs": 9,
+          "meanMs": 0.3203125,
+          "p50Ms": 0,
+          "p95Ms": 1,
+          "p99Ms": 1,
+          "retained": 256
+        }
+      },
+      "upload": {
+        "maxReportedP95Ms": 9,
+        "maxReportedP99Ms": 9,
+        "maxObservedMs": 9,
+        "latest": {
+          "capacity": 256,
+          "count": 4660,
+          "maxMs": 1,
+          "maxObservedMs": 9,
+          "meanMs": 0.296875,
+          "p50Ms": 0,
+          "p95Ms": 1,
+          "p99Ms": 1,
+          "retained": 256
+        }
+      },
+      "submit": {
+        "maxReportedP95Ms": 1,
+        "maxReportedP99Ms": 1,
+        "maxObservedMs": 1,
+        "latest": {
+          "capacity": 256,
+          "count": 4660,
+          "maxMs": 1,
+          "maxObservedMs": 1,
+          "meanMs": 0.0234375,
+          "p50Ms": 0,
+          "p95Ms": 0,
+          "p99Ms": 1,
+          "retained": 256
+        }
+      },
+      "readToSubmit": {
+        "maxReportedP95Ms": 52,
+        "maxReportedP99Ms": 52,
+        "maxObservedMs": 52,
+        "latest": {
+          "capacity": 256,
+          "count": 4660,
+          "maxMs": 2,
+          "maxObservedMs": 52,
+          "meanMs": 0.67578125,
+          "p50Ms": 1,
+          "p95Ms": 1,
+          "p99Ms": 2,
+          "retained": 256
+        }
+      },
+      "receiveToSubmit": {
+        "maxReportedP95Ms": 9,
+        "maxReportedP99Ms": 9,
+        "maxObservedMs": 9,
+        "latest": {
+          "capacity": 256,
+          "count": 4660,
+          "maxMs": 1,
+          "maxObservedMs": 9,
+          "meanMs": 0.35546875,
+          "p50Ms": 0,
+          "p95Ms": 1,
+          "p99Ms": 1,
+          "retained": 256
+        }
+      },
+      "interval": {
+        "maxReportedP95Ms": 82,
+        "maxReportedP99Ms": 180,
+        "maxObservedMs": 4252,
+        "latest": {
+          "capacity": 256,
+          "count": 4659,
+          "maxMs": 36,
+          "maxObservedMs": 4252,
+          "meanMs": 16.45703125,
+          "p50Ms": 16,
+          "p95Ms": 27,
+          "p99Ms": 35,
+          "retained": 256
+        }
+      }
+    },
+    "gpu": {
+      "completion": {
+        "completed": 75,
+        "fenceCount": 0,
+        "insertionCpuMaxMs": 1,
+        "latest": {
+          "insertedAtMs": 116997,
+          "lowerBoundMs": 0,
+          "observedAtMs": 117002,
+          "polls": 1,
+          "submittedAtMs": 116995,
+          "upperBoundMs": 7
+        },
+        "source": "webglFenceCompletionBounds",
+        "state": "ready",
+        "timeouts": 0,
+        "upperBound": {
+          "capacity": 256,
+          "count": 75,
+          "maxMs": 14,
+          "maxObservedMs": 14,
+          "meanMs": 7.866666666666666,
+          "p50Ms": 8,
+          "p95Ms": 10,
+          "p99Ms": 14,
+          "retained": 75
+        }
+      },
+      "disjointCount": 0,
+      "duration": {
+        "capacity": 256,
+        "count": 0,
+        "retained": 0
+      },
+      "queryCount": 0,
+      "source": "EXT_disjoint_timer_query_webgl2",
+      "state": "unavailable"
+    },
+    "readerOverwrites": 17,
+    "submitFailures": 0,
+    "duplicates": 0,
+    "localStaleDrops": 0,
+    "steadyFirst1440pFps": {
+      "received": 59.859,
+      "decoded": 60.025,
+      "videoPresent": 60.025,
+      "callbacks": 52.253,
+      "rendererSubmit": 59.777
+    },
+    "qualification": "CPU末尾分位数来自留存256帧；GPU完成上界来自75次1Hz fence代理；canvas物理上屏和input-to-photon缺证。"
+  },
+  "postprocessing": {
+    "policies": [
+      {
+        "seq": 119,
+        "processing": "usm",
+        "mode": "quality",
+        "sharpness": 3,
+        "pipeline": "webgl2"
+      },
+      {
+        "seq": 130,
+        "processing": "usm",
+        "mode": "quality",
+        "sharpness": 3,
+        "pipeline": "webgl2"
+      }
+    ],
+    "captureFrames": 0,
+    "qualification": "当前USM模式已有运行证据；其他GPU/FSR模式、截图与录制的干扰由对应运行验证。"
+  },
+  "input": {
+    "browserBufferDeferrals": [
+      {
+        "seq": 992,
+        "bufferedBytes": 196,
+        "oldestBufferedAgeMs": 67,
+        "reason": "browser-buffer-aged"
+      },
+      {
+        "seq": 993,
+        "bufferedBytes": 196,
+        "oldestBufferedAgeMs": 181,
+        "reason": "browser-buffer-aged"
+      },
+      {
+        "seq": 998,
+        "bufferedBytes": 196,
+        "oldestBufferedAgeMs": 284,
+        "reason": "browser-buffer-aged"
+      },
+      {
+        "seq": 1002,
+        "bufferedBytes": 196,
+        "oldestBufferedAgeMs": 388,
+        "reason": "browser-buffer-aged"
+      }
+    ],
+    "lastDelivery": {
+      "ageBudgetMs": 50,
+      "bufferedBytes": 0,
+      "channelGeneration": 1,
+      "drainAge": {
+        "capacity": 256,
+        "count": 3968,
+        "maxMs": 1,
+        "maxObservedMs": 489,
+        "meanMs": 0.046875,
+        "p50Ms": 0,
+        "p95Ms": 0,
+        "p99Ms": 1,
+        "retained": 256
+      },
+      "drainBytesPerSecond": 2580,
+      "drainedBytes": 176453,
+      "executionDomain": "input-worker",
+      "inputEpoch": 24,
+      "ledgerEntries": 0,
+      "observationToSend": {
+        "capacity": 256,
+        "count": 823,
+        "maxMs": 10,
+        "maxObservedMs": 197,
+        "meanMs": 0.69140625,
+        "p50Ms": 0,
+        "p95Ms": 5,
+        "p99Ms": 5,
+        "retained": 256
+      },
+      "oldestBufferedAgeMs": 0,
+      "pendingInputs": 0,
+      "physicalSampleAge": {
+        "capacity": 256,
+        "count": 778,
+        "maxMs": 106,
+        "maxObservedMs": 205,
+        "meanMs": 6.94140625,
+        "p50Ms": 0,
+        "p95Ms": 70,
+        "p99Ms": 102,
+        "retained": 256
+      },
+      "queueWait": {
+        "capacity": 256,
+        "count": 823,
+        "maxMs": 9,
+        "maxObservedMs": 28,
+        "meanMs": 0.4921875,
+        "p50Ms": 0,
+        "p95Ms": 5,
+        "p99Ms": 5,
+        "retained": 256
+      },
+      "softLimitBytes": 641,
+      "source": "browserBufferedAmount"
+    },
+    "handoffMaxMs": 2,
+    "lastWorker": {
+      "seq": 2464,
+      "readyState": "open",
+      "pendingInputs": 0,
+      "handoffInFlight": 0,
+      "feedback": {
+        "blockedReason": "browserBufferAged",
+        "deadlineMisses": 4,
+        "expiredFrames": 12,
+        "overflowFrames": 0,
+        "pendingFrames": 0,
+        "retentionBudgetMs": 100,
+        "sendAge": {
+          "capacity": 256,
+          "count": 3535,
+          "maxMs": 17,
+          "maxObservedMs": 100,
+          "meanMs": 8.671875,
+          "p50Ms": 10,
+          "p95Ms": 11,
+          "p99Ms": 12,
+          "retained": 256
+        },
+        "sendBudgetMs": 16,
+        "sentFrames": 3535
+      }
+    },
+    "uiMainSampling": [
+      {
+        "seq": 2272,
+        "pollingHz": 184.8574237954769,
+        "pollGap": {
+          "maxMs": 9,
+          "p95Ms": 8,
+          "p99Ms": 9,
+          "retained": 256
+        },
+        "scope": "actionMenu",
+        "connected": false
+      },
+      {
+        "seq": 2393,
+        "pollingHz": 185.07751937984497,
+        "pollGap": {
+          "maxMs": 9,
+          "p95Ms": 9,
+          "p99Ms": 9,
+          "retained": 256
+        },
+        "scope": "actionMenu",
+        "connected": false
+      },
+      {
+        "seq": 2430,
+        "pollingHz": 183.85214007782105,
+        "pollGap": {
+          "maxMs": 12,
+          "p95Ms": 8,
+          "p99Ms": 9,
+          "retained": 256
+        },
+        "scope": "actionMenu",
+        "connected": false
+      },
+      {
+        "seq": 2465,
+        "pollingHz": 185.86640851887705,
+        "pollGap": {
+          "maxMs": 10,
+          "p95Ms": 8,
+          "p99Ms": 9,
+          "retained": 256
+        },
+        "scope": "actionMenu",
+        "connected": false
+      }
+    ],
+    "qualification": "bufferedAmount与排空账本表达浏览器本地发送队列，远端接收/执行和真实按键到屏幕时延缺证；菜单采样健康只覆盖4个窗口。"
+  },
+  "audio": {
+    "actions": [
+      {
+        "seq": 638,
+        "audioGeneration": 1,
+        "bufferAction": "reduce",
+        "bufferActionId": 1,
+        "bufferActionResult": "applied",
+        "bufferHintSupported": true,
+        "bufferHintTargetMs": 40,
+        "bufferRecoveryEffect": null,
+        "bufferRecoveryPhase": "targetHeld",
+        "clientGeneration": 1,
+        "clockDomain": "monotonic",
+        "observedAtMs": 52472,
+        "runtimeGeneration": 1,
+        "state": "ready"
+      },
+      {
+        "seq": 827,
+        "audioGeneration": 1,
+        "bufferAction": "restore",
+        "bufferActionId": 2,
+        "bufferActionResult": "applied",
+        "bufferHintSupported": true,
+        "bufferRecoveryEffect": "neutral",
+        "bufferRecoveryPhase": "targetHeld",
+        "clientGeneration": 1,
+        "clockDomain": "monotonic",
+        "observedAtMs": 58495,
+        "runtimeGeneration": 1,
+        "state": "ready"
+      }
+    ],
+    "maxBufferMs": 471.54,
+    "maxTargetMs": 1000,
+    "lastStats": {
+      "concealedRatio": 0,
+      "concealedSamplesTotal": 74530,
+      "coverageMs": 252,
+      "insertedSamplesDelta": 0,
+      "insertedSamplesTotal": 2968,
+      "jitterBufferMinimumMs": 200,
+      "jitterBufferMs": 213.08,
+      "jitterBufferTargetMs": 200,
+      "packetsReceivedTotal": 4076,
+      "playoutEstimateState": "unavailable",
+      "progressObserved": true,
+      "removedSamplesDelta": 0,
+      "removedSamplesTotal": 13233,
+      "samplesPerSecond": 49523.81,
+      "samplesReceivedTotal": 3966720
+    }
+  },
+  "collection": {
+    "maxDurationMs": 10,
+    "qualification": "getStats总采集时长包含异步等待与采样构造；全程主线程long-task与CPU/GPU profile缺证。"
+  },
+  "coupling": [
+    {
+      "shared": "WebRTC peer / ICE path / Browser传输资源",
+      "evidence": "音视频共同到包下降；input通道旧缓冲受阻",
+      "assessment": "网络和Browser原生传输可共同施加背压；分别绑定具体窗口。"
+    },
+    {
+      "shared": "input可靠有序DataChannel中的按键与画面反馈metadata",
+      "evidence": "InputCore统一组包、准入和字节账本；4次browser-buffer-aged，12个反馈过期",
+      "assessment": "已接受旧包及后续同流消息存在顺序等待；JS侧优先释放与有界队列控制本地增长。"
+    },
+    {
+      "shared": "Main上的Browser设备采样、UI、rVFC反馈、stats与trace构造",
+      "evidence": "BrowserGamepadBackend rAF+4ms timer；PlaybackService向InputService投递反馈",
+      "assessment": "主线程压力可同时推迟设备新样本和反馈；Worker接续发送保持源时间及过期归零。"
+    },
+    {
+      "shared": "Render Worker与GPU中的上传、后处理和截图",
+      "evidence": "同步texImage2D/draw提交后ACK；PBO等待零超时轮询，完成时同步拷贝/翻转/ImageData转换",
+      "assessment": "正常帧处理有界且样本成本较低；截图CPU/GPU占用需实测触发。"
+    },
+    {
+      "shared": "Browser内部解码、视频合成、音频jitter buffer与A/V同步",
+      "evidence": "音频direct/ready，actual buffer末213.08ms；estimated playout unavailable",
+      "assessment": "实际音视频同步与物理听感继续按Browser能力与设备测量验收。"
+    }
+  ],
+  "nextPriorities": [
+    "视频断供与RTX完整帧恢复耗时",
+    "input浏览器有序队列排空长尾",
+    "音频高缓冲回落",
+    "持续运动及截图下的提交间隔和真实input-to-photon"
+  ]
+}

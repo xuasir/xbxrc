@@ -1,0 +1,71 @@
+{
+  "task": "2026-12-02-pc-stats-continuity-fix",
+  "date": "2026-12-02",
+  "sourceTrace": "/Users/guo.xu/Documents/code/games/xbxrc/runtime-logs/runtime-trace-1796197920201-1.jsonl",
+  "sourceSha256": "4365a53aae45cdc5dd1211a96c0bbc1b52264e8a23e77803190543c49cd2ccd2",
+  "sourceRows": 2526,
+  "sourceSamples": 328,
+  "commands": [
+    {
+      "command": "pnpm lint:fix",
+      "exitCode": 0
+    },
+    {
+      "command": "pnpm exec vitest run src/player/app/stats/browser-stats.test.ts src/player/app/stats/StatsService.test.ts src/streaming/runtime/browser-stats-fallback.test.ts src/streaming/runtime/browser-runtime.test.ts src/streaming/runtime/browser-runtime-trace.test.ts",
+      "exitCode": 0
+    },
+    {
+      "command": "pnpm typecheck",
+      "exitCode": 0
+    },
+    {
+      "command": "node --disable-warning=ExperimentalWarning --input-type=module - (原日志单次Projection及诊断回放)",
+      "exitCode": 0
+    },
+    {
+      "command": "git diff --check",
+      "exitCode": 0
+    }
+  ],
+  "sourceHashes": {
+    "docs/project-task.md": "9e0fae40bb5f93b2e3582099814fc1b2c9388c302a55a31e4d4aacb3e9c16ffe",
+    "src/player/app/stats/browser-stats.test.ts": "2455ae64ee410b5ce649368b599308d55b6ccd57658a3e2ee2004b9ca16d38e7",
+    "src/player/app/stats/browser-stats.ts": "60aa3f7e3c631fb90cdadbc104ec8b684a43f2d1513842173f559287672f8b28",
+    "src/streaming/runtime/browser-runtime.test.ts": "99fba952828f5f743df4b7b767d89d7367acf6eccaa8845de9cfb0b500b43586",
+    "src/streaming/runtime/browser-runtime.ts": "6dc75a6a399fabfb4a2c4c43af3dc0b3074f0bfca589311650450c8d8aa861ed"
+  },
+  "stagedDiffSha256": "8ca6119ab3f84f66eeb8c846fee50e09f857b4f054e24cb4d65edd41c16a01b1",
+  "evidenceFiles": [
+    "README.md",
+    "checks.json",
+    "lint.txt",
+    "tests.txt",
+    "trace-replay.json",
+    "typecheck.txt",
+    "manifest.json"
+  ],
+  "evidenceSha256": {
+    "README.md": "db5345ffa423b8ce2461d04f6b08a2269d3c2cfc9a71e59dcdf91fa48eee7241",
+    "checks.json": "85d96fbd8ff799e62700def58a7680f9c9c7a9cbf8789fce04e66c979d839914",
+    "lint.txt": "af96fb4719e5f2363e9cfe2217ae9b8742a397194be30b372eeca0bcd2f8d237",
+    "tests.txt": "102afb514512f3f067181f75ba0df9beecec53a6076cfdb50ffd68b978a359cc",
+    "trace-replay.json": "1fdfabc166c2e6143213e82dd0d4e746790d3f8cec79d2e8b34d4d0adf9360e2",
+    "typecheck.txt": "aacdfedc485449151e8f0cedfb8264a7d15047256a7b3c3a4a9e848e28e7b178"
+  },
+  "temporaryPaths": [],
+  "cleanup": {
+    "createdTemporaryArtifacts": 0,
+    "remainingTemporaryArtifacts": 0,
+    "activeTaskProcesses": 0,
+    "releasedBytes": 0,
+    "freeDiskBytes": 79872000000,
+    "preserved": [
+      "本轮必要修复与验证证据",
+      "两轮日志分析证据",
+      "原始日志与完整gzip归档",
+      "用户已有暂存修改及共享依赖缓存"
+    ]
+  },
+  "validation": "checks.json",
+  "validationPass": true
+}

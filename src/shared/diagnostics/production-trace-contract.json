@@ -523,7 +523,14 @@
       "recoveryReason",
       "errorKind",
       "audioStats",
-      "observedAtMs"
+      "observedAtMs",
+      "bufferRecoveryPhase",
+      "bufferRecoveryEffect",
+      "bufferAction",
+      "bufferActionId",
+      "bufferHintSupported",
+      "bufferHintTargetMs",
+      "bufferActionResult"
     ],
     "localStallObserved": [
       "state",
@@ -543,14 +550,16 @@
       "execution",
       "gpuObjects",
       "frameRequests",
-      "captureWaiters"
+      "captureWaiters",
+      "captureReadback"
     ],
     "renderExecutionStopped": [
       "rendererGeneration",
       "execution",
       "gpuObjects",
       "frameRequests",
-      "captureWaiters"
+      "captureWaiters",
+      "captureReadback"
     ],
     "inputExecutionObserved": [
       "channelGeneration",
@@ -676,7 +685,8 @@
       "maxPresentedFramesDelta",
       "expectedDisplayLeadMs",
       "droppedLikeStreak",
-      "droppedLikeCount"
+      "droppedLikeCount",
+      "sourceFpsClock"
     ],
     "renderer": [
       "cause",
@@ -698,7 +708,8 @@
       "submitFailureCount",
       "duplicateDrawCount",
       "screenPresentState",
-      "decodedSupply"
+      "decodedSupply",
+      "captureReadback"
     ],
     "timing": [
       "duration",
@@ -971,7 +982,10 @@
       "decoderImplementation",
       "powerEfficientDecoder",
       "trackingSource",
-      "rendererExecutionMode"
+      "rendererExecutionMode",
+      "sourceCadenceState",
+      "observedSourceFps",
+      "sourceFpsClock"
     ],
     "cadence": [
       "collectionMs",
@@ -1178,7 +1192,9 @@
       "recoveryAttempts",
       "recoveryReason",
       "errorKind",
-      "audioStats"
+      "audioStats",
+      "bufferRecoveryPhase",
+      "bufferRecoveryEffect"
     ],
     "wire": [],
     "collection": [
@@ -1453,6 +1469,18 @@
       "states",
       "lastAgeMs",
       "maxAgeMs"
+    ],
+    "captureReadback": [
+      "mode",
+      "pending",
+      "gpuObjects",
+      "allocatedBytes",
+      "requests",
+      "completed",
+      "timeouts",
+      "failures",
+      "cpuReadbackMaxMs",
+      "waitMaxMs"
     ]
   },
   "enums": [
@@ -1862,6 +1890,18 @@
     "workerDataChannelUnavailable",
     "offscreenVideoFrameUnavailable",
     "offscreenVideoFramePixelMismatch",
-    "offscreenProbeTimeout"
+    "offscreenProbeTimeout",
+    "mediaTime",
+    "rtpTimestamp",
+    "known",
+    "catchingUp",
+    "targetHeld",
+    "restoreFailed",
+    "reduce",
+    "restore",
+    "pbo",
+    "sync",
+    "improved",
+    "degraded"
   ]
 }

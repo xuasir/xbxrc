@@ -1,0 +1,11 @@
+   Compiling xbxrc v0.1.0 (/Users/guo.xu/Documents/code/games/xbxrc/src-tauri)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 15.63s
+     Running unittests src/lib.rs (target/browser/debug/deps/xbxrc_lib-b2a57d4371e50401)
+
+running 3 tests
+test mods::runtime_trace::trace_path_policy::tests::debug_trace_root_keeps_checkout_when_app_log_directory_is_available ... ok
+test mods::runtime_trace::trace_path_policy::tests::debug_trace_root_uses_current_checkout ... ok
+test mods::runtime_trace::service::tests::records_lines_via_background_writer ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 196 filtered out; finished in 0.01s
+

@@ -1,9 +1,10 @@
 use serde_json::{json, Map, Value};
 
-pub const APP_CONFIG_KEYS: [&str; 44] = [
+pub const APP_CONFIG_KEYS: [&str; 45] = [
     "locale",
     "theme",
     "fullscreen",
+    "startup_page",
     "resolution",
     "xhome_resolution",
     "xhome_bitrate_mode",
@@ -58,6 +59,7 @@ pub fn default_config_map() -> Map<String, Value> {
         "locale": "en",
         "theme": "dark",
         "fullscreen": false,
+        "startup_page": "xhome",
         "resolution": 720,
         "xhome_resolution": 1080,
         "xhome_bitrate_mode": "Auto",

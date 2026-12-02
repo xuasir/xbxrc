@@ -48,6 +48,39 @@ function fixture() {
 }
 
 describe('worker input send ownership and deadlines', () => {
+  it('neutralizes an expired Main source and resumes only after a fresh frame', () => {
+    const f = fixture()
+    f.batch([f.frame(true, 0.65)])
+    vi.advanceTimersByTime(1200)
+    expect(f.gamepads().at(-1)?.getUint16(16, true)).toBe(0)
+    expect(f.gamepads().at(-1)?.getInt16(18, true)).toBe(0)
+    expect(f.gamepads().filter(packet => packet.getFloat64(6, true) > 10250).every(packet => packet.getUint16(16, true) === 0)).toBe(true)
+    f.batch([f.frame(true)])
+    vi.advanceTimersByTime(4)
+    expect(f.gamepads().at(-1)?.getUint16(16, true)).toBe(16)
+    f.close()
+  })
+
+  it('renews a held state from real source heartbeats with independent physical sample age', () => {
+    const f = fixture()
+    for (let i = 0; i < 12; i++) {
+      f.batch([{ ...f.frame(true), sampledAtMs: 9996 }])
+      vi.advanceTimersByTime(100)
+      expect(f.gamepads().at(-1)?.getUint16(16, true)).toBe(16)
+    }
+    f.close()
+  })
+
+  it('allows throttled keep-active source updates while keeping the source lease bounded', () => {
+    const f = fixture()
+    f.batch([{ ...f.frame(true), sourceAgeBudgetMs: 2000 }])
+    vi.advanceTimersByTime(1800)
+    expect(f.gamepads().at(-1)?.getUint16(16, true)).toBe(16)
+    vi.advanceTimersByTime(400)
+    expect(f.gamepads().at(-1)?.getUint16(16, true)).toBe(0)
+    f.close()
+  })
+
   it('preserves a same-turn press/release across 4ms ticks with the existing client wire clock', () => {
     const f = fixture()
     f.batch([f.frame(true), f.frame(false)])

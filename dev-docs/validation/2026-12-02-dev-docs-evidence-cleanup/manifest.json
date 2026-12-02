@@ -1,0 +1,3908 @@
+{
+  "task": "2026-12-02-dev-docs-evidence-cleanup",
+  "date": "2026-12-02",
+  "historical_commit": "5e887ac37222ca4e86decbd5c596cf7d957f785f",
+  "before": {
+    "files": 2110,
+    "bytes": 761621349
+  },
+  "removed": {
+    "files": 610,
+    "bytes": 438853883,
+    "allocated_bytes": 440299520,
+    "reasons": {
+      "已完成任务的过程校验与清单": 149,
+      "已完成任务的额外截图（关键 Markdown 引用继续保留）": 103,
+      "已完成任务的历史差异": 13,
+      "已完成任务的源码副本": 33,
+      "已完成旧任务的历史验收明细（Git和报告保留追溯）": 312
+    }
+  },
+  "recovery": "git show 5e887ac37222ca4e86decbd5c596cf7d957f785f:<path>",
+  "retention": [
+    "长期开发文档",
+    "已完成任务的报告入口、必要测试摘要与失败诊断",
+    "进行中与待验任务证据",
+    "正式工具、协议来源与回归夹具",
+    "任务开始前已有改动及其暂存状态"
+  ],
+  "protected_active_directories": [
+    "2026-11-09-browser-decoded-frame-supply",
+    "2026-11-10-browser-frame-freshness-clock-and-diagnostics",
+    "2026-11-10-sr-sharpen-sampling-optimization",
+    "2026-11-10-ui-motion-vitality",
+    "2026-11-11-gamepad-locked-input-and-extra-buttons",
+    "2026-11-11-pc-diagnostics-first-version",
+    "2026-11-17-ios-content-priority-fixes",
+    "2026-11-18-ios-touch-sampling",
+    "2026-11-19-ios-streaming-pc-behavior-parity",
+    "2026-11-20-ios-display-callback",
+    "2026-11-20-ios-mobile-streaming-controls",
+    "2026-11-20-ios-streaming-startup-crash",
+    "2026-11-23-ios-display-lifecycle-fresh-trace",
+    "2026-11-23-ios-home-access-failure",
+    "2026-11-23-ios-mainactor-drain",
+    "2026-11-23-ios-saved-official-touch-layouts",
+    "2026-11-23-ios-startup-pc-parity",
+    "2026-11-24-ios-official-touch-layouts-404",
+    "2026-11-24-ios-pc-http-behavior-parity",
+    "2026-11-24-ios-touch-layout-request-followup",
+    "2026-11-25-ios-stream-audio",
+    "2026-11-25-ios-touch-layout-download-followup",
+    "2026-11-25-ios-touch-layout-download-redirect",
+    "2026-11-26-ios-background-stream-continuity",
+    "2026-11-26-ios-streaming-latency-threading",
+    "2026-11-26-pc-latest-log-1795701183517",
+    "2026-11-26-pc-streaming-execution-domains",
+    "2026-11-26-pc-streaming-latency-recovery-audio",
+    "2026-12-01-pc-log-review-1796116234867",
+    "2026-12-01-pc-video-play-visibility-abort",
+    "2026-12-02-home-wake-command-identity",
+    "2026-12-02-home-wake-state-service-code",
+    "2026-12-02-mobile-api-parity-fixes",
+    "2026-12-02-pc-api-call-audit",
+    "2026-12-02-pc-cloud-title-query-fix",
+    "2026-12-02-pc-connect-failure-1796175601175",
+    "2026-12-02-pc-core-experience-continuity",
+    "2026-12-02-pc-decode-render-input-fixes",
+    "2026-12-02-pc-log-review-1796179308193"
+  ],
+  "protected_code_paths": [
+    "dev-docs/desktop-editions.md",
+    "dev-docs/validation/2026-11-12-tak-layout-and-engine/README.md",
+    "dev-docs/validation/2026-11-12-tak-layout-and-engine/examples/forza-layouts.json",
+    "dev-docs/validation/2026-11-12-tak-layout-and-engine/examples/forza-title.json",
+    "dev-docs/validation/2026-11-12-tak-layout-and-engine/examples/manifest.json",
+    "dev-docs/validation/2026-11-12-tak-layout-and-engine/replay-results.json",
+    "dev-docs/validation/2026-11-12-tak-layout-and-engine/source-excerpts/babylon-renderer.txt",
+    "dev-docs/validation/2026-11-12-tak-layout-and-engine/source-excerpts/game-stream-bridge.txt",
+    "dev-docs/validation/2026-11-12-tak-layout-and-engine/source-excerpts/index.json",
+    "dev-docs/validation/2026-11-12-tak-layout-and-engine/source-excerpts/tak-browser-host.txt",
+    "dev-docs/validation/2026-11-12-tak-layout-and-engine/source-excerpts/tak-core-geometry.txt",
+    "dev-docs/validation/2026-11-12-tak-layout-and-engine/source-excerpts/tak-core-input.txt",
+    "dev-docs/validation/2026-11-12-tak-layout-and-engine/source-excerpts/tak-core-protocol.txt",
+    "dev-docs/validation/2026-11-12-tak-layout-and-engine/source-excerpts/touch-message-router.txt",
+    "dev-docs/validation/2026-11-12-tak-layout-and-engine/sources.json",
+    "dev-docs/validation/2026-11-13-official-touchscreen-protocol/README.md",
+    "dev-docs/validation/2026-11-13-official-touchscreen-protocol/source-excerpts/channel-negotiation.txt",
+    "dev-docs/validation/2026-11-13-official-touchscreen-protocol/source-excerpts/circular-buffer.txt",
+    "dev-docs/validation/2026-11-13-official-touchscreen-protocol/source-excerpts/input-channels.txt",
+    "dev-docs/validation/2026-11-13-official-touchscreen-protocol/source-excerpts/input-reporter.txt",
+    "dev-docs/validation/2026-11-13-official-touchscreen-protocol/source-excerpts/input-state-model.txt",
+    "dev-docs/validation/2026-11-13-official-touchscreen-protocol/sources.json",
+    "dev-docs/validation/2026-11-19-ios-streaming-pc-behavior-parity/shared-supervision-baseline.json",
+    "dev-docs/validation/2026-11-25-ios-touch-layout-download-followup/fixtures/forza-horizon-6.json",
+    "dev-docs/validation/2026-11-25-ios-touch-layout-download-followup/fixtures/official-custom-assets.takx",
+    "dev-docs/validation/2026-11-25-ios-touch-layout-download-followup/fixtures/official-sample-layouts.takx",
+    "dev-docs/validation/2026-11-26-ios-tak-protocol-engine-plan",
+    "dev-docs/validation/2026-11-26-ios-tak-protocol-engine-plan/community-source.zip",
+    "dev-docs/validation/browser-runtime-optimization-baseline.json"
+  ],
+  "representative_screenshots": [],
+  "markdown_link_replacements": 346,
+  "modified_markdown": [
+    "dev-docs/validation/2026-11-09-gamepad-focus-action-completion/README.md",
+    "dev-docs/validation/2026-11-11-cloud-catalog-ux-implementation/README.md",
+    "dev-docs/validation/2026-11-12-cloud-menu-performance-implementation/README.md",
+    "dev-docs/validation/2026-11-12-cloud-refresh-and-filters/README.md",
+    "dev-docs/validation/2026-11-12-hd-ui-assets/README.md",
+    "dev-docs/validation/2026-11-12-home-host-cache/README.md",
+    "dev-docs/validation/2026-11-12-official-rumble-share/README.md",
+    "dev-docs/validation/2026-11-12-official-rumble-share/removal/README.md",
+    "dev-docs/validation/2026-11-12-tak-layout-and-engine/README.md",
+    "dev-docs/validation/2026-11-12-xbox-controller-art-quality/README.md",
+    "dev-docs/validation/2026-11-13-official-touchscreen-protocol/README.md",
+    "dev-docs/validation/2026-11-16-ios-settings-parity/README.md",
+    "dev-docs/validation/2026-11-17-ios-host-hero/README.md",
+    "dev-docs/validation/2026-11-17-ios-information-density/README.md",
+    "dev-docs/validation/2026-11-17-ios-information-hierarchy/README.md",
+    "dev-docs/validation/2026-11-17-ios-navigation-surface/README.md",
+    "dev-docs/validation/2026-11-17-ios-pc-capability-migration/README.md",
+    "dev-docs/validation/2026-11-17-ios-spacing-review/README.md",
+    "dev-docs/validation/2026-11-18-ios-brand-logo-scale/README.md",
+    "dev-docs/validation/2026-11-18-ios-brand-navigation-spacing/README.md",
+    "dev-docs/validation/2026-11-18-ios-navigation-reading/README.md",
+    "dev-docs/validation/2026-11-18-ios-touch-feedback/README.md",
+    "dev-docs/validation/2026-11-18-ios-touch-layout-playground/README.md",
+    "dev-docs/validation/2026-11-19-ios-information-calibration/README.md",
+    "dev-docs/validation/2026-11-19-ios-pc-streaming-main-flow/README.md",
+    "dev-docs/validation/2026-11-19-ios-section-request-states/README.md",
+    "dev-docs/validation/2026-11-19-ios-section-request-states/implementation/README.md",
+    "dev-docs/validation/2026-11-20-ios-controller-settings-scope/README.md",
+    "dev-docs/validation/2026-11-20-ios-filter-segmented-style/README.md",
+    "dev-docs/validation/2026-11-20-ios-filter-segmented-style/r2/README.md",
+    "dev-docs/validation/2026-11-20-ios-gamepad-input-only/README.md",
+    "dev-docs/validation/2026-11-20-ios-login-shell-menu-entry/README.md",
+    "dev-docs/validation/2026-11-20-ios-streaming-panels-touch-parity/README.md",
+    "dev-docs/validation/2026-11-20-ios-touch-layout-customization/README.md",
+    "dev-docs/validation/2026-11-20-ios-trace-completeness-audit/README.md",
+    "dev-docs/validation/2026-11-20-ios-trace-reliability/README.md",
+    "dev-docs/validation/2026-11-20-xhome-mac-trace-analysis/latest-trace/README.md",
+    "dev-docs/validation/2026-11-23-ios-launch-dark-mode/README.md",
+    "dev-docs/validation/2026-11-23-ios-streaming-safe-area/README.md",
+    "dev-docs/validation/2026-11-23-ios-touch-workspace-refresh/README.md",
+    "dev-docs/validation/2026-11-23-ios-ui-loading-density/README.md",
+    "dev-docs/validation/2026-11-24-ios-banner-header-consistency/README.md",
+    "dev-docs/validation/2026-11-24-ios-login-instability/diagnostic-39a03964/README.md",
+    "dev-docs/validation/2026-11-24-ios-media-half-panels/README.md",
+    "dev-docs/validation/2026-11-24-ios-pc-http-parity-audit/README.md",
+    "dev-docs/validation/2026-11-24-ios-pc-http-parity-audit/http-diff-matrix.md",
+    "dev-docs/validation/2026-11-24-ios-refresh-stream-detail/README.md",
+    "dev-docs/validation/2026-11-24-ios-root-content-top-clipping/README.md",
+    "dev-docs/validation/2026-11-24-ios-stream-quick-autohide/README.md",
+    "dev-docs/validation/2026-11-24-ios-ui-style-consistency/README.md",
+    "dev-docs/validation/2026-11-25-ios-dungeons-touch-engine/README.md",
+    "dev-docs/validation/2026-11-25-ios-dungeons-touch-engine/support-matrix.md",
+    "dev-docs/validation/2026-11-25-ios-tak-completeness/README.md",
+    "docs/project-task.md",
+    "docs/reports/2026-11-12-cloud-menu-performance-implementation.md",
+    "docs/reports/2026-11-12-home-host-cache.md",
+    "docs/reports/2026-11-17-ios-spacing-review.md",
+    "docs/reports/2026-11-19-ios-section-request-states.md",
+    "docs/reports/2026-11-20-ios-touch-layout-customization.md",
+    "docs/reports/2026-11-20-ios-trace-reliability.md",
+    "docs/reports/2026-11-24-ios-pc-http-parity-audit.md",
+    "docs/rfcs/2026-11-19-ios-section-request-states.md",
+    "src/assets/README.md"
+  ],
+  "removed_empty_directories": [
+    "dev-docs/validation/2026-11-12-hd-ui-assets/checks",
+    "dev-docs/validation/2026-11-12-official-rumble-share/checks",
+    "dev-docs/validation/2026-11-17-ios-navigation-surface/2026-11-18-review",
+    "dev-docs/validation/2026-11-18-ios-navigation-reading/phone",
+    "dev-docs/validation/2026-11-19-ios-section-request-states/implementation/ipad",
+    "dev-docs/validation/2026-11-19-ios-section-request-states/implementation/phone",
+    "dev-docs/validation/2026-11-20-ios-trace-reliability/host-harness",
+    "dev-docs/validation/2026-11-20-ios-trace-reliability/host-harness/Sources",
+    "dev-docs/validation/2026-11-20-ios-trace-reliability/host-harness/Sources/TraceHarness",
+    "dev-docs/validation/2026-11-20-ios-trace-reliability/host-harness/Tests",
+    "dev-docs/validation/2026-11-20-ios-trace-reliability/host-harness/Tests/TraceHarnessTests",
+    "dev-docs/validation/2026-11-25-ios-dungeons-touch-engine/screenshots",
+    "dev-docs/validation/2026-11-25-ios-dungeons-touch-engine/shared-source-snapshots",
+    "dev-docs/validation/2026-11-25-ios-dungeons-touch-engine/shared-source-snapshots/iosapp",
+    "dev-docs/validation/2026-11-25-ios-dungeons-touch-engine/shared-source-snapshots/iosapp/XBXRC",
+    "dev-docs/validation/2026-11-25-ios-dungeons-touch-engine/shared-source-snapshots/iosapp/XBXRC/App",
+    "dev-docs/validation/2026-11-25-ios-dungeons-touch-engine/shared-source-snapshots/iosapp/XBXRC/Features",
+    "dev-docs/validation/2026-11-25-ios-dungeons-touch-engine/shared-source-snapshots/iosapp/XBXRC/Features/TouchControls",
+    "dev-docs/validation/2026-11-25-ios-dungeons-touch-engine/shared-source-snapshots/iosapp/XBXRCTests",
+    "dev-docs/validation/2026-11-25-ios-dungeons-touch-engine/shared-source-snapshots/iosapp/XBXRCUITests",
+    "dev-docs/validation/2026-11-25-ios-dungeons-touch-engine/user",
+    "dev-docs/validation/2026-11-25-ios-tak-completeness/baseline/crates/xbox-ios-bridge",
+    "dev-docs/validation/2026-11-25-ios-tak-completeness/baseline/crates/xbox-ios-bridge/src",
+    "dev-docs/validation/2026-11-25-ios-tak-completeness/baseline/crates/xbox-ios-bridge/src/touch_layouts",
+    "dev-docs/validation/2026-11-25-ios-tak-completeness/baseline/crates/xbox-streaming-protocol",
+    "dev-docs/validation/2026-11-25-ios-tak-completeness/baseline/crates/xbox-streaming-protocol/src",
+    "dev-docs/validation/2026-11-25-ios-tak-completeness/baseline/docs",
+    "dev-docs/validation/2026-11-25-ios-tak-completeness/baseline/iosapp/XBXRC.xcodeproj",
+    "dev-docs/validation/2026-11-25-ios-tak-completeness/baseline/iosapp/XBXRC/App",
+    "dev-docs/validation/2026-11-25-ios-tak-completeness/baseline/iosapp/XBXRC/Features",
+    "dev-docs/validation/2026-11-25-ios-tak-completeness/baseline/iosapp/XBXRC/Features/TouchControls",
+    "dev-docs/validation/2026-11-25-ios-tak-completeness/baseline/iosapp/XBXRC/Platform/RustBridge",
+    "dev-docs/validation/2026-11-25-ios-tak-completeness/baseline/iosapp/XBXRC/Platform/RustBridge/Generated",
+    "dev-docs/validation/2026-11-25-ios-tak-completeness/baseline/iosapp/XBXRC/Resources",
+    "dev-docs/validation/2026-11-25-ios-tak-completeness/baseline/iosapp/XBXRCTests",
+    "dev-docs/validation/2026-11-25-ios-tak-completeness/baseline/iosapp/XBXRCUITests",
+    "dev-docs/validation/2026-11-25-ios-tak-completeness/screenshots"
+  ],
+  "process_check": {
+    "related_build_test_export_processes": []
+  },
+  "disk": {
+    "available_bytes_before_deletion": 79872000000,
+    "available_bytes_after_deletion": 80281600000,
+    "available_bytes_after_temporary_cleanup": 80281600000,
+    "observed_available_bytes_delta": 409600000
+  },
+  "temporary_directory": "/private/tmp/xbxrc-dev-docs-cleanup-20261202-491_8386",
+  "deleted_files": [
+    {
+      "path": "dev-docs/validation/2026-11-17-ios-host-hero/manifest.json",
+      "size": 766,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "0440e176437692817b8ae56e1431e00324cb99184bc16693e384c9ccc5ca01d8"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-18-ios-touch-layout-playground/cleanup.json",
+      "size": 1332,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "f6b05c86fc740aa53dbcac5558a50a536f8d3f9eb729d9f85ef0be27e823b056"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-13-official-touchscreen-protocol/document-checks.json",
+      "size": 368,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "bbcbee799520d5ff94fe0a60db3b2a58b5b669cbcd192e58a19c49efb8f28c91"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-24-ios-media-half-panels/source-hashes.json",
+      "size": 828,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "2998792500bc5a75454b7af62ec08da43d2c2749f2025ab499564bbfe886e465"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-24-ios-media-half-panels/cleanup.json",
+      "size": 704,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "1e992119765c7cfce07bb81e61a19b6c0fafd528d7d86471bc6f5381e3957622"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-24-ios-media-half-panels/artifact-manifest.json",
+      "size": 1790,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "7110389810fb4a60b23a3e04c23b383e4d411a070a2374c4a1a0ae242f808520"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-24-ios-media-half-panels/swift-format.json",
+      "size": 1165,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "f1c45fb7e10d608eca5a1a3c56d087b34b3fd55009e8a06272f7b4d6d060ff4c"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-17-ios-navigation-surface/detail-original.png",
+      "size": 1805614,
+      "reason": "已完成任务的额外截图（关键 Markdown 引用继续保留）",
+      "sha256": "91c1ea7beb142ae5b27850f78d412f4deaec34fbe026a739fb206b2acea41b7e"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-17-ios-navigation-surface/my-original.png",
+      "size": 1693227,
+      "reason": "已完成任务的额外截图（关键 Markdown 引用继续保留）",
+      "sha256": "ce0029ea75ee549780ca898059d017ba58f34e2d0173abc3b7e30e1393df6863"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-17-ios-navigation-surface/cloud-original.png",
+      "size": 1900261,
+      "reason": "已完成任务的额外截图（关键 Markdown 引用继续保留）",
+      "sha256": "3ef6f34a025b5a41a79f69b71049096f0316b8a74b8a90ee63f03d8552589b51"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-ios-trace-completeness-audit/source-baseline.json",
+      "size": 14068,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "9a65e338d583ad6d7214f219b079130c4c7d681158981a4dc573c2b1701f5db3"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-ios-trace-completeness-audit/evidence-manifest.json",
+      "size": 1592,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "c76cd396f73cf97d64a1f58dcfac03c29166258ded824e8884bbc59eeadc607c"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-ios-trace-completeness-audit/cleanup.json",
+      "size": 937,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "d5cfcb897156e1993d265aadf7650a9803195af7a5dbd77a40de549de8369fdf"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-ios-trace-completeness-audit/event-inventory.json",
+      "size": 49394,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "1565de1aa241e0af6a61069330397f246185e55c83d5479c43dc671f0d482abe"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-ios-gamepad-input-only/controller-mobile-input-menu.png",
+      "size": 2692254,
+      "reason": "已完成任务的额外截图（关键 Markdown 引用继续保留）",
+      "sha256": "8dd09966ea413e647ea5b7790356f39d5c5bb0d3051d2e1540ecee1406ae8dc2"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-ios-gamepad-input-only/actual-portrait-standard-touch-lower-half.png",
+      "size": 150705,
+      "reason": "已完成任务的额外截图（关键 Markdown 引用继续保留）",
+      "sha256": "be9e13df05955bb6b98590e51150217c321cbf40f2ad721d0e608e8e21c3cbee"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-ios-gamepad-input-only/cleanup.json",
+      "size": 661,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "3e2d41b3ef47f5fbba9b107947be5bfa338a70bc86d2f867fc6283f6de266261"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-ios-gamepad-input-only/cleanup-process-check.txt",
+      "size": 0,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-ios-gamepad-input-only/manifest.json",
+      "size": 1163,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "9ad011c70be217b152fc8eb57b35969d6b0ee65ccf0d68a0b8cdd02cb3a52f8b"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-ios-gamepad-input-only/controller-mobile-input-connection.png",
+      "size": 2883339,
+      "reason": "已完成任务的额外截图（关键 Markdown 引用继续保留）",
+      "sha256": "47319ed90d40cee877a551d68868fee5ee0faee1a998659fb582dbf3952c90d9"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-ios-gamepad-input-only/controller-mobile-input-sections.png",
+      "size": 2803880,
+      "reason": "已完成任务的额外截图（关键 Markdown 引用继续保留）",
+      "sha256": "ca65ec590a418ad77f450e8dfb721752df206ea447ffc45d6b082891b43b4dda"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-18-ios-navigation-reading/cleanup.json",
+      "size": 562,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "700eb001f742eab9880dc764485f8009242f1f0795131ade15d487827923eb59"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-24-ios-pc-http-parity-audit/source-hashes.json",
+      "size": 32388,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "6209adfab27e03fc58d5496e1416cd8f9c419469a44f31947e6c200a6bb21c66"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-24-ios-pc-http-parity-audit/cleanup.json",
+      "size": 2001,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "183f79ffc6edf97fee101627f066c5141ca22808d6206a105ce64f56b6996382"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-24-ios-pc-http-parity-audit/final-document-checks.json",
+      "size": 3935,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "91db7584882444e00fc506ed10cc8eb0745f771f27e583cdd78f0d9720761296"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-ios-trace-reliability/cleanup.json",
+      "size": 4615,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "29a49555e950ed9d31d2eb6f038523906d9bee6dc6b140c33fb27667aa6d7451"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-ios-trace-reliability/artifact-manifest.json",
+      "size": 2282,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "80f3f738217d913b2cf44c20798fb3a271f7b2e5601eaf1197b097143fe532e3"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-ios-trace-reliability/baseline-source.json",
+      "size": 1176,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "3db33406d98da2c272b0f4268d04228f24c3a002ae3155c5b92e614c98261b4a"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-ios-trace-reliability/swift-format.json",
+      "size": 2539,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "b32a6fdd63f40771d7d1e0497ce71a6e24600d3b338bf0603673929fe65babca"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-23-ios-launch-dark-mode/changes.diff",
+      "size": 1475,
+      "reason": "已完成任务的历史差异",
+      "sha256": "e103e62dab44a73341533c126d29f6fa7435c416eb804236857cb02a854c63f6"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-23-ios-launch-dark-mode/cleanup.json",
+      "size": 1102,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "b891c27fa451baf61f86fe21d03f882fa519af5ef57ac8ea976435a847d67631"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-24-ios-refresh-stream-detail/task-changes.diff",
+      "size": 37436,
+      "reason": "已完成任务的历史差异",
+      "sha256": "6f499e85631705ed03d27ade63c7c8ed192d002b49c58cdc2c0e0fb1ed90ceff"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-24-ios-refresh-stream-detail/source-hashes.json",
+      "size": 3267,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "a3b86e9a28d9440c183ea5098851c7649aab4c8b05a39633d02b33c27d106a74"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-24-ios-refresh-stream-detail/retained-artifacts.json",
+      "size": 2730,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "d2d65fb2c9e83d808f53fb4eb4257fe0d7712f782c318f157ac3abff78a2d207"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-24-ios-refresh-stream-detail/cleanup.json",
+      "size": 1065,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "90b993e4768d8183bee4e6f946f7fd2b1f12ee3621294966c57d0185639599e8"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-24-ios-refresh-stream-detail/execution-manifest.json",
+      "size": 7724,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "e4c42ee1fd88c6af64c7446d4d8f0eb3a23febf88fef2364b90f60d449afb3d8"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-24-ios-refresh-stream-detail/cleanup-plan.json",
+      "size": 936,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "41f60f214e31a0f8f6c565082ce44d23e2c8f782fd97d0306253fdaabf83031c"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-24-ios-refresh-stream-detail/swift-format.json",
+      "size": 6008,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "62beb178cf8dc131bcbc3c1872fa137dfb35b66c40077262f439ad3dd4bf320c"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-ios-streaming-panels-touch-parity/fixture-ipad-landscape-touch.png",
+      "size": 581085,
+      "reason": "已完成任务的额外截图（关键 Markdown 引用继续保留）",
+      "sha256": "4f7adc3bec23a688222e4c2475ef54d64f529fc44b6d3b5d681a4e6d39cbadc3"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-ios-streaming-panels-touch-parity/phone-landscape-touch.png",
+      "size": 202359,
+      "reason": "已完成任务的额外截图（关键 Markdown 引用继续保留）",
+      "sha256": "d9dbf2339f68f0c430c1302be77671f5ca9baa4f95d50559ae89fac55ad8c7d9"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-ios-streaming-panels-touch-parity/cleanup.json",
+      "size": 1011,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "4dbf25ae97bcded4a79cd746a87f473e6857111fee1862a69dbc95a654a6b2b3"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-ios-streaming-panels-touch-parity/ipad-portrait-touch.png",
+      "size": 156108,
+      "reason": "已完成任务的额外截图（关键 Markdown 引用继续保留）",
+      "sha256": "175d8cb3848763f8b396fe68cbc5d912d33e60eee1b4c5cc51ccfe61287d30bc"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-ios-streaming-panels-touch-parity/cleanup-process-check.txt",
+      "size": 0,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-ios-streaming-panels-touch-parity/manifest.json",
+      "size": 4379,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "2761552379ea08295a288f6adae66b8d0c7cd5e49b937bf9c5de4107c4e08f7e"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-ios-streaming-panels-touch-parity/phone-landscape-metrics-hidden.png",
+      "size": 386866,
+      "reason": "已完成任务的额外截图（关键 Markdown 引用继续保留）",
+      "sha256": "8e4da8b33b7806c21a07aa5666dd22737f96b1c6b8c9095531cb63f9e1ddf6c3"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-ios-streaming-panels-touch-parity/phone-portrait-touch.png",
+      "size": 149723,
+      "reason": "已完成任务的额外截图（关键 Markdown 引用继续保留）",
+      "sha256": "58f46cfeaae58328c388e87e4aab50b2e82ab7a7923db3a6ec106acdc1598d1c"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-23-ios-ui-loading-density/my-skeleton-window-dark.png",
+      "size": 1439467,
+      "reason": "已完成任务的额外截图（关键 Markdown 引用继续保留）",
+      "sha256": "ae332c286b8611e977e964d15cdf309188446d2ba5b915858848f1e1f54e0461"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-23-ios-ui-loading-density/my-skeleton-tablet-light.png",
+      "size": 1897147,
+      "reason": "已完成任务的额外截图（关键 Markdown 引用继续保留）",
+      "sha256": "fad00a5cd9c41a4b3e6f3425818b8926f04e96d4b3d4143faf1c45571aaf3c47"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-23-ios-ui-loading-density/swift-format-2.json",
+      "size": 2814,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "4f2af5ec7d18c3ec63a16418ba9a240f99c78b766daf1a820c09c5979fa0991f"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-23-ios-ui-loading-density/my-skeleton-phone-light.png",
+      "size": 839924,
+      "reason": "已完成任务的额外截图（关键 Markdown 引用继续保留）",
+      "sha256": "b8715d06deb825526a68c2bf80e61a2f2b54e8825213584713ffe4c38d06c74d"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-23-ios-ui-loading-density/changes.diff",
+      "size": 16714,
+      "reason": "已完成任务的历史差异",
+      "sha256": "aa6da2668ac2aa9f381be7e59898d39d32e3acafdb40cb3d6542af01c10f1538"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-23-ios-ui-loading-density/touch-template-adjusted-preview.png",
+      "size": 2510451,
+      "reason": "已完成任务的额外截图（关键 Markdown 引用继续保留）",
+      "sha256": "32fa4c7a96d22994c926d69d9c92a17833c18c68369602d3b0ada80ca14b0391"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-23-ios-ui-loading-density/touch-capsule-phone-dark.png",
+      "size": 787021,
+      "reason": "已完成任务的额外截图（关键 Markdown 引用继续保留）",
+      "sha256": "56dbdefd63872985d7f18d48f5988e9eaf199748da6d8158412acb344c03f408"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-23-ios-ui-loading-density/swift-format-4.json",
+      "size": 2814,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "30dc2b50f04daa641233ec9a6fdf1e4c07d13206cf452f712dbb4364ef5607cf"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-23-ios-ui-loading-density/my-skeleton-phone-dark.png",
+      "size": 927696,
+      "reason": "已完成任务的额外截图（关键 Markdown 引用继续保留）",
+      "sha256": "5aa50558bae53b87a67acda29224c9f94942f627820b39177dd9187f93bd39a5"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-23-ios-ui-loading-density/cleanup.json",
+      "size": 1510,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "bcb24c560b41e9e0f86ea3576cda4448fb9898378eca91a0dd1836004059ce0f"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-23-ios-ui-loading-density/my-skeleton-partial.png",
+      "size": 928170,
+      "reason": "已完成任务的额外截图（关键 Markdown 引用继续保留）",
+      "sha256": "054696fe308aa0365196eef2880114dcb4f9c79e8bd4bc9ec2e29ba0908ee92e"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-23-ios-ui-loading-density/retained-images.json",
+      "size": 12623,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "f9afdc9ea957d1d14ca9cbbbd2105c6e58848d2c317eb5fabe9cffd0443959c6"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-23-ios-ui-loading-density/my-skeleton-narrow-accessibility.png",
+      "size": 749226,
+      "reason": "已完成任务的额外截图（关键 Markdown 引用继续保留）",
+      "sha256": "466393321e61401f1ef6630b964e436040e695a1f1b005a57de338b0f3203f97"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-23-ios-ui-loading-density/touch-capsule-narrow-accessibility.png",
+      "size": 666309,
+      "reason": "已完成任务的额外截图（关键 Markdown 引用继续保留）",
+      "sha256": "a81bffbed6d20e6bad56929a0cf890bb547a0f48b3766bd2b45a7bd5136cb145"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-23-ios-ui-loading-density/execution-manifest.json",
+      "size": 1434,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "86ab06e0d711ac34f4ebb0c9b7600da516b366ceee2d605511efd23fbcbec4ef"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-23-ios-ui-loading-density/touch-template-portrait-lower-half.png",
+      "size": 1651658,
+      "reason": "已完成任务的额外截图（关键 Markdown 引用继续保留）",
+      "sha256": "1522d0f72411039ffbf38dfb20c022ffbe989caf744d37ec900b1bf1e28f20d2"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-23-ios-ui-loading-density/source-checks.json",
+      "size": 1560,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "956bc78db56d996acb0beeb38c2d9b6b30c4f8a49b9b12a5fa357723280e6de7"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-23-ios-ui-loading-density/my-loaded.png",
+      "size": 966676,
+      "reason": "已完成任务的额外截图（关键 Markdown 引用继续保留）",
+      "sha256": "d84a3707f4a389d57338917dedc512f05388665e2f94fca112a1955e55816dc4"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-23-ios-ui-loading-density/cloud-source-updates.png",
+      "size": 1421531,
+      "reason": "已完成任务的额外截图（关键 Markdown 引用继续保留）",
+      "sha256": "0af1416519baaa516b1cac3b91fe8c8842ece548d172af6ddeea7b4b6df8feb7"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-23-ios-ui-loading-density/annotations-my-overview.png",
+      "size": 2564112,
+      "reason": "已完成任务的额外截图（关键 Markdown 引用继续保留）",
+      "sha256": "97bfa57077a5949c7ea3e9788d9b3bce39f8435ba459cad8febb3fcc0565c332"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-23-ios-ui-loading-density/touch-capsule-window-dark.png",
+      "size": 1036364,
+      "reason": "已完成任务的额外截图（关键 Markdown 引用继续保留）",
+      "sha256": "609bc397b0a4c60ab53059ec0bf8e4e31221ca72b3b06572474923bf80255642"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-23-ios-ui-loading-density/my-refresh-snapshot.png",
+      "size": 974220,
+      "reason": "已完成任务的额外截图（关键 Markdown 引用继续保留）",
+      "sha256": "91beb9d9b22b8f26db3f44b84a819bd0b6a40e22e74ee0c2cd6a8b92e6648254"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-23-ios-ui-loading-density/section-errors-cloud-source.png",
+      "size": 3009822,
+      "reason": "已完成任务的额外截图（关键 Markdown 引用继续保留）",
+      "sha256": "f588137c7e67160e9d875974557428c7ba10fea390a71d3998e9f00d2a2f652f"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-23-ios-ui-loading-density/section-errors-cloud-recovered.png",
+      "size": 2993798,
+      "reason": "已完成任务的额外截图（关键 Markdown 引用继续保留）",
+      "sha256": "5736736fcd0a726e83952cb1fd1faa825263031dacccafb34fd9c1c723cfeaef"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-19-ios-information-calibration/cleanup.json",
+      "size": 777,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "7129ad6c9212e067de1f3a1578a25c23d74a9ac29c5ad4170152a151d7e2b725"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-19-ios-information-calibration/retained-images.json",
+      "size": 4175,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "c71933cbac4d679a11e3556debb5069c1e43a972f5c8c7ced3cd8ba1d85ee2bf"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-24-ios-banner-header-consistency/task-changes.diff",
+      "size": 23044,
+      "reason": "已完成任务的历史差异",
+      "sha256": "9eb7ce6bb9ab3bc9bf22a2423dc8e6a3c50bbd898b325482095c624c5d2b61f2"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-24-ios-banner-header-consistency/source-hashes.json",
+      "size": 731,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "4cdad54a3151b73f3cdc81fec34574b78de0724e25e89a746a74d26fcd6a2b3e"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-24-ios-banner-header-consistency/final-retained-images.json",
+      "size": 1491,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "0212671854151da3be53f35f48f55bf62d5c58684f7f84c0ba379f11f56ea3e6"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-24-ios-banner-header-consistency/final-swift-format.json",
+      "size": 712,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "2c03a271bb389d93b14efd453e3e736b79340f0bf42d9d955c4a4a6300eb83d2"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-24-ios-banner-header-consistency/cleanup.json",
+      "size": 1692,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "a5620553c7ccd2a815c8af3fe50054058fd30b5fb01760994ee321f640a66bf8"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-24-ios-banner-header-consistency/execution-manifest.json",
+      "size": 2094,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "d8ad0bda18d46dcdf2f782d7621a0133b5208e916971f45d4cb5e50be87b1b50"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-24-ios-banner-header-consistency/initial-retained-images.json",
+      "size": 461,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "ab7a1101407d58bfebf27d7f845c911f358ba15041cb58ec536ad5ca8661fcf5"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-24-ios-banner-header-consistency/swift-format.json",
+      "size": 2144,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "f9d4159cd81452b598ca1637d56d61fd1dda03cc884cbe24e6912c289f3dd7e7"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-12-tak-layout-and-engine/document-checks.json",
+      "size": 633,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "df5cfba55d37677c25271e41086020a5f5129e8a2ce94a57d6f9f5ec5c162fb8"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-ios-touch-layout-customization/ipad-touch-template-restored-after-relaunch.png",
+      "size": 3960326,
+      "reason": "已完成任务的额外截图（关键 Markdown 引用继续保留）",
+      "sha256": "47ff5ae445445eb146fe1d04cd4de12fb77f4fa25875f8999886bd35d3b51de4"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-ios-touch-layout-customization/phone-touch-template-adjusted-preview.png",
+      "size": 2562502,
+      "reason": "已完成任务的额外截图（关键 Markdown 引用继续保留）",
+      "sha256": "6ce6698112d6aa9da42388848a679bc885423e3fde71c7be34dacfae7cae1a09"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-ios-touch-layout-customization/phone-touch-template-settings.png",
+      "size": 2906291,
+      "reason": "已完成任务的额外截图（关键 Markdown 引用继续保留）",
+      "sha256": "c2285cbd4f4ef8046074ceafb25a5d828388265b0ec1d5205980558085922abc"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-ios-touch-layout-customization/phone-touch-template-restored-after-relaunch.png",
+      "size": 2562535,
+      "reason": "已完成任务的额外截图（关键 Markdown 引用继续保留）",
+      "sha256": "0b85db259ae1f50156a7332b726cf56f1a8859bbc36abc0c3f35f2f7375d8fb7"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-ios-touch-layout-customization/portrait-region-audit.png",
+      "size": 1209298,
+      "reason": "已完成任务的额外截图（关键 Markdown 引用继续保留）",
+      "sha256": "fe728efe088208adba4c9c8d9cc1ee5a260e5f2a52879fa696978ee9e04d150f"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-ios-touch-layout-customization/phone-touch-template-dragged.png",
+      "size": 2500765,
+      "reason": "已完成任务的额外截图（关键 Markdown 引用继续保留）",
+      "sha256": "16d9009b0cb4d1ffb95638abc9d8c88333f796fc2aa441e8715b68904163e7db"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-ios-touch-layout-customization/cleanup.json",
+      "size": 625,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "a6f681470a833e65e37afeaebca575040cd836ca8e8f01fd1155bc1abf96f52c"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-ios-touch-layout-customization/ipad-touch-template-portrait-lower-half.png",
+      "size": 2282900,
+      "reason": "已完成任务的额外截图（关键 Markdown 引用继续保留）",
+      "sha256": "e1ac9db23f4cf2bbfb206665d19b7a0b035e086d497eceefd23e9011c392993a"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-ios-touch-layout-customization/manifest.json",
+      "size": 2226,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "09883101301ab77174eb734b6b4261478f1b08a92e08b8b35d9e7d8447f9bcd6"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-ios-touch-layout-customization/ipad-touch-template-adjusted-preview.png",
+      "size": 3959868,
+      "reason": "已完成任务的额外截图（关键 Markdown 引用继续保留）",
+      "sha256": "e1c8875084db6710f172b6e561364dcb0a47844d0f85f1d1566656c7e29f66d2"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-ios-touch-layout-customization/ipad-touch-template-dragged.png",
+      "size": 3944286,
+      "reason": "已完成任务的额外截图（关键 Markdown 引用继续保留）",
+      "sha256": "3c9191aafa6ed4a1e3e3ed2a9ac52a5047af876ae2e5cb1c57e538be42d9f58f"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-23-ios-touch-workspace-refresh/task-input.json",
+      "size": 369,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "f2a601af404e6851011387fddd040864399bd7db29af01b557e63255a5fffab6"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-23-ios-touch-workspace-refresh/task-changes.diff",
+      "size": 51820,
+      "reason": "已完成任务的历史差异",
+      "sha256": "99d46fa7c8a400e3827ebfa1f1c7efc11614ea6da0f51d03e99b655e640cd8d3"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-23-ios-touch-workspace-refresh/ipad-touch-template-restored-after-relaunch.png",
+      "size": 378481,
+      "reason": "已完成任务的额外截图（关键 Markdown 引用继续保留）",
+      "sha256": "a7f1281038b32d93950f4928a5d954b7de81927da23614b9eae0de9e1b653b8f"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-23-ios-touch-workspace-refresh/source-hashes.json",
+      "size": 5641,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "e5b025d1f49c7e93abe00bbba83b1480679d8a9f19312d9c9a8c0531cb118ef5"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-23-ios-touch-workspace-refresh/ipad-touch-template-landscape-full-viewport.png",
+      "size": 223246,
+      "reason": "已完成任务的额外截图（关键 Markdown 引用继续保留）",
+      "sha256": "2104d8178dedfc8c1b2915acd5b34cb72abbb6d79a8d4db26094fa890de74201"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-23-ios-touch-workspace-refresh/touch-template-adjusted-preview.png",
+      "size": 432851,
+      "reason": "已完成任务的额外截图（关键 Markdown 引用继续保留）",
+      "sha256": "46891505aafedfe13de6e3975401099f6b77a5cfac7bbafec61435eafabfc7f8"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-23-ios-touch-workspace-refresh/cleanup-precheck.json",
+      "size": 351,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "70c92268fdd28d3b05fcb52983e3ca1fab16e23595866144cfd07edd31b86866"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-23-ios-touch-workspace-refresh/touch-template-landscape-full-viewport.png",
+      "size": 219823,
+      "reason": "已完成任务的额外截图（关键 Markdown 引用继续保留）",
+      "sha256": "2d96cba2807168fbb1a4fb02d03a2af7aae7a2c03f5b7b75fbc4aeec5f82281b"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-23-ios-touch-workspace-refresh/touch-adjustment-phone-dark.png",
+      "size": 112135,
+      "reason": "已完成任务的额外截图（关键 Markdown 引用继续保留）",
+      "sha256": "d76ec7820c547733eb41115258426143e1cf4079495df9db34f4b02cfc156d1f"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-23-ios-touch-workspace-refresh/task-ledger-rows.md",
+      "size": 1008,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "874244baa9720b2f5197e871dabfa321d9992b31d1f55875e337014df000df17"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-23-ios-touch-workspace-refresh/touch-adjustment-tablet-light.png",
+      "size": 172214,
+      "reason": "已完成任务的额外截图（关键 Markdown 引用继续保留）",
+      "sha256": "d96d37ed543937a9e1ccc3de81a5eeb35016a61920da88053254fe415dddb099"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-23-ios-touch-workspace-refresh/cleanup.json",
+      "size": 826,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "1bc0d4b055d9523d517b0570bd73ccf6ff8cf9d40d674f96913954c3a0b68bc9"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-23-ios-touch-workspace-refresh/ipad-touch-template-adjusted-full-viewport.png",
+      "size": 224735,
+      "reason": "已完成任务的额外截图（关键 Markdown 引用继续保留）",
+      "sha256": "99bbe9018a21f7ab761eb584f95fcaa7a72f26e89f4f891b90cc76c9cbf7dc3d"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-23-ios-touch-workspace-refresh/ipad-touch-template-portrait-lower-half.png",
+      "size": 205765,
+      "reason": "已完成任务的额外截图（关键 Markdown 引用继续保留）",
+      "sha256": "e727516ef7df12b1996f80bef06d9eb27cfdee6bd740a095341f5b8a19e9f0e2"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-23-ios-touch-workspace-refresh/artifact-manifest.json",
+      "size": 6159,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "98662e9823af814e63d9f637dcc3e7d0346892770a081b117e5395be8162e05d"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-23-ios-touch-workspace-refresh/retained-images.json",
+      "size": 8382,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "13a56fab86c7738c4faae8c788f59e7f7ebe9a92691b8b427b0ada9628af89eb"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-23-ios-touch-workspace-refresh/touch-template-settings.png",
+      "size": 2905295,
+      "reason": "已完成任务的额外截图（关键 Markdown 引用继续保留）",
+      "sha256": "cb593ae2f58244cc8735509bb89dbb4cca05582e19cf27a5c0179d91673b3ac9"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-23-ios-touch-workspace-refresh/retained-artifact-hashes.json",
+      "size": 8275,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "28f5278a05c9df0d005b3ae81c55a49c294cece82cb397352260365099876a58"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-23-ios-touch-workspace-refresh/touch-template-portrait-lower-half.png",
+      "size": 171267,
+      "reason": "已完成任务的额外截图（关键 Markdown 引用继续保留）",
+      "sha256": "5c729b710370d44cabc9b3aa9b9432627e68ea473833f4f76b1da6006a87fae6"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-23-ios-touch-workspace-refresh/touch-editor-tablet-light.png",
+      "size": 169622,
+      "reason": "已完成任务的额外截图（关键 Markdown 引用继续保留）",
+      "sha256": "af7bf0d7af9f18c7841e443f54552b94202d05002005b911c1fc5d46c837299b"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-23-ios-touch-workspace-refresh/touch-template-dragged.png",
+      "size": 172740,
+      "reason": "已完成任务的额外截图（关键 Markdown 引用继续保留）",
+      "sha256": "aca73dc5db902fcbed4037a28193a28ce5d352f7764053cfe64081dab7f23088"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-23-ios-touch-workspace-refresh/ipad-touch-editor-narrow-accessibility.png",
+      "size": 183706,
+      "reason": "已完成任务的额外截图（关键 Markdown 引用继续保留）",
+      "sha256": "1e231286e3b25bc260f428aa2623d01a6fc9168eca79aa20b264aa3dbe108a26"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-23-ios-touch-workspace-refresh/cleanup-plan.json",
+      "size": 518,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "5251a7b160ef0c5f5ccdae3623e768c3043724f8e78ab226be602093cf864981"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-23-ios-touch-workspace-refresh/section-errors-cloud-source.png",
+      "size": 3005514,
+      "reason": "已完成任务的额外截图（关键 Markdown 引用继续保留）",
+      "sha256": "5aa16e72e317b7b3c18b77b3d5f7b0ed1c85e1773de869f41911f073faf62919"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-23-ios-touch-workspace-refresh/ipad-touch-adjustment-tablet-light.png",
+      "size": 187232,
+      "reason": "已完成任务的额外截图（关键 Markdown 引用继续保留）",
+      "sha256": "6ba924ecd3ef542c690d3f58ac93109c384162c95b086b81bd481ad820527c41"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-23-ios-touch-workspace-refresh/touch-adjustment-landscape-dark.png",
+      "size": 156209,
+      "reason": "已完成任务的额外截图（关键 Markdown 引用继续保留）",
+      "sha256": "d59218dff03fcadf3f955ef1df0331dea19532ee682e0d766a15eaebff28d282"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-18-ios-touch-feedback/feedback-idle.png",
+      "size": 36347,
+      "reason": "已完成任务的额外截图（关键 Markdown 引用继续保留）",
+      "sha256": "630091f9ab0ec4fd8e4afd5367ce85eab072c29fabe397b54140359d28927e03"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-18-ios-touch-feedback/cleanup.json",
+      "size": 674,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "47b5e0dd34b048da38a549fe83acc8174aed823d8baf0d611e58278b0c8c23be"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-18-ios-touch-feedback/feedback-short-tap.png",
+      "size": 37952,
+      "reason": "已完成任务的额外截图（关键 Markdown 引用继续保留）",
+      "sha256": "89fa4469b476aebe1b86e612e279ea60a53ac0ed5ad1605f5f26768bf0b68d1d"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-18-ios-touch-feedback/feedback-held.png",
+      "size": 37952,
+      "reason": "已完成任务的额外截图（关键 Markdown 引用继续保留）",
+      "sha256": "89fa4469b476aebe1b86e612e279ea60a53ac0ed5ad1605f5f26768bf0b68d1d"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-ios-dev-trace-directory/cleanup.json",
+      "size": 349,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "9495b300f7437dcb6dd2bdd8cea186b73f848ba502b011a9dbc9ea74fc205c31"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-ios-dev-trace-directory/baseline.json",
+      "size": 939,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "a4e3483cd8c2336bfe313a3d4ad7d245786bf2ea2fa80acdbaa09d08fe96f23f"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-24-ios-ui-style-consistency/task-changes.diff",
+      "size": 25613,
+      "reason": "已完成任务的历史差异",
+      "sha256": "9195aa10c8de4b9f6c9e771906914174659a565faa567d6d065d47d1f556bf62"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-24-ios-ui-style-consistency/source-hashes.json",
+      "size": 3178,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "e015c6f2de8a49b15eb9cd5416d3ddaafc31c6d3ba30c5091120748df962475e"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-24-ios-ui-style-consistency/final-swift-format.json",
+      "size": 984,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "3d7442530c665ca19c5a69a7110250f854808521b738559818461a194bb44b7f"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-24-ios-ui-style-consistency/cleanup.json",
+      "size": 1600,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "cf9f456e567ed4f07e2ddcad1c4fb4a4c5e72780decc89e019dc18b974553037"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-24-ios-ui-style-consistency/artifact-manifest.json",
+      "size": 4068,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "b8baa063b408de1d830c61aacef9d62c8bacaee1a057735063c340ae4cf88637"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-24-ios-ui-style-consistency/retained-images.json",
+      "size": 2431,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "eb072b59d879a5e5066d0391eeeb23ae693fda1d52fd2a704052dd9dc88cfe2d"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-24-ios-ui-style-consistency/execution-manifest.json",
+      "size": 2967,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "2653cc7c00ac12400e150c020aa64feb5e6038813f930bd6ba0d6f9e366652a8"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-24-ios-ui-style-consistency/swift-format.json",
+      "size": 3588,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "4b54bd8f222ef10bd20d2018171dc7bdf152ec111591cc91239cd2256c4876b2"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-ios-filter-segmented-style/cleanup.json",
+      "size": 489,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "d10dad827e5a0ec0e25d6bd0c0041a75b0a19cb6b20ac7687d9ae6f4267bc00e"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-ios-filter-segmented-style/retained-images.json",
+      "size": 4797,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "833fdfcbbf37ddd51b035cada231ae396d909f10bfe581bfa672d108d9d9cc62"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-ios-filter-segmented-style/filters-light.png",
+      "size": 205533,
+      "reason": "已完成任务的额外截图（关键 Markdown 引用继续保留）",
+      "sha256": "cc060ee55e4aaa34ea1c115912da1e09ffc1018ae01976f4b6325546344ff07c"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-ios-filter-segmented-style/source-checks.json",
+      "size": 1005,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "5ccdef9ed655ae5544865fb2ef47980119bf7655fc67cbde3f1500ba7dc84c3f"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-17-ios-spacing-review/source-manifest.json",
+      "size": 3007,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "d0965f6dbec7c1c1ec7ba542e7367ff362342c33f39f5b2eba3bfb06b3e5708b"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-17-ios-pc-capability-migration/phone-manifest.json",
+      "size": 1997,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "0706ee08b601db10a25292c194877f99ee7ee0a08f83275ddedf63a3889de280"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-17-ios-pc-capability-migration/ipad-manifest.json",
+      "size": 1631,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "d089d47807270290120d663ae1d6e94d81d781190f65e4c45cc26ae64b66d4ac"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-18-ios-brand-logo-scale/cleanup.json",
+      "size": 1378,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "4e3e6aac33a4264894b177a6e29bd9865819885d910f2b66683201702726ff88"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-25-ios-tak-completeness/source-hashes.json",
+      "size": 12722,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "6c252b741d63f05bf035b04ae10b080bcadf760e73fcc078664d7ec28cd558c4"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-25-ios-tak-completeness/cleanup.json",
+      "size": 1057,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "d8898c66cc3e159c69da0d49aa1cd9728ff5974980bdd1c2925b997a6afce8bf"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-25-ios-tak-completeness/screenshot-manifest.json",
+      "size": 1116,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "a04207ee684d104bfcf35d85fac00d8a00acda3ab9ff4d53ffbc9506e9fc0438"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-25-ios-tak-completeness/cleanup-process-check.json",
+      "size": 32,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "422622d85387647fd1a6e63e3cee0e96ab2b62a45273209fd47955c61ae6d2d1"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-25-ios-tak-completeness/execution-manifest.json",
+      "size": 13364,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "5aeb3e00e4cc4be1f27a9f40cd37ff1da1a7f05d2f06006e139cd67caa2b146f"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-25-ios-tak-completeness/format-validation.json",
+      "size": 1480,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "7494699ac49102432e18f4e2fac2b7deee9c9bb685cf0b8d1b5f4c3221fce1b0"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-ios-login-shell-menu-entry/phone-streaming-two-rails-landscape.png",
+      "size": 2983601,
+      "reason": "已完成任务的额外截图（关键 Markdown 引用继续保留）",
+      "sha256": "f97398fc085433051c88b73d4591bee152395b1c942fdbd554d8fdb0a5da511b"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-ios-login-shell-menu-entry/source-hashes.json",
+      "size": 891,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "6ac4af017965e3e4cfdffc95879b00f142b52544f63bd7470d52ce54b0b878b5"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-ios-login-shell-menu-entry/phone-streaming-picture-bottom-sheet.png",
+      "size": 2670550,
+      "reason": "已完成任务的额外截图（关键 Markdown 引用继续保留）",
+      "sha256": "65a9b9161f9d508cb8fd06d44e6e553981493fb540cf0746982c5a8e043739e2"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-ios-login-shell-menu-entry/temporary-manifest.json",
+      "size": 306,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "9b52303a570a3d4fd3b8ffae676237e9ed7cd26105b80ed2d4a62436155606e0"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-ios-login-shell-menu-entry/ipad-streaming-hidden-landscape.png",
+      "size": 3746124,
+      "reason": "已完成任务的额外截图（关键 Markdown 引用继续保留）",
+      "sha256": "d8c9e367d6f659fcecf7debcc4cb21a299224bc42ee3a27b2e9d1c9c68a3424c"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-ios-login-shell-menu-entry/phone-streaming-two-finger-gesture.png",
+      "size": 2953456,
+      "reason": "已完成任务的额外截图（关键 Markdown 引用继续保留）",
+      "sha256": "52c4eb9d562c327074f88e5300509a6079a3b28331905b6467095bba086144a5"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-ios-login-shell-menu-entry/implementation.patch",
+      "size": 15275,
+      "reason": "已完成任务的历史差异",
+      "sha256": "65753863f9dfbe64dc1f46a4484b7b545af46d48d29eeb0ae8264c81ef2a7120"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-ios-login-shell-menu-entry/cleanup.json",
+      "size": 481,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "a04683ddc800619a9d915d21af5bef202e9478a5d17484877fc24c547ccb1306"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-ios-login-shell-menu-entry/screenshot-manifest.json",
+      "size": 3524,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "73c032e638ee0b9ae40b622259c29251afff73b29cf3377175fe171acea7f9ca"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-ios-login-shell-menu-entry/phone-streaming-two-rails-portrait.png",
+      "size": 2945688,
+      "reason": "已完成任务的额外截图（关键 Markdown 引用继续保留）",
+      "sha256": "ff75f3e02fde4fbdfd7664136da0f8047d2b8762245e28c68a8d720bdd8dec30"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-ios-login-shell-menu-entry/swift-checks.json",
+      "size": 947,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "9dd73ae61dfc0d753e278262dbc0480263b97f149715019cbf8993e075b185c7"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-ios-login-shell-menu-entry/ipad-signed-out-xbxrc-logo-bottom-login.png",
+      "size": 3441184,
+      "reason": "已完成任务的额外截图（关键 Markdown 引用继续保留）",
+      "sha256": "1064bd27ab223e4d17dcd49233b0e1b8949c595bb142fd16de407898069e38a5"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-ios-login-shell-menu-entry/phone-reading-root-hosts.png",
+      "size": 2990251,
+      "reason": "已完成任务的额外截图（关键 Markdown 引用继续保留）",
+      "sha256": "9c3c72af9acc5ed7b1d4b9b945bc5a1ab9f2fbea8b12e1c88515dbfe70e9632e"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-ios-login-shell-menu-entry/ipad-streaming-two-rails-landscape.png",
+      "size": 3799438,
+      "reason": "已完成任务的额外截图（关键 Markdown 引用继续保留）",
+      "sha256": "4efb819abaa0037d9f5db1405a8a725cf1d19edd200366030608c8494c5176f6"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-23-ios-streaming-safe-area/task-input.json",
+      "size": 300,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "859899fbb57f6fb149d07a6b209823570cb06545a8675ea0b6466c27d30fb299"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-23-ios-streaming-safe-area/scope-audit.json",
+      "size": 289,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "1744543bfe7ce9f0385a5d958b0d93b5232521947367c78ded5f3152c4387653"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-23-ios-streaming-safe-area/source-hashes.json",
+      "size": 15763,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "326043131c7fd2fc59a9fc1765a20350d3db8a871e0db64fce1ad6726a13ee5a"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-23-ios-streaming-safe-area/touch-template-adjusted-full-viewport.png",
+      "size": 198397,
+      "reason": "已完成任务的额外截图（关键 Markdown 引用继续保留）",
+      "sha256": "dcafff1b4b5a0ed3404a73d76c5983ec7850f02ef40bcd18b4604c5ac0e29fd6"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-23-ios-streaming-safe-area/touch-template-adjusted-preview.png",
+      "size": 435276,
+      "reason": "已完成任务的额外截图（关键 Markdown 引用继续保留）",
+      "sha256": "28ea903afcff16a18d15ea4f4a626bab6f45008548eae36b000da669f3499f58"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-23-ios-streaming-safe-area/task-ledger-changes.diff",
+      "size": 1665,
+      "reason": "已完成任务的历史差异",
+      "sha256": "f0d6f0871782d64271a4387ca831db560fe66e9dea11002ce1863f034f3e8dce"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-23-ios-streaming-safe-area/touch-template-landscape-full-viewport.png",
+      "size": 215184,
+      "reason": "已完成任务的额外截图（关键 Markdown 引用继续保留）",
+      "sha256": "c7047a0529ac821a8b063efb3cf2c17277d85a04d236834b12b6720ac66cd8e9"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-23-ios-streaming-safe-area/swift-format-4.json",
+      "size": 2814,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "30dc2b50f04daa641233ec9a6fdf1e4c07d13206cf452f712dbb4364ef5607cf"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-23-ios-streaming-safe-area/retained-artifacts.json",
+      "size": 10373,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "6509736cfc1134c68eba92c2c14acd663b1196b4372f3a16b4866bd690d720e2"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-23-ios-streaming-safe-area/r6-task-changes.diff",
+      "size": 7568,
+      "reason": "已完成任务的历史差异",
+      "sha256": "d32cd7589dff4e60169d0555a22ed55a99ca87db02818635b4f1e30e7ff03dba"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-23-ios-streaming-safe-area/touch-template-restored-after-relaunch.png",
+      "size": 435276,
+      "reason": "已完成任务的额外截图（关键 Markdown 引用继续保留）",
+      "sha256": "28ea903afcff16a18d15ea4f4a626bab6f45008548eae36b000da669f3499f58"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-23-ios-streaming-safe-area/task-ledger-final.md",
+      "size": 900,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "2a1a5a8e0589f8cfbd313572520b3fd3569b0596e403ab63002f853c09eed108"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-23-ios-streaming-safe-area/cleanup.json",
+      "size": 858,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "3bf184a6187e34bbbf4942d4ee19ba16c9de851b1cdf8a11c97d125537282f1b"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-23-ios-streaming-safe-area/artifact-manifest.json",
+      "size": 10915,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "203a980d181f2e0f98cda87857e7f42c226e5d937ae10919ff39ba767ba52c4f"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-23-ios-streaming-safe-area/superseded-evidence.json",
+      "size": 6911,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "2e8635483a4a151fa435357458befa7499f7eb8fc1b6740f4cd95990ed92e195"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-23-ios-streaming-safe-area/execution-manifest.json",
+      "size": 4863,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "e7c288c171825a3722a28a43f23f40895ff45ec68485ebcadfb4ac009633a56f"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-23-ios-streaming-safe-area/touch-template-portrait-lower-half.png",
+      "size": 172881,
+      "reason": "已完成任务的额外截图（关键 Markdown 引用继续保留）",
+      "sha256": "dfc1d81ff49139a5be62e66a9e0b0a1e21cee10da75c0f6839ad93b0594222e5"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-23-ios-streaming-safe-area/touch-template-dragged.png",
+      "size": 174861,
+      "reason": "已完成任务的额外截图（关键 Markdown 引用继续保留）",
+      "sha256": "52a8ee935adb2d9ae5a2841c73bd4f750dc3a29d8f98e02773a117883bb7edc0"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-23-ios-streaming-safe-area/cleanup-plan.json",
+      "size": 7984,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "11fcfb86d9f32c35b210ceea8e44829acfcb8c38ca2a51b2ea07b138871b7889"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-23-ios-streaming-safe-area/task-ledger-before.md",
+      "size": 658,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "f55263b48f58d728a1323aa70ccfd0640938b9332cd354c1b5af6699463780e4"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-24-ios-root-content-top-clipping/task-changes.diff",
+      "size": 10253,
+      "reason": "已完成任务的历史差异",
+      "sha256": "53130da43b4a924ab677e1effdfaccee0aee4ad0c5d74a5a0580087815e71c02"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-24-ios-root-content-top-clipping/source-hashes.json",
+      "size": 804,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "5a0a03f2a4f76add0b33f456ea84d17e4ba3388a2b15c21460b2afa27adad66e"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-24-ios-root-content-top-clipping/baseline-preservation.json",
+      "size": 362,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "46680ef10b702d3d37988feeecab89cbc8c348d2b91058105d84166cb3e17e79"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-24-ios-root-content-top-clipping/final-swift-format.json",
+      "size": 707,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "d9dd805b8982ef70d983f8b8dd797e3cf31ab3d55b44ed2e4b0b1eaaa91aa5ea"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-24-ios-root-content-top-clipping/cleanup.json",
+      "size": 531,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "9e5ff70f380d22c391e846b9a0f5fd1aa1f1cb06b1d8f30daada1685f882c646"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-24-ios-root-content-top-clipping/artifact-manifest.json",
+      "size": 3986,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "764a1614b5ab118c896b55b7e09984d2eaa044d07b118389d41bbd6f7701a70a"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-24-ios-root-content-top-clipping/retained-images.json",
+      "size": 786,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "27aa787b9b1a938fa0496972092b12122aa3102b447825c51b2f3b6302e60b83"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-24-ios-root-content-top-clipping/baseline-geometry.json",
+      "size": 25349,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "4a7633a6e46180589c84b651a0cc158187c3631391068fecdbb8245228edbda2"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-24-ios-root-content-top-clipping/execution-manifest.json",
+      "size": 4028,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "af4b12b41bc1c3f055d03dbf163e22f73c4b75d619d93c8470b1657db8fc55a8"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-24-ios-root-content-top-clipping/cleanup-plan.json",
+      "size": 2198,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "b86e2585575c13ed7580aa37d8db71717cc414daee2597f6070cb8de0523f09b"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-24-ios-root-content-top-clipping/swift-format.json",
+      "size": 751,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "1d335fd184a82463046d3e6ad8bc1465fb509ca8e93b76992ba9acd61a359bb3"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-ios-controller-settings-scope/static-checks.txt",
+      "size": 207,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "73479b35d45d2e4f08448ff2338702600b1d0adc7019a507da26a1b468a21011"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-ios-controller-settings-scope/cleanup.json",
+      "size": 508,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "3f62eca171dee6a9529a9299c1d6cf41cba076f8c9ee842129090e0a02c75ad0"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-ios-controller-settings-scope/implementation.diff",
+      "size": 14331,
+      "reason": "已完成任务的历史差异",
+      "sha256": "47b8ab83cb851f084ff1649602e4ed29d31e576454b39e0bc68c1f1dd6235554"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-ios-controller-settings-scope/source-checks.json",
+      "size": 1793,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "45e007ea71098c46481e8eb9903f3ddb788fa08111082863c0421efcac4fcaf6"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-18-ios-brand-navigation-spacing/cleanup.json",
+      "size": 1311,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "f2c5759a0ed8fc3b3b89a86562e2d3aacc00856f5e4513c0fbf5f9c8eac8875c"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-24-ios-stream-quick-autohide/task-changes.diff",
+      "size": 15847,
+      "reason": "已完成任务的历史差异",
+      "sha256": "3b8a3c6212cfb86e302e2484b13367514c2a8c6894518a46e458b6cc0e7b84c9"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-24-ios-stream-quick-autohide/source-hashes.json",
+      "size": 1165,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "5a2350c708b13f9b37ed8d40fba804e0221516ec42cf7e9af73adf16b9a7fe11"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-24-ios-stream-quick-autohide/final-swift-format.json",
+      "size": 3128,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "c8852396ddd485bd6c833f2cd5606a37dc008e9facaabf67d698094f54f2b21b"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-24-ios-stream-quick-autohide/retained-artifacts.json",
+      "size": 659,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "100bbd76235175d38412ca7aaf5dbc6678c465bfeaff929907492bc87e107bc3"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-24-ios-stream-quick-autohide/resume-swift-format.json",
+      "size": 535,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "5bd6fe6bd07ba072b588fc39ff36208dfbc5902e60af354e64eb817bf3074ccb"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-24-ios-stream-quick-autohide/cleanup.json",
+      "size": 1168,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "0dd9840bbe4cac36f26a936004aa8efee5524c5c09c8e5fe8b85a9181e3b225e"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-24-ios-stream-quick-autohide/artifact-manifest.json",
+      "size": 3917,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "a966964d02f734c0e4e5531b3dc653f70c909d1b957d475c0e50d02e2c510615"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-24-ios-stream-quick-autohide/execution-manifest.json",
+      "size": 3561,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "96552872629cbd17d338d4f30cd67d0a067120b5d0e1fef16b7107d9b1d0db48"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-24-ios-stream-quick-autohide/swift-format.json",
+      "size": 2445,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "a7b2925ae2fa98c62e43fc6a87fb1ce1a45b4d5f479a678d33f7b68b7e9b2bc1"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-19-ios-pc-streaming-main-flow/checks.json",
+      "size": 3860,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "9ce5bc890744ca23f128a2e62376b646479e8056adc6cf77e3a35fdb67790a7e"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-25-ios-dungeons-touch-engine/task-changes.diff",
+      "size": 73859,
+      "reason": "已完成任务的历史差异",
+      "sha256": "a112f7fbd3c0686931bb912a5271726ce2ca6b67494ac9e412a4bb85103aa488"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-25-ios-dungeons-touch-engine/source-hashes.json",
+      "size": 4561,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "3fd87609e6a7cdf19a75a5581aca61366feb3d355fcc2249c3c430e9d341eba7"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-25-ios-dungeons-touch-engine/final-format-validation.json",
+      "size": 5523,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "661211ae7fb827a014429517bf55a74296de75063dedd80b5b28dfd9449ef298"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-25-ios-dungeons-touch-engine/checks.json",
+      "size": 925,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "f9471aacfeab7151767c5d5bb6dc5edbee246791c7d1cccec276e7ee2e64dc65"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-25-ios-dungeons-touch-engine/cleanup.json",
+      "size": 855,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "80d564f19bc69225f05c7dd171c56bb55245d1784ab15f2f0b0ae4a81148323d"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-25-ios-dungeons-touch-engine/screenshot-manifest.json",
+      "size": 1152,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "41cbc1488dc7975cb1351f5c259f388ea50d797936c07528aed2b255631e351c"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-25-ios-dungeons-touch-engine/execution-manifest.json",
+      "size": 15707,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "b220249cb93c8435f58daaff709ecc09c1ae061576af82b4ff55191008c3f4b5"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-25-ios-dungeons-touch-engine/cleanup-plan.json",
+      "size": 492,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "46eeb734a43e44ae2d9b1e492fb88a428c095411990ca55efeddf4093addaa58"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-25-ios-dungeons-touch-engine/format-validation.json",
+      "size": 4485,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "177720bb9d432c0cdbc12fb159b5325bd0414f973781092758f2df17c1335288"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-19-ios-section-request-states/document-checks.json",
+      "size": 611,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "820017232b0db0bc5302e2659425eba2b8e589b14e74b44979784a5bcedda350"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-19-ios-section-request-states/implementation/source-hashes.json",
+      "size": 4211,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "84357b86414bc57c2efe3652c9bf4ff52bd49c80019d37c6b87144ad2afecac8"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-19-ios-section-request-states/implementation/checks.json",
+      "size": 1547,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "932ec88548b6b1f7a0f40de4599f3d5f7ee24fec86528d283f2050553b5b8071"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-19-ios-section-request-states/implementation/cleanup.json",
+      "size": 1065,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "70fef5441ce9986f7a886380d9febf7d003956ee9ec5454cb07942242979780e"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-19-ios-section-request-states/implementation/manifest.json",
+      "size": 6888,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "5598ba3dbd699d01fb86d76d7586300ff5215389b2ec2b4e6801e2d45e306925"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-19-ios-section-request-states/implementation/phone/section-errors-ipad-en-light.png",
+      "size": 2581489,
+      "reason": "已完成任务的额外截图（关键 Markdown 引用继续保留）",
+      "sha256": "e09967465b17df76363811433955b12a409be58ddcef579790806e00658a28fb"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-19-ios-section-request-states/implementation/phone/section-errors-friends-recovered.png",
+      "size": 2889916,
+      "reason": "已完成任务的额外截图（关键 Markdown 引用继续保留）",
+      "sha256": "5be00e5378633a5d646daf17efd2cec2200ab60127dcde9bd1405021a82794aa"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-19-ios-section-request-states/implementation/phone/section-errors-phone-narrow-en-light.png",
+      "size": 729944,
+      "reason": "已完成任务的额外截图（关键 Markdown 引用继续保留）",
+      "sha256": "54dfd21a62b9842faa3d8003167bfa4adadf4eff3a9a228203bb8baf79fc2387"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-19-ios-section-request-states/implementation/phone/section-errors-installed-storage.png",
+      "size": 3117942,
+      "reason": "已完成任务的额外截图（关键 Markdown 引用继续保留）",
+      "sha256": "2299e63efabf524cbb7a3d46b7abb026c05ad53e74b9c4c34653ddc659e42a98"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-19-ios-section-request-states/implementation/phone/section-errors-friends-initial.png",
+      "size": 2913376,
+      "reason": "已完成任务的额外截图（关键 Markdown 引用继续保留）",
+      "sha256": "e7aa1d0b229b7fbc9b293274fba3fd619b2a078ec3879ec58727a32e425e6acb"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-19-ios-section-request-states/implementation/phone/section-errors-page-en-accessibility.png",
+      "size": 730208,
+      "reason": "已完成任务的额外截图（关键 Markdown 引用继续保留）",
+      "sha256": "f9c89239c123dca9926f12f184cea61d4456c5118634fe54141ffe9ebfa1bb80"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-19-ios-section-request-states/implementation/phone/section-errors-installed-recovered.png",
+      "size": 3089596,
+      "reason": "已完成任务的额外截图（关键 Markdown 引用继续保留）",
+      "sha256": "adc36e30b7c378e454bbb99ae2e7bc1ca90842cf79e2cecdb258cc6815ee4d97"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-19-ios-section-request-states/implementation/phone/section-errors-phone-narrow-zh-light.png",
+      "size": 712270,
+      "reason": "已完成任务的额外截图（关键 Markdown 引用继续保留）",
+      "sha256": "487a79da6bcc2a35280f3fae1a9b6e12dc5a313e094f51e7fdab9569994062a2"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-19-ios-section-request-states/implementation/phone/section-errors-cloud-source.png",
+      "size": 3000494,
+      "reason": "已完成任务的额外截图（关键 Markdown 引用继续保留）",
+      "sha256": "1f03ee2225c419da7e64539a36d634101260cb49ee03e3771c7a091e0f76b2cd"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-19-ios-section-request-states/implementation/phone/section-errors-phone-en-accessibility.png",
+      "size": 1023976,
+      "reason": "已完成任务的额外截图（关键 Markdown 引用继续保留）",
+      "sha256": "14b6e7d3560c97f81a82a0e75e15a7d63cc9385dc06816cfd7acfcbd54ef3d89"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-19-ios-section-request-states/implementation/phone/section-errors-cloud-recovered.png",
+      "size": 2998768,
+      "reason": "已完成任务的额外截图（关键 Markdown 引用继续保留）",
+      "sha256": "3f64ec5784e58fefb6fbc4c5088ec9496a89acbae2d3652b3c6a17d53d1edc58"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-19-ios-section-request-states/implementation/continuation/source-hashes.json",
+      "size": 9484,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "345d7f46da363cb5725eff1539962f6f847b3f3b516b01831c0eb8a7a871415a"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-19-ios-section-request-states/implementation/continuation/concurrent-update.json",
+      "size": 636,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "3fb7ea68817d780111c37f54e6001b2a35b3c2d6a2ab4c89ecbba9f2b11bf580"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-19-ios-section-request-states/implementation/continuation/checks.json",
+      "size": 4870,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "a75d72a325671559c54d69e4e4d7bda8cbebf3c8518959ee0c3ef7ae57b06458"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-19-ios-section-request-states/implementation/continuation/cleanup.json",
+      "size": 757,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "c0e1dc2c468da5d375361860fb9f373219f621ba857a77304cbbc0f7f560979d"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-19-ios-section-request-states/implementation/continuation/inventory.json",
+      "size": 5352,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "83bb958985cd15a4eb8752b9e296d44338a23e888fade844a80d7b03aa1332b2"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-19-ios-section-request-states/implementation/ipad/section-errors-friends-recovered.png",
+      "size": 3517117,
+      "reason": "已完成任务的额外截图（关键 Markdown 引用继续保留）",
+      "sha256": "8d7fba96e51c8bdd6b15603498707f80b57488ee15fe4dd29ad4f39a551333c0"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-19-ios-section-request-states/implementation/ipad/section-errors-installed-storage.png",
+      "size": 3670612,
+      "reason": "已完成任务的额外截图（关键 Markdown 引用继续保留）",
+      "sha256": "f74e066b98e231eec9accfe531940b5cb9237f9729cde58e8c7ef45057ade711"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-19-ios-section-request-states/implementation/ipad/section-errors-friends-initial.png",
+      "size": 3552114,
+      "reason": "已完成任务的额外截图（关键 Markdown 引用继续保留）",
+      "sha256": "999df845480aeb97438a2f6dd95a0211bd45713ea0562b2e862e0c9c89041196"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-19-ios-section-request-states/implementation/ipad/section-errors-installed-recovered.png",
+      "size": 3677573,
+      "reason": "已完成任务的额外截图（关键 Markdown 引用继续保留）",
+      "sha256": "6a1d7a094cb3b83472854f4979e3446d41f4a6624f18e2f4318628b70ce06fbe"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-19-ios-section-request-states/implementation/ipad/section-errors-cloud-source.png",
+      "size": 3582435,
+      "reason": "已完成任务的额外截图（关键 Markdown 引用继续保留）",
+      "sha256": "dfb622100613d9a565e1cdd77432f4c930d8a079e0df770ee25b487b7fe44a2b"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-19-ios-section-request-states/implementation/ipad/section-errors-cloud-recovered.png",
+      "size": 3565801,
+      "reason": "已完成任务的额外截图（关键 Markdown 引用继续保留）",
+      "sha256": "ad6708073fb4e6fe7d4eeb67a5154ae3faf27c07995a4a85a92f14ca1c02a0d3"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-25-ios-dungeons-touch-engine/shared-source-snapshots/iosapp/XBXRCTests/SavedOfficialTouchLayoutTests.swift",
+      "size": 62304,
+      "reason": "已完成任务的源码副本",
+      "sha256": "9d5f2c80383e9d75a128ea33fe0d773e32dcb5607a0a2146cb55446f6c9acce1"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-25-ios-dungeons-touch-engine/shared-source-snapshots/iosapp/XBXRCUITests/SavedOfficialTouchLayoutInteractionTests.swift",
+      "size": 27390,
+      "reason": "已完成任务的源码副本",
+      "sha256": "357f680153f5a3e7986c21fe87f51d3b891a58444ef8af922d3c43a00cacc1fc"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-25-ios-dungeons-touch-engine/shared-source-snapshots/iosapp/XBXRC/App/OfficialTouchLayoutsUITestFixtures.swift",
+      "size": 13808,
+      "reason": "已完成任务的源码副本",
+      "sha256": "271e5a8ab2ad4336d53af379eec1f1749ee40391272b881b25a7f05f5f5e84d3"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-25-ios-dungeons-touch-engine/shared-source-snapshots/iosapp/XBXRC/Features/TouchControls/OfficialTouchLayoutsView.swift",
+      "size": 18495,
+      "reason": "已完成任务的源码副本",
+      "sha256": "9b87707c872bfeba48d0580ae23af4371af60630a224fe57b25a596b34596c83"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-23-ios-streaming-safe-area/final/ipad-streaming-safe-touch-landscape-right.png",
+      "size": 5179685,
+      "reason": "已完成任务的额外截图（关键 Markdown 引用继续保留）",
+      "sha256": "6ed4969ca2489a156384f25e7b6dc0c4940623d5677c7347b4fd156ee43826b6"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-23-ios-streaming-safe-area/final/iphone-streaming-two-rails-portrait.png",
+      "size": 2985114,
+      "reason": "已完成任务的额外截图（关键 Markdown 引用继续保留）",
+      "sha256": "96aa995322eb3c005c05caa46a54b87ba458416d33202cceedfc6242b5b1f089"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-23-ios-streaming-safe-area/final/ipad-streaming-safe-menu-landscape-right.png",
+      "size": 5217956,
+      "reason": "已完成任务的额外截图（关键 Markdown 引用继续保留）",
+      "sha256": "31f0ac457f61885b4864a0d88b1da0c927884714a1dd97907cc35ecc88c43722"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-23-ios-streaming-safe-area/final/iphone-streaming-safe-menu-landscape-right.png",
+      "size": 2987649,
+      "reason": "已完成任务的额外截图（关键 Markdown 引用继续保留）",
+      "sha256": "d14ea5d133065d6224fc3f9ec60a949b8244f82e48d56e9da70ca0ce051219f2"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-23-ios-streaming-safe-area/final/iphone-streaming-safe-touch-landscape-right.png",
+      "size": 2948538,
+      "reason": "已完成任务的额外截图（关键 Markdown 引用继续保留）",
+      "sha256": "ceb3458e9b04f330a798de4e3891dd5a5ae1d9fc90453cfbcf71c5600dab4759"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-23-ios-streaming-safe-area/final/ipad-streaming-safe-touch-landscape-left.png",
+      "size": 5167502,
+      "reason": "已完成任务的额外截图（关键 Markdown 引用继续保留）",
+      "sha256": "74f5075a323d71fffebbe241e9195493ab3d47c034b253c9236f551c317643cb"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-23-ios-streaming-safe-area/final/iphone-streaming-safe-touch-landscape-left.png",
+      "size": 2943914,
+      "reason": "已完成任务的额外截图（关键 Markdown 引用继续保留）",
+      "sha256": "b1c84e77791b4acacf25b6743c69469224e2fbfaa05b9c31fbb1afcc8854042b"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-25-ios-tak-completeness/screenshots/tak-community-preview.png",
+      "size": 137995,
+      "reason": "已完成任务的额外截图（关键 Markdown 引用继续保留）",
+      "sha256": "f32724576d07a18c33fc74eefafb2b12bb10ea723fdc0b85b4b34caa38ed8359"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-25-ios-tak-completeness/baseline/Cargo.lock",
+      "size": 186625,
+      "reason": "已完成任务的源码副本",
+      "sha256": "f0c47b1cea7659ed03fff12f95fa38b709ee6352e144a92089a475c83ee25b33"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-25-ios-tak-completeness/baseline/docs/project-task.md",
+      "size": 170877,
+      "reason": "已完成任务的源码副本",
+      "sha256": "f15bacb5dd10427407070ba341af7dcc623ffe0516b24c7a7ab7a84a9caf171a"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-25-ios-tak-completeness/baseline/iosapp/XBXRCTests/TouchLayoutTests.swift",
+      "size": 50777,
+      "reason": "已完成任务的源码副本",
+      "sha256": "e305ccb81b0ec6c45add9f58e0f437f1096b8e612088e130d1cae2398f1a880c"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-25-ios-tak-completeness/baseline/iosapp/XBXRCTests/SavedOfficialTouchLayoutTests.swift",
+      "size": 62304,
+      "reason": "已完成任务的源码副本",
+      "sha256": "9d5f2c80383e9d75a128ea33fe0d773e32dcb5607a0a2146cb55446f6c9acce1"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-25-ios-tak-completeness/baseline/iosapp/XBXRCUITests/SavedOfficialTouchLayoutInteractionTests.swift",
+      "size": 27390,
+      "reason": "已完成任务的源码副本",
+      "sha256": "357f680153f5a3e7986c21fe87f51d3b891a58444ef8af922d3c43a00cacc1fc"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-25-ios-tak-completeness/baseline/iosapp/XBXRC.xcodeproj/project.pbxproj",
+      "size": 90802,
+      "reason": "已完成任务的源码副本",
+      "sha256": "8435f0c44b2ef7914f660efa53761726a05845e7acecd17f0a345f4c9393eedc"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-25-ios-tak-completeness/baseline/iosapp/XBXRC/App/OfficialTouchLayoutsUITestFixtures.swift",
+      "size": 13808,
+      "reason": "已完成任务的源码副本",
+      "sha256": "271e5a8ab2ad4336d53af379eec1f1749ee40391272b881b25a7f05f5f5e84d3"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-25-ios-tak-completeness/baseline/iosapp/XBXRC/Resources/Info.plist",
+      "size": 2121,
+      "reason": "已完成任务的源码副本",
+      "sha256": "dd5ac8b112124eb30a052dfc56d6ac800e9a62aabd7460a549c78590c56e37f5"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-25-ios-tak-completeness/baseline/iosapp/XBXRC/Features/TouchControls/TouchInputAccumulator.swift",
+      "size": 17360,
+      "reason": "已完成任务的源码副本",
+      "sha256": "74a3f6aaa2e1295e161ce14c34fd66ceede5654f4ef39b98b3fc1abb9120029b"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-25-ios-tak-completeness/baseline/iosapp/XBXRC/Features/TouchControls/TouchLayout.swift",
+      "size": 8574,
+      "reason": "已完成任务的源码副本",
+      "sha256": "628e7896cceb85172785c1c31834772ba89b22c8061d5ad1a4f648f9ef66fcc3"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-25-ios-tak-completeness/baseline/iosapp/XBXRC/Features/TouchControls/TouchLayoutNormalizer.swift",
+      "size": 22663,
+      "reason": "已完成任务的源码副本",
+      "sha256": "d77df9cc51d21b3e936813ab98f27bd0fed5bc308854333a08f2de68da9eb822"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-25-ios-tak-completeness/baseline/iosapp/XBXRC/Features/TouchControls/TouchControlRuntime.swift",
+      "size": 14631,
+      "reason": "已完成任务的源码副本",
+      "sha256": "fbdf1be59a467a564c6127942e985fe7dc567041bf1a8957ba879eae39f0cc97"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-25-ios-tak-completeness/baseline/iosapp/XBXRC/Features/TouchControls/OfficialTouchLayoutModels.swift",
+      "size": 4871,
+      "reason": "已完成任务的源码副本",
+      "sha256": "80a5c03f70123e1775f38f81e472ca09f4b0c25d1f810632bf0a00456f1fcd76"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-25-ios-tak-completeness/baseline/iosapp/XBXRC/Features/TouchControls/TouchLayoutSurface.swift",
+      "size": 34680,
+      "reason": "已完成任务的源码副本",
+      "sha256": "15f3b1a08c2175cbff340242854a2b60442f4348ba4293b0c338985744ceb911"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-25-ios-tak-completeness/baseline/iosapp/XBXRC/Platform/Streaming/StreamInputSession.swift",
+      "size": 16854,
+      "reason": "已完成任务的源码副本",
+      "sha256": "0ca6efe1948df2c6619e4d0f97ec4d6b84bdc9bdd78fde080053956653eb3655"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-25-ios-tak-completeness/baseline/iosapp/XBXRC/Platform/Streaming/XboxStreamDataChannels.swift",
+      "size": 29109,
+      "reason": "已完成任务的源码副本",
+      "sha256": "dc687466c416966563b2121eceddffd9560ac65282e16b0dd0f89009cb254c00"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-25-ios-tak-completeness/baseline/iosapp/XBXRC/Platform/Streaming/IOSStreamInputProtocol.swift",
+      "size": 13314,
+      "reason": "已完成任务的源码副本",
+      "sha256": "0bbf0c6e0d98c9996e60ca7eaf557cf0f6ca92c70d6b34406318d6e2a1c2252d"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-25-ios-tak-completeness/baseline/iosapp/XBXRC/Platform/Streaming/TouchGamepadOverlay.swift",
+      "size": 2266,
+      "reason": "已完成任务的源码副本",
+      "sha256": "562f8b7c81ad1fc8479947fae7e1b7f41eba6b66a5db6bb1e4f207a2fb97bada"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-25-ios-tak-completeness/baseline/iosapp/XBXRC/Platform/Streaming/StreamingTouchLayoutController.swift",
+      "size": 19644,
+      "reason": "已完成任务的源码副本",
+      "sha256": "d6c02de05534b19a96eb677304c26268c55a2ceac7234b2ffe457982098129e9"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-25-ios-tak-completeness/baseline/iosapp/XBXRC/Platform/RustBridge/Generated/xbox_ios_bridge.modulemap",
+      "size": 146,
+      "reason": "已完成任务的源码副本",
+      "sha256": "1a0832d0eb0a665e811cbd5db226af8d4ec1627adef069d1312a5301c8ada03a"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-25-ios-tak-completeness/baseline/iosapp/XBXRC/Platform/RustBridge/Generated/xbox_ios_bridgeFFI.h",
+      "size": 68658,
+      "reason": "已完成任务的源码副本",
+      "sha256": "2658358ac11dc59ca37a8dd4f2bcbeea080b2d62d8c5cc7a786647f79a722627"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-25-ios-tak-completeness/baseline/iosapp/XBXRC/Platform/RustBridge/Generated/xbox_ios_bridge.swift",
+      "size": 311330,
+      "reason": "已完成任务的源码副本",
+      "sha256": "28552cbf10a4623ea00ade57c587f1e7c6d614102ad5ccbbfffe6def9d3777ad"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-25-ios-tak-completeness/baseline/crates/xbox-touch-layouts/Cargo.toml",
+      "size": 435,
+      "reason": "已完成任务的源码副本",
+      "sha256": "1d9633df4597ae17a906c9d608c57b2b218276150e19d47ee3b5ea3d963695ac"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-25-ios-tak-completeness/baseline/crates/xbox-ios-bridge/src/streaming.rs",
+      "size": 90137,
+      "reason": "已完成任务的源码副本",
+      "sha256": "53c7e95a152a9ee67902237d650843061770b3cf828037ae944c15fefea7abc6"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-25-ios-tak-completeness/baseline/crates/xbox-ios-bridge/src/touch_layouts/mod.rs",
+      "size": 8539,
+      "reason": "已完成任务的源码副本",
+      "sha256": "6935653e9cc9dd4aa721739e58c7aa04bc0dd4d606236de866a089163787dff2"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-25-ios-tak-completeness/baseline/crates/xbox-touch-layouts/src/lib.rs",
+      "size": 1004,
+      "reason": "已完成任务的源码副本",
+      "sha256": "23e6483a55b0bb6bcc94b08c018605136955ab4effd0a864c09387265b8fe671"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-25-ios-tak-completeness/baseline/crates/xbox-touch-layouts/src/bundle.rs",
+      "size": 8652,
+      "reason": "已完成任务的源码副本",
+      "sha256": "3fd7df244373a7e2020e7ea51f55273ec4da2ac94a3b59c933dcd6291ca291ef"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-25-ios-tak-completeness/baseline/crates/xbox-streaming-protocol/src/lib.rs",
+      "size": 377,
+      "reason": "已完成任务的源码副本",
+      "sha256": "91105c8403873fb9d8c6e3e16c3782b088e0f9e3ceee8d93de6365747f2e36ff"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-25-ios-tak-completeness/baseline/crates/xbox-streaming-protocol/src/stream_data_channel.rs",
+      "size": 6543,
+      "reason": "已完成任务的源码副本",
+      "sha256": "8d8d932d8ab233f9a30a7934be46570366102641bb05374a72cd4031e0c0b478"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-xhome-mac-trace-analysis/latest-trace/source-hashes.json",
+      "size": 796,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "57dd21563473908aedc3328062fd25c098e8f3ad5eb4e70eb98f466b8e2e1a2d"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-xhome-mac-trace-analysis/latest-trace/input.json",
+      "size": 593,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "b952a6afeb2d787bb3d5da652c0bdcd33e0812fc701b4e96a5e49443669d040e"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-xhome-mac-trace-analysis/latest-trace/cleanup.json",
+      "size": 821,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "f4ff685d43a43c46b70b39840c9c30f90335e84dcd6ab34768327f98702d7a22"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-xhome-mac-trace-analysis/latest-trace/artifact-manifest.json",
+      "size": 1279,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "ecde679c55eafb86494431c93801252bd408f85a8e5cacac2fea329ae5b66d00"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-xhome-mac-trace-analysis/latest-trace/inventory.json",
+      "size": 40859,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "452a6ed9d2f406f285539c8913343a3d99405f4d9164faf1500b03841542ac4d"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-ios-filter-segmented-style/r2/cleanup.json",
+      "size": 447,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "b5435d71ff1cf3a0c50ce4851549995f6dd491eb4299f02dd33af1e38aed2d92"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-ios-filter-segmented-style/r2/retained-images.json",
+      "size": 3310,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "f5950f3716aaf9f0625b8c098cc506c19395dfc4a40af4d9e63e99d6ad1ddfc2"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-ios-filter-segmented-style/r2/source-checks.json",
+      "size": 449,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "98a6565ca6a57cfe2d53c7f982ec258fe9c3a4302db7f4b112cc76bffd64f0b8"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-19-ios-information-calibration/diagnostics/continuation-changes.json",
+      "size": 1043,
+      "reason": "已完成任务的过程校验与清单",
+      "sha256": "0bd509f122769336482eebaa07d92b98f7e83fd5e4fd159b2900f3e7234075c0"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-18-ios-navigation-reading/phone/reading-cloud-scrolled-header.png",
+      "size": 2260415,
+      "reason": "已完成任务的额外截图（关键 Markdown 引用继续保留）",
+      "sha256": "790ed389c323142250a3bbc154ebdcb072178b982aca453224bc6c25cc4dcf46"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-18-ios-navigation-reading/phone/reading-settings-attached-hint.png",
+      "size": 2280066,
+      "reason": "已完成任务的额外截图（关键 Markdown 引用继续保留）",
+      "sha256": "aa3ee7860620927647b486144f7e6c35b1cd8ac118a571b7d833bd176e306e25"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-18-ios-navigation-reading/phone/reading-single-host.png",
+      "size": 2282601,
+      "reason": "已完成任务的额外截图（关键 Markdown 引用继续保留）",
+      "sha256": "518b5f9d531edee666c56b30fd6a1ce2db7e3d1e162702f6cbda929ac4803358"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-18-ios-navigation-reading/phone/reading-controller-instructions.png",
+      "size": 2145797,
+      "reason": "已完成任务的额外截图（关键 Markdown 引用继续保留）",
+      "sha256": "f71afc8e9d3031d299635eabda097803c675c5e8bc0af7a40f7c42ea1d23e394"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-18-ios-navigation-reading/ipad/reading-cloud-scrolled-header.png",
+      "size": 3821862,
+      "reason": "已完成任务的额外截图（关键 Markdown 引用继续保留）",
+      "sha256": "b483593138a2775c3a5267dfac2e3c302b0e110a9e1ec2e8e1888ee4d2b9ac39"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-18-ios-navigation-reading/ipad/reading-settings-attached-hint.png",
+      "size": 3702264,
+      "reason": "已完成任务的额外截图（关键 Markdown 引用继续保留）",
+      "sha256": "1db5f8353fcc82573622d4d009b7cef439750103f92a9fa4d1b288499369a756"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-17-ios-host-hero/host-hero-offline.png",
+      "size": 2117868,
+      "sha256": "b45400a799a63ed7a0832aa3e6924ff101a3f724f60cf4d69cab146914ed9c65",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-17-ios-host-hero/preview.jpg",
+      "size": 71281,
+      "sha256": "891a1434e4d05c3146709243409f515d557772f09efe57e3ca5b223006b77927",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-17-ios-host-hero/host-hero-series-s.png",
+      "size": 2095755,
+      "sha256": "99871924007a1318c6d35b956e5bbd7d6ca9aabd65107cada6e968666b74c05f",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-17-ios-host-hero/validation.json",
+      "size": 3846,
+      "sha256": "1739e30bf12b3d5de9a3c5ff8922d70b8a302fdb0151fc7184e11e2d49edc8ae",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-17-ios-host-hero/host-hero-series-x.png",
+      "size": 2114670,
+      "sha256": "2ca2fa14c883cbb505f72fc3b10b639e9c34028e5120d687a5c07b9f61f04163",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-18-ios-touch-layout-playground/phone-forza-pedal-portrait.png",
+      "size": 426560,
+      "sha256": "69cc10ae98d9267290967ad010d41d900f8517f13db5531178a8ff84370f6c59",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-18-ios-touch-layout-playground/phone-forza-buttons-landscape.png",
+      "size": 1721918,
+      "sha256": "791f81c80ab9206edf2df57f092e8a9997413d83af941c3c1fc19a66a0e303ac",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-18-ios-touch-layout-playground/phone-generic-portrait.png",
+      "size": 418696,
+      "sha256": "d41acc99415e719fd7ebcdc096e1125ae0924e0e0afa732d40c62e8177801677",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-18-ios-touch-layout-playground/generic-transparent-surface.png",
+      "size": 40016,
+      "sha256": "a25cddf37de21ff37183759fd9582773593ade5bd391b1ddbd8462bd0d01cc0b",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-18-ios-touch-layout-playground/ipad-generic-portrait.png",
+      "size": 536465,
+      "sha256": "1fa9e54208dbd6b52d3f2dc4fa166246c5376fdf0a89b60a406d5d4e9fb9cf69",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-18-ios-touch-layout-playground/phone-generic-landscape.png",
+      "size": 1712141,
+      "sha256": "bd2a2c8f532eb5183ca6ecbe9b89b0ac85f078ed11523d179477895901b2bf1d",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-18-ios-touch-layout-playground/ipad-forza-pedal-portrait.png",
+      "size": 543381,
+      "sha256": "925ed57748b6de4fa4c620ded0f543158a5b42d3440afd4660e98e553680b261",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-18-ios-touch-layout-playground/phone-forza-sticky-landscape.png",
+      "size": 1720109,
+      "sha256": "971b5ad58e1f179418128576f872f79a9a515b81c3f9508802698dbf321460a0",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-24-ios-media-half-panels/media-video-inline-theme.png",
+      "size": 2369292,
+      "sha256": "ec7a7d1bef44e178173beb9e99c75d3b74f689bd383ccd89a9fc5a90b9244a11",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-24-ios-media-half-panels/media-video-native-fullscreen.png",
+      "size": 332492,
+      "sha256": "a173e068ac6818bf7d895da6cfc6ba4eb1a01e608097cdc5e0a50b9f47d76890",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-24-ios-media-half-panels/stream-half-picture-landscape.png",
+      "size": 2919204,
+      "sha256": "3b2407c36d0c1002a6e81ad90a36fe2b5539c5ed5ac62d2381bb8f8c632eef79",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-24-ios-media-half-panels/stream-half-rails-landscape.png",
+      "size": 2972499,
+      "sha256": "8b5ea12fd183d395f8e1ca91a6e3568b2c9828260d905ef77457b8a0a8bbbd47",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-24-ios-media-half-panels/temporary-source-restoration.json",
+      "size": 440,
+      "sha256": "5136c5ebaf3be5843f979b9e2188ccb4acf2771ecc4a46170f8281a5f0a91a2b",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-24-ios-media-half-panels/ui-smoke-probe.swift",
+      "size": 7110,
+      "sha256": "be3d2b3c10b325c281f5bd077dd7de0915f0f98030ad40dca528493694f2505c",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-24-ios-media-half-panels/fixture-server.py",
+      "size": 1527,
+      "sha256": "549fa73c33c7dd72bc73a215468f49d1063769c4be33815dc53bdd6f368f0591",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-24-ios-media-half-panels/build-test-excerpts.txt",
+      "size": 1192,
+      "sha256": "135080676e8c83379322b2b41f29bf32c1ca32a211568f3c8dadb3b3db9f9ae6",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-24-ios-media-half-panels/stream-half-layout-landscape.png",
+      "size": 2997243,
+      "sha256": "9672e6e5c774ee45d29e31dda8bf0001441850634ea45f8f3027b9765ba7c308",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-24-ios-media-half-panels/validation.json",
+      "size": 461,
+      "sha256": "cf01c638bf6b33569ee466c0bedfd38985baca7203f3f1f1d179167b7844adba",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-24-ios-media-half-panels/process-check.json",
+      "size": 240,
+      "sha256": "9266a4b3aa5c7eb0726a00e2edb6bcafe426f06c1f4e423dc8b8d68d9543ae5f",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-24-ios-media-half-panels/streaming-safe-region-3.txt",
+      "size": 79,
+      "sha256": "a3a415bd483537ce8a8b45a40392a9945a385c426f961564328a6127e0736b73",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-24-ios-media-half-panels/media-download-half-progress.png",
+      "size": 2134839,
+      "sha256": "dbcebfca7198983d56df0953ac4a9e000440f89098992043618955a35b161717",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-24-ios-media-half-panels/streaming-safe-region-1.txt",
+      "size": 79,
+      "sha256": "4fd236e7d60f60d628f2a19cf9ec21916eb2392d942a17750c8ce27d844afbf8",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-ios-trace-completeness-audit/source-verification.json",
+      "size": 1407,
+      "sha256": "658e01712d73eac3541ff94453a6bc9fdc945233ab4dec9cfd2beb8bb120a272",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-ios-trace-completeness-audit/WriterAudit.swift",
+      "size": 7004,
+      "sha256": "f1da9829ad077ce01d5dd743eb4aa3fbc14956c9a68def9d8b2f1eba80f4610e",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-ios-trace-completeness-audit/TelemetryAudit.swift",
+      "size": 9454,
+      "sha256": "f48d552fcf98a4d66e47fb28b4780ffdee1f375675a6b2daf76c8f51e70531ff",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-ios-trace-completeness-audit/analyzer-probes.json",
+      "size": 548,
+      "sha256": "9f3b8bec08c4916f98422e8c94e50708624897e338a13d6a18f6f02963ad8864",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-ios-trace-completeness-audit/telemetry-probe.json",
+      "size": 107,
+      "sha256": "600047239f242b6f723d4a32bf41087be847992b9e5eb51c66c0756b33c87461",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-ios-trace-completeness-audit/adverse-core-fixture.jsonl",
+      "size": 10702,
+      "sha256": "d31d20e347fd53357dae07434390c22a713fa9f60ff5c1e2afb034eda6c5d8b7",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-ios-trace-completeness-audit/writer-probes.json",
+      "size": 935,
+      "sha256": "4fc1b2f75bbdefb08a3d7df921be135c00c8b66104650c9195168579077a6fb8",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-ios-trace-completeness-audit/adverse-core-gate.json",
+      "size": 21776,
+      "sha256": "e320a25d9c19b0024e825430a13aeb4a1ae3d1a7c4b8079d35670452f8a0fbfc",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-ios-trace-completeness-audit/validation.json",
+      "size": 1468,
+      "sha256": "b9c0da6cdfda60a366bbdea78a9bf9660d2639e050b74737fb9e951dc7c12f69",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-ios-gamepad-input-only/boundary.txt",
+      "size": 40,
+      "sha256": "b01cc4d83d354e9f1a622e1e35537e8edadd48b69c1a2f73e6dca49f82a4a571",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-ios-gamepad-input-only/source-audit.json",
+      "size": 559,
+      "sha256": "b6d17ded4db745b60fe39998b94dad6628c5c75f199e9c1cc382c152156c5462",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-ios-gamepad-input-only/frontend-lint.txt",
+      "size": 19,
+      "sha256": "af96fb4719e5f2363e9cfe2217ae9b8742a397194be30b372eeca0bcd2f8d237",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-ios-gamepad-input-only/source-sha256.json",
+      "size": 1390,
+      "sha256": "cb0dffbb76e16b9fd9872eb0a13812ce492f04a9a32d386a0e837d7a5d4c6ec5",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-ios-gamepad-input-only/controller-mobile-input-mapping.png",
+      "size": 2845901,
+      "sha256": "35b7013ad16459df3e9135b9bec32395cf512409fac7b355b81108c4abb3f9e8",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-ios-gamepad-input-only/controller-mobile-input-touch.png",
+      "size": 2750031,
+      "sha256": "71b995c9de20f3026e9c0390472084cf9eb41203b568cd659c09ec573218b652",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-ios-gamepad-input-only/validation.json",
+      "size": 494,
+      "sha256": "c372e9ccbc5e6cd1ffc9ed5fa477cb9133dd2c9c1d9f9be39d341cf7d04e2771",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-ios-gamepad-input-only/diff-check.txt",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-ios-gamepad-input-only/swift-lint.txt",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-12-cloud-refresh-and-filters/source.json",
+      "size": 435,
+      "sha256": "be7245feebe0d922e8d840e04cc281cf54b6e7b1971cd636ebd62e512764cc29",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-12-cloud-refresh-and-filters/results.json",
+      "size": 356,
+      "sha256": "b02ae7ac766f28d28713ac7ba74b7138b88937fd0c6d4a8d7c65ebfe5a5cac9a",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-18-ios-navigation-reading/final-preview.jpg",
+      "size": 90847,
+      "sha256": "524da092e3ff9c4504e519ed0e9c7743770fccf486b06cd51f1872bfe232105a",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-18-ios-navigation-reading/ipad-header-before-after.jpg",
+      "size": 60087,
+      "sha256": "9db47c36677a238e8195bd83d790632580bba0c1c704b91ace3bdebbe4ccd9e2",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-18-ios-navigation-reading/validation.json",
+      "size": 12759,
+      "sha256": "c824234108d70cb49e6db84547d1df661c716758fc6cd48afd94effb55de806a",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-17-ios-information-density/preview.jpg",
+      "size": 101252,
+      "sha256": "e2d6f75bbdfa60d2a815a27d8701e5d7b97ac7840c26b1d118d2b00b6b9db151",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-17-ios-information-density/play-preview.jpg",
+      "size": 81054,
+      "sha256": "cedfd3799aee3112c93f14726a5f85a898370e6d6762e10bc89f8ad8391bf25e",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-17-ios-information-density/phone-preview.jpg",
+      "size": 80456,
+      "sha256": "285cf46b5f3f6416e2098057982217345fea4f2fa1b7ae3a789ab78f839de1d5",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-24-ios-pc-http-parity-audit/post-snapshot-drift.json",
+      "size": 2730,
+      "sha256": "5d04127084a7d313b26acd0d38f7b22b93d21e80a54eac6d2d1a839642741f7d",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-24-ios-pc-http-parity-audit/validation.json",
+      "size": 10068,
+      "sha256": "985525453edf19805fd66a049faabf6ee592c93e33ccb899c05becade37b6a57",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-24-ios-pc-http-parity-audit/closure-verification.json",
+      "size": 7909,
+      "sha256": "2a7817b646469a203681d091f632c8b8c4a2a763416c40ef5a70b23e96d9cfca",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-ios-trace-reliability/final-source.json",
+      "size": 1284,
+      "sha256": "d318c46702da98a9a223b4366e321c88dd94711bde93c6a21791a73ca9e631ff",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-ios-trace-reliability/validation.json",
+      "size": 2848,
+      "sha256": "037afbbe1c79165788c53dfeb960df85c7f25697b750e1922850f6790b0a266a",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-23-ios-launch-dark-mode/phone-app-light.png",
+      "size": 111834,
+      "sha256": "7a325323f1a7a6cbdf6c58833c441268b45084a0af47eb5158155e865b7e807e",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-23-ios-launch-dark-mode/phone-app-dark.png",
+      "size": 120039,
+      "sha256": "5c2f02617c24a8b45012e308cc10eb9d21880682cf889dd576b86c6d56c13e36",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-23-ios-launch-dark-mode/tablet-app-light.png",
+      "size": 128972,
+      "sha256": "ba73f426998210b75ac443510daec033879f895eabaf68f98d7a869baea35eb0",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-23-ios-launch-dark-mode/tablet-app-dark.png",
+      "size": 136249,
+      "sha256": "6094859039e38be24f63d3002b38e22e294780b59b801fab36a49b61bcddca42",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-23-ios-launch-dark-mode/validation.json",
+      "size": 7970,
+      "sha256": "501f5a4b79cb78c3d703cd04d790e2f77050f5acb1320233fd71702a7594a8ae",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-23-ios-launch-dark-mode/phone-system-light.png",
+      "size": 121531,
+      "sha256": "3124dda9af84f9ae3d223d1d43780210693187a9931ba097df31e3c257de354a",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-23-ios-launch-dark-mode/phone-system-dark.png",
+      "size": 130293,
+      "sha256": "cf227838fb5229a8e128aa80b3aea921b2eff83bd23ef183e4b844b6f0f30a06",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-24-ios-refresh-stream-detail/installed-detail-title-action.png",
+      "size": 2994753,
+      "sha256": "6b973fc25581b910b2dafa5131a06f857febee0a0196cb4b90ae7c1c1cb78ef5",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-24-ios-refresh-stream-detail/streaming-quick-left.png",
+      "size": 2941649,
+      "sha256": "dd4ae57ecae9aee59b706e9f392a80ad25424fbee425d097327e6aa51688faca",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-24-ios-refresh-stream-detail/temporary-probe-restoration.json",
+      "size": 297,
+      "sha256": "d24d15205c7c168bf0e676a8f21fad9960ee553b5cfb2b75d6921a489c565353",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-24-ios-refresh-stream-detail/initial-test-excerpts.txt",
+      "size": 1365,
+      "sha256": "2c3ca0b750434317b6301e4161170df744b84b65dfc56593893e189a248db9d6",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-24-ios-refresh-stream-detail/streaming-quick-right.png",
+      "size": 2945484,
+      "sha256": "ab7338c271236d1eccb5d4d023a211699062e9d6f2cde79ccc8f0909abaa7774",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-24-ios-refresh-stream-detail/streaming-region-left.txt",
+      "size": 79,
+      "sha256": "a3a415bd483537ce8a8b45a40392a9945a385c426f961564328a6127e0736b73",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-24-ios-refresh-stream-detail/refresh-system-only.png",
+      "size": 841429,
+      "sha256": "8a8a304e7e0e5367833d25c5ea91f9b521fc393f64c3747a992f020077f4bf93",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-24-ios-refresh-stream-detail/native-refresh-locale-smoke.swift",
+      "size": 8808,
+      "sha256": "2669353aa43e6db72e9f1401ffe7f3e71b46d5ac1279427073526206d0067d14",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-24-ios-refresh-stream-detail/streaming-region-right.txt",
+      "size": 79,
+      "sha256": "8fbd92d2accb5933c1554bbd20843a1efdc2aa933e7d188659c06914ca43df81",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-24-ios-refresh-stream-detail/installed-detail-configured-chinese.png",
+      "size": 932870,
+      "sha256": "23dc3e20aa1c2bbd6def673b7c6b24c5a2f534f7b4a7d801268a7994ce7b1a57",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-24-ios-refresh-stream-detail/native-final-test-excerpts.txt",
+      "size": 894,
+      "sha256": "a6c8f89ab876d75dfaddd39a9e99fb48d21c6468b4984c686d0deddeed8f95fd",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-ios-streaming-panels-touch-parity/boundary.txt",
+      "size": 40,
+      "sha256": "b01cc4d83d354e9f1a622e1e35537e8edadd48b69c1a2f73e6dca49f82a4a571",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-ios-streaming-panels-touch-parity/frontend-lint.txt",
+      "size": 19,
+      "sha256": "af96fb4719e5f2363e9cfe2217ae9b8742a397194be30b372eeca0bcd2f8d237",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-ios-streaming-panels-touch-parity/source-sha256.json",
+      "size": 2316,
+      "sha256": "be598e81a9add300f8453c1fc0315beb951712ec91b8a08327f4b0e328d878c8",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-ios-streaming-panels-touch-parity/validation.json",
+      "size": 765,
+      "sha256": "2519ff1ec5a35a608b1de17b2cfd9acda6f3fa51dddb08267d9ffaf04e375dfb",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-ios-streaming-panels-touch-parity/sampling-pressure-replay.json",
+      "size": 1357,
+      "sha256": "895fc1828515dde78b4ad504b4dddb4a02fa43dd170564c7d1a21aa1c1ef2b74",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-ios-streaming-panels-touch-parity/diff-check.txt",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-ios-streaming-panels-touch-parity/swift-lint.txt",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-23-ios-ui-loading-density/native-render-probe.swift",
+      "size": 8199,
+      "sha256": "5ba8fdb286ef5c6e7d72696ee4abb882967f8dc93e2e6f1cd6697dde52ec07c4",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-23-ios-ui-loading-density/temporary-source-restoration.json",
+      "size": 621,
+      "sha256": "804cfb834396f94d92e5068852dbddb9a7bd582df96350eb7f5729e8653a1835",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-23-ios-ui-loading-density/accepted-tests.txt",
+      "size": 1218,
+      "sha256": "8f30766f5dc12f15196ab5bb8cb8f6cd17feae42e4a2970b60ecb6f5439a8bd9",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-23-ios-ui-loading-density/validation.json",
+      "size": 1082,
+      "sha256": "3ada048246445fff177ac6825babd42ced36f469aea6755c17258ed1bbbb8801",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-19-ios-information-calibration/ipad-settings-navigation.png",
+      "size": 4777067,
+      "sha256": "21c6e0b0c7f98deee766a492644144129e5512ee2b07357503b411fd3a8d2c6c",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-19-ios-information-calibration/accessibility-content-tabs.png",
+      "size": 1056059,
+      "sha256": "1ac26017b218d82606b0d7a9e48238017b87f8d0ddf20ddbe865a3d2af003b46",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-19-ios-information-calibration/accessibility-input-history.png",
+      "size": 967635,
+      "sha256": "60326afbebc384060b4218390c2eefa7fbf681003452b09ea50204f84fa25469",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-19-ios-information-calibration/ipad-cloud-tools.png",
+      "size": 4774368,
+      "sha256": "6da0efcde6cf9124377057af19cd03251806fbf0e1bdf3af9df6d33fad012b99",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-19-ios-information-calibration/phone-controller-input.png",
+      "size": 2867320,
+      "sha256": "ca55dfa6eecf0b3603d0c960bd32e31eb3adbb8b7be0473bfe80e1151ed3e12e",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-19-ios-information-calibration/preview.jpg",
+      "size": 163795,
+      "sha256": "b196733aa5681dd9e7d040bc3033300dc778f53001995a84dfa6d4ffcbbddf1f",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-19-ios-information-calibration/phone-cloud-tools.png",
+      "size": 2746561,
+      "sha256": "379fb6268a0f7dc32428e99ab098350f07a2afcc5631e5f112019fc4c1cf1d64",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-19-ios-information-calibration/phone-achievements.png",
+      "size": 2771293,
+      "sha256": "fe0631f372cbd7a9038b9a1ec6bb603c8ab665fae198b764916107337658f0bd",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-19-ios-information-calibration/phone-controller-card.png",
+      "size": 2916391,
+      "sha256": "01ee5875f082e172c57ccea273440a63aec88d54384627c8ce510f64e703e1a6",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-19-ios-information-calibration/phone-cloud-detail-dark.png",
+      "size": 1012022,
+      "sha256": "a846057808eae7acf61786757139e747a96b363eb9134f24e932432a5b8aaed1",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-19-ios-information-calibration/validation.json",
+      "size": 541,
+      "sha256": "a20a4b0215c1cb04dc3d7354ff7957ef29555743d7d90ab243bc4a3c7620b73a",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-19-ios-information-calibration/ipad-friends.png",
+      "size": 4980098,
+      "sha256": "815535abc0f7d10fa81c8360a83aad19eb382e6f79d30e22b55f2bd58bf832d3",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-19-ios-information-calibration/ipad-cloud-detail-dark.png",
+      "size": 2433709,
+      "sha256": "9ccf031bdbd2f0b2c777f126b7dbc78db718590422e1a1a903a822890c2494f6",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-24-ios-banner-header-consistency/banner-game-phone-light.png",
+      "size": 785315,
+      "sha256": "058f1540d5a3426040f2a0975cc7620d6b714853fb8490e899c04319d3842b4e",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-24-ios-banner-header-consistency/banner-console-dark.png",
+      "size": 749237,
+      "sha256": "5882807f74fbf8c4f30194fecedaccb23eefd49ad784ad9a63e273728d38a2c2",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-24-ios-banner-header-consistency/temporary-source-restoration.json",
+      "size": 390,
+      "sha256": "c8aac67fa618b4ff855fba85e524d32a296acfe802c71015c2651a1991bccfcc",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-24-ios-banner-header-consistency/banner-game-landscape-dark.png",
+      "size": 834497,
+      "sha256": "dcdaccd0f534a448069d059c1e36166fceba842341d7e97f5f1fbda7f93d5c99",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-24-ios-banner-header-consistency/banner-game-phone-dark.png",
+      "size": 869171,
+      "sha256": "23a4bb85fa2f601869beef195860c4776fce0275d05d0628b2baab8c5e646840",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-24-ios-banner-header-consistency/build-test-excerpts.txt",
+      "size": 987,
+      "sha256": "788864e0efe950f8dd7835577d54871cf69fb0e76500618bad9e67b20b2308e3",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-24-ios-banner-header-consistency/xcode-finalization-excerpt.txt",
+      "size": 6212,
+      "sha256": "9314e1c85f6b6d2cdaa0c3ab41d9b75e3d691af0d3526cea7334be1003db39e7",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-24-ios-banner-header-consistency/banner-cloud-dark.png",
+      "size": 941586,
+      "sha256": "d416c5fd49bfb504f707fcd733e589789b2d6c40895cb574a496839488dd8237",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-24-ios-banner-header-consistency/priority-game-overview.png",
+      "size": 3030881,
+      "sha256": "a77a2183e133a1f29361cb2d1ba09b9baa570b8e8bea822ce0562b74078bbbf0",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-24-ios-banner-header-consistency/priority-game-album-empty.png",
+      "size": 2821021,
+      "sha256": "5f08625186107ceae25f6a1bf170f0902abfcf52f14354058f64cce295fe71f4",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-24-ios-banner-header-consistency/validation.json",
+      "size": 1538,
+      "sha256": "16aba1355741e7c3e183d7b8951e1ba912c8c8a08624eff4578761ef267ad3a6",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-24-ios-banner-header-consistency/banner-profile-returned-dark.png",
+      "size": 861581,
+      "sha256": "07adad065cd902f38c1ed4717d6536c185b037f730e7fde9d6150e9132f35986",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-24-ios-banner-header-consistency/initial-navigation-transition.png",
+      "size": 886830,
+      "sha256": "3e1e916adfbff7f53ec0e4e84ecdddf04b032915d8dc0669aff8ac7247f9be0c",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-24-ios-banner-header-consistency/native-banner-smoke.swift",
+      "size": 10305,
+      "sha256": "4bb9b1808d3eaaf2f69adbc0c67e757a664a77f8a120a4688c360d0a33e249d7",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-24-ios-banner-header-consistency/banner-profile-dark.png",
+      "size": 862665,
+      "sha256": "30e8c77fb4255dd5969a4b38f310bdcd16b0cdb97929564f425d6144f288e90f",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-09-gamepad-focus-action-completion/sample.mp4",
+      "size": 152441,
+      "sha256": "8750382cd678ea0a1e2a6cb679bd6ad2090e0c1c167fbd380844de42e8f59497",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-ios-touch-layout-customization/ipad-touch-template-settings.png",
+      "size": 4787022,
+      "sha256": "98a04703334a73d7c2aa3780d48577f757000d831498b2b2ec28f30284c65a5a",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-ios-touch-layout-customization/accepted-ui-tests.txt",
+      "size": 1059,
+      "sha256": "30b0ad10edd6230b2eaa6fc1ff817614e4a9ee7f2ba9bd3641687c9570799d7e",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-ios-touch-layout-customization/phone-touch-template-portrait-lower-half.png",
+      "size": 1652047,
+      "sha256": "3e3002d46f9353d353a89b28cde2e87d3db5c5bfc4e4bc2378b1db6f1f667437",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-ios-touch-layout-customization/source-sha256.json",
+      "size": 1325,
+      "sha256": "648d86575fe14211fe1e77d2458b71ccee551237b4234a3974950313b2f8dee1",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-ios-touch-layout-customization/validation.json",
+      "size": 1264,
+      "sha256": "a93283f34f522ae619f53f9779ab7eecc10f27a88ef9e95dd64506ef7e6b26b0",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-ios-touch-layout-customization/lint.txt",
+      "size": 19,
+      "sha256": "af96fb4719e5f2363e9cfe2217ae9b8742a397194be30b372eeca0bcd2f8d237",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-ios-touch-layout-customization/unit-tests.txt",
+      "size": 29454,
+      "sha256": "2cbd8214cb1a6a038b6f50a945adf3064793570a8450aad6181456a6320edd5f",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-23-ios-touch-workspace-refresh/r5-ipad-test-tree.json",
+      "size": 3491,
+      "sha256": "c2450bd75d97c0827db001fc38cfe590b68a38b71e808e4b37e60931a2060921",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-23-ios-touch-workspace-refresh/touch-template-adjusted-full-viewport.png",
+      "size": 195874,
+      "sha256": "6afc9f51f728532e7e5286f4ce9664a12c8e87900c24f783876286bb6cce1c3d",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-23-ios-touch-workspace-refresh/native-render-probe.swift",
+      "size": 4066,
+      "sha256": "08274bbaee13b325e38b4356adbfde311eeba705d655368231fa8dd7dd736570",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-23-ios-touch-workspace-refresh/touch-editor-phone-dark.png",
+      "size": 110576,
+      "sha256": "183ec4433ca8c93e0c523b8de21b95c3786d1340d22049c45b59f32032550ad3",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-23-ios-touch-workspace-refresh/touch-adjustment-narrow-accessibility.png",
+      "size": 135946,
+      "sha256": "ea1f34b883da3e4c2a8b6e08cfd336f83b39f448f464b035f77cb79c0195c16f",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-23-ios-touch-workspace-refresh/temporary-source-restoration.json",
+      "size": 646,
+      "sha256": "ed04539d1da94ebd268e1b89aeacacedd61a10b8b32c3a58ec589692ef578760",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-23-ios-touch-workspace-refresh/touch-editor-landscape-dark.png",
+      "size": 151005,
+      "sha256": "634b5f754a9ddb6d0facd0c0b6de6cb84cbc0226df2dca8b91e109f131b60ea8",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-23-ios-touch-workspace-refresh/cloud-pull-refresh-recovered.png",
+      "size": 2835123,
+      "sha256": "26aec18744e06324ef22c67db7dfea6f0bcaa6846689b9370eb076fa2689621c",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-23-ios-touch-workspace-refresh/ipad-touch-editor-tablet-light.png",
+      "size": 185789,
+      "sha256": "54a6ac5f95ccbb498ca9952fcd972942296cd222efecdd7839a7b11a77116b58",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-23-ios-touch-workspace-refresh/touch-template-restored-after-relaunch.png",
+      "size": 432851,
+      "sha256": "46891505aafedfe13de6e3975401099f6b77a5cfac7bbafec61435eafabfc7f8",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-23-ios-touch-workspace-refresh/device-build.json",
+      "size": 1215,
+      "sha256": "7e48c8482c5d41dd48139501ec27a8184ca3cfb5f355c54fd5ccb80d221ea81f",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-23-ios-touch-workspace-refresh/validation.json",
+      "size": 1490,
+      "sha256": "9a99a9bc5226aac077a0ca0e4edd91d765f8ba8b0c0476d8c995ad7b90fcac06",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-23-ios-touch-workspace-refresh/touch-editor-narrow-accessibility.png",
+      "size": 122627,
+      "sha256": "2bc177aaacde19cc0fbd0d2bdf399870f051b65705d4ee04057acb771b96be02",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-23-ios-touch-workspace-refresh/annotations-my-overview.png",
+      "size": 2563741,
+      "sha256": "a6680bdc79a485f759a3325e3d38237a4900060b23cc96adbe88bb33e909b6b3",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-23-ios-touch-workspace-refresh/section-errors-cloud-recovered.png",
+      "size": 2992317,
+      "sha256": "ffcf621d6f991daa84474fd98bb141c48e85cd243483a681762409106118eb29",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-23-ios-touch-workspace-refresh/ipad-touch-adjustment-narrow-accessibility.png",
+      "size": 196403,
+      "sha256": "b02d6878299aefe09b275f4dfaeee19fd121dc11530dade4998a8ed34e11f577",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-23-ios-touch-workspace-refresh/r5-phone-test-tree.json",
+      "size": 9048,
+      "sha256": "a426ee7da8e0dc2fdb1b36833c57f43df50ff1f5ccefee2ea60bcca41bbac437",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-18-ios-touch-feedback/feedback-comparison.png",
+      "size": 31338,
+      "sha256": "dab7c3ddb92e4628eeb6662639bd7997d522c43310ad94b68328ba8973390993",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-ios-dev-trace-directory/withdrawal.json",
+      "size": 1109,
+      "sha256": "d1e38c2e9774675fcfaddd2612b0397e4b353b2327607c7de918f0f99286d880",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-ios-dev-trace-directory/final-collector-tests.txt",
+      "size": 1389,
+      "sha256": "f52ce26084c527a5ac1a5e0fc830afddb8f2869331f041a995ab5b98fd3befa9",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-24-ios-ui-style-consistency/styles-phone-dark.png",
+      "size": 879273,
+      "sha256": "ecc921ec71befa9a1865ad9c2498582d0ee47e1dc31b1657366be918f90c887c",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-24-ios-ui-style-consistency/calibration-cloud-search-results.png",
+      "size": 2823093,
+      "sha256": "9f4620b915458ae2788dd49326ec9e507be9803552957853bf3cafb5feadcdcf",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-24-ios-ui-style-consistency/temporary-source-restoration.json",
+      "size": 296,
+      "sha256": "139dc9875e58c9472c42933532fdc8ef5cfba146e53875da98e21923af023a02",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-24-ios-ui-style-consistency/styles-phone-light.png",
+      "size": 814282,
+      "sha256": "232fd04e7e576d16d22fa64137ea153aebef04a7ede25ccced3e2dd2e73882dc",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-24-ios-ui-style-consistency/build-test-excerpts.txt",
+      "size": 1902,
+      "sha256": "6b4d067c7e826093cbd90be2cc0df8b08b79dd88bab205ff6477c49f644fcf76",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-24-ios-ui-style-consistency/priority-game-overview.png",
+      "size": 3049555,
+      "sha256": "daf4eade831003ee6c8ee2d8bf4cdd6ccb34e839938d59e670f9ea92148289ee",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-24-ios-ui-style-consistency/priority-game-album-empty.png",
+      "size": 2801995,
+      "sha256": "89073dc8df5bf738b905b246efe650314aaa84ff0ecb017e1b94684ba9ede66f",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-24-ios-ui-style-consistency/validation.json",
+      "size": 2135,
+      "sha256": "68097f8817afe3b82635c18bb8ad94d13abc694438a3e1ca65ad0dbab35ed45a",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-24-ios-ui-style-consistency/native-style-smoke.swift",
+      "size": 4417,
+      "sha256": "2db06661ee210a150248e21ecbcf6664354764ce7eb25427a221e178ad69548f",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-24-ios-ui-style-consistency/styles-tablet-light.png",
+      "size": 1799288,
+      "sha256": "bc3260142b20c99aa5484e246e8bc8cca8071f4d50009d0eb13e197a16cee55b",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-24-ios-ui-style-consistency/calibration-cloud-tool-capsules.png",
+      "size": 2831513,
+      "sha256": "d4e5ec58a7ef2fef011ee0a481703d316fc341c016fa6a321832337d72ab8d36",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-24-ios-ui-style-consistency/styles-narrow-accessibility.png",
+      "size": 912647,
+      "sha256": "488d4ff76ad5dd531afdf1e8ba04ec46c16426e4b14e87d7f670d1f2d37ff9c2",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-12-xbox-controller-art-quality/asset-results.json",
+      "size": 2120,
+      "sha256": "2fefee6772f2c9499b5d5c3ecf16aa1dfc595d12ed4a4679a5cb37a308351c27",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-ios-filter-segmented-style/preview.png",
+      "size": 25958,
+      "sha256": "1ea4ec1de0a89468411738630ddc646fde78012136c010c951d8de31cbea9380",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-ios-filter-segmented-style/layout-matrix.json",
+      "size": 2959,
+      "sha256": "6b2577347c20732e476cf8e32bc61ccffd4a6f674f70fc03259500da68dae179",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-ios-filter-segmented-style/filters-dark.png",
+      "size": 208663,
+      "sha256": "ff229ecb3b79cb036db14a648269db0f33df26426f5819c5aec2190e8f602375",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-ios-filter-segmented-style/phone-history-filters.png",
+      "size": 2887279,
+      "sha256": "f31028f4fd4b99e6d134412b0e2cb8a6b2d414ae847d5ecdd5955fc73a735635",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-ios-filter-segmented-style/phone-album-filters.png",
+      "size": 2843486,
+      "sha256": "9b51d481dfe9978d0608979039ae3a9aae1fe01af9fe15e35bd13be0720b9d2f",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-ios-filter-segmented-style/filters-wide-accessibility.png",
+      "size": 426664,
+      "sha256": "7018e15c244734389a34d944b6005d88ee83882138e62835fb5de7a841feee14",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-ios-filter-segmented-style/phone-achievement-filters.png",
+      "size": 2824548,
+      "sha256": "be048b7eea4f328675e8ffdb6bd3e232fa066ea46d043a0907fd320d9a8caae1",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-ios-filter-segmented-style/validation.json",
+      "size": 590,
+      "sha256": "c6c1c737da86a0affa9b66968ef72224103032f5ea75564a9eab3ce43df2ca4c",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-ios-filter-segmented-style/filters-narrow-accessibility.png",
+      "size": 309582,
+      "sha256": "1a53a5813a9666870676a1940fcdfd3fbcde30863b77a5611d716cb761709f48",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-ios-filter-segmented-style/phone-cloud-filters.png",
+      "size": 2879672,
+      "sha256": "580bf86198852a8115d1c7ecb4fd45283cbb0dfb51ceb0a6b292c48bbecc73ae",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-17-ios-spacing-review/preview.jpg",
+      "size": 230409,
+      "sha256": "f8a801275bae08b586d8e830964eb56b7dad1e1930e41d50ff9512d80dcd9795",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-17-ios-spacing-review/validation.json",
+      "size": 13578,
+      "sha256": "0d5f1ece5d5a782130ac86eb2ac2416c27c431aab18f0e5d2e4ea2dba1a6d966",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-17-ios-spacing-review/interaction-results.json",
+      "size": 2954,
+      "sha256": "67870ab00c4d28315b5a3137c193138b9d5d0599b0f39fcee1a9a9c28e238c42",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-17-ios-pc-capability-migration/phone-pc-cloud-english-detail.png",
+      "size": 1957233,
+      "sha256": "98f28ad7f3a40f9bfa7d83092a937ebb50bceac6f3762695e857bf32593ea8a2",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-17-ios-pc-capability-migration/ipad-pc-installed-statistics.png",
+      "size": 3491553,
+      "sha256": "6dda03b50d7769289744c820bad5d1eff3f4dd3fe60207f69024f4dbbc9c7c56",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-17-ios-pc-capability-migration/phone-pc-playtime-english-value.png",
+      "size": 2348357,
+      "sha256": "92fbf74ed261b368df59aebbddab8c7ed99d7d0ca121a6b69fa3799eb9d3e6fb",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-17-ios-pc-capability-migration/ipad-system-friends-sidebar.png",
+      "size": 4149405,
+      "sha256": "8c5c8364ba3cc343f79e9436483e581a59dd4bebc9809f0544e7ab3b28356e7b",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-xhome-mac-trace-analysis/analysis-inputs.json",
+      "size": 421,
+      "sha256": "92e128099fee25bcb3096eed5df3136f79172153ca0523fb0447e55e79cd42f9",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-xhome-mac-trace-analysis/system-events.json",
+      "size": 158879,
+      "sha256": "5f7d60c0765e9544d12236b7c6b71833f65a2654abcdfa5af203e282198b670a",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-18-ios-brand-logo-scale/ipad-settings.png",
+      "size": 3974956,
+      "sha256": "e8c382ed4ce2c1cd16075a88f2b2004f069274a2f2966bd4a729c2737df6ba55",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-18-ios-brand-logo-scale/phone-hosts.png",
+      "size": 2440045,
+      "sha256": "961121d7f4eff3b453300fa8f6f82a503c8c4775b1f5a5328a930d0528abbb67",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-18-ios-brand-logo-scale/phone-header-geometry.txt",
+      "size": 967,
+      "sha256": "8fd66ced8bae56c600d32097ee5df733ef6d726a27e706dc6a205737e10ab3e9",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-18-ios-brand-logo-scale/ipad-header-geometry.txt",
+      "size": 753,
+      "sha256": "96c8a93959d1899a5f8f4baa015a7019d1012bf5b5baa1b29ea80f99b8156e77",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-18-ios-brand-logo-scale/header-comparison.jpg",
+      "size": 35142,
+      "sha256": "0da96b6b0fa42cdcddbe3ef86d3ef2a2c3f2df4c2b2d94ac87072bf45823d06c",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-18-ios-brand-logo-scale/validation.json",
+      "size": 1954,
+      "sha256": "ebfcfd4964472510189ab60d62cc1d008bb91aba4c1abd23bbeb455bbcdf6a26",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-11-cloud-catalog-ux-implementation/results.json",
+      "size": 2000,
+      "sha256": "d281450748cf5ed3cb4356ce82d6f678f4352eaba9adf9bb4c96640ddc19977e",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-16-ios-settings-parity/ipad-tablet-large-settings-general.png",
+      "size": 3583218,
+      "sha256": "9a27e777a52ab061d620201ef45df3e876224e1528cb89593c5806c331a2ce59",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-16-ios-settings-parity/phone-phone-settings-general.png",
+      "size": 902211,
+      "sha256": "9d8b6b253f504739557e73d510ad26a14e53d7dcadb1e10db8e0a4b2a1510876",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-17-ios-information-hierarchy/preview.jpg",
+      "size": 119765,
+      "sha256": "4a9286a90a9c162f41ba3f19122e14eebca3807d29c27a34c3a44f2ed8d30ddf",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-25-ios-tak-completeness/visual-review.json",
+      "size": 493,
+      "sha256": "342a8d907fb6e820f58f04a498fdc6310f78ca17735234df52097a325e87c2c9",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-25-ios-tak-completeness/initial-launch-checksum.txt",
+      "size": 411,
+      "sha256": "993f730e7ed0543b44b3f3dc85df53e3f7c6597b109880ed0f8e9ff2549b7069",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-ios-login-shell-menu-entry/r2-ipad-log",
+      "size": 5654,
+      "sha256": "75d026d2bee7c2b067263b6bd1d09dc2cdbbe0cf7cced4c5235bc4d6eb1701e3",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-ios-login-shell-menu-entry/phone-streaming-hidden-landscape.png",
+      "size": 2934235,
+      "sha256": "27ba67413e125366aa9100b95f759974ce5bf1076c6bcf2ee751219630506924",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-ios-login-shell-menu-entry/r2-phone-log",
+      "size": 137570,
+      "sha256": "69777fe4fead987938dd6ea2848bf365c327225c81723dc3d06d5774b973c7f5",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-ios-login-shell-menu-entry/phone-signed-out-xbxrc-logo-bottom-login.png",
+      "size": 2721169,
+      "sha256": "24194ef42252c69666009e65a70a1930509d19b15dbad89895294d71e834d95c",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-ios-login-shell-menu-entry/r1-ipad-log",
+      "size": 19307,
+      "sha256": "f1418dc6b44b90f88eae32d5bb1b423cb3e6fd18bb48819c211c0c95bf7195f4",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-ios-login-shell-menu-entry/r1-phone-log",
+      "size": 292691,
+      "sha256": "97222b58096fed5bbab859eec5a5c9e167083e2b9d409511fcf4c881f28c8b19",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-ios-login-shell-menu-entry/validation.json",
+      "size": 855,
+      "sha256": "ab0773613ca6b615e12334d9423fa919b5c06c81cf5cee02c3af5323a0bc3481",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-23-ios-streaming-safe-area/validation.json",
+      "size": 1569,
+      "sha256": "eed28d8fdf0c3ff246b915cd1300db21159819b490946b3418c99e8cdead9e1d",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-23-ios-streaming-safe-area/observed-safe-frames.json",
+      "size": 1752,
+      "sha256": "05154208434671b127d406020aaa277f8771e237dc831ff5122493f8fed5d3aa",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-12-official-rumble-share/results.json",
+      "size": 6684,
+      "sha256": "875bb673f2ff52f8f4f42d89ccee72b9c0d85be383c09a52a1b2510c147b7004",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-12-official-rumble-share/official-vibration.excerpt.js",
+      "size": 4768,
+      "sha256": "7327a5649733e17c582895c606a1a76eb9a0f6831c59afd75ddf6668035d3705",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-24-ios-root-content-top-clipping/final-library.png",
+      "size": 2983328,
+      "sha256": "9dd03927a67062649b4850aa944d65a965e0f30f9fc632e5ee6bcb569432df27",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-24-ios-root-content-top-clipping/final-background-height.json",
+      "size": 1212,
+      "sha256": "6da86203ced73eb1d8d373f2e0028dbbded127d3e9368ecf34e6f600aff8c89f",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-24-ios-root-content-top-clipping/final-ui-geometry.txt",
+      "size": 1461,
+      "sha256": "d6059a834d845802df3cc26cf2e81b9ed7cdf296b23bd6f824000cb26378ef92",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-24-ios-root-content-top-clipping/viewport-only-ui-geometry.txt",
+      "size": 1461,
+      "sha256": "d6059a834d845802df3cc26cf2e81b9ed7cdf296b23bd6f824000cb26378ef92",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-24-ios-root-content-top-clipping/final-my.png",
+      "size": 3025033,
+      "sha256": "6b0edb96e572e844231830ab6adfe5671a7322d2ebf4a3f2abe90d5db29a89ea",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-24-ios-root-content-top-clipping/final-hosts.png",
+      "size": 2990898,
+      "sha256": "9c9cc68fa6e0693a1bef2ca56104f264053137868ad1f30a9c0f9ca01e455812",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-24-ios-root-content-top-clipping/temporary-source-restoration.json",
+      "size": 399,
+      "sha256": "e7249e18f05d13138dd315b936ad85f94f516e0f4d36af3f6a0afc5fc2d016e7",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-24-ios-root-content-top-clipping/final-settings.png",
+      "size": 2897612,
+      "sha256": "22480bd30afbc64747a184b371b76b34fd62d334647bd39084ed5ab557ef5fea",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-24-ios-root-content-top-clipping/viewport-only-geometry.json",
+      "size": 65229,
+      "sha256": "bd946f36ac7b4a0fd5d09b65dee2b96bb35914a69a2780a0e0125f09d30b8e54",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-24-ios-root-content-top-clipping/final-test-excerpts.txt",
+      "size": 2886,
+      "sha256": "dce97c7e21a1e6e8287e819f5c322399cb053d5a269e27884071dd72a6e77699",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-24-ios-root-content-top-clipping/final-native-geometry.json",
+      "size": 146017,
+      "sha256": "46948ed4483c01ff5851ea6e0fa24978c44cfb70763fdfce498347ffabbd09d0",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-24-ios-root-content-top-clipping/overshooting-navigation-geometry.json",
+      "size": 134656,
+      "sha256": "9cbf8b51cb9b3e2b486f88e4a49a3ccfa932e13a99cca9e56fd14060de75f76b",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-24-ios-root-content-top-clipping/final-controller.png",
+      "size": 2973734,
+      "sha256": "d052cd700aeb34b85674a775e9a881601af0a7a98c50a7084f0441b855e75582",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-24-ios-root-content-top-clipping/native-edge-policy-geometry.json",
+      "size": 127768,
+      "sha256": "c7d135e7ec1471cb271c524c3d34162a05d50868ad28b3f02193075640a96a6f",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-24-ios-root-content-top-clipping/native-root-viewport-probe.swift",
+      "size": 10131,
+      "sha256": "2fe64e654b8291732351b44802bbfcb1a24bfe03059134d6f2b932bc3718c6b8",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-ios-controller-settings-scope/controller-standard-touch-settings.png",
+      "size": 2914779,
+      "sha256": "c783b55fa29271e75361d5709a23218de604f669f11164899b7d00f16076f130",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-ios-controller-settings-scope/controller-sections.png",
+      "size": 2973956,
+      "sha256": "588d15485b8dc9b511cce2e36829df508a7ab1a6a0efafb604bac24c0200048f",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-ios-controller-settings-scope/temporary-artifacts.json",
+      "size": 377,
+      "sha256": "5a5cfb5fc6d6e21d6b2e98c3610494e9994f33ca391e5317dcef26d1d0857b40",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-ios-controller-settings-scope/forza-playground.png",
+      "size": 1623125,
+      "sha256": "b65d7807e91c2d040047f2be8a31552400f10f2a8026d0e28a331830cf741035",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-ios-controller-settings-scope/process-check.json",
+      "size": 281,
+      "sha256": "b2e5440f2e1b485717b7c12c1382c7eb2714ebd322b06f193760b85c7042d761",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-12-home-host-cache/preview-source.json",
+      "size": 2568,
+      "sha256": "c53ecb51de389346caef338129ca4106458f92b857026cbcaf5ebe540f3a86a1",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-12-home-host-cache/results.json",
+      "size": 9396,
+      "sha256": "907902004bda86e82975075f6ad8cc21087156d0b7fc7d999fd28d4a34b7cabd",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-18-ios-brand-navigation-spacing/preview.jpg",
+      "size": 70451,
+      "sha256": "07532ec74d09be82fc53c007e83294f8390399d1946212fae159ef9f06ff5302",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-18-ios-brand-navigation-spacing/ipad-settings.png",
+      "size": 3704327,
+      "sha256": "88a130e55c5d1a8baeaeff4b34fea03af1a098c6ff421f87259024fa9fa5258e",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-18-ios-brand-navigation-spacing/phone-hosts.png",
+      "size": 2273140,
+      "sha256": "73081056d8a7b11e5823ec8e4266e6494df535fbe1846cce6fb8c3aa7a9fc1f3",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-18-ios-brand-navigation-spacing/phone-header-geometry.txt",
+      "size": 967,
+      "sha256": "a961665ae367a4b7f18586f93bb928e5a92682350b51263da25dde96105b8416",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-18-ios-brand-navigation-spacing/ipad-header-geometry.txt",
+      "size": 753,
+      "sha256": "a682b686212da295245f219a40bebc0a2eaca4cd7ab46dc662e8779c58663878",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-18-ios-brand-navigation-spacing/phone-final-row.png",
+      "size": 2259023,
+      "sha256": "a4e64d4a7cd4aa8faacf5782f0dbed166b4b4c99c07d0a7b6c4d249ba53c9f51",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-18-ios-brand-navigation-spacing/validation.json",
+      "size": 2828,
+      "sha256": "8a3739a3f33811d115a24f63b1815fc4a3b4ddb57bbf4918d3168f633007420b",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-24-ios-stream-quick-autohide/streaming-quick-buttons-hidden.png",
+      "size": 2939563,
+      "sha256": "734f26e2e5118ff3fe0a03fab06d4cd72b9ef64e70adb98137d6f14fd218cd46",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-24-ios-stream-quick-autohide/temporary-source-restoration.json",
+      "size": 335,
+      "sha256": "204b45b7a3c64805d61dd678cb3f713a123a0ba908812ea3b04bbf73fc35c5f5",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-24-ios-stream-quick-autohide/streaming-quick-buttons-revealed-portrait.png",
+      "size": 2909528,
+      "sha256": "776173f201d7d6d977ed6e4b8157744022b4c7fbb625f7aad645653ce0d0f761",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-24-ios-stream-quick-autohide/native-hit-smoke.swift",
+      "size": 3475,
+      "sha256": "0bc5fc7b660bdf175286e50cafa3c6f06364f734df5cf03e7eb9607aaa8e08d4",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-24-ios-stream-quick-autohide/build-test-excerpts.txt",
+      "size": 1559,
+      "sha256": "bf70e0f1b11876b53b3bb4bf5e67c34574390f4a14790f38e731a2c4bc9e8b22",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-24-ios-stream-quick-autohide/final-test-results.json",
+      "size": 3376,
+      "sha256": "05fbadb90c9c98911d01165040a39d93a847a3cfd68b166f50e9aa7557e08c34",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-24-ios-stream-quick-autohide/streaming-quick-buttons-revealed.png",
+      "size": 2951443,
+      "sha256": "845131fa9bda94aa20c1e78f5cf23fc036c5ec7438c21fba6b23834bb62b19b7",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-24-ios-stream-quick-autohide/validation.json",
+      "size": 1232,
+      "sha256": "031c7c67942e64733fc194db79ef22eadb4c81d9cbdd5264a980612b1b51611a",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-24-ios-stream-quick-autohide/hidden-controls-hit-routing.json",
+      "size": 1234,
+      "sha256": "2381bdbdb3f027f9325d58eba325e40e43e76888e491a32d8651ed8790b5705d",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-24-ios-stream-quick-autohide/diff-check.json",
+      "size": 654,
+      "sha256": "d2b7df9c2b170bd566d421836c8527459f6dd667cf6e5d144ec22321264bd2c5",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-25-ios-dungeons-touch-engine/shared-file-scope.json",
+      "size": 574,
+      "sha256": "532021fbe7f980583a4cb7ee59ce8df40c88c22fc23196ec8ef33b7d653cd57d",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-25-ios-dungeons-touch-engine/image-run-status.json",
+      "size": 120,
+      "sha256": "3037bc4da5130dde86539cd5a21e9c0091f94a3039f05dcc677da2f6b805cafa",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-25-ios-dungeons-touch-engine/visual-review.json",
+      "size": 538,
+      "sha256": "ad81f2bf7e5310d2bd8baf82c4679c7307a3947b031d5c900a4b4faf05fdfe0e",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-25-ios-dungeons-touch-engine/fighting-original.json",
+      "size": 2181,
+      "sha256": "78e448d6b5c6a344cb1a2a56ad65468c65c042f14a572a9c92a22f43a58a3367",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-25-ios-dungeons-touch-engine/driving-original.json",
+      "size": 2837,
+      "sha256": "bad81dc86b78b334515891cba667abf4eeb63d0f1eeaa4b28804d69048bef03d",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-12-hd-ui-assets/asset-results.json",
+      "size": 20236,
+      "sha256": "0135b0bb399bef42cb1bfa2b04c27dcb030e7628bfb2554777af143d9df02ac0",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-12-cloud-menu-performance-implementation/preview-source.json",
+      "size": 1066,
+      "sha256": "cf57776ea83b364cb61f9b2471566a46de11dd49fef90835dbe851356493a82d",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-12-cloud-menu-performance-implementation/results.json",
+      "size": 10568,
+      "sha256": "b18e8d8dafbc05991e9bbe787eb8355eb93ad90102d0de1e00295902c17b3e6c",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-12-cloud-menu-performance-implementation/scale-results.json",
+      "size": 2967,
+      "sha256": "ddbbba0ed15f0fc37c4b3aa6364714b294b22efe682846813cfd62435272fc4c",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-19-ios-section-request-states/implementation/preview.jpg",
+      "size": 101769,
+      "sha256": "b7a4e18fbabf635a88e6baba6d25595c232d75492b12fa523598a778c6568a61",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-19-ios-section-request-states/implementation/phone/section-errors-phone-zh-dark.png",
+      "size": 956800,
+      "sha256": "2335d495cb7c3c428397d6bd27fee6cf261f2bceac49e0807f55187ebd406f38",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-19-ios-section-request-states/implementation/ipad/section-errors-ipad-en-light.png",
+      "size": 2925226,
+      "sha256": "7108ce572fc9fbcefb2ba3bc52a44d851a03574e1c82a494f63ba428df5a6973",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-12-hd-ui-assets/checks/results.json",
+      "size": 965,
+      "sha256": "10aaefd7c049e914c5cee6a757e35bed7d2e512219d8a78628795f8b443a4b84",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-12-hd-ui-assets/checks/app-icon-restore.json",
+      "size": 10341,
+      "sha256": "972cc0933b0b5e0cc46ec667f64bd9bb346880adfea89832603689b54f8e2678",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-25-ios-dungeons-touch-engine/screenshots/second-layout-card-saved.png",
+      "size": 2871036,
+      "sha256": "2870512ff909914b7895ddfcdb13b03346c183412d0c9f629225e79a8a6e792d",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-25-ios-dungeons-touch-engine/screenshots/second-layout-touchpad-preview.png",
+      "size": 133696,
+      "sha256": "1c8ca42ae75c8c542b4f428c9be804c79a68bb5e08d5aea09b2b5383cd72cf1c",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-25-ios-dungeons-touch-engine/screenshots/second-layout-saved-library.png",
+      "size": 2886101,
+      "sha256": "89b2a11531d2f85aa12525b662d867d9f4c8a169c909e56562d09175dfabe6e1",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-25-ios-dungeons-touch-engine/screenshots/official-background-and-knob-assets.png",
+      "size": 65351,
+      "sha256": "628ba101ce67a5a78ef17889acc165357b221397da529fa76fd3276ed514cadf",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-25-ios-dungeons-touch-engine/user/user-message-evidence.json",
+      "size": 553,
+      "sha256": "937862aeeeb22ac8d6562ddfc3e2c731e0a95631f8ae017752d5db4c0343e618",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-12-official-rumble-share/checks/results.json",
+      "size": 3306,
+      "sha256": "ae7b2d9b40f65b4f6cbd06640cb41d01d4194dec5eaff8a3a0ffc80ed5a747f0",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-12-official-rumble-share/removal/results.json",
+      "size": 2063,
+      "sha256": "b46f9c75f6fd8aa79d440aa3007e30a018a56579ea9ada704a2c9919b395d8c1",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-23-ios-streaming-safe-area/logs/verification-excerpts.txt",
+      "size": 5284,
+      "sha256": "b97e17b85d13f0e2e7b92098eb4505f1f5f7fcb0c16be23978d589a4ac549130",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-23-ios-streaming-safe-area/logs/phone-sandbox-errors.txt",
+      "size": 2090,
+      "sha256": "728d1d615feeb24b5aceec7cba6b5c4bcbd58dcd2f6bde1ea4a8b8c5f8d2267f",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-23-ios-streaming-safe-area/diagnostics/r5-ipad-segment-selection.png",
+      "size": 674385,
+      "sha256": "4db3cb328e04afe48a691a1b57195a7ed96565a562d1e907c6cb69de5c1f4e78",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-23-ios-streaming-safe-area/final/iphone-streaming-safe-region-3.txt",
+      "size": 79,
+      "sha256": "a3a415bd483537ce8a8b45a40392a9945a385c426f961564328a6127e0736b73",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-23-ios-streaming-safe-area/final/iphone-streaming-safe-region-1.txt",
+      "size": 79,
+      "sha256": "4fd236e7d60f60d628f2a19cf9ec21916eb2392d942a17750c8ce27d844afbf8",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-23-ios-streaming-safe-area/final/iphone-streaming-safe-region-4.txt",
+      "size": 79,
+      "sha256": "8fbd92d2accb5933c1554bbd20843a1efdc2aa933e7d188659c06914ca43df81",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-23-ios-streaming-safe-area/final/ipad-streaming-safe-region-1.txt",
+      "size": 82,
+      "sha256": "4d48b61e1fb8e61afcc5145c29900a69d70794625c165acb1c4ce98978dd747f",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-23-ios-streaming-safe-area/final/ipad-streaming-two-rails-portrait.png",
+      "size": 5248313,
+      "sha256": "ce3d05535b4776b7ff3f9cf416fd9314cba5cf377de47279708295f7c2c8f01e",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-23-ios-streaming-safe-area/final/iphone-streaming-safe-menu-landscape-left.png",
+      "size": 2982737,
+      "sha256": "f549cecd38a33d940f0bd767346c2d42c756831183a972b86ce87e1332b3fe0d",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-23-ios-streaming-safe-area/final/ipad-streaming-safe-menu-landscape-left.png",
+      "size": 5204910,
+      "sha256": "7e88f82fd937b5cdd04351d270743b7d1f107b50061ac87848e267e532dab33d",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-23-ios-streaming-safe-area/final/ipad-streaming-safe-region-3.txt",
+      "size": 82,
+      "sha256": "a1d8fd57b14da9ff426465f2865f46c28c35bb5432b050e0a442164f8fec1f21",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-23-ios-streaming-safe-area/final/ipad-streaming-safe-region-4.txt",
+      "size": 82,
+      "sha256": "d2517f17e8b172f14ed32340d02263a9b1785c3929f618ebad3b800410585a1a",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-25-ios-tak-completeness/screenshots/tak-directional-gradient.png",
+      "size": 187233,
+      "sha256": "ced23a6929c20a1d1cee08b57575870f77e6c0a6bcd7abe8331ead285d7d569a",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-25-ios-tak-completeness/screenshots/tak-official-preview.png",
+      "size": 137995,
+      "sha256": "f32724576d07a18c33fc74eefafb2b12bb10ea723fdc0b85b4b34caa38ed8359",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-xhome-mac-trace-analysis/latest-trace/causal-analysis.json",
+      "size": 15197,
+      "sha256": "fd3cd69ad74c63217f685f870b122e7f53bf198b5168502178472fabf4e3b9a5",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-xhome-mac-trace-analysis/latest-trace/core-analysis.json",
+      "size": 88937,
+      "sha256": "589f81911d70310c2872177fc3d70490f70ca68ec441b200a9817361246f624d",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-xhome-mac-trace-analysis/latest-trace/steady-windows.csv",
+      "size": 36122,
+      "sha256": "4fcbd0931efbab32a0aa03d80008832b9f358b39fdd72c9c989fa212d5867822",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-xhome-mac-trace-analysis/latest-trace/base-analysis.json",
+      "size": 7600,
+      "sha256": "62acbc6a5a3d056978e7095f5f793b63e8ff39676b727928d236ece5ea98f08e",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-xhome-mac-trace-analysis/latest-trace/source-excerpts.txt",
+      "size": 16407,
+      "sha256": "9193ed7de1494518fd48453acc8122a2cec69af7590bee1cd9813264030d898c",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-xhome-mac-trace-analysis/latest-trace/evidence-anchors.json",
+      "size": 15142,
+      "sha256": "b48f04d718145d0fcef7b8595278aea2775d531f2999b21e37f9caf89cf119b1",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-xhome-mac-trace-analysis/latest-trace/validation.json",
+      "size": 3143,
+      "sha256": "9eaa42a059cb9abe108381a1de71ba56995340be3cff826609e1462822191fed",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-ios-filter-segmented-style/r2/preview.png",
+      "size": 54214,
+      "sha256": "62947935e5e6749720316c7113ae65e69d997d4409b0b07b6d45872645095213",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-ios-filter-segmented-style/r2/phone-history-tools.png",
+      "size": 2706306,
+      "sha256": "a56c496f9a41502dbc123bbfc282c9f26bf7696327c29d7bb4addca1cf30516f",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-ios-filter-segmented-style/r2/dropdown-dark.png",
+      "size": 76652,
+      "sha256": "fd1ab4176afcfadf75af66737e2cdfebc9692caaa15a949a73445e8148d51edf",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-ios-filter-segmented-style/r2/dropdown-light.png",
+      "size": 70897,
+      "sha256": "783a07b3064f71c34d3cd62be53f79867c0c20db1de5cfcd4d36e9e9857bbc5d",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-ios-filter-segmented-style/r2/phone-cloud-tools.png",
+      "size": 2676176,
+      "sha256": "e9601b3922bce712f1fd46bb3e8db5469a888c28b27a590441e5674634ab012f",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-ios-filter-segmented-style/r2/dropdown-large-light.png",
+      "size": 147304,
+      "sha256": "f3ef561ca2ddf835747d977a823eb47784c12c89ce6d58b20f8c486efaec6392",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-ios-filter-segmented-style/r2/validation.json",
+      "size": 334,
+      "sha256": "d5e232567c2980a36ace11ddc860188f2c585be69fb550bde8dcffeb7295ab4c",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-ios-filter-segmented-style/r2/dropdown-large-dark.png",
+      "size": 148530,
+      "sha256": "36eeeb830be9f483eabf857118c19ed1d577fe11f94dfe204550b02c0f62d29d",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-ios-filter-segmented-style/r2/alignment-metrics.json",
+      "size": 1606,
+      "sha256": "2192ed76a98fbf9d8af4cc12dc1d888a1dc4f87a821fc0ebddcf3deec1291892",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-19-ios-information-calibration/diagnostics/swift-parse.json",
+      "size": 62,
+      "sha256": "9fe5168239aaafa3193e06c946491a5cef89afd4ef91ab4fb697d6ed40566cc9",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-ios-trace-reliability/host-harness/Package.swift",
+      "size": 310,
+      "sha256": "1e7eeb413d7e14b89cc4858dda702115f57e01a849bc093945c13e761b02566d",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-ios-trace-reliability/host-harness/Sources/TraceHarness/IOSRuntimeTracePolicy.swift",
+      "size": 5956,
+      "sha256": "530b5dc853a8c086be22784ff604e698d9bd9e5e1bc75b2edfd5a93a7ea774e1",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-ios-trace-reliability/host-harness/Sources/TraceHarness/IOSRuntimeTraceEnvelope.swift",
+      "size": 4488,
+      "sha256": "930f377dde91543b21ae20c401a5a79e6c00fa0eac471859a168afdec82b0d70",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-ios-trace-reliability/host-harness/Sources/TraceHarness/IOSRuntimeTraceWriter.swift",
+      "size": 35251,
+      "sha256": "1efb2311c56eda7f3d36ba3fc7bd6d75d6c84862beb7375df1af7e1d7cbe8eea",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-ios-trace-reliability/host-harness/Sources/TraceHarness/Telemetry.swift",
+      "size": 14252,
+      "sha256": "bdb1330f5b4e9bbf521980dccfb3e5526b411768b4a82bc305712e47fc528e00",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-ios-trace-reliability/host-harness/Tests/TraceHarnessTests/LegacyTraceTests.swift",
+      "size": 12395,
+      "sha256": "1637c192cd2e7c82f204a5faa340ee21e91e1735310ef43139d5bbee4bb1ec42",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-20-ios-trace-reliability/host-harness/Tests/TraceHarnessTests/TraceReliabilityTests.swift",
+      "size": 12671,
+      "sha256": "a4aa0899de892fcfb5702043318c3bd1029ffd6decd2057ce653718b569449bb",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-18-ios-navigation-reading/diagnostics/ipad-root-header-geometry.txt",
+      "size": 767,
+      "sha256": "f0ef0916e4c01d8b82e13a0d885253135b3e43bb723336af2f91b0460b9add3c",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-18-ios-navigation-reading/diagnostics/previous-ipad-interruption.txt",
+      "size": 150,
+      "sha256": "52d854a4df07f1e1d180e9d76286f8dd80a6373be744010599bb9a0f688b6ad2",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-18-ios-navigation-reading/diagnostics/ipad-before-header-alignment-geometry.txt",
+      "size": 776,
+      "sha256": "beb16d5138533e3a2d255553dbaa1d7cc14c09b6fdc0045308941b6627208078",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-18-ios-navigation-reading/diagnostics/phone-root-header-geometry.txt",
+      "size": 981,
+      "sha256": "f4c877906e9c0dc87a92fc56081ee84f4caf9dcd71f36adbab6726a3ed63dd4a",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-18-ios-navigation-reading/diagnostics/rust-tests.txt",
+      "size": 5640,
+      "sha256": "8a81c663f6d367f9cfea26b1bf875752905cd43b1b202b8da0f1192f55df7dcf",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-18-ios-navigation-reading/phone/settings-final-row.png",
+      "size": 2258320,
+      "sha256": "72f6c972b1c663cbff8cf6c9ca4dcc52315653cd2def51c08629a83b055f8414",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-18-ios-navigation-reading/ipad/ipad-tablet-large-shell-settings.png",
+      "size": 474073,
+      "sha256": "737230c95f4e04e883f08477922197345f958d00547ef80701b2435ff38387d4",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-18-ios-navigation-reading/ipad/ipad-phone-settings-english.png",
+      "size": 195257,
+      "sha256": "a9e28f0440c52da9bfbf6f4d77cd9df84b7de1ca422e53d713d21d04e4d36b9b",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-18-ios-navigation-reading/ipad/ipad-narrow-accessibility-settings-picture.png",
+      "size": 146447,
+      "sha256": "3d326f407fc5e0d1ed3ddd600e865d38505f048fda853928d4750c097d97e0d8",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-17-ios-navigation-surface/2026-11-18-review/user-single-host.png",
+      "size": 1465795,
+      "sha256": "27bda6a54f60b5b5d4c896642e77e505a8f6eba6572c9e97553ceb4533d8bd36",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-17-ios-navigation-surface/2026-11-18-review/user-avatar-navigation.png",
+      "size": 2332480,
+      "sha256": "1fb52971ca57331c3c1a60309c35ef29d752cc584a6c0e5500d439cea7559745",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-17-ios-navigation-surface/2026-11-18-review/user-hint-placement.png",
+      "size": 1507885,
+      "sha256": "1a1d6e98e5b605e12dcbee58cfb19fddfc7aca150331b8030475c898e4dd25b6",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-17-ios-navigation-surface/2026-11-18-review/user-top-occlusion.png",
+      "size": 1500402,
+      "sha256": "c9292f4014296880cd51364d5ca06218520cb38979902f6b765d7d78bf3a912f",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-17-ios-navigation-surface/2026-11-18-review/user-review-before.jpg",
+      "size": 227687,
+      "sha256": "6711cfac0149a3d6bc755b0a16bf6f31d4677e3009b69c8872f4370a0497625c",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-24-ios-login-instability/diagnostic-39a03964/validation.json",
+      "size": 1920,
+      "sha256": "d13a34f75211d6227a457ec71f9f24fafea652613467eb11ec4315689267d3e9",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    },
+    {
+      "path": "dev-docs/validation/2026-11-24-ios-login-instability/diagnostic-39a03964/analysis.json",
+      "size": 11685,
+      "sha256": "1bfe7dafe37b12e4c60567cac1a0961a6c634cc7de1ee70c2c12395ff2d83c4a",
+      "reason": "已完成旧任务的历史验收明细（Git和报告保留追溯）"
+    }
+  ],
+  "validation": {
+    "status": "PASS",
+    "local_dev_docs_links_checked": 1300,
+    "new_broken_links": [],
+    "deleted_paths_absent": 610,
+    "json_files_parsed": 693,
+    "protected_code_dependency_paths_present": 29,
+    "active_directories_preserved": 39,
+    "initial_modified_file_contents_preserved": true,
+    "initial_staged_diff_preserved": true,
+    "git_diff_check": "PASS",
+    "application_tests": "文档与归档清理采用引用、依赖文件与数据解析冒烟",
+    "concurrent_task_ledger_additions_preserved": true
+  },
+  "after": {
+    "files": 1507,
+    "bytes": 323052745
+  },
+  "temporary_cleanup": {
+    "status": "complete",
+    "directory": "/private/tmp/xbxrc-dev-docs-cleanup-20261202-491_8386",
+    "removed_files": 19,
+    "removed_bytes": 1924178,
+    "path_absent": true,
+    "final_artifacts": [
+      "dev-docs/validation/2026-12-02-dev-docs-evidence-cleanup/README.md",
+      "dev-docs/validation/2026-12-02-dev-docs-evidence-cleanup/manifest.json"
+    ]
+  }
+}

@@ -180,6 +180,28 @@ mod tests {
     }
 
     #[test]
+    fn wake_command_preserves_registration_service_codes_without_response_text() {
+        for code in ["WaitingForServerToRegister", "ErrorCallingWNS"] {
+            let error = parse_command_response(&json!({
+                "data": {
+                    "status": {"errorCode": code, "errorMessage": "fixture-secret-body"}
+                }
+            }))
+            .unwrap_err();
+
+            assert_eq!(error.safe_service_code().as_deref(), Some(code));
+            assert_eq!(error.to_status_code(), None);
+            assert_eq!(error.safe_summary()["serviceCode"], code);
+            assert_eq!(
+                error.safe_summary()["protocolErrorCode"],
+                "consoleServiceRejected"
+            );
+            assert!(error.to_string().contains(code));
+            assert!(!error.to_string().contains("fixture-secret"));
+        }
+    }
+
+    #[test]
     fn rejects_malformed_command_responses() {
         for response in [
             json!([]),

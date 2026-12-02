@@ -1,0 +1,65 @@
+{
+  "result": "PASS",
+  "tests": {
+    "command": "pnpm exec vitest run src/player/app/input/input-worker-runtime.test.ts src/player/infra/render/render-worker-frame-source.test.ts src/streaming/runtime/browser-runtime-profile.test.ts src/player/app/stats/audio-stats.test.ts --reporter=json --outputFile=<temporaryDirectory>/vitest.json",
+    "exitCode": 0,
+    "runs": 1,
+    "tests": 22,
+    "passed": 22,
+    "failed": 0,
+    "files": [
+      {
+        "path": "src/streaming/runtime/browser-runtime-profile.test.ts",
+        "status": "passed",
+        "tests": 6
+      },
+      {
+        "path": "src/player/app/input/input-worker-runtime.test.ts",
+        "status": "passed",
+        "tests": 7
+      },
+      {
+        "path": "src/player/app/stats/audio-stats.test.ts",
+        "status": "passed",
+        "tests": 4
+      },
+      {
+        "path": "src/player/infra/render/render-worker-frame-source.test.ts",
+        "status": "passed",
+        "tests": 5
+      }
+    ]
+  },
+  "reproduction": {
+    "result": "PASS",
+    "sourceStallMs": 1200,
+    "inputAgeLimitMs": 250,
+    "lastHeldPacketAtMs": 1150,
+    "barrierNeutralAtMs": 1200,
+    "remainingTimers": 0
+  },
+  "localLinks": "PASS",
+  "jsonAndWhitespace": "PASS",
+  "businessSourceWrites": 0,
+  "closureInitialCheck": {
+    "exitCode": 1,
+    "reason": "checks.json创建前校验其README链接；收口顺序已调整，复用同一轮测试与复现结果"
+  },
+  "cleanup": {
+    "temporaryDirectory": "/private/tmp/xbxrc-pc-core-review-20261202-r1-9vjdek7r",
+    "temporaryDirectoryExists": false,
+    "processesFinished": {
+      "vitestExitCode": 0,
+      "reproductionExitCode": 0
+    },
+    "freeBytesAfter": 76595200000,
+    "retained": [
+      "分析文档",
+      "最小测试摘要",
+      "输入旧心跳复现",
+      "源码指纹",
+      "收口检查"
+    ],
+    "checkedAt": "2026-12-02T14:21:58.568931+08:00"
+  }
+}

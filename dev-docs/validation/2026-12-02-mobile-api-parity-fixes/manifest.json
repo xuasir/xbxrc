@@ -1,0 +1,79 @@
+{
+  "date": "2026-12-02",
+  "baseline": "5e887ac3",
+  "mobileScope": "iOS/iPadOS",
+  "checks": [
+    {
+      "command": "cargo test --offline -p xbox-webapi --lib signaling_api",
+      "status": "passed",
+      "passedTests": 5,
+      "log": "webapi-smoke.log",
+      "sha256": "9fdd10109d91eb91adc044d67d811ed172fbafbbd0a275c6d271dafeb097814b"
+    },
+    {
+      "command": "cargo test --offline -p xbox-ios-bridge --lib api_parity",
+      "status": "passed",
+      "passedTests": 6,
+      "log": "ios-bridge-smoke.log",
+      "sha256": "a551d0a83b36bda05b1312b0a2d80f66b472f6e4edcf91e73ac40d26ec3c9594"
+    },
+    {
+      "command": "cargo check --offline -p xbox-ios-bridge --target aarch64-apple-ios",
+      "status": "passed",
+      "passedTests": null,
+      "log": "ios-target-check.log",
+      "sha256": "77171d89867e493323afe336b925ecca7ec98ee2194a5f37e35de4ee890242b8"
+    },
+    {
+      "command": "cargo fmt -p xbox-ios-bridge -p xbox-webapi",
+      "status": "passed"
+    },
+    {
+      "command": "git diff --check",
+      "status": "passed"
+    },
+    {
+      "check": "evidence links",
+      "status": "passed",
+      "count": 7
+    }
+  ],
+  "sourceSha256": {
+    "crates/xbox-ios-bridge/src/query_failure.rs": "412dec42ef0710a4201d089e19fc1042f53bc38fe293b349ad846b351e9ea568",
+    "crates/xbox-ios-bridge/src/streaming.rs": "4a76c2291b98dd346e24f8d8eb796d77efce348d95adbd72ccdf3194f0c32ccd",
+    "crates/xbox-ios-bridge/src/streaming/credentials.rs": "b73ce1d6877a885ed98024c8564ceeaad1bbaf79124f9447f42f8c27ced62670",
+    "crates/xbox-ios-bridge/src/streaming/home_context.rs": "c7174295e194ec10f1241bc73d0d707b5f1bf20121af01edbe3343d6b1997de3",
+    "crates/xbox-ios-bridge/src/streaming/startup.rs": "da04ba4f2c3694d046af4221567c59edf295b38399115cbbcfd1907e6c2382e2",
+    "crates/xbox-webapi/src/error.rs": "f243db1c3717b37dc2fc4dd19e5a21a1df9a93d71f3a9baa90ee1e4a5b67ef5e",
+    "crates/xbox-webapi/src/signaling_api.rs": "d3719c24d254e73cb3557b5ab9be66e99c9110a3973e6bf9653182a2d6950b15",
+    "crates/xbox-webapi/src/signaling_api.test.rs": "ecc8de51c342de8e9e02af37f93ab726adb186fe8fe1b9a692a2d836fba38711"
+  },
+  "cleanup": [
+    {
+      "path": "/private/tmp/xbxrc-mobile-api-parity-2026-12-02-r1.qvEZmf",
+      "fileCount": 3,
+      "allocatedBytes": 16384,
+      "processEnded": true,
+      "openFiles": 0,
+      "existsAfterCleanup": false
+    },
+    {
+      "path": "/Users/guo.xu/Documents/code/games/xbxrc/target/browser/aarch64-apple-ios",
+      "fileCount": 1528,
+      "allocatedBytes": 110710784,
+      "processEnded": true,
+      "openFiles": 0,
+      "existsAfterCleanup": false
+    }
+  ],
+  "removedAllocatedBytes": 110727168,
+  "diskFreeBytesBefore": 76595200000,
+  "diskFreeBytesAfter": 76595200000,
+  "retained": [
+    "existing target/ios",
+    "shared host Cargo cache",
+    "user runtime logs",
+    "existing PC changes and evidence"
+  ],
+  "deviceAcceptance": "重新构建 iOS 开发版，验证 Cloud 启动与开启启动唤醒的 Home 待机连接"
+}

@@ -1,0 +1,903 @@
+{
+  "sourceModule": "src/player/app/stats/browser-stats.ts",
+  "mode": "同一原始样本单次回放当前Projection，并与仅保留transport现有路径身份的候选投影比较；未知RTT继续保持未知。",
+  "originalPathChanges": 6,
+  "qualifiedPathChanges": 0,
+  "rows": [
+    {
+      "seq": 1273,
+      "sampledAtMs": 73731,
+      "transportPairId": "CPxBs3LYVy_0YSOspYQ",
+      "selectedPairPresent": true,
+      "transportPairChanges": 1,
+      "packets": 510,
+      "retransmissions": 0,
+      "receivedFrames": 18,
+      "decodedFrames": 18,
+      "original": {
+        "candidatePairId": "CPxBs3LYVy_0YSOspYQ",
+        "packetAgeMs": 0,
+        "shortLossCoverageMs": 3000,
+        "shortLossAvg": 0.0002017291066282421,
+        "shortRttCoverageMs": 3000,
+        "shortRttMs": 114.92,
+        "shortJitterCoverageMs": 3000
+      },
+      "qualifiedIdentity": {
+        "candidatePairId": "CPxBs3LYVy_0YSOspYQ",
+        "packetAgeMs": 0,
+        "shortLossCoverageMs": 3000,
+        "shortLossAvg": 0.0002017291066282421,
+        "shortRttCoverageMs": 3000,
+        "shortRttMs": 114.92,
+        "shortJitterCoverageMs": 3000
+      }
+    },
+    {
+      "seq": 1277,
+      "sampledAtMs": 73984,
+      "transportPairId": "CPxBs3LYVy_0YSOspYQ",
+      "selectedPairPresent": true,
+      "transportPairChanges": 1,
+      "packets": 395,
+      "retransmissions": 0,
+      "receivedFrames": 14,
+      "decodedFrames": 14,
+      "original": {
+        "candidatePairId": "CPxBs3LYVy_0YSOspYQ",
+        "packetAgeMs": 0,
+        "shortLossCoverageMs": 3000,
+        "shortLossAvg": 0.0002013673804021594,
+        "shortRttCoverageMs": 3000,
+        "shortRttMs": 112.39,
+        "shortJitterCoverageMs": 3000
+      },
+      "qualifiedIdentity": {
+        "candidatePairId": "CPxBs3LYVy_0YSOspYQ",
+        "packetAgeMs": 0,
+        "shortLossCoverageMs": 3000,
+        "shortLossAvg": 0.0002013673804021594,
+        "shortRttCoverageMs": 3000,
+        "shortRttMs": 112.39,
+        "shortJitterCoverageMs": 3000
+      }
+    },
+    {
+      "seq": 1284,
+      "sampledAtMs": 74236,
+      "transportPairId": "CPxBs3LYVy_0YSOspYQ",
+      "selectedPairPresent": true,
+      "transportPairChanges": 1,
+      "packets": 184,
+      "retransmissions": 0,
+      "receivedFrames": 6,
+      "decodedFrames": 4,
+      "original": {
+        "candidatePairId": "CPxBs3LYVy_0YSOspYQ",
+        "packetAgeMs": 0,
+        "shortLossCoverageMs": 3000,
+        "shortLossAvg": 0.00021857066973188086,
+        "shortRttCoverageMs": 3000,
+        "shortRttMs": 109.87,
+        "shortJitterCoverageMs": 3000
+      },
+      "qualifiedIdentity": {
+        "candidatePairId": "CPxBs3LYVy_0YSOspYQ",
+        "packetAgeMs": 0,
+        "shortLossCoverageMs": 3000,
+        "shortLossAvg": 0.00021857066973188086,
+        "shortRttCoverageMs": 3000,
+        "shortRttMs": 109.87,
+        "shortJitterCoverageMs": 3000
+      }
+    },
+    {
+      "seq": 1290,
+      "sampledAtMs": 74488,
+      "transportPairId": "CPxBs3LYVy_0YSOspYQ",
+      "selectedPairPresent": true,
+      "transportPairChanges": 1,
+      "packets": 34,
+      "retransmissions": 0,
+      "receivedFrames": 1,
+      "decodedFrames": 3,
+      "original": {
+        "candidatePairId": "CPxBs3LYVy_0YSOspYQ",
+        "packetAgeMs": 0,
+        "shortLossCoverageMs": 3000,
+        "shortLossAvg": 0.0038583197812606107,
+        "shortRttCoverageMs": 3000,
+        "shortRttMs": 107.35,
+        "shortJitterCoverageMs": 3000
+      },
+      "qualifiedIdentity": {
+        "candidatePairId": "CPxBs3LYVy_0YSOspYQ",
+        "packetAgeMs": 0,
+        "shortLossCoverageMs": 3000,
+        "shortLossAvg": 0.0038583197812606107,
+        "shortRttCoverageMs": 3000,
+        "shortRttMs": 107.35,
+        "shortJitterCoverageMs": 3000
+      }
+    },
+    {
+      "seq": 1299,
+      "sampledAtMs": 74739,
+      "transportPairId": "CPxBs3LYVy_0YSOspYQ",
+      "selectedPairPresent": true,
+      "transportPairChanges": 1,
+      "packets": 14,
+      "retransmissions": 0,
+      "receivedFrames": 0,
+      "decodedFrames": 0,
+      "original": {
+        "candidatePairId": "CPxBs3LYVy_0YSOspYQ",
+        "packetAgeMs": 0,
+        "shortLossCoverageMs": 3000,
+        "shortLossAvg": 0.0046079366227830985,
+        "shortRttCoverageMs": 3000,
+        "shortRttMs": 104.84,
+        "shortJitterCoverageMs": 3000
+      },
+      "qualifiedIdentity": {
+        "candidatePairId": "CPxBs3LYVy_0YSOspYQ",
+        "packetAgeMs": 0,
+        "shortLossCoverageMs": 3000,
+        "shortLossAvg": 0.0046079366227830985,
+        "shortRttCoverageMs": 3000,
+        "shortRttMs": 104.84,
+        "shortJitterCoverageMs": 3000
+      }
+    },
+    {
+      "seq": 1301,
+      "sampledAtMs": 74992,
+      "transportPairId": "CPxBs3LYVy_0YSOspYQ",
+      "selectedPairPresent": true,
+      "transportPairChanges": 1,
+      "packets": 0,
+      "retransmissions": 0,
+      "receivedFrames": 0,
+      "decodedFrames": 0,
+      "original": {
+        "candidatePairId": "CPxBs3LYVy_0YSOspYQ",
+        "packetAgeMs": 253,
+        "shortLossCoverageMs": 3000,
+        "shortLossAvg": 0.004819830158365848,
+        "shortRttCoverageMs": 3000,
+        "shortRttMs": 102.31,
+        "shortJitterCoverageMs": 3000
+      },
+      "qualifiedIdentity": {
+        "candidatePairId": "CPxBs3LYVy_0YSOspYQ",
+        "packetAgeMs": 253,
+        "shortLossCoverageMs": 3000,
+        "shortLossAvg": 0.004819830158365848,
+        "shortRttCoverageMs": 3000,
+        "shortRttMs": 102.31,
+        "shortJitterCoverageMs": 3000
+      }
+    },
+    {
+      "seq": 1308,
+      "sampledAtMs": 75245,
+      "transportPairId": "CPxBs3LYVy_0YSOspYQ",
+      "selectedPairPresent": true,
+      "transportPairChanges": 1,
+      "packets": 58,
+      "retransmissions": 0,
+      "receivedFrames": 0,
+      "decodedFrames": 0,
+      "original": {
+        "candidatePairId": "CPxBs3LYVy_0YSOspYQ",
+        "packetAgeMs": 0,
+        "shortLossCoverageMs": 3000,
+        "shortLossAvg": 0.006078609227965042,
+        "shortRttCoverageMs": 3000,
+        "shortRttMs": 99.78,
+        "shortJitterCoverageMs": 3000
+      },
+      "qualifiedIdentity": {
+        "candidatePairId": "CPxBs3LYVy_0YSOspYQ",
+        "packetAgeMs": 0,
+        "shortLossCoverageMs": 3000,
+        "shortLossAvg": 0.006078609227965042,
+        "shortRttCoverageMs": 3000,
+        "shortRttMs": 99.78,
+        "shortJitterCoverageMs": 3000
+      }
+    },
+    {
+      "seq": 1313,
+      "sampledAtMs": 75497,
+      "transportPairId": "CPxBs3LYVy_0YSOspYQ",
+      "selectedPairPresent": false,
+      "transportPairChanges": 1,
+      "packets": 2,
+      "retransmissions": 0,
+      "receivedFrames": 0,
+      "decodedFrames": 0,
+      "original": {
+        "candidatePairId": null,
+        "packetAgeMs": 0,
+        "shortLossCoverageMs": 252,
+        "shortLossAvg": 0.5,
+        "shortRttCoverageMs": 0,
+        "shortJitterCoverageMs": 252
+      },
+      "qualifiedIdentity": {
+        "candidatePairId": "CPxBs3LYVy_0YSOspYQ",
+        "packetAgeMs": 0,
+        "shortLossCoverageMs": 3000,
+        "shortLossAvg": 0.007156357578071507,
+        "shortRttCoverageMs": 2748,
+        "shortRttMs": 97.46724890829694,
+        "shortJitterCoverageMs": 3000
+      }
+    },
+    {
+      "seq": 1324,
+      "sampledAtMs": 75747,
+      "transportPairId": "CPxBs3LYVy_0YSOspYQ",
+      "selectedPairPresent": false,
+      "transportPairChanges": 1,
+      "packets": 756,
+      "retransmissions": 21,
+      "receivedFrames": 0,
+      "decodedFrames": 0,
+      "original": {
+        "candidatePairId": null,
+        "packetAgeMs": 0,
+        "shortLossCoverageMs": 502,
+        "shortLossAvg": 0.14446952595936793,
+        "shortRttCoverageMs": 0,
+        "shortJitterCoverageMs": 502
+      },
+      "qualifiedIdentity": {
+        "candidatePairId": "CPxBs3LYVy_0YSOspYQ",
+        "packetAgeMs": 0,
+        "shortLossCoverageMs": 3000,
+        "shortLossAvg": 0.045943614654741914,
+        "shortRttCoverageMs": 2498,
+        "shortRttMs": 95,
+        "shortJitterCoverageMs": 3000
+      }
+    },
+    {
+      "seq": 1326,
+      "sampledAtMs": 76000,
+      "transportPairId": "CPxBs3LYVy_0YSOspYQ",
+      "selectedPairPresent": false,
+      "transportPairChanges": 1,
+      "packets": 175,
+      "retransmissions": 175,
+      "receivedFrames": 0,
+      "decodedFrames": 0,
+      "original": {
+        "candidatePairId": null,
+        "packetAgeMs": 0,
+        "shortLossCoverageMs": 755,
+        "shortLossAvg": 0.12064090480678605,
+        "shortRttCoverageMs": 0,
+        "shortJitterCoverageMs": 755
+      },
+      "qualifiedIdentity": {
+        "candidatePairId": "CPxBs3LYVy_0YSOspYQ",
+        "packetAgeMs": 0,
+        "shortLossCoverageMs": 3000,
+        "shortLossAvg": 0.04725886103644433,
+        "shortRttCoverageMs": 2245,
+        "shortRttMs": 95,
+        "shortJitterCoverageMs": 3000
+      }
+    },
+    {
+      "seq": 1333,
+      "sampledAtMs": 76252,
+      "transportPairId": "CPxBs3LYVy_0YSOspYQ",
+      "selectedPairPresent": false,
+      "transportPairChanges": 1,
+      "packets": 191,
+      "retransmissions": 191,
+      "receivedFrames": 0,
+      "decodedFrames": 0,
+      "original": {
+        "candidatePairId": null,
+        "packetAgeMs": 0,
+        "shortLossCoverageMs": 1007,
+        "shortLossAvg": 0.10223642172523961,
+        "shortRttCoverageMs": 0,
+        "shortJitterCoverageMs": 1007
+      },
+      "qualifiedIdentity": {
+        "candidatePairId": "CPxBs3LYVy_0YSOspYQ",
+        "packetAgeMs": 0,
+        "shortLossCoverageMs": 3000,
+        "shortLossAvg": 0.05349562787503478,
+        "shortRttCoverageMs": 1993,
+        "shortRttMs": 95,
+        "shortJitterCoverageMs": 3000
+      }
+    },
+    {
+      "seq": 1339,
+      "sampledAtMs": 76504,
+      "transportPairId": "CPxBs3LYVy_0YSOspYQ",
+      "selectedPairPresent": true,
+      "transportPairChanges": 1,
+      "packets": 131,
+      "retransmissions": 131,
+      "receivedFrames": 0,
+      "decodedFrames": 0,
+      "original": {
+        "candidatePairId": "CPxBs3LYVy_0YSOspYQ",
+        "packetAgeMs": 0,
+        "shortLossCoverageMs": 1993,
+        "shortLossAvg": 0.012389608952967422,
+        "shortRttCoverageMs": 1993,
+        "shortRttMs": 87.03411941796287,
+        "shortJitterCoverageMs": 1993
+      },
+      "qualifiedIdentity": {
+        "candidatePairId": "CPxBs3LYVy_0YSOspYQ",
+        "packetAgeMs": 0,
+        "shortLossCoverageMs": 3000,
+        "shortLossAvg": 0.056617020679067244,
+        "shortRttCoverageMs": 1993,
+        "shortRttMs": 87.03411941796287,
+        "shortJitterCoverageMs": 3000
+      }
+    },
+    {
+      "seq": 1350,
+      "sampledAtMs": 76755,
+      "transportPairId": "CPxBs3LYVy_0YSOspYQ",
+      "selectedPairPresent": true,
+      "transportPairChanges": 1,
+      "packets": 276,
+      "retransmissions": 276,
+      "receivedFrames": 0,
+      "decodedFrames": 0,
+      "original": {
+        "candidatePairId": "CPxBs3LYVy_0YSOspYQ",
+        "packetAgeMs": 0,
+        "shortLossCoverageMs": 1993,
+        "shortLossAvg": 0.014945872901005745,
+        "shortRttCoverageMs": 1993,
+        "shortRttMs": 79.09984947315604,
+        "shortJitterCoverageMs": 1993
+      },
+      "qualifiedIdentity": {
+        "candidatePairId": "CPxBs3LYVy_0YSOspYQ",
+        "packetAgeMs": 0,
+        "shortLossCoverageMs": 3000,
+        "shortLossAvg": 0.06200136147038801,
+        "shortRttCoverageMs": 1993,
+        "shortRttMs": 79.09984947315604,
+        "shortJitterCoverageMs": 3000
+      }
+    },
+    {
+      "seq": 1355,
+      "sampledAtMs": 77008,
+      "transportPairId": "CPxBs3LYVy_0YSOspYQ",
+      "selectedPairPresent": true,
+      "transportPairChanges": 1,
+      "packets": 214,
+      "retransmissions": 214,
+      "receivedFrames": 0,
+      "decodedFrames": 0,
+      "original": {
+        "candidatePairId": "CPxBs3LYVy_0YSOspYQ",
+        "packetAgeMs": 0,
+        "shortLossCoverageMs": 1993,
+        "shortLossAvg": 0.017592544112257188,
+        "shortRttCoverageMs": 1993,
+        "shortRttMs": 71.10235825388861,
+        "shortJitterCoverageMs": 1993
+      },
+      "qualifiedIdentity": {
+        "candidatePairId": "CPxBs3LYVy_0YSOspYQ",
+        "packetAgeMs": 0,
+        "shortLossCoverageMs": 3000,
+        "shortLossAvg": 0.06662113634861537,
+        "shortRttCoverageMs": 1993,
+        "shortRttMs": 71.10235825388861,
+        "shortJitterCoverageMs": 3000
+      }
+    },
+    {
+      "seq": 1362,
+      "sampledAtMs": 77261,
+      "transportPairId": "CPxBs3LYVy_0YSOspYQ",
+      "selectedPairPresent": true,
+      "transportPairChanges": 1,
+      "packets": 177,
+      "retransmissions": 177,
+      "receivedFrames": 0,
+      "decodedFrames": 0,
+      "original": {
+        "candidatePairId": "CPxBs3LYVy_0YSOspYQ",
+        "packetAgeMs": 0,
+        "shortLossCoverageMs": 1993,
+        "shortLossAvg": 0.015750899865562253,
+        "shortRttCoverageMs": 1993,
+        "shortRttMs": 63.10486703462117,
+        "shortJitterCoverageMs": 1993
+      },
+      "qualifiedIdentity": {
+        "candidatePairId": "CPxBs3LYVy_0YSOspYQ",
+        "packetAgeMs": 0,
+        "shortLossCoverageMs": 3000,
+        "shortLossAvg": 0.06571762370580889,
+        "shortRttCoverageMs": 1993,
+        "shortRttMs": 63.10486703462117,
+        "shortJitterCoverageMs": 3000
+      }
+    },
+    {
+      "seq": 1367,
+      "sampledAtMs": 77512,
+      "transportPairId": "CPxBs3LYVy_0YSOspYQ",
+      "selectedPairPresent": true,
+      "transportPairChanges": 1,
+      "packets": 146,
+      "retransmissions": 146,
+      "receivedFrames": 0,
+      "decodedFrames": 0,
+      "original": {
+        "candidatePairId": "CPxBs3LYVy_0YSOspYQ",
+        "packetAgeMs": 0,
+        "shortLossCoverageMs": 1993,
+        "shortLossAvg": 0,
+        "shortRttCoverageMs": 1993,
+        "shortRttMs": 55.17059708981435,
+        "shortJitterCoverageMs": 1993
+      },
+      "qualifiedIdentity": {
+        "candidatePairId": "CPxBs3LYVy_0YSOspYQ",
+        "packetAgeMs": 0,
+        "shortLossCoverageMs": 3000,
+        "shortLossAvg": 0.05647072057820618,
+        "shortRttCoverageMs": 1993,
+        "shortRttMs": 55.17059708981435,
+        "shortJitterCoverageMs": 3000
+      }
+    },
+    {
+      "seq": 1375,
+      "sampledAtMs": 77765,
+      "transportPairId": "CPxBs3LYVy_0YSOspYQ",
+      "selectedPairPresent": true,
+      "transportPairChanges": 1,
+      "packets": 177,
+      "retransmissions": 177,
+      "receivedFrames": 0,
+      "decodedFrames": 0,
+      "original": {
+        "candidatePairId": "CPxBs3LYVy_0YSOspYQ",
+        "packetAgeMs": 0,
+        "shortLossCoverageMs": 1993,
+        "shortLossAvg": 0,
+        "shortRttCoverageMs": 1993,
+        "shortRttMs": 47.17310587054691,
+        "shortJitterCoverageMs": 1993
+      },
+      "qualifiedIdentity": {
+        "candidatePairId": "CPxBs3LYVy_0YSOspYQ",
+        "packetAgeMs": 0,
+        "shortLossCoverageMs": 3000,
+        "shortLossAvg": 0.05265322912381736,
+        "shortRttCoverageMs": 1993,
+        "shortRttMs": 47.17310587054691,
+        "shortJitterCoverageMs": 3000
+      }
+    },
+    {
+      "seq": 1378,
+      "sampledAtMs": 78016,
+      "transportPairId": "CPxBs3LYVy_0YSOspYQ",
+      "selectedPairPresent": true,
+      "transportPairChanges": 1,
+      "packets": 136,
+      "retransmissions": 65,
+      "receivedFrames": 0,
+      "decodedFrames": 0,
+      "original": {
+        "candidatePairId": "CPxBs3LYVy_0YSOspYQ",
+        "packetAgeMs": 0,
+        "shortLossCoverageMs": 1993,
+        "shortLossAvg": 0.2244598422247712,
+        "shortRttCoverageMs": 1993,
+        "shortRttMs": 39.23883592574009,
+        "shortJitterCoverageMs": 1993
+      },
+      "qualifiedIdentity": {
+        "candidatePairId": "CPxBs3LYVy_0YSOspYQ",
+        "packetAgeMs": 0,
+        "shortLossCoverageMs": 3000,
+        "shortLossAvg": 0.17241977240283568,
+        "shortRttCoverageMs": 1993,
+        "shortRttMs": 39.23883592574009,
+        "shortJitterCoverageMs": 3000
+      }
+    },
+    {
+      "seq": 1381,
+      "sampledAtMs": 78269,
+      "transportPairId": "CPxBs3LYVy_0YSOspYQ",
+      "selectedPairPresent": true,
+      "transportPairChanges": 1,
+      "packets": 80,
+      "retransmissions": 0,
+      "receivedFrames": 0,
+      "decodedFrames": 0,
+      "original": {
+        "candidatePairId": "CPxBs3LYVy_0YSOspYQ",
+        "packetAgeMs": 0,
+        "shortLossCoverageMs": 2017,
+        "shortLossAvg": 0.22086247086247085,
+        "shortRttCoverageMs": 2017,
+        "shortRttMs": 32,
+        "shortJitterCoverageMs": 2017
+      },
+      "qualifiedIdentity": {
+        "candidatePairId": "CPxBs3LYVy_0YSOspYQ",
+        "packetAgeMs": 0,
+        "shortLossCoverageMs": 3000,
+        "shortLossAvg": 0.1707798459563543,
+        "shortRttCoverageMs": 2017,
+        "shortRttMs": 32,
+        "shortJitterCoverageMs": 3000
+      }
+    },
+    {
+      "seq": 1393,
+      "sampledAtMs": 78519,
+      "transportPairId": "CPxBs3LYVy_0YSOspYQ",
+      "selectedPairPresent": true,
+      "transportPairChanges": 1,
+      "packets": 80,
+      "retransmissions": 0,
+      "receivedFrames": 16,
+      "decodedFrames": 4,
+      "original": {
+        "candidatePairId": "CPxBs3LYVy_0YSOspYQ",
+        "packetAgeMs": 0,
+        "shortLossCoverageMs": 2267,
+        "shortLossAvg": 0.21102449888641425,
+        "shortRttCoverageMs": 2267,
+        "shortRttMs": 32,
+        "shortJitterCoverageMs": 2267
+      },
+      "qualifiedIdentity": {
+        "candidatePairId": "CPxBs3LYVy_0YSOspYQ",
+        "packetAgeMs": 0,
+        "shortLossCoverageMs": 3000,
+        "shortLossAvg": 0.16650305557203654,
+        "shortRttCoverageMs": 2267,
+        "shortRttMs": 32,
+        "shortJitterCoverageMs": 3000
+      }
+    },
+    {
+      "seq": 1402,
+      "sampledAtMs": 78771,
+      "transportPairId": "CPxBs3LYVy_0YSOspYQ",
+      "selectedPairPresent": true,
+      "transportPairChanges": 1,
+      "packets": 54,
+      "retransmissions": 0,
+      "receivedFrames": 34,
+      "decodedFrames": 46,
+      "original": {
+        "candidatePairId": "CPxBs3LYVy_0YSOspYQ",
+        "packetAgeMs": 0,
+        "shortLossCoverageMs": 2519,
+        "shortLossAvg": 0.20486486486486485,
+        "shortRttCoverageMs": 2519,
+        "shortRttMs": 32,
+        "shortJitterCoverageMs": 2519
+      },
+      "qualifiedIdentity": {
+        "candidatePairId": "CPxBs3LYVy_0YSOspYQ",
+        "packetAgeMs": 0,
+        "shortLossCoverageMs": 3000,
+        "shortLossAvg": 0.1723197854965783,
+        "shortRttCoverageMs": 2519,
+        "shortRttMs": 32,
+        "shortJitterCoverageMs": 3000
+      }
+    },
+    {
+      "seq": 1406,
+      "sampledAtMs": 79024,
+      "transportPairId": "CPxBs3LYVy_0YSOspYQ",
+      "selectedPairPresent": true,
+      "transportPairChanges": 1,
+      "packets": 67,
+      "retransmissions": 0,
+      "receivedFrames": 41,
+      "decodedFrames": 37,
+      "original": {
+        "candidatePairId": "CPxBs3LYVy_0YSOspYQ",
+        "packetAgeMs": 0,
+        "shortLossCoverageMs": 2772,
+        "shortLossAvg": 0.19770474700052165,
+        "shortRttCoverageMs": 2772,
+        "shortRttMs": 34.19047619047619,
+        "shortJitterCoverageMs": 2772
+      },
+      "qualifiedIdentity": {
+        "candidatePairId": "CPxBs3LYVy_0YSOspYQ",
+        "packetAgeMs": 0,
+        "shortLossCoverageMs": 3000,
+        "shortLossAvg": 0.18135624117030488,
+        "shortRttCoverageMs": 2772,
+        "shortRttMs": 34.19047619047619,
+        "shortJitterCoverageMs": 3000
+      }
+    },
+    {
+      "seq": 1409,
+      "sampledAtMs": 79276,
+      "transportPairId": "CPxBs3LYVy_0YSOspYQ",
+      "selectedPairPresent": true,
+      "transportPairChanges": 1,
+      "packets": 33,
+      "retransmissions": 0,
+      "receivedFrames": 12,
+      "decodedFrames": 16,
+      "original": {
+        "candidatePairId": "CPxBs3LYVy_0YSOspYQ",
+        "packetAgeMs": 0,
+        "shortLossCoverageMs": 3000,
+        "shortLossAvg": 0.1956104994101455,
+        "shortRttCoverageMs": 3000,
+        "shortRttMs": 36.04,
+        "shortJitterCoverageMs": 3000
+      },
+      "qualifiedIdentity": {
+        "candidatePairId": "CPxBs3LYVy_0YSOspYQ",
+        "packetAgeMs": 0,
+        "shortLossCoverageMs": 3000,
+        "shortLossAvg": 0.1956104994101455,
+        "shortRttCoverageMs": 3000,
+        "shortRttMs": 36.04,
+        "shortJitterCoverageMs": 3000
+      }
+    },
+    {
+      "seq": 1421,
+      "sampledAtMs": 79530,
+      "transportPairId": "CPxBs3LYVy_0YSOspYQ",
+      "selectedPairPresent": true,
+      "transportPairChanges": 1,
+      "packets": 49,
+      "retransmissions": 0,
+      "receivedFrames": 20,
+      "decodedFrames": 20,
+      "original": {
+        "candidatePairId": "CPxBs3LYVy_0YSOspYQ",
+        "packetAgeMs": 0,
+        "shortLossCoverageMs": 3000,
+        "shortLossAvg": 0.20604428926643736,
+        "shortRttCoverageMs": 3000,
+        "shortRttMs": 38.072,
+        "shortJitterCoverageMs": 3000
+      },
+      "qualifiedIdentity": {
+        "candidatePairId": "CPxBs3LYVy_0YSOspYQ",
+        "packetAgeMs": 0,
+        "shortLossCoverageMs": 3000,
+        "shortLossAvg": 0.20604428926643736,
+        "shortRttCoverageMs": 3000,
+        "shortRttMs": 38.072,
+        "shortJitterCoverageMs": 3000
+      }
+    },
+    {
+      "seq": 1434,
+      "sampledAtMs": 79780,
+      "transportPairId": "CPxBs3LYVy_0YSOspYQ",
+      "selectedPairPresent": true,
+      "transportPairChanges": 1,
+      "packets": 37,
+      "retransmissions": 0,
+      "receivedFrames": 16,
+      "decodedFrames": 16,
+      "original": {
+        "candidatePairId": "CPxBs3LYVy_0YSOspYQ",
+        "packetAgeMs": 0,
+        "shortLossCoverageMs": 3000,
+        "shortLossAvg": 0.23571795558855124,
+        "shortRttCoverageMs": 3000,
+        "shortRttMs": 40.072,
+        "shortJitterCoverageMs": 3000
+      },
+      "qualifiedIdentity": {
+        "candidatePairId": "CPxBs3LYVy_0YSOspYQ",
+        "packetAgeMs": 0,
+        "shortLossCoverageMs": 3000,
+        "shortLossAvg": 0.23571795558855124,
+        "shortRttCoverageMs": 3000,
+        "shortRttMs": 40.072,
+        "shortJitterCoverageMs": 3000
+      }
+    },
+    {
+      "seq": 1437,
+      "sampledAtMs": 80031,
+      "transportPairId": "CPxBs3LYVy_0YSOspYQ",
+      "selectedPairPresent": true,
+      "transportPairChanges": 1,
+      "packets": 30,
+      "retransmissions": 0,
+      "receivedFrames": 14,
+      "decodedFrames": 14,
+      "original": {
+        "candidatePairId": "CPxBs3LYVy_0YSOspYQ",
+        "packetAgeMs": 0,
+        "shortLossCoverageMs": 3000,
+        "shortLossAvg": 0.26523730754548924,
+        "shortRttCoverageMs": 3000,
+        "shortRttMs": 42.08,
+        "shortJitterCoverageMs": 3000
+      },
+      "qualifiedIdentity": {
+        "candidatePairId": "CPxBs3LYVy_0YSOspYQ",
+        "packetAgeMs": 0,
+        "shortLossCoverageMs": 3000,
+        "shortLossAvg": 0.26523730754548924,
+        "shortRttCoverageMs": 3000,
+        "shortRttMs": 42.08,
+        "shortJitterCoverageMs": 3000
+      }
+    },
+    {
+      "seq": 1439,
+      "sampledAtMs": 80283,
+      "transportPairId": "CPxBs3LYVy_0YSOspYQ",
+      "selectedPairPresent": true,
+      "transportPairChanges": 1,
+      "packets": 24,
+      "retransmissions": 0,
+      "receivedFrames": 8,
+      "decodedFrames": 8,
+      "original": {
+        "candidatePairId": "CPxBs3LYVy_0YSOspYQ",
+        "packetAgeMs": 0,
+        "shortLossCoverageMs": 3000,
+        "shortLossAvg": 0.29627818612183876,
+        "shortRttCoverageMs": 3000,
+        "shortRttMs": 44.096,
+        "shortJitterCoverageMs": 3000
+      },
+      "qualifiedIdentity": {
+        "candidatePairId": "CPxBs3LYVy_0YSOspYQ",
+        "packetAgeMs": 0,
+        "shortLossCoverageMs": 3000,
+        "shortLossAvg": 0.29627818612183876,
+        "shortRttCoverageMs": 3000,
+        "shortRttMs": 44.096,
+        "shortJitterCoverageMs": 3000
+      }
+    },
+    {
+      "seq": 1450,
+      "sampledAtMs": 80538,
+      "transportPairId": "CPxBs3LYVy_0YSOspYQ",
+      "selectedPairPresent": true,
+      "transportPairChanges": 1,
+      "packets": 30,
+      "retransmissions": 0,
+      "receivedFrames": 10,
+      "decodedFrames": 10,
+      "original": {
+        "candidatePairId": "CPxBs3LYVy_0YSOspYQ",
+        "packetAgeMs": 0,
+        "shortLossCoverageMs": 3000,
+        "shortLossAvg": 0.32734205908659525,
+        "shortRttCoverageMs": 3000,
+        "shortRttMs": 46.136,
+        "shortJitterCoverageMs": 3000
+      },
+      "qualifiedIdentity": {
+        "candidatePairId": "CPxBs3LYVy_0YSOspYQ",
+        "packetAgeMs": 0,
+        "shortLossCoverageMs": 3000,
+        "shortLossAvg": 0.32734205908659525,
+        "shortRttCoverageMs": 3000,
+        "shortRttMs": 46.136,
+        "shortJitterCoverageMs": 3000
+      }
+    },
+    {
+      "seq": 1458,
+      "sampledAtMs": 80792,
+      "transportPairId": "CPxBs3LYVy_0YSOspYQ",
+      "selectedPairPresent": true,
+      "transportPairChanges": 1,
+      "packets": 25,
+      "retransmissions": 0,
+      "receivedFrames": 13,
+      "decodedFrames": 9,
+      "original": {
+        "candidatePairId": "CPxBs3LYVy_0YSOspYQ",
+        "packetAgeMs": 0,
+        "shortLossCoverageMs": 3000,
+        "shortLossAvg": 0.3491952500627265,
+        "shortRttCoverageMs": 3000,
+        "shortRttMs": 48.168,
+        "shortJitterCoverageMs": 3000
+      },
+      "qualifiedIdentity": {
+        "candidatePairId": "CPxBs3LYVy_0YSOspYQ",
+        "packetAgeMs": 0,
+        "shortLossCoverageMs": 3000,
+        "shortLossAvg": 0.3491952500627265,
+        "shortRttCoverageMs": 3000,
+        "shortRttMs": 48.168,
+        "shortJitterCoverageMs": 3000
+      }
+    },
+    {
+      "seq": 1464,
+      "sampledAtMs": 81044,
+      "transportPairId": "CPxBs3LYVy_0YSOspYQ",
+      "selectedPairPresent": true,
+      "transportPairChanges": 1,
+      "packets": 21,
+      "retransmissions": 0,
+      "receivedFrames": 16,
+      "decodedFrames": 20,
+      "original": {
+        "candidatePairId": "CPxBs3LYVy_0YSOspYQ",
+        "packetAgeMs": 0,
+        "shortLossCoverageMs": 3000,
+        "shortLossAvg": 0,
+        "shortRttCoverageMs": 3000,
+        "shortRttMs": 50.184,
+        "shortJitterCoverageMs": 3000
+      },
+      "qualifiedIdentity": {
+        "candidatePairId": "CPxBs3LYVy_0YSOspYQ",
+        "packetAgeMs": 0,
+        "shortLossCoverageMs": 3000,
+        "shortLossAvg": 0,
+        "shortRttCoverageMs": 3000,
+        "shortRttMs": 50.184,
+        "shortJitterCoverageMs": 3000
+      }
+    },
+    {
+      "seq": 1468,
+      "sampledAtMs": 81296,
+      "transportPairId": "CPxBs3LYVy_0YSOspYQ",
+      "selectedPairPresent": true,
+      "transportPairChanges": 1,
+      "packets": 21,
+      "retransmissions": 0,
+      "receivedFrames": 16,
+      "decodedFrames": 14,
+      "original": {
+        "candidatePairId": "CPxBs3LYVy_0YSOspYQ",
+        "packetAgeMs": 0,
+        "shortLossCoverageMs": 3000,
+        "shortLossAvg": 0,
+        "shortRttCoverageMs": 3000,
+        "shortRttMs": 52.2,
+        "shortJitterCoverageMs": 3000
+      },
+      "qualifiedIdentity": {
+        "candidatePairId": "CPxBs3LYVy_0YSOspYQ",
+        "packetAgeMs": 0,
+        "shortLossCoverageMs": 3000,
+        "shortLossAvg": 0,
+        "shortRttCoverageMs": 3000,
+        "shortRttMs": 52.2,
+        "shortJitterCoverageMs": 3000
+      }
+    }
+  ]
+}

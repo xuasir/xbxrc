@@ -569,10 +569,7 @@ where
                             let elapsed_ms = now_ms.saturating_sub(started_at_ms);
                             if transient_wake_failure_count >= 3
                                 && elapsed_ms >= 15_000
-                                && matches!(
-                                    power_state,
-                                    Some("ConnectedStandby") | Some("Off") | None
-                                )
+                                && is_remote_console_wakeable_power_state(power_state)
                             {
                                 return Err(remote_console_wake_circuit_open_error(
                                     target_id,

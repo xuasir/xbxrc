@@ -849,11 +849,7 @@ impl RuntimeTraceRecorder {
     }
 }
 
-/// 运行期 trace 根目录覆盖，由 shell 在启动时指向应用日志目录。
-///
-/// 历史实现用 `CARGO_MANIFEST_DIR` 推导落盘目录，等于把开发机的源码路径写进了
-/// 二进制：CI 打包后路径变成 `D:\a\<repo>\<repo>`，安装到其它机器上不可创建时
-/// 会让 `init_services` 直接失败并静默退出。因此这里改为运行期注入。
+/// shell 注入构建类型对应的 trace 根目录；开发版使用当前 checkout，发行版使用应用目录。
 static TRACE_ROOT_OVERRIDE: OnceLock<PathBuf> = OnceLock::new();
 
 /// 设置 trace 落盘根目录；进程内只生效一次，重复调用会被忽略。
@@ -865,7 +861,7 @@ pub fn trace_root_dir() -> PathBuf {
     TRACE_ROOT_OVERRIDE
         .get()
         .cloned()
-        .unwrap_or_else(|| std::env::temp_dir().join("xbxrc").join("runtime-logs"))
+        .unwrap_or_else(|| super::trace_path_policy::resolve_trace_root_dir(None))
 }
 
 pub(crate) fn now_ms() -> u128 {

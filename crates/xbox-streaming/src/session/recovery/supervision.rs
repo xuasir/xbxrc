@@ -8,6 +8,14 @@ mod local_stall;
 use local_stall::LocalStallState;
 pub use local_stall::RuntimeLocalStallDecision;
 
+#[path = "audio.rs"]
+mod audio;
+use audio::AudioBufferState;
+pub use audio::{
+    RuntimeAudioBufferAction, RuntimeAudioBufferCompletion, RuntimeAudioBufferDecision,
+    RuntimeAudioObservation,
+};
+
 #[path = "display.rs"]
 mod display;
 use display::DisplayRecoveryState;
@@ -98,6 +106,8 @@ pub struct RuntimeSupervisionSample {
     pub connection_recovery_fact_key: Option<String>,
     pub display_observation: Option<RuntimeDisplayObservation>,
     pub display_recovery_completion: Option<RuntimeDisplayRecoveryCompletion>,
+    pub audio_observation: Option<RuntimeAudioObservation>,
+    pub audio_buffer_completion: Option<RuntimeAudioBufferCompletion>,
 }
 
 #[derive(Debug, Clone, Default)]
@@ -116,6 +126,7 @@ pub struct RuntimeSupervisionState {
     local_stall: LocalStallState,
     display: DisplayRecoveryState,
     quality: RuntimeQualityState,
+    audio: AudioBufferState,
     connection_started_ms: Option<u64>,
     connection_last_action_ms: Option<u64>,
     connection_last_fact_key: Option<String>,
@@ -144,6 +155,7 @@ pub struct RuntimeSupervisionDecision {
     pub display_recovery: Option<RuntimeDisplayRecoveryDecision>,
     pub short: RuntimeObservationWindow,
     pub quality: RuntimeQualityDecision,
+    pub audio_buffer: Option<RuntimeAudioBufferDecision>,
     pub connection_recovery_allowed: bool,
     pub connection_recovery_exhausted: bool,
     pub connection_recovery_active: bool,
@@ -286,6 +298,7 @@ pub fn decide_runtime_supervision(
             display_recovery: None,
             short: RuntimeObservationWindow::default(),
             quality: RuntimeQualityDecision::default(),
+            audio_buffer: None,
             connection_recovery_allowed: false,
             connection_recovery_exhausted: false,
             connection_recovery_active: false,
@@ -293,6 +306,8 @@ pub fn decide_runtime_supervision(
     }
     if generation_current && state.peer_generation != Some(sample.peer_generation) {
         let previous = std::mem::take(state);
+        state.audio = previous.audio;
+        state.audio.reset();
         state.connection_started_ms = previous.connection_started_ms;
         state.connection_last_action_ms = previous.connection_last_action_ms;
         state.connection_actions = previous.connection_actions;
@@ -532,6 +547,12 @@ pub fn decide_runtime_supervision(
         state.connection_last_frame_ms = None;
     }
     let display_recovery = state.display.observe(sample, fresh, duplicate);
+    let audio_buffer = Some(state.audio.observe(
+        sample,
+        fresh,
+        duplicate,
+        quality.state == "stable",
+    ));
     RuntimeSupervisionDecision {
         fresh,
         duplicate,
@@ -564,6 +585,7 @@ pub fn decide_runtime_supervision(
         display_recovery,
         short: sample.short.clone(),
         quality,
+        audio_buffer,
         connection_recovery_allowed,
         connection_recovery_active: state.connection_started_ms.is_some(),
         connection_recovery_exhausted: expired

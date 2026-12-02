@@ -1,0 +1,3 @@
+$ vue-tsc --noEmit
+src/player/infra/render/Renderers.test.ts(221,58): error TS2314: Generic type 'WebGLFrameProcessor<CaptureFrame>' requires 1 type argument(s).
+[ELIFECYCLE] Command failed with exit code 2.

@@ -1,0 +1,78 @@
+$ vite build
+vite v7.3.1 building client environment for production...
+transforming...
+✓ 463 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                                                   0.61 kB │ gzip:   0.38 kB
+dist/assets/decoded-video-frame-worker-ElARvcmR.js                                3.82 kB
+dist/assets/input-worker-CE2Nixrn.js                                             28.30 kB
+dist/assets/render-worker-DEk84568.js                                            67.94 kB
+dist/assets/series-ctrl-transparent-DYIGnVj_.png                              1,036.42 kB
+dist/assets/series-s-transparent-CfenpugY.png                                 1,118.25 kB
+dist/assets/series-x-transparent-DR6Ofyxs.png                                 1,388.04 kB
+dist/assets/GameDetail-DfBjysgv.css                                               0.41 kB │ gzip:   0.24 kB
+dist/assets/RemoteImage-BX7nUL-K.css                                              0.51 kB │ gzip:   0.28 kB
+dist/assets/LibraryBack-CTfmyUVr.css                                              0.81 kB │ gzip:   0.37 kB
+dist/assets/LibrarySelectControl-Df-aM5Ea.css                                     1.11 kB │ gzip:   0.49 kB
+dist/assets/Login-CbyXauu9.css                                                    1.31 kB │ gzip:   0.50 kB
+dist/assets/use-cloud-wait-GoysDimc.css                                           1.78 kB │ gzip:   0.59 kB
+dist/assets/GamepadToolPage-Cc6DaGMy.css                                          1.92 kB │ gzip:   0.60 kB
+dist/assets/SettingInlineSingleSelect-BJkn9NAy.css                                2.01 kB │ gzip:   0.57 kB
+dist/assets/AlbumPanel-j9gWgKdf.css                                               2.11 kB │ gzip:   0.76 kB
+dist/assets/SettingSidebar-BvPZ_yn7.css                                           2.55 kB │ gzip:   0.72 kB
+dist/assets/SettingRow-BOZwjW-0.css                                               2.62 kB │ gzip:   0.71 kB
+dist/assets/GameCard-BGRJ-khE.css                                                 3.66 kB │ gzip:   1.08 kB
+dist/assets/SettingToggleRow-C4Tb3J_m.css                                         4.23 kB │ gzip:   0.93 kB
+dist/assets/SettingDisplayOptionsSheet-DQtvalv3.css                               5.48 kB │ gzip:   1.12 kB
+dist/assets/SettingInputControl-B5p6McmZ.css                                      5.71 kB │ gzip:   1.20 kB
+dist/assets/SettingSingleSelectPopupSheet-CiPWt-HA.css                            5.96 kB │ gzip:   1.13 kB
+dist/assets/SettingStreamShortcutsEditor-DNQrwGgK.css                             7.05 kB │ gzip:   1.57 kB
+dist/assets/library-Bd5KmSet.css                                                  7.49 kB │ gzip:   1.74 kB
+dist/assets/Home-DfJQ4WRF.css                                                     7.56 kB │ gzip:   1.67 kB
+dist/assets/Controller-Rxmhk5ps.css                                               8.00 kB │ gzip:   1.68 kB
+dist/assets/XCloud-CVwYKjFR.css                                                   9.18 kB │ gzip:   1.90 kB
+dist/assets/CloudGameDetail-1uvNf_Mw.css                                          9.92 kB │ gzip:   2.20 kB
+dist/assets/ControllerToolPage-CNVSH03m.css                                      19.12 kB │ gzip:   3.50 kB
+dist/assets/Stream-BsG-MNm4.css                                                  25.04 kB │ gzip:   4.17 kB
+dist/assets/Setting-hxdqHUsm.css                                                 34.16 kB │ gzip:   2.97 kB
+dist/assets/index-DMKAzJZH.css                                                   68.10 kB │ gzip:  13.18 kB
+dist/assets/series-ctrl-transparent-B3MZSTV9.js                                   0.07 kB │ gzip:   0.09 kB
+dist/assets/stream-diagnostics-Bg9oGb7r.js                                        0.59 kB │ gzip:   0.33 kB
+dist/assets/LibraryBack-5LBy5N7-.js                                               0.65 kB │ gzip:   0.47 kB
+dist/assets/SettingSidebar-8_vQusfp.js                                            1.14 kB │ gzip:   0.60 kB
+dist/assets/SettingRow-6Y7vjNCP.js                                                1.39 kB │ gzip:   0.67 kB
+dist/assets/use-console-DjBfZXUB.js                                               1.40 kB │ gzip:   0.75 kB
+dist/assets/SettingInlineSingleSelect-CvCNODqI.js                                 1.46 kB │ gzip:   0.74 kB
+dist/assets/SettingToggleRow-IK2Tyf3k.js                                          1.50 kB │ gzip:   0.69 kB
+dist/assets/RemoteImage--53ADRs3.js                                               2.50 kB │ gzip:   1.33 kB
+dist/assets/SettingSingleSelectPopupSheet-B5_rQugh.js                             2.52 kB │ gzip:   1.11 kB
+dist/assets/LibrarySelectControl-DCREyCBY.js                                      2.64 kB │ gzip:   1.30 kB
+dist/assets/GameCard-BuDqNRW9.js                                                  2.81 kB │ gzip:   1.11 kB
+dist/assets/GamepadToolPage-BnRb8g9R.js                                           3.09 kB │ gzip:   1.36 kB
+dist/assets/FriendDetail-Dlg7Qzm9.js                                              3.44 kB │ gzip:   1.73 kB
+dist/assets/Login-pXqKsISE.js                                                     5.26 kB │ gzip:   1.80 kB
+dist/assets/My-apa0frb6.js                                                        5.59 kB │ gzip:   2.49 kB
+dist/assets/library-BAykWug3.js                                                   5.63 kB │ gzip:   2.68 kB
+dist/assets/ConsoleLibrary-DenzB9vj.js                                            5.99 kB │ gzip:   2.67 kB
+dist/assets/SettingStreamShortcutsEditor-DX_1hOIw.js                              6.19 kB │ gzip:   2.46 kB
+dist/assets/SettingInputControl-TKTDtMui.js                                       6.60 kB │ gzip:   2.37 kB
+dist/assets/GameHistoryPanel.vue_vue_type_script_setup_true_lang-DTnA3AcX.js      8.56 kB │ gzip:   3.47 kB
+dist/assets/use-cloud-wait-ZozPConL.js                                            9.55 kB │ gzip:   3.60 kB
+dist/assets/SettingDisplayOptionsSheet-CYQKWvPz.js                                9.62 kB │ gzip:   2.76 kB
+dist/assets/Controller-BNs-iV8r.js                                               10.59 kB │ gzip:   3.54 kB
+dist/assets/Home-COw98m69.js                                                     11.07 kB │ gzip:   4.06 kB
+dist/assets/GameDetail-BlMZVFYY.js                                               12.96 kB │ gzip:   4.53 kB
+dist/assets/AlbumPanel-DdPO-F-P.js                                               13.54 kB │ gzip:   5.18 kB
+dist/assets/CloudGameDetail-EC_3xxsE.js                                          17.39 kB │ gzip:   5.57 kB
+dist/assets/XCloud-Dq21DaW5.js                                                   30.11 kB │ gzip:  10.51 kB
+dist/assets/ControllerToolPage-CqXf4LH2.js                                       37.57 kB │ gzip:  12.40 kB
+dist/assets/Setting-OsR3PE7P.js                                                  56.11 kB │ gzip:  15.79 kB
+dist/assets/index-D8xaF7tS.js                                                   424.98 kB │ gzip: 147.44 kB
+dist/assets/Stream-BnHwSFFp.js                                                  511.48 kB │ gzip: 139.48 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 2.28s

@@ -54,7 +54,7 @@ export class GamepadDriver {
   }
 
   private frame(snapshot: InputSnapshot): GamepadFrame {
-    return { gamepadIndex: 0, state: clonePadState(snapshot.gameState), observedAtMs: performance.now(), sampledAtMs: snapshot.observedAt, sampleSequence: snapshot.sequence }
+    return { gamepadIndex: 0, state: clonePadState(snapshot.gameState), observedAtMs: performance.now(), sourceAgeBudgetMs: snapshot.isBackground === true && snapshot.preferences.backgroundPolicy === 'keep-active' ? 2000 : 250, sampledAtMs: snapshot.observedAt, sampleSequence: snapshot.sequence }
   }
 
   private resetReason(snapshot: InputSnapshot): GamepadFrame['resetReason'] {

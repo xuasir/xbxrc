@@ -70,6 +70,27 @@ describe('production playback buckets', () => {
 })
 
 describe('production playback lifecycle and hard budgets', () => {
+  it('compares local delivery to observed supply while retaining known source and freeze alarms', () => {
+    for (const [source, submitted, expected] of [['unknown', 30, false], ['unknown', 20, true], ['known', 30, true]] as const) {
+      let at = 0
+      const reasons: string[] = []
+      const trace = createBrowserPlaybackTrace({ enabled: () => true, now: () => at, facts: () => ({ ...facts, capabilities: { ...facts.capabilities, sourceCadenceState: source } }), trace: () => ({}), write: (event, row) => {
+        if (event === 'browserPlaybackAnomalyObserved')
+          reasons.push(String(row.reason))
+        return true
+      } })
+      trace.begin()
+      trace.observe(observation(0))
+      at = 3000
+      trace.observe(observation(at, { browserStatsWindows: { short: { durationMs: 3000, receivedCoverageMs: 3000, rendererCoverageMs: 3000, inboundFpsAvg: 30, rendererSubmitFpsAvg: submitted } } }))
+      expect(reasons.includes('supplyDeficit')).toBe(expected)
+      at = 3250
+      trace.observe(observation(at, {}, { inboundVideo: { id: 'rtp', freezeCount: 1 } }))
+      expect(reasons).toContain('freeze')
+      trace.end()
+    }
+  })
+
   it('publishes a late fresh heartbeat while a new sample completes without a sampling alarm', () => {
     let at = 0
     const rows: Array<{ event: string, payload: any }> = []

@@ -5,7 +5,7 @@ import { streamInputRouteController } from '../pages/stream/stream-input-route-c
 
 type BrowserTimeout = number
 
-export type StreamPageActiveSheet = 'none' | 'menu' | 'diagnosticsMenu' | 'diagnosticDetails' | 'display' | 'audio' | 'text' | 'warning' | 'exportError'
+export type StreamPageActiveSheet = 'none' | 'menu' | 'diagnosticsMenu' | 'diagnosticDetails' | 'display' | 'audio' | 'text' | 'warning' | 'exportError' | 'powerOffConfirm'
 export type StreamPageOverlayState = 'none' | 'loading' | 'error' | 'connecting'
 
 interface UseXStreamPageUiOptions {
@@ -238,6 +238,7 @@ export function useXStreamPageUi(options: UseXStreamPageUiOptions) {
       isAudioSheetOpen: computed(() => activeSheet.value === 'audio'),
       isTextSheetOpen: computed(() => activeSheet.value === 'text'),
       isExportErrorSheetOpen: computed(() => activeSheet.value === 'exportError'),
+      isPowerOffConfirmOpen: computed(() => activeSheet.value === 'powerOffConfirm'),
     },
     actions: {
       revealChrome,

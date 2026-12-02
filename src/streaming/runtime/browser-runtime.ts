@@ -28,6 +28,7 @@ import type {
 } from './runtime-contract'
 import { inputUiTrace } from '../../navigation/core/input-trace'
 import { PlayerClient as BrowserPlayerClient } from '../../player'
+import { resolveBrowserVideoProgressDiagnostic } from '../../player/app/stats/browser-stats'
 import { rpc } from '../../services/rpc'
 import { inputController } from '../../shared/gamepad/runtime'
 import { monotonicNowMs } from '../clock'
@@ -335,6 +336,9 @@ export function createBrowserRuntime(options: {
   let supervisionEligibleSinceMs = 0
   let lastRecoveryActionAtMs: number | undefined
   let latestSupervisionDecision: StreamingRuntimeSupervisionDecision | undefined
+  let audioBufferCompletion: { id: number, result: 'applied' | 'unsupported' | 'failed', identity: string, generation: number } | undefined
+  let audioBufferRecovery: StreamingRuntimeSupervisionDecision['audioBuffer']
+  let audioBufferDigest = ''
   let pendingActionEffectProbe: BrowserRecoveryProbe | undefined
   let lastRecoveryActionEffect: 'improved' | 'neutral' | 'degraded' | 'unknown' | undefined
   let lastRecoveryActionEffectScore: number | undefined
@@ -371,6 +375,8 @@ export function createBrowserRuntime(options: {
       renderFrameSourceFrameIntervalMs: undefined as number | undefined,
       renderFrameSourceFpsCeiling: undefined as number | undefined,
       renderFrameSourceFpsUnavailableReason: undefined as PresentedVideoFrameMetadata['sourceFpsUnavailableReason'],
+      renderFrameSourceFpsClock: undefined as PresentedVideoFrameMetadata['sourceFpsClock'],
+      lastSourceFpsAtMs: undefined as number | undefined,
       renderDroppedLikeStreak: 0,
       renderFrameEventsSinceLastSample: 0,
       renderPresentedFramesAdvancedSinceLastSample: 0,
@@ -472,6 +478,7 @@ export function createBrowserRuntime(options: {
         firstFrameStage,
         presentationMilestone,
         controlChannelState: client?.getControlChannelHealthSnapshot().state ?? 'unavailable',
+        audioBufferRecovery: audioBufferRecovery ?? undefined,
         actionPending: pendingActionEffectProbe !== undefined,
         configuration: {
           preventResolutionDrops: currentSpec?.runtime.preventResolutionDrops,
@@ -505,6 +512,9 @@ export function createBrowserRuntime(options: {
         capabilities: {
           mediaBackend: 'browser',
           physicalPresent: 'unavailable',
+          sourceCadenceState: frameObservation.renderFrameSourceFpsCeiling === undefined ? 'unknown' : 'known',
+          observedSourceFps: frameObservation.renderFrameSourceFpsCeiling,
+          sourceFpsClock: frameObservation.renderFrameSourceFpsClock,
           nativeRecoveryGate: 'unsupported',
           gpuTiming: stats?.rendererGpuTiming?.state ?? 'unavailable',
           decoderImplementation: latestWebRtcSample?.inboundVideo?.decoderImplementation,
@@ -855,6 +865,7 @@ export function createBrowserRuntime(options: {
       }
       if (document.visibilityState === 'hidden') {
         const at = monotonicNowMs()
+        client.applyAudioBufferTarget?.('restore')
         finishRecoveryProbe({ result: 'unknown', reason: 'documentHidden' }, at)
         supervisionEligibleSinceMs = at
         networkPolicy = { state: 'unknown', reason: 'observationUnavailable' }
@@ -1069,7 +1080,11 @@ export function createBrowserRuntime(options: {
       frameObservation.renderFrameRawSourceFpsEstimate = meta.rawSourceFpsEstimate
     }
     if (meta?.sourceFpsEstimate !== undefined) {
+      if (frameObservation.lastSourceFpsAtMs !== undefined && now - frameObservation.lastSourceFpsAtMs > 1500)
+        frameObservation.videoFrameSourceFpsObservationState = createFpsObservationState()
+      frameObservation.lastSourceFpsAtMs = now
       frameObservation.renderFrameSourceFpsEstimate = meta.sourceFpsEstimate
+      frameObservation.renderFrameSourceFpsClock = meta.sourceFpsClock
       frameObservation.renderFrameSourceFpsUnavailableReason = undefined
       recordSourceFpsSample(frameObservation.videoFrameSourceFpsObservationState, meta.sourceFpsEstimate)
     }
@@ -1460,7 +1475,7 @@ export function createBrowserRuntime(options: {
             freezeSuperResolutionOutputIfNeeded(width, height)
           }
         }
-        void recordRuntimeTraceEvent('browserWebRtcStatsObserved', () => ({ ...sample }))
+        void recordRuntimeTraceEvent('browserWebRtcStatsObserved', () => ({ ...sample, videoProgress: resolveBrowserVideoProgressDiagnostic(sample) }))
       }),
       eventBus.on('stats.observationUnavailable', ({ peerGeneration, error }) => {
         recordRuntimeTraceEvent('mediaObservationUnavailable', () => ({ peerGeneration, reason: 'samplingUnavailable', errorKind: 'collectionFailed', error: error instanceof Error ? error.message : String(error) }))
@@ -1510,7 +1525,15 @@ export function createBrowserRuntime(options: {
     const stats = await observedClient.stats().snapshot()
     if (client !== observedClient)
       throw new Error('mediaObservationSuperseded')
-    recordRuntimeTraceEvent('browserObservationConsumed', () => ({ consumer, sampleId: stats.statsSampleId, peerGeneration: stats.statsPeerGeneration, videoGeneration: stats.statsVideoGeneration, rendererGeneration: stats.rendererGeneration, sampledAtMs: stats.statsSampledAtMs, state: stats.statsObservationState, facts: { receivedFps: stats.inboundVideoFps, decodeFps: stats.decodeFps, videoPresentFps: stats.videoPresentFps, callbackFps: stats.callbackFps, rendererSubmitFps: stats.rendererSubmitFps, presentFps: stats.presentFps, bitrateKbps: stats.inboundVideoBitrateKbps, lossRatio: stats.networkPacketLossRatio, jitterMs: stats.networkJitterMs, rttMs: stats.networkRttMs, sourceWidth: stats.renderSourceWidth, sourceHeight: stats.renderSourceHeight, outputWidth: stats.renderActualOutputWidth, outputHeight: stats.renderActualOutputHeight, rendererKind: stats.rendererKind, windows: stats.browserStatsWindows } }))
+    recordRuntimeTraceEvent('browserObservationConsumed', () => {
+      const sample = stats.statsObservationState === 'fresh'
+        && latestWebRtcSample?.sampleId !== undefined && latestWebRtcSample.sampleId === stats.statsSampleId
+        && latestWebRtcSample.peerGeneration !== undefined && latestWebRtcSample.peerGeneration === stats.statsPeerGeneration
+        && latestWebRtcSample.sampledAtMs === stats.statsSampledAtMs
+        ? latestWebRtcSample
+        : null
+      return { consumer, sampleId: stats.statsSampleId, peerGeneration: stats.statsPeerGeneration, videoGeneration: stats.statsVideoGeneration, rendererGeneration: stats.rendererGeneration, sampledAtMs: stats.statsSampledAtMs, state: stats.statsObservationState, facts: { videoProgress: resolveBrowserVideoProgressDiagnostic(sample), receivedFps: stats.inboundVideoFps, decodeFps: stats.decodeFps, videoPresentFps: stats.videoPresentFps, callbackFps: stats.callbackFps, rendererSubmitFps: stats.rendererSubmitFps, presentFps: stats.presentFps, bitrateKbps: stats.inboundVideoBitrateKbps, lossRatio: stats.networkPacketLossRatio, jitterMs: stats.networkJitterMs, rttMs: stats.networkRttMs, sourceWidth: stats.renderSourceWidth, sourceHeight: stats.renderSourceHeight, outputWidth: stats.renderActualOutputWidth, outputHeight: stats.renderActualOutputHeight, rendererKind: stats.rendererKind, windows: stats.browserStatsWindows } }
+    })
     return stats
   }
 
@@ -1872,7 +1895,9 @@ export function createBrowserRuntime(options: {
     latestPolicyStats = stats
     controlChannelOpenRatio = channelHealth.state === 'open' ? 1 : 0
     controlChannelBufferedTrend = (channelHealth.bufferedAmount ?? 0) > 65536 ? 'rising' : 'stable'
-    frameObservation.renderFrameSourceFpsCeiling = estimatedCeilingFps(frameObservation.videoFrameSourceFpsObservationState)
+    frameObservation.renderFrameSourceFpsCeiling = frameObservation.lastSourceFpsAtMs !== undefined && now - frameObservation.lastSourceFpsAtMs <= 1500
+      ? estimatedCeilingFps(frameObservation.videoFrameSourceFpsObservationState)
+      : undefined
     const content = resolveExpectedContentFps({ videoFrameSourceFps: frameObservation.renderFrameSourceFpsCeiling, targetFps: currentDisplayState?.render.initialTargetFps ?? spec.render.initialTargetFps })
     expectedContentFpsResolved = content.expected
     latestTransportPath = stats.transportPath ?? latestTransportPath
@@ -1939,6 +1964,7 @@ export function createBrowserRuntime(options: {
       rendererTargetFps: stats.rendererTargetFps,
       trackingSource: frameObservation.renderFrameTrackingSource,
       sourceFpsEstimate: frameObservation.renderFrameSourceFpsEstimate ?? null,
+      sourceFpsClock: frameObservation.renderFrameSourceFpsClock,
       rawSourceFpsEstimate: frameObservation.renderFrameRawSourceFpsEstimate ?? null,
       sourceFpsUnavailableReason: frameObservation.renderFrameSourceFpsUnavailableReason ?? null,
       callbackCountSinceLastSample: frameObservation.renderFrameEventsSinceLastSample,
@@ -2004,6 +2030,11 @@ export function createBrowserRuntime(options: {
     const integer = (value: number | undefined) => value === undefined ? undefined : Math.max(0, Math.floor(value))
     const window = (value: NonNullable<StreamStats['browserStatsWindows']>['short'] | undefined) => Object.fromEntries(Object.entries(value ?? {}).filter(([, item]) => typeof item === 'number' && Number.isFinite(item)).map(([key, item]) => [key, key.endsWith('CoverageMs') ? integer(item as number) : item]))
     const probe = pendingActionEffectProbe
+    const audio = stats.audioStats
+    const audioTarget = client?.snapshotAudioBufferTarget?.()
+    const audioIdentity = latestWebRtcSample?.inboundAudio?.id
+    const audioCompletion = audioBufferCompletion
+    audioBufferCompletion = undefined
     let decision: StreamingRuntimeSupervisionDecision | undefined
     try {
       const response = await rpc.streaming.decideRecovery({
@@ -2042,6 +2073,10 @@ export function createBrowserRuntime(options: {
           qualityLevel: sdpDownshiftLevel,
           qualitySupported: assertClient().getRemoteVideoBitrateCapKbps() !== undefined,
           qualityCompletion,
+          audioObservation: audio?.supported && latestWebRtcSample?.inboundAudio
+            ? { identity: audioIdentity!, generation: stats.audioPlayback?.generation ?? 0, sampledAtMs: Math.floor(audio.sampledAtMs), coverageMs: Math.floor(audio.coverageMs), ready: stats.audioPlayback?.state === 'ready', progress: audio.progressObserved === true, hintSupported: audioTarget?.supported === true, bufferMs: audio.jitterBufferMs, targetMs: audio.jitterBufferTargetMs, minimumMs: audio.jitterBufferMinimumMs, concealedRatio: audio.concealedRatio }
+            : undefined,
+          audioBufferCompletion: audioCompletion,
           probe: probe ? { ...probe, startedAtMs: Math.floor(probe.startedAtMs), observeMs: Math.floor(probe.observeMs), requiredObserveMs: Math.floor(probe.requiredObserveMs) } : undefined,
         } },
         isClosing: false,
@@ -2061,6 +2096,20 @@ export function createBrowserRuntime(options: {
     latestSupervisionDecision = decision
     if (decision.duplicate)
       return
+    audioBufferRecovery = decision.audioBuffer
+    const audioAction = audioBufferRecovery?.action
+    if (audioAction) {
+      const currentTarget = client?.snapshotAudioBufferTarget?.()
+      const current = audioAction.kind === 'restore' || (decision.fresh && !document.hidden && latestWebRtcSample?.inboundAudio?.id === audioIdentity && currentTarget?.trackId === audioTarget?.trackId && currentTarget?.supported === true)
+      const result = current ? client?.applyAudioBufferTarget?.(audioAction.kind, audioAction.targetMs ?? 40) : undefined
+      audioBufferCompletion = { id: audioAction.id, result: result?.status ?? 'unsupported', identity: audioBufferRecovery?.identity ?? audioIdentity ?? '', generation: audioBufferRecovery?.generation ?? 0 }
+      recordRuntimeTraceEvent('audioPlaybackStateObserved', () => ({ state: stats.audioPlayback?.state, audioGeneration: audioBufferRecovery?.generation, bufferRecoveryPhase: audioBufferRecovery?.phase, bufferRecoveryEffect: audioBufferRecovery?.effect, bufferAction: audioAction.kind, bufferActionId: audioAction.id, bufferHintSupported: currentTarget?.supported, bufferHintTargetMs: result?.targetMs, bufferActionResult: audioBufferCompletion?.result, observedAtMs: now }))
+    }
+    const audioDigest = JSON.stringify([audioBufferRecovery?.phase, audioBufferRecovery?.effect, audioBufferRecovery?.generation])
+    if (audio?.supported && audioDigest !== audioBufferDigest) {
+      audioBufferDigest = audioDigest
+      recordRuntimeTraceEvent('audioPlaybackStateObserved', () => ({ ...compactAudio(stats), bufferRecoveryPhase: audioBufferRecovery?.phase, bufferRecoveryEffect: audioBufferRecovery?.effect, bufferHintSupported: audioTarget?.supported, observedAtMs: now }))
+    }
     if (decision.probeEffect && pendingActionEffectProbe === probe)
       finishRecoveryProbe({ ...decision.probeEffect, score: decision.probeEffect.score ?? undefined }, now, stats)
     if (stats.statsObservationState !== 'fresh') {
@@ -2224,6 +2273,9 @@ export function createBrowserRuntime(options: {
     connectedAt = null
     lastMediaActivityAt = null
     latestWebRtcSample = undefined
+    audioBufferCompletion = undefined
+    audioBufferRecovery = undefined
+    audioBufferDigest = ''
     frameIntervalEstimateMs = null
     supervision.resetEpisode()
     lastReconnectReason = undefined

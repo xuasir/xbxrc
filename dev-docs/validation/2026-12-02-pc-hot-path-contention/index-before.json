@@ -1,0 +1,11 @@
+{
+  "src/player/app/input/InputCore.ts": "acdc3855c10f9a98fd314b246d3e7287adcc69a1a71a44e9f5471f52d04d89ca",
+  "src/player/app/input/InputService.test.ts": "930862f63b3f4ec752f18c0af9b7bcc1d109aeff90d29ba30e0843304d00cfed",
+  "src/player/app/input/input-worker-host.ts": "4b42aad1248719b57fdf7d0a9d1e9b978e1c7c397dabfcf3178fa6bf8a4b0344",
+  "src/player/app/input/input-worker-host.test.ts": "668cf2cde09c98248819bec5b11e5834202e803dd746e0cf82fd57e86a7d73fe",
+  "src/player/app/media/PlaybackService.ts": "39bc1dfe90ffeeaa6b2d03ecb765f6fff50c95132f8cc6b84fc08d9783099e26",
+  "src/player/app/media/PlaybackService.test.ts": "08493f2a77a2fa2fa7202a5a3badd7f00c8d42c3f35ffa7630937c5dc05ba27d",
+  "src/player/infra/render/webgl-frame-processor.ts": "9f16fef9a2cb09b4c31a8dc07d51987e750fccaf16b7032afb10adeb7d8472ee",
+  "src/player/infra/render/Renderers.test.ts": "02eb83907b7db902496bc0c03a7be08cfbd080b79a87246174d8b332e47a4c14",
+  "src/player/infra/render/renderer-scheduling.test.ts": "2ce0a16c3fc4ee6772b3c92c698e07580086e6fd8dfc6760ed3bbad9a41fddc3"
+}

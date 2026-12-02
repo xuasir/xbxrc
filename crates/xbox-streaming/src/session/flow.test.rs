@@ -67,6 +67,8 @@ impl SessionFlowSnapshot for Snapshot {
 struct ConsolePreparationProvider {
     wake_count: Arc<AtomicUsize>,
     console_poll_count: Arc<AtomicUsize>,
+    initial_power_state: Option<&'static str>,
+    wake_error: Option<xbox_webapi::WebApiError>,
 }
 
 #[async_trait::async_trait]
@@ -81,6 +83,9 @@ impl SessionFlowProvider for ConsolePreparationProvider {
 
     async fn power_on_console(&self, _console_id: &str) -> Result<bool, SessionFlowError> {
         self.wake_count.fetch_add(1, Ordering::SeqCst);
+        if let Some(error) = &self.wake_error {
+            return Err(error.clone().into());
+        }
         Ok(true)
     }
 
@@ -89,7 +94,14 @@ impl SessionFlowProvider for ConsolePreparationProvider {
         let is_awake = self.wake_count.load(Ordering::SeqCst) > 0;
         Ok(vec![RemoteConsoleSnapshot {
             server_id: Some("console-1".to_string()),
-            power_state: Some(if is_awake { "On" } else { "ConnectedStandby" }.to_string()),
+            power_state: Some(
+                if is_awake {
+                    "On"
+                } else {
+                    self.initial_power_state.unwrap_or("ConnectedStandby")
+                }
+                .to_string(),
+            ),
             remote_management_enabled: Some(true),
             console_streaming_enabled: Some(true),
             ..Default::default()
@@ -136,6 +148,55 @@ async fn home_initial_preparation_wakes_standby_console_then_waits_for_ready() {
 
     assert_eq!(provider.wake_count.load(Ordering::SeqCst), 1);
     assert!(provider.console_poll_count.load(Ordering::SeqCst) >= 2);
+}
+
+#[tokio::test]
+async fn home_initial_preparation_wakes_connected_console_then_waits_for_ready() {
+    let provider = ConsolePreparationProvider {
+        initial_power_state: Some("Connected"),
+        ..Default::default()
+    };
+    let flow = console_preparation_flow(provider.clone());
+    let plan = home_preparation_plan(true, true);
+
+    flow.prepare_remote_console::<NoopSessionStartupObserver>(&plan, None)
+        .await
+        .expect("Connected 主机应唤醒并等待显式就绪");
+
+    assert_eq!(provider.wake_count.load(Ordering::SeqCst), 1);
+    assert!(provider.console_poll_count.load(Ordering::SeqCst) >= 2);
+}
+
+#[tokio::test]
+async fn home_initial_preparation_wake_error_waits_for_registration() {
+    for code in ["WaitingForServerToRegister", "ErrorCallingWNS"] {
+        for error in [
+            xbox_webapi::WebApiError::http_with_code(503, code, "remote management rejected"),
+            xbox_webapi::WebApiError::parse(format!("remote management rejected: {code}")),
+        ] {
+            let converted: SessionFlowError = error.clone().into();
+            assert!(is_waiting_for_server_registration_message(
+                &converted.message
+            ));
+            let summary: Value =
+                serde_json::from_str(&converted.startup_hint.unwrap().diagnostic_summary).unwrap();
+            assert_eq!(summary["serviceCode"], code);
+
+            let provider = ConsolePreparationProvider {
+                initial_power_state: Some("Connected"),
+                wake_error: Some(error),
+                ..Default::default()
+            };
+            let flow = console_preparation_flow(provider.clone());
+            let plan = home_preparation_plan(true, true);
+            flow.prepare_remote_console::<NoopSessionStartupObserver>(&plan, None)
+                .await
+                .expect("注册等待应继续观察主机，直到显式就绪");
+
+            assert_eq!(provider.wake_count.load(Ordering::SeqCst), 1);
+            assert!(provider.console_poll_count.load(Ordering::SeqCst) >= 2);
+        }
+    }
 }
 
 #[tokio::test]
@@ -330,23 +391,27 @@ fn poll_ice_returns_empty_for_duplicate_snapshot() {
 }
 
 #[test]
-fn connected_standby_retries_wake_after_cooldown() {
-    assert!(!should_retry_wake_during_ready_wait(
-        Some("ConnectedStandby"),
-        Some(10_000),
-        14_999,
-    ));
-    assert!(should_retry_wake_during_ready_wait(
-        Some("ConnectedStandby"),
-        Some(10_000),
-        15_000,
-    ));
-    assert!(should_retry_wake_during_ready_wait(Some("Off"), None, 0));
-    assert!(!should_retry_wake_during_ready_wait(
-        Some("On"),
-        Some(10_000),
-        20_000
-    ));
+fn standby_states_retry_wake_after_cooldown() {
+    for state in ["ConnectedStandby", "Connected", "Off"] {
+        assert!(should_retry_wake_during_ready_wait(Some(state), None, 0));
+        assert!(!should_retry_wake_during_ready_wait(
+            Some(state),
+            Some(10_000),
+            14_999,
+        ));
+        assert!(should_retry_wake_during_ready_wait(
+            Some(state),
+            Some(10_000),
+            15_000,
+        ));
+    }
+    for state in [Some("On"), Some("Unknown"), None] {
+        assert!(!should_retry_wake_during_ready_wait(
+            state,
+            Some(10_000),
+            20_000
+        ));
+    }
 }
 
 #[test]

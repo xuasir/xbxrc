@@ -1,0 +1,94 @@
+{
+  "result": "PASS",
+  "purpose": "确认真实InputWorkerRuntime在Main停止发布新采样时持续续发旧按键/轴值，并确认现有owner barrier正确归零",
+  "sourceStallMs": 1200,
+  "inputAgeLimitMs": 250,
+  "whileSourceStalled": [
+    {
+      "sentAtMs": 4,
+      "sequence": 1,
+      "buttons": 16,
+      "leftStickX": 21298
+    },
+    {
+      "sentAtMs": 150,
+      "sequence": 2,
+      "buttons": 16,
+      "leftStickX": 21298
+    },
+    {
+      "sentAtMs": 250,
+      "sequence": 3,
+      "buttons": 16,
+      "leftStickX": 21298
+    },
+    {
+      "sentAtMs": 350,
+      "sequence": 4,
+      "buttons": 16,
+      "leftStickX": 21298
+    },
+    {
+      "sentAtMs": 450,
+      "sequence": 5,
+      "buttons": 16,
+      "leftStickX": 21298
+    },
+    {
+      "sentAtMs": 550,
+      "sequence": 6,
+      "buttons": 16,
+      "leftStickX": 21298
+    },
+    {
+      "sentAtMs": 650,
+      "sequence": 7,
+      "buttons": 16,
+      "leftStickX": 21298
+    },
+    {
+      "sentAtMs": 750,
+      "sequence": 8,
+      "buttons": 16,
+      "leftStickX": 21298
+    },
+    {
+      "sentAtMs": 850,
+      "sequence": 9,
+      "buttons": 16,
+      "leftStickX": 21298
+    },
+    {
+      "sentAtMs": 950,
+      "sequence": 10,
+      "buttons": 16,
+      "leftStickX": 21298
+    },
+    {
+      "sentAtMs": 1050,
+      "sequence": 11,
+      "buttons": 16,
+      "leftStickX": 21298
+    },
+    {
+      "sentAtMs": 1150,
+      "sequence": 12,
+      "buttons": 16,
+      "leftStickX": 21298
+    }
+  ],
+  "ownerBarrierNeutralPacket": {
+    "sentAtMs": 1200,
+    "sequence": 13,
+    "buttons": 0,
+    "leftStickX": 0
+  },
+  "finalClosePacket": {
+    "sentAtMs": 1204,
+    "sequence": 14,
+    "buttons": 0,
+    "leftStickX": 0
+  },
+  "remainingTimers": 0,
+  "limitations": "确定性单线程时钟模拟；Worker执行推进与Main停止发布分开建模；远端游戏响应和真实宿主卡顿由实机取证"
+}

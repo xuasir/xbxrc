@@ -15,6 +15,24 @@ fn protocol_diagnostics_keep_fixed_codes_and_filter_unknown_bodies() {
     assert!(summary.get("protocolErrorCode").is_none());
     assert!(!summary.to_string().contains("private"));
     assert!(!summary.to_string().contains("fixture-secret"));
+
+    for code in ["WaitingForServerToRegister", "errorcallingwns"] {
+        let error = WebApiError::parse(format!("{REMOTE_MANAGEMENT_REJECTED_PREFIX}{code}"));
+        assert!(error.safe_service_code().is_some());
+        assert_eq!(
+            error.safe_summary()["protocolErrorCode"],
+            "consoleServiceRejected"
+        );
+    }
+    let unknown = WebApiError::parse(format!(
+        "{REMOTE_MANAGEMENT_REJECTED_PREFIX}fixture-secret https://example.test"
+    ));
+    assert!(unknown.safe_service_code().is_none());
+    assert!(unknown.safe_summary().get("protocolErrorCode").is_none());
+    assert!(!unknown
+        .safe_summary()
+        .to_string()
+        .contains("fixture-secret"));
 }
 
 #[test]

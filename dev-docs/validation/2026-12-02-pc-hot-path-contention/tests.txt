@@ -1,0 +1,16 @@
+PC 应用侧热路径争用：最终定向验证通过
+
+覆盖：9 个测试文件，211 个不同用例。
+首轮：7 个文件全部通过，共 76 项；另 2 个文件共 135 项，127 项通过、8 项失败。
+修正：2 个新压力用例按软预算分多次 writable 排空；6 个旧回退用例补齐当前生命周期的 DOM 事件及反馈资格夹具。
+复验：仅运行受影响的 InputService.test.ts 与 renderer-scheduling.test.ts，2 个文件、135 项全部通过，exit 0。
+最终计数：76 + 135 = 211；首轮其余 7 文件的代码和用例保持原样，复用通过结果。
+
+首轮失败诊断：tests-initial-diagnostic.txt
+修正后验证输出：tests-repair.txt
+pnpm lint:fix：通过，exit 0；输出 lint.txt。
+pnpm typecheck：通过，exit 0；输出 typecheck.txt。
+git diff --check：通过，exit 0。
+
+上述命令已在本轮前段完成；收尾仅核对结构、哈希、链接和清理状态。
+实机 input→send、反馈期限和 submit 间隔收益使用新构建验收。

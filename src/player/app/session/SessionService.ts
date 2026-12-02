@@ -79,6 +79,8 @@ export class SessionService {
         this.mediaService.attachVideoStream(stream)
       }
       else {
+        if (this.audioTrack && this.audioTrack !== track)
+          this.transport.restoreAudioBufferTarget()
         this.audioTrack = track ?? stream.getAudioTracks?.()[0]
         this.audioMid = mid
         this.mediaService.attachAudioStream(stream, this.audioPlaybackFormat(), this.audioTrack)
@@ -326,6 +328,11 @@ export class SessionService {
 
   getRemoteVideoBitrateCapKbps(): number | undefined {
     return this.sdpManipulator.getVideoBitrateCapKbps(this.getPeer()?.remoteDescription?.sdp)
+  }
+
+  snapshotAudioBufferTarget() { return this.transport.snapshotAudioBufferTarget(this.audioTrack?.id) }
+  applyAudioBufferTarget(kind: 'reduce' | 'restore', targetMs = 40) {
+    return kind === 'restore' ? this.transport.restoreAudioBufferTarget() : this.transport.setAudioBufferTarget(targetMs, this.audioTrack?.id)
   }
 
   getChatChannel(): ChatChannel | undefined {

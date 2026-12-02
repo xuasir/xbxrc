@@ -1,0 +1,51 @@
+{
+  "targetedTests": {
+    "pass": true,
+    "files": 5,
+    "tests": 91,
+    "exitCode": 0
+  },
+  "lintFix": {
+    "pass": true,
+    "exitCode": 0
+  },
+  "typecheck": {
+    "pass": true,
+    "exitCode": 0
+  },
+  "singleTraceReplay": {
+    "pass": true,
+    "rows": 2526,
+    "samples": 328,
+    "pathIdentityChanges": 0,
+    "totalBytesRegressions": 0,
+    "transportTotalsAndRateDeltasMatched": 328,
+    "missingPairSamplesWithUnknownCurrentRtt": 6,
+    "rtxOnlySamples": 8,
+    "rtxOnlyPackets": 1487
+  },
+  "diffCheck": {
+    "pass": true,
+    "exitCode": 0
+  },
+  "stagedChangesPreserved": {
+    "pass": true,
+    "stagedDiffSha256": "8ca6119ab3f84f66eeb8c846fee50e09f857b4f054e24cb4d65edd41c16a01b1"
+  },
+  "changeScope": {
+    "pass": true,
+    "unstagedPaths": [
+      "docs/project-task.md",
+      "src/player/app/stats/browser-stats.test.ts",
+      "src/player/app/stats/browser-stats.ts",
+      "src/streaming/runtime/browser-runtime.test.ts",
+      "src/streaming/runtime/browser-runtime.ts"
+    ]
+  },
+  "temporaryArtifactCleanup": {
+    "pass": true,
+    "created": 0,
+    "remaining": 0
+  },
+  "scope": "统计事实、dev联合诊断及工程冒烟；播放改善接续新构建设备短测。"
+}

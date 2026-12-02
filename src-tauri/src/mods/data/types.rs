@@ -321,6 +321,51 @@ pub struct DataCloudPreferences {
     pub category: String,
     pub sort: String,
 }
+
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, Default, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub enum DataPlayPage {
+    #[default]
+    Xhome,
+    Xcloud,
+    My,
+    Controller,
+    Setting,
+}
+
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub enum DataPlayTargetType {
+    Home,
+    Cloud,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct DataRecentPlay {
+    pub target_type: DataPlayTargetType,
+    pub target_id: String,
+    pub name: String,
+    pub product_id: Option<String>,
+    pub console_id: Option<String>,
+    #[serde(default)]
+    pub played_at: u64,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[serde(rename_all = "camelCase", default)]
+pub struct DataPlayPreferences {
+    pub last_page: DataPlayPage,
+    pub recent_home: Option<DataRecentPlay>,
+    pub recent_cloud: Option<DataRecentPlay>,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct DataPlayPreferencesPatch {
+    pub last_page: Option<DataPlayPage>,
+    pub recent: Option<DataRecentPlay>,
+}
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct DataCloudDetail {

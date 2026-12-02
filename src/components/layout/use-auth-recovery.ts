@@ -9,6 +9,7 @@ export function useAuthRecovery(options: {
   route: Pick<RouteLocationNormalizedLoaded, 'fullPath'>
   router: Pick<Router, 'push'>
   t: (key: string) => string
+  enabled?: () => boolean
 }) {
   const open = ref(false)
   const busy = ref(false)
@@ -18,7 +19,7 @@ export function useAuthRecovery(options: {
 
   // Rust 已完成自动续期和一次恢复重试；此处只承接最终鉴权失效。
   onScopeDispose(onRpcError((request, error) => {
-    if (request.namespace === 'data' && loginRecoveryAction(error) === 'login' && !busy.value) {
+    if ((options.enabled?.() ?? true) && request.namespace === 'data' && loginRecoveryAction(error) === 'login' && !busy.value) {
       issueId.value = diagnosticIssueId(error)
       failureMessage.value = ''
       open.value = true

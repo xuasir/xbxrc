@@ -12,7 +12,7 @@ const hooks = vi.hoisted(() => ({
 }))
 vi.mock('@/services/events', () => ({ events: { on: vi.fn() } }))
 vi.mock('@/services/rpc', () => ({ rpc: { data: { getHosts: hooks.getHosts } } }))
-vi.mock('vue-router', () => ({ useRouter: () => ({ push: hooks.push }) }))
+vi.mock('vue-router', () => ({ useRouter: () => ({ push: hooks.push, currentRoute: { value: { fullPath: '/xhome/B/games/item' } } }) }))
 vi.mock('vue', async original => ({
   ...await original<typeof import('vue')>(),
   onActivated: (callback: () => void) => hooks.activated.push(callback),
@@ -50,6 +50,7 @@ describe('主机详情上下文', () => {
     expect(console.host.value?.id).toBe('B')
     console.stream()
     expect(hooks.push).toHaveBeenCalledWith(expect.objectContaining({ params: { targetId: 'stream-B' } }))
+    expect(hooks.push.mock.calls[0]?.[0].query.from).toBe('/xhome/B/games/item')
   })
   it('页面重新激活时更新设备状态和串流可用性', async () => {
     hooks.getHosts.mockResolvedValueOnce([host('A', 'Off')]).mockResolvedValueOnce([host('A')])

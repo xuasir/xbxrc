@@ -14,12 +14,12 @@ const mocks = vi.hoisted(() => ({ resources: [] as Array<{
   destroy: ReturnType<typeof vi.fn>
   captureRenderedFrame: ReturnType<typeof vi.fn>
   snapshotDiagnostics: ReturnType<typeof vi.fn>
+  snapshotResources: ReturnType<typeof vi.fn>
 }> }))
 vi.mock('../../infra/render/Renderers', () => {
   const make = (kind: string) => class {
     constructor(config: RendererRuntimeConfig) {
-      const resource = { kind, config, attach: vi.fn(), update: vi.fn(), destroy: vi.fn(), captureRenderedFrame: vi.fn(async () => null), snapshotDiagnostics: vi.fn(() => ({ evidence: 'domLayout', screenPresentState: 'unavailable', kind })) }
-      Object.assign(resource, { snapshotResources: () => ({ gpuObjects: 0, frameRequests: 0, animationCallbacks: 0, captureWaiters: 0, domNodes: 0 }) })
+      const resource = { kind, config, attach: vi.fn(), update: vi.fn(), destroy: vi.fn(), captureRenderedFrame: vi.fn(async () => null), snapshotDiagnostics: vi.fn(() => ({ evidence: 'domLayout', screenPresentState: 'unavailable', kind })), snapshotResources: vi.fn(() => ({ gpuObjects: 0, frameRequests: 0, animationCallbacks: 0, captureWaiters: 0, domNodes: 0 })) }
       mocks.resources.push(resource)
       return resource
     }
@@ -356,6 +356,30 @@ describe('playback resource ownership', () => {
     expect(service.snapshotDiagnostics()).toMatchObject({ rendererGeneration: undefined, frameIdentity: undefined, surface: undefined, pendingRenderer: undefined })
   })
 
+  it('samples each renderer once per resource snapshot and keeps all current facts aligned', async () => {
+    const { service, stream } = fixture()
+    service.attachVideoStream(stream)
+    await flush()
+    const next = { ...config, pipelineType: 'webgl2' as const, mode: 'webgl2' as const }
+    service.updateRendererState(next, deriveRendererAttachSpec(next))
+    await flush()
+    const current = mocks.resources[0]!
+    const pending = mocks.resources[1]!
+    let count = 0
+    current.snapshotResources.mockImplementation(() => ({ gpuObjects: 0, frameRequests: 0, animationCallbacks: 0, captureWaiters: 0, domNodes: 0, realtimeDrawCount: ++count, superResolutionActive: true }))
+    current.snapshotResources.mockClear()
+    pending.snapshotResources.mockClear()
+    for (const expected of [1, 2]) {
+      const snapshot = service.snapshotResources()
+      expect(snapshot.rendererObservation?.resources.realtimeDrawCount).toBe(expected)
+      expect(snapshot.renderers[0]?.realtimeDrawCount).toBe(expected)
+      expect(snapshot.actualSuperResolutionActive).toBe(true)
+      expect(current.snapshotResources).toHaveBeenCalledTimes(expected)
+      expect(pending.snapshotResources).toHaveBeenCalledTimes(expected)
+    }
+    service.destroy()
+  })
+
   it('retains a newer pending renderer when the current pipeline fails during handoff', async () => {
     const { service, stream } = fixture()
     service.attachVideoStream(stream)
@@ -566,6 +590,24 @@ describe('owned frame observations', () => {
     expect(frame.mock.calls[1]?.[0]).toMatchObject({ presentedFramesDelta: 2, callbackIntervalMs: 140, expectedDisplayLeadMs: 12, droppedLike: true, newFrame: true, localSequence: 2 })
     expect(frame.mock.calls[1]?.[0].sourceFpsEstimate).toBeCloseTo(30)
     expect(input.addProcessedFrame).toHaveBeenCalledTimes(2)
+    service.destroy()
+  })
+
+  it('uses the RTP clock through zero mediaTime and 32-bit rollover', () => {
+    const { service, emitter, elements, stream } = fixture()
+    const frame = vi.fn()
+    emitter.on('media.videoFramePresented', frame)
+    service.attachVideoStream(stream)
+    elements[0]!.frame(1000, { mediaTime: 0, presentedFrames: 1, rtpTimestamp: 0xFFFFFF00 })
+    elements[0]!.frame(1033, { mediaTime: 0, presentedFrames: 2, rtpTimestamp: (0xFFFFFF00 + 3000) >>> 0 })
+    expect(frame.mock.calls[1]?.[0]).toMatchObject({ sourceFpsEstimate: 30, sourceFpsClock: 'rtpTimestamp', newFrame: true })
+    elements[0]!.frame(1100, { mediaTime: 0, presentedFrames: 4, rtpTimestamp: (0xFFFFFF00 + 9000) >>> 0 })
+    expect(frame.mock.calls[2]?.[0].sourceFpsEstimate).toBeCloseTo(30)
+    elements[0]!.frame(1133, { mediaTime: 0, presentedFrames: 5 })
+    elements[0]!.frame(1166, { mediaTime: 0, presentedFrames: 6, rtpTimestamp: (0xFFFFFF00 + 15000) >>> 0 })
+    expect(frame.mock.calls[4]?.[0].sourceFpsEstimate).toBeUndefined()
+    elements[0]!.frame(1199, { mediaTime: 0, presentedFrames: 7, rtpTimestamp: (0xFFFFFF00 + 18000) >>> 0 })
+    expect(frame.mock.calls[5]?.[0]).toMatchObject({ sourceFpsEstimate: 30, sourceFpsClock: 'rtpTimestamp' })
     service.destroy()
   })
 

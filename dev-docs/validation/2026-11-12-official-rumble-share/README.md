@@ -1,13 +1,15 @@
 # 官方震动时序与 Share 试验记录
 
+> 2026-12-02 证据精简：本地保留报告入口、必要摘要与诊断；历史验收明细按[清理记录](../2026-12-02-dev-docs-evidence-cleanup/README.md)收尾。下文的原始截图、数量与采集过程对应[清理前版本](https://github.com/xuasir/xbxrc/tree/5e887ac37222ca4e86decbd5c596cf7d957f785f/dev-docs/validation/2026-11-12-official-rumble-share)。
+
 > 2026-11-12 整理：本页保留验证摘要；带 Git 链接的截图、夹具和中间输出按采样时提交读取。
 
 日期：2026-11-12。对应 [交付报告](../../../docs/reports/2026-11-12-official-rumble-timing-and-keyboard-share.md)。用户实机确认 Share 远端无响应，产品输入已撤销；当前结果见 [撤销后的验证](removal/README.md)。本目录保留首次实验与官方协议历史证据，震动时序及强度配置继续交付。
 
 ## 官方证据
 
-- [results.json](results.json)：官方资源 URL、SHA-256、Share 字段、实际编码夹具来源和五组逐次时序结果。
-- [official-vibration.excerpt.js](official-vibration.excerpt.js)：从官方公开资源 AST 提取的实际震动类。
+- [results.json](https://github.com/xuasir/xbxrc/blob/5e887ac37222ca4e86decbd5c596cf7d957f785f/dev-docs/validation/2026-11-12-official-rumble-share/results.json)：官方资源 URL、SHA-256、Share 字段、实际编码夹具来源和五组逐次时序结果。
+- [official-vibration.excerpt.js](https://github.com/xuasir/xbxrc/blob/5e887ac37222ca4e86decbd5c596cf7d957f785f/dev-docs/validation/2026-11-12-official-rumble-share/official-vibration.excerpt.js)：从官方公开资源 AST 提取的实际震动类。
 - [official-input.excerpt.js](https://github.com/xuasir/xbxrc/blob/b864eb1733751b9a57ffdad65ee4bb496175bb71/dev-docs/validation/2026-11-12-official-rumble-share/official-input.excerpt.js)：官方枚举、通道、序列化和 ACK 相关方法。
 - [Share 实际编码夹具](https://github.com/xuasir/xbxrc/blob/b864eb1733751b9a57ffdad65ee4bb496175bb71/dev-docs/validation/2026-11-12-official-rumble-share/unreliable-share-official.json)：官方编码器生成的 V9/V10 历史字节样本，已归档到本目录。
 - [probe.mjs](https://github.com/xuasir/xbxrc/blob/b864eb1733751b9a57ffdad65ee4bb496175bb71/dev-docs/validation/2026-11-12-official-rumble-share/probe.mjs)：回放实际官方方法与当前震动提交路径。
@@ -29,7 +31,7 @@
 | Rust workspace | 通过，三条既有数据模块 dead-code 警告 | [rust-workspace.txt](https://github.com/xuasir/xbxrc/blob/b864eb1733751b9a57ffdad65ee4bb496175bb71/dev-docs/validation/2026-11-12-official-rumble-share/checks/rust-workspace.txt) |
 | Diff | 通过 | [diff.txt](https://github.com/xuasir/xbxrc/blob/b864eb1733751b9a57ffdad65ee4bb496175bb71/dev-docs/validation/2026-11-12-official-rumble-share/checks/diff.txt) |
 
-[checks/results.json](checks/results.json) 保存最终命令、退出码及验收边界。官方五组对比已包含在 results.json；时序开始点示例为 100/400/700ms。
+[checks/results.json](https://github.com/xuasir/xbxrc/blob/5e887ac37222ca4e86decbd5c596cf7d957f785f/dev-docs/validation/2026-11-12-official-rumble-share/checks/results.json) 保存最终命令、退出码及验收边界。官方五组对比已包含在 results.json；时序开始点示例为 100/400/700ms。
 
 初次检查输出单独保留：
 

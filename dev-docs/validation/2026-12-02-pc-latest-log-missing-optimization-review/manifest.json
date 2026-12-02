@@ -1,0 +1,57 @@
+{
+  "sourceArchive": "/Users/guo.xu/Documents/code/games/xbxrc/dev-docs/validation/2026-12-02-pc-log-review-1796179308193/runtime-trace-1796179308193-1.jsonl.gz",
+  "trace": "/private/tmp/xbxrc-pc-opt-log-review-20261202-ttvr9jt9/runtime-trace-1796179308193-1.jsonl",
+  "temporaryDirectory": "/private/tmp/xbxrc-pc-opt-log-review-20261202-ttvr9jt9",
+  "createdTemporaryPaths": [
+    "/private/tmp/xbxrc-pc-opt-log-review-20261202-ttvr9jt9/runtime-trace-1796179308193-1.jsonl",
+    "/private/tmp/xbxrc-pc-opt-log-review-20261202-ttvr9jt9/browser-behavior.json",
+    "/private/tmp/xbxrc-pc-opt-log-review-20261202-ttvr9jt9/production-health.json",
+    "/private/tmp/xbxrc-pc-opt-log-review-20261202-ttvr9jt9/manifest.json",
+    "/private/tmp/xbxrc-pc-opt-log-review-20261202-ttvr9jt9/production-health.stdout.json",
+    "/private/tmp/xbxrc-pc-opt-log-review-20261202-ttvr9jt9/trace-summary.json"
+  ],
+  "bytes": 4725164,
+  "sha256": "4bb9e298c06114d3acd9e590ef0fc02646884c4baf8e86bd4ac4bcf33494d2ff",
+  "task": "2026-12-02-pc-latest-log-missing-optimization-review",
+  "status": "baseline-only; post-optimization runtime trace unavailable",
+  "sourceCodeChanged": false,
+  "newTraceDirectoriesChecked": [
+    "/Users/guo.xu/Library/Logs",
+    "/Users/guo.xu/Library/Application Support/com.xuasir.xbxrc",
+    "/private/tmp/xbxrc/runtime-logs"
+  ],
+  "causeQualification": "high-confidence external cleaning: cleaner target path, successful cleaning ending, directory absent",
+  "cleanerEvidenceSource": "/Users/guo.xu/Library/Logs/LemonMonitor.log",
+  "cleanerEvidenceLines": [
+    6447,
+    6512,
+    6579,
+    6700,
+    6701,
+    6702,
+    6703,
+    6719,
+    6720,
+    6723,
+    6724
+  ],
+  "scriptExitCodes": {
+    "summary": 0,
+    "productionHealth": 2,
+    "browserBehavior": 2
+  },
+  "sourceTraceArchiveReused": true,
+  "archive": "/Users/guo.xu/Documents/code/games/xbxrc/dev-docs/validation/2026-12-02-pc-latest-log-missing-optimization-review",
+  "cleanup": {
+    "analysisProcesses": "completed; exit codes recorded",
+    "temporaryDirectoryAbsent": true,
+    "removedFileBytes": 4883835,
+    "removedAllocatedBytes": 4894720,
+    "diskFreeBeforeBytes": 77004800000,
+    "diskFreeAfterBytes": 77004800000,
+    "retained": [
+      "本轮最终报告/JSON/必要清理摘录",
+      "既有原始gzip及所有其他任务产物"
+    ]
+  }
+}

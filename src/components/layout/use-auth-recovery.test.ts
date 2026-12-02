@@ -8,7 +8,7 @@ const harness = vi.hoisted(() => ({ invoke: vi.fn() }))
 vi.mock('@tauri-apps/api/core', () => ({ invoke: harness.invoke }))
 
 const scopes: EffectScope[] = []
-function setup() {
+function setup(enabled = () => true) {
   const scope = effectScope()
   scopes.push(scope)
   const push = vi.fn(async () => undefined)
@@ -16,6 +16,7 @@ function setup() {
     route: { fullPath: '/xcloud?search=Halo' },
     router: { push },
     t: key => key,
+    enabled,
   }))!
   return { recovery, push, scope }
 }
@@ -35,6 +36,11 @@ afterEach(() => {
 })
 
 describe('所有数据页共用登录恢复选择', () => {
+  it('壳层暂停期间把鉴权错误交给当前串流页面', async () => {
+    const { recovery } = setup(() => false)
+    await failQuery({ errorKind: 'auth' })
+    expect(recovery.open.value).toBe(false)
+  })
   it.each([{ errorKind: 'auth' }, { errorKind: 'http', statusCode: 401 }])('最终鉴权失败 %j 显示选择，取消后保留凭据', async (details) => {
     const { recovery, push } = setup()
     await failQuery(details)

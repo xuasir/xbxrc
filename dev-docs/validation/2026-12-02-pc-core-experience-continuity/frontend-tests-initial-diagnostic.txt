@@ -1,0 +1,121 @@
+$ vitest run src/App.test.ts src/app/play-preferences.test.ts src/router/auth-trace.test.ts src/pages/library/use-console.test.ts src/pages/stream/stream-experience-ui.test.ts src/streaming/useStreamExecution.test.ts src/streaming/stream-source.test.ts src/streaming/xstream-page-ui.test.ts src/navigation/core/usePageFocus.test.ts src/components/layout/use-auth-recovery.test.ts
+
+ RUN  v4.1.4 /Users/guo.xu/Documents/code/games/xbxrc
+
+stderr | src/App.test.ts > 串流往返壳层缓存 > 保存来源页实例和筛选，串流期间暂停壳层，账户退出后清除旧缓存
+[Vue warn]: injection "Symbol(v-scx)" not found. 
+  at <App>
+[Vue warn]: Server rendering context not provided. Make sure to only call useSSRContext() conditionally in the server build. 
+  at <App>
+[Vue warn]: Unhandled error during execution of setup function 
+  at <App>
+
+stderr | src/App.test.ts > 串流往返壳层缓存 > 保存来源页实例和筛选，串流期间暂停壳层，账户退出后清除旧缓存
+[Vue warn]: Cannot unmount an app that is not mounted. 
+  at <App>
+
+ ❯ src/App.test.ts (1 test | 1 failed) 63ms
+     × 保存来源页实例和筛选，串流期间暂停壳层，账户退出后清除旧缓存 62ms
+stderr | src/pages/stream/stream-experience-ui.test.ts > 串流等待与退出操作 > 连接已建立仍保留取消入口，有效首帧到达后收起等待
+[Vue warn]: Component is missing template or render function:  {
+  __name: 'SpatialNavIconButton',
+  props: {
+    id: { type: [Function: String], required: true },
+    label: { type: [Function: String], required: true },
+    iconSrc: { type: [Function: String], required: false, default: '' },
+    iconAlt: { type: [Function: String], required: false, default: '' },
+    round: { type: [Function: Boolean], required: false, default: false },
+    active: { type: [Function: Boolean], required: false, default: false },
+    onClick: { type: [Function: Function], required: false, default: undefined }
+  },
+  setup: [Function (anonymous)],
+  ssrRender: [Function: _sfc_ssrRender],
+  __scopeId: 'data-v-533e9810',
+  __file: '/Users/guo.xu/Documents/code/games/xbxrc/src/components/navigation/SpatialNavIconButton.vue'
+} 
+  at <SpatialNavIconButton id="stream.action.menu" class="stream-page__chrome" label="streamPage.actions.menu"  ... > 
+  at <FocusScope id="stream.page" restore-focus=true default-focus-id="stream.action.menu" > 
+  at <Stream>
+
+stderr | src/pages/stream/stream-experience-ui.test.ts > 串流等待与退出操作 > 关机先确认，取消保留游玩，确认后执行一次关机
+[Vue warn]: Component is missing template or render function:  {
+  __name: 'SpatialNavIconButton',
+  props: {
+    id: { type: [Function: String], required: true },
+    label: { type: [Function: String], required: true },
+    iconSrc: { type: [Function: String], required: false, default: '' },
+    iconAlt: { type: [Function: String], required: false, default: '' },
+    round: { type: [Function: Boolean], required: false, default: false },
+    active: { type: [Function: Boolean], required: false, default: false },
+    onClick: { type: [Function: Function], required: false, default: undefined }
+  },
+  setup: [Function (anonymous)],
+  ssrRender: [Function: _sfc_ssrRender],
+  __scopeId: 'data-v-533e9810',
+  __file: '/Users/guo.xu/Documents/code/games/xbxrc/src/components/navigation/SpatialNavIconButton.vue'
+} 
+  at <SpatialNavIconButton id="stream.action.menu" class="stream-page__chrome" label="streamPage.actions.menu"  ... > 
+  at <FocusScope id="stream.page" restore-focus=true default-focus-id="stream.action.menu" > 
+  at <Stream>
+
+ ❯ src/pages/stream/stream-experience-ui.test.ts (2 tests | 2 failed) 193ms
+     × 连接已建立仍保留取消入口，有效首帧到达后收起等待 142ms
+     × 关机先确认，取消保留游玩，确认后执行一次关机 50ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/App.test.ts > 串流往返壳层缓存 > 保存来源页实例和筛选，串流期间暂停壳层，账户退出后清除旧缓存
+TypeError: Cannot read properties of undefined (reading 'modules')
+ ❯ _sfc_main.setup src/App.vue:346:15
+    170|     </RouterView>
+    171|   </div>
+    172| </template>
+       |            ^
+    173|
+ ❯ callWithErrorHandling node_modules/.pnpm/@vue+runtime-core@3.5.29/node_modules/@vue/runtime-core/dist/runtime-core.cjs.js:200:19
+ ❯ setupStatefulComponent node_modules/.pnpm/@vue+runtime-core@3.5.29/node_modules/@vue/runtime-core/dist/runtime-core.cjs.js:8011:25
+ ❯ setupComponent node_modules/.pnpm/@vue+runtime-core@3.5.29/node_modules/@vue/runtime-core/dist/runtime-core.cjs.js:7973:36
+ ❯ mountComponent node_modules/.pnpm/@vue+runtime-core@3.5.29/node_modules/@vue/runtime-core/dist/runtime-core.cjs.js:5915:7
+ ❯ processComponent node_modules/.pnpm/@vue+runtime-core@3.5.29/node_modules/@vue/runtime-core/dist/runtime-core.cjs.js:5881:9
+ ❯ patch node_modules/.pnpm/@vue+runtime-core@3.5.29/node_modules/@vue/runtime-core/dist/runtime-core.cjs.js:5398:11
+ ❯ render node_modules/.pnpm/@vue+runtime-core@3.5.29/node_modules/@vue/runtime-core/dist/runtime-core.cjs.js:6693:7
+ ❯ Object.mount node_modules/.pnpm/@vue+runtime-core@3.5.29/node_modules/@vue/runtime-core/dist/runtime-core.cjs.js:4193:13
+ ❯ src/App.test.ts:79:9
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  src/pages/stream/stream-experience-ui.test.ts > 串流等待与退出操作 > 连接已建立仍保留取消入口，有效首帧到达后收起等待
+TypeError: hostInsertStaticContent is not a function or its return value is not iterable
+ ❯ mountStaticNode node_modules/.pnpm/@vue+runtime-core@3.5.29/node_modules/@vue/runtime-core/dist/runtime-core.cjs.js:5471:26
+ ❯ patch node_modules/.pnpm/@vue+runtime-core@3.5.29/node_modules/@vue/runtime-core/dist/runtime-core.cjs.js:5366:11
+ ❯ mountChildren node_modules/.pnpm/@vue+runtime-core@3.5.29/node_modules/@vue/runtime-core/dist/runtime-core.cjs.js:5642:7
+ ❯ mountElement node_modules/.pnpm/@vue+runtime-core@3.5.29/node_modules/@vue/runtime-core/dist/runtime-core.cjs.js:5565:7
+ ❯ processElement node_modules/.pnpm/@vue+runtime-core@3.5.29/node_modules/@vue/runtime-core/dist/runtime-core.cjs.js:5520:7
+ ❯ patch node_modules/.pnpm/@vue+runtime-core@3.5.29/node_modules/@vue/runtime-core/dist/runtime-core.cjs.js:5386:11
+ ❯ ReactiveEffect.componentUpdateFn [as fn] node_modules/.pnpm/@vue+runtime-core@3.5.29/node_modules/@vue/runtime-core/dist/runtime-core.cjs.js:6026:11
+ ❯ ReactiveEffect.run node_modules/.pnpm/@vue+reactivity@3.5.29/node_modules/@vue/reactivity/dist/reactivity.cjs.js:243:19
+ ❯ setupRenderEffect node_modules/.pnpm/@vue+runtime-core@3.5.29/node_modules/@vue/runtime-core/dist/runtime-core.cjs.js:6154:5
+ ❯ mountComponent node_modules/.pnpm/@vue+runtime-core@3.5.29/node_modules/@vue/runtime-core/dist/runtime-core.cjs.js:5929:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  src/pages/stream/stream-experience-ui.test.ts > 串流等待与退出操作 > 关机先确认，取消保留游玩，确认后执行一次关机
+Error: 导航测试节点缺失：stream.action.menu
+ ❯ Object.find src/navigation/core/__tests__/vue-focus.ts:181:13
+    179|     const element = document.getElementById(id)
+    180|     if (!element || !document.contains(element))
+    181|       throw new Error(`导航测试节点缺失：${id}`)
+       |             ^
+    182|     return element as unknown as FocusNode
+    183|   } }
+ ❯ src/pages/stream/stream-experience-ui.test.ts:112:31
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  2 failed | 8 passed (10)
+      Tests  3 failed | 62 passed (65)
+   Start at  14:31:15
+   Duration  1.15s (transform 2.10s, setup 0ms, import 3.64s, tests 364ms, environment 2ms)
+
+[ELIFECYCLE] Test failed. See above for more details.

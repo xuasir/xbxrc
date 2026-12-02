@@ -1,0 +1,59 @@
+{
+  "task": "2026-12-02-pc-core-pipeline-health-audit",
+  "date": "2026-12-02",
+  "scope": {
+    "platform": "macos",
+    "target": "Home",
+    "configuration": "1440p60 / WebGL2 USM quality / sharpness 3 / Reader+Render+Input Worker",
+    "sourceTrace": "/Users/guo.xu/Documents/code/games/xbxrc/runtime-logs/runtime-trace-1796197920201-1.jsonl",
+    "sourceSha256": "4365a53aae45cdc5dd1211a96c0bbc1b52264e8a23e77803190543c49cd2ccd2",
+    "rows": 2526,
+    "rawSamples": 328,
+    "validForegroundMs": 82398,
+    "currentCodeQualification": "统计连续性与dev联合诊断已完成工程验证，实机原日志采集早于该修复。"
+  },
+  "sourceCodeChanged": false,
+  "sourceHashes": {
+    "src/player/app/input/InputCore.ts": "acdc3855c10f9a98fd314b246d3e7287adcc69a1a71a44e9f5471f52d04d89ca",
+    "src/player/protocol/networkProfile.ts": "f5d4d74af5cc6a8f878300e862c2681a5d1e4d92f04ef0f6dfee4f4ae977ed36",
+    "src/shared/gamepad/browser-backend.ts": "ff33f5313c952f72cc3cb583528d1b303c005b5f170e1e0cbabac3dcf2cae8a7",
+    "src/player/app/media/PlaybackService.ts": "39bc1dfe90ffeeaa6b2d03ecb765f6fff50c95132f8cc6b84fc08d9783099e26",
+    "src/player/infra/render/decoded-video-frame-worker-source.ts": "71930468f22dcd61cd6606e38b5899915d63a60d6e2a68adb28e385853ee538a",
+    "src/player/infra/render/render-worker-frame-source.ts": "03ceefaf1176331f26624623bfb2c87ab37717796d16d39bcf24b4f341baaed9",
+    "src/player/infra/render/webgl-frame-processor.ts": "9f16fef9a2cb09b4c31a8dc07d51987e750fccaf16b7032afb10adeb7d8472ee",
+    "src/player/infra/render/webgl-async-capture.ts": "1b6e5c828979d4afa246dc54f23b555625e58fca1292467f6bfc36f833cdf32a",
+    "src/player/app/media/AudioEffectsService.ts": "0525b1a2ebe8f4e9420cedaed591cdd7cf6b3b2166a6d12a5d7bffbde5ada3a3"
+  },
+  "evidenceFiles": [
+    "README.md",
+    "findings.json",
+    "checks.json",
+    "validation-diagnostic.txt",
+    "manifest.json"
+  ],
+  "evidenceSha256": {
+    "README.md": "aeaa5c278fa9d2390f0eb9fdf9c911221919825fe7b69dbc60adeb224acafa3e",
+    "findings.json": "b7aa30454dfa0c16f33b40654a81055d78f739f1b3cec1d61ecc35de2773d6be",
+    "checks.json": "08be0cef2911dbcf6dd1fcf1447dcaf8ed74806c3b4496ffafe1fd46f04f5ca2",
+    "validation-diagnostic.txt": "89bda56d4faf14587e0e63a3ebad968949ef282a2d3b525c590fcccf36edd5a5"
+  },
+  "validation": "checks.json",
+  "validationPass": true,
+  "stagedDiffSha256": "d0bd563684dfbea42c5951123235fe45dd96b4ae44e2ed22b10486b3bb0cc3f3",
+  "gitIndexWrittenByThisTask": false,
+  "temporaryPaths": [],
+  "cleanup": {
+    "createdTemporaryArtifacts": 0,
+    "remainingTemporaryArtifacts": 0,
+    "activeTaskProcesses": 0,
+    "releasedBytes": 0,
+    "freeDiskBytes": 79872000000,
+    "preserved": [
+      "本轮审计证据",
+      "前序两轮分析与修复证据",
+      "原始日志和gzip归档",
+      "用户暂存修改",
+      "共享构建/依赖缓存"
+    ]
+  }
+}

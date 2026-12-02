@@ -272,13 +272,17 @@ export function createBrowserPlaybackTrace(input: {
     if (existingEpisode && at >= existingEpisode.endAtMs)
       finishEpisode('completed')
     const short = observation.stats.browserStatsWindows?.short
-    const target = Math.min(input.facts().expectedFps, observation.stats.rendererTargetFps ?? Infinity)
-    if ((short?.durationMs ?? 0) >= 2700 && (short?.receivedCoverageMs ?? 0) >= 2700
+    const facts = input.facts()
+    const sourceKnown = facts.capabilities.sourceCadenceState === 'known'
+    const target = Math.min(facts.expectedFps, observation.stats.rendererTargetFps ?? Infinity)
+    if (sourceKnown && (short?.durationMs ?? 0) >= 2700 && (short?.receivedCoverageMs ?? 0) >= 2700
       && (short?.inboundFpsAvg ?? Infinity) < target * 0.9) {
       trigger('supplyDeficit')
     }
-    if ((short?.durationMs ?? 0) >= 2700 && (short?.rendererCoverageMs ?? 0) >= 2700
-      && (short?.rendererSubmitFpsAvg ?? Infinity) < target * 0.9) {
+    const localTarget = Math.min(target, short?.inboundFpsAvg ?? target)
+    const localQualified = sourceKnown || ((short?.receivedCoverageMs ?? 0) >= 2700 && short?.inboundFpsAvg !== undefined)
+    if (localQualified && (short?.durationMs ?? 0) >= 2700 && (short?.rendererCoverageMs ?? 0) >= 2700
+      && (short?.rendererSubmitFpsAvg ?? Infinity) < localTarget * 0.9) {
       trigger('supplyDeficit')
     }
     if (previous && (observation.sample.inboundVideo?.freezeCount ?? 0) > (previous.sample.inboundVideo?.freezeCount ?? 0))

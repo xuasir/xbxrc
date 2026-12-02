@@ -1,0 +1,42 @@
+{
+  "pass": true,
+  "originalSourceHash": {
+    "pass": true,
+    "sha256": "4365a53aae45cdc5dd1211a96c0bbc1b52264e8a23e77803190543c49cd2ccd2"
+  },
+  "factsAndAnchors": {
+    "pass": true,
+    "rawSamples": 328,
+    "newDecodeMeanMs": 3.2708141798941797,
+    "inputDeferralEvents": 4,
+    "audioLastBufferMs": 213.08
+  },
+  "codeUnchangedFromPreviousValidatedFix": {
+    "pass": true,
+    "files": [
+      "src/player/app/stats/browser-stats.test.ts",
+      "src/player/app/stats/browser-stats.ts",
+      "src/streaming/runtime/browser-runtime.test.ts",
+      "src/streaming/runtime/browser-runtime.ts"
+    ],
+    "reusedTargetedTests": 91
+  },
+  "gitIndex": {
+    "pass": true,
+    "writtenByThisTask": false,
+    "sha256": "d0bd563684dfbea42c5951123235fe45dd96b4ae44e2ed22b10486b3bb0cc3f3",
+    "updatedSincePreviousTask": true
+  },
+  "documentLinks": {
+    "pass": true
+  },
+  "diffCheck": {
+    "pass": true,
+    "exitCode": 0
+  },
+  "cleanup": {
+    "pass": true,
+    "createdTemporaryPaths": 0,
+    "remainingTemporaryPaths": 0
+  }
+}

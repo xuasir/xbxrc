@@ -1,5 +1,7 @@
 # iOS 串流诊断与通用 Xbox 触屏布局验收
 
+> 2026-12-02 证据精简：本地保留报告入口、必要摘要与诊断；历史验收明细按[清理记录](../2026-12-02-dev-docs-evidence-cleanup/README.md)收尾。下文的原始数量、哈希和采集过程对应[清理前版本](https://github.com/xuasir/xbxrc/tree/5e887ac37222ca4e86decbd5c596cf7d957f785f/dev-docs/validation/2026-11-20-ios-streaming-panels-touch-parity)。
+
 日期：2026-11-20。任务：`2026-11-20-ios-streaming-panels-touch-parity`。
 
 ## 实现

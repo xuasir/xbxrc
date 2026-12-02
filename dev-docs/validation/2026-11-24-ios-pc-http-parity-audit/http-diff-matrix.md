@@ -11,7 +11,7 @@
 - 审计对象为 UTC 2026-11-24 07:09:23 的 `main` 工作树快照，HEAD `b6ac29c0599b7651ff9db84395bbbb6fdc7da748`，包含既有暂存改动。以下源码结论以该快照为界；本任务不改业务代码。
 - 扫描 146 个候选源文件并逐类追踪装配：15 个共享 WebAPI provider、55 个公开异步方法、12 处 Swift 平台托管网络调用。方法数包含包装、兼容/保留入口，不等于独立 URL 数或当前 iOS 实际请求次数。
 - 并发提示：审计快照截止 UTC 2026-11-24 07:09:23。期间 8 个候选文件有其他任务改动，全部保留；已核对共享身份 payload/触屏阶段日志、6 处页面刷新/请求消费者变化。新增商品详情请求仍复用现有缓存；12 处平台托管调用参数与相册下载主体未变。原始基线其余 138 文件未变；工作树不锁定，不宣称后续源码静止。
-- 续接边界：UTC 07:41:59 另记录 9 个来源（含生成绑定）与上述快照不同，全部保留，未纳入本轮当前代码验收。见 [快照后变更](/Users/guo.xu/Documents/code/games/xbxrc/dev-docs/validation/2026-11-24-ios-pc-http-parity-audit/post-snapshot-drift.json)；不将工作树指纹不一致改记为静态 PASS，不继续追逐其他任务的后续修改。
+- 续接边界：UTC 07:41:59 另记录 9 个来源（含生成绑定）与上述快照不同，全部保留，未纳入本轮当前代码验收。见 [快照后变更](https://github.com/xuasir/xbxrc/blob/5e887ac37222ca4e86decbd5c596cf7d957f785f/dev-docs/validation/2026-11-24-ios-pc-http-parity-audit/post-snapshot-drift.json)；不将工作树指纹不一致改记为静态 PASS，不继续追逐其他任务的后续修改。
 - 覆盖认证、个人资料/好友/动态、主机查询/命令、历史/成就/时长、安装信息、云目录/商品/等待、串流 HTTP 控制、图片/相册/视频、官方触屏资源、PC 更新。
 - 不把测试、样例、Data(contentsOf:)本地文件读取、reqwest URL 类型解析、前端业务 Store.fetch 方法或 WebRTC/UDP 媒体包误算成 HTTP 请求。
 - 依赖特征离线对照：iOS `aarch64-apple-ios` 与 PC `aarch64-apple-darwin`。Windows 系统代理分支只核对上游源码，未执行 Windows 构建。
@@ -167,7 +167,7 @@ HTTP Retry-After 的传输层处理是共同的；iOS Query DTO 的 retryAfterSe
 
 - 原快照已完成入口扫描/装配回读、15 provider/55 方法覆盖、12 Swift 托管调用计数、18 条源码断言与146候选文件哈希复核。18条断言为前轮执行记录，续接未重跑，不宣称覆盖快照后源码。
 - 续接重新核对方法清单、Swift调用点、文件链接、两份发布包与三份上游源码checksum，均通过。两目标 `cargo tree --offline --locked` 的feature/normal树共4条命令成功，未构建或执行下载包代码。
-- [续接验收原始记录](/Users/guo.xu/Documents/code/games/xbxrc/dev-docs/validation/2026-11-24-ios-pc-http-parity-audit/closure-verification.json) 为13项PASS/3项FAIL；三项失败均为“当前来源仍与旧快照一致”的检查，不删去失败，也不把当前工作树当作已通过全量静态验收。
-- [来源指纹](/Users/guo.xu/Documents/code/games/xbxrc/dev-docs/validation/2026-11-24-ios-pc-http-parity-audit/source-hashes.json) 保留146个候选快照文件、原8处并发变化与补充关键来源；[验证摘要](/Users/guo.xu/Documents/code/games/xbxrc/dev-docs/validation/2026-11-24-ios-pc-http-parity-audit/validation.json) 区分原快照结果和续接范围。静态断言不是认证网络试验或登录功能验收。
+- [续接验收原始记录](https://github.com/xuasir/xbxrc/blob/5e887ac37222ca4e86decbd5c596cf7d957f785f/dev-docs/validation/2026-11-24-ios-pc-http-parity-audit/closure-verification.json) 为13项PASS/3项FAIL；三项失败均为“当前来源仍与旧快照一致”的检查，不删去失败，也不把当前工作树当作已通过全量静态验收。
+- [来源指纹](https://github.com/xuasir/xbxrc/blob/5e887ac37222ca4e86decbd5c596cf7d957f785f/dev-docs/validation/2026-11-24-ios-pc-http-parity-audit/source-hashes.json) 保留146个候选快照文件、原8处并发变化与补充关键来源；[验证摘要](https://github.com/xuasir/xbxrc/blob/5e887ac37222ca4e86decbd5c596cf7d957f785f/dev-docs/validation/2026-11-24-ios-pc-http-parity-audit/validation.json) 区分原快照结果和续接范围。静态断言不是认证网络试验或登录功能验收。
 - 未改业务代码、未编译/运行测试、未读取实际代理/用户凭据、未做手机/PC认证网络对照、未验证运行包与源码commit一致性。
-- [清理摘要](/Users/guo.xu/Documents/code/games/xbxrc/dev-docs/validation/2026-11-24-ios-pc-http-parity-audit/cleanup.json)：确认无任务进程/文件占用后，删除旧会话r1与当前会话r2两个独立临时目录，共25文件、约0.95MiB已分配文件块；目录已不存在。原用户日志、共享缓存与其他任务产物未动。
+- [清理摘要](https://github.com/xuasir/xbxrc/blob/5e887ac37222ca4e86decbd5c596cf7d957f785f/dev-docs/validation/2026-11-24-ios-pc-http-parity-audit/cleanup.json)：确认无任务进程/文件占用后，删除旧会话r1与当前会话r2两个独立临时目录，共25文件、约0.95MiB已分配文件块；目录已不存在。原用户日志、共享缓存与其他任务产物未动。

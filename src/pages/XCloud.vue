@@ -7,6 +7,7 @@ import { navigationEngine } from '@/navigation/core'
 import { playNavSound, triggerNavHaptic } from '@/navigation/core/haptics'
 import { usePageFocus } from '@/navigation/core/usePageFocus'
 import { Focusable } from '@/navigation/core/vue'
+import { usePlayPreferences } from '../app/play-preferences'
 import { resolveUiDensity } from '../app/ui-density'
 import BrandedLoading from '../components/common/BrandedLoading.vue'
 import ExportDiagnosticsButton from '../components/common/ExportDiagnosticsButton.vue'
@@ -35,6 +36,8 @@ const { t, locale } = useI18n()
 const router = useRouter()
 
 const prefs = useCloudPreferences()
+const playPreferences = usePlayPreferences()
+const recentCloud = computed(() => playPreferences.value.value.recentCloud)
 const catalog = useCloudCatalog()
 const wait = useCloudWait()
 const selectedProduct = ref('')
@@ -336,7 +339,7 @@ async function startStream(title: XcloudTitle): Promise<void> {
     anchorProduct = title.productId
     restoreCard = true
     pageFocus.save()
-    await router.push({ name: 'xcloud-stream', params: { targetId: current.titleId }, query: { name: title.name } })
+    await router.push({ name: 'xcloud-stream', params: { targetId: current.titleId }, query: { name: title.name, productId: current.productId, from: router.currentRoute.value.fullPath } })
   }
   catch (cause) {
     if (catalogRequests.isCurrent(generation))
@@ -346,6 +349,28 @@ async function startStream(title: XcloudTitle): Promise<void> {
     starting.value = false
     startingProduct.value = ''
   }
+}
+function playRecentCloud(): void {
+  const recent = recentCloud.value
+  if (!recent?.productId)
+    return
+  const title = catalogIndex.value?.byId.get(recent.productId) ?? {
+    id: recent.productId,
+    productId: recent.productId,
+    titleId: recent.targetId,
+    name: recent.name,
+    publisherName: '',
+    description: '',
+    tileImageUrl: '',
+    posterImageUrl: '',
+    categories: [],
+    supportedInputTypes: [],
+    hasEntitlement: false,
+    entitlementKnown: false,
+    isRecentlyPlayed: true,
+    isNew: false,
+  }
+  void startStream(title)
 }
 function setFilter(value: string | number) {
   if (filterSheet.value === 'category')
@@ -436,6 +461,7 @@ async function performLoad(forceRefresh: boolean): Promise<void> {
 
   const generation = catalogRequests.capture()
   // 可浏览目录先提交；账户与本地偏好各自补齐。
+  void playPreferences.load()
   void rpc.auth.getState().then((state) => {
     if (pageActive && catalogRequests.isCurrent(generation))
       appLevel.value = state.appLevel
@@ -633,6 +659,9 @@ function unregisterTabSwitch(): void {
             </p>
           </div>
           <div class="xcloud-page__search-actions">
+            <Focusable v-if="recentCloud?.productId" id="xcloud.playRecent" as="button" type="button" class="ui-action-button ui-action-button--brand xcloud-page__recent" :title="recentCloud.name" :busy="starting" @click="playRecentCloud">
+              {{ t('xcloudUx.playRecent', { name: recentCloud.name }) }}
+            </Focusable>
             <div class="xcloud-page__filters xcloud-page__jumps">
               <Focusable id="xcloud.filter.category" as="button" type="button" :aria-label="t('xcloudUx.category')" aria-haspopup="dialog" :title="category || t('xcloudUx.allCategories')" @click="filterSheet = 'category'">
                 <span class="xcloud-page__filter-label">{{ category || t('xcloudUx.allCategories') }}</span>
@@ -755,6 +784,7 @@ function unregisterTabSwitch(): void {
 </template>
 
 <style scoped>
+.xcloud-page__recent { max-width: min(100%, 360px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .xcloud-page__selection { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px; border-top: 1px solid var(--color-border-subtle); }
 .xcloud-page__selection strong { font-size: 14px; }
 .xcloud-page__selection p { font-size: 12px; color: var(--color-text-secondary); margin-top: 4px; }

@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import type { HostSummary } from '@/shared/rpc/hosts'
-import { computed, ref, watch } from 'vue'
+import { computed, onActivated, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import { usePageFocus } from '@/navigation/core/usePageFocus'
 import { Focusable } from '@/navigation/core/vue'
+import { usePlayPreferences } from '../app/play-preferences'
 import seriesSImage from '../assets/console/series-s-transparent.png'
 import seriesXImage from '../assets/console/series-x-transparent.png'
 import BrandedLoading from '../components/common/BrandedLoading.vue'
@@ -19,6 +20,9 @@ import { useHosts } from './home/use-hosts'
 const pageRef = ref<HTMLElement | null>(null)
 const { t } = useI18n()
 const router = useRouter()
+const playPreferences = usePlayPreferences()
+onMounted(() => void playPreferences.load())
+onActivated(() => void playPreferences.load())
 
 interface HostCardViewModel {
   host: HostSummary
@@ -137,7 +141,10 @@ const hostCards = computed<HostCardViewModel[]>(() =>
   })),
 )
 
-const selectedCard = computed(() => hostCards.value.find(card => card.hostKey === selectedHostKey.value) ?? hostCards.value[0])
+const recentHost = computed(() => playPreferences.value.value.recentHome)
+const selectedCard = computed(() => hostCards.value.find(card => card.hostKey === selectedHostKey.value)
+  ?? hostCards.value.find(card => [card.host.serverId, card.host.id, card.host.deviceId].some(id => id && (id === recentHost.value?.targetId || id === recentHost.value?.consoleId)))
+  ?? hostCards.value[0])
 const canStreamSelected = computed(() => {
   const host = selectedCard.value?.host
   if (!host)
@@ -169,6 +176,7 @@ function handleSelectHost(host: HostSummary, index: number): void {
       consoleId: resolveConsoleCommandId(host, index),
       powerState: host.powerState ?? '',
       remoteManagementEnabled: host.remoteManagementEnabled === true ? '1' : '0',
+      from: router.currentRoute.value.fullPath,
     },
   })
 }
@@ -205,6 +213,7 @@ usePageFocus(() => pageRef.value, () => selectedHostKey.value, () => SPATIAL_NAV
             <div class="home-page__hero-copy">
               <p class="home-page__eyebrow">
                 REMOTE PLAY · {{ selectedCard.consoleType }}
+                <span v-if="recentHost && [selectedCard.host.serverId, selectedCard.host.id, selectedCard.host.deviceId].includes(recentHost.targetId)"> · {{ t('homePage.lastUsed') }}</span>
               </p>
               <h2 class="home-page__console-name">
                 {{ selectedCard.title }}

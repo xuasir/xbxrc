@@ -14,6 +14,7 @@ import { computed } from 'vue'
 import { rpc } from '../services/rpc'
 import { renderControlsPatch } from '../shared/config/render-controls'
 import { withOperationTimeout } from './execution/async-operation'
+import { streamExitPath } from './stream-source'
 import { isRecord } from './utils'
 
 export type SessionUiPhase
@@ -106,7 +107,7 @@ function resolveRouteDescriptor(route: RouteLocationNormalizedLoaded): StreamRou
     targetType,
     targetId,
     displayName,
-    exitRoute: targetType === 'cloud' ? '/xcloud' : '/xhome',
+    exitRoute: streamExitPath(targetType, route.query.from),
   }
 }
 

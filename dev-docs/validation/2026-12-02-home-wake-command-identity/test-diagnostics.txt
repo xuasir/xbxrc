@@ -1,0 +1,36 @@
+rust-smoke.log
+failures:
+
+---- mods::streaming::service::tests::home_console_wake_preserves_query_and_command_errors stdout ----
+
+thread 'mods::streaming::service::tests::home_console_wake_preserves_query_and_command_errors' (5436289) panicked at src-tauri/src/mods/streaming/service.test.rs:165:5:
+assertion `left == right` failed
+  left: "HTTP 400 [WaitingForServerToRegister]: raw-response"
+ right: "WaitingForServerToRegister"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    mods::streaming::service::tests::home_console_wake_preserves_query_and_command_errors
+
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 189 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `-p xbxrc --lib`
+
+
+rust-smoke-final.log
+failures:
+
+---- mods::streaming::service::tests::home_console_wake_preserves_query_and_command_errors stdout ----
+
+thread 'mods::streaming::service::tests::home_console_wake_preserves_query_and_command_errors' (5437435) panicked at src-tauri/src/mods/streaming/service.test.rs:167:50:
+called `Option::unwrap()` on a `None` value
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    mods::streaming::service::tests::home_console_wake_preserves_query_and_command_errors
+
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 189 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `-p xbxrc --lib`

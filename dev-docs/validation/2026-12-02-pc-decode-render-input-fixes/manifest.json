@@ -1,0 +1,71 @@
+{
+  "task": "2026-12-02-pc-decode-render-input-fixes",
+  "date": "2026-12-02",
+  "status": "Validation Pending",
+  "sourceBranch": "main",
+  "sourceHead": "5e887ac37222ca4e86decbd5c596cf7d957f785f",
+  "sourceState": "shared-working-tree-with-unrelated-edits",
+  "temporaryPaths": [
+    "/private/tmp/xbxrc-pc-core-fixes-20261202-r1-aa3pajdz"
+  ],
+  "sourceSha256": {
+    "crates/xbox-streaming/src/session/recovery/audio.rs": "6a60e7de1103ecac048fa24636a9966b4e4cf6aee2b51371acc81b09a9e24265",
+    "crates/xbox-streaming/src/session/recovery/audio.test.rs": "cb7c3f052ad625bdb51801865a1aaf28cca54c71805a919d8677290bc1c85c17",
+    "crates/xbox-streaming/src/session/recovery/supervision.rs": "f49039293b4929a3b1d35beb5402ef5a9e0ada913a8263a9df4f052f363a4a8f",
+    "src/player/app/input/InputCore.ts": "acdc3855c10f9a98fd314b246d3e7287adcc69a1a71a44e9f5471f52d04d89ca",
+    "src/player/app/input/input-worker-runtime.ts": "823c4be9c6b09d01fe15113d54d8c32715d9662e80a5126aeb6c4ad0ef6a1eb8",
+    "src/player/app/input/input-worker-runtime.test.ts": "13351345b72abf2e69d4882c84409e52d42b11851866becb4546f1a802a700dc",
+    "src/player/infra/input/GamepadDriver.ts": "c55bd6b1991d325bbd294b00f6ddcab2934695cd18b7e47ff5a2e43b52a7f5c4",
+    "src/player/domain/input.ts": "4367d7cdc7d8701df33a3df867e7ef074ebc6ed4a133d4b62fd652bccf2878cf",
+    "src/player/app/media/PlaybackService.ts": "39bc1dfe90ffeeaa6b2d03ecb765f6fff50c95132f8cc6b84fc08d9783099e26",
+    "src/player/app/media/PlaybackService.test.ts": "08493f2a77a2fa2fa7202a5a3badd7f00c8d42c3f35ffa7630937c5dc05ba27d",
+    "src/player/domain/media.ts": "671c8994efdb0c157d3034011dc9141b0b271ad447940e8a4bb77c1421bebaa8",
+    "src/player/infra/render/decoded-frame-observer.ts": "0fe2377c3a7e7abd407e124e664becd07e8c63331948e92768c69dd8b8091276",
+    "src/player/infra/render/frame-delivery-budget.ts": "af83c52f2c05a5c8e2f3d337745477aa4a12ed34b94b9164dc3cae30af0c4f95",
+    "src/player/infra/render/frame-delivery-budget.test.ts": "f95a1e374cb8ac691d24ca60250fb2ff09cfceef7c9842a0c0587a2810307d29",
+    "src/player/infra/render/frame-capture-queue.ts": "6dd6c85e7ac231da244629f09435d03cd8c35bb5e16e35759baec98f9be5b2b1",
+    "src/player/infra/render/frame-capture-queue.test.ts": "96bf27c4412da8588e6e2682b47b8531b31fa287b82b001cccd4c73819916559",
+    "src/player/infra/render/render-worker-runtime.ts": "26d131883c1b53419de054635b6ebee3f71e37f719ab2f52f9ea2760989f35a8",
+    "src/player/infra/render/render-worker-runtime.test.ts": "2ebba3d1dca0ffef4d5985829399957c806687e8d49d4bc457cb16128d7dc22e",
+    "src/player/infra/render/webgl-async-capture.ts": "1b6e5c828979d4afa246dc54f23b555625e58fca1292467f6bfc36f833cdf32a",
+    "src/player/infra/render/webgl-async-capture.test.ts": "da03d0df2e3ca46ff0db5173024341a57fb86cb5c00704763b38381ad3930665",
+    "src/player/infra/render/webgl-frame-capture.ts": "30ebec4029910974d574eda44878f0f74092c3862d6e017079ba1b1e65179813",
+    "src/player/infra/render/webgl-frame-processor.ts": "9f16fef9a2cb09b4c31a8dc07d51987e750fccaf16b7032afb10adeb7d8472ee",
+    "src/player/infra/render/render-observation.ts": "fa341c721d3eb729bae61af7e09abf1843809db63db0e63489f774cfe7869e81",
+    "src/player/infra/webrtc/audio-buffer-target.ts": "7ae9d51565ddfe3824ba8a74f872f0194de3e99e45f20f85a57a8d657e8eea54",
+    "src/player/infra/webrtc/audio-buffer-target.test.ts": "e4c5513c280db9d22b7b8f9886bc1e17b06a71033036b3551d12ee0e8a153ef1",
+    "src/player/infra/webrtc/WebRtcTransport.ts": "93cd37d407e96b9e43db51c207783f445ba59bdecdda8e40afd10294da8c03b2",
+    "src/player/app/session/SessionService.ts": "73fce2bfdc0ff8dfb70578d0f84b39fabb51a5d3fe3188b32148ee2d0d0288ac",
+    "src/player/api/PlayerClient.ts": "5e4fb8bb4c65cdc610b6796798106bb117e40ef1a90265445eb417e2f7511d0a",
+    "src/shared/rpc/streaming.ts": "c6fedeac30c5d4f8c2ef57c12da51d71d4404f96e5d4e3a514c28343fc0e03bf",
+    "src/shared/diagnostics/production-trace-contract.json": "9cc2dc7b997faeeb6b1db83b868cbadc2af41adab5c543ba8fff16b3a0284d8e",
+    "src/shared/diagnostics/production-trace-contract.test.ts": "a041a2fefac1fcae55f39038137417104c76c1c54902863d28a1e1fb4f37461b",
+    "src/streaming/runtime/browser-runtime.ts": "f8f4820892bbb2083e15ca9fdc67f88cf8fb1c58b34b888ff6f434d78ce6fe24",
+    "src/streaming/runtime/browser-runtime.test.ts": "f9c0610774be468b29d3dd9ecb2c227c7fb33b7ac14ffc2b29e4215b83701758",
+    "src/streaming/runtime/browser-playback-trace.ts": "fc6f68b6e095d0bca9311273109d67cee0341f6281d5c594e664d4d2b812754e",
+    "src/streaming/runtime/playback-health.ts": "437bccff360072c681bb497565b9e99ecde9da114ed29054d048ee70cf019645",
+    "src/streaming/runtime/playback-health.test.ts": "f448e91ecc33e94c360801910184564acbb7ef8f66bf53d45d0664a9e65c71e5"
+  },
+  "manualAcceptance": [
+    "Windows/WebView2或ROG与macOS输入短按和前后台",
+    "网络扰动后音频缓冲回落与听感",
+    "截图触发窗帧间隔、资源归零和实际屏幕响应"
+  ],
+  "cleanup": {
+    "pending": false,
+    "trackedBuildAndTestSessions": "completed",
+    "removedPaths": [
+      "/private/tmp/xbxrc-pc-core-fixes-20261202-r1-aa3pajdz"
+    ],
+    "pathAbsent": true,
+    "removedFileBytes": 6409503,
+    "removedAllocatedBytes": 6692864,
+    "diskFreeBeforeBytes": 77004800000,
+    "diskFreeAfterBytes": 77004800000,
+    "retained": [
+      "仓库源码和最终验收证据",
+      "共享Cargo target/browser增量缓存",
+      "其他任务与原分析证据"
+    ]
+  }
+}

@@ -68,6 +68,19 @@ async function fixture() {
 }
 
 describe('render execution lifecycle and batched readback', () => {
+  it('settles a paused capture and allows a new request to use the retained texture', async () => {
+    const f = await fixture()
+    f.runtime.handle({ type: 'capture', scope: f.scope, requestId: 1 })
+    f.runtime.handle({ type: 'pause', scope: f.scope })
+    await flush()
+    expect(f.replies.filter(value => value.type === 'captureResult')).toMatchObject([{ requestId: 1 }])
+    f.runtime.handle({ type: 'capture', scope: f.scope, requestId: 2 })
+    f.processor.finish?.({ width: 2, height: 2, pixels: new Uint8ClampedArray(16), frameSequence: 7 })
+    await flush()
+    expect(f.replies.filter(value => value.type === 'captureResult').at(-1)).toMatchObject({ requestId: 2, frameSequence: 7 })
+    await f.close()
+  })
+
   it('shares one capture/readback and transfers its buffer once to all waiting requests', async () => {
     const f = await fixture()
     f.runtime.handle({ type: 'capture', scope: f.scope, requestId: 1 })

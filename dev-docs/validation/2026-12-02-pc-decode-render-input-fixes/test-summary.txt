@@ -1,0 +1,84 @@
+[frontend-integration.log]
+$ vitest run src/player/app/input/InputService.test.ts src/streaming/runtime/browser-runtime.test.ts
+
+ RUN  v4.1.4 /Users/guo.xu/Documents/code/games/xbxrc
+
+
+ Test Files  2 passed (2)
+      Tests  71 passed (71)
+   Start at  15:09:28
+   Duration  672ms (transform 626ms, setup 0ms, import 746ms, tests 167ms, environment 0ms)
+
+
+
+[rust-complete.log]
+   Compiling xbox-streaming v0.1.0 (/Users/guo.xu/Documents/code/games/xbxrc/crates/xbox-streaming)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 7.24s
+     Running unittests src/lib.rs (target/browser/debug/deps/xbox_streaming-6e73851f8c9208e6)
+
+running 33 tests
+test session::recovery::supervision::display::tests::decode_network_background_and_scope_changes_keep_display_action_idle ... ok
+test session::recovery::supervision::audio::tests::audio_buffer_identity_and_sample_gap_reset_eligibility ... ok
+test session::recovery::supervision::audio::tests::audio_buffer_completions_require_current_identity_and_deadlines_restore ... ok
+test session::recovery::supervision::audio::tests::audio_buffer_identity_change_restores_and_failed_restore_is_bounded ... ok
+test session::recovery::supervision::audio::tests::audio_buffer_concealment_and_visibility_restore_the_original_hint ... ok
+test session::recovery::supervision::audio::tests::audio_buffer_requires_supported_fresh_healthy_audio_and_accepts_improvement ... ok
+test session::recovery::supervision::audio::tests::audio_buffer_target_is_bounded_and_ineffective_hint_restores ... ok
+test session::recovery::supervision::tests::connection_arbiter_matches_fact_reason_window_and_observation_barrier ... ok
+test session::recovery::supervision::display::tests::decoded_supply_with_stalled_drawable_issues_one_scoped_action ... ok
+test session::recovery::supervision::display::tests::legacy_supervision_json_and_counter_resets_remain_compatible ... ok
+test session::recovery::supervision::display::tests::reset_acknowledgement_requires_fresh_frames_and_preserves_episode_budget ... ok
+test session::recovery::supervision::tests::connection_episode_budget_survives_peer_replacement_and_resets_after_new_frames ... ok
+test session::recovery::supervision::tests::cumulative_windows_include_observed_jitter_buffer_and_clear_on_counter_reset ... ok
+test session::recovery::supervision::tests::gap_visibility_and_old_peer_preserve_evidence_boundaries ... ok
+test session::recovery::supervision::tests::inbound_progress_separates_transport_loss_from_local_decode_stall ... ok
+test session::recovery::supervision::tests::delay_quality_effect_requires_improved_delay_and_preserved_supply ... ok
+test session::recovery::supervision::tests::delay_warning_preserves_low_baseline_until_path_changes ... ok
+test session::recovery::supervision::tests::ineffective_quality_returns_to_previous_level_and_missing_supply_is_unknown ... ok
+test session::recovery::supervision::tests::local_stall_recovers_30_and_60_fps_decode_after_two_seconds_of_fresh_supply ... ok
+test session::recovery::supervision::tests::local_stall_renderer_probe_closes_on_new_renderer_submission_with_the_same_video ... ok
+test session::recovery::supervision::tests::local_stall_separates_renderer_stall_from_sparse_callbacks_and_reset_facts ... ok
+test session::recovery::supervision::tests::local_stall_starts_fresh_evidence_after_a_visibility_boundary ... ok
+test session::recovery::supervision::tests::local_stall_upgrades_an_ineffective_keyframe_once_and_preserves_same_action_cooling ... ok
+test session::recovery::supervision::tests::low_loss_delay_pressure_uses_continuous_rtt_and_buffer_evidence ... ok
+test session::recovery::supervision::tests::native_counters_have_continuous_windows_and_clear_on_regression ... ok
+test session::recovery::supervision::tests::network_pressure_uses_loss_and_growth_with_full_coverage ... ok
+test session::recovery::supervision::tests::missing_native_decode_counter_keeps_decode_pressure_unknown ... ok
+test session::recovery::supervision::tests::recovery_effect_requires_fresh_coverage_and_correct_generations ... ok
+test session::recovery::supervision::tests::quality_reservation_is_once_and_success_uses_post_action_network_supply ... ok
+test session::recovery::supervision::tests::shared_thresholds_preserve_pc_startup_default_and_frame_interval_limits ... ok
+test session::recovery::supervision::tests::unsupported_quality_retains_level_and_does_not_repeat_requests ... ok
+test session::recovery::supervision::tests::continuous_decode_pressure_requires_new_covered_samples_and_action_cooling ... ok
+test session::recovery::supervision::tests::same_facts_replay_pc_decode_and_network_baseline ... ok
+
+test result: ok. 33 passed; 0 failed; 0 ignored; 0 measured; 167 filtered out; finished in 0.02s
+
+
+
+[trace-budget.log]
+$ node scripts/validate-production-trace.mjs
+
+ RUN  v4.1.4 /Users/guo.xu/Documents/code/games/xbxrc
+
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  15:10:13
+   Duration  782ms (transform 91ms, setup 0ms, import 106ms, tests 579ms, environment 0ms)
+
+
+
+[lint-complete.log]
+$ eslint src --fix
+
+
+[typecheck-complete.log]
+$ vue-tsc --noEmit
+
+
+[build-final.log summary]
+✓ 464 modules transformed.
+../../../../../../private/tmp/xbxrc-pc-core-fixes-20261202-r1-aa3pajdz/dist/assets/decoded-video-frame-worker-ElARvcmR.js                                3.82 kB
+../../../../../../private/tmp/xbxrc-pc-core-fixes-20261202-r1-aa3pajdz/dist/assets/input-worker-BkklgGjX.js                                             28.42 kB
+../../../../../../private/tmp/xbxrc-pc-core-fixes-20261202-r1-aa3pajdz/dist/assets/render-worker-DkKnNJzG.js                                            71.97 kB
+✓ built in 2.23s

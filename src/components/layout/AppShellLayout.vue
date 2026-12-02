@@ -3,7 +3,7 @@ import type { EventUnsubscribe } from '@shared/events/client'
 import type { InputSnapshot } from '@shared/gamepad/input-controller'
 import type { AppPageRouteName, TopNavNodeKey } from '../../navigation/spatial-nav.constants'
 import { inputController } from '@shared/gamepad/runtime'
-import { computed, onMounted, onUnmounted, provide, ref, shallowRef, watch } from 'vue'
+import { computed, onActivated, onDeactivated, onMounted, onUnmounted, provide, ref, shallowRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import { navigationEngine } from '@/navigation/core'
@@ -40,7 +40,8 @@ type UserProfile = Awaited<ReturnType<typeof rpc.data.getUserProfile>>
 const router = useRouter()
 const route = useRoute()
 const { t } = useI18n()
-const authRecovery = useAuthRecovery({ route, router, t })
+const shellActive = ref(true)
+const authRecovery = useAuthRecovery({ route, router, t, enabled: () => shellActive.value && route.meta.layout === 'shell' })
 const shell = createShellContext()
 provide(shellContextKey, shell)
 
@@ -121,6 +122,8 @@ const canGoBack = computed(() => {
 })
 
 function handleEscapeKeydown(event: KeyboardEvent): void {
+  if (!shellActive.value || route.meta.layout !== 'shell')
+    return
   if (event.key !== 'Escape' || event.defaultPrevented) {
     return
   }
@@ -257,7 +260,8 @@ watch(authRecovery.open, (open) => {
 onMounted(() => {
   void loadShellUserState()
   disposeAuthSessionReady = events.on('auth.sessionReady', () => {
-    void loadShellUserState()
+    if (shellActive.value)
+      void loadShellUserState()
   })
   disposeGamepadRuntimeSnapshot = inputController.subscribe((snapshot) => {
     const previous = gamepadSnapshot.value
@@ -271,7 +275,7 @@ onMounted(() => {
 
   // 注册 LB/RB 一级页面切换
   disposePageSwitch = navigationEngine.onPageSwitch((direction) => {
-    if (!navigationEngine.isTopmostScope(SPATIAL_NAV_SCOPE_IDS.appShell) || gamepadSnapshot.value.owner !== 'ui' || gamepadSnapshot.value.exclusiveCapture)
+    if (!shellActive.value || route.meta.layout !== 'shell' || !navigationEngine.isTopmostScope(SPATIAL_NAV_SCOPE_IDS.appShell) || gamepadSnapshot.value.owner !== 'ui' || gamepadSnapshot.value.exclusiveCapture)
       return
     const currentIndex = PAGE_NAV_ORDER.indexOf(activeNav.value)
     const nextIndex = direction === 'next' ? currentIndex + 1 : currentIndex - 1
@@ -288,6 +292,15 @@ onMounted(() => {
       triggerNavHaptic('boundary')
     }
   })
+})
+
+onActivated(() => {
+  shellActive.value = true
+})
+onDeactivated(() => {
+  shellActive.value = false
+  closeProfileMenu()
+  authRecovery.cancel()
 })
 
 onUnmounted(() => {

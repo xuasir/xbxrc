@@ -1,0 +1,31 @@
+{
+  "date": "2026-12-02",
+  "frontendBusinessTestsPassed": 62,
+  "componentSmokeTestsPassed": 3,
+  "frontendUniqueTestsPassed": 65,
+  "rustTestsPassed": 4,
+  "lint": "passed",
+  "typecheck": "passed",
+  "cargoFmt": "passed",
+  "build": {
+    "status": "passed",
+    "modules": 463,
+    "durationSeconds": 2.28
+  },
+  "navigation": {
+    "interactiveSites": 220,
+    "violations": 0
+  },
+  "documentLinks": {
+    "count": 14,
+    "status": "passed"
+  },
+  "temporaryCreatedPaths": [],
+  "cleanup": "completed",
+  "sharedCachesRetained": [
+    "target/browser",
+    "dist",
+    "node_modules/.vite"
+  ],
+  "manualAcceptance": "Home/Cloud real streaming, physical controller, restart preferences"
+}

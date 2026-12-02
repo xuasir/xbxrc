@@ -1,4 +1,5 @@
 import type { RendererRuntimeConfig } from '../../domain/media'
+import type { WebGLFrameProcessor } from './webgl-frame-processor'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { NativeVideoRenderer, SuperResolutionWebGL2Renderer, WebGL2VideoRenderer } from './Renderers'
 
@@ -113,6 +114,7 @@ describe('renderers', () => {
 
   it('initializes webgl2 pipeline and supports update/destroy lifecycle', async () => {
     const gl = {
+      getContextAttributes: vi.fn(() => ({ alpha: false })),
       getError: vi.fn(() => 0),
       NO_ERROR: 0,
       getParameter: vi.fn((parameter: number) => parameter === 0x0D3A ? new Int32Array([16384, 16384]) : 16384),
@@ -216,12 +218,24 @@ describe('renderers', () => {
     await renderer.attach(video)
     const frame = await decoded.push()
     renderer.update({ sharpness: 6, targetFps: 30, brightness: 120 })
+    const processor = Reflect.get(renderer, 'player') as WebGLFrameProcessor<HTMLCanvasElement>
+    for (let i = 0; i < 10; i++) expect(processor.snapshotContext().contextAttributes?.alpha).toBe(false)
+    expect(gl.getContextAttributes).toHaveBeenCalledTimes(1)
+    expect(gl.getUniformLocation).toHaveBeenCalledTimes(10)
+    const lost = canvasNode.addEventListener.mock.calls.find(([event]) => event === 'webglcontextlost')?.[1] as EventListener
+    const restored = canvasNode.addEventListener.mock.calls.find(([event]) => event === 'webglcontextrestored')?.[1] as EventListener
+    lost({ preventDefault: vi.fn() } as unknown as Event)
+    expect(processor.snapshotContext().contextAttributes).toBeNull()
+    gl.getContextAttributes.mockReturnValue({ alpha: true })
+    restored({} as Event)
+    for (let i = 0; i < 10; i++) expect(processor.snapshotContext().contextAttributes?.alpha).toBe(true)
+    expect(gl.getContextAttributes).toHaveBeenCalledTimes(2)
     renderer.destroy()
+    expect(processor.snapshotContext().contextAttributes).toBeNull()
 
     expect(video.dataset.renderPipeline).toBe('webgl2')
     expect((video as unknown as LocalVideoElement).insertAdjacentElement).toHaveBeenCalled()
     // 等尺寸只准备当前主pass；映射shader按实际需要准备。
-    expect(gl.getUniformLocation).toHaveBeenCalledTimes(10)
     expect(gl.uniform1f).toHaveBeenCalled()
     expect(gl.texImage2D).toHaveBeenCalledWith(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, frame)
     expect(frame.copyTo).toHaveBeenCalledTimes(0)

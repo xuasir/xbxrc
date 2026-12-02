@@ -1,0 +1,36 @@
+{
+  "frontendSmoke": {
+    "uniqueFiles": 13,
+    "uniqueTests": 150,
+    "status": "passed-after-targeted-repair",
+    "initial": {
+      "passed": 110,
+      "failed": 1,
+      "total": 111
+    },
+    "adjacent": {
+      "passed": 49,
+      "failed": 1,
+      "total": 50
+    },
+    "integrationFinal": {
+      "passed": 71,
+      "failed": 0,
+      "total": 71
+    }
+  },
+  "rustSupervisionFinal": {
+    "passed": 33,
+    "failed": 0
+  },
+  "productionTraceBudget": {
+    "passed": 2,
+    "failed": 0
+  },
+  "lint": "passed",
+  "typecheck": "passed",
+  "cargoFmt": "passed",
+  "viteBuild": "passed",
+  "runtimeDeviceTest": "manual-pending",
+  "gitDiffCheck": "passed"
+}

@@ -1,0 +1,8 @@
+$ node scripts/validate-navigation-coverage.mjs
+{
+  "vueFiles": 78,
+  "interactiveSites": 220,
+  "focusableSites": 146,
+  "supportedSites": 220,
+  "violations": []
+}

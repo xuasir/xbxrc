@@ -1,0 +1,53 @@
+{
+  "date": "2026-12-02T14:21:11.792010+08:00",
+  "branch": "main",
+  "head": "5e887ac37222ca4e86decbd5c596cf7d957f785f",
+  "scope": "只读业务源码分析；新增ISU与验收证据",
+  "sourceHashes": {
+    "src/player/app/input/InputCore.ts": "69a3e6173b0dfc474c0fe82413780c59360e4986fc95a9048aa8d50b827138fb",
+    "src/player/app/input/input-worker-runtime.ts": "212d4beef5d0f85c86a4d1551a5cc503211fc39cf976961f52d0971906171ac1",
+    "src/player/app/input/input-worker-host.ts": "4b42aad1248719b57fdf7d0a9d1e9b978e1c7c397dabfcf3178fa6bf8a4b0344",
+    "src/player/app/input/InputService.ts": "f79d9c3699bfdaf5600ea6398d6f9ac458a91b63add42d4254b0e8cf46053816",
+    "src/player/infra/input/GamepadDriver.ts": "d813e5b6629b919229b8d60bd05df5f7596cd2b41775b597c5e7cbac2ec645bd",
+    "src/shared/gamepad/browser-backend.ts": "ff33f5313c952f72cc3cb583528d1b303c005b5f170e1e0cbabac3dcf2cae8a7",
+    "src/shared/gamepad/input-controller.ts": "6bc0dec9b86d28d889cdfbf1c1ed568735e7e864880a33106028d7c857f23ba7",
+    "src/player/app/media/PlaybackService.ts": "beadb85b7dd68b1d7e241e35b8c717453f7d2e4eb53ad17fb17cc0818aa8dc4b",
+    "src/player/app/media/AudioEffectsService.ts": "0525b1a2ebe8f4e9420cedaed591cdd7cf6b3b2166a6d12a5d7bffbde5ada3a3",
+    "src/player/app/stats/audio-stats.ts": "0c5e349b515ade7fb9f9df747ea8f6e091f7414fd15cc4985c176cb69a8134b5",
+    "src/player/app/stats/StatsService.ts": "30d68c32cac1a2f250b3fc2a78c07882ec87cc54009e8f4fd7e96d5981fd8470",
+    "src/player/app/stats/browser-stats.ts": "7038e9b876fa8c39811bcfe0dba1b3fa4b94ecac7ba8f326852cf7b2853df8b2",
+    "src/streaming/runtime/browser-runtime.ts": "46429a73e3d420bf263c00a1a8fcb868ee7fc6de2093c37f93398d16367eb317",
+    "src/streaming/runtime/browser-runtime-profile.ts": "8559bb50ab69bf51871db8a68b5f6609e9ceba14eb99e9511fbad78bafd23807",
+    "src/player/infra/render/decoded-frame-observer.ts": "786043896c7bf1edfacc09ec98d8767bbe60a84bebb4a33b42132c0818aaa33b",
+    "src/player/infra/render/decoded-video-frame-worker-source.ts": "71930468f22dcd61cd6606e38b5899915d63a60d6e2a68adb28e385853ee538a",
+    "src/player/infra/render/render-worker-frame-source.ts": "03ceefaf1176331f26624623bfb2c87ab37717796d16d39bcf24b4f341baaed9",
+    "src/player/infra/render/render-worker-runtime.ts": "b7d916ceb2ec28c73d9408086b478170f5d5560585c8e326b98ab31a12d3643e",
+    "src/player/infra/render/webgl-frame-capture.ts": "ae52a09d3773cdcb0b371447fab5c0303efb5540f9ddff382d30a64749942d96",
+    "src/player/infra/render/webgl-frame-processor.ts": "069189b56f6c97a5be9f30c64467c79b9f72629139d78427cdda2ce0a58b6d13",
+    "src/player/infra/render/gpu-completion-probe.ts": "6e0e4c44fcbe79686c9b5ab20bad370311d5fe8c70132a78dfb4804648a49c24",
+    "src/player/infra/webrtc/WebRtcTransport.ts": "be2f89c6111620a76ab1e0adb5400105971b6bdda49327b8bce1442b511ac840",
+    "crates/xbox-streaming/src/session/recovery/local_stall.rs": "faa8a4dfffd9fc9ea1b35aed9b850c591dccc38af0c97c5dc2296bad3fad27c8",
+    "crates/xbox-streaming/src/session/recovery/quality.rs": "ba947448d53925ba046b2fa580b340d6c4857f635a8d16493452d758768b80d2"
+  },
+  "historicalEvidence": [
+    "dev-docs/validation/2026-12-02-pc-log-review-1796179308193/README.md",
+    "dev-docs/validation/2026-11-26-pc-latest-log-1795701183517/README.md",
+    "dev-docs/validation/2026-11-30-pc-log-review-1795701183517/followup.md"
+  ],
+  "temporaryDirectory": "/private/tmp/xbxrc-pc-core-review-20261202-r1-9vjdek7r",
+  "temporaryPaths": [
+    "/private/tmp/xbxrc-pc-core-review-20261202-r1-9vjdek7r/input-stale-reproduction.json",
+    "/private/tmp/xbxrc-pc-core-review-20261202-r1-9vjdek7r/vitest.json",
+    "/private/tmp/xbxrc-pc-core-review-20261202-r1-9vjdek7r/vitest.log"
+  ],
+  "retainedArtifacts": [
+    "docs/isu/2026-12-02-pc-decode-render-input-optimization.md",
+    "dev-docs/validation/2026-12-02-pc-decode-render-input-optimization/README.md",
+    "dev-docs/validation/2026-12-02-pc-decode-render-input-optimization/tests-summary.json",
+    "dev-docs/validation/2026-12-02-pc-decode-render-input-optimization/input-stale-reproduction.json"
+  ],
+  "processesFinished": {
+    "vitestExitCode": 0,
+    "reproductionExitCode": 0
+  }
+}

@@ -79,6 +79,31 @@ async function fixture(rejectTransfer = false) {
 }
 
 describe('input Worker capability and bounded handoff', () => {
+  it('publishes feedback availability only on transitions and renews it after restart', async () => {
+    const f = await fixture()
+    f.host.adopt(f.channel as unknown as RTCDataChannel)
+    await f.host.whenAttached()
+    f.host.start()
+    f.host.observeFeedbackAvailability(true)
+    await flush()
+    for (let i = 0; i < 60; i++) {
+      f.host.observeFeedbackAvailability(true)
+      await flush()
+    }
+    const notifications = () => f.worker.postMessage.mock.calls.map(([command]) => command).filter(command => command.type === 'frames' && command.feedbackAvailable !== undefined)
+    expect(notifications()).toHaveLength(1)
+    f.host.observeFeedbackAvailability(false)
+    await flush()
+    expect(notifications()).toHaveLength(2)
+    f.host.stop()
+    await flush()
+    f.host.start()
+    f.host.observeFeedbackAvailability(false)
+    await flush()
+    expect(notifications()).toHaveLength(3)
+    await f.close()
+  })
+
   it('transfers the actual unused channel and runs the accepted-send core in Worker', async () => {
     const f = await fixture()
     const binding = f.host.adopt(f.channel as unknown as RTCDataChannel)!

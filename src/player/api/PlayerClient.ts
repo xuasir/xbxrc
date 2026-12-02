@@ -143,6 +143,9 @@ export class PlayerClient {
     return this.sessionService.getPeer()
   }
 
+  snapshotAudioBufferTarget() { return this.sessionService.snapshotAudioBufferTarget() }
+  applyAudioBufferTarget(kind: 'reduce' | 'restore', targetMs = 40) { return this.sessionService.applyAudioBufferTarget(kind, targetMs) }
+
   async waitForIceCandidates(timeoutMs = 4000): Promise<Array<IceCandidateLike>> {
     const peer = this.sessionService.getPeer()
     if (!peer || peer.iceGatheringState === 'complete') {

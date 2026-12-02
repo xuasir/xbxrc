@@ -8,6 +8,8 @@ export interface GamepadFrame {
   state: LogicalPadStateDto
   /** 单调时钟中的逻辑态观测时间；自定义 Driver 可省略，由入队边界补齐。 */
   observedAtMs?: number
+  /** Main逻辑源的续期预算；后台keep-active允许宿主定时器降频，队列等待仍独立有界。 */
+  sourceAgeBudgetMs?: number
   sampledAtMs?: number
   sampleSequence?: number
   resetReason?: 'owner-changed' | 'device-changed' | 'controls-changed'

@@ -2,6 +2,8 @@ use reqwest::StatusCode;
 use serde_json::{json, Value};
 use std::fmt;
 
+pub(crate) const REMOTE_MANAGEMENT_REJECTED_PREFIX: &str = "remote management rejected: ";
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum NetworkErrorKind {
     Dns,
@@ -111,6 +113,9 @@ impl WebApiError {
             Self::Http {
                 code: Some(code), ..
             } => sanitize_service_code(code),
+            Self::Parse { message } => message
+                .strip_prefix(REMOTE_MANAGEMENT_REJECTED_PREFIX)
+                .and_then(sanitize_service_code),
             _ => None,
         }
     }
@@ -146,11 +151,18 @@ impl WebApiError {
                 "invalid console list response" => Some("invalidConsoleList"),
                 "invalid remote management status" => Some("invalidConsoleServiceStatus"),
                 "主机远程管理查询暂不可用" => Some("consoleServiceRejected"),
+                _ if message.starts_with(REMOTE_MANAGEMENT_REJECTED_PREFIX)
+                    && self.safe_service_code().is_some() =>
+                {
+                    Some("consoleServiceRejected")
+                }
                 "invalid console status response" => Some("invalidConsoleStatus"),
                 "invalid console storage response" => Some("invalidConsoleStorage"),
                 "invalid console storage identity" => Some("invalidConsoleStorageIdentity"),
                 "missing storageDevices array" => Some("missingConsoleStorage"),
                 "invalid statistics response" => Some("invalidStatistics"),
+                "invalid SDP exchange response" => Some("invalidSdpExchangeResponse"),
+                "invalid ICE exchange response" => Some("invalidIceExchangeResponse"),
                 "invalid personal profile response"
                 | "invalid profile response: empty settings" => Some("invalidProfile"),
                 _ => None,
@@ -305,6 +317,8 @@ pub fn sanitize_service_code(value: &str) -> Option<String> {
         "InternalServerError",
         "ServiceUnavailable",
         "ServerNeverRegistered",
+        "WaitingForServerToRegister",
+        "ErrorCallingWNS",
         "UnsupportedCountry",
         "UnsupportedRegion",
         "BlockedRegion",

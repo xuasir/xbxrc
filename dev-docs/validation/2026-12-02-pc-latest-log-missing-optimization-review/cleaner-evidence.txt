@@ -1,0 +1,14 @@
+来源：/Users/guo.xu/Library/Logs/LemonMonitor.log
+仅保留本轮清理起止与应用日志目录相关行；时间为北京时间。
+
+6447: 2026-12-02 15:19:17.804 LemonMonitor[88049:2821126] clickTrashClean enter.
+6512: 2026-12-02 15:19:19.230 LemonMonitor[88049:5573333] 0x77d84e6da0, 0x103814b08, startCleaner
+6579: 2026-12-02 15:19:19.334 LemonMonitor[88049:2821126] lite cleanCategoryStart: 2
+6700: 2026-12-02 15:19:19.794 LemonMonitor[88049:5573333] pathArray : (
+6701:     "/Users/guo.xu/Library/Logs/com.xuasir.xbxrc"
+6702: )
+6703: 2026-12-02 15:19:19.796 LemonMonitor[88049:2821126] cleanProgressInfo value=0.928571
+6719: 2026-12-02 15:19:19.900 LemonMonitor[88049:2821126] cleanProgressInfo value=1.000000
+6720: 2026-12-02 15:19:20.000 LemonMonitor[88049:2821126] lite cleanCategoryEnd: 2
+6723: 2026-12-02 15:19:20.003 LemonMonitor[88049:2821126] monitor cleanDidEnd size=2050590672
+6724: 2026-12-02 15:19:20.003 LemonMonitor[88049:2821126] lite cleanResultDidEnd: totalSize: 2050590672, leftSize:0

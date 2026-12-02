@@ -3,7 +3,7 @@ use crate::transport::HttpTransport;
 use crate::types::IceCandidate;
 use reqwest::header::{HeaderMap, HeaderValue, AUTHORIZATION, CONTENT_TYPE};
 use serde::{Deserialize, Serialize};
-use serde_json::json;
+use serde_json::{json, Value};
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct SdpAnswer {
@@ -105,31 +105,7 @@ impl SignalingApi {
             )
             .await?;
 
-        let exchange_response = response
-            .get("exchangeResponse")
-            .and_then(|v| v.as_str())
-            .unwrap_or_default();
-
-        if exchange_response.is_empty() {
-            return Ok(None);
-        }
-
-        let payload = serde_json::from_str::<serde_json::Value>(exchange_response)
-            .unwrap_or(serde_json::Value::Null);
-
-        let sdp = payload
-            .get("sdp")
-            .and_then(|v| v.as_str())
-            .ok_or_else(|| WebApiError::parse("Streaming answer SDP is missing"))?
-            .to_string();
-
-        Ok(Some(SdpAnswer {
-            sdp,
-            message_type: payload
-                .get("messageType")
-                .and_then(|v| v.as_str())
-                .map(|s| s.to_string()),
-        }))
+        parse_sdp_exchange_response(&response)
     }
 
     pub async fn get_ice_exchange_response(
@@ -145,22 +121,7 @@ impl SignalingApi {
             )
             .await?;
 
-        if response == serde_json::Value::String(String::new()) {
-            return Ok(None);
-        }
-
-        if let serde_json::Value::String(text) = response {
-            let parsed = serde_json::from_str::<Vec<IceCandidate>>(&text).unwrap_or_default();
-            return Ok(Some(parsed));
-        }
-
-        let payload = response
-            .get("exchangeResponse")
-            .and_then(|v| v.as_str())
-            .and_then(|text| serde_json::from_str::<Vec<IceCandidate>>(text).ok())
-            .unwrap_or_default();
-
-        Ok(Some(payload))
+        parse_ice_exchange_response(&response)
     }
 
     pub async fn send_ice(
@@ -198,3 +159,55 @@ impl SignalingApi {
         Ok(headers)
     }
 }
+
+fn parse_sdp_exchange_response(response: &Value) -> Result<Option<SdpAnswer>, WebApiError> {
+    let invalid = || WebApiError::parse("invalid SDP exchange response");
+    // HTTP 空正文与显式空 exchangeResponse 沿用服务端的待就绪约定。
+    if response.as_str() == Some("") {
+        return Ok(None);
+    }
+    let text = response
+        .get("exchangeResponse")
+        .and_then(Value::as_str)
+        .ok_or_else(invalid)?;
+    if text.is_empty() {
+        return Ok(None);
+    }
+    let payload: Value = serde_json::from_str(text).map_err(|_| invalid())?;
+    let sdp = payload
+        .get("sdp")
+        .and_then(Value::as_str)
+        .filter(|sdp| !sdp.trim().is_empty())
+        .ok_or_else(invalid)?;
+    let message_type = match payload.get("messageType") {
+        None | Some(Value::Null) => None,
+        Some(Value::String(value)) => Some(value.clone()),
+        _ => return Err(invalid()),
+    };
+    Ok(Some(SdpAnswer {
+        sdp: sdp.to_owned(),
+        message_type,
+    }))
+}
+
+fn parse_ice_exchange_response(response: &Value) -> Result<Option<Vec<IceCandidate>>, WebApiError> {
+    let invalid = || WebApiError::parse("invalid ICE exchange response");
+    let text = match response {
+        Value::String(text) => text.as_str(),
+        Value::Object(object) => object
+            .get("exchangeResponse")
+            .and_then(Value::as_str)
+            .ok_or_else(invalid)?,
+        _ => return Err(invalid()),
+    };
+    if text.is_empty() {
+        return Ok(None);
+    }
+    serde_json::from_str::<Vec<IceCandidate>>(text)
+        .map(Some)
+        .map_err(|_| invalid())
+}
+
+#[cfg(test)]
+#[path = "signaling_api.test.rs"]
+mod tests;

@@ -8,6 +8,7 @@ mod runtime_state;
 mod sdp_summary;
 pub mod service;
 mod trace_contract;
+mod trace_path_policy;
 mod types;
 mod writer;
 
@@ -19,6 +20,7 @@ pub use sdp_summary::summarize_sdp;
 pub use service::{
     set_trace_root_dir, RuntimeTraceCategory, RuntimeTraceRecorder, RuntimeTraceRecorderRef,
 };
+pub use trace_path_policy::resolve_trace_root_dir;
 pub use types::{TraceFlushStatus, TraceRecordDisposition};
 
 /// 新配置或未写入磁盘时的默认 `runtime_trace_mode`（与 `defaults::default_config_map` 对齐）。
