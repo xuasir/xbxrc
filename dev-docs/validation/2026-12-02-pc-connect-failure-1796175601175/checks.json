@@ -1,0 +1,33 @@
+{
+  "jsonlParse": "PASS",
+  "sequenceContinuity": "PASS",
+  "threeSamePhaseFailures": "PASS",
+  "summaryRowsMatch": "PASS",
+  "compressedSnapshotSha256": "PASS",
+  "failedExecutionCleanupAndFlush": [
+    {
+      "failureSeq": 373,
+      "cleanupSeq": 388,
+      "flushSeq": 389,
+      "result": "PASS"
+    },
+    {
+      "failureSeq": 422,
+      "cleanupSeq": 437,
+      "flushSeq": 438,
+      "result": "PASS"
+    },
+    {
+      "failureSeq": 460,
+      "cleanupSeq": 475,
+      "flushSeq": 476,
+      "result": "PASS"
+    }
+  ],
+  "sourceCodeModified": false,
+  "verificationScope": "Frozen trace parse, phase anchors, failure/cleanup/flush ordering and archive hash; summary script executed once.",
+  "temporaryCleanup": "PASS",
+  "liveReadOnlyQueryComparison": "PASS: 当前字段返回500；商品字段返回200、目标游戏及有效资格；titleIds尝试返回200及空列表",
+  "round2TemporaryFiles": "本轮执行使用内存和标准输入，新增临时文件数为0；curl查询进程均已结束",
+  "evidenceContainsStreamToken": false
+}

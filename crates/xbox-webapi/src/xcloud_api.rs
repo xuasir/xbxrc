@@ -164,7 +164,7 @@ fn titles_url(host: &str) -> Result<String, WebApiError> {
 }
 
 fn title_ids_payload(ids: &[String], id_type: &str) -> Result<Value, WebApiError> {
-    if !matches!(id_type, "productId" | "titleId") || ids.is_empty() || ids.len() > 75 {
+    if id_type != "productId" || ids.is_empty() || ids.len() > 75 {
         return Err(WebApiError::parse("invalid cloud title query"));
     }
     // 云目录使用 alternate identity 合同，商品 ID 经此查询转换为 Xbox TitleId。
@@ -241,6 +241,7 @@ mod tests {
             })
         );
         assert!(title_ids_payload(&[], "productId").is_err());
+        assert!(title_ids_payload(&["ASDUSKFALLS".into()], "titleId").is_err());
         assert!(title_ids_payload(&["9MWRLK77D9F4".into()], "xboxTitleId").is_err());
     }
 

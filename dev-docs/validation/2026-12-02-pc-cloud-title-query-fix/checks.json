@@ -1,0 +1,45 @@
+{
+  "format": {
+    "command": "cargo fmt",
+    "exitCode": 0
+  },
+  "diff": {
+    "command": "git diff --check",
+    "exitCode": 0
+  },
+  "tests": [
+    {
+      "command": "cargo test --offline -p xbox-webapi product_identity_query_matches_official_sdk_contract",
+      "passed": 1,
+      "failed": 0,
+      "exitCode": 0,
+      "log": "webapi-contract.log"
+    },
+    {
+      "command": "cargo test --offline -p xbxrc --lib cloud_queries::tests",
+      "passed": 4,
+      "failed": 0,
+      "exitCode": 0,
+      "log": "cloud-identity.log"
+    },
+    {
+      "command": "cargo test --offline -p xbxrc --lib context_",
+      "passed": 4,
+      "failed": 0,
+      "exitCode": 0,
+      "log": "context-errors.log"
+    }
+  ],
+  "manualAcceptance": "重启开发版，连接 ASDUSKFALLS，确认进入会话/SDP/ICE并显示首帧；由用户实机验收。",
+  "totalPassed": 9,
+  "testBuild": "Tauri Rust 测试目标编译和链接成功",
+  "sourceChanges": [
+    "crates/xbox-webapi/src/xcloud_api.rs",
+    "src-tauri/src/mods/data/cloud_queries.rs",
+    "src-tauri/src/mods/data/cloud_queries.test.rs",
+    "src-tauri/src/mods/streaming/context.rs",
+    "src-tauri/src/mods/streaming/service.rs",
+    "src-tauri/src/mods/streaming/service.test.rs"
+  ],
+  "temporaryCleanup": "PASS"
+}

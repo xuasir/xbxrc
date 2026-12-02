@@ -21,6 +21,64 @@ use xbox_streaming::{
 };
 
 #[test]
+fn context_request_failure_preserves_status_kind_and_safe_diagnostics() {
+    use super::context::map_context_data_error;
+    use crate::mods::data::DataError;
+    use xbox_webapi::{NetworkErrorKind, WebApiError};
+
+    for (source, status, kind, retryable) in [
+        (
+            WebApiError::http_with_code(500, "InternalError", "secret-response"),
+            Some(500),
+            DomainStartupErrorKind::Network,
+            true,
+        ),
+        (
+            WebApiError::http(403, "secret-response"),
+            Some(403),
+            DomainStartupErrorKind::Target,
+            false,
+        ),
+        (
+            WebApiError::network_kind(NetworkErrorKind::Tls),
+            None,
+            DomainStartupErrorKind::Network,
+            true,
+        ),
+    ] {
+        let error = map_context_data_error(DataError::request(
+            source,
+            "云游戏查询暂不可用，请重试".into(),
+        ));
+        assert_eq!(error.message, "云游戏查询暂不可用，请重试");
+        assert_eq!(error.status, status);
+        assert!(error.body.is_none());
+        let hint = error.startup_hint.as_ref().unwrap();
+        assert_eq!(hint.kind, kind);
+        assert_eq!(hint.retryable, retryable);
+        if let Some(status) = status {
+            let summary: serde_json::Value =
+                serde_json::from_str(&hint.diagnostic_summary).unwrap();
+            assert_eq!(summary["statusCode"], status);
+        }
+        assert!(!serde_json::to_string(&error).unwrap().contains("secret"));
+    }
+}
+
+#[test]
+fn context_eligibility_failure_preserves_the_data_message() {
+    use super::context::map_context_data_error;
+    use crate::mods::data::DataError;
+
+    let error = map_context_data_error(DataError::from("游玩资格待确认，请刷新后重试"));
+    assert_eq!(error.message, "游玩资格待确认，请刷新后重试");
+    let hint = error.startup_hint.unwrap();
+    assert_eq!(hint.kind, DomainStartupErrorKind::Unknown);
+    assert!(hint.retryable);
+    assert_eq!(hint.diagnostic_summary, "{\"errorKind\":\"data\"}");
+}
+
+#[test]
 fn unavailable_streaming_token_maps_to_authentication_failure() {
     for message in [
         "Streaming token is unavailable for home",

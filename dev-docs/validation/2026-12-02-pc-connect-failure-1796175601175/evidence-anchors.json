@@ -1,0 +1,1305 @@
+[
+  {
+    "seq": 1,
+    "category": "state",
+    "dimension": "core",
+    "domain": "trace",
+    "event": "fileOpened",
+    "importance": "essential",
+    "payload": {
+      "budget": {
+        "maxFileBytes": 67108864,
+        "maxFiles": 10,
+        "maxPendingBytes": 8388608,
+        "maxPendingRows": 8192,
+        "maxRowBytes": 65536
+      },
+      "checkpoint": null,
+      "dimensions": [
+        "core",
+        "lifecycle",
+        "network",
+        "recovery",
+        "media_supply",
+        "presentation",
+        "input",
+        "native_video",
+        "frontend"
+      ],
+      "fileName": "runtime-trace-1796175601175-1.jsonl",
+      "fileSequence": 1,
+      "previousSequence": 0,
+      "productionContractVersion": 1,
+      "reason": "initial",
+      "traceProfile": "dev",
+      "writerThread": "runtime-trace-writer"
+    },
+    "schemaVersion": 3,
+    "sessionId": null,
+    "traceMode": "dev",
+    "traceProfile": "dev",
+    "traceRunId": "1796175601175-22818-1",
+    "tsMs": 1796175601175
+  },
+  {
+    "seq": 2,
+    "schemaVersion": 3,
+    "traceRunId": "1796175601175-22818-1",
+    "tsMs": 1796175601245,
+    "traceMode": "dev",
+    "traceProfile": "dev",
+    "dimension": "lifecycle",
+    "importance": "essential",
+    "category": "state",
+    "domain": "app",
+    "event": "runtimeBuildInfo",
+    "sessionId": null,
+    "payload": {
+      "buildFingerprint": {
+        "buildTimestampUnixMs": "1796175584401",
+        "cargoProfile": "debug",
+        "edition": "browser",
+        "gitCommitShort": "41a36123",
+        "sourceFingerprintSha256": "bc035efd6a9ebadb9a4cbc6f87f19cdae2bbafa63641fe79c069725bd97ad08c",
+        "workspaceDirty": false
+      }
+    }
+  },
+  {
+    "seq": 33,
+    "schemaVersion": 3,
+    "traceRunId": "1796175601175-22818-1",
+    "tsMs": 1796175604910,
+    "traceMode": "dev",
+    "traceProfile": "dev",
+    "dimension": "lifecycle",
+    "importance": "key",
+    "category": "event",
+    "domain": "auth",
+    "event": "authOperationStage",
+    "sessionId": null,
+    "payload": {
+      "details": {
+        "facts": {
+          "elapsedMs": 2168,
+          "requestStage": "homeToken"
+        },
+        "stage": "authRequestSucceeded"
+      },
+      "elapsedMs": 3662,
+      "operation": "checkAuthentication",
+      "operationId": "auth-1"
+    }
+  },
+  {
+    "seq": 36,
+    "schemaVersion": 3,
+    "traceRunId": "1796175601175-22818-1",
+    "tsMs": 1796175605788,
+    "traceMode": "dev",
+    "traceProfile": "dev",
+    "dimension": "lifecycle",
+    "importance": "key",
+    "category": "event",
+    "domain": "auth",
+    "event": "authOperationStage",
+    "sessionId": null,
+    "payload": {
+      "details": {
+        "facts": {
+          "appLevel": 1,
+          "scope": "home"
+        },
+        "stage": "authBundlePersistCompleted"
+      },
+      "elapsedMs": 4539,
+      "operation": "checkAuthentication",
+      "operationId": "auth-1"
+    }
+  },
+  {
+    "seq": 41,
+    "schemaVersion": 3,
+    "traceRunId": "1796175601175-22818-1",
+    "tsMs": 1796175605788,
+    "traceMode": "dev",
+    "traceProfile": "dev",
+    "dimension": "lifecycle",
+    "importance": "key",
+    "category": "event",
+    "domain": "auth",
+    "event": "authOperationFinished",
+    "sessionId": null,
+    "payload": {
+      "details": {
+        "errorCode": null,
+        "outcome": "success",
+        "state": {
+          "appLevel": 1,
+          "isAuthenticated": true,
+          "isAuthenticating": false
+        }
+      },
+      "elapsedMs": 4540,
+      "operation": "checkAuthentication",
+      "operationId": "auth-1"
+    }
+  },
+  {
+    "seq": 90,
+    "schemaVersion": 3,
+    "traceRunId": "1796175601175-22818-1",
+    "tsMs": 1796175608840,
+    "traceMode": "dev",
+    "traceProfile": "dev",
+    "dimension": "lifecycle",
+    "importance": "key",
+    "category": "event",
+    "domain": "auth",
+    "event": "authOperationStage",
+    "sessionId": null,
+    "payload": {
+      "details": {
+        "facts": {
+          "elapsedMs": 1387,
+          "requestStage": "cloudToken"
+        },
+        "stage": "authRequestSucceeded"
+      },
+      "elapsedMs": 2851,
+      "operation": "checkAuthentication",
+      "operationId": "auth-2"
+    }
+  },
+  {
+    "seq": 93,
+    "schemaVersion": 3,
+    "traceRunId": "1796175601175-22818-1",
+    "tsMs": 1796175609732,
+    "traceMode": "dev",
+    "traceProfile": "dev",
+    "dimension": "lifecycle",
+    "importance": "key",
+    "category": "event",
+    "domain": "auth",
+    "event": "authOperationStage",
+    "sessionId": null,
+    "payload": {
+      "details": {
+        "facts": {
+          "appLevel": 2,
+          "scope": "cloud"
+        },
+        "stage": "authBundlePersistCompleted"
+      },
+      "elapsedMs": 3743,
+      "operation": "checkAuthentication",
+      "operationId": "auth-2"
+    }
+  },
+  {
+    "seq": 98,
+    "schemaVersion": 3,
+    "traceRunId": "1796175601175-22818-1",
+    "tsMs": 1796175609732,
+    "traceMode": "dev",
+    "traceProfile": "dev",
+    "dimension": "lifecycle",
+    "importance": "key",
+    "category": "event",
+    "domain": "auth",
+    "event": "authOperationFinished",
+    "sessionId": null,
+    "payload": {
+      "details": {
+        "errorCode": null,
+        "outcome": "success",
+        "state": {
+          "appLevel": 2,
+          "isAuthenticated": true,
+          "isAuthenticating": false
+        }
+      },
+      "elapsedMs": 3743,
+      "operation": "checkAuthentication",
+      "operationId": "auth-2"
+    }
+  },
+  {
+    "seq": 112,
+    "schemaVersion": 3,
+    "traceRunId": "1796175601175-22818-1",
+    "tsMs": 1796175616603,
+    "traceMode": "dev",
+    "traceProfile": "dev",
+    "dimension": "core",
+    "importance": "key",
+    "category": "event",
+    "domain": "data",
+    "event": "httpQueryFinished",
+    "sessionId": null,
+    "payload": {
+      "elapsedMs": 10622,
+      "error": null,
+      "operation": "cloudCatalog",
+      "outcome": "success"
+    }
+  },
+  {
+    "seq": 114,
+    "schemaVersion": 3,
+    "traceRunId": "1796175601175-22818-1",
+    "tsMs": 1796175618156,
+    "traceMode": "dev",
+    "traceProfile": "dev",
+    "dimension": "core",
+    "importance": "key",
+    "category": "event",
+    "domain": "data",
+    "event": "httpQueryFinished",
+    "sessionId": null,
+    "payload": {
+      "elapsedMs": 76,
+      "error": null,
+      "operation": "cloudRegions",
+      "outcome": "success"
+    }
+  },
+  {
+    "seq": 348,
+    "schemaVersion": 3,
+    "traceRunId": "1796175601175-22818-1",
+    "tsMs": 1796175778284,
+    "traceMode": "dev",
+    "traceProfile": "dev",
+    "dimension": "core",
+    "importance": "key",
+    "category": "event",
+    "domain": "data",
+    "event": "httpQueryFinished",
+    "sessionId": null,
+    "payload": {
+      "elapsedMs": 169,
+      "error": null,
+      "operation": "xcloudAccess",
+      "outcome": "success"
+    }
+  },
+  {
+    "seq": 349,
+    "schemaVersion": 3,
+    "traceRunId": "1796175601175-22818-1",
+    "tsMs": 1796175778727,
+    "traceMode": "dev",
+    "traceProfile": "dev",
+    "dimension": "core",
+    "importance": "key",
+    "category": "event",
+    "domain": "data",
+    "event": "httpQueryFinished",
+    "sessionId": null,
+    "payload": {
+      "elapsedMs": 181,
+      "error": null,
+      "operation": "xcloudAccess",
+      "outcome": "success"
+    }
+  },
+  {
+    "seq": 357,
+    "schemaVersion": 3,
+    "traceRunId": "1796175601175-22818-1",
+    "tsMs": 1796175785522,
+    "traceMode": "dev",
+    "traceProfile": "dev",
+    "dimension": "core",
+    "importance": "key",
+    "category": "event",
+    "domain": "data",
+    "event": "httpQueryFinished",
+    "sessionId": null,
+    "payload": {
+      "elapsedMs": 7147,
+      "error": null,
+      "operation": "cloudCatalog",
+      "outcome": "success"
+    }
+  },
+  {
+    "seq": 358,
+    "schemaVersion": 3,
+    "traceRunId": "1796175601175-22818-1",
+    "tsMs": 1796175785680,
+    "traceMode": "dev",
+    "traceProfile": "dev",
+    "dimension": "core",
+    "importance": "key",
+    "category": "event",
+    "domain": "data",
+    "event": "httpQueryFinished",
+    "sessionId": null,
+    "payload": {
+      "elapsedMs": 437,
+      "error": null,
+      "operation": "xcloudAccess",
+      "outcome": "success"
+    }
+  },
+  {
+    "seq": 359,
+    "schemaVersion": 3,
+    "traceRunId": "1796175601175-22818-1",
+    "tsMs": 1796175785758,
+    "traceMode": "dev",
+    "traceProfile": "dev",
+    "dimension": "core",
+    "importance": "key",
+    "category": "event",
+    "domain": "data",
+    "event": "httpQueryFinished",
+    "sessionId": null,
+    "payload": {
+      "elapsedMs": 267,
+      "error": null,
+      "operation": "xcloudAccess",
+      "outcome": "success"
+    }
+  },
+  {
+    "seq": 363,
+    "schemaVersion": 3,
+    "traceRunId": "1796175601175-22818-1",
+    "tsMs": 1796175788214,
+    "traceMode": "dev",
+    "traceProfile": "dev",
+    "dimension": "frontend",
+    "importance": "key",
+    "category": "event",
+    "domain": "streaming-runtime-host",
+    "event": "routeAuthStateObserved",
+    "sessionId": null,
+    "payload": {
+      "fromRoute": "xcloud",
+      "operationId": "ui-auth-mx5gos6b-22",
+      "source": "router",
+      "state": {
+        "appLevel": 2,
+        "isAuthenticated": true,
+        "isAuthenticating": false
+      },
+      "toRoute": "xcloud-stream"
+    }
+  },
+  {
+    "seq": 368,
+    "schemaVersion": 3,
+    "traceRunId": "1796175601175-22818-1",
+    "tsMs": 1796175788522,
+    "traceMode": "dev",
+    "traceProfile": "dev",
+    "dimension": "lifecycle",
+    "importance": "key",
+    "category": "event",
+    "domain": "streaming",
+    "event": "operationStarted",
+    "sessionId": null,
+    "payload": {
+      "attemptId": "7c5cee70-17cb-40b5-89a7-84f222334cfc",
+      "generation": 1,
+      "operationId": "startup-1",
+      "stage": "startup"
+    }
+  },
+  {
+    "seq": 369,
+    "schemaVersion": 3,
+    "traceRunId": "1796175601175-22818-1",
+    "tsMs": 1796175788522,
+    "traceMode": "dev",
+    "traceProfile": "dev",
+    "dimension": "core",
+    "importance": "key",
+    "category": "event",
+    "domain": "streaming",
+    "event": "startupPhase",
+    "sessionId": null,
+    "payload": {
+      "attemptId": "7c5cee70-17cb-40b5-89a7-84f222334cfc",
+      "boundedRetry": null,
+      "details": null,
+      "phase": "resolvingContext",
+      "status": "entered",
+      "summary": "resolvingContext",
+      "targetId": "ASDUSKFALLS",
+      "targetType": "cloud",
+      "tsMs": 1796175788522
+    }
+  },
+  {
+    "seq": 370,
+    "schemaVersion": 3,
+    "traceRunId": "1796175601175-22818-1",
+    "tsMs": 1796175788599,
+    "traceMode": "dev",
+    "traceProfile": "dev",
+    "dimension": "core",
+    "importance": "key",
+    "category": "snapshot",
+    "domain": "streaming",
+    "event": "configSnapshot",
+    "sessionId": null,
+    "payload": {
+      "config": {
+        "audio_bitrate": 20,
+        "audio_bitrate_mode": "Auto",
+        "codec": "video/H264-64",
+        "display_options": {
+          "brightness": 100,
+          "contrast": 100,
+          "saturation": 100,
+          "sharpness": 3
+        },
+        "enable_audio_control": false,
+        "force_region_ip": "4.2.2.2",
+        "ipv6": false,
+        "polling_rate": 250,
+        "power_on": false,
+        "preferred_game_language": "zh-CN",
+        "prevent_resolution_drops": true,
+        "render_compatibility_mode": false,
+        "resolution": 1440,
+        "server_credential": "",
+        "server_url": "",
+        "server_username": "",
+        "stream_runtime_mode": "webrtc-direct",
+        "super_resolution_experimental": false,
+        "vibration": true,
+        "vibration_strength": "realistic",
+        "video_format": "",
+        "xcloud_bitrate": 100,
+        "xcloud_bitrate_mode": "Custom",
+        "xcloud_region_name": "",
+        "xhome_bitrate": 100,
+        "xhome_bitrate_mode": "Custom",
+        "xhome_resolution": 1440,
+        "xhome_turn_fallback": false
+      },
+      "targetId": "ASDUSKFALLS",
+      "targetType": "cloud"
+    }
+  },
+  {
+    "seq": 373,
+    "schemaVersion": 3,
+    "traceRunId": "1796175601175-22818-1",
+    "tsMs": 1796175790876,
+    "traceMode": "dev",
+    "traceProfile": "dev",
+    "dimension": "lifecycle",
+    "importance": "key",
+    "category": "event",
+    "domain": "streaming",
+    "event": "sessionStartFailed",
+    "sessionId": null,
+    "payload": {
+      "attemptId": "7c5cee70-17cb-40b5-89a7-84f222334cfc",
+      "error": {
+        "body": null,
+        "message": "Parse error: 认证续期暂不可用，请重试",
+        "status": null
+      },
+      "errorKind": "unknown",
+      "operationId": "startup-1",
+      "stage": "resolvingContext",
+      "startupError": {
+        "attemptId": "7c5cee70-17cb-40b5-89a7-84f222334cfc",
+        "boundedRetry": null,
+        "diagnosticSummary": "{\"errorKind\":\"parse\",\"retriable\":false,\"statusCode\":null}",
+        "errorKind": "unknown",
+        "phase": "resolvingContext",
+        "rawMessage": "Parse error: 认证续期暂不可用，请重试",
+        "retryable": true,
+        "userMessageKey": "streamPage.errors.unknown"
+      },
+      "targetId": "ASDUSKFALLS",
+      "targetType": "cloud"
+    }
+  },
+  {
+    "seq": 374,
+    "schemaVersion": 3,
+    "traceRunId": "1796175601175-22818-1",
+    "tsMs": 1796175790877,
+    "traceMode": "dev",
+    "traceProfile": "dev",
+    "dimension": "core",
+    "importance": "key",
+    "category": "event",
+    "domain": "streaming",
+    "event": "startupPhase",
+    "sessionId": null,
+    "payload": {
+      "attemptId": "7c5cee70-17cb-40b5-89a7-84f222334cfc",
+      "boundedRetry": null,
+      "details": "Parse error: 认证续期暂不可用，请重试",
+      "phase": "failed",
+      "status": "failed",
+      "summary": "{\"errorKind\":\"parse\",\"retriable\":false,\"statusCode\":null}",
+      "targetId": "ASDUSKFALLS",
+      "targetType": "cloud",
+      "tsMs": 1796175790877
+    }
+  },
+  {
+    "seq": 375,
+    "schemaVersion": 3,
+    "traceRunId": "1796175601175-22818-1",
+    "tsMs": 1796175790877,
+    "traceMode": "dev",
+    "traceProfile": "dev",
+    "dimension": "lifecycle",
+    "importance": "key",
+    "category": "event",
+    "domain": "streaming",
+    "event": "operationFinished",
+    "sessionId": null,
+    "payload": {
+      "attemptId": "7c5cee70-17cb-40b5-89a7-84f222334cfc",
+      "elapsedMs": 2355,
+      "generation": 1,
+      "operationId": "startup-1",
+      "result": "failed",
+      "stage": "startup"
+    }
+  },
+  {
+    "seq": 377,
+    "schemaVersion": 3,
+    "traceRunId": "1796175601175-22818-1",
+    "tsMs": 1796175790890,
+    "traceMode": "dev",
+    "traceProfile": "dev",
+    "dimension": "frontend",
+    "importance": "key",
+    "category": "event",
+    "domain": "streaming-runtime-host",
+    "event": "executionFailed",
+    "sessionId": null,
+    "payload": {
+      "attemptId": "7c5cee70-17cb-40b5-89a7-84f222334cfc",
+      "error": {
+        "message": "Streaming error: Parse error: 认证续期暂不可用，请重试",
+        "name": "Error",
+        "stack": "invokeByPreload@http://localhost:1420/src/services/rpc.ts:30:30\nasync startRemoteStreamSessionWithAttempt@http://localhost:1420/src/streaming/session.ts:95:42\nasync startStream@http://localhost:1420/src/streaming/useStreamExecution.ts:393:64"
+      },
+      "errorCode": "unknown",
+      "errorKind": "unknown",
+      "generation": 1,
+      "retryable": true,
+      "sessionUiPhase": "starting",
+      "stage": "loading",
+      "startupPhase": "resolvingContext"
+    }
+  },
+  {
+    "seq": 388,
+    "schemaVersion": 3,
+    "traceRunId": "1796175601175-22818-1",
+    "tsMs": 1796175790946,
+    "traceMode": "dev",
+    "traceProfile": "dev",
+    "dimension": "lifecycle",
+    "importance": "essential",
+    "category": "event",
+    "domain": "streaming-runtime-host",
+    "event": "executionCleanupObserved",
+    "sessionId": null,
+    "payload": {
+      "cleanupState": "completed",
+      "durationMs": 56,
+      "producerStatus": "flushed",
+      "productionContractVersion": 1,
+      "reason": "executionFailed",
+      "results": {
+        "inputReleased": true,
+        "remoteClosed": true,
+        "runtimeStopped": true,
+        "startupCancelled": true
+      }
+    }
+  },
+  {
+    "seq": 389,
+    "category": "state",
+    "dimension": "core",
+    "domain": "trace",
+    "event": "traceFlushObserved",
+    "importance": "essential",
+    "payload": {
+      "backend": {
+        "configurationDropped": 0,
+        "debugDropped": 0,
+        "essentialDropped": 0,
+        "files": [
+          {
+            "fileName": "runtime-trace-1796175601175-1.jsonl",
+            "fileSequence": 1,
+            "firstSequence": 1,
+            "lastSequence": 388,
+            "writtenBytes": 229852
+          }
+        ],
+        "flushedSequence": 388,
+        "ioDropped": 0,
+        "ioFailures": 0,
+        "keyDropped": 0,
+        "oversizedDropped": 0,
+        "peakPendingBytes": 2048,
+        "peakPendingRows": 3,
+        "pendingBytes": 0,
+        "pendingRows": 0,
+        "rawDropped": 0,
+        "sequence": 388,
+        "writtenBytes": 229852,
+        "writtenRows": 388
+      },
+      "flushKind": "bufWriter",
+      "flushedSequence": 388,
+      "productionContractVersion": 1,
+      "reason": "sync",
+      "status": "flushed"
+    },
+    "schemaVersion": 3,
+    "sessionId": null,
+    "traceMode": "dev",
+    "traceProfile": "dev",
+    "traceRunId": "1796175601175-22818-1",
+    "tsMs": 1796175790948
+  },
+  {
+    "seq": 417,
+    "schemaVersion": 3,
+    "traceRunId": "1796175601175-22818-1",
+    "tsMs": 1796175808691,
+    "traceMode": "dev",
+    "traceProfile": "dev",
+    "dimension": "lifecycle",
+    "importance": "key",
+    "category": "event",
+    "domain": "streaming",
+    "event": "operationStarted",
+    "sessionId": null,
+    "payload": {
+      "attemptId": "2135c267-a1fa-4d43-b820-436eb69d0177",
+      "generation": 2,
+      "operationId": "startup-2",
+      "stage": "startup"
+    }
+  },
+  {
+    "seq": 418,
+    "schemaVersion": 3,
+    "traceRunId": "1796175601175-22818-1",
+    "tsMs": 1796175808691,
+    "traceMode": "dev",
+    "traceProfile": "dev",
+    "dimension": "core",
+    "importance": "key",
+    "category": "event",
+    "domain": "streaming",
+    "event": "startupPhase",
+    "sessionId": null,
+    "payload": {
+      "attemptId": "2135c267-a1fa-4d43-b820-436eb69d0177",
+      "boundedRetry": null,
+      "details": null,
+      "phase": "resolvingContext",
+      "status": "entered",
+      "summary": "resolvingContext",
+      "targetId": "ASDUSKFALLS",
+      "targetType": "cloud",
+      "tsMs": 1796175808691
+    }
+  },
+  {
+    "seq": 422,
+    "schemaVersion": 3,
+    "traceRunId": "1796175601175-22818-1",
+    "tsMs": 1796175811027,
+    "traceMode": "dev",
+    "traceProfile": "dev",
+    "dimension": "lifecycle",
+    "importance": "key",
+    "category": "event",
+    "domain": "streaming",
+    "event": "sessionStartFailed",
+    "sessionId": null,
+    "payload": {
+      "attemptId": "2135c267-a1fa-4d43-b820-436eb69d0177",
+      "error": {
+        "body": null,
+        "message": "Parse error: 认证续期暂不可用，请重试",
+        "status": null
+      },
+      "errorKind": "unknown",
+      "operationId": "startup-2",
+      "stage": "resolvingContext",
+      "startupError": {
+        "attemptId": "2135c267-a1fa-4d43-b820-436eb69d0177",
+        "boundedRetry": null,
+        "diagnosticSummary": "{\"errorKind\":\"parse\",\"retriable\":false,\"statusCode\":null}",
+        "errorKind": "unknown",
+        "phase": "resolvingContext",
+        "rawMessage": "Parse error: 认证续期暂不可用，请重试",
+        "retryable": true,
+        "userMessageKey": "streamPage.errors.unknown"
+      },
+      "targetId": "ASDUSKFALLS",
+      "targetType": "cloud"
+    }
+  },
+  {
+    "seq": 424,
+    "schemaVersion": 3,
+    "traceRunId": "1796175601175-22818-1",
+    "tsMs": 1796175811028,
+    "traceMode": "dev",
+    "traceProfile": "dev",
+    "dimension": "lifecycle",
+    "importance": "key",
+    "category": "event",
+    "domain": "streaming",
+    "event": "operationFinished",
+    "sessionId": null,
+    "payload": {
+      "attemptId": "2135c267-a1fa-4d43-b820-436eb69d0177",
+      "elapsedMs": 2336,
+      "generation": 2,
+      "operationId": "startup-2",
+      "result": "failed",
+      "stage": "startup"
+    }
+  },
+  {
+    "seq": 426,
+    "schemaVersion": 3,
+    "traceRunId": "1796175601175-22818-1",
+    "tsMs": 1796175811034,
+    "traceMode": "dev",
+    "traceProfile": "dev",
+    "dimension": "frontend",
+    "importance": "key",
+    "category": "event",
+    "domain": "streaming-runtime-host",
+    "event": "executionFailed",
+    "sessionId": null,
+    "payload": {
+      "attemptId": "2135c267-a1fa-4d43-b820-436eb69d0177",
+      "error": {
+        "message": "Streaming error: Parse error: 认证续期暂不可用，请重试",
+        "name": "Error",
+        "stack": "invokeByPreload@http://localhost:1420/src/services/rpc.ts:30:30\nasync startRemoteStreamSessionWithAttempt@http://localhost:1420/src/streaming/session.ts:95:42\nasync startStream@http://localhost:1420/src/streaming/useStreamExecution.ts:393:64\n@http://localhost:1420/src/streaming/useStreamExecution.ts:426:24"
+      },
+      "errorCode": "unknown",
+      "errorKind": "unknown",
+      "generation": 4,
+      "retryable": true,
+      "sessionUiPhase": "starting",
+      "stage": "loading",
+      "startupPhase": "resolvingContext"
+    }
+  },
+  {
+    "seq": 437,
+    "schemaVersion": 3,
+    "traceRunId": "1796175601175-22818-1",
+    "tsMs": 1796175811050,
+    "traceMode": "dev",
+    "traceProfile": "dev",
+    "dimension": "lifecycle",
+    "importance": "essential",
+    "category": "event",
+    "domain": "streaming-runtime-host",
+    "event": "executionCleanupObserved",
+    "sessionId": null,
+    "payload": {
+      "cleanupState": "completed",
+      "durationMs": 15,
+      "producerStatus": "flushed",
+      "productionContractVersion": 1,
+      "reason": "executionFailed",
+      "results": {
+        "inputReleased": true,
+        "remoteClosed": true,
+        "runtimeStopped": true,
+        "startupCancelled": true
+      }
+    }
+  },
+  {
+    "seq": 438,
+    "category": "state",
+    "dimension": "core",
+    "domain": "trace",
+    "event": "traceFlushObserved",
+    "importance": "essential",
+    "payload": {
+      "backend": {
+        "configurationDropped": 0,
+        "debugDropped": 0,
+        "essentialDropped": 0,
+        "files": [
+          {
+            "fileName": "runtime-trace-1796175601175-1.jsonl",
+            "fileSequence": 1,
+            "firstSequence": 1,
+            "lastSequence": 437,
+            "writtenBytes": 259677
+          }
+        ],
+        "flushedSequence": 437,
+        "ioDropped": 0,
+        "ioFailures": 0,
+        "keyDropped": 0,
+        "oversizedDropped": 0,
+        "peakPendingBytes": 2048,
+        "peakPendingRows": 3,
+        "pendingBytes": 0,
+        "pendingRows": 0,
+        "rawDropped": 0,
+        "sequence": 437,
+        "writtenBytes": 259677,
+        "writtenRows": 437
+      },
+      "flushKind": "bufWriter",
+      "flushedSequence": 437,
+      "productionContractVersion": 1,
+      "reason": "sync",
+      "status": "flushed"
+    },
+    "schemaVersion": 3,
+    "sessionId": null,
+    "traceMode": "dev",
+    "traceProfile": "dev",
+    "traceRunId": "1796175601175-22818-1",
+    "tsMs": 1796175811051
+  },
+  {
+    "seq": 454,
+    "schemaVersion": 3,
+    "traceRunId": "1796175601175-22818-1",
+    "tsMs": 1796175816330,
+    "traceMode": "dev",
+    "traceProfile": "dev",
+    "dimension": "lifecycle",
+    "importance": "key",
+    "category": "event",
+    "domain": "streaming",
+    "event": "operationStarted",
+    "sessionId": null,
+    "payload": {
+      "attemptId": "52861e48-fcc7-4518-914d-c91607b664c3",
+      "generation": 3,
+      "operationId": "startup-3",
+      "stage": "startup"
+    }
+  },
+  {
+    "seq": 455,
+    "schemaVersion": 3,
+    "traceRunId": "1796175601175-22818-1",
+    "tsMs": 1796175816330,
+    "traceMode": "dev",
+    "traceProfile": "dev",
+    "dimension": "core",
+    "importance": "key",
+    "category": "event",
+    "domain": "streaming",
+    "event": "startupPhase",
+    "sessionId": null,
+    "payload": {
+      "attemptId": "52861e48-fcc7-4518-914d-c91607b664c3",
+      "boundedRetry": null,
+      "details": null,
+      "phase": "resolvingContext",
+      "status": "entered",
+      "summary": "resolvingContext",
+      "targetId": "ASDUSKFALLS",
+      "targetType": "cloud",
+      "tsMs": 1796175816330
+    }
+  },
+  {
+    "seq": 460,
+    "schemaVersion": 3,
+    "traceRunId": "1796175601175-22818-1",
+    "tsMs": 1796175818639,
+    "traceMode": "dev",
+    "traceProfile": "dev",
+    "dimension": "lifecycle",
+    "importance": "key",
+    "category": "event",
+    "domain": "streaming",
+    "event": "sessionStartFailed",
+    "sessionId": null,
+    "payload": {
+      "attemptId": "52861e48-fcc7-4518-914d-c91607b664c3",
+      "error": {
+        "body": null,
+        "message": "Parse error: 认证续期暂不可用，请重试",
+        "status": null
+      },
+      "errorKind": "unknown",
+      "operationId": "startup-3",
+      "stage": "resolvingContext",
+      "startupError": {
+        "attemptId": "52861e48-fcc7-4518-914d-c91607b664c3",
+        "boundedRetry": null,
+        "diagnosticSummary": "{\"errorKind\":\"parse\",\"retriable\":false,\"statusCode\":null}",
+        "errorKind": "unknown",
+        "phase": "resolvingContext",
+        "rawMessage": "Parse error: 认证续期暂不可用，请重试",
+        "retryable": true,
+        "userMessageKey": "streamPage.errors.unknown"
+      },
+      "targetId": "ASDUSKFALLS",
+      "targetType": "cloud"
+    }
+  },
+  {
+    "seq": 462,
+    "schemaVersion": 3,
+    "traceRunId": "1796175601175-22818-1",
+    "tsMs": 1796175818639,
+    "traceMode": "dev",
+    "traceProfile": "dev",
+    "dimension": "lifecycle",
+    "importance": "key",
+    "category": "event",
+    "domain": "streaming",
+    "event": "operationFinished",
+    "sessionId": null,
+    "payload": {
+      "attemptId": "52861e48-fcc7-4518-914d-c91607b664c3",
+      "elapsedMs": 2308,
+      "generation": 3,
+      "operationId": "startup-3",
+      "result": "failed",
+      "stage": "startup"
+    }
+  },
+  {
+    "seq": 464,
+    "schemaVersion": 3,
+    "traceRunId": "1796175601175-22818-1",
+    "tsMs": 1796175818644,
+    "traceMode": "dev",
+    "traceProfile": "dev",
+    "dimension": "frontend",
+    "importance": "key",
+    "category": "event",
+    "domain": "streaming-runtime-host",
+    "event": "executionFailed",
+    "sessionId": null,
+    "payload": {
+      "attemptId": "52861e48-fcc7-4518-914d-c91607b664c3",
+      "error": {
+        "message": "Streaming error: Parse error: 认证续期暂不可用，请重试",
+        "name": "Error",
+        "stack": "invokeByPreload@http://localhost:1420/src/services/rpc.ts:30:30\nasync startRemoteStreamSessionWithAttempt@http://localhost:1420/src/streaming/session.ts:95:42\nasync startStream@http://localhost:1420/src/streaming/useStreamExecution.ts:393:64\n@http://localhost:1420/src/streaming/useStreamExecution.ts:426:24"
+      },
+      "errorCode": "unknown",
+      "errorKind": "unknown",
+      "generation": 7,
+      "retryable": true,
+      "sessionUiPhase": "starting",
+      "stage": "loading",
+      "startupPhase": "resolvingContext"
+    }
+  },
+  {
+    "seq": 475,
+    "schemaVersion": 3,
+    "traceRunId": "1796175601175-22818-1",
+    "tsMs": 1796175818653,
+    "traceMode": "dev",
+    "traceProfile": "dev",
+    "dimension": "lifecycle",
+    "importance": "essential",
+    "category": "event",
+    "domain": "streaming-runtime-host",
+    "event": "executionCleanupObserved",
+    "sessionId": null,
+    "payload": {
+      "cleanupState": "completed",
+      "durationMs": 8,
+      "producerStatus": "flushed",
+      "productionContractVersion": 1,
+      "reason": "executionFailed",
+      "results": {
+        "inputReleased": true,
+        "remoteClosed": true,
+        "runtimeStopped": true,
+        "startupCancelled": true
+      }
+    }
+  },
+  {
+    "seq": 476,
+    "category": "state",
+    "dimension": "core",
+    "domain": "trace",
+    "event": "traceFlushObserved",
+    "importance": "essential",
+    "payload": {
+      "backend": {
+        "configurationDropped": 0,
+        "debugDropped": 0,
+        "essentialDropped": 0,
+        "files": [
+          {
+            "fileName": "runtime-trace-1796175601175-1.jsonl",
+            "fileSequence": 1,
+            "firstSequence": 1,
+            "lastSequence": 475,
+            "writtenBytes": 280425
+          }
+        ],
+        "flushedSequence": 475,
+        "ioDropped": 0,
+        "ioFailures": 0,
+        "keyDropped": 0,
+        "oversizedDropped": 0,
+        "peakPendingBytes": 3712,
+        "peakPendingRows": 6,
+        "pendingBytes": 0,
+        "pendingRows": 0,
+        "rawDropped": 0,
+        "sequence": 475,
+        "writtenBytes": 280425,
+        "writtenRows": 475
+      },
+      "flushKind": "bufWriter",
+      "flushedSequence": 475,
+      "productionContractVersion": 1,
+      "reason": "sync",
+      "status": "flushed"
+    },
+    "schemaVersion": 3,
+    "sessionId": null,
+    "traceMode": "dev",
+    "traceProfile": "dev",
+    "traceRunId": "1796175601175-22818-1",
+    "tsMs": 1796175818653
+  },
+  {
+    "seq": 491,
+    "schemaVersion": 3,
+    "traceRunId": "1796175601175-22818-1",
+    "tsMs": 1796175825814,
+    "traceMode": "dev",
+    "traceProfile": "dev",
+    "dimension": "lifecycle",
+    "importance": "essential",
+    "category": "event",
+    "domain": "streaming-runtime-host",
+    "event": "executionCleanupObserved",
+    "sessionId": null,
+    "payload": {
+      "cleanupState": "completed",
+      "durationMs": 12,
+      "producerStatus": "flushed",
+      "productionContractVersion": 1,
+      "reason": "failedSheetExit",
+      "results": {
+        "inputReleased": true,
+        "remoteClosed": true,
+        "runtimeStopped": true,
+        "startupCancelled": true
+      }
+    }
+  },
+  {
+    "seq": 492,
+    "category": "state",
+    "dimension": "core",
+    "domain": "trace",
+    "event": "traceFlushObserved",
+    "importance": "essential",
+    "payload": {
+      "backend": {
+        "configurationDropped": 0,
+        "debugDropped": 0,
+        "essentialDropped": 0,
+        "files": [
+          {
+            "fileName": "runtime-trace-1796175601175-1.jsonl",
+            "fileSequence": 1,
+            "firstSequence": 1,
+            "lastSequence": 491,
+            "writtenBytes": 289735
+          }
+        ],
+        "flushedSequence": 491,
+        "ioDropped": 0,
+        "ioFailures": 0,
+        "keyDropped": 0,
+        "oversizedDropped": 0,
+        "peakPendingBytes": 3712,
+        "peakPendingRows": 6,
+        "pendingBytes": 0,
+        "pendingRows": 0,
+        "rawDropped": 0,
+        "sequence": 491,
+        "writtenBytes": 289735,
+        "writtenRows": 491
+      },
+      "flushKind": "bufWriter",
+      "flushedSequence": 491,
+      "productionContractVersion": 1,
+      "reason": "sync",
+      "status": "flushed"
+    },
+    "schemaVersion": 3,
+    "sessionId": null,
+    "traceMode": "dev",
+    "traceProfile": "dev",
+    "traceRunId": "1796175601175-22818-1",
+    "tsMs": 1796175825815
+  },
+  {
+    "seq": 503,
+    "schemaVersion": 3,
+    "traceRunId": "1796175601175-22818-1",
+    "tsMs": 1796175825847,
+    "traceMode": "dev",
+    "traceProfile": "dev",
+    "dimension": "lifecycle",
+    "importance": "essential",
+    "category": "event",
+    "domain": "streaming-runtime-host",
+    "event": "executionCleanupObserved",
+    "sessionId": null,
+    "payload": {
+      "cleanupState": "completed",
+      "durationMs": 27,
+      "producerStatus": "flushed",
+      "productionContractVersion": 1,
+      "reason": "pageUnmount",
+      "results": {
+        "inputReleased": true,
+        "remoteClosed": true,
+        "runtimeStopped": true,
+        "startupCancelled": true
+      }
+    }
+  },
+  {
+    "seq": 504,
+    "category": "state",
+    "dimension": "core",
+    "domain": "trace",
+    "event": "traceFlushObserved",
+    "importance": "essential",
+    "payload": {
+      "backend": {
+        "configurationDropped": 0,
+        "debugDropped": 0,
+        "essentialDropped": 0,
+        "files": [
+          {
+            "fileName": "runtime-trace-1796175601175-1.jsonl",
+            "fileSequence": 1,
+            "firstSequence": 1,
+            "lastSequence": 503,
+            "writtenBytes": 294895
+          }
+        ],
+        "flushedSequence": 503,
+        "ioDropped": 0,
+        "ioFailures": 0,
+        "keyDropped": 0,
+        "oversizedDropped": 0,
+        "peakPendingBytes": 3712,
+        "peakPendingRows": 6,
+        "pendingBytes": 0,
+        "pendingRows": 0,
+        "rawDropped": 0,
+        "sequence": 503,
+        "writtenBytes": 294895,
+        "writtenRows": 503
+      },
+      "flushKind": "bufWriter",
+      "flushedSequence": 503,
+      "productionContractVersion": 1,
+      "reason": "sync",
+      "status": "flushed"
+    },
+    "schemaVersion": 3,
+    "sessionId": null,
+    "traceMode": "dev",
+    "traceProfile": "dev",
+    "traceRunId": "1796175601175-22818-1",
+    "tsMs": 1796175825867
+  },
+  {
+    "seq": 505,
+    "schemaVersion": 3,
+    "traceRunId": "1796175601175-22818-1",
+    "tsMs": 1796175826016,
+    "traceMode": "dev",
+    "traceProfile": "dev",
+    "dimension": "core",
+    "importance": "key",
+    "category": "event",
+    "domain": "data",
+    "event": "httpQueryFinished",
+    "sessionId": null,
+    "payload": {
+      "elapsedMs": 187,
+      "error": null,
+      "operation": "xcloudAccess",
+      "outcome": "success"
+    }
+  },
+  {
+    "seq": 507,
+    "schemaVersion": 3,
+    "traceRunId": "1796175601175-22818-1",
+    "tsMs": 1796175826180,
+    "traceMode": "dev",
+    "traceProfile": "dev",
+    "dimension": "core",
+    "importance": "key",
+    "category": "event",
+    "domain": "data",
+    "event": "httpQueryFinished",
+    "sessionId": null,
+    "payload": {
+      "elapsedMs": 185,
+      "error": null,
+      "operation": "xcloudAccess",
+      "outcome": "success"
+    }
+  },
+  {
+    "seq": 516,
+    "schemaVersion": 3,
+    "traceRunId": "1796175601175-22818-1",
+    "tsMs": 1796175833303,
+    "traceMode": "dev",
+    "traceProfile": "dev",
+    "dimension": "core",
+    "importance": "key",
+    "category": "event",
+    "domain": "data",
+    "event": "httpQueryFinished",
+    "sessionId": null,
+    "payload": {
+      "elapsedMs": 7281,
+      "error": null,
+      "operation": "cloudCatalog",
+      "outcome": "success"
+    }
+  }
+]

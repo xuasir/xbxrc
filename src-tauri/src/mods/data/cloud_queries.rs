@@ -219,7 +219,8 @@ impl DataService {
             let _ = fetched;
             return Ok(title.clone());
         }
-        let title = self
+        let started = std::time::Instant::now();
+        let result = self
             .session_resolver
             .run_scoped_query(AuthTokenScope::Cloud, |session| {
                 let scope = &scope;
@@ -232,8 +233,25 @@ impl DataService {
                                 xbox_webapi::WebApiError::parse("请登录并检查云游戏地区与账户资格")
                             })
                         })?;
+                    let cache_scope = self
+                        .xcloud_service
+                        .resolve_cache_scope(&session, scope)
+                        .ok_or_else(|| xbox_webapi::WebApiError::parse("账户访问暂不可用"))?;
+                    let catalog = self
+                        .cache_repository
+                        .delivered_catalog_view(&cache_scope)
+                        .ok();
+                    // 定向接口按商品身份查询；串流身份由当前目录映射后再向服务端核验。
+                    let product_id = resolve_cloud_title_product_id(
+                        id,
+                        id_type,
+                        catalog
+                            .as_ref()
+                            .map(|view| view.snapshot.titles.as_slice())
+                            .unwrap_or_default(),
+                    )?;
                     let raw = xbox_webapi::XcloudApi::new(r.host, r.bearer_token)
-                        .get_titles_by_ids(&[id.to_string()], id_type)
+                        .get_titles_by_ids(std::slice::from_ref(&product_id), "productId")
                         .await?;
                     let loaded = xbox_cloud_catalog_flow::build_overlay_load(
                         &raw,
@@ -246,23 +264,14 @@ impl DataService {
                         .entries
                         .into_iter()
                         .find(|e| {
-                            if id_type == "productId" {
-                                e.product_id == id.to_uppercase()
-                            } else {
-                                e.stream_title_id == id
-                            }
+                            e.product_id == product_id
+                                && (id_type != "titleId" || e.stream_title_id == id)
                         })
                         .ok_or_else(|| {
                             xbox_webapi::WebApiError::parse("此游戏当前暂未提供云游戏访问")
                         })?;
-                    let cache_scope = self
-                        .xcloud_service
-                        .resolve_cache_scope(&session, scope)
-                        .ok_or_else(|| xbox_webapi::WebApiError::parse("账户访问暂不可用"))?;
-                    let cached = self
-                        .cache_repository
-                        .catalog_view(&cache_scope)
-                        .ok()
+                    let cached = catalog
+                        .as_ref()
                         .and_then(|view| view.title(&entry.product_id));
                     Ok(DataXcloudTitleSummary {
                         id: entry.product_id.clone(),
@@ -306,8 +315,9 @@ impl DataService {
                     })
                 }
             })
-            .await
-            .map_err(catalog_data_error)?;
+            .await;
+        self.record_http_result("cloudTitle", started, result.as_ref().err());
+        let title = result.map_err(catalog_data_error)?;
         if identity != self.cloud_scope_key()? || scope != self.catalog_scope()? {
             return Err("账户或目录设置已更新".into());
         }
@@ -453,6 +463,28 @@ impl DataService {
         }
     }
 }
+
+fn resolve_cloud_title_product_id(
+    id: &str,
+    id_type: &str,
+    titles: &[DataXcloudTitleSummary],
+) -> Result<String, xbox_webapi::WebApiError> {
+    let product = match id_type {
+        "productId" => id,
+        "titleId" => titles
+            .iter()
+            .find(|title| title.title_id == id)
+            .map(|title| title.product_id.as_str())
+            .ok_or_else(|| xbox_webapi::WebApiError::parse("游戏目录身份暂缺，请刷新目录后重试"))?,
+        _ => return Err(xbox_webapi::WebApiError::parse("游戏查询身份类型无效")),
+    };
+    normalized_product(product).map_err(|error| xbox_webapi::WebApiError::parse(error.to_string()))
+}
+
+#[cfg(test)]
+#[path = "cloud_queries.test.rs"]
+mod tests;
+
 pub(super) fn normalized_product(id: &str) -> Result<String, DataError> {
     let id = id.trim().to_ascii_uppercase();
     if id.is_empty() || id.len() > 64 || !id.bytes().all(|b| b.is_ascii_alphanumeric()) {

@@ -1,0 +1,248 @@
+{
+  "file": "/private/tmp/xbxrc-pc-connect-20261202-0wscus4f/runtime-trace-1796175601175-1.jsonl",
+  "rows": 665,
+  "timeRangeMs": {
+    "first": 1796175601175,
+    "last": 1796176068444,
+    "duration": 467269
+  },
+  "filters": {
+    "sessionId": null,
+    "domain": null,
+    "phase": null,
+    "metric": null,
+    "timeWindow": null
+  },
+  "counts": {
+    "traceModes": {
+      "dev": 665
+    },
+    "traceProfiles": {
+      "dev": 665
+    },
+    "dimensions": {
+      "core": 73,
+      "lifecycle": 65,
+      "input": 379,
+      "frontend": 148
+    },
+    "importance": {
+      "essential": 19,
+      "key": 646
+    },
+    "traceBudgetNotices": 0,
+    "categories": {
+      "state": 9,
+      "event": 653,
+      "snapshot": 3
+    },
+    "domains": {
+      "trace": 8,
+      "app": 1,
+      "auth": 45,
+      "gamepad-shell": 1,
+      "streaming-runtime-host": 533,
+      "data": 50,
+      "streaming": 24,
+      "diagnostics": 3
+    },
+    "eventsTop": {
+      "event/streaming-runtime-host/gamepadSamplingObserved": 365,
+      "event/auth/authOperationStage": 26,
+      "event/data/httpQueryFinished": 22,
+      "event/streaming-runtime-host/routeNavigationStarted": 19,
+      "event/streaming-runtime-host/routeGuardResolved": 19,
+      "event/streaming-runtime-host/routeNavigationCompleted": 18,
+      "event/streaming-runtime-host/routeAuthStateObserved": 17,
+      "event/streaming-runtime-host/cleanupStarted": 17,
+      "event/streaming-runtime-host/cleanupFinished": 17,
+      "event/data/httpSourceFinished": 14,
+      "event/data/httpResponseParsed": 14,
+      "event/streaming-runtime-host/gamepadInputChanged": 13,
+      "event/streaming-runtime-host/closeExecutionRequested": 7,
+      "event/streaming-runtime-host/runtimeStopCompleted": 7,
+      "event/streaming-runtime-host/runtimeStopRequested": 7,
+      "event/streaming-runtime-host/executionCleanupObserved": 7,
+      "state/trace/traceFlushObserved": 7,
+      "event/streaming/startupPhase": 6,
+      "event/auth/authStateEmissionStarted": 4,
+      "event/auth/authStateEmitted": 4
+    },
+    "phaseSegments": 0,
+    "longGaps": 7,
+    "anomalyWindows": 4,
+    "suspiciousRows": 113
+  },
+  "recoveryAudit": {
+    "structuredRecoveryTrace": {
+      "pictureRecoveryTransition": {
+        "count": 0,
+        "phaseCounts": {},
+        "toPhaseCounts": {},
+        "causeCounts": {},
+        "events": []
+      },
+      "pictureRecoveryBlockerObserved": {
+        "count": 0,
+        "gateCounts": {},
+        "blockerKindCounts": {},
+        "severityCounts": {},
+        "events": []
+      },
+      "videoIngressTermination": {
+        "count": 0,
+        "kindCounts": {},
+        "causeCounts": {},
+        "upstreamCauseCounts": {},
+        "events": []
+      },
+      "firstFrameLatencyObserved": {
+        "count": 0,
+        "terminalPhaseCounts": {},
+        "incompleteReasonCounts": {},
+        "events": []
+      },
+      "h264InspectionObserved": {
+        "count": 0,
+        "rejectClassificationCounts": {},
+        "postRecoveryDegradationCount": 0,
+        "events": []
+      }
+    },
+    "recoveryLedgerRows": 0,
+    "connectingWindows": 0,
+    "silenceThresholdMs": 3000,
+    "silenceBreachCount": 0,
+    "silenceBreaches": [],
+    "failedTerminalCount": 0,
+    "failedTerminalReasons": {},
+    "failedTerminalEntries": [],
+    "unlockEvidence": [],
+    "successfulActionSamples": 0,
+    "successfulActionIncrements": 0,
+    "controlPlaneHealth": {
+      "keyframeEpisodeCount": 0,
+      "keyframeSentCount": 0,
+      "keyframeDeferredCount": 0,
+      "keyframeSentRate": 0.0,
+      "twccReceiverMappingMissingCount": 0,
+      "twccInboundExtensionSeenCount": 0,
+      "twccReceiverMappingMissingRate": 0.0,
+      "feedbackTargetAvailabilityChangedCount": 0,
+      "feedbackTargetStateCounts": {},
+      "feedbackTargetReasonCounts": {}
+    },
+    "ingressHealth": {
+      "terminationCount": 0,
+      "rxClosedCount": 0,
+      "upstreamSenderDroppedCount": 0,
+      "unknownUpstreamCauseCount": 0,
+      "unknownUpstreamCauseRate": 0.0,
+      "causeCounts": {},
+      "upstreamCauseCounts": {}
+    },
+    "firstFrameHealth": {
+      "observationCount": 0,
+      "controlReadyToPliSentMsCount": 0,
+      "pliSentToFirstIdrPacketMsCount": 0,
+      "firstIdrPacketToFirstDecodeMsCount": 0,
+      "firstDecodeToCleanAnchorCommittedMsCount": 0,
+      "cleanAnchorCommittedToDisplayStableMsCount": 0,
+      "avgControlReadyToPliSentMs": null,
+      "avgPliSentToFirstIdrPacketMs": null,
+      "avgFirstIdrPacketToFirstDecodeMs": null,
+      "avgFirstDecodeToCleanAnchorCommittedMs": null,
+      "avgCleanAnchorCommittedToDisplayStableMs": null,
+      "terminalPhaseCounts": {},
+      "incompleteReasonCounts": {}
+    },
+    "bootstrapHealth": {
+      "observationCount": 0,
+      "acceptedCount": 0,
+      "bootstrapMissingIdrCount": 0,
+      "bootstrapRejectReasonCounts": {},
+      "rejectClassificationCounts": {},
+      "continuationProfileCounts": {},
+      "postRecoveryDegradationCount": 0
+    },
+    "presentationHealth": {
+      "hostMailboxStateCount": 0,
+      "displayedFrameStaleCount": 0,
+      "retainedOldFrameRiskCount": 0,
+      "cadencePhaseCounts": {},
+      "noPendingPressureLevelCounts": {},
+      "frameDropEventCount": 0,
+      "frameDropReasonCounts": {},
+      "frameDropStageCounts": {},
+      "frameDropDetailCounts": {},
+      "scheduledFrameStaleCount": 0,
+      "submittedFrameStaleCount": 0,
+      "recoveryValuedFrameDropCount": 0,
+      "hostPresentSamples": [],
+      "frameDropSamples": []
+    },
+    "keyframeEffectiveness": {
+      "episodeCount": 0,
+      "statusCounts": {},
+      "requestReasonCounts": {},
+      "requestKindCounts": {},
+      "responseVerdictCounts": {},
+      "sentCount": 0,
+      "responseObservedCount": 0,
+      "packetSeenCount": 0,
+      "decodedCount": 0,
+      "missedCount": 0,
+      "invalidResponseCount": 0,
+      "chainRecoveredCount": 0,
+      "chainBuildSuccessRate": 0.0,
+      "chainFailedAfterSuccessCount": 0,
+      "effectiveCount": 0,
+      "effectiveRate": 0.0,
+      "suppressionCounts": {},
+      "failureReasons": {},
+      "effectiveFailureReasons": {},
+      "episodes": [],
+      "suppressionSamples": []
+    },
+    "nackEffectiveness": {
+      "eventCount": 0,
+      "actionCounts": {},
+      "sourceCounts": {},
+      "dispositionCounts": {},
+      "unrecoverableReasonCounts": {},
+      "sentCount": 0,
+      "recoveredCount": 0,
+      "recoveredLateCount": 0,
+      "skippedCount": 0,
+      "expiredCount": 0,
+      "effectiveCount": 0,
+      "ineffectiveCount": 0,
+      "effectiveRate": 0.0,
+      "events": []
+    },
+    "repairabilityPersistence": {
+      "sampleCount": 0,
+      "samples": [],
+      "persistence": {
+        "presentRowRatio": 0.0,
+        "longestMissingGapMs": 0,
+        "maxMissingStreakRows": 665
+      }
+    },
+    "recoveryEffectiveness": {
+      "score": 0.0,
+      "components": {
+        "keyframeEffectiveRate": 0.0,
+        "chainBuildSuccessRate": 0.0,
+        "nackEffectiveRate": 0.0,
+        "repairabilityPersistenceRate": 0.0
+      },
+      "weights": {
+        "keyframeEffectiveRate": 0.3,
+        "chainBuildSuccessRate": 0.35,
+        "nackEffectiveRate": 0.25,
+        "repairabilityPersistenceRate": 0.1
+      }
+    }
+  }
+}

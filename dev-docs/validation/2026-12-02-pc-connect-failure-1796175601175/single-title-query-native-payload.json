@@ -1,0 +1,19 @@
+{
+  "region": "JAPANEAST",
+  "endpointPath": "/v2/titles",
+  "request": {
+    "titleIds": [
+      "ASDUSKFALLS"
+    ]
+  },
+  "elapsedMs": 1036,
+  "curlExitCode": 0,
+  "httpStatus": 200,
+  "bytes": 14,
+  "topLevelKeys": [
+    "results"
+  ],
+  "resultCount": 0,
+  "titles": [],
+  "error": {}
+}

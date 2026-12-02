@@ -1,0 +1,32 @@
+{
+  "temporaryDirectory": "/private/tmp/xbxrc-pc-cloud-title-fix-20261202-6l6e8cxt",
+  "createdTemporaryPaths": [
+    "/private/tmp/xbxrc-pc-cloud-title-fix-20261202-6l6e8cxt/webapi-contract.log",
+    "/private/tmp/xbxrc-pc-cloud-title-fix-20261202-6l6e8cxt/cloud-identity.log",
+    "/private/tmp/xbxrc-pc-cloud-title-fix-20261202-6l6e8cxt/context-errors.log"
+  ],
+  "archive": "/Users/guo.xu/Documents/code/games/xbxrc/dev-docs/validation/2026-12-02-pc-cloud-title-query-fix",
+  "archivedAt": "2026-12-02T10:35:54.062020+08:00",
+  "testProcesses": "全部结束，退出码0",
+  "buildCacheRetained": "target/browser 为仓库既有 Cargo 缓存，继续复用",
+  "retainedFiles": [
+    {
+      "name": "cloud-identity.log",
+      "bytes": 1227,
+      "sha256": "6829dc4fa3a4ae0548f637289847879165155ecd3f83fd5a4c8f55f1bf9ec84e"
+    },
+    {
+      "name": "context-errors.log",
+      "bytes": 796,
+      "sha256": "15ee8953dcfd94ce7b6883aaf4d0aa7876ebd48ad2f150426e43690cbc3a541e"
+    },
+    {
+      "name": "webapi-contract.log",
+      "bytes": 455,
+      "sha256": "1247eb31c6f99236bc9bd0df7bb29c4300810a1d2e8ff6f8820d6b53af90c87f"
+    }
+  ],
+  "cleanupCompleted": true,
+  "temporaryBytesRemoved": 2478,
+  "availableDiskBytesAfterCleanup": 81100800000
+}

@@ -1,0 +1,44 @@
+{
+  "source": "当前应用配置中的目录 overlay，账户标识和凭据已省略",
+  "entries": [
+    {
+      "scopeWithoutAccount": "wus3-core-gssv-play-prod-xboxlive-com.en-US.US.overlay",
+      "updatedAtMs": 1793783384829,
+      "updatedAt": "2026-11-04T17:09:44.829000+08:00",
+      "title": {
+        "productId": "9NR7XDNVP5SW",
+        "titleId": "ASDUSKFALLS",
+        "xboxTitleId": 2030524086,
+        "entitlementKnown": null,
+        "hasEntitlement": true,
+        "isRecentlyPlayed": true
+      }
+    },
+    {
+      "scopeWithoutAccount": "ckr-core-gssv-play-prod-xboxlive-com.zh-TW.US.overlay",
+      "updatedAtMs": 1795701200463,
+      "updatedAt": "2026-11-26T21:53:20.463000+08:00",
+      "title": {
+        "productId": "9NR7XDNVP5SW",
+        "titleId": "ASDUSKFALLS",
+        "xboxTitleId": 2030524086,
+        "entitlementKnown": true,
+        "hasEntitlement": true,
+        "isRecentlyPlayed": true
+      }
+    },
+    {
+      "scopeWithoutAccount": "ejp-core-gssv-play-prod-xboxlive-com.zh-TW.US.overlay",
+      "updatedAtMs": 1796175832883,
+      "updatedAt": "2026-12-02T09:43:52.883000+08:00",
+      "title": {
+        "productId": "9NR7XDNVP5SW",
+        "titleId": "ASDUSKFALLS",
+        "xboxTitleId": 2030524086,
+        "entitlementKnown": true,
+        "hasEntitlement": true,
+        "isRecentlyPlayed": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "region": "JAPANEAST",
+  "endpointPath": "/v2/titles",
+  "request": {
+    "alternateIds": [
+      "9NR7XDNVP5SW"
+    ],
+    "alternateIdType": "productId"
+  },
+  "elapsedMs": 1208,
+  "curlExitCode": 0,
+  "httpStatus": 200,
+  "bytes": 471,
+  "topLevelKeys": [
+    "results"
+  ],
+  "resultCount": 1,
+  "titles": [
+    {
+      "titleId": "ASDUSKFALLS",
+      "detailsKeys": [
+        "productId",
+        "xboxTitleId",
+        "hasEntitlement",
+        "supportsInAppPurchases",
+        "supportedTabs",
+        "supportedInputTypes",
+        "programs",
+        "userPrograms",
+        "userSubscriptions",
+        "earlyAccessProductIds",
+        "isFreeInStore",
+        "maxSessionLengthInSeconds"
+      ],
+      "productId": "9NR7XDNVP5SW",
+      "hasEntitlement": true
+    }
+  ],
+  "error": {}
+}

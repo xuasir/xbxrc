@@ -1,0 +1,45 @@
+{
+  "source": "/Users/guo.xu/Library/Logs/com.xuasir.xbxrc/runtime-logs/runtime-trace-1796175601175-1.jsonl",
+  "archive": "/Users/guo.xu/Documents/code/games/xbxrc/dev-docs/validation/2026-12-02-pc-connect-failure-1796175601175",
+  "temporaryDirectory": "/private/tmp/xbxrc-pc-connect-20261202-0wscus4f",
+  "trace": "/private/tmp/xbxrc-pc-connect-20261202-0wscus4f/runtime-trace-1796175601175-1.jsonl",
+  "createdTemporaryPaths": [
+    "/private/tmp/xbxrc-pc-connect-20261202-0wscus4f/runtime-trace-1796175601175-1.jsonl"
+  ],
+  "bytes": 426475,
+  "sha256": "77970db8e7faae4d822fc280a3878dda9e645b3b353f454ed199f9120f7b927b",
+  "sourceStableWhileCopying": true,
+  "sourceMtime": "2026-12-02T09:47:48.554591+08:00",
+  "retainedSnapshot": "/Users/guo.xu/Documents/code/games/xbxrc/dev-docs/validation/2026-12-02-pc-connect-failure-1796175601175/runtime-trace-1796175601175-1.jsonl.gz",
+  "compressedBytes": 28237,
+  "parseErrors": [],
+  "cleanupCompleted": true,
+  "temporaryBytesRemoved": 426475,
+  "availableDiskBytesAfterCleanup": 81100800000,
+  "preservedSource": true,
+  "relatedAnalysisProcesses": "completed; all commands returned exit status",
+  "round2": {
+    "archivedAt": "2026-12-02T10:06:00.149208+08:00",
+    "temporaryPaths": [],
+    "readOnlyQueryCount": 3,
+    "sourceCodeModified": false,
+    "files": [
+      {
+        "name": "single-title-query-current-payload.json",
+        "sha256": "7be9db1eea71883f0a83ceb673e0ec6fd79b51a2d983d8499c38642e7086eda1"
+      },
+      {
+        "name": "single-title-query-product-payload.json",
+        "sha256": "35bc044ae3c4866f6065212ac184cd7784545db10433b9711fb0ca4a1fde1066"
+      },
+      {
+        "name": "single-title-query-native-payload.json",
+        "sha256": "15269aab614552a521e19ff0e224f67de761be7366953a20d12dba7a81b3d8d8"
+      },
+      {
+        "name": "catalog-entitlement-evidence.json",
+        "sha256": "8d007e09b3795edd15af1d50b4df646138e8a243d1c450fd82bd80787ce8b2df"
+      }
+    ]
+  }
+}

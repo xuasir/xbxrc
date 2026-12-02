@@ -742,7 +742,6 @@ impl crate::mods::streaming::StreamingProvider for StreamingService {
                     async {
                         self.resolve_streaming_plan(&params.target_type, &params.target_id)
                             .await
-                            .map_err(map_auth_error)
                     },
                 )
                 .await

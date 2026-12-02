@@ -1,0 +1,114 @@
+{
+  "rowCount": 665,
+  "firstSeq": 1,
+  "lastSeq": 665,
+  "firstTime": "2026-12-02T09:40:01.175000+08:00",
+  "lastTime": "2026-12-02T09:47:48.444000+08:00",
+  "durationMs": 467269,
+  "traceProfile": {
+    "dev": 665
+  },
+  "sessionIds": [],
+  "buildFingerprint": {
+    "buildTimestampUnixMs": "1796175584401",
+    "cargoProfile": "debug",
+    "edition": "browser",
+    "gitCommitShort": "41a36123",
+    "sourceFingerprintSha256": "bc035efd6a9ebadb9a4cbc6f87f19cdae2bbafa63641fe79c069725bd97ad08c",
+    "workspaceDirty": false
+  },
+  "startupFailures": [
+    {
+      "attemptId": "7c5cee70-17cb-40b5-89a7-84f222334cfc",
+      "operationId": "startup-1",
+      "targetId": "ASDUSKFALLS",
+      "targetType": "cloud",
+      "startSeq": 368,
+      "failureSeq": 373,
+      "phase": "resolvingContext",
+      "elapsedToFailureMs": 2354,
+      "time": "2026-12-02T09:43:10.876000+08:00",
+      "error": {
+        "body": null,
+        "message": "Parse error: 认证续期暂不可用，请重试",
+        "status": null
+      }
+    },
+    {
+      "attemptId": "2135c267-a1fa-4d43-b820-436eb69d0177",
+      "operationId": "startup-2",
+      "targetId": "ASDUSKFALLS",
+      "targetType": "cloud",
+      "startSeq": 417,
+      "failureSeq": 422,
+      "phase": "resolvingContext",
+      "elapsedToFailureMs": 2336,
+      "time": "2026-12-02T09:43:31.027000+08:00",
+      "error": {
+        "body": null,
+        "message": "Parse error: 认证续期暂不可用，请重试",
+        "status": null
+      }
+    },
+    {
+      "attemptId": "52861e48-fcc7-4518-914d-c91607b664c3",
+      "operationId": "startup-3",
+      "targetId": "ASDUSKFALLS",
+      "targetType": "cloud",
+      "startSeq": 454,
+      "failureSeq": 460,
+      "phase": "resolvingContext",
+      "elapsedToFailureMs": 2309,
+      "time": "2026-12-02T09:43:38.639000+08:00",
+      "error": {
+        "body": null,
+        "message": "Parse error: 认证续期暂不可用，请重试",
+        "status": null
+      }
+    }
+  ],
+  "authRequestFailureCount": 0,
+  "dataQueryOutcomes": {
+    "success": 22
+  },
+  "phaseEvidenceCounts": {
+    "contextSnapshot": 0,
+    "compiledPlan": 0,
+    "sessionVideoConstraintsResolved": 0,
+    "peerConnectionStateChanged": 0,
+    "iceConnectionStateChanged": 0,
+    "statsSnapshot": 0,
+    "browserPlaybackHealthObserved": 0,
+    "renderTelemetryObserved": 0,
+    "pictureRecoveryTransition": 0,
+    "pictureRecoveryBlockerObserved": 0,
+    "videoIngressTermination": 0,
+    "firstFrameLatencyObserved": 0
+  },
+  "traceBudgetNotices": 0,
+  "cleanupDurationsMs": [
+    56,
+    15,
+    8
+  ],
+  "causeAssessment": {
+    "confirmed": "当前 PC 按串流 titleId 生成 alternateIds/alternateIdType=titleId 请求；同账户、同地区真实请求复现 HTTP 500。使用目标商品 ID 的 productId 请求返回 200、目标游戏及 hasEntitlement=true。启动上下文错误映射将真实错误覆盖成通用认证续期 parse 提示。",
+    "historicalTraceLimit": "失败当时的原始 HTTP 状态被映射丢弃；本轮真实请求对照验证了当前查询合同的具体错误。",
+    "repairDirection": "将串流 titleId 通过现有目录映射到 productId，统一使用商品查询；同步保留上下文原始错误类型和安全摘要。",
+    "additionalAffectedPath": "cloud_input_config 同样通过 cloud_title(stream_id, titleId) 查询，修复应覆盖共同身份解析路径。"
+  },
+  "liveQueryComparison": {
+    "sameRegion": true,
+    "currentPayloadStatus": 500,
+    "productPayloadStatus": 200,
+    "productEntitlement": true,
+    "nativePayloadResultCount": 0,
+    "streamTitleId": "ASDUSKFALLS",
+    "productId": "9NR7XDNVP5SW",
+    "evidenceFiles": [
+      "single-title-query-current-payload.json",
+      "single-title-query-product-payload.json",
+      "single-title-query-native-payload.json"
+    ]
+  }
+}

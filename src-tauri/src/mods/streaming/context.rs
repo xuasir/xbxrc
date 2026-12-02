@@ -1,5 +1,6 @@
 //! 宿主能力和策略上下文装配；会话执行继续由公共 flow 负责。
 use super::*;
+use crate::mods::data::DataError;
 
 #[derive(Default)]
 struct ResolvedTitleCapabilitySnapshot {
@@ -21,7 +22,7 @@ impl StreamingService {
         &self,
         target_type: &str,
         target_id: &str,
-    ) -> AppResult<(StreamingPlan, DomainContext)> {
+    ) -> Result<(StreamingPlan, DomainContext), SessionFlowError> {
         let target_type = StreamingTargetType::from_value(target_type);
         let target = if matches!(target_type, StreamingTargetType::Home) {
             DomainTarget::Home
@@ -59,16 +60,17 @@ impl StreamingService {
         let token = self
             .auth_provider
             .get_streaming_token(target_type.as_str())
-            .await?
+            .await
+            .map_err(map_auth_error)?
             .ok_or_else(|| {
-                AppError::Auth(format!(
+                map_auth_error(AppError::Auth(format!(
                     "Streaming token is unavailable for {}",
                     target_type.as_str()
-                ))
+                )))
             })?;
 
         let access_context = parse_session_access_context(&token)
-            .map_err(|error| AppError::Streaming(error.to_string()))?;
+            .map_err(|error| SessionFlowError::message(error.to_string()))?;
         domain_config.session.force_region_ip = None;
         if !target.is_home() {
             let name = self
@@ -109,7 +111,7 @@ impl StreamingService {
             config: domain_config,
             context,
         })
-        .map_err(|error| AppError::Streaming(error.to_string()))?;
+        .map_err(|error| SessionFlowError::message(error.to_string()))?;
         self.runtime_trace.record_event(
             "streaming",
             "sessionVideoConstraintsResolved",
@@ -155,15 +157,18 @@ impl StreamingService {
         target_id: &str,
         target_type: &str,
         session: DomainSessionAccessContext,
-    ) -> Result<DomainContext, AppError> {
+    ) -> Result<DomainContext, SessionFlowError> {
         if !target.is_home() {
             self.data_provider
                 .validate_cloud_stream(target_id)
                 .await
-                .map_err(|error| AppError::Streaming(error.to_string()))?;
+                .map_err(map_context_data_error)?;
         }
         let title_capability = self.resolve_title_capabilities(target, target_id).await;
-        let remote_play = self.resolve_remote_play_context(target, target_id).await?;
+        let remote_play = self
+            .resolve_remote_play_context(target, target_id)
+            .await
+            .map_err(map_context_data_error)?;
         let mut session = session;
         if let Some(name) = &remote_play.discovery_region_name {
             session
@@ -243,7 +248,7 @@ impl StreamingService {
         &self,
         target: DomainTarget,
         target_id: &str,
-    ) -> Result<ResolvedRemotePlayContext, AppError> {
+    ) -> Result<ResolvedRemotePlayContext, DataError> {
         if !target.is_home() || target_id.trim().is_empty() {
             return Ok(ResolvedRemotePlayContext::default());
         }
@@ -252,7 +257,7 @@ impl StreamingService {
             Ok(value) => value,
             Err(error) => {
                 log::warn!("streaming console addrs resolve failed: {error}");
-                return Err(AppError::Streaming(error.to_string()));
+                return Err(error);
             }
         };
 
@@ -275,6 +280,25 @@ impl StreamingService {
                 })
                 .collect(),
         })
+    }
+}
+
+pub(super) fn map_context_data_error(error: DataError) -> SessionFlowError {
+    match error {
+        DataError::Request { message, source } => {
+            // 状态和诊断沿公共类型传递，页面文案使用数据层已脱敏的结果。
+            let mut error = SessionFlowError::from(source);
+            error.message = message;
+            error.body = None;
+            error
+        }
+        DataError::Message(message) => {
+            SessionFlowError::message(message).with_startup_hint(DomainStartupErrorHint {
+                kind: DomainStartupErrorKind::Unknown,
+                retryable: true,
+                diagnostic_summary: serde_json::json!({ "errorKind": "data" }).to_string(),
+            })
+        }
     }
 }
 

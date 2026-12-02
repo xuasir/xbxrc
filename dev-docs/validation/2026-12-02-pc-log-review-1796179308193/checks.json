@@ -1,0 +1,47 @@
+{
+  "status": "PASS",
+  "minimalVerification": {
+    "jsonArtifactsParsed": 6,
+    "jsonlRows": 1893,
+    "sequenceContiguous": true,
+    "snapshotSha256Matches": true,
+    "startupAttempts": 1,
+    "deferredThenResumed": true,
+    "runtimeErrors": 0,
+    "freezeTotalSeconds": 0.722,
+    "foregroundFreezeSeconds": 0.411,
+    "equalForegroundCounterCoverage": true,
+    "workerAcknowledgedAndResourcesZero": true,
+    "stopCoveredByFlush": true
+  },
+  "analysisCommands": [
+    {
+      "name": "summarize_runtime_trace.py --json",
+      "runs": 1,
+      "exitCode": 0
+    },
+    {
+      "name": "trace_production_health_report.py --fail-on-gate --require-clean-ending",
+      "runs": 1,
+      "exitCode": 2
+    },
+    {
+      "name": "trace_browser_webrtc_behavior_report.py --require-stability",
+      "runs": 1,
+      "exitCode": 2
+    }
+  ],
+  "qualityQualification": "60fps configured supply FAIL; strict foreground duration 54.036s < 60s; output rate observed ~30fps",
+  "cleanup": {
+    "processesCompleted": true,
+    "temporaryDirectoryRemoved": true,
+    "removedPaths": [
+      "/private/tmp/xbxrc-pc-log-review-20261202-f43hyjte/runtime-trace-1796179308193-1.jsonl"
+    ],
+    "logicalBytesRemoved": 4725164,
+    "freeBytesBefore": 81100800000,
+    "freeBytesAfter": 81100800000,
+    "sourceRetained": true,
+    "compressedSnapshotRetained": true
+  }
+}
