@@ -1,0 +1,131 @@
+{
+  "date": "2026-12-03",
+  "tempRoot": "/private/tmp/xbxrc-pc-trace-20261203-r1-_r2770t2",
+  "processesEnded": true,
+  "confirmationMethod": "exec session completion results; ps unavailable in sandbox",
+  "removedFiles": [
+    {
+      "path": "/private/tmp/xbxrc-pc-trace-20261203-r1-_r2770t2/scoped-lint.log",
+      "bytes": 0
+    },
+    {
+      "path": "/private/tmp/xbxrc-pc-trace-20261203-r1-_r2770t2/worker.vite.config.mjs",
+      "bytes": 539
+    },
+    {
+      "path": "/private/tmp/xbxrc-pc-trace-20261203-r1-_r2770t2/metadata-counter.mjs",
+      "bytes": 1990
+    },
+    {
+      "path": "/private/tmp/xbxrc-pc-trace-20261203-r1-_r2770t2/rust-final.log",
+      "bytes": 5647
+    },
+    {
+      "path": "/private/tmp/xbxrc-pc-trace-20261203-r1-_r2770t2/typecheck-final.log",
+      "bytes": 19
+    },
+    {
+      "path": "/private/tmp/xbxrc-pc-trace-20261203-r1-_r2770t2/lint.log",
+      "bytes": 1960
+    },
+    {
+      "path": "/private/tmp/xbxrc-pc-trace-20261203-r1-_r2770t2/frontend-first.log",
+      "bytes": 4026
+    },
+    {
+      "path": "/private/tmp/xbxrc-pc-trace-20261203-r1-_r2770t2/render-worker-protocol.baseline.ts",
+      "bytes": 4345
+    },
+    {
+      "path": "/private/tmp/xbxrc-pc-trace-20261203-r1-_r2770t2/typecheck.log",
+      "bytes": 632
+    },
+    {
+      "path": "/private/tmp/xbxrc-pc-trace-20261203-r1-_r2770t2/rust-tests.log",
+      "bytes": 5523
+    },
+    {
+      "path": "/private/tmp/xbxrc-pc-trace-20261203-r1-_r2770t2/worker-build.log",
+      "bytes": 914
+    },
+    {
+      "path": "/private/tmp/xbxrc-pc-trace-20261203-r1-_r2770t2/production-test.log",
+      "bytes": 267
+    },
+    {
+      "path": "/private/tmp/xbxrc-pc-trace-20261203-r1-_r2770t2/baseline.json",
+      "bytes": 4877
+    },
+    {
+      "path": "/private/tmp/xbxrc-pc-trace-20261203-r1-_r2770t2/frontend-integration.log",
+      "bytes": 1647
+    },
+    {
+      "path": "/private/tmp/xbxrc-pc-trace-20261203-r1-_r2770t2/lint-final.log",
+      "bytes": 19
+    },
+    {
+      "path": "/private/tmp/xbxrc-pc-trace-20261203-r1-_r2770t2/frontend-tests.log",
+      "bytes": 2163
+    },
+    {
+      "path": "/private/tmp/xbxrc-pc-trace-20261203-r1-_r2770t2/production-final.log",
+      "bytes": 267
+    },
+    {
+      "path": "/private/tmp/xbxrc-pc-trace-20261203-r1-_r2770t2/replay-baseline.log",
+      "bytes": 221
+    },
+    {
+      "path": "/private/tmp/xbxrc-pc-trace-20261203-r1-_r2770t2/browser-runtime-trace.baseline.ts",
+      "bytes": 8447
+    },
+    {
+      "path": "/private/tmp/xbxrc-pc-trace-20261203-r1-_r2770t2/replay-after.log",
+      "bytes": 222
+    },
+    {
+      "path": "/private/tmp/xbxrc-pc-trace-20261203-r1-_r2770t2/frontend-final.log",
+      "bytes": 226
+    },
+    {
+      "path": "/private/tmp/xbxrc-pc-trace-20261203-r1-_r2770t2/worker-build/vite.svg",
+      "bytes": 1497
+    },
+    {
+      "path": "/private/tmp/xbxrc-pc-trace-20261203-r1-_r2770t2/worker-build/tauri.svg",
+      "bytes": 2599
+    },
+    {
+      "path": "/private/tmp/xbxrc-pc-trace-20261203-r1-_r2770t2/worker-build/assets/render-worker-protocol-C_ZJVxfq.js",
+      "bytes": 2242
+    },
+    {
+      "path": "/private/tmp/xbxrc-pc-trace-20261203-r1-_r2770t2/worker-build/assets/input-CXEGooMR.js",
+      "bytes": 27824
+    },
+    {
+      "path": "/private/tmp/xbxrc-pc-trace-20261203-r1-_r2770t2/worker-build/assets/reader-Bftxxm6e.js",
+      "bytes": 3676
+    },
+    {
+      "path": "/private/tmp/xbxrc-pc-trace-20261203-r1-_r2770t2/worker-build/assets/render-YZfBPXlz.js",
+      "bytes": 70223
+    },
+    {
+      "path": "/private/tmp/xbxrc-pc-trace-20261203-r1-_r2770t2/worker-build/assets/latency-window-CFx5NKmm.js",
+      "bytes": 745
+    }
+  ],
+  "removedBytes": 152757,
+  "rootAbsent": true,
+  "temporaryBaselineSourceAbsent": true,
+  "freeBytesBefore": 74547200000,
+  "freeBytesAfter": 74547200000,
+  "preserved": [
+    "final validation artifacts",
+    "trace-fidelity-baseline.json",
+    "existing runtime logs",
+    "shared target/browser build cache"
+  ]
+}

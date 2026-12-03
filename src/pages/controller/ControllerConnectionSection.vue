@@ -94,7 +94,7 @@ const details = computed(() => [
 <style scoped>
 .controller-connection { display: grid; gap: 16px; padding: var(--ui-settings-focus-safe) var(--ui-settings-side-padding) var(--ui-settings-focus-tail); }
 .controller-connection__hero { display: grid; grid-template-columns: minmax(120px, .7fr) minmax(0, 1fr); align-items: center; gap: 16px; padding: 16px; border: 1px solid var(--ui-border-subtle); border-radius: var(--ui-radius-panel); background: var(--ui-console-hero-bg); backdrop-filter: blur(16px); }
-.controller-connection__art { width: 100%; max-width: 260px; justify-self: center; filter: drop-shadow(0 12px 16px rgba(0,0,0,.2)); }
+.controller-connection__art { width: 100%; max-width: 260px; justify-self: center; filter: drop-shadow(0 12px 16px color-mix(in srgb, var(--neutral-0) 20%, transparent)); }
 .controller-connection__identity { min-width: 0; }
 .controller-connection__identity h2 { margin: 8px 0 16px; font-size: 18px; font-weight: 500; overflow-wrap: anywhere; }
 .controller-connection__status { display: flex; align-items: center; gap: 8px; color: var(--color-text-secondary); font-size: 12px; }

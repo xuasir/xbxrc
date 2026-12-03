@@ -1,0 +1,32 @@
+{
+  "completedOn": "2026-12-03",
+  "processCheck": "本轮 xcodebuild、swift-frontend、xctest 已结束；进程检查仅命中检查命令自身",
+  "removed": [
+    {
+      "path": "/private/tmp/xbxrc-ios-startup-parity-20261202/r1",
+      "allocatedBytes": 600375296,
+      "files": 4617
+    },
+    {
+      "path": "/private/tmp/xbxrc-ios-startup-parity-20261202/r2",
+      "allocatedBytes": 380928,
+      "files": 48
+    },
+    {
+      "path": "/private/var/folders/py/9rf6bdds68140y9lkrhkz__40000gn/T/ResultBundle_2026-02-12_18-08-0010.xcresult",
+      "allocatedBytes": 20480,
+      "files": 5
+    }
+  ],
+  "removedEmptyParent": "/private/tmp/xbxrc-ios-startup-parity-20261202",
+  "removedAllocatedBytes": 600776704,
+  "freeBytesBefore": 68812800000,
+  "freeBytesAfter": 69632000000,
+  "allTargetPathsAbsent": true,
+  "simulatorRestoredTo": "Shutdown",
+  "retained": [
+    "仓库最终测试摘要、源码指纹与失败诊断",
+    "共享 target/ios Cargo 编译缓存",
+    "共享 target/ios-webrtc/137.7151.04/SourcePackages WebRTC 缓存"
+  ]
+}

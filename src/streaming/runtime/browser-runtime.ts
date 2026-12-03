@@ -30,6 +30,7 @@ import { inputUiTrace } from '../../navigation/core/input-trace'
 import { PlayerClient as BrowserPlayerClient } from '../../player'
 import { resolveBrowserVideoProgressDiagnostic } from '../../player/app/stats/browser-stats'
 import { rpc } from '../../services/rpc'
+import { configureRuntimeTraceTransport, runtimeTraceTransport } from '../../services/runtime-trace'
 import { inputController } from '../../shared/gamepad/runtime'
 import { monotonicNowMs } from '../clock'
 import { withOperationTimeout } from '../execution/async-operation'
@@ -444,7 +445,7 @@ export function createBrowserRuntime(options: {
   let qualityCompletion: { id: number, result: 'applied' | 'failed' | 'unsupported', previousLevel: number, completedAtMs: number } | undefined
   const renderHealth = new BrowserRenderHealth()
   const runtimeTrace = createBrowserRuntimeTrace({
-    write: params => rpc.runtimeTrace.recordEvent(params),
+    transport: runtimeTraceTransport,
     context: () => ({ sessionId: currentSpec?.sessionId ?? null, runtimeGeneration: resourceGeneration, clientGeneration }),
   })
   const retiringClients = new Set<Promise<void>>()
@@ -543,6 +544,7 @@ export function createBrowserRuntime(options: {
         const profileChanged = runtimeTrace.snapshot().profile !== policy.profile
         if (profileChanged)
           playbackTrace.end('profileChanged')
+        configureRuntimeTraceTransport(policy)
         runtimeTrace.configurePolicy(policy)
         if (profileChanged && currentSpec)
           playbackTrace.begin()
@@ -2344,6 +2346,7 @@ export function createBrowserRuntime(options: {
         const policy = await withOperationTimeout(rpc.runtimeTrace.getPolicy(), 1500, 'traceConfigurationTimeout', runtimeAbort.signal)
         if (generation !== resourceGeneration || currentSpec !== spec)
           return
+        configureRuntimeTraceTransport(policy)
         runtimeTrace.configurePolicy(policy)
         tracePolicyGeneration = policy.generation
       }
@@ -2413,17 +2416,19 @@ export function createBrowserRuntime(options: {
 
       destroyClient(closingSessionId)
       await Promise.all([...retiringClients])
-      const producerFlushed = await runtimeTrace.flush(2000)
-      runtimeTrace.record('traceProducerDrainObserved', { stage: 'runtime', status: producerFlushed ? 'flushed' : 'timeout', trace: runtimeTrace.snapshot() }, { sessionId: closingSessionId, importance: 'essential' })
+      const producerFlushed = await runtimeTraceTransport.flush(2000)
+      const transportSummary = runtimeTraceTransport.summary()
+      const producerStatus = producerFlushed ? (transportSummary.qualityDegraded ? 'failed' : 'flushed') : 'timeout'
+      runtimeTrace.record('traceProducerDrainObserved', { stage: 'runtime', status: producerStatus, trace: { ...runtimeTrace.snapshot(), ...transportSummary }, transport: runtimeTraceTransport.snapshot() }, { sessionId: closingSessionId, importance: 'essential' })
       await runtimeTrace.flush(500)
       try {
         const result = await withOperationTimeout(rpc.runtimeTrace.flush(), 2500, 'traceFlushTimeout')
         if (!['flushed', 'off'].includes(result.status)) {
-          runtimeTrace.record('traceProducerDrainObserved', { stage: 'runtime', status: result.status, trace: runtimeTrace.snapshot() }, { sessionId: closingSessionId, importance: 'essential' })
+          runtimeTrace.record('traceProducerDrainObserved', { stage: 'runtime', status: result.status, trace: { ...runtimeTrace.snapshot(), ...runtimeTraceTransport.summary() }, transport: runtimeTraceTransport.snapshot() }, { sessionId: closingSessionId, importance: 'essential' })
         }
       }
       catch {
-        runtimeTrace.record('traceProducerDrainObserved', { stage: 'runtime', status: 'timeout', trace: runtimeTrace.snapshot() }, { sessionId: closingSessionId, importance: 'essential' })
+        runtimeTrace.record('traceProducerDrainObserved', { stage: 'runtime', status: 'timeout', trace: { ...runtimeTrace.snapshot(), ...runtimeTraceTransport.summary() }, transport: runtimeTraceTransport.snapshot() }, { sessionId: closingSessionId, importance: 'essential' })
       }
     },
     async requestReconnect(reason: StreamRuntimeReconnectReason, operation) {

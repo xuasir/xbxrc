@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { LibraryMedia, LibraryPage, MediaKind, QueryResult } from '@/shared/rpc/library'
 import { computed, onDeactivated, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import ExportDiagnosticsButton from '@/components/common/ExportDiagnosticsButton.vue'
 import RemoteImage from '@/components/common/RemoteImage.vue'
@@ -16,6 +17,7 @@ import { libraryAccountId, libraryEpoch, useLibraryPage } from './use-library-qu
 
 const props = withDefaults(defineProps<{ xboxTitleId?: string }>(), { xboxTitleId: '' })
 interface MediaView extends LibraryMedia { pageToken?: string }
+const { t } = useI18n()
 const route = useRoute()
 const router = useRouter()
 async function load(kind: MediaKind, continuation?: string): Promise<QueryResult<LibraryPage<MediaView>>> {
@@ -33,7 +35,12 @@ const saveBusy = ref(false)
 const saveMessage = ref('')
 const items = computed(() => coveredMediaRange([...(filter.value !== 'clip' ? [{ page: screenshots.state.value.value, failed: !!screenshots.state.value.error }] : []), ...(filter.value !== 'screenshot' ? [{ page: clips.state.value.value, failed: !!clips.state.value.error }] : [])]))
 const games = computed(() => [...new Map(items.value.filter(m => m.xboxTitleId).map(m => [m.xboxTitleId!, m.titleName])).entries()])
-const gameOptions = computed(() => [{ value: '', label: '全部游戏' }, ...games.value.map(([value, label]) => ({ value, label }))])
+const gameOptions = computed(() => [{ value: '', label: t('library.album.allGames') }, ...games.value.map(([value, label]) => ({ value, label }))])
+const mediaTypeOptions = computed(() => [
+  { value: 'all', label: t('library.album.filterAll') },
+  { value: 'screenshot', label: t('library.album.screenshot') },
+  { value: 'clip', label: t('library.album.clip') },
+])
 const visible = computed(() => items.value.filter(m => (filter.value === 'all' || m.kind === filter.value) && (!props.xboxTitleId || m.xboxTitleId === props.xboxTitleId) && (!gameFilter.value || m.xboxTitleId === gameFilter.value)))
 const busy = computed(() => screenshots.state.value.loading || clips.state.value.loading)
 const moreAvailable = computed(() => screenshots.state.value.value?.continuation || clips.state.value.value?.continuation)
@@ -63,7 +70,7 @@ async function renew() {
   }
   catch (error) {
     if (generation === renewal)
-      previewError.value = error instanceof Error ? error.message : '资源暂不可用'
+      previewError.value = error instanceof Error ? error.message : t('library.album.resourceUnavailable')
   }
   finally {
     if (generation === renewal)
@@ -76,7 +83,7 @@ function failed() {
     void renew()
   }
   else {
-    previewError.value = '资源暂不可用，请刷新资源或相册后重试'
+    previewError.value = t('library.album.resourceRetry')
   }
 }
 function open(item: MediaView) {
@@ -116,11 +123,11 @@ async function save() {
     const result = await rpc.data.saveMedia({ id: current.id, kind: current.kind, continuation: current.pageToken })
     if (!currentPreview())
       return
-    saveMessage.value = result.saved ? '已保存到所选位置' : '已取消保存'
+    saveMessage.value = result.saved ? t('library.album.saved') : t('library.album.saveCancelled')
   }
   catch (error) {
     if (currentPreview())
-      saveMessage.value = error instanceof Error ? error.message : '保存失败'
+      saveMessage.value = error instanceof Error ? error.message : t('library.album.saveFailed')
   }
   finally {
     if (request === saveRevision)
@@ -137,37 +144,37 @@ function openGame() {
 </script>
 
 <template>
-  <section class="library-stack" aria-label="Xbox 相册" :aria-busy="busy">
+  <section class="library-stack" :aria-label="t('library.album.aria')" :aria-busy="busy">
     <header class="library-toolbar">
       <h1 class="library-section-title">
-        相册
-      </h1><span class="library-caption">Xbox 网络已上传的截图与录像</span><LibraryRefresh id="album.refresh" :busy="busy" @refresh="refresh" />
+        {{ t('library.album.title') }}
+      </h1><span class="library-caption">{{ t('library.album.subtitle') }}</span><LibraryRefresh id="album.refresh" :busy="busy" @refresh="refresh" />
     </header>
     <template v-for="(source, index) in [screenshots.state.value, clips.state.value]" :key="index">
       <p v-if="source.error" class="library-notice" role="alert">
-        {{ index ? '录像' : '截图' }}：{{ source.error }} <ExportDiagnosticsButton :id="`album.error.export.${index}`" scope-id="app.shell" :issue-id="source.issueId" /> <LibraryRefresh :id="`album.retry.${index}`" :busy="source.loading" @refresh="index ? clips.refresh() : screenshots.refresh()" />
+        {{ t('library.album.sourceError', { kind: t(index ? 'library.album.clip' : 'library.album.screenshot'), error: source.error }) }} <ExportDiagnosticsButton :id="`album.error.export.${index}`" scope-id="app.shell" :issue-id="source.issueId" /> <LibraryRefresh :id="`album.retry.${index}`" :busy="source.loading" @refresh="index ? clips.refresh() : screenshots.refresh()" />
       </p>
     </template>
     <div class="library-toolbar">
-      <LibrarySelectControl id="album.filter" v-model="filter" label="媒体类型" :options="[{ value: 'all', label: '全部' }, { value: 'screenshot', label: '截图' }, { value: 'clip', label: '录像' }]" /><LibrarySelectControl v-if="!xboxTitleId" id="album.game-filter" v-model="gameFilter" label="相册游戏" :options="gameOptions" /><span class="library-caption">当前时间区间 {{ items.length }} 项 · 按拍摄/上传时间排列</span>
+      <LibrarySelectControl id="album.filter" v-model="filter" :label="t('library.album.mediaType')" :options="mediaTypeOptions" /><LibrarySelectControl v-if="!xboxTitleId" id="album.game-filter" v-model="gameFilter" :label="t('library.album.gameFilter')" :options="gameOptions" /><span class="library-caption">{{ t('library.album.rangeSummary', { count: items.length }) }}</span>
     </div>
     <div class="album-grid">
-      <Focusable v-for="item in visible" :id="`album.${item.kind}.${item.id}`" :key="`${item.kind}:${item.id}`" as="button" type="button" class="album-card" :aria-label="`${item.titleName} ${item.kind === 'clip' ? '录像' : '截图'}`" @click="open(item)">
-        <span class="album-card__media"><RemoteImage class="album-card__art" :src="item.thumbnailUrl" /><span v-if="item.kind === 'clip'" class="album-card__duration">▶ {{ item.durationSeconds ?? '—' }} 秒</span></span><strong>{{ item.titleName }}</strong><span class="library-caption">{{ formatDate(item.capturedAt) }}</span>
+      <Focusable v-for="item in visible" :id="`album.${item.kind}.${item.id}`" :key="`${item.kind}:${item.id}`" as="button" type="button" class="album-card" :aria-label="`${item.titleName} ${t(item.kind === 'clip' ? 'library.album.clip' : 'library.album.screenshot')}`" @click="open(item)">
+        <span class="album-card__media"><RemoteImage class="album-card__art" :src="item.thumbnailUrl" /><span v-if="item.kind === 'clip'" class="album-card__duration">▶ {{ t('library.album.durationSeconds', { seconds: item.durationSeconds ?? '—' }) }}</span></span><strong>{{ item.titleName }}</strong><span class="library-caption">{{ formatDate(item.capturedAt) }}</span>
       </Focusable>
     </div>
     <p v-if="busy" class="library-state" role="status">
-      正在加载截图与录像…
+      {{ t('library.album.loading') }}
     </p><p v-else-if="!visible.length" class="library-state">
-      {{ items.length ? '当前筛选结果为空' : '当前可见的 Xbox 网络相册为空' }}
+      {{ items.length ? t('library.emptyFilter') : t('library.album.empty') }}
     </p>
     <Focusable v-if="moreAvailable" id="album.more" as="button" class="library-control" :busy="busy" @click="more">
-      加载更多
+      {{ t('library.loadMore') }}
     </Focusable>
-    <SettingModalShell :open="!!preview" scope-id="album.preview" :title="preview?.titleName ?? '相册预览'" eyebrow="Xbox 相册" width="min(100%, 1000px)" default-focus-id="album.preview.close" :busy="saveBusy" @close="close">
+    <SettingModalShell :open="!!preview" scope-id="album.preview" :title="preview?.titleName ?? t('library.album.previewTitle')" :eyebrow="t('library.album.aria')" width="min(100%, 1000px)" default-focus-id="album.preview.close" :busy="saveBusy" @close="close">
       <template v-if="preview">
         <AlbumVideoPlayer v-if="preview.kind === 'clip' && preview.url" :src="preview.url" :busy="previewBusy || saveBusy" @error="failed" @operation-error="previewError = $event" /><img v-else-if="preview.url" :key="preview.url" class="album-preview" :src="preview.url" :alt="preview.titleName" @error="failed"><p class="library-copy">
-          {{ preview.kind === 'clip' ? '录像' : '截图' }} · {{ formatDate(preview.capturedAt) }}
+          {{ t(preview.kind === 'clip' ? 'library.album.clip' : 'library.album.screenshot') }} · {{ formatDate(preview.capturedAt) }}
         </p><p v-if="previewError" class="library-notice" role="alert">
           {{ previewError }}
         </p><p v-if="saveMessage" class="library-copy" role="status">
@@ -177,9 +184,9 @@ function openGame() {
       <template #footer>
         <div class="library-actions">
           <LibraryRefresh id="album.preview.refresh" :busy="previewBusy || saveBusy" @refresh="renew" /><Focusable id="album.preview.save" as="button" class="library-control" :busy="saveBusy || previewBusy" @click="save">
-            {{ saveBusy ? '正在保存…' : '保存到本机' }}
+            {{ t(saveBusy ? 'library.album.saving' : 'library.album.saveLocal') }}
           </Focusable><Focusable v-if="preview?.xboxTitleId && !xboxTitleId" id="album.preview.game" as="button" class="library-control" :busy="saveBusy" @click="openGame">
-            查看游戏
+            {{ t('library.album.openGame') }}
           </Focusable>
         </div>
       </template>

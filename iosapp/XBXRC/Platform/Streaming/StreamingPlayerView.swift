@@ -65,6 +65,17 @@ struct StreamingPlayerView: View {
                         .foregroundStyle(.white)
                         .multilineTextAlignment(.center)
                         .padding(.horizontal, 28)
+                    if playerState.isWaitingForConnection {
+                        TimelineView(.periodic(from: .now, by: 1)) { _ in
+                            Text(
+                                appLocalizedFormat(
+                                    "已等待 %@ 秒", locale: locale,
+                                    store.connectionWaitSeconds.formatted(.number.locale(locale)))
+                            )
+                            .appFont(.caption).foregroundStyle(.white.opacity(0.8))
+                            .accessibilityIdentifier("streaming.waiting-elapsed")
+                        }
+                    }
                     if playerState == .preparingAccess || playerState == .creatingSession,
                         let detail = startupProgress?.localizedDetailText(locale: locale)
                     {
@@ -74,6 +85,14 @@ struct StreamingPlayerView: View {
                     if store.canRetry {
                         Button("重新连接") { store.retry() }
                             .buttonStyle(.borderedProminent).tint(AppThemePalette.brand)
+                    }
+                    if playerState.isWaitingForConnection {
+                        Button(
+                            LocalizedStringKey(
+                                startupProgress?.totalWaitSeconds != nil ? "取消排队" : "取消连接")
+                        ) { store.stop() }
+                        .buttonStyle(.bordered).tint(.white)
+                        .accessibilityIdentifier("streaming.cancel-connection")
                     }
                 }
             }
@@ -123,7 +142,7 @@ struct StreamingPlayerView: View {
 
     private var statusText: String {
         if playerState == .preparingAccess || playerState == .creatingSession, let startupProgress {
-            return startupProgress.statusText
+            return startupProgress.loadingStatusText
         }
         return playerState.statusText
     }

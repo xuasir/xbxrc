@@ -1,11 +1,13 @@
 <script setup lang="ts">
 import { computed, nextTick, onActivated, onBeforeUnmount, onDeactivated, onMounted, ref, watch } from 'vue'
 import { useUiMediaMotion } from '@/app/ui-motion'
+import { i18n } from '@/i18n'
 import { navigationEngine } from '@/navigation/core/engine'
 import { Focusable } from '@/navigation/core/vue'
 
 const props = defineProps<{ src: string, busy?: boolean }>()
 const emit = defineEmits<{ error: [], operationError: [message: string] }>()
+const t = (key: string, params?: Record<string, unknown>) => String(i18n.global.t(key, params ?? {}))
 type WebkitDocument = Document & { webkitFullscreenElement?: Element | null, webkitExitFullscreen?: () => Promise<void> | void }
 type WebkitElement = HTMLElement & { webkitRequestFullscreen?: () => Promise<void> | void }
 const scopeId = 'album.preview.video'
@@ -66,7 +68,7 @@ async function togglePlayback() {
   }
   catch {
     if (active && request === playRevision && element === video.value)
-      emit('operationError', '录像暂时无法播放，请刷新资源后重试')
+      emit('operationError', t('library.album.video.playFailed'))
   }
   finally {
     if (active && request === playRevision)
@@ -81,7 +83,7 @@ function seek(delta: number) {
     element.currentTime = Math.min(duration.value, Math.max(0, currentTime.value + delta))
     sync()
   }
-  catch { emit('operationError', '录像进度暂时无法调整，请刷新资源后重试') }
+  catch { emit('operationError', t('library.album.video.seekFailed')) }
 }
 function adjustVolume(delta: number) {
   const element = video.value
@@ -137,7 +139,7 @@ async function leaveFullscreen() {
   }
   catch {
     if (active && request === fullscreenRevision)
-      emit('operationError', '全屏状态暂时无法切换，请重试')
+      emit('operationError', t('library.album.video.fullscreenFailed'))
   }
   finally {
     if (active && request === fullscreenRevision)
@@ -173,7 +175,7 @@ async function toggleFullscreen() {
   }
   catch {
     if (active && request === fullscreenRevision)
-      emit('operationError', '全屏状态暂时无法切换，请重试')
+      emit('operationError', t('library.album.video.fullscreenFailed'))
   }
   finally {
     if (active && request === fullscreenRevision)
@@ -238,29 +240,29 @@ onBeforeUnmount(() => {
     <!-- 所有播放操作由下方的几何导航控件统一提供，鼠标和手柄共用同一操作区。 -->
     <video :key="props.src" ref="video" class="album-video__media" :src="props.src" playsinline preload="metadata" @loadedmetadata="sync" @durationchange="sync" @timeupdate="sync" @volumechange="sync" @play="sync" @pause="sync" @ended="sync" @error="mediaError" />
     <div class="album-video__status library-caption">
-      <span>进度 {{ time(currentTime) }} / {{ time(duration) }}</span><span>音量 {{ muted ? '静音' : `${Math.round(volume * 100)}%` }}</span>
+      <span>{{ t('library.album.video.progress', { current: time(currentTime), duration: time(duration) }) }}</span><span>{{ t('library.album.video.volume', { value: muted ? t('library.album.video.muted') : `${Math.round(volume * 100)}%` }) }}</span>
     </div>
-    <div class="library-actions album-video__actions" aria-label="录像操作">
+    <div class="library-actions album-video__actions" :aria-label="t('library.album.video.controlsAria')">
       <Focusable id="album.preview.play" as="button" class="library-control" :busy="props.busy || playBusy" @click="togglePlayback">
-        {{ playing ? '暂停录像' : '播放录像' }}
+        {{ t(playing ? 'library.album.video.pause' : 'library.album.video.play') }}
       </Focusable>
       <Focusable id="album.preview.rewind" as="button" class="library-control" :disabled="!canSeek" :busy="props.busy" @click="seek(-10)">
-        后退 10 秒
+        {{ t('library.album.video.rewind10') }}
       </Focusable>
       <Focusable id="album.preview.forward" as="button" class="library-control" :disabled="!canSeek" :busy="props.busy" @click="seek(10)">
-        前进 10 秒
+        {{ t('library.album.video.forward10') }}
       </Focusable>
       <Focusable id="album.preview.volume-down" as="button" class="library-control" :busy="props.busy" @click="adjustVolume(-0.1)">
-        音量 −
+        {{ t('library.album.video.volumeDown') }}
       </Focusable>
       <Focusable id="album.preview.volume-up" as="button" class="library-control" :busy="props.busy" @click="adjustVolume(0.1)">
-        音量 +
+        {{ t('library.album.video.volumeUp') }}
       </Focusable>
       <Focusable id="album.preview.mute" as="button" class="library-control" :busy="props.busy" :aria-pressed="muted" @click="toggleMute">
-        {{ muted ? '取消静音' : '静音' }}
+        {{ t(muted ? 'library.album.video.unmute' : 'library.album.video.mute') }}
       </Focusable>
       <Focusable id="album.preview.fullscreen" as="button" class="library-control" :busy="(props.busy && !expanded) || fullscreenBusy" :aria-pressed="expanded" @click="toggleFullscreen">
-        {{ expanded ? '退出全屏' : '全屏查看' }}
+        {{ t(expanded ? 'library.album.video.exitFullscreen' : 'library.album.video.enterFullscreen') }}
       </Focusable>
     </div>
   </div>

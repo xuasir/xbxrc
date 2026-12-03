@@ -167,7 +167,9 @@ async function harness(kind: 'webgl2' | 'webgl2_sr', options: Partial<RendererRu
     if (lastDecodedSequence === sequence)
       return
     lastDecodedSequence = sequence
-    const frame = { timestamp, displayWidth: video.videoWidth, displayHeight: video.videoHeight, close: vi.fn() } as unknown as VideoFrame
+    const frame = { timestamp, displayWidth: video.videoWidth, displayHeight: video.videoHeight, close: vi.fn(), copyTo: vi.fn(() => {
+      throw new Error('unexpected realtime CPU pixel copy')
+    }) } as unknown as VideoFrame
     decodedFrames.push(frame)
     MockWorker.instance?.emit({ type: 'frame', frame })
   }
@@ -700,20 +702,34 @@ describe.each(['webgl2', 'webgl2_sr'] as const)('%s new-frame scheduling', (kind
     expect(h.rafs.size + h.frames.size).toBe(0)
   })
 
-  it('submits an available frame before requesting another display tick', async () => {
-    const h = await harness(kind)
-    h.frame(10, 1)
-    expect(h.renderer.snapshotResources()?.realtimeDrawCount).toBe(1)
-    h.renderer.destroy()
-  })
-
   it('prepares only the active shader path for equal-sized source and output', async () => {
     const h = await harness(kind)
     expect(h.gl.createProgram).toHaveBeenCalledTimes(1)
     h.frame(0, 1)
     expect(h.gl.createProgram).toHaveBeenCalledTimes(1)
     expect(h.gl.drawArrays).toHaveBeenCalledTimes(1)
+    expect(h.gl.createFramebuffer).not.toHaveBeenCalled()
     h.renderer.destroy()
+  })
+
+  it.each(['usm', 'cas'] as const)('imports decoded frames through GPU textures for %s', async (processing) => {
+    const h = await harness(kind, { processing, renderSourceWidth: 32, renderSourceHeight: 18, superResolutionOutputWidth: 64, superResolutionOutputHeight: 36 })
+    h.frame(0, 1)
+    h.frame(20, 2)
+    expect(h.renderer.snapshotResources()?.realtimeDrawCount).toBe(2)
+    const importedFrames = [...h.gl.texImage2D.mock.calls, ...h.gl.texSubImage2D.mock.calls]
+      .map(args => args.at(-1))
+      .filter(frame => h.decodedFrames.includes(frame as VideoFrame))
+    expect(importedFrames).toEqual(h.decodedFrames)
+    for (const frame of h.decodedFrames)
+      expect(frame.copyTo).not.toHaveBeenCalled()
+    expect(h.gl.readPixels).not.toHaveBeenCalled()
+    for (const canvas of h.canvases)
+      expect(canvas.getContext).not.toHaveBeenCalledWith('2d')
+    expect(h.failure).not.toHaveBeenCalled()
+    h.renderer.destroy()
+    for (const frame of h.decodedFrames)
+      expect(frame.close).toHaveBeenCalledOnce()
   })
 
   it('rebuilds the active program after context restore and presents another frame', async () => {

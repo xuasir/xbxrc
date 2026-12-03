@@ -1,14 +1,16 @@
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
 import { Focusable } from '@/navigation/core/vue'
 
 defineProps<{ id: string, label?: string }>()
 defineEmits<{ back: [] }>()
+const { t } = useI18n()
 </script>
 
 <template>
   <Focusable :id="id" as="button" type="button" class="library-back" data-library-entry @click="$emit('back')">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 6-6 6 6 6" /></svg>
-    <span>{{ label || '返回' }}</span>
+    <span>{{ label || t('library.back') }}</span>
   </Focusable>
 </template>
 

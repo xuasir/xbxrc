@@ -1,0 +1,48 @@
+{
+  "task": "2026-12-03-pc-trace-thread-isolation-audit",
+  "date": "2026-12-03",
+  "type": "analysis",
+  "scope": "Browser streaming diagnostics; fixed feature architecture",
+  "sourceSha256": {
+    "src/streaming/runtime/browser-runtime-trace.ts": "10850e8fd0810f594a27d9b7e90bf7d0e880f9e3dda675321c725b4061a4efaa",
+    "src/streaming/runtime/browser-playback-trace.ts": "fc6f68b6e095d0bca9311273109d67cee0341f6281d5c594e664d4d2b812754e",
+    "src/player/app/input/InputService.ts": "f79d9c3699bfdaf5600ea6398d6f9ac458a91b63add42d4254b0e8cf46053816",
+    "src/player/app/input/input-worker-host.ts": "0a3cde694c27a1128716767d62445fa9473539112c8092193244a30347846f0d",
+    "src/player/app/input/input-worker-runtime.ts": "823c4be9c6b09d01fe15113d54d8c32715d9662e80a5126aeb6c4ad0ef6a1eb8",
+    "src/player/infra/render/decoded-video-frame-worker-source.ts": "71930468f22dcd61cd6606e38b5899915d63a60d6e2a68adb28e385853ee538a",
+    "src/player/infra/render/render-worker-frame-source.ts": "03ceefaf1176331f26624623bfb2c87ab37717796d16d39bcf24b4f341baaed9",
+    "src/player/infra/render/render-worker-protocol.ts": "0587037685646f89678ab59fb46ce7b74325e4f5ee7755a26da53e5f1d9a7623",
+    "src/player/infra/render/render-worker-host.ts": "ba22c8a1d55e31738373834edf3a415ae011f1bbbe844cd565ab40d6a92d1197",
+    "src/player/infra/render/render-worker-runtime.ts": "26d131883c1b53419de054635b6ebee3f71e37f719ab2f52f9ea2760989f35a8",
+    "src/player/infra/render/decoded-frame-observer.ts": "3136ad288fc673fe4ff0e100e92de38a34ed24c0f637ce5d7240cbf58a10ed69",
+    "src/player/infra/render/frame-supply-diagnostics.ts": "b9487f7226dac8a63bc029ac63ab8e0f3e0eade4e75130a3f2e2bba96c9caa7a",
+    "src/shared/latency-window.ts": "cd3b5e6496fc1225685c7abd6fc1de5be93747c1e70b34835b4e3ce81dde4886",
+    "src-tauri/src/mods/runtime_trace/service.rs": "5c825e1284a188a956cc635c36974234b9108bbf8da8f3c7bd703f9ae00830c9",
+    "src-tauri/src/mods/runtime_trace/writer.rs": "84b8407f2d79e960a737dbc5b1000ae29affd5bca84d918e135abac261b4d2b7",
+    "src-tauri/src/mods/runtime_trace/runtime_state.rs": "6e711b7d6b78d396975684ee9be5ee7b7ae8c3423e39dd51b94a539e6a8d67f0",
+    "src-tauri/src/mods/runtime_trace/rpc.rs": "3d916a140d8164bb16c7117bf380f089763cfdda7236aacd20ffab93bf68331f",
+    "src/streaming/runtime/browser-runtime-trace.test.ts": "9c839a7e1283c54b060cb5efc853704b3865ff3b99d1fb5979a12423cc8db155",
+    "src/streaming/runtime/production-trace-budget.test.ts": "45273f0a848479d19b5cc9f62c43973c155d7ad08075533a476fa5e168a74685"
+  },
+  "runtimeSourceChanged": false,
+  "logSource": "runtime-logs/runtime-trace-1796204585244-1.jsonl",
+  "logSha256": "e442ede91eafd5be23fe433f8af8d1a78a6effb2e7cc7f6b88aa079f4fd3b78a",
+  "validation": {
+    "files": 2,
+    "tests": 9,
+    "runs": 1,
+    "metadataMicrobenchmarkRuns": 1,
+    "commandsExited": true,
+    "command": "PRODUCTION_TRACE_VERIFY_COST=1 PRODUCTION_TRACE_METRICS_PATH=<task-temp>/production-cost.json pnpm exec vitest run src/streaming/runtime/browser-runtime-trace.test.ts src/streaming/runtime/production-trace-budget.test.ts --maxWorkers=1",
+    "testExitCode": 0,
+    "metadataExitCode": 0,
+    "runtime": "Node v24.21.0",
+    "measurementScope": "Node V8 controlled cost only; no WKWebView/JSC, IPC, structured-clone, GPU or OS scheduling proof"
+  },
+  "evidenceSha256": {
+    "tests.log": "ed8917794238dad9d7e778a5dda81c74975e7a15bb7c6d968fa727ec1bfbe2ff",
+    "production-cost.json": "8e991b4ce1f218eac16adc4b789c68423c95bf475412176a38abc34f63c67ac0",
+    "metadata-cost.json": "c377d37656314e4d69a70f628a434c6019c7c5f388dce6ce759ed31cd1c59d44",
+    "log-facts.json": "7a50a3a9a0a971511eebe63712dad95434d8855982e7685a8a7912d0928f2f66"
+  }
+}

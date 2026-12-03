@@ -1,0 +1,73 @@
+{
+  "task": "2026-12-02-pc-latency-tail-followup",
+  "date": "2026-12-02",
+  "status": "Validation Pending",
+  "baseline": {
+    "trace": "runtime-logs/runtime-trace-1796204585244-1.jsonl",
+    "sha256": "e442ede91eafd5be23fe433f8af8d1a78a6effb2e7cc7f6b88aa079f4fd3b78a",
+    "build": "98d563a7",
+    "coveredSeconds": 46.872
+  },
+  "validation": {
+    "frontendFiles": 7,
+    "frontendTests": 97,
+    "rustTests": 41,
+    "audioTests": 8,
+    "testRunsPerSuite": 1,
+    "commands": [
+      {
+        "command": "cargo fmt --all",
+        "exitCode": 0,
+        "log": "fmt.log"
+      },
+      {
+        "command": "pnpm lint:fix",
+        "exitCode": 1,
+        "log": "lint-initial-diagnostic.log",
+        "diagnostic": "two new fixture lines contained multiple statements"
+      },
+      {
+        "command": "pnpm lint:fix",
+        "exitCode": 0,
+        "log": "lint.log"
+      },
+      {
+        "command": "pnpm exec vitest run src/shared/gamepad/browser-backend.test.ts src/shared/gamepad/input-controller.test.ts src/player/infra/render/frame-delivery-budget.test.ts src/player/infra/render/decoded-video-frame-reader.test.ts src/player/infra/render/render-worker-frame-source.test.ts src/player/infra/webrtc/audio-buffer-target.test.ts src/player/app/media/audio-playback.test.ts",
+        "exitCode": 0,
+        "log": "frontend-tests.log"
+      },
+      {
+        "command": "cargo test --offline --locked -p xbox-streaming --lib session::recovery::",
+        "exitCode": 0,
+        "log": "rust-tests.log"
+      },
+      {
+        "command": "pnpm typecheck",
+        "exitCode": 0,
+        "log": "typecheck.log"
+      }
+    ]
+  },
+  "sourceSha256": {
+    "src/shared/gamepad/browser-backend.ts": "35c98f16c979e7c9666164a04e7fc17f08192581129aae888cefcdec69c39b21",
+    "src/shared/gamepad/browser-backend.test.ts": "d4e80ed00d163ff00ad0cfd4e41ea459aebdf8b3efccdbdccf81585276bd59e7",
+    "src/player/infra/render/frame-delivery-budget.ts": "de8f680efd58d84be2c095e6622e7088ced4cf8ba49f40d8f997543089dabb43",
+    "src/player/infra/render/frame-delivery-budget.test.ts": "1f0431b138623ef060cdbce70bdf92beb732e8d3f8900c28fff636bcc0f30d43",
+    "src/player/infra/render/decoded-frame-observer.ts": "3136ad288fc673fe4ff0e100e92de38a34ed24c0f637ce5d7240cbf58a10ed69",
+    "src/player/infra/render/decoded-video-frame-reader.test.ts": "587602e7145a2c3c2eab5ddcbff0e0e1de6e169dc7c241543339a811262471b5",
+    "crates/xbox-streaming/src/session/recovery/audio.rs": "89cb0e97367833b153f6c45d2457844424160a50cac4429fcc49e23af8683945",
+    "crates/xbox-streaming/src/session/recovery/audio.test.rs": "260b509ae39e9f0e2caf1ca791d6cb4c6df3b2977bbc9259af11505b0dd78551"
+  },
+  "evidenceSha256": {
+    "fmt.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "lint.log": "af96fb4719e5f2363e9cfe2217ae9b8742a397194be30b372eeca0bcd2f8d237",
+    "lint-initial-diagnostic.log": "d20e4e97a36e98135d88f7d0eef43008ac62b4055a1be593f15d362a03a63be7",
+    "typecheck.log": "aacdfedc485449151e8f0cedfb8264a7d15047256a7b3c3a4a9e848e28e7b178",
+    "frontend-tests.log": "366f6f69400f4eb49b6dc78fb90b4f97250393e46b265512f96653d6cadcf072",
+    "rust-tests.log": "c9efc92941f70cb983699fc2fb843e7160cb9d2e0bbfe786dd00d60c62a7836a"
+  },
+  "limits": [
+    "physical gamepad response and submit/present latency require fresh device evidence",
+    "duration availability and audio minimum adaptation require fresh device evidence"
+  ]
+}

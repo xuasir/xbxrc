@@ -181,7 +181,7 @@ const testState = vi.hoisted(() => {
       gamepad: {
       },
       runtimeTrace: {
-        recordEvent: vi.fn(async (_entry: { event?: string, payload?: unknown }) => ({ accepted: true, disposition: 'enqueued' })),
+        recordEvent: vi.fn(async (_entry: { event?: string, payload?: unknown }) => ({ accepted: true, disposition: 'enqueued' as const })),
         getPolicy: vi.fn(async () => {
           const config = await testState.rpc.config.get()
           return { profile: config.runtime_trace_mode, generation: 1, productionContractVersion: 1, budget: { maxInFlight: 4, maxPendingRows: 32, maxPendingBytes: 262144, normalBytesPerMinute: 327680, inputBytesPerMinute: 65536, anomalyBytesPerMinute: 131072 }, events: productionTraceEvents }
@@ -226,6 +226,19 @@ const testState = vi.hoisted(() => {
 vi.mock('../../player', () => ({
   PlayerClient: testState.MockPlayerClient,
 }))
+
+vi.mock('../../services/runtime-trace', async () => {
+  const { createRuntimeTraceTransport } = await import('../../shared/diagnostics/runtime-trace-transport')
+  return {
+    configureRuntimeTraceTransport: () => {},
+    runtimeTraceTransport: createRuntimeTraceTransport({
+      batchRows: 1,
+      batchDelayMs: 0,
+      ordered: false,
+      writeBatch: async ({ records }) => ({ results: await Promise.all(records.map(entry => testState.rpc.runtimeTrace.recordEvent(entry))) }),
+    }),
+  }
+})
 
 vi.mock('../../services/rpc', () => ({
   rpc: testState.rpc,

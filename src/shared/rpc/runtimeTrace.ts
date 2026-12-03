@@ -22,6 +22,9 @@ export interface RuntimeTraceAckResult {
   disposition: 'enqueued' | 'buffered' | 'filtered' | 'queueFull' | 'rowOversized' | 'writerUnavailable'
 }
 
+export interface RuntimeTraceRecordBatchParams { records: RuntimeTraceRecordEventParams[] }
+export interface RuntimeTraceRecordBatchResult { results: RuntimeTraceAckResult[] }
+
 export interface RuntimeTraceEventDescriptor {
   event: string
   category: NonNullable<RuntimeTraceRecordEventParams['category']>
@@ -36,6 +39,16 @@ export interface RuntimeTraceProducerPolicy {
   productionContractVersion: number
   generation?: number
   budget: { maxInFlight: number, maxPendingRows: number, maxPendingBytes: number, normalBytesPerMinute: number, inputBytesPerMinute: number, anomalyBytesPerMinute: number }
+  transport?: {
+    maxInFlight: number
+    maxOutstandingRows: number
+    maxOutstandingBytes: number
+    maxBatchRows: number
+    maxBatchBytes: number
+    batchDelayMs: number
+    timeoutMs: number
+    producers: Record<string, { maxPendingRows: number, maxPendingBytes: number, maxOutstandingRows: number }>
+  }
   events: RuntimeTraceEventDescriptor[]
 }
 

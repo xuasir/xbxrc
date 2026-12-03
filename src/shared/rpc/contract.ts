@@ -11,6 +11,8 @@ import type {
   RuntimeTraceExport,
   RuntimeTraceFlushResult,
   RuntimeTraceProducerPolicy,
+  RuntimeTraceRecordBatchParams,
+  RuntimeTraceRecordBatchResult,
   RuntimeTraceRecordEventParams,
   RuntimeTraceStatus,
 } from './runtimeTrace'
@@ -207,6 +209,7 @@ export interface XBoxRpcSchema {
     openDevTools: RpcMethod<void, void>
     openLogDirectory: RpcMethod<void, void>
     recordEvent: RpcMethod<RuntimeTraceRecordEventParams, RuntimeTraceAckResult>
+    recordBatch: RpcMethod<RuntimeTraceRecordBatchParams, RuntimeTraceRecordBatchResult>
     getPolicy: RpcMethod<void, RuntimeTraceProducerPolicy>
     flush: RpcMethod<void, RuntimeTraceFlushResult>
     getStatus: RpcMethod<void, RuntimeTraceStatus>

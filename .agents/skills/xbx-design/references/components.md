@@ -1,187 +1,92 @@
 # XBX Design System — Components
 
-Patterns extracted from real implementations in `src/components/`. Always read the source file before creating a variant.
+Live component patterns extracted from `src/components/` and `src/pages/`. Always read the source file before creating variants.
 
 ---
 
-## 1. CARDS
-
-### GameCard (`src/components/common/GameCard.vue`)
-
-Square card with image fill + title overlay at bottom.
-
-**Key pattern:**
-- Size: `var(--ui-game-card-size)` (176px → 152px → 140px by density)
-- Border: `1px solid color-mix(in srgb, var(--color-border-subtle) 86%, ...)`
-- Hover: `filter: brightness(1.03)`
-- Focus: `background: var(--color-focus-bg)` + `box-shadow: var(--shadow-xbox-focus)` + `transform: scale(1.02)`
-
-### ConsoleStatusCard (`src/components/common/ConsoleStatusCard.vue`)
-
-Vertical card: image top, text stack below.
-
-**Key pattern:**
-- Width: `clamp(var(--ui-console-card-min-width), 24vw, var(--ui-console-card-width))`
-- Focus: `background: var(--color-focus-bg-strong)` + cascade color to all children
-- Shadow: `box-shadow: var(--ui-shadow-floating)` at rest, `var(--shadow-xbox-focus)` on focus
-
----
-
-## 2. SETTINGS ROWS
-
-### SettingToggleRow (`src/components/settings/SettingToggleRow.vue`)
-
-Full-width button with label left, toggle switch right.
-
-**Key pattern:**
-- Border: `2px solid transparent` at rest, `border-color: var(--color-focus-ring)` on focus
-- Track: `var(--ui-settings-toggle-track-width)` × `var(--ui-settings-toggle-track-height)`
-- Active track: `background: var(--brand-primary)`, `border-color: transparent`
-- Thumb: `transform: translate(var(--ui-settings-toggle-thumb-offset), -50%)` when active
-
-### SettingInlineSingleSelect (`src/components/settings/SettingInlineSingleSelect.vue`)
-
-Segmented control below a setting row.
-
-**Key pattern:**
-- Margin: `margin-top: -8px` to eat the section gap
-- Rail: `display: flex`, `gap: 6px`, `padding: 6px`
-- Selected segment: `background: var(--brand-primary)` + green glow shadow
-- Focus: `border-color: var(--color-focus-ring)` + `transform: scale(1.02)`
-
----
-
-## 3. OVERLAYS
-
-### StreamActionSheet (`src/components/stream/StreamActionSheet.vue`)
-
-Fixed layer, slides from left.
-
-**Key pattern:**
-- Layer: `position: fixed; inset: 0; z-index: var(--z-overlay)`
-- Backdrop: `background: var(--ui-scrim-bg)`
-- Panel: `width: min(calc(100vw - 48px), 340px)`, `border-radius: 16px`
-- Animation: panel `transform: translateX(calc(-100% - 48px))` for enter/leave
-- Eyebrow: `font-size: 13px`, `font-weight: 700`, `letter-spacing: 0.12em`, `text-transform: uppercase`
-
-### UserProfileMenu (`src/components/navigation/UserProfileMenu.vue`)
-
-Slides from right, similar structure.
-
-**Key pattern:**
-- Panel slides from right: `transform: translateX(calc(100% + 48px))`
-- At narrow density: `:global(html[data-ui-density='narrow']) .user-menu-anchor { left: 24px; }`
-
----
-
-## 4. NAVIGATION
+## 1. SHELL & NAVIGATION
 
 ### TopNavBar (`src/components/navigation/TopNavBar.vue`)
+Two-region chrome rendered via `display: contents` inside the `AppShellLayout` CSS Grid:
+- **Top header (`grid-row: 1`, `52px`, `data-tauri-drag-region`)**: Brand button (`XBXRC`), active page context breadcrumb, right-aligned round profile avatar.
+- **Left vertical Dock (`grid-column: 1`, `72px`)**: Primary play group (`xhome`, `xcloud`) + personal/device group (`my`, `controller` with `5px` connected dot, `setting`).
+- **Narrow (`<= 700px`)**: Dock transforms into a frosted bottom tab bar (`backdrop-filter: blur(24px) saturate(140%)`).
+- **Inert support**: Accepts `inert` prop and binds it directly to `<header>` and `<nav>` whenever any overlay/modal is open.
 
-Horizontal flex: left | center | right groups.
+### ShellActionHints (`src/components/layout/ShellActionHints.vue`)
+Bottom footer hint bar (`grid-column: 2; grid-row: 3`):
+- **Dual-mode awareness**: Tracks recent input modality (`pointer` vs `nav`) and `hasGamepad`. In quiet pointer mode (mouse active, no gamepad, no overlay/lock/error), enters `.shell-hints--quiet` (`min-height: 28px; opacity: 0.55`) to return vertical breathing room; switches back to full `48px` height immediately on gamepad or keyboard arrow/Tab/Escape input.
+- **Status & error visibility**: Regular status stays visually hidden (`sr-only` with `role="status"`), while `error` state becomes visible inline in `--color-danger` (`role="alert"`).
 
-**Key pattern:**
-- Icon buttons: circular, `--ui-size-control-lg`, `border-radius: 999px`
-- Active state: `background: var(--color-state-selected)`
+### FocusFlowLayer (`src/components/navigation/FocusFlowLayer.vue`)
+Teleported fixed layer (`z-index: calc(var(--z-toast) - 1)`) that glides a conic-gradient focus ring across focused nodes (`data-ui-focus-flow="true"` suppresses per-element `::before` while active).
 
-### SpatialNavTabs (`src/components/navigation/SpatialNavTabs.vue`)
-
-Horizontal button list with animated underline.
-
-**Key pattern:**
-- Underline: `::after` pseudo-element, `height: var(--ui-tabs-underline-height)`
-- Active: `opacity: 1` on `::after`, `color: var(--color-text-primary)`
-- Focus: `background: var(--color-focus-bg)` + `box-shadow: var(--shadow-xbox-focus)`
+### SettingSidebar (`src/pages/settings/SettingSidebar.vue`)
+Shared left category sidebar for `Setting`, `Controller`, `My`, `GameDetail`, and `FriendDetail`:
+- Sidebar title uses `<p class="setting-sidebar__title" role="heading" aria-level="2">` (`--ui-text-title-md`, semibold) so the right content pane owns the single page `<h1>`.
+- Active tab shows `--ui-choice-selected-bg` + `3px` `--ui-status-positive` left indicator (switches to bottom indicator at `<= 600px`).
 
 ---
 
-## 5. LISTS / RAILS
+## 2. CARDS & CATALOG
+
+### GameCard (`src/components/common/GameCard.vue`)
+Square artwork tile (`var(--ui-game-card-size)`, `border-radius: var(--ui-game-card-radius)`):
+- Bottom gradient title overlay (`--color-text-on-media`) + optional top-left badge (`--ui-media-badge-bg`) + optional top-right quick action circles (`play` / `favorite`, `32px`).
+- **Overlay decluttering**: Quick action icons default to `opacity: 0` to keep cover art unobstructed, revealing (`opacity: 1`) on `:hover`, `:focus-within`, `:has([data-focused='true'])`, `.game-card__icon--active`, or `[aria-busy='true']` — keeping DOM hitboxes intact for spatial navigation.
+- Uses `--ui-media-*` semantic tokens exclusively.
+
+### ConsoleStatusCard (`src/components/common/ConsoleStatusCard.vue`)
+Compact horizontal glass selector tile (`--ui-material-glass`, `--ui-radius-lg`, `min-height: 80px`) used below the Home hero when multiple consoles exist:
+- Selected state (`aria-pressed="true"`): `--ui-choice-selected-bg` + `--ui-choice-selected-border`.
+- Hover: `--ui-material-hover`. Focus: `box-shadow: var(--shadow-xbox-focus)`.
 
 ### HorizontalListRail (`src/components/common/HorizontalListRail.vue`)
-
-Horizontal scroll container with auto-scroll to focused item.
-
-**Key pattern:**
-- Viewport: `overflow-x: auto`, `overflow-y: visible`, `scroll-snap-type: x mandatory`
-- Scroller: `display: flex`, `gap: var(--shelf-row-gap)`, `min-width: max-content`
-- Children: `scroll-snap-align: start`
-- Use `MutationObserver` to watch `data-focused` and call `scrollIntoView({ behavior: 'smooth', inline: 'nearest' })`
+Horizontal scroll rail (`overflow-x: auto`, `scroll-snap-type: x mandatory`, scrollbar hidden via `base.css`). Paired with `CloudCatalogWindow` for virtualized rendering in `XCloud.vue`.
 
 ---
 
-## 6. LOADING / EMPTY STATES
+## 3. SETTINGS & INPUT CONTROLS
 
-### BrandedLoading (`src/components/common/BrandedLoading.vue`)
+### SettingRow / SettingToggleRow (`src/components/settings/SettingRow.vue`, `setting-row.css`)
+- Full-width focusable rows (`min-height: 52px`, `border-radius: var(--ui-radius-md)`, `background: var(--ui-settings-item-bg)`).
+- Shows label, description, optional effect timing badge (`--ui-settings-effect-size: 12px`), and right-aligned value/chevron or toggle switch.
+- Hover: `--ui-material-hover`; Focus: `--ui-material-selected` + `--shadow-xbox-focus`.
 
-Animated ring + logo with optional label.
-
-**Key pattern:**
-- Sizes: `xs` / `sm` / `md` / `lg` / `xl` via CSS custom properties
-- Ring: `conic-gradient` with `mask-composite: exclude`
-- Aura: `radial-gradient` with `color-mix()` for brand green glow
-- Animation: `ring-rotate 1.2s cubic-bezier(0.4, 0, 0.2, 1) infinite`
+### SettingInputControl (`src/components/settings/SettingInputControl.vue`)
+- Wraps a `Focusable` native `<input>` with an on-demand `SettingKeyboardSheet` for gamepad text entry.
+- In keyboard-emulated gamepad mode (`controlSource === 'keyboard'`), uses `readonly` during spatial navigation so directional keys do not get trapped; `pointerdown` switches to direct editing, and `Escape` / `nav-back` exits editing (protected by `navigation-controls.test.ts`).
 
 ---
 
-## 7. MODALS
+## 4. OVERLAYS & MODALS
 
 ### SettingModalShell (`src/components/settings/SettingModalShell.vue`)
+Centered modal shell (`Teleport to="body"`, `z-index: var(--z-modal)`):
+- Wraps panel in `UiMotionTransition kind="overlay"` and `FocusScope` (`trap`, `restore-focus`).
+- Panel uses `--ui-settings-glass-overlay-bg`, `backdrop-filter: blur(var(--ui-settings-glass-blur))`, `border-radius: var(--ui-radius-panel)` (`10px`), `box-shadow: var(--ui-shadow-material)`.
+- Registers with `useShellOverlayHints` so `AppShellLayout` automatically sets `inert` on underlying chrome and updates footer hints.
+- Nested modals automatically dim/hide lower `.setting-modal-shell` panels via `:has(~ .setting-modal-shell)`.
 
-Centered modal with backdrop, uses `Teleport to="body"`.
+### UserProfileMenu (`src/components/navigation/UserProfileMenu.vue`)
+Top-right popover (`Teleport to="body"`, `z-index: var(--z-overlay)`, `UiMotionTransition kind="overlay"`):
+- Glass panel (`width: min(calc(100vw - 32px), 320px)`, `border-radius: var(--ui-radius-panel)`).
+- Logout action uses a `18×18px` inline CSS spinner (`.user-menu__logout-spinner`) matching the `18px` exit icon so loading never shifts button height.
 
-**Key pattern:**
-- Layer: `position: fixed; inset: 0; z-index: var(--z-modal)`
-- Panel: `padding: var(--ui-settings-modal-panel-padding)`, `gap: var(--ui-space-lg)`
-- Eyebrow: `font-size: 12px`, `color: var(--brand-primary)`
-- Animation: layer opacity `300ms`, panel `transform: scale(0.95)` → `scale(1)` at `400ms`
+### StreamActionSheet (`src/components/stream/StreamActionSheet.vue`)
+Left-docked stream menu (`z-index: var(--z-overlay)`, `width: min(calc(100vw - 48px), 340px)`, `border-radius: var(--ui-radius-panel)`):
+- Header, error banner, and hint copy share consistent `16px` horizontal inset.
+- Items (`min-height: 52px`, `font-weight: var(--ui-font-weight-semibold)`) implement both `:hover:not(:disabled)` (`--ui-material-hover`) and `[data-focused='true']` (`--color-focus-bg-strong` + `--shadow-xbox-focus`).
 
 ---
 
-## COMMON PATTERNS
+## 5. LOADING, LOGIN & DETAIL PATTERNS
 
-### Focus State (Universal)
+### BrandedLoading (`src/components/common/BrandedLoading.vue`)
+Brand loading indicator (`xs` / `sm` / `md` / `lg` / `xl`) with rotating conic ring and breathing Xbox glyph. Use for page/overlay loading states; do **not** squeeze `xs` (`32px`) inside `18px` inline button icon slots.
 
-```css
-.component[data-focused='true'] {
-  background: var(--color-focus-bg-strong);
-  color: var(--ui-focus-text);
-  box-shadow: var(--shadow-xbox-focus);
-  transform: scale(1.02); /* optional */
-  z-index: 10;
-}
+### Login (`src/pages/Login.vue`)
+Plain-layout entry screen featuring centered XBXRC logo + `<h1>` brand title, status/sign-in CTA, and top-right quick toggles for language (`EN` / `中文`) and theme (`Dark` / `Light`) persisted via `rpc.config.set({ patch: ... })`.
 
-/* Cascade to children */
-.component[data-focused='true'] .component__label {
-  color: var(--ui-focus-text);
-}
-```
-
-### Transition (Universal)
-
-```css
-transition:
-  border-color var(--ui-motion-fast),
-  background-color var(--ui-motion-fast),
-  box-shadow var(--ui-motion-fast),
-  transform var(--ui-motion-fast);
-```
-
-### Overlay Animation (Universal)
-
-```css
-/* Layer */
-.overlay-transition-enter-active,
-.overlay-transition-leave-active {
-  transition: opacity 250ms ease;
-}
-
-/* Panel */
-.overlay-transition-enter-active .panel,
-.overlay-transition-leave-active .panel {
-  transition: transform 350ms cubic-bezier(0.2, 0, 0, 1);
-}
-
-.overlay-transition-enter-from .panel {
-  transform: translateX(calc(-100% - 48px)); /* or translateY, scale, etc. */
-}
-```
+### CloudGameDetail (`src/pages/CloudGameDetail.vue`)
+Full-bleed media hero (`--ui-radius-panel`, `--ui-media-hero-shade`, `--btn-primary-bg` play CTA) + two-column body with `--ui-material-glass` info cards, `≥ 12px` tables/facts, `--color-danger` error banner, `useShellPageHints` reporting, and screenshot preview modal supporting keyboard `ArrowLeft`/`ArrowRight` and gamepad `LB`/`RB`.

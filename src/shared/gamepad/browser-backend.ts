@@ -36,6 +36,7 @@ export interface BrowserInputEnvironment {
   now: () => number
   startTimer?: (callback: () => void, intervalMs: number) => ReturnType<typeof setInterval>
   stopTimer?: (id: ReturnType<typeof setInterval>) => void
+  subscribeDeviceChanges?: (callback: () => void) => () => void
 }
 
 const SAMPLE_INTERVAL_MS = 4
@@ -113,6 +114,8 @@ export class BrowserGamepadBackend implements GamepadBackend {
   private listener: ((snapshot: GamepadSnapshot) => void) | undefined
   private frame: number | undefined
   private timer?: ReturnType<typeof setInterval>
+  private timerIntervalMs?: number
+  private disposeDeviceChanges?: () => void
   private lastPublished?: GamepadSnapshot
   private sequence = 0
   private deviceGeneration = 0
@@ -136,6 +139,14 @@ export class BrowserGamepadBackend implements GamepadBackend {
     now: () => performance.now(),
     startTimer: (callback, intervalMs) => setInterval(callback, intervalMs),
     stopTimer: id => clearInterval(id),
+    subscribeDeviceChanges: (callback) => {
+      window.addEventListener('gamepadconnected', callback)
+      window.addEventListener('gamepaddisconnected', callback)
+      return () => {
+        window.removeEventListener('gamepadconnected', callback)
+        window.removeEventListener('gamepaddisconnected', callback)
+      }
+    },
   }) {}
 
   async start(onSnapshot: (snapshot: GamepadSnapshot) => void): Promise<void> {
@@ -152,6 +163,10 @@ export class BrowserGamepadBackend implements GamepadBackend {
     this.readCost.reset()
     this.dispatchCost.reset()
     const generation = ++this.generation
+    this.disposeDeviceChanges = this.environment.subscribeDeviceChanges?.(() => {
+      if (generation === this.generation && this.listener)
+        this.sample(true)
+    })
     const tick = () => {
       if (generation !== this.generation || !this.listener)
         return
@@ -165,31 +180,30 @@ export class BrowserGamepadBackend implements GamepadBackend {
       }
     }
     tick()
-    // rAF 与定时器共用同一设备源；补采缩小短按窗口，相同状态只发布心跳。
-    if (generation === this.generation && this.listener) {
-      this.timer = this.environment.startTimer?.(() => {
-        if (generation === this.generation && this.listener)
-          this.sample()
-      }, SAMPLE_INTERVAL_MS)
-    }
   }
 
   async stop(): Promise<void> {
     ++this.generation
     this.listener = undefined
+    this.disposeDeviceChanges?.()
+    this.disposeDeviceChanges = undefined
     if (this.frame !== undefined)
       this.environment.cancelFrame(this.frame)
     this.frame = undefined
     if (this.timer !== undefined)
       this.environment.stopTimer?.(this.timer)
     this.timer = undefined
+    this.timerIntervalMs = undefined
     const stopping = [...this.devices.values()].map(device => this.stopRumble(device.id))
     this.devices.clear()
     await Promise.all(stopping)
   }
 
-  private sample(): void {
+  private sample(force = false): void {
     const observedAt = this.environment.now()
+    // 空设备保留100ms探测和心跳；热插拔事件即时读取，实体设备恢复4ms补采。
+    if (!force && this.timerIntervalMs === SNAPSHOT_HEARTBEAT_MS && this.lastSampleAt !== undefined && observedAt - this.lastSampleAt < SNAPSHOT_HEARTBEAT_MS)
+      return
     if (this.lastSampleAt !== undefined)
       this.sampleGap.record(observedAt - this.lastSampleAt)
     this.lastSampleAt = observedAt
@@ -253,6 +267,7 @@ export class BrowserGamepadBackend implements GamepadBackend {
       this.devices.clear()
     }
     this.readCost.record(this.environment.now() - observedAt)
+    this.syncTimer()
     if (!changed && error === this.lastPublished?.error && observedAt - this.lastPublished.observedAt < SNAPSHOT_HEARTBEAT_MS)
       return
     this.publishedCount++
@@ -274,6 +289,22 @@ export class BrowserGamepadBackend implements GamepadBackend {
     const dispatchStartedAt = this.environment.now()
     this.listener?.(snapshot)
     this.dispatchCost.record(this.environment.now() - dispatchStartedAt)
+  }
+
+  private syncTimer(): void {
+    if (!this.listener || !this.environment.startTimer)
+      return
+    const intervalMs = this.devices.size ? SAMPLE_INTERVAL_MS : SNAPSHOT_HEARTBEAT_MS
+    if (this.timer !== undefined && this.timerIntervalMs === intervalMs)
+      return
+    if (this.timer !== undefined)
+      this.environment.stopTimer?.(this.timer)
+    const generation = this.generation
+    this.timerIntervalMs = intervalMs
+    this.timer = this.environment.startTimer(() => {
+      if (generation === this.generation && this.listener)
+        this.sample()
+    }, intervalMs)
   }
 
   async rumble(deviceId: string, effect: GamepadRumbleEffectDto): Promise<RumbleResult> {

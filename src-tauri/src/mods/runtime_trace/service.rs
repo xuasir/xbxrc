@@ -1,6 +1,6 @@
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicU64, Ordering};
-use std::sync::{Arc, Mutex, OnceLock};
+use std::sync::{Arc, Mutex, OnceLock, RwLock};
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use serde::Serialize;
@@ -84,6 +84,7 @@ pub struct RuntimeTraceRecorder {
     trace_run_id: String,
     inner: Mutex<TraceInner>,
     configuration: Mutex<()>,
+    publication: RwLock<()>,
     writer: WriterHandle,
     diagnostics: Mutex<DiagnosticState>,
     export_guard: Mutex<()>,
@@ -135,6 +136,7 @@ impl RuntimeTraceRecorder {
                 generation: 0,
             }),
             configuration: Mutex::new(()),
+            publication: RwLock::new(()),
             writer,
             diagnostics: Mutex::new(DiagnosticState::new(index)),
             export_guard: Mutex::new(()),
@@ -158,6 +160,10 @@ impl RuntimeTraceRecorder {
             .lock()
             .map_err(|e| std::io::Error::other(e.to_string()))?;
         let (previous, response) = {
+            let _publication = self
+                .publication
+                .write()
+                .map_err(|e| std::io::Error::other(e.to_string()))?;
             let mut inner = self
                 .inner
                 .lock()
@@ -193,6 +199,10 @@ impl RuntimeTraceRecorder {
             .map_err(|error| std::io::Error::other(error.to_string()))
             .and_then(|result| result);
         if result.is_err() {
+            let _publication = self
+                .publication
+                .write()
+                .map_err(|e| std::io::Error::other(e.to_string()))?;
             if let Ok(mut inner) = self.inner.lock() {
                 *inner = previous;
             }
@@ -480,6 +490,10 @@ impl RuntimeTraceRecorder {
     }
 
     fn replay_context(&self, rows: Vec<BufferedRow>) {
+        let _publication = self
+            .publication
+            .read()
+            .unwrap_or_else(|error| error.into_inner());
         let generation = self.inner.lock().map(|inner| inner.generation).unwrap_or(0);
         let mut lost = 0;
         for row in rows {
@@ -757,8 +771,13 @@ impl RuntimeTraceRecorder {
             );
         }
         let now = now_ms();
-        let Ok(inner) = self.inner.lock() else {
+        // 配置只能在本次入队完成后切代；编码与诊断上下文操作释放inner独占锁。
+        let Ok(_publication) = self.publication.read() else {
             return TraceRecordDisposition::WriterUnavailable;
+        };
+        let inner = match self.inner.lock() {
+            Ok(inner) => inner.clone(),
+            Err(_) => return TraceRecordDisposition::WriterUnavailable,
         };
         let metadata = trace_contract::metadata(event, &payload).unwrap_or(metadata);
         if inner.profile == RuntimeTraceProfile::Off
@@ -904,6 +923,69 @@ mod tests {
         assert_eq!(alpha["traceProfile"], "dev");
         assert_eq!(alpha["dimension"], "core");
         assert_eq!(alpha["importance"], "key");
+    }
+
+    #[test]
+    fn concurrent_publication_preserves_all_rows_across_configuration_generations() {
+        let recorder = Arc::new(RuntimeTraceRecorder::new_with_mode("dev").unwrap());
+        std::thread::scope(|scope| {
+            for producer in 0..4 {
+                let recorder = recorder.clone();
+                scope.spawn(move || {
+                    for sequence in 0..100 {
+                        recorder.record_event(
+                            "test",
+                            "publicationFixture",
+                            None,
+                            json!({"producer":producer,"sequence":sequence}),
+                        );
+                    }
+                });
+            }
+            let recorder = recorder.clone();
+            scope.spawn(move || {
+                for iteration in 0..8 {
+                    recorder
+                        .apply_trace_config(
+                            "dev",
+                            Some(if iteration % 2 == 0 {
+                                "all"
+                            } else {
+                                "core,frontend"
+                            }),
+                        )
+                        .unwrap();
+                }
+            });
+        });
+        recorder.flush();
+        let mut rows = Vec::new();
+        for entry in fs::read_dir(&recorder.root).unwrap().flatten() {
+            if entry
+                .path()
+                .extension()
+                .is_some_and(|extension| extension == "jsonl")
+            {
+                rows.extend(
+                    fs::read_to_string(entry.path())
+                        .unwrap()
+                        .lines()
+                        .filter_map(|line| serde_json::from_str::<Value>(line).ok())
+                        .filter(|row| row["event"] == "publicationFixture"),
+                );
+            }
+        }
+        assert_eq!(rows.len(), 400);
+        rows.sort_by_key(|row| row["seq"].as_u64().unwrap());
+        for producer in 0..4 {
+            let sequences = rows
+                .iter()
+                .filter(|row| row["payload"]["producer"] == producer)
+                .map(|row| row["payload"]["sequence"].as_u64().unwrap())
+                .collect::<Vec<_>>();
+            assert_eq!(sequences, (0..100).collect::<Vec<_>>());
+        }
+        assert_eq!(recorder.writer.snapshot()["configurationDropped"], 0);
     }
 
     #[test]

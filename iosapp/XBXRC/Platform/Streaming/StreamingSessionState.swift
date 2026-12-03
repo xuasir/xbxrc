@@ -12,19 +12,11 @@ struct StreamingPlaybackReadiness: Equatable, Sendable {
         case steadyMedia
     }
 
-    private static let requiredFacts: Set<Fact> = [
-        .peerConnected,
-        .controlReady,
-        .displayPipelineReady,
-        .frameAcceptedToMailbox,
-        .frameSubmitted,
-        .framePresented,
-    ]
-
     private(set) var facts: Set<Fact> = []
 
     var isPlaybackReady: Bool {
-        facts.isSuperset(of: Self.requiredFacts)
+        // 页面与 PC 的有效 frameReady 对齐；连接、通道和提交事实继续用于诊断。
+        facts.contains(.framePresented)
     }
 
     func contains(_ fact: Fact) -> Bool {

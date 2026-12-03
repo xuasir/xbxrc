@@ -4,6 +4,7 @@ import type { DecodedFrameWorkerMessage } from './decoded-video-frame-reader'
 import type { DecodedFrameWorkerRequest } from './decoded-video-frame-worker-source'
 import type { RendererResources } from './render-observation'
 import type { RenderSurfaceStyle } from './webgl-frame-processor'
+import { renderMetadataBytes } from './render-metadata-bytes'
 
 export interface FrameLinkScope {
   surfaceGeneration: number
@@ -66,6 +67,5 @@ export type RenderWorkerReply
 
 /** 成本只计算应用元数据；VideoFrame 的引擎/驱动引用独立由宿主实现管理。 */
 export function frameMessageBytes(message: FramePortMessage | FramePortRequest): number {
-  const { frame: _frame, track: _track, port: _port, ...metadata } = message as FramePortMessage & FramePortRequest & { frame?: VideoFrame, port?: MessagePort }
-  return JSON.stringify(metadata).length * 2
+  return renderMetadataBytes(message)
 }

@@ -1,0 +1,30 @@
+{
+  "durationMs": 60000,
+  "rpcDelayMs": 25,
+  "inputBurstRows": 64,
+  "browserBurstRows": 32,
+  "rows": 467,
+  "sourceRowsSha256": "625cdd34c755aeb8e9077ce8a8addfae4213a14c15fffceded6e0d2275736edd",
+  "producer": {
+    "profile": "dev",
+    "inFlight": 0,
+    "pending": 0,
+    "pendingBytes": 0,
+    "peakPendingBytes": 14720,
+    "dropped": 0,
+    "droppedEssential": 0,
+    "coalesced": 0,
+    "profileFiltered": 0,
+    "ipcFailed": 0,
+    "ipcTimedOut": 0,
+    "payloadFailed": 0,
+    "producerRowOversized": 0,
+    "ackMissing": 0,
+    "enqueued": 403,
+    "buffered": 0,
+    "filtered": 0,
+    "queueFull": 0,
+    "rowOversized": 0,
+    "writerUnavailable": 0
+  }
+}

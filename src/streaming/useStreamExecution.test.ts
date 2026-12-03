@@ -39,6 +39,10 @@ vi.mock('vue', async (original) => {
   }
 })
 vi.mock('../services/events', () => ({ events: { on: vi.fn(() => () => {}) } }))
+vi.mock('../services/runtime-trace', () => ({
+  recordStreamTrace: (_producer: string, params: unknown) => harness.trace(params),
+  runtimeTraceTransport: { flush: async () => true, summary: () => ({ qualityDegraded: false }) },
+}))
 vi.mock('../services/rpc', () => ({
   rpc: {
     config: { get: harness.config, set: harness.saveConfig },

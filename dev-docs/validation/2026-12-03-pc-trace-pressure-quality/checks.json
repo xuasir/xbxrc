@@ -1,0 +1,76 @@
+{
+  "date": "2026-12-03",
+  "baselineSourceSha256": "10850e8fd0810f594a27d9b7e90bf7d0e880f9e3dda675321c725b4061a4efaa",
+  "indexUnchanged": true,
+  "protectedExistingEditsChangedBeyondIndex": [],
+  "tempRoot": "/private/tmp/xbxrc-pc-trace-20261203-r1-_r2770t2",
+  "frontend": {
+    "files": 8,
+    "passed": 94
+  },
+  "rust": {
+    "passed": 48
+  },
+  "lint": "passed",
+  "typecheck": "passed",
+  "workerBuild": {
+    "entries": [
+      "render",
+      "reader",
+      "input"
+    ],
+    "modules": 32,
+    "passed": true
+  },
+  "deviceValidation": "pending",
+  "costLimitMs": 0.5,
+  "fidelity": {
+    "sourceRows": 467,
+    "baselineAndAfterSha256": "625cdd34c755aeb8e9077ce8a8addfae4213a14c15fffceded6e0d2275736edd",
+    "newLoss": 0,
+    "rpcBefore": 467,
+    "rpcAfter": 249,
+    "rpcReductionPercent": 46.68
+  },
+  "artifacts": {
+    "replay-after.json": "4fbd0fa95e1413ae8373e99f0a1c789b9d0cc5af98c031d94ed4f317f315ad92",
+    "rust-final.log": "72f4f60b6b2ec7000b17d989fb8d8aa318122f1fe152d28e0591436426bdf3f0",
+    "production-cost.json": "33f4c9dcbbcf42559cb80bd8c3adf2a7df0822076d65c8da2d7706218e0b0c9a",
+    "typecheck-final.log": "aacdfedc485449151e8f0cedfb8264a7d15047256a7b3c3a4a9e848e28e7b178",
+    "worker-build.log": "00247fa2457ae40fb604a49fb200b6968c18f0ce464c89c16258607bbc22d99f",
+    "metadata-cost.json": "5d2b64e30b372150ab86e2105ef8ea0e0a5d775bd5ca93eb973f2da38fd615ce",
+    "replay-baseline.json": "667abd21f4ef0f8efa8eb079a191db0c6166defd9c5b4c638fe4e06b0f186ce9",
+    "README.md": "00763de9a4bc391df51661c902e4aecad1bb768c732610e2bc4238ecc681219b",
+    "cleanup.json": "8bf7573b8c0de903ec5b509140b22922078efea9e36013bcfdd0c7feacc0859c",
+    "lint-final.log": "af96fb4719e5f2363e9cfe2217ae9b8742a397194be30b372eeca0bcd2f8d237",
+    "production-final.log": "18253e3cd3d65045793d159da70da824ada1feebb66a97745a893d109aba8d0b",
+    "replay-after.log": "1ed77876a9edda44d4190334b6b5a54a41c095bda0d695a49af05cdaf5fad561",
+    "frontend-final.log": "98dfe9a6305cf5c15bef4a8adc68491d19f9b5937f80ba46099227c643dfb9f5"
+  },
+  "sourceSha256": {
+    "src/main.ts": "1faae5f5d9a1c3f09c8e47607974c75c34c477c694e1f8397fb076f55ddea3da",
+    "src/services/runtime-trace.ts": "8d49f09655931366b805df406854f15f1b79582c5de3347fcc6d28f4aa5154f5",
+    "src/shared/diagnostics/runtime-trace-transport.ts": "42b3c76653b469fed54d7bdeb0a77de8602c2f529c950881dbd92281e61c712d",
+    "src/shared/rpc/runtimeTrace.ts": "8808c5808eda34edce307ae13d1c2562509e78640124e4386d68fde308e02332",
+    "src/shared/rpc/contract.ts": "1a93cdfcd2b4742ef21f5652f081b7a06efd9e24e46e3975d9e20a542887f140",
+    "src/player/app/input/InputService.ts": "c6c66992fa300ff64136426f4e95156cfd727f0fbeee477d0b8a21421e8f389d",
+    "src/player/infra/render/render-metadata-bytes.ts": "95e721d6833a970b75273804cb186e9e60dc52c269571dbe1360086b7db34574",
+    "src/player/infra/render/render-worker-protocol.ts": "335a16228d7cd7ee62b87e6b2c01e81c688c540cb443a1f1c26b66a0489d5610",
+    "src/player/infra/render/render-worker-host.ts": "91e01dfc8415401b31f8b2a9eb01a7075d068ea8014ecebb40db1ecdd0bd50af",
+    "src/streaming/runtime/browser-runtime-trace.ts": "c2df2ca58478927a86cf997bc422d27f04029c088809b794548ff3695dd56f75",
+    "src/streaming/runtime/browser-playback-trace.ts": "0673e1f8837ecfb2c7f77058901ee06ef4469478ef73afaecebcfd82604657db",
+    "src/streaming/runtime/browser-runtime.ts": "1188c6b2ff6e6f876d88f4570af5c242faf288110a128103966147d7cfdb9866",
+    "src/streaming/runtime/runtime-host.ts": "4f8f2e76e78bf5a0f4010cf22fd0648f0c294b73f2e6a8698ea0e409b2f908d7",
+    "src/streaming/useStreamExecution.ts": "026b16cee29d39f5389d63e24c40c3e9407b5c841d932dc3f8d6f04a5e9eed41",
+    "src-tauri/src/mods/runtime_trace/rpc.rs": "1a33b12f9619aaf361822e277e33d8dd646b05bb0e7fbd03e5f91dde7cbcf5a5",
+    "src-tauri/src/mods/runtime_trace/service.rs": "88292c2b02d4c2a8a6ddb5d52f16a07c6261e280f419d91803a0ec38760c25ea",
+    "src-tauri/src/mods/runtime_trace/trace_contract.rs": "9940bb8198ab3490eaec476800d62581daf4592756edb264d17381c02853e273",
+    "src/streaming/runtime/__fixtures__/trace-fidelity-baseline.json": "4969a8997801040df1cd3a5afefbdc1e7fa43e69c3843e36f64d326c94861466",
+    "docs/rfcs/2026-12-03-pc-trace-pressure-quality.md": "30e08fa296c74c25f5e3d15c6403a08418cb08ff3c5ae694d2ed7df9a6b43a4a",
+    "docs/reports/2026-12-03-pc-trace-pressure-quality.md": "04c6d262d1be4928d01dcfaedeb2dc0e608d34711ade0d1cbf5089e83f065216"
+  },
+  "cleanup": {
+    "removedBytes": 152757,
+    "rootAbsent": true
+  }
+}

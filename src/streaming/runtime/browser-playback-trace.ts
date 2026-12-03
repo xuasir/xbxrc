@@ -94,6 +94,8 @@ export function createBrowserPlaybackTrace(input: {
   }
 
   function publishHealth(at: number, partial = false): void {
+    // 运输压力取窗口入口快照；本轮入队峰值和最终计数继续由运输账本留证。
+    const traceState = input.trace()
     if (latest?.stats.rendererDecodedFrameSupply)
       emit('decodedFrameSupplyObserved', compactDecodedSupply(latest.stats))
     const supply = latest?.stats.rendererDecodedFrameSupply
@@ -114,7 +116,7 @@ export function createBrowserPlaybackTrace(input: {
       }
       else { suppressed++ }
     }
-    const payload = window.payload(at, input.facts(), ++healthSequence, input.trace(), partial, { pending: collecting, startedAtMs: collectingAtMs })
+    const payload = window.payload(at, input.facts(), ++healthSequence, traceState, partial, { pending: collecting, startedAtMs: collectingAtMs })
     const coverage = payload.coverage as { validMs: number, elapsedMs: number, ratio: number }
     if (emit('browserPlaybackHealthObserved', payload)) {
       healthRecords++

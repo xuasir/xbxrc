@@ -1,0 +1,47 @@
+{
+  "runtime": "v24.21.0",
+  "scope": "Node V8 microbenchmark; JSON/TextEncoder only; no WKWebView, IPC, GL, structured-clone or scheduling measurement",
+  "devPayloadCosts": [
+    {
+      "event": "renderTelemetryObserved",
+      "bytes": 23313,
+      "samples": 1000,
+      "meanMs": 0.03909949699999987,
+      "p95Ms": 0.046125000000003524,
+      "p99Ms": 0.0746249999999975
+    },
+    {
+      "event": "browserMediaResourcesObserved",
+      "bytes": 8635,
+      "samples": 1000,
+      "meanMs": 0.016158547999999728,
+      "p95Ms": 0.020207999999996673,
+      "p99Ms": 0.031040999999987662
+    },
+    {
+      "event": "browserWebRtcTimelineObserved",
+      "bytes": 5934,
+      "samples": 1000,
+      "meanMs": 0.007390036000000037,
+      "p95Ms": 0.01037500000001046,
+      "p99Ms": 0.014250000000004093
+    },
+    {
+      "event": "browserWebRtcStatsObserved",
+      "bytes": 5732,
+      "samples": 1000,
+      "meanMs": 0.009644131000000328,
+      "p95Ms": 0.012541999999996278,
+      "p99Ms": 0.017583000000001903
+    }
+  ],
+  "frameAckMetadataPair": {
+    "callsPerPair": 2,
+    "pairsPerBatch": 60,
+    "samples": 500,
+    "meanMs": 0.001465682933333326,
+    "p95Ms": 0.0016673500000000748,
+    "p99Ms": 0.0023701500000001376
+  },
+  "sink": 94868800
+}

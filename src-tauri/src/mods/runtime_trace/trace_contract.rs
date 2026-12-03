@@ -78,6 +78,16 @@ pub(super) fn producer_policy(profile: RuntimeTraceProfile) -> Value {
         "profile": profile.as_str(), "productionContractVersion": PRODUCTION_CONTRACT_VERSION,
         "budget": { "maxInFlight": 4, "maxPendingRows": 32, "maxPendingBytes": 262144,
             "normalBytesPerMinute": 327680, "inputBytesPerMinute": 65536, "anomalyBytesPerMinute": 131072 },
+        "transport": {
+            "maxInFlight": 4, "maxOutstandingRows": 256, "maxOutstandingBytes": 524288,
+            "maxBatchRows": 16, "maxBatchBytes": 65536, "batchDelayMs": 8, "timeoutMs": 2000,
+            "producers": {
+                "browser": {"maxPendingRows":32,"maxPendingBytes":262144,"maxOutstandingRows":36},
+                "input": {"maxPendingRows":128,"maxPendingBytes":131072,"maxOutstandingRows":128},
+                "execution": {"maxPendingRows":32,"maxPendingBytes":65536,"maxOutstandingRows":32},
+                "runtimeHost": {"maxPendingRows":32,"maxPendingBytes":65536,"maxOutstandingRows":32}
+            }
+        },
         "events": events().iter().map(|event| json!({
             "event": event.event, "dimension": event.dimension.as_str(), "importance": event.importance.as_str(),
             "category": event.category, "intervalMs": event.interval_ms, "maxRowBytes": event.max_row_bytes,

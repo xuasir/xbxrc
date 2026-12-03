@@ -1,23 +1,22 @@
 # XBX Design System — Tokens
 
-Token values extracted from `src/styles/tokens.css`, `src/styles/_theme-foundation.scss`, and `src/styles/_theme-semantic.scss`. These are the values actually in use — not aspirational.
+Verified token values extracted from `src/styles/tokens.css`, `src/styles/_theme-foundation.scss`, `src/styles/_theme-semantic.scss`, and `src/styles/token-alias.scss`. Guarded by `src/styles/ui-design-contract.test.ts`.
 
 ---
 
 ## 1. BRAND
 
 ```css
---brand-primary:        #107c10   /* Xbox green — buttons, active states, selected */
---brand-primary-strong: #158f15   /* Hover/focus variant */
---brand-accent:         #2bc24a   /* Bright accent, success, online indicator */
+/* Unified Xbox brand green across tokens.css + _theme-foundation.scss + token-alias.scss */
+--brand-primary:        #007738   /* Primary CTA buttons, toggles, active accents */
+--brand-primary-strong: #008746   /* Hover / focused brand CTA */
+--brand-accent:         #2bc24a   /* Bright success accent */
 --brand-on-primary:     #ffffff   /* Text on brand surfaces */
 ```
 
 ---
 
-## 2. NEUTRAL SCALE
-
-Full gray ramp from `tokens.css`. Used directly in `color-mix()` expressions.
+## 2. NEUTRAL SCALE (`tokens.css`)
 
 ```css
 --neutral-0:    #000000
@@ -39,244 +38,213 @@ Full gray ramp from `tokens.css`. Used directly in `color-mix()` expressions.
 
 ---
 
-## 3. SEMANTIC COLOR TOKENS
+## 3. SEMANTIC COLOR & MATERIAL TOKENS
+
+Theme switching is driven exclusively by `_theme-semantic.scss` + `token-alias.scss` (`tokens.css` contains no `:root[data-theme='light']` overrides).
 
 ### Text
 ```css
---color-text-primary:   var(--neutral-1000)   /* #ffffff dark */
---color-text-secondary: #d1d1d6
---color-text-tertiary:  #a1a1aa
---color-text-disabled:  #71717a
---color-text-inverse:   #050505               /* text on light surfaces */
---color-text-on-media:  #ffffff               /* always white, over images */
+/* Mapped via token-alias.scss to --ui-page-text / --ui-page-text-soft / --ui-icon-text */
+--color-text-primary:   var(--ui-page-text)       /* #ffffff dark | #202329 light */
+--color-text-secondary: var(--ui-page-text-soft)  /* #b9bec6 dark | #525963 light */
+--color-text-tertiary:  var(--ui-icon-text)       /* #d7dbe0 dark | #3b414b light */
+--color-text-disabled:  color-mix(in srgb, var(--ui-page-text-soft) 58%, transparent)
+--color-text-on-media:  #ffffff                   /* Always white over imagery */
 ```
 
-In components, `--ui-page-text` and `--ui-page-text-soft` are also used (theme-semantic aliases). Prefer `--color-text-*` for new code.
-
-### Surfaces
+### Surfaces & Play Xbox Glass Materials
 ```css
---color-bg:           #0f0f10   /* page background */
---color-bg-elevated:  #1a1b1e
---color-surface-0:    #0f0f10
---color-surface-1:    #2b2b2b   /* panels, cards */
---color-surface-2:    #3a3a3a   /* raised surfaces */
---color-surface-3:    #4a4a4a   /* highest elevation */
+--ui-page-bg:               #07090b dark | #f8f9fb light
+--ui-surface-panel:         rgba(#17191b, 0.82) dark | rgba(#ffffff, 0.92) light
+--ui-surface-panel-strong:  rgba(#17191b, 0.88) dark | rgba(#ffffff, 0.98) light
+--ui-surface-overlay:       #17191b dark | #ffffff light
+
+/* Preferred translucent glass materials */
+--ui-material-glass:        linear-gradient(...)  /* Cards, hero panels, quick controls */
+--ui-material-overlay:      radial-gradient(...) + linear-gradient(...) /* Menus & modals */
+--ui-material-selected:     rgba(255, 255, 255, .09) dark | rgba(22, 44, 70, .09) light
+--ui-material-hover:        rgba(255, 255, 255, .05) dark | rgba(22, 44, 70, .05) light
+--ui-choice-selected-bg:    rgba(255, 255, 255, .24) dark | rgba(22, 44, 70, .18) light
+--ui-choice-selected-border: rgba(255, 255, 255, .24) dark | rgba(22, 44, 70, .20) light
+--ui-material-edge:         rgba(255, 255, 255, .05) dark | rgba(255, 255, 255, .90) light
 ```
 
-Overlay surfaces use `--ui-surface-overlay` (= `#1a1b1e` dark) and `--ui-surface-info-panel` (stream window only).
-
-### Borders
+### Borders & Scrollbars
 ```css
---color-border-subtle: rgba(255,255,255,0.06)   /* decorative, GameCard */
---color-border:        rgba(255,255,255,0.12)   /* standard */
---color-border-strong: rgba(255,255,255,0.20)   /* intentional */
---color-divider:       rgba(255,255,255,0.08)   /* list dividers */
---ui-border-subtle:    (theme-semantic alias, used in most components)
+--ui-border-subtle:         rgba(#9b9ea4, .17) dark | rgba(#3a537e, .18) light
+--ui-border-hover:          rgba(155, 158, 164, .40) dark | rgba(96, 123, 156, .40) light
+--color-border-subtle:      var(--ui-border-subtle)
+--color-border:             var(--ui-border-hover)
+--color-border-strong:      var(--ui-border-focus)
+
+/* Thin desktop scrollbars (base.css) */
+--ui-scrollbar-thumb:       rgba(255, 255, 255, 0.22) dark | rgba(0, 0, 0, 0.16) light
+--ui-scrollbar-thumb-hover: rgba(255, 255, 255, 0.34) dark | rgba(0, 0, 0, 0.24) light
 ```
 
-### Interaction States
+### Status, Media Overlays & Gamepad Accents
 ```css
---color-state-hover:    rgba(255,255,255,0.08)
---color-state-pressed:  rgba(255,255,255,0.12)
---color-state-selected: rgba(16,124,16,0.28)    /* brand green tint */
---color-state-disabled: rgba(255,255,255,0.04)
+--ui-status-positive:       #73d9b2
+--color-success:            var(--ui-status-positive)
+--color-warning:            #fdb900
+--color-danger:             #ff5252
+--color-info:               #52aaff
+
+/* Media cover / GameCard / CloudGameDetail tokens */
+--ui-media-action-bg:            color-mix(in srgb, var(--neutral-150) 88%, transparent)
+--ui-media-action-hover-bg:      color-mix(in srgb, var(--brand-primary) 55%, var(--neutral-150))
+--ui-media-action-border:        rgba(255, 255, 255, 0.2)
+--ui-media-action-active-bg:     color-mix(in srgb, var(--brand-primary) 92%, var(--neutral-150))
+--ui-media-action-active-border: color-mix(in srgb, var(--ui-status-positive) 45%, transparent)
+--ui-media-meta-text:            color-mix(in srgb, var(--ui-status-positive) 55%, #ffffff)
+--ui-media-badge-bg:             color-mix(in srgb, var(--neutral-0) 76%, transparent)
+--ui-media-hero-bg:              #111f24
+--ui-media-hero-shade:           linear-gradient(...)
+--ui-media-status-idle:          color-mix(in srgb, var(--color-warning) 55%, #d6d6db)
+--ui-media-status-ready:         var(--ui-status-positive)
+
+/* Gamepad ABXY face button semantic colors */
+--ui-gamepad-south: #63bc52
+--ui-gamepad-east:  #dc646a
+--ui-gamepad-west:  #559de0
+--ui-gamepad-north: #b49b3e
 ```
 
-### Status
+### Focus & Overlays
 ```css
---color-success: #2bc24a
---color-warning: #fdb900
---color-danger:  #ff5252
---color-info:    #52aaff
---ui-status-positive: (= --brand-accent, online dot)
---ui-status-danger:   (= --color-danger)
-```
+--ui-focus-ring-start:    color-mix(in srgb, var(--ui-brand-border) 40%, #b3cbbb) /* dark */
+--ui-focus-ring-end:      color-mix(in srgb, var(--ui-brand-edge-end) 35%, #a8c6c5) /* dark */
+--ui-focus-halo:          color-mix(in srgb, var(--ui-brand-border) 12%, transparent)
+--ui-focus-text:          #ffffff dark | #07090b light
+--focus-ring-width:       2px
+--focus-ring-radius:      var(--ui-radius-md)
+--shadow-xbox-focus:      0 0 0 2px var(--ui-page-bg), 0 0 0 4px var(--ui-focus-ring-start), 0 0 12px var(--ui-focus-halo)
 
-### Focus
-```css
---color-focus-ring:       #ffffff              /* outer ring color */
---color-focus-ring-outer: transparent          /* gap ring */
---color-focus-bg:         rgba(255,255,255,0.12)
---color-focus-bg-strong:  rgba(255,255,255,0.20)  /* used in most [data-focused] */
---ui-focus-text:          #000000              /* text color when focused */
-
---shadow-xbox-focus: 0 0 0 2px var(--color-bg),
-                     0 0 0 5px var(--color-focus-ring),
-                     0 12px 24px rgba(0,0,0,0.5)
---shadow-xbox-panel: 0 24px 48px rgba(0,0,0,0.8),
-                     inset 0 1px 1px rgba(255,255,255,0.1)
+/* Guaranteed in both dark :root and light :root[data-theme='light'] */
+--ui-scrim-bg:            rgba(0, 0, 0, 0.55) dark | rgba(0, 0, 0, 0.35) light
+--ui-shadow-overlay:      0 19px 44px rgba(0, 0, 0, 0.42) dark | 0 12px 32px rgba(0, 0, 0, 0.12) light
+--ui-shadow-low:          0 4px 12px rgba(0, 0, 0, .19) dark | rgba(22, 44, 70, .08) light
+--ui-shadow-medium:       0 8px 20px rgba(0, 0, 0, .3), 0 16px 36px rgba(0, 0, 0, .19)
+--ui-shadow-material:     0 12px 32px -12px rgba(0, 0, 0, .32)
 ```
 
 ---
 
-## 4. TYPOGRAPHY
+## 4. TYPOGRAPHY (`_theme-foundation.scss` & `tokens.css`)
 
 ```css
---ui-font-family: 'Segoe UI', 'WestEuropean', 'Microsoft YaHei', sans-serif
+--ui-font-family: 'Segoe Sans Variable Text', 'Segoe UI Variable Text', 'Segoe UI', system-ui, 'PingFang SC', 'Microsoft YaHei', sans-serif
 
-/* Size tokens */
---ui-text-title-lg:  31px    /* page hero headings */
---ui-text-title-md:  20px    /* section headings, modal titles */
---ui-text-body-lg:   19px    /* console card description */
---ui-text-body-md:   17px    /* standard body, logout label */
---ui-text-body-xl:   16px    /* setting row label, supporting body */
---ui-text-body-sm:   13px    /* captions, eyebrows, tabs */
+/* Semantic body/title tokens (monotonic, no inversion) */
+--ui-text-body-sm:   14px
+--ui-text-body-md:   16px
+--ui-text-body-lg:   18px
+--ui-text-body-xl:   20px
+--ui-text-title-md:  20px
+--ui-text-title-lg:  28px
 
-/* Line height */
---ui-line-height-tight:   1.1   /* headings */
---ui-line-height-default: 1.2   /* UI labels */
---ui-line-height-relaxed: 1.3   /* body copy */
+/* Base font-size & weight primitives (tokens.css) */
+--font-size-12..40:  12px, 14px, 16px, 18px, 20px, 24px, 28px, 32px, 40px
+--font-weight-regular:  400
+--font-weight-medium:   500
+--font-weight-semibold: 600
+--font-weight-bold:     700
+--font-weight-black:    900
 
-/* Weight */
---ui-font-weight-medium:   500
---ui-font-weight-semibold: 600
---ui-font-weight-bold:     700
---font-weight-black:       900   /* setting page hero title */
+/* Line heights */
+--ui-line-height-tight:   1.25
+--ui-line-height-default: 1.4
+--ui-line-height-relaxed: 1.5
+
+/* Readable desktop floors across all densities */
+--ui-loading-font-size:         12px (standard / compact / narrow)
+--ui-tabs-font-size:            14px → 12px (compact / narrow)
+--ui-stream-eyebrow-size:       12px → 11px (narrow)
+--ui-user-menu-secondary-size:  12px → 11px (compact / narrow)
+--ui-settings-effect-size:      12px (standard / compact)
 ```
-
-Real usage note: Setting page group title uses `clamp(32px, 4vw, 44px)` with `font-weight: 900` and `letter-spacing: -0.02em` — this is a deliberate exception for the hero moment.
-
-Naming note: `--ui-text-body-xl` is a legacy name in this codebase and is intentionally smaller than `--ui-text-body-md`. For new UI, choose body text tokens by actual pixel size and nearby component precedent, not by suffix semantics alone.
 
 ---
 
-## 5. SPACING
+## 5. SPACING & RADIUS & BUTTONS
 
 ```css
-/* Named scale (from _theme-foundation.scss) */
+/* Strictly monotonic spacing ramp */
 --ui-space-2xs: 2px
---ui-space-xs:  4px
---ui-space-sm:  7px
---ui-space-md:  9px
---ui-space-lg:  13px
---ui-space-xl:  16px
---ui-space-2xl: 19px
---ui-space-3xl: 20px
---ui-space-4xl: 24px
---ui-space-5xl: 27px
+--ui-space-xs:  4px   /* --ui-space-1 */
+--ui-space-sm:  8px   /* --ui-space-2 */
+--ui-space-md:  12px  /* --ui-space-3 */
+--ui-space-lg:  16px  /* --ui-space-4 */
+--ui-space-xl:  20px  /* --ui-space-5 */
+--ui-space-2xl: 24px  /* --ui-space-6 */
+--ui-space-3xl: 28px  /* --ui-space-7 */
+--ui-space-4xl: 32px  /* --ui-space-8 */
+--ui-space-5xl: 40px  /* --ui-space-9 */
 
-/* Layout */
---ui-page-inset:      16px (standard) → 24px (comfortable) → 12px (compact) → 10px (narrow)
---ui-page-stack-gap:  var(--ui-space-xl)
---ui-size-nav-height: density-responsive
---ui-size-control-sm: small control height
---ui-size-control-lg: standard button height
---ui-size-control-xl: large control height
+/* Shared radius scale: 4 / 6 / 8 / 10px */
+--ui-radius-sm:    4px
+--ui-radius-md:    6px
+--ui-radius-lg:    8px
+--ui-radius-panel: 10px
+--ui-radius-pill:  999px
+
+/* Button sizing (lg >= md guaranteed) */
+--btn-radius:     var(--ui-radius-md)
+--btn-height-md:  44px
+--btn-height-lg:  48px
+--btn-primary-bg: var(--ui-login-button-bg)
 ```
 
 ---
 
-## 6. RADIUS
+## 6. MOTION & Z-INDEX
 
 ```css
---ui-radius-sm:   4px    /* technical elements, inline select segments */
---ui-radius-md:   8px    /* buttons, inputs, small cards */
---ui-radius-lg:   12px   /* cards */
---ui-radius-pill: 999px  /* toggles, tags, avatar, close buttons */
-```
+/* Motion tokens (_theme-foundation.scss / _theme-semantic.scss) */
+--ui-motion-fast:                  140ms ease
+--ui-motion-ease-settle:           cubic-bezier(0.2, 0.75, 0.25, 1)
+--ui-motion-ease-travel:           cubic-bezier(0.25, 0.6, 0.3, 1)
+--ui-motion-duration-page:         280ms
+--ui-motion-duration-panel:        220ms
+--ui-motion-duration-overlay-in:   180ms
+--ui-motion-duration-overlay-out:  120ms
+--ui-motion-duration-focus-flight: 220ms
+--ui-ambient-period:               36s
 
-Overlay panels (action sheet, user menu) use `border-radius: 16px` directly — this is the practical max.
-
----
-
-## 7. MOTION
-
-```css
---ui-motion-fast: (defined in _theme-semantic.scss, ~150-220ms ease)
-
-/* From tokens.css */
---ease-standard:  cubic-bezier(0.2, 0, 0, 1)
---ease-emphasized: cubic-bezier(0.2, 0, 0, 1.2)
---ease-linear:    linear
-
---duration-80:  80ms
---duration-120: 120ms
---duration-160: 160ms
---duration-200: 200ms
---duration-240: 240ms
---duration-320: 320ms
-
---scale-hover:   1.03
---scale-focus:   1.04
---scale-pressed: 0.99
-```
-
-Overlay transitions: layer opacity `250ms ease`, panel transform `350ms var(--ease-standard)`.
-
----
-
-## 8. SHADOWS
-
-```css
---shadow-1: 0 4px 16px rgba(0,0,0,0.35)
---shadow-2: 0 10px 30px rgba(0,0,0,0.45)
---shadow-3: 0 18px 60px rgba(0,0,0,0.55)
-
---ui-shadow-floating: 0 12px 32px color-mix(in srgb, var(--neutral-0) 24%, transparent)
---ui-shadow-overlay:  (defined per density, e.g. 0 19px 44px rgba(0,0,0,0.42))
-```
-
-Content cards may use `--ui-shadow-floating` when following established component patterns. Overlays use `--ui-shadow-overlay`. Focus uses `--shadow-xbox-focus`. Avoid introducing ad-hoc shadow values.
-
----
-
-## 9. Z-INDEX
-
-```css
---z-base:    0
---z-nav:     10
---z-sticky:  20
---z-overlay: 100   /* action sheets, user menu, gamepad card */
---z-drawer:  120
---z-modal:   140   /* SettingModalShell */
---z-toast:   200   /* avoid — use inline status */
+/* Z-Index layers */
+--z-base:                0
+--z-nav:                 10
+--z-stream-metrics:      14
+--z-sticky:              20
+--z-stream-busy-overlay: 30
+--z-stream-chrome:       40
+--z-stream-diagnostics:  45
+--z-overlay:             100   /* UserProfileMenu, StreamActionSheet */
+--z-drawer:              120
+--z-modal:               140   /* SettingModalShell, SettingConfirmSheet */
+--z-toast:               200
 ```
 
 ---
 
-## 10. COMPONENT-LEVEL TOKENS (KEY SUBSET)
+## 7. SHELL & COMPONENT DIMENSIONS
 
-### Buttons / Actions
 ```css
---btn-radius:          var(--ui-radius-md)
---btn-height-md:       var(--ui-size-control-lg)
---btn-height-lg:       var(--ui-size-control-xl)
---btn-primary-bg:      var(--brand-primary)
---btn-primary-bg-hover: var(--brand-primary-strong)
---btn-primary-text:    var(--brand-on-primary)
---btn-border:          var(--ui-border-subtle)
-```
+/* Shell grid */
+--ui-shell-header-height: 52px
+--ui-shell-dock-width:    72px
+--ui-shell-gap:           24px (→ 16px <=1100px)
+--ui-shell-edge-inset:    24px (→ 16px <=1100px)
+--ui-shell-hint-area:     48px
+--ui-focus-safe-inset:    8px
 
-### Settings
-```css
---settings-item-height: var(--ui-settings-row-min-height)   /* 56px → 44px compact */
---settings-item-radius: var(--ui-radius-md)
---ui-settings-row-label-size:       16px → 12px compact
---ui-settings-row-description-size: 14px → 10px compact
---ui-settings-toggle-track-width:   52px → 42px compact
---ui-settings-toggle-track-height:  24px → 20px compact
---ui-settings-toggle-thumb-size:    16px → 12px compact
---ui-settings-toggle-thumb-offset:  26px → 20px compact
-```
+/* Settings / split-pane layout */
+--ui-settings-layout-columns: 224px minmax(0, 1fr) (→ 200px compact → 180px narrow → 1fr <=600px)
+--ui-settings-row-min-height: 52px
+--ui-settings-control-height: 44px
 
-### Cards
-```css
-/* Game card */
---ui-game-card-size:           176px → 152px (compact) → 140px (narrow)
---ui-game-card-radius:         12px → 10px (compact)
---ui-game-card-title-font-size: 15px → 13px (compact)
-
-/* Console card */
---ui-console-card-width:       304px → 252px (compact) → 228px (narrow)
---ui-console-card-radius:      16px → 14px (compact) → 12px (narrow)
---ui-console-card-title-size:  25px → 22px (compact)
-```
-
-### Shelf / Rail
-```css
---shelf-row-gap:       var(--ui-rail-gap)          /* 14px → 12px compact */
---shelf-title-gap:     var(--ui-rail-copy-gap)      /* 6px → 4px narrow */
---shelf-scroll-padding: var(--ui-rail-padding-inline) /* 16px → 12px compact */
---ui-rail-title-size:  22px → 18px (compact) → 17px (narrow)
---ui-rail-hint-size:   13px → 12px (compact/narrow)
+/* Cards */
+--ui-game-card-size:          176px (standard) → 152px (compact) → 140px (narrow)
+--ui-game-card-radius:        var(--ui-radius-md)
+--ui-console-card-radius:     var(--ui-radius-lg)
 ```

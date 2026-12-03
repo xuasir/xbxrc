@@ -677,8 +677,7 @@ def playing_state_report(
         peer_diagnostics: list[dict[str, Any]] = []
         for peer_epoch, peer_rows in sorted(rows_by_peer.items()):
             prerequisites = {
-                "peerConnected": event_rows(peer_rows, "peerConnected"),
-                "controlReady": selected_control_ready_rows(peer_rows)[0],
+                # 播放页面按有效首帧呈现收口；连接与控制通道由 peer 健康检查独立验证。
                 "videoFrameAcceptedToMailbox": event_rows(
                     peer_rows, "videoFrameAcceptedToMailbox"
                 ),

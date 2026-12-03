@@ -11,3 +11,9 @@
 截图退出本轮优化与性能验收范围；协议和网络共享沿现有合同。上述结果证明应用侧预算与观测收敛，真实按键到屏幕和帧间隔收益接续新构建同档位短测。重启开发版后以连续移动/转视角、连续短按和正常菜单操作对照 input→send、浏览器队列年龄、反馈期限与 submit 间隔。
 
 [RFC](../rfcs/2026-12-02-pc-hot-path-contention.md) · [验收证据](../../dev-docs/validation/2026-12-02-pc-hot-path-contention/README.md)
+
+## 新构建短测证据（2026-12-02）
+
+干净 Browser 构建 98d563a7 的九个本任务源码/测试哈希匹配工程验收。1440p60、USM 锐度 3 的 46.872 秒计数窗口中，输入 Browser 排空账本历史 max=1ms、反馈 deadlineMisses/expiredFrames=0；Main 播放期间实际轮询约 185Hz、留存 gap P99 最大 10ms；末窗 renderer interval P95/P99=26/33ms，Render 收帧→submit P95/P99=1/1ms。当前样本支持应用侧预算和观测有界，实体手柄、至少60秒持续窗口及物理输入响应接续设备验收。
+
+三次冻结累计0.745秒，音频末缓冲170ms、峰262.5ms且40ms提示效果neutral，列为持续体验待办。新旧网络和样本时长有差异，热路径优化的实际贡献保留归因限定。[新日志分析](../../dev-docs/validation/2026-12-02-pc-log-review-1796204585244/README.md)。

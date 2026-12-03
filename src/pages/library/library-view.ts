@@ -1,35 +1,49 @@
 import type { GameProgress, LibraryAchievement, LibraryGame } from '@/shared/rpc/library'
 import { nextTick, onActivated, onDeactivated, onUnmounted, shallowReactive, watch } from 'vue'
 import { onBeforeRouteLeave, useRoute, useRouter } from 'vue-router'
+import { i18n } from '@/i18n'
 import { navigationEngine } from '@/navigation/core'
 import { isFocusTarget } from '@/navigation/core/focus-target'
 import { usePageFocus } from '@/navigation/core/usePageFocus'
 import { SPATIAL_NAV_SCOPE_IDS } from '@/navigation/spatial-nav.constants'
 
+const tr = (key: string, params?: Record<string, unknown>) => String(i18n.global.t(key, params ?? {}))
+
 export const MY_SECTIONS = ['account', 'achievements', 'statistics', 'album'] as const
 export type MySection = typeof MY_SECTIONS[number]
-export const MY_LABELS: Record<MySection, string> = { account: '账户与好友', achievements: '成就', statistics: '统计', album: '相册' }
+export function mySectionLabel(section: MySection): string {
+  return tr(`library.sections.${section}`)
+}
 export const GAME_SECTIONS = ['overview', 'achievements', 'statistics', 'album'] as const
 export type GameSection = typeof GAME_SECTIONS[number]
-export const GAME_LABELS: Record<GameSection, string> = { overview: '概览', achievements: '成就', statistics: '统计', album: '相册' }
+export function gameSectionLabel(section: GameSection): string {
+  return tr(`library.sections.${section}`)
+}
 export function isCompleted(progress: GameProgress | null | undefined): boolean {
   return !!progress && progress.totalCount != null && progress.totalCount > 0 && progress.unlockedCount != null && progress.unlockedCount >= progress.totalCount
 }
 export function progressText(progress: GameProgress | null | undefined): string {
   if (!progress || progress.unlockedCount == null || progress.totalCount == null)
-    return '成就汇总暂缺'
-  return `${progress.unlockedCount} / ${progress.totalCount} 项成就 · ${progress.earnedGamerscore ?? '—'} / ${progress.totalGamerscore ?? '—'} G`
+    return tr('library.format.progressMissing')
+  return tr('library.format.progressSummary', {
+    unlocked: progress.unlockedCount,
+    total: progress.totalCount,
+    earned: progress.earnedGamerscore ?? '—',
+    totalScore: progress.totalGamerscore ?? '—',
+  })
 }
 export function formatMinutes(minutes: number | null | undefined): string {
-  return minutes == null ? '时长暂缺' : `${Math.floor(minutes / 60)} 小时 ${minutes % 60} 分钟`
+  if (minutes == null)
+    return tr('library.format.minutesMissing')
+  return tr('library.format.hoursMinutes', { hours: Math.floor(minutes / 60), minutes: minutes % 60 })
 }
 export function formatBytes(bytes: number | null | undefined): string {
-  return bytes == null ? '容量暂缺' : `${(bytes / 1024 ** 3).toFixed(1)} GB`
+  return bytes == null ? tr('library.format.bytesMissing') : `${(bytes / 1024 ** 3).toFixed(1)} GB`
 }
 export function formatDate(date: string | number | null | undefined): string {
   if (!date || !Number.isFinite(new Date(date).getTime()))
-    return '时间暂缺'
-  return new Date(date).toLocaleString(undefined, { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' })
+    return tr('library.format.dateMissing')
+  return new Date(date).toLocaleString(i18n.global.locale.value === 'zh' ? 'zh-CN' : 'en-US', { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' })
 }
 export function achievementKey(a: LibraryAchievement): string {
   return `${a.scid ?? ''}:${a.id}`

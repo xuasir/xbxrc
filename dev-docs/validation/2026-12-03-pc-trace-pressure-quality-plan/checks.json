@@ -1,0 +1,61 @@
+{
+  "task": "2026-12-03-pc-trace-pressure-quality",
+  "date": "2026-12-03",
+  "scope": "RFC planning",
+  "sourceFilesPreserved": 13,
+  "sourceSha256": {
+    "src/player/infra/render/render-worker-protocol.ts": "0587037685646f89678ab59fb46ce7b74325e4f5ee7755a26da53e5f1d9a7623",
+    "src/player/infra/render/render-worker-frame-source.ts": "03ceefaf1176331f26624623bfb2c87ab37717796d16d39bcf24b4f341baaed9",
+    "src/player/infra/render/render-worker-host.ts": "ba22c8a1d55e31738373834edf3a415ae011f1bbbe844cd565ab40d6a92d1197",
+    "src/player/app/input/InputService.ts": "f79d9c3699bfdaf5600ea6398d6f9ac458a91b63add42d4254b0e8cf46053816",
+    "src/player/app/input/input-worker-host.ts": "0a3cde694c27a1128716767d62445fa9473539112c8092193244a30347846f0d",
+    "src/streaming/runtime/browser-runtime-trace.ts": "10850e8fd0810f594a27d9b7e90bf7d0e880f9e3dda675321c725b4061a4efaa",
+    "src/shared/rpc/runtimeTrace.ts": "566efd3a819aa478a370c0e1edf86a0bf5ed715c680cc0ed965c1cfd72ae4303",
+    "src/shared/rpc/contract.ts": "404ffef274e60bc6aae1078dd104d90a7d240442f4243973b21e3a32ff5d701a",
+    "src-tauri/src/mods/runtime_trace/service.rs": "5c825e1284a188a956cc635c36974234b9108bbf8da8f3c7bd703f9ae00830c9",
+    "src-tauri/src/mods/runtime_trace/writer.rs": "84b8407f2d79e960a737dbc5b1000ae29affd5bca84d918e135abac261b4d2b7",
+    "src-tauri/src/mods/runtime_trace/rpc.rs": "3d916a140d8164bb16c7117bf380f089763cfdda7236aacd20ffab93bf68331f",
+    "src-tauri/src/mods/runtime_trace/trace_contract.rs": "2750396ae65bc3c0b1b4fdd042e0f0320bf295b02311f7a841790e61d0db6671",
+    "src/shared/diagnostics/production-trace-contract.json": "9cc2dc7b997faeeb6b1db83b868cbadc2af41adab5c543ba8fff16b3a0284d8e"
+  },
+  "indexPreserved": true,
+  "indexSha256Before": {
+    "src/player/infra/render/render-worker-protocol.ts": "0587037685646f89678ab59fb46ce7b74325e4f5ee7755a26da53e5f1d9a7623",
+    "src/player/infra/render/render-worker-frame-source.ts": "03ceefaf1176331f26624623bfb2c87ab37717796d16d39bcf24b4f341baaed9",
+    "src/player/infra/render/render-worker-host.ts": "ba22c8a1d55e31738373834edf3a415ae011f1bbbe844cd565ab40d6a92d1197",
+    "src/player/app/input/InputService.ts": "f79d9c3699bfdaf5600ea6398d6f9ac458a91b63add42d4254b0e8cf46053816",
+    "src/player/app/input/input-worker-host.ts": "0a3cde694c27a1128716767d62445fa9473539112c8092193244a30347846f0d",
+    "src/streaming/runtime/browser-runtime-trace.ts": "10850e8fd0810f594a27d9b7e90bf7d0e880f9e3dda675321c725b4061a4efaa",
+    "src/shared/rpc/runtimeTrace.ts": "566efd3a819aa478a370c0e1edf86a0bf5ed715c680cc0ed965c1cfd72ae4303",
+    "src/shared/rpc/contract.ts": "404ffef274e60bc6aae1078dd104d90a7d240442f4243973b21e3a32ff5d701a",
+    "src-tauri/src/mods/runtime_trace/service.rs": "5c825e1284a188a956cc635c36974234b9108bbf8da8f3c7bd703f9ae00830c9",
+    "src-tauri/src/mods/runtime_trace/writer.rs": "84b8407f2d79e960a737dbc5b1000ae29affd5bca84d918e135abac261b4d2b7",
+    "src-tauri/src/mods/runtime_trace/rpc.rs": "3d916a140d8164bb16c7117bf380f089763cfdda7236aacd20ffab93bf68331f",
+    "src-tauri/src/mods/runtime_trace/trace_contract.rs": "2750396ae65bc3c0b1b4fdd042e0f0320bf295b02311f7a841790e61d0db6671",
+    "src/shared/diagnostics/production-trace-contract.json": "9cc2dc7b997faeeb6b1db83b868cbadc2af41adab5c543ba8fff16b3a0284d8e"
+  },
+  "indexSha256After": {
+    "src/player/infra/render/render-worker-protocol.ts": "0587037685646f89678ab59fb46ce7b74325e4f5ee7755a26da53e5f1d9a7623",
+    "src/player/infra/render/render-worker-frame-source.ts": "03ceefaf1176331f26624623bfb2c87ab37717796d16d39bcf24b4f341baaed9",
+    "src/player/infra/render/render-worker-host.ts": "ba22c8a1d55e31738373834edf3a415ae011f1bbbe844cd565ab40d6a92d1197",
+    "src/player/app/input/InputService.ts": "f79d9c3699bfdaf5600ea6398d6f9ac458a91b63add42d4254b0e8cf46053816",
+    "src/player/app/input/input-worker-host.ts": "0a3cde694c27a1128716767d62445fa9473539112c8092193244a30347846f0d",
+    "src/streaming/runtime/browser-runtime-trace.ts": "10850e8fd0810f594a27d9b7e90bf7d0e880f9e3dda675321c725b4061a4efaa",
+    "src/shared/rpc/runtimeTrace.ts": "566efd3a819aa478a370c0e1edf86a0bf5ed715c680cc0ed965c1cfd72ae4303",
+    "src/shared/rpc/contract.ts": "404ffef274e60bc6aae1078dd104d90a7d240442f4243973b21e3a32ff5d701a",
+    "src-tauri/src/mods/runtime_trace/service.rs": "5c825e1284a188a956cc635c36974234b9108bbf8da8f3c7bd703f9ae00830c9",
+    "src-tauri/src/mods/runtime_trace/writer.rs": "84b8407f2d79e960a737dbc5b1000ae29affd5bca84d918e135abac261b4d2b7",
+    "src-tauri/src/mods/runtime_trace/rpc.rs": "3d916a140d8164bb16c7117bf380f089763cfdda7236aacd20ffab93bf68331f",
+    "src-tauri/src/mods/runtime_trace/trace_contract.rs": "2750396ae65bc3c0b1b4fdd042e0f0320bf295b02311f7a841790e61d0db6671",
+    "src/shared/diagnostics/production-trace-contract.json": "9cc2dc7b997faeeb6b1db83b868cbadc2af41adab5c543ba8fff16b3a0284d8e"
+  },
+  "rfcSha256": "46848dc81b27398e182afd84c6f38358d2e58de261f5793d0f60feac550d7348",
+  "localLinksChecked": 5,
+  "gitDiffCheckExitCode": 0,
+  "validation": "One documentation/source/JSON smoke; existing runtime test evidence reused",
+  "temporaryArtifacts": {
+    "createdRoots": 0,
+    "remainingRoots": 0
+  },
+  "implementationStatus": "planned"
+}

@@ -1,0 +1,38 @@
+{
+  "reproduction": {
+    "command": "pnpm exec vitest run src/player/infra/render/sharpening-math.test.ts --reporter=dot",
+    "exitCode": 1,
+    "durationSeconds": 0.757,
+    "testFiles": 1,
+    "passedTests": 15,
+    "failedTests": 1,
+    "failure": "expected Renderers.ts to contain 'CAS_GAIN_MAX.toFixed(4)'"
+  },
+  "checks": [
+    {
+      "name": "lint-fix",
+      "command": "pnpm lint:fix",
+      "exitCode": 0,
+      "durationSeconds": 9.715
+    },
+    {
+      "name": "smoke",
+      "command": "pnpm exec vitest run src/player/infra/render/sharpening-math.test.ts src/player/infra/render/renderer-scheduling.test.ts --reporter=dot",
+      "exitCode": 0,
+      "durationSeconds": 1.225,
+      "testFiles": 2,
+      "passedTests": 122,
+      "failedTests": 0
+    },
+    {
+      "name": "git diff --check",
+      "exitCode": 0
+    }
+  ],
+  "originalTrackedFileHashesPreserved": true,
+  "source": {
+    "file": "src/player/infra/render/sharpening-math.test.ts",
+    "sha256": "5082094206b3fe499d1a68cf749f3054774a4bcccde641c6e0e72e4b787f74d9"
+  },
+  "scope": "本地定向冒烟；远端 beta CI 待 release/test 同步后验证"
+}

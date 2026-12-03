@@ -50,6 +50,15 @@ struct StreamingStartupProgress: Equatable, Sendable {
     var retryCount: UInt8 = 0
     var retryLimit: UInt8 = 0
 
+    var loadingStatusText: String {
+        switch phase {
+        case "checkingGame", "resolvingContext": "正在准备串流..."
+        case "preparingConsole", "creatingSession", "waitingSessionReady": "正在启动串流..."
+        case "ready", "startingRuntime": "正在准备画面…"
+        default: "正在准备串流..."
+        }
+    }
+
     var statusText: String {
         switch phase {
         case "checkingGame": "正在验证游戏的云端身份与访问权限"
@@ -122,15 +131,23 @@ enum StreamingFeatureState: Equatable, Sendable {
 
     var presentsPlayer: Bool { self != .idle }
 
+    var isWaitingForConnection: Bool {
+        switch self {
+        case .preparingAccess, .creatingSession, .negotiating, .connecting, .waitingForFirstFrame:
+            true
+        default: false
+        }
+    }
+
     var statusText: String {
         switch self {
         case .idle: ""
-        case .preparingAccess: "正在准备 Xbox 串流访问权限"
-        case .creatingSession: "正在创建串流会话"
-        case .negotiating: "正在协商音视频连接"
-        case .connecting: "正在连接 Xbox 主机"
-        case .recovering: "串流连接正在恢复"
-        case .waitingForFirstFrame: "连接成功，正在等待串流就绪"
+        case .preparingAccess: "正在准备串流..."
+        case .creatingSession: "正在启动串流..."
+        case .negotiating: "正在建立游戏连接…"
+        case .connecting: "正在连接..."
+        case .recovering: "正在尝试恢复连接..."
+        case .waitingForFirstFrame: "连接已建立，正在等待画面…"
         case .playing: "串流中"
         case .suspending: "正在挂起串流"
         case .stopping: "正在结束串流"

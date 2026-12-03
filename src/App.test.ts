@@ -5,7 +5,6 @@ import App from './App.vue'
 import { enableClientTemplate } from './navigation/core/__tests__/vue-focus'
 
 const harness = vi.hoisted(() => ({ active: false, mounts: 0, authChanged: undefined as undefined | ((state: any) => void) }))
-vi.mock('./app/theme', () => ({ setupTheme: vi.fn() }))
 vi.mock('./app/ui-density', () => ({ setupUiDensity: () => () => {} }))
 vi.mock('./app/ui-motion', () => ({ useUiMotionLifecycle: vi.fn() }))
 vi.mock('./navigation/core', () => ({ useGamepadNavigation: vi.fn() }))
@@ -26,7 +25,6 @@ vi.mock('./components/layout/AppShellLayout.vue', async () => {
 })
 vi.mock('./components/common/UiMotionTransition.vue', async () => ({ default: (await import('vue')).defineComponent({ setup: (_, { slots }) => () => slots.default?.() }) }))
 vi.mock('./components/navigation/FocusFlowLayer.vue', () => ({ default: { render: () => null } }))
-vi.mock('./components/navigation/SpatialNavGlobalHotkeys.vue', () => ({ default: { render: () => null } }))
 
 interface Node { tag: string, parent: Node | null, children: Node[], text: string, props: Record<string, unknown> }
 const node = (tag: string): Node => ({ tag, parent: null, children: [], text: '', props: {} })

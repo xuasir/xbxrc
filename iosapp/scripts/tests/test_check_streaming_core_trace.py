@@ -453,6 +453,29 @@ class CheckStreamingCoreTraceTests(unittest.TestCase):
                 },
             )
 
+    def test_playing_precedes_delayed_control_ready(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "runtime-trace-ios-1000-1.jsonl"
+            rows = healthy_rows()
+            control = next(row for row in rows if row["event"] == "controlReady")
+            rows.remove(control)
+            terminal_index = next(
+                index for index, row in enumerate(rows) if row["event"] == "terminalSelected"
+            )
+            rows.insert(terminal_index, control)
+            for seq, row in enumerate(rows, start=1):
+                row["seq"] = seq
+                row["tsMs"] = 1_000 + seq
+            write_trace(path, rows)
+
+            result = self.run_gate(path, "--strict")
+            report = json.loads(result.stdout)
+
+            self.assertEqual(result.returncode, 0, result.stdout)
+            state = report["streamingCore"]["attempts"][0]["playingStates"][0]
+            self.assertFalse(state["reordered"])
+            self.assertIn("displayFirstPresent", state["evidence"])
+
     def test_playing_allows_two_row_event_sink_reorder(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "runtime-trace-ios-1000-1.jsonl"

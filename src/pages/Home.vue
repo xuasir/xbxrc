@@ -212,7 +212,7 @@ usePageFocus(() => pageRef.value, () => selectedHostKey.value, () => SPATIAL_NAV
           <section :key="selectedCard.hostKey" class="home-page__hero" :aria-label="selectedCard.title">
             <div class="home-page__hero-copy">
               <p class="home-page__eyebrow">
-                REMOTE PLAY · {{ selectedCard.consoleType }}
+                {{ t('homePage.hero.remotePlay') }} · {{ selectedCard.consoleType }}
                 <span v-if="recentHost && [selectedCard.host.serverId, selectedCard.host.id, selectedCard.host.deviceId].includes(recentHost.targetId)"> · {{ t('homePage.lastUsed') }}</span>
               </p>
               <h2 class="home-page__console-name">
@@ -229,7 +229,7 @@ usePageFocus(() => pageRef.value, () => selectedHostKey.value, () => SPATIAL_NAV
                   {{ primaryLabel }}
                 </Focusable>
                 <Focusable v-if="selectedCard.host.id || selectedCard.host.deviceId" id="xhome.installed-games" as="button" type="button" class="home-page__library ui-action-button" @click="router.push({ name: 'console-games', params: { consoleKey: selectedCard.host.id || selectedCard.host.deviceId }, query: { from: '/xhome' } })">
-                  已安装游戏
+                  {{ t('homePage.hero.installedGames') }}
                 </Focusable>
               </div>
             </div>
@@ -254,7 +254,7 @@ usePageFocus(() => pageRef.value, () => selectedHostKey.value, () => SPATIAL_NAV
 /* 内层滚动区为控件四边保留焦点轮廓空间。 */
 .home-page { display: flex; flex-direction: column; gap: var(--space-16); height: 100%; min-height: 0; overflow: auto; padding: var(--ui-focus-safe-inset); scroll-padding: var(--ui-focus-safe-inset); }
 .home-page__header, .home-page__devices-header { display: flex; align-items: center; justify-content: space-between; gap: var(--space-16); }
-.home-page__title { font-size: 24px; line-height: 32px; font-weight: 500; letter-spacing: -.02em; }
+.home-page__title { font-size: 24px; line-height: 32px; font-weight: var(--ui-font-weight-semibold); letter-spacing: -.02em; }
 .home-page__hint { margin-top: var(--space-8); color: var(--color-text-secondary); font-size: 12px; line-height: 18px; }
 .home-page__refresh { display: grid; place-items: center; flex: 0 0 36px; width: 36px; height: 36px; padding: 8px; border: 1px solid transparent; border-radius: var(--ui-radius-md); background: transparent; color: var(--color-text-primary); cursor: pointer; }
 .home-page__refresh svg { width: 20px; height: 20px; }

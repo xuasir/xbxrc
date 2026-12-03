@@ -26,7 +26,7 @@ const { t } = useI18n()
 </template>
 
 <style scoped>
-.gamepad-diagram-editor { padding: var(--space-8); border: 1px solid color-mix(in srgb, var(--color-text-secondary) 35%, transparent); border-radius: var(--ui-radius-md); background: var(--ui-surface-overlay); box-shadow: 0 8px 24px rgb(0 0 0 / 24%); color: var(--color-text-primary); }
+.gamepad-diagram-editor { padding: var(--space-8); border: 1px solid color-mix(in srgb, var(--color-text-secondary) 35%, transparent); border-radius: var(--ui-radius-md); background: var(--ui-surface-overlay); box-shadow: var(--ui-shadow-medium); color: var(--color-text-primary); }
 .gamepad-diagram-editor header { display: flex; align-items: center; justify-content: space-between; gap: var(--space-8); margin-bottom: var(--space-8); }
 .gamepad-diagram-editor h2 { margin: 0; font-size: 12px; font-weight: var(--ui-font-weight-semibold); }
 .gamepad-diagram-editor__close { flex: 0 0 24px; width: 24px; height: 24px; border: 0; border-radius: var(--ui-radius-sm); color: var(--color-text-secondary); background: var(--ui-settings-item-bg); }

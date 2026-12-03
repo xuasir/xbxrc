@@ -13,7 +13,8 @@ const props = withDefaults(defineProps<{
   profileOpen?: boolean
   controllerActive?: boolean
   showController?: boolean
-}>(), { icons: () => ({}), activeNav: 'xhome', profileImageUrl: '', profileDisplayName: 'X', profileOpen: false, controllerActive: false, showController: true })
+  inert?: boolean
+}>(), { icons: () => ({}), activeNav: 'xhome', profileImageUrl: '', profileDisplayName: 'X', profileOpen: false, controllerActive: false, showController: true, inert: false })
 const emit = defineEmits<{ select: [node: TopNavNodeKey] }>()
 const { t } = useI18n()
 const pages = [{ key: 'xhome', label: 'shell.home' }, { key: 'xcloud', label: 'shell.cloud' }] as const
@@ -21,7 +22,7 @@ const pages = [{ key: 'xhome', label: 'shell.home' }, { key: 'xcloud', label: 's
 
 <template>
   <div class="top-nav">
-    <header class="top-nav__header" data-tauri-drag-region>
+    <header class="top-nav__header" data-tauri-drag-region :inert="props.inert">
       <SpatialNavIconButton :id="SPATIAL_NAV_NODE_IDS.topNav.brand" class="top-nav__brand" :label="t('shell.brand')" @click="emit('select', 'brand')">
         <img :src="props.icons.brand" alt="" class="top-nav__brand-image"><span>XBXRC</span>
       </SpatialNavIconButton>
@@ -31,7 +32,7 @@ const pages = [{ key: 'xhome', label: 'shell.home' }, { key: 'xcloud', label: 's
         <span v-else class="top-nav__avatar-placeholder" aria-hidden="true">{{ props.profileDisplayName.slice(0, 1).toUpperCase() }}</span>
       </SpatialNavIconButton>
     </header>
-    <nav class="top-nav__dock" :aria-label="t('shell.navigation')">
+    <nav class="top-nav__dock" :aria-label="t('shell.navigation')" :inert="props.inert">
       <div class="top-nav__group">
         <SpatialNavIconButton v-for="page in pages" :id="SPATIAL_NAV_NODE_IDS.topNav[page.key]" :key="page.key" :label="t(page.label)" :active="props.activeNav === page.key" :aria-current="props.activeNav === page.key ? 'page' : undefined" @click="emit('select', page.key)">
           <img class="top-nav__icon" :src="props.icons[page.key]" alt=""><span>{{ t(page.label) }}</span>

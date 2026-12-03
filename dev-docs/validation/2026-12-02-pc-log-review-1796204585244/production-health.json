@@ -1,0 +1,1470 @@
+{
+  "productionContractVersion": 1,
+  "gate": "INSUFFICIENT_EVIDENCE",
+  "acceptanceGate": "INSUFFICIENT_EVIDENCE",
+  "sections": {
+    "networkHealth": {
+      "status": "INSUFFICIENT_EVIDENCE",
+      "segments": 4,
+      "samples": 95,
+      "validMs": 58218.0
+    },
+    "recoveryChainHealth": {
+      "status": "INSUFFICIENT_EVIDENCE",
+      "segments": 4,
+      "samples": 95,
+      "validMs": 58218.0
+    },
+    "mediaSupply": {
+      "status": "INSUFFICIENT_EVIDENCE",
+      "segments": 4,
+      "samples": 95,
+      "validMs": 58218.0
+    },
+    "steadySupply": {
+      "status": "INSUFFICIENT_EVIDENCE",
+      "segments": 4,
+      "samples": 95,
+      "validMs": 58218.0
+    },
+    "submitPresentTail": {
+      "status": "INSUFFICIENT_EVIDENCE",
+      "segments": 4,
+      "samples": 95,
+      "validMs": 58218.0
+    },
+    "frameSupplyDelta": {
+      "status": "INSUFFICIENT_EVIDENCE",
+      "segments": 4,
+      "samples": 95,
+      "validMs": 58218.0
+    }
+  },
+  "steadyDurationMs": 93027.0,
+  "thresholds": {
+    "minSteadySeconds": 60,
+    "publicationRatio": 0.95,
+    "maxPublicationGapMs": 3000,
+    "mediaValidRatio": 0.9,
+    "supplyRatio": 0.9,
+    "sustainedMs": 3000
+  },
+  "rowCount": 1591,
+  "healthRecords": 52,
+  "devIntervals": 46,
+  "unsupportedContractRecords": 0,
+  "segments": [
+    {
+      "sessionId": "C1150AE4-562E-40DC-BEAD-FFFE47FAEB72",
+      "runtimeGeneration": 1,
+      "clientGeneration": 1,
+      "observationEpoch": 0,
+      "identity": [
+        1,
+        1,
+        1
+      ],
+      "configuration": {},
+      "gate": "INSUFFICIENT_EVIDENCE",
+      "coverage": {
+        "startMs": 51265.0,
+        "endMs": 51517.0,
+        "durationMs": 252.0,
+        "samples": 1,
+        "publishedMs": 250.0,
+        "publicationRatio": 0.9921,
+        "mediaValidMs": 252.0,
+        "mediaValidRatio": 1,
+        "longestPublicationGapMs": 2.0,
+        "maxSampleGapMs": 252.0,
+        "missingHealthSequences": 0,
+        "observationStates": {
+          "fresh": 1
+        },
+        "collectionStates": {
+          "notObserved": 1
+        },
+        "maxCollectionAgeMs": 0,
+        "counterCoverageMs": {
+          "received": 252.0,
+          "decoded": 252.0,
+          "videoPresent": 252.0,
+          "callbacks": 252.0,
+          "rendererSubmit": 252.0
+        },
+        "fps": {
+          "received": 59.5,
+          "decoded": 71.4,
+          "videoPresent": 91.27,
+          "callbacks": 59.524,
+          "rendererSubmit": 78.176
+        },
+        "deltaTotals": {
+          "received": 15.0,
+          "decoded": 18.0,
+          "videoPresent": 23.0,
+          "callbacks": 15.0,
+          "rendererSubmit": 19.7,
+          "framesDropped": 0.0,
+          "freezeCount": 0.0,
+          "keyframes": 0.0,
+          "pli": 0.0,
+          "fir": 0.0,
+          "nack": 0.0
+        }
+      },
+      "sections": {
+        "networkHealth": {
+          "samples": 1,
+          "validMs": 252.0,
+          "window": {
+            "startMs": 51265.0,
+            "endMs": 51517.0
+          },
+          "sources": [
+            "devCollectionInterval"
+          ],
+          "status": "PASS",
+          "measuredSamples": 1,
+          "maxRttMs": 23.0,
+          "maxJitterMs": 4.0,
+          "maxLossRatio": 0.13701923076923078
+        },
+        "recoveryChainHealth": {
+          "samples": 1,
+          "validMs": 252.0,
+          "window": {
+            "startMs": 51265.0,
+            "endMs": 51517.0
+          },
+          "sources": [
+            "devCollectionInterval"
+          ],
+          "status": "PASS",
+          "capability": "browserPublicStats",
+          "nativeReferenceChainGate": "UNSUPPORTED",
+          "observedDeltas": {
+            "keyframes": 0.0,
+            "pli": 0.0,
+            "fir": 0.0,
+            "nack": 0.0,
+            "freezeCount": 0.0,
+            "framesDropped": 0.0
+          }
+        },
+        "mediaSupply": {
+          "samples": 1,
+          "validMs": 252.0,
+          "window": {
+            "startMs": 51265.0,
+            "endMs": 51517.0
+          },
+          "sources": [
+            "devCollectionInterval"
+          ],
+          "status": "INSUFFICIENT_EVIDENCE",
+          "sourceTargetsFps": [],
+          "receivedFps": 59.5,
+          "decodeFps": 71.4,
+          "receiveDecodeDeltaFps": -11.9
+        },
+        "steadySupply": {
+          "samples": 1,
+          "validMs": 252.0,
+          "window": {
+            "startMs": 51265.0,
+            "endMs": 51517.0
+          },
+          "sources": [
+            "devCollectionInterval"
+          ],
+          "status": "INSUFFICIENT_EVIDENCE",
+          "videoPresentFps": 91.27,
+          "callbackFps": 59.524,
+          "callbackBatchingObserved": false,
+          "callbackGapObserved": false,
+          "maxCallbackIntervalMs": 0,
+          "physicalScanout": "UNSUPPORTED"
+        },
+        "submitPresentTail": {
+          "samples": 1,
+          "validMs": 252.0,
+          "window": {
+            "startMs": 51265.0,
+            "endMs": 51517.0
+          },
+          "sources": [
+            "devCollectionInterval"
+          ],
+          "status": "INSUFFICIENT_EVIDENCE",
+          "cpuDraw": {
+            "status": "INSUFFICIENT_EVIDENCE",
+            "windows": 0
+          },
+          "upload": {
+            "status": "INSUFFICIENT_EVIDENCE",
+            "windows": 0
+          },
+          "cpuSubmit": {
+            "status": "INSUFFICIENT_EVIDENCE",
+            "windows": 0
+          },
+          "gpu": {
+            "status": "UNSUPPORTED",
+            "windows": 0
+          }
+        },
+        "frameSupplyDelta": {
+          "samples": 1,
+          "validMs": 252.0,
+          "window": {
+            "startMs": 51265.0,
+            "endMs": 51517.0
+          },
+          "sources": [
+            "devCollectionInterval"
+          ],
+          "status": "INSUFFICIENT_EVIDENCE",
+          "fps": {
+            "received": 59.5,
+            "decoded": 71.4,
+            "videoPresent": 91.27,
+            "callbacks": 59.524,
+            "rendererSubmit": 78.176
+          },
+          "deltaTotals": {
+            "received": 15.0,
+            "decoded": 18.0,
+            "videoPresent": 23.0,
+            "callbacks": 15.0,
+            "rendererSubmit": 19.7,
+            "framesDropped": 0.0,
+            "freezeCount": 0.0,
+            "keyframes": 0.0,
+            "pli": 0.0,
+            "fir": 0.0,
+            "nack": 0.0
+          },
+          "effectiveRendererTargetsFps": [],
+          "differencesFps": {
+            "receiveDecode": -11.9,
+            "decodeVideoPresent": -19.87,
+            "videoPresentCallback": 31.746,
+            "callbackRendererSubmit": -18.652
+          },
+          "intentionalRateLimitObserved": false
+        }
+      },
+      "diagnoses": []
+    },
+    {
+      "sessionId": "C1150AE4-562E-40DC-BEAD-FFFE47FAEB72",
+      "runtimeGeneration": 1,
+      "clientGeneration": 1,
+      "observationEpoch": 0,
+      "identity": [
+        1,
+        1,
+        1
+      ],
+      "configuration": {},
+      "gate": "INSUFFICIENT_EVIDENCE",
+      "coverage": {
+        "startMs": 52273.0,
+        "endMs": 96877.0,
+        "durationMs": 44604.0,
+        "samples": 45,
+        "publishedMs": 11250.0,
+        "publicationRatio": 0.2522,
+        "mediaValidMs": 11346.0,
+        "mediaValidRatio": 0.2544,
+        "longestPublicationGapMs": 761.0,
+        "maxSampleGapMs": 255.0,
+        "missingHealthSequences": 0,
+        "observationStates": {
+          "fresh": 45
+        },
+        "collectionStates": {
+          "notObserved": 45
+        },
+        "maxCollectionAgeMs": 0,
+        "counterCoverageMs": {
+          "received": 11346.0,
+          "decoded": 11346.0,
+          "videoPresent": 11346.0,
+          "callbacks": 11346.0,
+          "rendererSubmit": 11346.0
+        },
+        "fps": {
+          "received": 56.669,
+          "decoded": 55.347,
+          "videoPresent": 55.526,
+          "callbacks": 42.746,
+          "rendererSubmit": 55.581
+        },
+        "deltaTotals": {
+          "received": 643.0,
+          "decoded": 628.0,
+          "videoPresent": 630.0,
+          "callbacks": 485.0,
+          "rendererSubmit": 630.625,
+          "framesDropped": 0.0,
+          "freezeCount": 3.0,
+          "keyframes": 1.0,
+          "pli": 0.0,
+          "fir": 0.0,
+          "nack": 6.0
+        }
+      },
+      "sections": {
+        "networkHealth": {
+          "samples": 45,
+          "validMs": 11346.0,
+          "window": {
+            "startMs": 52273.0,
+            "endMs": 96877.0
+          },
+          "sources": [
+            "devCollectionInterval"
+          ],
+          "status": "PASS",
+          "measuredSamples": 45,
+          "maxRttMs": 57.0,
+          "maxJitterMs": 16.0,
+          "maxLossRatio": 0.042803504380475595
+        },
+        "recoveryChainHealth": {
+          "samples": 45,
+          "validMs": 11346.0,
+          "window": {
+            "startMs": 52273.0,
+            "endMs": 96877.0
+          },
+          "sources": [
+            "devCollectionInterval"
+          ],
+          "status": "PASS",
+          "capability": "browserPublicStats",
+          "nativeReferenceChainGate": "UNSUPPORTED",
+          "observedDeltas": {
+            "keyframes": 1.0,
+            "pli": 0.0,
+            "fir": 0.0,
+            "nack": 6.0,
+            "freezeCount": 3.0,
+            "framesDropped": 0.0
+          }
+        },
+        "mediaSupply": {
+          "samples": 45,
+          "validMs": 11346.0,
+          "window": {
+            "startMs": 52273.0,
+            "endMs": 96877.0
+          },
+          "sources": [
+            "devCollectionInterval"
+          ],
+          "status": "INSUFFICIENT_EVIDENCE",
+          "sourceTargetsFps": [],
+          "receivedFps": 56.669,
+          "decodeFps": 55.347,
+          "receiveDecodeDeltaFps": 1.322
+        },
+        "steadySupply": {
+          "samples": 45,
+          "validMs": 11346.0,
+          "window": {
+            "startMs": 52273.0,
+            "endMs": 96877.0
+          },
+          "sources": [
+            "devCollectionInterval"
+          ],
+          "status": "INSUFFICIENT_EVIDENCE",
+          "videoPresentFps": 55.526,
+          "callbackFps": 42.746,
+          "callbackBatchingObserved": false,
+          "callbackGapObserved": false,
+          "maxCallbackIntervalMs": 0,
+          "physicalScanout": "UNSUPPORTED"
+        },
+        "submitPresentTail": {
+          "samples": 45,
+          "validMs": 11346.0,
+          "window": {
+            "startMs": 52273.0,
+            "endMs": 96877.0
+          },
+          "sources": [
+            "devCollectionInterval"
+          ],
+          "status": "PASS",
+          "cpuDraw": {
+            "status": "PASS",
+            "windows": 44,
+            "latestCount": 256.0,
+            "scope": "retainedSamples",
+            "maxReportedP95Ms": 1.0,
+            "maxReportedP99Ms": 21.0,
+            "maxMs": 21.0,
+            "latest": {
+              "seq": 1501,
+              "count": 256.0,
+              "scope": "retainedSamples",
+              "p95Ms": 1.0,
+              "p99Ms": 1.0,
+              "maxMs": 2.0
+            }
+          },
+          "upload": {
+            "status": "PASS",
+            "windows": 44,
+            "latestCount": 256.0,
+            "scope": "retainedSamples",
+            "maxReportedP95Ms": 1.0,
+            "maxReportedP99Ms": 21.0,
+            "maxMs": 21.0,
+            "latest": {
+              "seq": 1501,
+              "count": 256.0,
+              "scope": "retainedSamples",
+              "p95Ms": 1.0,
+              "p99Ms": 1.0,
+              "maxMs": 1.0
+            }
+          },
+          "cpuSubmit": {
+            "status": "PASS",
+            "windows": 44,
+            "latestCount": 256.0,
+            "scope": "retainedSamples",
+            "maxReportedP95Ms": 0.0,
+            "maxReportedP99Ms": 1.0,
+            "maxMs": 1.0,
+            "latest": {
+              "seq": 1501,
+              "count": 256.0,
+              "scope": "retainedSamples",
+              "p95Ms": 0.0,
+              "p99Ms": 1.0,
+              "maxMs": 1.0
+            }
+          },
+          "gpu": {
+            "status": "UNSUPPORTED",
+            "windows": 0
+          }
+        },
+        "frameSupplyDelta": {
+          "samples": 45,
+          "validMs": 11346.0,
+          "window": {
+            "startMs": 52273.0,
+            "endMs": 96877.0
+          },
+          "sources": [
+            "devCollectionInterval"
+          ],
+          "status": "INSUFFICIENT_EVIDENCE",
+          "fps": {
+            "received": 56.669,
+            "decoded": 55.347,
+            "videoPresent": 55.526,
+            "callbacks": 42.746,
+            "rendererSubmit": 55.581
+          },
+          "deltaTotals": {
+            "received": 643.0,
+            "decoded": 628.0,
+            "videoPresent": 630.0,
+            "callbacks": 485.0,
+            "rendererSubmit": 630.625,
+            "framesDropped": 0.0,
+            "freezeCount": 3.0,
+            "keyframes": 1.0,
+            "pli": 0.0,
+            "fir": 0.0,
+            "nack": 6.0
+          },
+          "effectiveRendererTargetsFps": [],
+          "differencesFps": {
+            "receiveDecode": 1.322,
+            "decodeVideoPresent": -0.179,
+            "videoPresentCallback": 12.78,
+            "callbackRendererSubmit": -12.835
+          },
+          "intentionalRateLimitObserved": false
+        }
+      },
+      "diagnoses": []
+    },
+    {
+      "sessionId": "C1150AE4-562E-40DC-BEAD-FFFE47FAEB72",
+      "runtimeGeneration": 1,
+      "clientGeneration": 1,
+      "observationEpoch": 1,
+      "identity": [
+        1,
+        null,
+        null
+      ],
+      "configuration": {
+        "bitrateCapKbps": 100000,
+        "brightness": 100,
+        "contrast": 100,
+        "displayRefreshHz": 60,
+        "displayRefreshSource": "rafEstimate",
+        "expectedFps": 60,
+        "pipelineType": "webgl2",
+        "preventResolutionDrops": true,
+        "processing": "usm",
+        "processingMode": "quality",
+        "rendererFrameSource": "presentation",
+        "rendererKind": "webgl2",
+        "rendererTargetFps": 60,
+        "requestedFps": 60,
+        "requestedHeight": 1440,
+        "requestedWidth": 2560,
+        "resolutionFeedbackState": "awaiting-metadata",
+        "saturation": 100,
+        "sharpness": 3,
+        "superResolution": false
+      },
+      "gate": "INSUFFICIENT_EVIDENCE",
+      "coverage": {
+        "startMs": 49752.0,
+        "endMs": 50761.0,
+        "durationMs": 1009.0,
+        "samples": 1,
+        "publishedMs": 1000.0,
+        "publicationRatio": 0.9911,
+        "mediaValidMs": 0,
+        "mediaValidRatio": 0.0,
+        "longestPublicationGapMs": 9.0,
+        "maxSampleGapMs": 253.0,
+        "missingHealthSequences": 0,
+        "observationStates": {
+          "unavailable": 1
+        },
+        "collectionStates": {
+          "pending": 1
+        },
+        "maxCollectionAgeMs": 1.0,
+        "counterCoverageMs": {},
+        "fps": {
+          "received": null,
+          "decoded": null,
+          "videoPresent": null,
+          "callbacks": null,
+          "rendererSubmit": null
+        },
+        "deltaTotals": {}
+      },
+      "sections": {
+        "networkHealth": {
+          "samples": 1,
+          "validMs": 0,
+          "window": {
+            "startMs": 49752.0,
+            "endMs": 50761.0
+          },
+          "sources": [
+            "productionBucket"
+          ],
+          "status": "INSUFFICIENT_EVIDENCE",
+          "measuredSamples": 0,
+          "maxRttMs": null,
+          "maxJitterMs": null,
+          "maxLossRatio": null
+        },
+        "recoveryChainHealth": {
+          "samples": 1,
+          "validMs": 0,
+          "window": {
+            "startMs": 49752.0,
+            "endMs": 50761.0
+          },
+          "sources": [
+            "productionBucket"
+          ],
+          "status": "INSUFFICIENT_EVIDENCE",
+          "capability": "browserPublicStats",
+          "nativeReferenceChainGate": "UNSUPPORTED",
+          "observedDeltas": {
+            "keyframes": null,
+            "pli": null,
+            "fir": null,
+            "nack": null,
+            "freezeCount": null,
+            "framesDropped": null
+          }
+        },
+        "mediaSupply": {
+          "samples": 1,
+          "validMs": 0,
+          "window": {
+            "startMs": 49752.0,
+            "endMs": 50761.0
+          },
+          "sources": [
+            "productionBucket"
+          ],
+          "status": "INSUFFICIENT_EVIDENCE",
+          "sourceTargetsFps": [
+            60.0
+          ],
+          "receivedFps": null,
+          "decodeFps": null,
+          "receiveDecodeDeltaFps": null
+        },
+        "steadySupply": {
+          "samples": 1,
+          "validMs": 0,
+          "window": {
+            "startMs": 49752.0,
+            "endMs": 50761.0
+          },
+          "sources": [
+            "productionBucket"
+          ],
+          "status": "INSUFFICIENT_EVIDENCE",
+          "videoPresentFps": null,
+          "callbackFps": null,
+          "callbackBatchingObserved": false,
+          "callbackGapObserved": false,
+          "maxCallbackIntervalMs": 0,
+          "physicalScanout": "UNSUPPORTED"
+        },
+        "submitPresentTail": {
+          "samples": 1,
+          "validMs": 0,
+          "window": {
+            "startMs": 49752.0,
+            "endMs": 50761.0
+          },
+          "sources": [
+            "productionBucket"
+          ],
+          "status": "PASS",
+          "cpuDraw": {
+            "status": "INSUFFICIENT_EVIDENCE",
+            "windows": 0
+          },
+          "upload": {
+            "status": "INSUFFICIENT_EVIDENCE",
+            "windows": 0
+          },
+          "cpuSubmit": {
+            "status": "INSUFFICIENT_EVIDENCE",
+            "windows": 0
+          },
+          "gpu": {
+            "status": "UNSUPPORTED",
+            "windows": 0
+          }
+        },
+        "frameSupplyDelta": {
+          "samples": 1,
+          "validMs": 0,
+          "window": {
+            "startMs": 49752.0,
+            "endMs": 50761.0
+          },
+          "sources": [
+            "productionBucket"
+          ],
+          "status": "INSUFFICIENT_EVIDENCE",
+          "fps": {
+            "received": null,
+            "decoded": null,
+            "videoPresent": null,
+            "callbacks": null,
+            "rendererSubmit": null
+          },
+          "deltaTotals": {},
+          "effectiveRendererTargetsFps": [
+            60.0
+          ],
+          "differencesFps": {
+            "receiveDecode": null,
+            "decodeVideoPresent": null,
+            "videoPresentCallback": null,
+            "callbackRendererSubmit": null
+          },
+          "intentionalRateLimitObserved": false
+        }
+      },
+      "diagnoses": []
+    },
+    {
+      "sessionId": "C1150AE4-562E-40DC-BEAD-FFFE47FAEB72",
+      "runtimeGeneration": 1,
+      "clientGeneration": 1,
+      "observationEpoch": 1,
+      "identity": [
+        1,
+        1,
+        1
+      ],
+      "configuration": {
+        "bitrateCapKbps": 100000,
+        "brightness": 100,
+        "contrast": 100,
+        "displayRefreshHz": 60,
+        "displayRefreshSource": "rafEstimate",
+        "expectedFps": 60,
+        "outputHeight": 1440,
+        "outputWidth": 2560,
+        "pipelineType": "webgl2",
+        "preventResolutionDrops": true,
+        "processing": "usm",
+        "processingMode": "quality",
+        "rendererExecutionMode": "worker-direct",
+        "rendererFrameSource": "worker",
+        "rendererKind": "webgl2",
+        "rendererTargetFps": 60,
+        "requestedFps": 60,
+        "requestedHeight": 1440,
+        "requestedWidth": 2560,
+        "resolutionFeedbackState": "active",
+        "saturation": 100,
+        "sharpness": 3,
+        "sourceHeight": 1440,
+        "sourceWidth": 2560,
+        "superResolution": false
+      },
+      "gate": "INSUFFICIENT_EVIDENCE",
+      "coverage": {
+        "startMs": 50761.0,
+        "endMs": 97923.0,
+        "durationMs": 47162.0,
+        "samples": 48,
+        "publishedMs": 46793.0,
+        "publicationRatio": 0.9922,
+        "mediaValidMs": 46620.0,
+        "mediaValidRatio": 0.9885,
+        "longestPublicationGapMs": 9.0,
+        "maxSampleGapMs": 255.0,
+        "missingHealthSequences": 0,
+        "observationStates": {
+          "fresh": 48
+        },
+        "collectionStates": {
+          "pending": 47,
+          "fresh": 1
+        },
+        "maxCollectionAgeMs": 2.0,
+        "counterCoverageMs": {
+          "received": 46872.0,
+          "decoded": 46872.0,
+          "videoPresent": 46620.0,
+          "callbacks": 46620.0,
+          "rendererSubmit": 46620.0
+        },
+        "fps": {
+          "received": 58.632,
+          "decoded": 58.632,
+          "videoPresent": 58.547,
+          "callbacks": 44.946,
+          "rendererSubmit": 58.506
+        },
+        "deltaTotals": {
+          "bytesReceived": 139736161,
+          "callbackGaps": 13,
+          "callbacks": 2118,
+          "decoded": 2763,
+          "delivered": 2757,
+          "duplicates": 0,
+          "fir": 0,
+          "framesDropped": 0,
+          "freezeCount": 3,
+          "keyframes": 6,
+          "nack": 31,
+          "overwrites": 0,
+          "packetsReceived": 127328,
+          "pli": 1,
+          "presentedJumps": 627,
+          "rateLimitDrops": 0,
+          "read": 2760,
+          "readerOverwrites": 3,
+          "received": 2763,
+          "rendererSubmit": 2757,
+          "staleDrops": 0,
+          "submitFailures": 0,
+          "videoPresent": 2759
+        }
+      },
+      "sections": {
+        "networkHealth": {
+          "samples": 48,
+          "validMs": 46620.0,
+          "window": {
+            "startMs": 50761.0,
+            "endMs": 97923.0
+          },
+          "sources": [
+            "productionBucket"
+          ],
+          "status": "PASS",
+          "measuredSamples": 46,
+          "maxRttMs": 57.0,
+          "maxJitterMs": 16.0,
+          "maxLossRatio": 0.0937
+        },
+        "recoveryChainHealth": {
+          "samples": 48,
+          "validMs": 46620.0,
+          "window": {
+            "startMs": 50761.0,
+            "endMs": 97923.0
+          },
+          "sources": [
+            "productionBucket"
+          ],
+          "status": "PASS",
+          "capability": "browserPublicStats",
+          "nativeReferenceChainGate": "UNSUPPORTED",
+          "observedDeltas": {
+            "keyframes": 6,
+            "pli": 1,
+            "fir": 0,
+            "nack": 31,
+            "freezeCount": 3,
+            "framesDropped": 0
+          }
+        },
+        "mediaSupply": {
+          "samples": 48,
+          "validMs": 46620.0,
+          "window": {
+            "startMs": 50761.0,
+            "endMs": 97923.0
+          },
+          "sources": [
+            "productionBucket"
+          ],
+          "status": "PASS",
+          "sourceTargetsFps": [
+            60.0
+          ],
+          "receivedFps": 58.632,
+          "decodeFps": 58.632,
+          "receiveDecodeDeltaFps": 0.0
+        },
+        "steadySupply": {
+          "samples": 48,
+          "validMs": 46620.0,
+          "window": {
+            "startMs": 50761.0,
+            "endMs": 97923.0
+          },
+          "sources": [
+            "productionBucket"
+          ],
+          "status": "PASS",
+          "videoPresentFps": 58.547,
+          "callbackFps": 44.946,
+          "callbackBatchingObserved": true,
+          "callbackGapObserved": false,
+          "maxCallbackIntervalMs": 351.0,
+          "physicalScanout": "UNSUPPORTED"
+        },
+        "submitPresentTail": {
+          "samples": 48,
+          "validMs": 46620.0,
+          "window": {
+            "startMs": 50761.0,
+            "endMs": 97923.0
+          },
+          "sources": [
+            "productionBucket"
+          ],
+          "status": "PASS",
+          "cpuDraw": {
+            "status": "PASS",
+            "windows": 47,
+            "latestCount": 256.0,
+            "scope": "retainedSamples",
+            "maxReportedP95Ms": 1.0,
+            "maxReportedP99Ms": 21.0,
+            "maxMs": 21.0,
+            "latest": {
+              "seq": 1547,
+              "count": 256.0,
+              "scope": "retainedSamples",
+              "p95Ms": 1.0,
+              "p99Ms": 1.0,
+              "maxMs": 2.0
+            }
+          },
+          "upload": {
+            "status": "PASS",
+            "windows": 47,
+            "latestCount": 256.0,
+            "scope": "retainedSamples",
+            "maxReportedP95Ms": 1.0,
+            "maxReportedP99Ms": 21.0,
+            "maxMs": 21.0,
+            "latest": {
+              "seq": 1547,
+              "count": 256.0,
+              "scope": "retainedSamples",
+              "p95Ms": 1.0,
+              "p99Ms": 1.0,
+              "maxMs": 1.0
+            }
+          },
+          "cpuSubmit": {
+            "status": "PASS",
+            "windows": 47,
+            "latestCount": 256.0,
+            "scope": "retainedSamples",
+            "maxReportedP95Ms": 0.0,
+            "maxReportedP99Ms": 1.0,
+            "maxMs": 1.0,
+            "latest": {
+              "seq": 1547,
+              "count": 256.0,
+              "scope": "retainedSamples",
+              "p95Ms": 0.0,
+              "p99Ms": 1.0,
+              "maxMs": 1.0
+            }
+          },
+          "gpu": {
+            "status": "UNSUPPORTED",
+            "windows": 0
+          }
+        },
+        "frameSupplyDelta": {
+          "samples": 48,
+          "validMs": 46620.0,
+          "window": {
+            "startMs": 50761.0,
+            "endMs": 97923.0
+          },
+          "sources": [
+            "productionBucket"
+          ],
+          "status": "PASS",
+          "fps": {
+            "received": 58.632,
+            "decoded": 58.632,
+            "videoPresent": 58.547,
+            "callbacks": 44.946,
+            "rendererSubmit": 58.506
+          },
+          "deltaTotals": {
+            "bytesReceived": 139736161,
+            "callbackGaps": 13,
+            "callbacks": 2118,
+            "decoded": 2763,
+            "delivered": 2757,
+            "duplicates": 0,
+            "fir": 0,
+            "framesDropped": 0,
+            "freezeCount": 3,
+            "keyframes": 6,
+            "nack": 31,
+            "overwrites": 0,
+            "packetsReceived": 127328,
+            "pli": 1,
+            "presentedJumps": 627,
+            "rateLimitDrops": 0,
+            "read": 2760,
+            "readerOverwrites": 3,
+            "received": 2763,
+            "rendererSubmit": 2757,
+            "staleDrops": 0,
+            "submitFailures": 0,
+            "videoPresent": 2759
+          },
+          "effectiveRendererTargetsFps": [
+            60.0
+          ],
+          "differencesFps": {
+            "receiveDecode": 0.0,
+            "decodeVideoPresent": 0.085,
+            "videoPresentCallback": 13.601,
+            "callbackRendererSubmit": -13.56
+          },
+          "intentionalRateLimitObserved": false
+        }
+      },
+      "diagnoses": [
+        {
+          "classification": "callbackSparseBatching",
+          "windows": [
+            {
+              "startMs": 51769.0,
+              "endMs": 55800.0,
+              "durationMs": 4031.0,
+              "firstSeq": 248,
+              "samples": 4
+            },
+            {
+              "startMs": 56809.0,
+              "endMs": 61849.0,
+              "durationMs": 5040.0,
+              "firstSeq": 401,
+              "samples": 5
+            },
+            {
+              "startMs": 63865.0,
+              "endMs": 76717.0,
+              "durationMs": 12852.0,
+              "firstSeq": 610,
+              "samples": 13
+            },
+            {
+              "startMs": 77725.0,
+              "endMs": 80749.0,
+              "durationMs": 3024.0,
+              "firstSeq": 970,
+              "samples": 3
+            },
+            {
+              "startMs": 81757.0,
+              "endMs": 86796.0,
+              "durationMs": 5039.0,
+              "firstSeq": 1075,
+              "samples": 5
+            },
+            {
+              "startMs": 87804.0,
+              "endMs": 97885.0,
+              "durationMs": 10081.0,
+              "firstSeq": 1253,
+              "samples": 10
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "input": {
+    "status": "PASS",
+    "interactionRows": 12,
+    "healthRows": 5,
+    "failures": [],
+    "expectedBlocks": [],
+    "pairedOperations": [
+      {
+        "operationId": "5",
+        "source": "mouse",
+        "action": "powerOff",
+        "startSeq": 1538,
+        "resultSeq": 1576,
+        "outcome": "cancelled",
+        "durationMs": 1787
+      }
+    ],
+    "incompleteOperations": [],
+    "outcomes": {
+      "handlerInvoked": 5,
+      "active": 2,
+      "operationCompleted": 1,
+      "inactive": 2,
+      "operationStarted": 1,
+      "cancelled": 1
+    }
+  },
+  "traceLoss": {
+    "status": "PASS",
+    "producerMaxCounters": {
+      "dropped": 0,
+      "droppedEssential": 0,
+      "ipcFailed": 0,
+      "ipcTimedOut": 0,
+      "producerRowOversized": 0,
+      "payloadFailed": 0,
+      "ackMissing": 0,
+      "coalesced": 0,
+      "profileFiltered": 0,
+      "queueFull": 0,
+      "rowOversized": 0,
+      "writerUnavailable": 0
+    },
+    "backendMaxCounters": {
+      "essentialDropped": 0,
+      "keyDropped": 0,
+      "debugDropped": 0,
+      "rawDropped": 0,
+      "ioDropped": 0,
+      "ioFailures": 0,
+      "oversizedDropped": 0
+    },
+    "counterScope": "maxObservedCumulativeWithinRun"
+  },
+  "export": {
+    "status": "PASS",
+    "bundles": []
+  },
+  "ending": {
+    "status": "PASS",
+    "partialEnding": false,
+    "sessions": [
+      {
+        "sessionId": "C1150AE4-562E-40DC-BEAD-FFFE47FAEB72",
+        "status": "PASS",
+        "summarySeq": 1548,
+        "cleanupSeq": 1567.0,
+        "cleanupState": "completed",
+        "flushed": true,
+        "reason": "powerOff"
+      }
+    ]
+  },
+  "anomalies": [
+    {
+      "seq": 305,
+      "episodeId": "1",
+      "phase": "start",
+      "reason": "callbackGap",
+      "reasons": null,
+      "durationMs": null,
+      "sampleCount": null,
+      "coverage": null
+    },
+    {
+      "seq": 306,
+      "episodeId": "1",
+      "phase": "windowStart",
+      "reason": "callbackGap",
+      "reasons": null,
+      "durationMs": null,
+      "sampleCount": null,
+      "coverage": null
+    },
+    {
+      "seq": 350,
+      "episodeId": "1",
+      "phase": "end",
+      "reason": "recovered",
+      "reasons": [
+        "callbackGap"
+      ],
+      "durationMs": 1006,
+      "sampleCount": null,
+      "coverage": null
+    },
+    {
+      "seq": 524,
+      "episodeId": "2",
+      "phase": "start",
+      "reason": "callbackGap",
+      "reasons": null,
+      "durationMs": null,
+      "sampleCount": null,
+      "coverage": null
+    },
+    {
+      "seq": 525,
+      "episodeId": "2",
+      "phase": "upgrade",
+      "reason": "submitDelayed",
+      "reasons": [
+        "callbackGap",
+        "submitDelayed"
+      ],
+      "durationMs": null,
+      "sampleCount": null,
+      "coverage": null
+    },
+    {
+      "seq": 534,
+      "episodeId": "2",
+      "phase": "upgrade",
+      "reason": "supplyDeficit",
+      "reasons": [
+        "callbackGap",
+        "submitDelayed",
+        "supplyDeficit"
+      ],
+      "durationMs": null,
+      "sampleCount": null,
+      "coverage": null
+    },
+    {
+      "seq": 539,
+      "episodeId": "2",
+      "phase": "upgrade",
+      "reason": "freeze",
+      "reasons": [
+        "callbackGap",
+        "submitDelayed",
+        "supplyDeficit",
+        "freeze"
+      ],
+      "durationMs": null,
+      "sampleCount": null,
+      "coverage": null
+    },
+    {
+      "seq": 615,
+      "episodeId": "1",
+      "phase": "windowEnd",
+      "reason": "completed",
+      "reasons": [
+        "callbackGap",
+        "submitDelayed",
+        "supplyDeficit",
+        "freeze"
+      ],
+      "durationMs": 10078,
+      "sampleCount": 55,
+      "coverage": {
+        "afterMs": 10000,
+        "beforeMs": 3781,
+        "partial": false
+      }
+    },
+    {
+      "seq": 650,
+      "episodeId": "2",
+      "phase": "end",
+      "reason": "recovered",
+      "reasons": [
+        "callbackGap",
+        "submitDelayed",
+        "supplyDeficit",
+        "freeze"
+      ],
+      "durationMs": 4283,
+      "sampleCount": null,
+      "coverage": null
+    },
+    {
+      "seq": 689,
+      "episodeId": "3",
+      "phase": "start",
+      "reason": "callbackGap",
+      "reasons": null,
+      "durationMs": null,
+      "sampleCount": null,
+      "coverage": null
+    },
+    {
+      "seq": 714,
+      "episodeId": "3",
+      "phase": "end",
+      "reason": "recovered",
+      "reasons": [
+        "callbackGap"
+      ],
+      "durationMs": 1007,
+      "sampleCount": null,
+      "coverage": null
+    },
+    {
+      "seq": 772,
+      "episodeId": "4",
+      "phase": "start",
+      "reason": "callbackGap",
+      "reasons": null,
+      "durationMs": null,
+      "sampleCount": null,
+      "coverage": null
+    },
+    {
+      "seq": 801,
+      "episodeId": "4",
+      "phase": "end",
+      "reason": "recovered",
+      "reasons": [
+        "callbackGap"
+      ],
+      "durationMs": 1007,
+      "sampleCount": null,
+      "coverage": null
+    },
+    {
+      "seq": 911,
+      "episodeId": "5",
+      "phase": "start",
+      "reason": "callbackGap",
+      "reasons": null,
+      "durationMs": null,
+      "sampleCount": null,
+      "coverage": null
+    },
+    {
+      "seq": 938,
+      "episodeId": "5",
+      "phase": "end",
+      "reason": "recovered",
+      "reasons": [
+        "callbackGap"
+      ],
+      "durationMs": 1007,
+      "sampleCount": null,
+      "coverage": null
+    },
+    {
+      "seq": 1038,
+      "episodeId": "6",
+      "phase": "start",
+      "reason": "callbackGap",
+      "reasons": null,
+      "durationMs": null,
+      "sampleCount": null,
+      "coverage": null
+    },
+    {
+      "seq": 1045,
+      "episodeId": "6",
+      "phase": "upgrade",
+      "reason": "freeze",
+      "reasons": [
+        "callbackGap",
+        "freeze"
+      ],
+      "durationMs": null,
+      "sampleCount": null,
+      "coverage": null
+    },
+    {
+      "seq": 1046,
+      "episodeId": "6",
+      "phase": "upgrade",
+      "reason": "submitDelayed",
+      "reasons": [
+        "callbackGap",
+        "freeze",
+        "submitDelayed"
+      ],
+      "durationMs": null,
+      "sampleCount": null,
+      "coverage": null
+    },
+    {
+      "seq": 1073,
+      "episodeId": "6",
+      "phase": "end",
+      "reason": "recovered",
+      "reasons": [
+        "callbackGap",
+        "freeze",
+        "submitDelayed"
+      ],
+      "durationMs": 1258,
+      "sampleCount": null,
+      "coverage": null
+    },
+    {
+      "seq": 1186,
+      "episodeId": "7",
+      "phase": "start",
+      "reason": "callbackGap",
+      "reasons": null,
+      "durationMs": null,
+      "sampleCount": null,
+      "coverage": null
+    },
+    {
+      "seq": 1210,
+      "episodeId": "7",
+      "phase": "upgrade",
+      "reason": "freeze",
+      "reasons": [
+        "callbackGap",
+        "freeze"
+      ],
+      "durationMs": null,
+      "sampleCount": null,
+      "coverage": null
+    },
+    {
+      "seq": 1211,
+      "episodeId": "7",
+      "phase": "upgrade",
+      "reason": "submitDelayed",
+      "reasons": [
+        "callbackGap",
+        "freeze",
+        "submitDelayed"
+      ],
+      "durationMs": null,
+      "sampleCount": null,
+      "coverage": null
+    },
+    {
+      "seq": 1250,
+      "episodeId": "7",
+      "phase": "end",
+      "reason": "recovered",
+      "reasons": [
+        "callbackGap",
+        "freeze",
+        "submitDelayed"
+      ],
+      "durationMs": 1764,
+      "sampleCount": null,
+      "coverage": null
+    },
+    {
+      "seq": 1263,
+      "episodeId": "8",
+      "phase": "start",
+      "reason": "callbackGap",
+      "reasons": null,
+      "durationMs": null,
+      "sampleCount": null,
+      "coverage": null
+    },
+    {
+      "seq": 1291,
+      "episodeId": "8",
+      "phase": "end",
+      "reason": "recovered",
+      "reasons": [
+        "callbackGap"
+      ],
+      "durationMs": 1007,
+      "sampleCount": null,
+      "coverage": null
+    },
+    {
+      "seq": 1345,
+      "episodeId": "9",
+      "phase": "start",
+      "reason": "callbackGap",
+      "reasons": null,
+      "durationMs": null,
+      "sampleCount": null,
+      "coverage": null
+    },
+    {
+      "seq": 1371,
+      "episodeId": "9",
+      "phase": "end",
+      "reason": "recovered",
+      "reasons": [
+        "callbackGap"
+      ],
+      "durationMs": 1007,
+      "sampleCount": null,
+      "coverage": null
+    }
+  ],
+  "capabilities": {
+    "browserPhysicalScanout": "UNSUPPORTED",
+    "browserNativeReferenceChain": "UNSUPPORTED"
+  },
+  "loading": {
+    "files": [
+      {
+        "fileName": "trace.jsonl",
+        "bytes": 3713863,
+        "sha256": "e442ede91eafd5be23fe433f8af8d1a78a6effb2e7cc7f6b88aa079f4fd3b78a"
+      }
+    ],
+    "malformedRows": 0,
+    "duplicateRows": 0
+  },
+  "freshness": {
+    "ageSeconds": 78.649,
+    "status": "PASS"
+  }
+}

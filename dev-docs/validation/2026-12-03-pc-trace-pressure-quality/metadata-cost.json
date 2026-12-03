@@ -1,0 +1,14 @@
+{
+  "environment": "Node V8; WebView/JSC costs require device validation",
+  "samples": 2000,
+  "old": {
+    "meanMs": 0.0007933224920000004,
+    "p95Ms": 0.0008322458000000005
+  },
+  "candidate": {
+    "meanMs": 0.0006052463320000003,
+    "p95Ms": 0.0006444833500000016
+  },
+  "exact": true,
+  "sink": 746388240
+}

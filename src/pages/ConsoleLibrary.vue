@@ -30,7 +30,13 @@ const storageFilter = ref('')
 const sort = ref('recent')
 const games = computed(() => state.value.value?.games ?? [])
 const storage = computed(() => state.value.value?.storage ?? [])
-const storageOptions = computed(() => [{ value: '', label: '全部存储' }, ...storage.value.map(device => ({ value: device.id, label: device.name }))])
+const storageOptions = computed(() => [{ value: '', label: t('library.console.allStorage') }, ...storage.value.map(device => ({ value: device.id, label: device.name }))])
+const sortOptions = computed(() => [
+  { value: 'recent', label: t('library.console.sortRecent') },
+  { value: 'name', label: t('library.console.sortName') },
+  { value: 'installed', label: t('library.console.sortInstalled') },
+  { value: 'size', label: t('library.console.sortSize') },
+])
 const statusLabel = computed(() => {
   const power = state.value.value?.powerState || consoleState.host.value?.powerState
   const status = power === 'On' ? 'availableOn' : power === 'Connected' || power === 'ConnectedStandby' ? 'availableStandby' : power === 'Off' ? 'unavailableOff' : 'unavailableUnknown'
@@ -47,7 +53,7 @@ const visible = computed(() => games.value.filter(g => g.name.toLowerCase().incl
 const history = useLibraryQuery(() => 'console-covers:self', () => rpc.data.getGameHistory({}))
 useLibraryFocusFallback(() => ['console.games.back', ...(games.value.length ? ['console.games.sort', ...visible.value.map(g => `console.game.${g.id}`)] : [])])
 const covers = computed(() => new Map((history.state.value.value?.items ?? []).map(g => [g.xboxTitleId, g.artworkUrl])))
-useShellPageHints(() => ({ status: state.value.error || '已安装游戏', error: !!state.value.error }))
+useShellPageHints(() => ({ status: state.value.error || t('library.console.installedGames'), error: !!state.value.error }))
 async function refresh() {
   await Promise.allSettled([query.refresh(), consoleState.refresh()])
 }
@@ -57,16 +63,16 @@ async function refresh() {
   <section class="library-page library-panel ui-page-shell" @nav-back="nav.navBack">
     <header class="library-header">
       <div class="library-heading">
-        <LibraryBack id="console.games.back" label="返回主机" @back="nav.back" />
+        <LibraryBack id="console.games.back" :label="t('library.console.backToConsole')" @back="nav.back" />
         <div>
-          <h1>{{ consoleState.host.value?.name || consoleState.host.value?.deviceName || 'Xbox' }} · 已安装游戏</h1>
+          <h1>{{ consoleState.host.value?.name || consoleState.host.value?.deviceName || 'Xbox' }} · {{ t('library.console.installedGames') }}</h1>
           <p class="library-copy">
             {{ consoleState.host.value?.consoleType }} · {{ statusLabel }}<span v-if="state.updatedAt"> · {{ formatDate(state.updatedAt) }}</span>
           </p>
         </div>
       </div><div class="library-actions">
         <Focusable id="console.games.stream" as="button" class="ui-action-button ui-action-button--brand" :disabled="!consoleState.streamAvailable.value" :busy="consoleState.loading.value" @click="consoleState.stream">
-          串流此主机
+          {{ t('library.console.streamConsole') }}
         </Focusable><LibraryRefresh id="console.games.refresh" :busy="state.loading || consoleState.loading.value" @refresh="refresh" />
       </div>
     </header>
@@ -79,33 +85,33 @@ async function refresh() {
       <div v-if="storage.length" class="library-metrics">
         <div v-for="device in storage" :key="device.id" class="library-metric library-metric--storage">
           <div class="library-metric__heading">
-            <span class="library-caption">{{ device.name }}</span><strong>{{ formatBytes(device.freeBytes) }} 可用</strong>
+            <span class="library-caption">{{ device.name }}</span><strong>{{ t('library.console.freeSpace', { size: formatBytes(device.freeBytes) }) }}</strong>
           </div><p class="library-caption">
-            总容量 {{ formatBytes(device.totalBytes) }}
-          </p><progress v-if="device.totalBytes && device.freeBytes != null" :value="device.totalBytes - device.freeBytes" :max="device.totalBytes" :aria-label="`${device.name} 已用空间`" />
+            {{ t('library.console.totalSpace', { size: formatBytes(device.totalBytes) }) }}
+          </p><progress v-if="device.totalBytes && device.freeBytes != null" :value="device.totalBytes - device.freeBytes" :max="device.totalBytes" :aria-label="t('library.console.usedSpaceAria', { name: device.name })" />
         </div>
       </div>
       <div v-if="!games.length" class="library-empty" role="status">
-        {{ state.loading && !state.value ? '正在读取此主机的安装游戏…' : state.value?.games ? '此主机尚无已安装游戏' : '安装游戏数据暂缺，请刷新后重试' }}
+        {{ state.loading && !state.value ? t('library.console.loading') : state.value?.games ? t('library.console.empty') : t('library.console.unavailable') }}
       </div>
       <template v-else>
         <div class="library-toolbar">
-          <SettingInputControl id="console.games.search" v-model="search" scope-id="app.shell" label="搜索已安装游戏" placeholder="搜索游戏" /><LibrarySelectControl id="console.games.storage" v-model="storageFilter" label="存储位置" :options="storageOptions" /><LibrarySelectControl id="console.games.sort" v-model="sort" label="游戏排序" :options="[{ value: 'recent', label: '最近使用' }, { value: 'name', label: '名称' }, { value: 'installed', label: '安装时间' }, { value: 'size', label: '占用空间' }]" />
+          <SettingInputControl id="console.games.search" v-model="search" scope-id="app.shell" :label="t('library.console.searchLabel')" :placeholder="t('library.console.searchPlaceholder')" /><LibrarySelectControl id="console.games.storage" v-model="storageFilter" :label="t('library.console.storageLocation')" :options="storageOptions" /><LibrarySelectControl id="console.games.sort" v-model="sort" :label="t('library.console.sortLabel')" :options="sortOptions" />
         </div>
-        <section class="library-results" aria-label="已安装游戏列表">
+        <section class="library-results" :aria-label="t('library.console.listAria')">
           <p class="library-caption">
-            已加载 {{ games.length }} 款已安装游戏
+            {{ t('library.console.loadedCount', { count: games.length }) }}
           </p>
           <div class="library-grid">
             <div v-for="game in visible" :key="game.id" class="library-game">
               <GameCard :id="`console.game.${game.id}`" scope-id="app.shell" :title="game.name" :image-url="game.artworkUrl || covers.get(game.xboxTitleId ?? '') || ''" @select="router.push({ name: 'console-game', params: { consoleKey, installedItemKey: game.id }, query: { from: route.fullPath } })" /><p class="library-caption">
-                {{ formatBytes(game.sizeBytes) }} · {{ storage.find(s => s.id === game.storageDeviceId)?.name || '存储位置暂缺' }}
+                {{ formatBytes(game.sizeBytes) }} · {{ storage.find(s => s.id === game.storageDeviceId)?.name || t('library.console.storageMissing') }}
               </p>
             </div>
           </div>
         </section>
         <p v-if="!visible.length" class="library-state">
-          当前筛选结果为空
+          {{ t('library.emptyFilter') }}
         </p>
       </template>
     </div>

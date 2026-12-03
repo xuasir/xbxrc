@@ -534,6 +534,38 @@ describe('decoded-frame supply', () => {
     expect(vi.getTimerCount()).toBe(0)
   })
 
+  it('uses duration cadence to close and ACK old delivery, then restores the missing-duration budget', () => {
+    vi.useFakeTimers()
+    const h = workerHarness()
+    let atMs = 100
+    vi.stubGlobal('performance', { timeOrigin: 100000, now: () => atMs })
+    const received = vi.fn((frame: VideoFrame) => frame.close())
+    const reader = new DecodedVideoFrameReader(h.video, received)
+    const worker = h.worker()
+    const frame = () => Object.assign(h.frame(0), { duration: 1000000 / 60 })
+    for (let sequence = 1; sequence <= 6; sequence++) {
+      atMs += 16
+      worker.emit({ type: 'frame', frame: frame(), timing: workerTiming({ sequence }) })
+    }
+    expect(reader.snapshot().deliveryBudgetMs).toBeCloseTo(1000 / 30)
+    const stale = frame()
+    const delayed = workerTiming({ sequence: 7, readStartedAtEpochMs: 100000 + atMs - 50, readFinishedAtEpochMs: 100000 + atMs - 40 })
+    worker.emit({ type: 'frame', frame: stale, timing: delayed })
+    expect(stale.close).toHaveBeenCalledOnce()
+    expect(received).toHaveBeenCalledTimes(6)
+    expect(worker.postMessage).toHaveBeenLastCalledWith({ type: 'ack', sequence: 7, acknowledgedAtEpochMs: 100000 + atMs, acknowledgedAtWorkerEpochMs: 100000 + atMs, clockUncertaintyMs: 2 })
+    const fresh = frame()
+    worker.emit({ type: 'frame', frame: fresh, timing: workerTiming({ sequence: 8 }) })
+    expect(received).toHaveBeenLastCalledWith(fresh, expect.objectContaining({ readFinishedAtEpochMs: 100000 + atMs - 9 }))
+    const missingDuration = h.frame(0)
+    worker.emit({ type: 'frame', frame: missingDuration, timing: { ...delayed, sequence: 9 } })
+    expect(received).toHaveBeenLastCalledWith(missingDuration, expect.any(Object))
+    expect(reader.snapshot()).toMatchObject({ deliveryBudgetMs: 50, receivedMessages: 9, deliveredFrames: 8, staleFrameDropCount: 1, invalidClockCount: 0 })
+    reader.dispose()
+    worker.emit({ type: 'stopped' })
+    expect(vi.getTimerCount()).toBe(0)
+  })
+
   it('expires the first-frame deadline when every delivery is stale', () => {
     vi.useFakeTimers()
     const h = workerHarness()

@@ -162,16 +162,16 @@ function select(key: ButtonKey, event: MouseEvent): void {
 .gamepad-mapping__canvas { position: relative; }
 .gamepad-mapping__visual { position: relative; aspect-ratio: 1000 / 560; }
 .gamepad-mapping__canvas[data-compact='true'] .gamepad-mapping__visual { aspect-ratio: 1000 / 400; }
-.gamepad-mapping__art { position: absolute; overflow: visible; filter: drop-shadow(0 18px 16px rgb(0 0 0 / 18%)); }
+.gamepad-mapping__art { position: absolute; overflow: visible; filter: drop-shadow(0 18px 16px color-mix(in srgb, var(--neutral-0) 18%, transparent)); }
 .gamepad-mapping__hit-area { position: absolute; pointer-events: none; }
 .gamepad-mapping__hit { position: absolute; transform: translate(-50%, -50%); padding: 0; border: 0; border-radius: 50%; background: transparent; pointer-events: auto; cursor: pointer; }
 .gamepad-mapping__hit[data-focused='true'] { box-shadow: var(--shadow-xbox-focus); }
 .gamepad-mapping__hit:disabled { pointer-events: none; }
 .gamepad-mapping__direction { position: absolute; transform: translate(-50%, -50%); display: grid; place-items: center; min-width: 28px; min-height: 28px; padding: 2px 4px; border: 1px solid var(--ui-border-subtle); border-radius: var(--ui-radius-sm); background: var(--ui-surface-overlay); color: var(--color-text-primary); font-size: 11px; pointer-events: auto; }
-.gamepad-mapping__direction small { font-size: 9px; color: var(--brand-primary); }
+.gamepad-mapping__direction small { font-size: 10px; color: var(--brand-primary); }
 .gamepad-mapping__direction[data-focused='true'], .gamepad-mapping__direction[data-recording='true'] { box-shadow: var(--shadow-xbox-focus); }
 .gamepad-mapping__stick-state { fill: color-mix(in srgb, var(--brand-primary) 30%, transparent); stroke: var(--brand-primary); stroke-width: 1; }
-.gamepad-mapping__editor { position: absolute; z-index: 10; filter: drop-shadow(0 10px 20px rgb(0 0 0 / 20%)); }
+.gamepad-mapping__editor { position: absolute; z-index: 10; filter: drop-shadow(0 10px 20px color-mix(in srgb, var(--neutral-0) 20%, transparent)); }
 .gamepad-mapping__editor::before { content: ''; position: absolute; left: var(--anchor-x); top: -5px; width: 10px; height: 10px; background: var(--ui-surface-overlay); border-top: 1px solid var(--ui-border-subtle); border-left: 1px solid var(--ui-border-subtle); transform: translateX(-50%) rotate(45deg); }
 .gamepad-mapping__extras { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-8); margin-top: var(--space-12); }
 .gamepad-mapping__hotspot { fill: none; stroke: transparent; stroke-width: 2; }
@@ -187,10 +187,10 @@ function select(key: ButtonKey, event: MouseEvent): void {
 .gamepad-mapping__callout--right { right: 0; }
 .gamepad-mapping__callout--center { left: 50%; top: 12.5%; width: 27%; transform: translate(-50%, -50%); }
 .gamepad-mapping__source { display: grid; place-items: center; flex: 0 0 30px; height: 30px; border-radius: var(--ui-radius-sm); background: var(--ui-settings-choice-bg); color: var(--color-text-secondary); font-size: 12px; font-weight: var(--ui-font-weight-semibold); }
-.gamepad-mapping__source[data-button='south'] { color: #63bc52; }
-.gamepad-mapping__source[data-button='east'] { color: #dc646a; }
-.gamepad-mapping__source[data-button='west'] { color: #559de0; }
-.gamepad-mapping__source[data-button='north'] { color: #b49b3e; }
+.gamepad-mapping__source[data-button='south'] { color: var(--ui-gamepad-south); }
+.gamepad-mapping__source[data-button='east'] { color: var(--ui-gamepad-east); }
+.gamepad-mapping__source[data-button='west'] { color: var(--ui-gamepad-west); }
+.gamepad-mapping__source[data-button='north'] { color: var(--ui-gamepad-north); }
 .gamepad-mapping__source[data-button='home'] { flex-basis: 40px; }
 .gamepad-mapping__arrow { flex: 0 0 12px; height: 12px; color: var(--color-text-tertiary); }
 .gamepad-mapping__target { min-width: 0; display: grid; gap: 4px; }

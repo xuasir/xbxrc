@@ -4,7 +4,7 @@ import type { GamepadFrame, InputRuntimeConfig, ProcessedVideoFrameMetadata } fr
 import type { TransferredInputChannelBinding } from './input-worker-protocol'
 import type { InputTransport } from './InputCore'
 import { inputController } from '@shared/gamepad/runtime'
-import { rpc } from '../../../services/rpc'
+import { recordStreamTrace } from '../../../services/runtime-trace'
 import { InputWorkerHost } from './input-worker-host'
 import { InputCore } from './InputCore'
 import { RumbleService } from './RumbleService'
@@ -12,7 +12,7 @@ import { RumbleService } from './RumbleService'
 export type { InputTransport } from './InputCore'
 
 function recordInputTrace(event: string, payload: Record<string, unknown>): void {
-  void rpc.runtimeTrace.recordEvent({ event, payload }).catch(() => {})
+  void recordStreamTrace('input', { event, payload })
 }
 
 export interface InputDriverLike {

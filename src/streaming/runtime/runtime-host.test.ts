@@ -6,6 +6,7 @@ import { INITIAL_CONNECTION_TIMEOUT_MS, useStreamRuntimeHost } from './runtime-h
 
 const harness = vi.hoisted(() => ({ factory: vi.fn(), trace: vi.fn(), recovery: vi.fn() }))
 vi.mock('../../services/rpc', () => ({ rpc: { runtimeTrace: { recordEvent: harness.trace }, streaming: { decideRecovery: harness.recovery } } }))
+vi.mock('../../services/runtime-trace', () => ({ recordStreamTrace: (_producer: string, params: unknown) => harness.trace(params) }))
 vi.mock('./browser-runtime', () => ({ createBrowserRuntime: harness.factory }))
 
 function deferred<T>() {

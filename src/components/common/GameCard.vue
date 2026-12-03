@@ -90,16 +90,22 @@ function handleSelect(): void {
 <style scoped>
 .game-card__main { position: absolute; inset: 0; display: block; width: 100%; height: 100%; padding: 0; border: 0; border-radius: inherit; background: transparent; color: inherit; cursor: pointer; text-align: left; }
 .game-card__actions { position: absolute; top: 8px; right: 8px; z-index: 4; display: flex; gap: 5px; }
-.game-card__icon { display: grid; place-items: center; width: 32px; height: 32px; padding: 7px; border: 1px solid rgba(255,255,255,.18); border-radius: 50%; color: #fff; background: rgba(12,18,22,.88); cursor: pointer; transition: background-color 150ms, transform 150ms; }
+/* 默认弱化未激活快捷按钮，减少封面遮挡；悬停、聚焦或已收藏时完整呈现，几何导航节点保持可达。 */
+.game-card__icon { display: grid; place-items: center; width: 32px; height: 32px; padding: 7px; border: 1px solid var(--ui-media-action-border); border-radius: 50%; color: var(--color-text-on-media); background: var(--ui-media-action-bg); cursor: pointer; opacity: 0; transition: opacity var(--ui-motion-fast), background-color var(--ui-motion-fast), transform var(--ui-motion-fast); }
+.game-card:hover .game-card__icon,
+.game-card:focus-within .game-card__icon,
+.game-card:has([data-focused='true']) .game-card__icon,
+.game-card__icon--active,
+.game-card__icon[aria-busy='true'] { opacity: 1; }
 .game-card__icon svg { width: 100%; height: 100%; }
-.game-card__icon:hover { background: rgba(35,65,48,.96); transform: translateY(-1px); }
-.game-card__icon--active { background: rgba(34,108,53,.94); border-color: rgba(138,228,145,.38); }
+.game-card__icon:hover { background: var(--ui-media-action-hover-bg); transform: translateY(-1px); }
+.game-card__icon--active { background: var(--ui-media-action-active-bg); border-color: var(--ui-media-action-active-border); }
 .game-card__icon[data-focused='true'] { box-shadow: var(--shadow-xbox-focus); }
 .game-card__icon:disabled { opacity: .4; cursor: default; }
 .game-card__icon[aria-busy='true'] { opacity: .6; }
-.game-card__meta { color: #c1e4c7; font-size: 11px; line-height: 1.2; }
+.game-card__meta { color: var(--ui-media-meta-text); font-size: 11px; line-height: 1.2; }
 
-.game-card__badge { position: absolute; top: 9px; left: 8px; max-width: calc(100% - 86px); width: fit-content; z-index: 3; border-radius: var(--ui-radius-md); padding: 4px 7px; color: var(--color-text-on-media); background: rgba(0,0,0,.75); font-size: 11px; line-height: 1.4; }
+.game-card__badge { position: absolute; top: 9px; left: 8px; max-width: calc(100% - 86px); width: fit-content; z-index: 3; border-radius: var(--ui-radius-md); padding: 4px 7px; color: var(--color-text-on-media); background: var(--ui-media-badge-bg); font-size: 11px; line-height: 1.4; }
 .game-card {
   position: relative;
   --focus-ring-radius: var(--ui-game-card-radius);

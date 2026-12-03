@@ -1,0 +1,753 @@
+{
+  "scope": "桌面CI：src Vitest、Node工具/发行、生命周期Python、三个Rust lib包；iOS保持当前任务范围",
+  "method": "全入口清单与风险扫描，重点复核渲染、共享事实回放、环境/时钟、生命周期与发行；当前macOS全量一轮和问题定向复验",
+  "frontendAndNodeFilesBefore": 137,
+  "frontendAndNodeFilesAfter": 136,
+  "frontendAndNodeDeclarationsBefore": 985,
+  "frontendAndNodeDeclarationsAfter": 979,
+  "rustSourceFiles": 67,
+  "rustDeclarations": 414,
+  "emptyAssertions": [],
+  "identicalBodies": [],
+  "skippedOrTodo": [],
+  "removedCompiledCases": 8,
+  "newCompiledGpuCases": 4,
+  "removedTests": [
+    {
+      "file": "src/player/infra/render/Renderers.test.ts",
+      "title": "does not re-viewport webgl2 when present target geometry is unchanged",
+      "removedLines": 108,
+      "replacement": "现有按实际帧执行的viewport/资源复用验证"
+    },
+    {
+      "file": "src/player/infra/render/Renderers.test.ts",
+      "title": "uses a single pass with zero intermediate allocation",
+      "removedLines": 112,
+      "replacement": "active shader path在实际解码帧后校验FBO零分配"
+    },
+    {
+      "file": "src/player/infra/render/Renderers.test.ts",
+      "title": "does not re-viewport sr renderer when output size is unchanged",
+      "removedLines": 117,
+      "replacement": "SR viewport随尺寸更新用例覆盖实际帧与新尺寸"
+    },
+    {
+      "file": "src/player/infra/render/Renderers.test.ts",
+      "title": "does not draw SR frames when targetFps is zero even if a video frame marker fired",
+      "removedLines": 134,
+      "replacement": "decoded-frame pause/resume用例保留暂停与恢复的真实供给"
+    },
+    {
+      "file": "src/player/infra/render/sharpening-math.test.ts",
+      "title": "keeps the shader wired to the shared tuning constants",
+      "replacement": "Renderers.test.ts实际shaderSource常量和具名uniform断言"
+    },
+    {
+      "file": "src/player/infra/render/realtime-frame-copy-contract.test.ts",
+      "title": "keeps supply, GPU import and reconstruction free of CPU pixel materialization",
+      "replacement": "renderer-scheduling.test.ts实际VideoFrame GPU导入、CPU复制与close检查"
+    },
+    {
+      "file": "src/player/infra/render/renderer-scheduling.test.ts",
+      "title": "submits an available frame before requesting another display tick",
+      "parameterizedCases": 2,
+      "replacement": "既有即时提交/突发/jitter供给测试覆盖实际解码帧"
+    }
+  ],
+  "sharedFixture": {
+    "path": "tests/fixtures/streaming-runtime/shared-supervision-baseline.json",
+    "sha256": "a55ef8522f571aa9b70ca6bc30939ef5a5f7b49c6ea02980155e397d1badc174",
+    "scenarios": 6,
+    "facts": 186
+  },
+  "retainedContractGroups": [
+    "页面交互/数据/认证/设置/更新",
+    "几何导航/输入路由/协议/rumble及兼容数据迁移",
+    "媒体供给/后处理/截图/上下文故障/释放",
+    "网络/恢复/质量/代际/统计与固定事实回放",
+    "发行身份/来源/版本/产物闭包/内容篡改/隔离环境",
+    "启动/取消/恢复效果/期限/drain/远端关闭"
+  ],
+  "files": [
+    {
+      "path": "tests/tools/official-xbox-capture.test.mjs",
+      "testDeclarations": 4,
+      "sha256": "cefd87576ee6ea3059b75c1cc0844239d4c943f6542792ca1681a800dbac83f0"
+    },
+    {
+      "path": "tests/build/release-pipeline.test.mjs",
+      "testDeclarations": 1,
+      "sha256": "11316d2323b76477d9459107edaa73102f8e8f134e21eec907e1f19a3aea2ee6"
+    },
+    {
+      "path": "tests/build/release-edition.test.mjs",
+      "testDeclarations": 4,
+      "sha256": "758a5687a40b5b5d06537d66a24b6b27aacd015c85e94f4a5ad59d200c81bc0a"
+    },
+    {
+      "path": "src/router/auth-trace.test.ts",
+      "testDeclarations": 3,
+      "sha256": "9626d2fe0cc02b9cade29f2926ab14b0df7c64852bb6d6d415fc4eea10d01f2d"
+    },
+    {
+      "path": "src/streaming/diagnostics.test.ts",
+      "testDeclarations": 11,
+      "sha256": "00a4537287a3327a80fc1b67cbb41a6425fc09820f87c62c943ec126fc9b942b"
+    },
+    {
+      "path": "src/streaming/trace-export.test.ts",
+      "testDeclarations": 5,
+      "sha256": "df6cf4f0430094eb565c27496fe8db207a51556da999c071a342403c3661af02"
+    },
+    {
+      "path": "src/streaming/session.test.ts",
+      "testDeclarations": 4,
+      "sha256": "78b56b4f58d9228ab806f3dd837258414d8f4f9fdb2e0115a26c5573b2d42503"
+    },
+    {
+      "path": "src/streaming/execution/view-state.test.ts",
+      "testDeclarations": 4,
+      "sha256": "44747108b288c5c4e05c8cb9cec6d08c7587e80610c35ca3abdd7c97d7e1a188"
+    },
+    {
+      "path": "src/streaming/xstream-page-ui.test.ts",
+      "testDeclarations": 4,
+      "sha256": "13bcc1842822b919ee75fee1d6e527da365802d1230ef25479626ad01a067618"
+    },
+    {
+      "path": "src/streaming/stream-page-operations.test.ts",
+      "testDeclarations": 3,
+      "sha256": "6167a9581b04b527c4171664b605735105b72f05007089f4e83a76f4f9c68fa7"
+    },
+    {
+      "path": "src/player/api/PlayerClient.test.ts",
+      "testDeclarations": 2,
+      "sha256": "f43f5c2b5dd64c958cfebc1c6befe6c05a910ad50ff63259864f14dca2d3f835"
+    },
+    {
+      "path": "src/streaming/runtime/connection-recovery.test.ts",
+      "testDeclarations": 10,
+      "sha256": "4323d50b0ff2ce1c4ff49517abfca760b0a101d12972a0c67b74ee1822a7e3f8"
+    },
+    {
+      "path": "src/streaming/runtime/browser-runtime.test.ts",
+      "testDeclarations": 42,
+      "sha256": "99fba952828f5f743df4b7b767d89d7367acf6eccaa8845de9cfb0b500b43586"
+    },
+    {
+      "path": "src/streaming/runtime/browser-policy.test.ts",
+      "testDeclarations": 25,
+      "sha256": "035e2326b618b75cbc30f97c894c15b94904e49346af2c4e805a52df50b95d63"
+    },
+    {
+      "path": "src/streaming/runtime/browser-network-delay.test.ts",
+      "testDeclarations": 2,
+      "sha256": "a94214375aa67560ba4ec18ce62153979114945830525fd290faa1a3d87b080d"
+    },
+    {
+      "path": "src/streaming/runtime/browser-runtime-profile.test.ts",
+      "testDeclarations": 6,
+      "sha256": "aecfd9037f85f44ee5fbd30021bd21d7e991b5c55ae533985a26517b8ebada1b"
+    },
+    {
+      "path": "src/streaming/runtime/browser-stats-fallback.test.ts",
+      "testDeclarations": 7,
+      "sha256": "a3b411f7a66897889e1914576e87c2675dcc102d7e9ba8c1a330880e8569a5b6"
+    },
+    {
+      "path": "src/streaming/runtime/production-trace-budget.test.ts",
+      "testDeclarations": 2,
+      "sha256": "45273f0a848479d19b5cc9f62c43973c155d7ad08075533a476fa5e168a74685"
+    },
+    {
+      "path": "src/streaming/runtime/browser-negotiation.test.ts",
+      "testDeclarations": 13,
+      "sha256": "af13c95a3132e79efbe90c9e946465abf64c1f11a8f56c0344ebce6abc013420"
+    },
+    {
+      "path": "src/streaming/runtime/playback-health.test.ts",
+      "testDeclarations": 11,
+      "sha256": "f448e91ecc33e94c360801910184564acbb7ef8f66bf53d45d0664a9e65c71e5"
+    },
+    {
+      "path": "src/streaming/runtime/super-resolution-ladder.test.ts",
+      "testDeclarations": 15,
+      "sha256": "1551ab1066cb301eef0a0a1230b1cf9f845fd078a47a1aa7f7ce95524e7005e4"
+    },
+    {
+      "path": "src/streaming/runtime/shared-supervision-baseline.test.ts",
+      "testDeclarations": 1,
+      "sha256": "1d4ecea4b348da94eff6b74d762d102e76bc3050c4f0e25a3f5d4873751b1772"
+    },
+    {
+      "path": "src/streaming/runtime/runtime-host.test.ts",
+      "testDeclarations": 16,
+      "sha256": "22d5e90de628fbc4b421cb9003cc4c25d68c2a956b0989c4c118e262ec5e59cf"
+    },
+    {
+      "path": "src/streaming/runtime/runtime-host-policy.test.ts",
+      "testDeclarations": 10,
+      "sha256": "7adf53d2aaf53ff1c96c00a83134f767eaacab9b9215b1b3810e29f847631976"
+    },
+    {
+      "path": "src/streaming/runtime/browser-supervision.test.ts",
+      "testDeclarations": 2,
+      "sha256": "6c65d3d211175837fc6a0c7fee0684e1d306af3b9442beeb0233d069b647f2e8"
+    },
+    {
+      "path": "src/streaming/runtime/ice-candidate-policy.test.ts",
+      "testDeclarations": 6,
+      "sha256": "470372363a6f11d5f7ce79192c0eaae7e12746ac01b49fe4d4f2053d0e8e9768"
+    },
+    {
+      "path": "src/streaming/runtime/browser-local-recovery.test.ts",
+      "testDeclarations": 2,
+      "sha256": "c18961495df630ec1784d142d86e0009a4b13006330ef4bcd4e534e22b70953f"
+    },
+    {
+      "path": "src/streaming/runtime/browser-video-display.test.ts",
+      "testDeclarations": 2,
+      "sha256": "8200ad3675d90f626ee7744d4b75cafc171d1b6f4dc7b6a3587ef6fd0bdef281"
+    },
+    {
+      "path": "src/streaming/runtime/serial-operation.test.ts",
+      "testDeclarations": 2,
+      "sha256": "a8d9a712d2acb994384b006b3ca81a0ab5b07ab0736bb8c3fdcb02c9f6d179bb"
+    },
+    {
+      "path": "src/streaming/runtime/browser-render-policy.test.ts",
+      "testDeclarations": 10,
+      "sha256": "2ff95737d395a0e2201a486e1b992e155400906ce3212005946b155feba9c4fd"
+    },
+    {
+      "path": "src/streaming/runtime/browser-client-retirement.test.ts",
+      "testDeclarations": 3,
+      "sha256": "dadeb79be722f37c07c6f1d793d44b6b4f9b72a636273c3bc99bec19ca7e13eb"
+    },
+    {
+      "path": "src/streaming/runtime/render-state.test.ts",
+      "testDeclarations": 3,
+      "sha256": "ba37694889fbb0ee1a4d5af61b747cd8e907c9b9626f1d3b612119058a8af2a5"
+    },
+    {
+      "path": "src/streaming/runtime/browser-runtime-trace.test.ts",
+      "testDeclarations": 7,
+      "sha256": "9c839a7e1283c54b060cb5efc853704b3865ff3b99d1fb5979a12423cc8db155"
+    },
+    {
+      "path": "src/streaming/stream-errors.test.ts",
+      "testDeclarations": 7,
+      "sha256": "d3aad1468fa140ab121c99c9252335a61dcd4d48cd278ee7c8b4a0798e66cc30"
+    },
+    {
+      "path": "src/streaming/stream-panel-view-models.test.ts",
+      "testDeclarations": 9,
+      "sha256": "b9a9e14f244555b2391780e94bdbae7f4b0eae2033b721406d53c69b7abc8a46"
+    },
+    {
+      "path": "src/streaming/useStreamExecution.test.ts",
+      "testDeclarations": 23,
+      "sha256": "332e6938742585c9762577823309e71867628dda6515642a2bce80d8417ff872"
+    },
+    {
+      "path": "src/streaming/render-controls.test.ts",
+      "testDeclarations": 4,
+      "sha256": "168ba158040d39893e1aa756a4180b44756415436eb21118b401df4753537a30"
+    },
+    {
+      "path": "src/streaming/stream-source.test.ts",
+      "testDeclarations": 2,
+      "sha256": "5c54ba69e8687103052ee8cf7969f52aaa3d33cb4b79be9ee9176f09b224aac2"
+    },
+    {
+      "path": "src/shared/latency-window.test.ts",
+      "testDeclarations": 2,
+      "sha256": "c86cf7d68a95ca01cd017fe0d7922e4360e83fc537d371bc884f0df8814993d8"
+    },
+    {
+      "path": "src/player/protocol/input/InputPacketEncoder.test.ts",
+      "testDeclarations": 4,
+      "sha256": "164701fa13bc67c04dc83d422abc282cec3d686517eb9a7bdd3d531f4ecb14c3"
+    },
+    {
+      "path": "src/player/app/session/SessionService.test.ts",
+      "testDeclarations": 8,
+      "sha256": "1e86e2a06df9d9984c3b4a6712fe65a9ae20513360217b4b3f353e8f5917d857"
+    },
+    {
+      "path": "src/shared/diagnostics/production-trace-contract.test.ts",
+      "testDeclarations": 4,
+      "sha256": "a041a2fefac1fcae55f39038137417104c76c1c54902863d28a1e1fb4f37461b"
+    },
+    {
+      "path": "src/player/app/media/MicrophoneService.test.ts",
+      "testDeclarations": 4,
+      "sha256": "6c59512dc6894b2993751e63d328b30768672de17d2464f4ab919f2734975919"
+    },
+    {
+      "path": "src/player/app/media/PlaybackService.test.ts",
+      "testDeclarations": 25,
+      "sha256": "d6ce15421d41caa9eb124ce98e192ebbe36437a1ce8a37be0e7758c3fdbeae0d"
+    },
+    {
+      "path": "src/player/app/media/audio-playback.test.ts",
+      "testDeclarations": 7,
+      "sha256": "0d403655efb4569dc77ececb9fd9239905b4fbd16dbed120573a3ccb4874ced3"
+    },
+    {
+      "path": "src/player/app/media/AudioEffectsService.test.ts",
+      "testDeclarations": 5,
+      "sha256": "4cf8e74cf53fd300d8e8584413a2683499b12e1fca65205cfe71d9478133301c"
+    },
+    {
+      "path": "src/app/ui-motion.test.ts",
+      "testDeclarations": 2,
+      "sha256": "ab628488eaf8f6e53b975293a7209b9ee15cbd6626959e37b5562e2ccfb5dd6e"
+    },
+    {
+      "path": "src/app/page-motion.test.ts",
+      "testDeclarations": 5,
+      "sha256": "40d1d0484ac7565dbcde5e0d9410f08335737cbd056fb39d638bd356652df585"
+    },
+    {
+      "path": "src/app/play-preferences.test.ts",
+      "testDeclarations": 3,
+      "sha256": "7e8575a3f5621952fc148c23b79621aae79627f9a428e7f9893c4cd8195feb26"
+    },
+    {
+      "path": "src/player/app/stats/renderer-submit-age.test.ts",
+      "testDeclarations": 3,
+      "sha256": "ae351397d5c3e48d71adac411d14afcc35c6c9adb7ac8375dd330742eec12551"
+    },
+    {
+      "path": "src/player/app/stats/audio-stats.test.ts",
+      "testDeclarations": 4,
+      "sha256": "5794f9a99d6fdc0d6c073b99a8484fa450920816d3e3a39be631e5f78d36d123"
+    },
+    {
+      "path": "src/player/app/stats/browser-stats.test.ts",
+      "testDeclarations": 12,
+      "sha256": "2455ae64ee410b5ce649368b599308d55b6ccd57658a3e2ee2004b9ca16d38e7"
+    },
+    {
+      "path": "src/player/app/stats/StatsService.test.ts",
+      "testDeclarations": 14,
+      "sha256": "f747b4bb820c263afe1f337c7e86156d9668220d09256c2fe3f7229414323da4"
+    },
+    {
+      "path": "src/composables/useAppUpdater.test.ts",
+      "testDeclarations": 8,
+      "sha256": "3ab288334308d4f757b91602e1f2f42d71f2daca79fc2b78fc54724d8e2e8929"
+    },
+    {
+      "path": "src/App.test.ts",
+      "testDeclarations": 1,
+      "sha256": "6417ba75135f342f395a68fb8dae2dd22ec2d54538155f65d6d8a7d34e3ad7fd"
+    },
+    {
+      "path": "src/navigation/focus-flow.test.ts",
+      "testDeclarations": 1,
+      "sha256": "4591227812b17b3ff57f4dc0cd73f1e3412da438e5a65fde9f8a63bf14450e53"
+    },
+    {
+      "path": "src/shared/gamepad/input-controller.test.ts",
+      "testDeclarations": 30,
+      "sha256": "8c3b17d7b58703e063a3ae1f69babc13cbdea14feb2c9be2a4d831c7a44b662a"
+    },
+    {
+      "path": "src/shared/gamepad/runtime.test.ts",
+      "testDeclarations": 5,
+      "sha256": "ce95face24030152b5d32462b079ac8c4a371f02ae96c57dc3159ad8843be97a"
+    },
+    {
+      "path": "src/shared/gamepad/settings-model.test.ts",
+      "testDeclarations": 13,
+      "sha256": "8e6d808b39ed9f90e4a0082ea44665b7ebe2b7f4c73d049147f4873dd4d74f7c"
+    },
+    {
+      "path": "src/shared/gamepad/rumble.test.ts",
+      "testDeclarations": 1,
+      "sha256": "89af5fd0ec978a28c339f5fdca31a72188aa47d47be75b2c5634e74aa63d27c9"
+    },
+    {
+      "path": "src/shared/gamepad/browser-backend.test.ts",
+      "testDeclarations": 14,
+      "sha256": "d4e80ed00d163ff00ad0cfd4e41ea459aebdf8b3efccdbdccf81585276bd59e7"
+    },
+    {
+      "path": "src/shared/gamepad/keyboard-fallback-bridge.test.ts",
+      "testDeclarations": 13,
+      "sha256": "3d6ac0e0dfb4b9fd2b6d965c081b2507b1d648b4d75bb9bb058b6b498740457d"
+    },
+    {
+      "path": "src/shared/gamepad/keyboard-mapping.test.ts",
+      "testDeclarations": 2,
+      "sha256": "3b10375410679c70186eebfb9b9ae9a3f57bd591d0c059e58c116699d659eaee"
+    },
+    {
+      "path": "src/shared/gamepad/device-mapping.test.ts",
+      "testDeclarations": 8,
+      "sha256": "9df9c99ce5ae0ed384fbb57cbecb400f7a9eeb1a72d5547525ca6d09816e5b7a"
+    },
+    {
+      "path": "src/player/infra/webrtc/SdpManipulator.test.ts",
+      "testDeclarations": 8,
+      "sha256": "6ef1b2a998467d750c271ee534ec513c60092786457322cda8d3ac8c91a9d3a8"
+    },
+    {
+      "path": "src/player/infra/webrtc/WebRtcTransport.test.ts",
+      "testDeclarations": 3,
+      "sha256": "7193c0ff10ac5b134b55123f765fd1113bfa33065698f53fa63f3b80da0ee056"
+    },
+    {
+      "path": "src/player/infra/webrtc/audio-buffer-target.test.ts",
+      "testDeclarations": 2,
+      "sha256": "e4c5513c280db9d22b7b8f9886bc1e17b06a71033036b3551d12ee0e8a153ef1"
+    },
+    {
+      "path": "src/player/infra/webrtc/audio-sdp.test.ts",
+      "testDeclarations": 4,
+      "sha256": "5a6439bd57bebb381ef6e3c7bc403657b890e82d96e35f97e064949d44c49bdd"
+    },
+    {
+      "path": "src/components/layout/shell-context.test.ts",
+      "testDeclarations": 2,
+      "sha256": "14ea260fc6c72f48d7bffa0eae69e8c2baf20d29560246c76c5dd390e805a220"
+    },
+    {
+      "path": "src/components/layout/use-auth-recovery.test.ts",
+      "testDeclarations": 6,
+      "sha256": "ba49b23e0d3d1251e059b88a1c07fe9e55882430e355619136aff5e714c377c5"
+    },
+    {
+      "path": "src/player/app/input/input-buffer-budget.test.ts",
+      "testDeclarations": 2,
+      "sha256": "8a563381e94ea0b9d34caeee72f6883158fb5b2ff2c5ea05746bf5973b4909a4"
+    },
+    {
+      "path": "src/player/app/input/input-worker-host.test.ts",
+      "testDeclarations": 4,
+      "sha256": "2b679c59412d7a6f420fd9c8f795dfe3f5b2c4a038d316477c47867df7e00735"
+    },
+    {
+      "path": "src/player/app/input/RumbleService.test.ts",
+      "testDeclarations": 9,
+      "sha256": "43bae3324653f1091954cca16f80adda5ecf7be2bb9dd94e0e73768ec666026d"
+    },
+    {
+      "path": "src/player/app/input/input-worker-runtime.test.ts",
+      "testDeclarations": 10,
+      "sha256": "13351345b72abf2e69d4882c84409e52d42b11851866becb4546f1a802a700dc"
+    },
+    {
+      "path": "src/player/app/input/InputDelivery.test.ts",
+      "testDeclarations": 7,
+      "sha256": "6f6d70a481bc380482febabb5cee5f0ebd5f0d0d5d0e6bcc2fd55e899e4fccd3"
+    },
+    {
+      "path": "src/player/app/input/frame-feedback.test.ts",
+      "testDeclarations": 2,
+      "sha256": "53ec18ad729c05f08386e6a4b4d5deda2422c4a7cc02f91d6d2c11d5fc2ab420"
+    },
+    {
+      "path": "src/player/app/input/InputService.test.ts",
+      "testDeclarations": 27,
+      "sha256": "e6beda354f457986b5fad102483b6b1ce81481999b72b8e8db987cb2df8e9990"
+    },
+    {
+      "path": "src/navigation/core/input-trace.test.ts",
+      "testDeclarations": 5,
+      "sha256": "cef8a83a66532c9d9f4b3848534d99c38e0912c68b379fa17f32cb1b986ccc85"
+    },
+    {
+      "path": "src/navigation/core/focus-scroll.test.ts",
+      "testDeclarations": 3,
+      "sha256": "af758b0eb2f15ba5b5c34bb55cb1acb92d68cf4d4fe2bc26ab6e052df787ef81"
+    },
+    {
+      "path": "src/navigation/core/engine-focus.test.ts",
+      "testDeclarations": 27,
+      "sha256": "6eecd417bc7946cfd9bd5fa569f7f28cd70295cb1b34c432f77ac72e20f11130"
+    },
+    {
+      "path": "src/navigation/core/engine-recovery-eventloop.test.ts",
+      "testDeclarations": 3,
+      "sha256": "58c20b802be575b35eac7ba1bedadb7aa94ce564d23f18baa1fd16a72891b905"
+    },
+    {
+      "path": "src/navigation/core/usePageFocus.test.ts",
+      "testDeclarations": 10,
+      "sha256": "f8cf83588ed87bb0e6c2be3cd354082b84014c0110f984da7fe8c541c02bdad9"
+    },
+    {
+      "path": "src/player/infra/render/render-worker-runtime.test.ts",
+      "testDeclarations": 4,
+      "sha256": "2ebba3d1dca0ffef4d5985829399957c806687e8d49d4bc457cb16128d7dc22e"
+    },
+    {
+      "path": "src/player/infra/render/video-frame-source.test.ts",
+      "testDeclarations": 35,
+      "sha256": "ccf4006c1d9bb7ddce7fd7986d38f50ea141b2c2950c2cc6bb27cc38a1e4fe02"
+    },
+    {
+      "path": "src/player/infra/render/render-worker-frame-source.test.ts",
+      "testDeclarations": 5,
+      "sha256": "8f2e36361f54b85370fe49d0a8328db3fae4073ed03f349df0bf674e0644d1d6"
+    },
+    {
+      "path": "src/player/infra/render/gpu-completion-probe.test.ts",
+      "testDeclarations": 5,
+      "sha256": "c96dd5963321515d9d3fa566f2d0c6e14483d858edfed7ecd75466ef7d66f4b9"
+    },
+    {
+      "path": "src/navigation/core/pathfinding.test.ts",
+      "testDeclarations": 5,
+      "sha256": "90efdc75ce8ac5acb588ea277d5fe61875585d9cd9fed87ae996e025c0485809"
+    },
+    {
+      "path": "src/navigation/core/engine-settings.test.ts",
+      "testDeclarations": 9,
+      "sha256": "15c2bb3d9d3a74a12c842dbd74a2abf4729de16971c6de08b4dc1f92451875b2"
+    },
+    {
+      "path": "src/navigation/core/engine-virtual-window.test.ts",
+      "testDeclarations": 3,
+      "sha256": "ce45b789fbe88d01d858757658c678761fbf78cec72041879d10637b70c11666"
+    },
+    {
+      "path": "src/navigation/core/scope-lifecycle.test.ts",
+      "testDeclarations": 4,
+      "sha256": "6daed667a96e9fb595a2df8a0d0d78d977b707096bcb12b0d25943258c29d52e"
+    },
+    {
+      "path": "src/shared/config/render-controls.test.ts",
+      "testDeclarations": 2,
+      "sha256": "f22fd373000540fd09c7447d3899fdb0a552b32ab39c8b1048470668da9e2682"
+    },
+    {
+      "path": "src/components/common/remote-image-source.test.ts",
+      "testDeclarations": 3,
+      "sha256": "46079ac39682efcb0bf1ef42a9c8ed3819986a4b9e30ebfdea18491ae88f3693"
+    },
+    {
+      "path": "src/services/auth-trace.test.ts",
+      "testDeclarations": 2,
+      "sha256": "a4c4d31b4cd51df80641b6dc39434c6d12fa53eab9fec056c4d57684fec17ec3"
+    },
+    {
+      "path": "src/player/infra/render/render-observation.test.ts",
+      "testDeclarations": 1,
+      "sha256": "5ba1d90e55d21591368ca71e6a42edf097bfea7834f5475fae98c1c4f56656a8"
+    },
+    {
+      "path": "src/player/infra/render/render-worker-host.test.ts",
+      "testDeclarations": 4,
+      "sha256": "48f44589aeabf008f372832dd94af83b0d642bd2a6656f23ecadb193b9051fc0"
+    },
+    {
+      "path": "src/player/infra/render/decoded-video-frame-worker-source.test.ts",
+      "testDeclarations": 7,
+      "sha256": "bbc6ba13a24c383f81635b27e7b008ea6f704a59b47ca77140250c98f62bb6b8"
+    },
+    {
+      "path": "src/player/infra/render/webgl-async-capture.test.ts",
+      "testDeclarations": 3,
+      "sha256": "da03d0df2e3ca46ff0db5173024341a57fb86cb5c00704763b38381ad3930665"
+    },
+    {
+      "path": "src/pages/home/use-hosts.test.ts",
+      "testDeclarations": 5,
+      "sha256": "fb435553aa6371c877c7874b15c3494bd0357d51c4059485b906da61fe2410d4"
+    },
+    {
+      "path": "src/pages/home/hosts-store.test.ts",
+      "testDeclarations": 8,
+      "sha256": "6661177c709b65d89664ce0749c65e9355552ddb75b2469d0ec35fb60c5a06f9"
+    },
+    {
+      "path": "src/player/infra/render/frame-capture-queue.test.ts",
+      "testDeclarations": 3,
+      "sha256": "96bf27c4412da8588e6e2682b47b8531b31fa287b82b001cccd4c73819916559"
+    },
+    {
+      "path": "src/pages/settings/SettingStreamShortcutsEditor.test.ts",
+      "testDeclarations": 6,
+      "sha256": "c4dec0837f087c3a50f3d893d85cd8b135f029a49754a0a71806f22dc4c7ab7e"
+    },
+    {
+      "path": "src/pages/settings/SettingDiagnosticsSection.test.ts",
+      "testDeclarations": 4,
+      "sha256": "6846d32130b8e7a896c5721b729aae2e62f69aa4375ca1e8b339603301581745"
+    },
+    {
+      "path": "src/pages/settings/setting-validation.test.ts",
+      "testDeclarations": 8,
+      "sha256": "f25814ce8af2f366127b06cfcae4d769c4e798c1bdaa9844ca78615707b6f195"
+    },
+    {
+      "path": "src/pages/settings/useGamepadPanelSession.test.ts",
+      "testDeclarations": 12,
+      "sha256": "a593db9468e57e5df844a59c83b3fcbbc305ca3dcee681ddea27592f4fad5d0e"
+    },
+    {
+      "path": "src/pages/stream/stream-input-route-controller.test.ts",
+      "testDeclarations": 3,
+      "sha256": "585021cd2498ed113b749c1e83ea33052fce3006af88e483ecc74b425edc6478"
+    },
+    {
+      "path": "src/pages/stream/stream-focus-scope.test.ts",
+      "testDeclarations": 3,
+      "sha256": "19cb8f9fef45f7828e6c7c03573a4bc67eac8b5c7c3e08fd4518cb1786efef11"
+    },
+    {
+      "path": "src/player/infra/render/sharpening-math.test.ts",
+      "testDeclarations": 12,
+      "sha256": "991bc784597b990afa8702a985b6e28eec300f551570e6558d29b25f47d619e3"
+    },
+    {
+      "path": "src/player/infra/render/gpu-frame-timer.test.ts",
+      "testDeclarations": 5,
+      "sha256": "45bd51853d401fb7612ca57c2bfd857c1cb5e50777640b596f9b14256dfddf2d"
+    },
+    {
+      "path": "src/player/infra/render/Renderers.test.ts",
+      "testDeclarations": 7,
+      "sha256": "b42c42d4bc39c838965c2956b1eefd2e7ecd6f6e8ee3e9def28380d242f40ef9"
+    },
+    {
+      "path": "src/player/infra/render/renderer-scheduling.test.ts",
+      "testDeclarations": 45,
+      "sha256": "963180a87bd8d06549f57448770f2e0ce27eb7f901502783802594df3832f2c3"
+    },
+    {
+      "path": "src/player/infra/render/render-surface-observation.test.ts",
+      "testDeclarations": 4,
+      "sha256": "fa5abfbde0c0201ef74883df5447ccf2eb91ad063157f83b67b3a88f1a6b6c58"
+    },
+    {
+      "path": "src/player/infra/render/frame-delivery-budget.test.ts",
+      "testDeclarations": 4,
+      "sha256": "1f0431b138623ef060cdbce70bdf92beb732e8d3f8900c28fff636bcc0f30d43"
+    },
+    {
+      "path": "src/pages/xcloud/use-cloud-wait.test.ts",
+      "testDeclarations": 3,
+      "sha256": "fcd8e96471812fd83797642967d007df9695546909aa4af1d5e79dedd99eb920"
+    },
+    {
+      "path": "src/pages/xcloud/catalog-store.test.ts",
+      "testDeclarations": 9,
+      "sha256": "9ae7420e78593fb00466babe4497e48f6031cce6443437633d98c3a31150da33"
+    },
+    {
+      "path": "src/pages/xcloud/catalog-index.test.ts",
+      "testDeclarations": 3,
+      "sha256": "58fa8c2e94e843689baf305a171482fd79c97f01b0a5ceb1ff30cd5d73bbb7da"
+    },
+    {
+      "path": "src/pages/xcloud/catalog-model.test.ts",
+      "testDeclarations": 4,
+      "sha256": "0b4bb2125cbf2087f17ff02bf80aa7ab31c60a9dfbb14a0a507ae9629bd7e494"
+    },
+    {
+      "path": "src/pages/xcloud/catalog-window.test.ts",
+      "testDeclarations": 3,
+      "sha256": "afe631606ec386d536745e7e8578a1859eeea6dc2c0733902db8c5ad0bb228ba"
+    },
+    {
+      "path": "src/player/infra/render/decoded-frame-clock.test.ts",
+      "testDeclarations": 4,
+      "sha256": "c409e3eb9507b2e47bd806de25ae6a6c2ee5ffbd8c5f076212925f07ff2dd8d7"
+    },
+    {
+      "path": "src/components/settings/navigation-controls.test.ts",
+      "testDeclarations": 17,
+      "sha256": "61a5ccadcc523c7f14434c7d6579f1f03d8ecf48f96c17531377a6633e9b0a65"
+    },
+    {
+      "path": "src/pages/stream/stream-experience-ui.test.ts",
+      "testDeclarations": 2,
+      "sha256": "a5c9efa5169ba46f48830ffc37ae51c1db0c844b2c9176135962217fa6fa2749"
+    },
+    {
+      "path": "src/pages/xcloud-catalog-state.test.ts",
+      "testDeclarations": 2,
+      "sha256": "8c4b97aa63e0e7f426a3e731c8dd64c26a70c7e327dffadf168b239c30fa264c"
+    },
+    {
+      "path": "src/pages/xcloud/use-cloud-preferences.test.ts",
+      "testDeclarations": 3,
+      "sha256": "3fe127101fbaa0b80e4db03e4f527eacdc0cef5781073baa5891a3ac8820fb62"
+    },
+    {
+      "path": "src/pages/login-recovery.test.ts",
+      "testDeclarations": 2,
+      "sha256": "c282d97b1e019cfaa295a6fd51f526874d4c0190ffc7789e6cbfa926ee5e0d5c"
+    },
+    {
+      "path": "src/player/infra/render/video-frame-pixel-observation.test.ts",
+      "testDeclarations": 7,
+      "sha256": "65f64f39e4aecb2ecef203bf58f55dc78fd4722d5aa57797efd0dfe187b4e4e2"
+    },
+    {
+      "path": "src/player/infra/render/decoded-video-frame-reader.test.ts",
+      "testDeclarations": 25,
+      "sha256": "587602e7145a2c3c2eab5ddcbff0e0e1de6e169dc7c241543339a811262471b5"
+    },
+    {
+      "path": "src/player/infra/render/fsr1-reconstruction-pass.test.ts",
+      "testDeclarations": 1,
+      "sha256": "30ba7f244d0a5124e5d8055fe0ebf13b7381c37538f525d33c973be56ac1c08d"
+    },
+    {
+      "path": "src/player/infra/render/frame-pacer.test.ts",
+      "testDeclarations": 12,
+      "sha256": "47c617e05e7486248bc46b1d0c27f1dadcad884e0be883b0430cc758e688ecfb"
+    },
+    {
+      "path": "src/player/infra/render/frame-supply-diagnostics.test.ts",
+      "testDeclarations": 2,
+      "sha256": "9eca8bfeea58b6fa0caeac77a1579c97824f7cc0bd6304e91ea83b5b60190f8a"
+    },
+    {
+      "path": "src/pages/controller/SettingGamepadEditor.test.ts",
+      "testDeclarations": 3,
+      "sha256": "3ff7636d6f402f2b0f87ef382f0255b6e85639e4d8fc693847ebd44bbb78ef97"
+    },
+    {
+      "path": "src/components/settings/keyboard-editing.test.ts",
+      "testDeclarations": 3,
+      "sha256": "a23e166c952331a091405a9cbb38c626c5214cae03ebac1cf5d836e941db2327"
+    },
+    {
+      "path": "src/pages/library/album-video-player.test.ts",
+      "testDeclarations": 11,
+      "sha256": "305df37de54b1be72f2edcfa697242f923548294714281f73be1e8ed551ecbf8"
+    },
+    {
+      "path": "src/pages/library/library-navigation.test.ts",
+      "testDeclarations": 3,
+      "sha256": "dcef49d0908c315af072be6ac6eb4fd1bf37043707856f413a59d7250e556c32"
+    },
+    {
+      "path": "src/pages/library/use-playtimes.test.ts",
+      "testDeclarations": 5,
+      "sha256": "e0cc2fcd80f43004fdb11d623295b63a4fdc3a92b1be8110af5eb4b8d992f98a"
+    },
+    {
+      "path": "src/pages/library/use-console.test.ts",
+      "testDeclarations": 5,
+      "sha256": "c580a8ab99f4fcbaee0dbd3c5f99c620c012d00f3cb78a754dc5934d38704cd7"
+    },
+    {
+      "path": "src/pages/library/library.test.ts",
+      "testDeclarations": 5,
+      "sha256": "d6bbd548653371129333816dd102ce6a1f6ead8ee066b24904adde339e619f84"
+    },
+    {
+      "path": "src/pages/library/use-library-query.test.ts",
+      "testDeclarations": 5,
+      "sha256": "a06258ae6512add14fad16b7f20f52180186ad2a678e0ffa1a04d4046b32b4b4"
+    }
+  ]
+}

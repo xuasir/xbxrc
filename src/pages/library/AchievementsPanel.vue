@@ -14,7 +14,7 @@ import LibrarySelectControl from './LibrarySelectControl.vue'
 import { libraryEpoch, useLibraryPage } from './use-library-query'
 
 const props = withDefaults(defineProps<{ xboxTitleId: string, targetXuid?: string }>(), { targetXuid: '' })
-const { locale } = useI18n()
+const { t, locale } = useI18n()
 const language = computed(() => locale.value === 'zh' ? 'zh-CN' : 'en-US')
 const own = useLibraryPage(() => `achievements:self:${props.xboxTitleId}:${language.value}`, continuation => rpc.data.getAchievements({ xboxTitleId: props.xboxTitleId, language: language.value, continuation }), achievementKey)
 const friend = useLibraryPage(() => props.targetXuid ? `achievements:${props.targetXuid}:${props.xboxTitleId}:${language.value}` : '', continuation => rpc.data.getAchievements({ xboxTitleId: props.xboxTitleId, targetXuid: props.targetXuid, language: language.value, continuation }), achievementKey)
@@ -37,11 +37,16 @@ function secret(a: LibraryAchievement) {
   return a.isSecret && !ownMap.value.get(achievementKey(a))?.isUnlocked && !revealed.value.has(achievementKey(a))
 }
 function name(a: LibraryAchievement) {
-  return secret(a) ? '秘密成就' : a.name
+  return secret(a) ? t('library.achievements.secretName') : a.name
 }
 function status(a: LibraryAchievement | undefined) {
-  return !a ? '此项数据暂缺' : a.isUnlocked ? '已解锁' : `待解锁${a.progressPercentage != null ? ` · ${Math.round(a.progressPercentage)}%` : ''}`
+  return !a ? t('library.achievements.missing') : a.isUnlocked ? t('library.achievements.unlocked') : `${t('library.achievements.locked')}${a.progressPercentage != null ? ` · ${Math.round(a.progressPercentage)}%` : ''}`
 }
+const filterOptions = computed(() => [
+  { value: 'all', label: t('library.achievements.filterAll') },
+  { value: 'locked', label: t('library.achievements.filterLocked') },
+  { value: 'unlocked', label: t('library.achievements.filterUnlocked') },
+])
 async function refresh() {
   await Promise.allSettled([own.refresh(), ...(props.targetXuid ? [friend.refresh()] : [])])
 }
@@ -51,51 +56,51 @@ async function more() {
 </script>
 
 <template>
-  <section class="library-stack" :aria-label="targetXuid ? '成就对比' : '游戏成就'">
+  <section class="library-stack" :aria-label="t(targetXuid ? 'library.achievements.compare' : 'library.achievements.listTitle')">
     <div class="library-toolbar">
       <h2 class="library-section-title">
-        {{ targetXuid ? '成就对比' : '游戏成就' }}
+        {{ t(targetXuid ? 'library.achievements.compare' : 'library.achievements.listTitle') }}
       </h2><LibraryRefresh id="game.achievements.refresh" :busy="own.state.value.loading || friend.state.value.loading" @refresh="refresh" />
     </div>
     <p v-if="own.state.value.error" class="library-notice" role="alert">
-      我的：{{ own.state.value.error }}
+      {{ t('library.achievements.minePrefix', { error: own.state.value.error }) }}
       <ExportDiagnosticsButton id="achievements.own.export" scope-id="app.shell" :issue-id="own.state.value.issueId" />
     </p><p v-if="targetXuid && friend.state.value.error" class="library-notice" role="alert">
-      好友：{{ friend.state.value.error }}
+      {{ t('library.achievements.friendPrefix', { error: friend.state.value.error }) }}
       <ExportDiagnosticsButton id="achievements.friend.export" scope-id="app.shell" :issue-id="friend.state.value.issueId" />
     </p>
     <div class="library-toolbar">
-      <SettingInputControl id="game.achievements.search" v-model="search" scope-id="app.shell" label="搜索成就" placeholder="搜索成就" /><LibrarySelectControl id="game.achievements.filter" v-model="filter" label="成就状态" :options="[{ value: 'all', label: '全部' }, { value: 'locked', label: '待解锁' }, { value: 'unlocked', label: '已解锁' }]" />
+      <SettingInputControl id="game.achievements.search" v-model="search" scope-id="app.shell" :label="t('library.achievements.search')" :placeholder="t('library.achievements.search')" /><LibrarySelectControl id="game.achievements.filter" v-model="filter" :label="t('library.achievements.statusFilter')" :options="filterOptions" />
     </div>
     <p v-if="targetXuid" class="library-caption">
-      按同一成就对比双方的解锁状态与进度。
+      {{ t('library.achievements.compareHint') }}
     </p>
     <div class="library-list">
       <Focusable v-for="item in rows" :id="`achievement.${achievementKey(item)}`" :key="achievementKey(item)" as="button" class="library-row achievement-row" @click="detail = ownMap.get(achievementKey(item)) || item">
-        <RemoteImage v-if="!secret(item)" class="library-thumb" :src="item.imageUrl" /><span class="library-row__body"><strong>{{ name(item) }}</strong><span class="library-caption">{{ secret(item) ? '打开详情可主动揭示' : item.isUnlocked ? item.description : item.lockedDescription || item.description }}</span><span class="library-caption"> · {{ item.gamerscore ?? '—' }} G</span></span><span class="achievement-status"><span class="library-caption">我的</span><strong>{{ status(ownMap.get(achievementKey(item))) }}</strong></span><span v-if="targetXuid" class="achievement-status"><span class="library-caption">好友</span><strong>{{ status(friendMap.get(achievementKey(item))) }}</strong></span>
+        <RemoteImage v-if="!secret(item)" class="library-thumb" :src="item.imageUrl" /><span class="library-row__body"><strong>{{ name(item) }}</strong><span class="library-caption">{{ secret(item) ? t('library.achievements.secretHint') : item.isUnlocked ? item.description : item.lockedDescription || item.description }}</span><span class="library-caption"> · {{ item.gamerscore ?? '—' }} G</span></span><span class="achievement-status"><span class="library-caption">{{ t('library.achievements.mine') }}</span><strong>{{ status(ownMap.get(achievementKey(item))) }}</strong></span><span v-if="targetXuid" class="achievement-status"><span class="library-caption">{{ t('library.achievements.friend') }}</span><strong>{{ status(friendMap.get(achievementKey(item))) }}</strong></span>
       </Focusable>
     </div>
     <p v-if="own.state.value.loading || (targetXuid && friend.state.value.loading)" class="library-state" role="status">
-      正在读取成就…
+      {{ t('library.achievements.loading') }}
     </p><p v-else-if="!rows.length && !own.state.value.error && !(targetXuid && friend.state.value.error)" class="library-state">
-      {{ search || filter !== 'all' ? '当前筛选结果为空' : 'Xbox 服务暂未提供此游戏的成就列表' }}
+      {{ search || filter !== 'all' ? t('library.emptyFilter') : t('library.achievements.empty') }}
     </p>
     <Focusable v-if="own.state.value.value?.continuation || (targetXuid && friend.state.value.value?.continuation)" id="game.achievements.more" as="button" class="library-control" :busy="own.state.value.loading || friend.state.value.loading" @click="more">
-      加载更多成就
+      {{ t('library.achievements.loadMore') }}
     </Focusable>
-    <SettingModalShell :open="!!detail" scope-id="achievement.detail" :title="detail ? name(detail) : '成就详情'" eyebrow="成就详情" @close="detail = null">
+    <SettingModalShell :open="!!detail" scope-id="achievement.detail" :title="detail ? name(detail) : t('library.achievements.detailTitle')" :eyebrow="t('library.achievements.detailTitle')" @close="detail = null">
       <template v-if="detail">
         <p class="library-copy">
           {{ detail.gamerscore ?? '—' }} G · {{ status(detail) }}
         </p><Focusable v-if="secret(detail)" id="achievement.reveal" as="button" class="library-control" @click="revealed.add(achievementKey(detail))">
-          揭示秘密成就
+          {{ t('library.achievements.revealSecret') }}
         </Focusable><template v-else>
           <p class="library-copy">
             {{ detail.isUnlocked ? detail.description : detail.lockedDescription || detail.description }}
           </p><p v-if="detail.isUnlocked" class="library-copy">
-            解锁于 {{ formatDate(detail.unlockedAt) }}
+            {{ t('library.achievements.unlockedAt', { date: formatDate(detail.unlockedAt) }) }}
           </p><div v-for="requirement in detail.requirements" :key="requirement.id" class="library-copy">
-            进度 {{ requirement.current ?? '—' }} / {{ requirement.target ?? '—' }}
+            {{ t('library.achievements.requirementProgress', { current: requirement.current ?? '—', target: requirement.target ?? '—' }) }}
           </div>
         </template>
       </template>

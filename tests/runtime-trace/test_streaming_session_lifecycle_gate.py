@@ -33,7 +33,7 @@ class StreamingLifecycleGateTests(unittest.TestCase):
                 report=gate.audit([FIXTURES/file for file in files],**case['options'])
                 self.assertEqual(report['lifecycleGate'],case['gate'],report)
                 codes={item['code'] for item in report['violations']+report['evidenceGaps']}
-                self.assertTrue(set(case['codes']) <= codes,report)
+                self.assertEqual(codes,set(case['codes']),report)
 
     def test_exit_status_and_freshness(self):
         for fixture, expected in [('pass-recovery-stable.jsonl',0),('fail-close-leak.jsonl',2)]:

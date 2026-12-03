@@ -18,7 +18,7 @@ M0～M6实施与自动验收已交付；任务保持`Validation Pending`，实�
 
 ## 相同事实与设置消费
 
-[PC/Rust基准](shared-supervision-baseline.json)包含decode-pressure、decode-gap、quality-improved、quality-unsupported、quality-supply-loss、rtt-growth六组186条事实。[PC回放测试](../../../src/streaming/runtime/shared-supervision-baseline.test.ts)与[Rust回放测试](../../../crates/xbox-streaming/src/session/recovery/supervision.test.rs)共同消费冻结基准；最终Rust日志包含该回放通过结果。
+[PC/Rust基准](../../../tests/fixtures/streaming-runtime/shared-supervision-baseline.json)包含decode-pressure、decode-gap、quality-improved、quality-unsupported、quality-supply-loss、rtt-growth六组186条事实。[PC回放测试](../../../src/streaming/runtime/shared-supervision-baseline.test.ts)与[Rust回放测试](../../../crates/xbox-streaming/src/session/recovery/supervision.test.rs)共同消费冻结基准；最终Rust日志包含该回放通过结果。
 
 [19组设置消费者](settings-consumer-matrix.json)逐项列出生效时机、生产入口、自动证据和实机观察点。分辨率/codec/码率边界、旧值/新会话快照、常规Metadata、输入映射/归属、麦克风串行与Peer代次、初始静音和idle timer恢复已核对到实际调用。
 

@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { useNavigationButtonLabels } from '@shared/gamepad/navigation-hints'
-import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { inputDispatcher } from '@/navigation/core/input'
 
-defineProps<{
+const props = defineProps<{
   regionLabel?: string
   status?: string
   error?: boolean
@@ -13,14 +14,36 @@ defineProps<{
   busy?: boolean
   back?: boolean
   exitHint?: string
+  hasGamepad?: boolean
 }>()
 const emit = defineEmits<{ resize: [height: number] }>()
 const { t } = useI18n()
 const buttons = useNavigationButtonLabels()
 const root = ref<HTMLElement | null>(null)
+const inputModality = ref<'pointer' | 'nav'>('pointer')
 let resizeObserver: ResizeObserver | undefined
+let disposeNavInput: (() => void) | undefined
+
+function markPointer() {
+  inputModality.value = 'pointer'
+}
+function markNavFromKey(event: KeyboardEvent) {
+  if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Tab', 'Escape'].includes(event.key))
+    inputModality.value = 'nav'
+}
+// 纯键鼠用户且无状态锁/错误/弹层时弱化底部提示高度，手柄或键盘导航立即完整呈现。
+const isQuietPointerMode = computed(() =>
+  inputModality.value === 'pointer' && !props.hasGamepad && !props.overlay && !props.exitHint && !props.exclusive && !props.busy && !props.error,
+)
 
 onMounted(() => {
+  if (typeof window !== 'undefined') {
+    window.addEventListener('pointerdown', markPointer, { passive: true })
+    window.addEventListener('keydown', markNavFromKey, { passive: true })
+  }
+  disposeNavInput = inputDispatcher.subscribe(() => {
+    inputModality.value = 'nav'
+  })
   if (!root.value)
     return
   const updateHeight = () => emit('resize', Math.ceil(root.value?.getBoundingClientRect().height ?? 0))
@@ -28,11 +51,18 @@ onMounted(() => {
   resizeObserver = new ResizeObserver(updateHeight)
   resizeObserver.observe(root.value)
 })
-onBeforeUnmount(() => resizeObserver?.disconnect())
+onBeforeUnmount(() => {
+  resizeObserver?.disconnect()
+  disposeNavInput?.()
+  if (typeof window !== 'undefined') {
+    window.removeEventListener('pointerdown', markPointer)
+    window.removeEventListener('keydown', markNavFromKey)
+  }
+})
 </script>
 
 <template>
-  <footer ref="root" class="shell-hints" :aria-label="t('shell.hints.label')">
+  <footer ref="root" class="shell-hints" :class="{ 'shell-hints--quiet': isQuietPointerMode }" :aria-label="t('shell.hints.label')">
     <span v-if="exitHint" class="shell-hints__ownership">{{ exitHint }}</span>
     <div v-else-if="available && !exclusive && !busy" class="shell-hints__actions">
       <span class="shell-hints__action"><kbd>{{ buttons.south }}</kbd>{{ t('shell.hints.confirm') }}</span>
@@ -52,13 +82,14 @@ onBeforeUnmount(() => resizeObserver?.disconnect())
 </template>
 
 <style scoped>
-.shell-hints { grid-column: 2; grid-row: 3; position: relative; z-index: calc(var(--z-modal) + 1); display: flex; align-items: center; justify-content: space-between; gap: var(--space-16); min-width: 0; min-height: var(--ui-shell-hint-area); padding: var(--space-8) var(--space-8) var(--space-12); color: var(--color-text-secondary); background: transparent; pointer-events: none; font-size: 12px; line-height: 18px; }
+.shell-hints { grid-column: 2; grid-row: 3; position: relative; z-index: calc(var(--z-modal) + 1); display: flex; align-items: center; justify-content: space-between; gap: var(--space-16); min-width: 0; min-height: var(--ui-shell-hint-area); padding: var(--space-8) var(--space-8) var(--space-12); color: var(--color-text-secondary); background: transparent; pointer-events: none; font-size: 12px; line-height: 18px; transition: opacity var(--ui-motion-fast); }
+.shell-hints--quiet { min-height: 28px; padding: var(--space-2) var(--space-8) var(--space-6); opacity: 0.55; }
 .shell-hints__actions { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-16); }
 .shell-hints__action { display: inline-flex; align-items: center; gap: var(--space-8); white-space: nowrap; }
 .shell-hints kbd { display: inline-flex; align-items: center; justify-content: center; min-width: 24px; min-height: 22px; padding: 1px var(--space-4); border: 1px solid var(--ui-border-hover); border-radius: var(--ui-radius-md); background: var(--ui-keycap-bg); color: var(--ui-icon-text); font: inherit; font-size: 11px; line-height: 16px; box-shadow: inset 0 1px 0 var(--ui-material-edge); }
-/* 暂时隐藏重复的视觉提示，继续通过 status / alert 提供辅助技术反馈。 */
-.shell-hints__status { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.shell-hints__status--error { color: var(--color-danger); }
+/* 常规状态供辅助技术读取，错误态转为可见提示避免遗漏非阻塞故障反馈。 */
+.shell-hints__status:not(.shell-hints__status--error) { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.shell-hints__status--error { margin-left: auto; max-width: 48%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--color-danger); }
 @media(max-width:700px) {
   .shell-hints {
     grid-area: auto;

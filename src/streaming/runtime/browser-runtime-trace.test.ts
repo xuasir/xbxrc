@@ -71,10 +71,10 @@ describe('browser trace budget', () => {
       now += 1000
       trace.record('browserPlaybackHealthObserved', payload)
     }
-    expect(payload).toHaveBeenCalledTimes(40)
-    expect(trace.snapshot()).toMatchObject({ inFlight: 4, pending: 32, dropped: 0, coalesced: 4, droppedEssential: 0 })
+    expect(payload).toHaveBeenCalledTimes(36)
+    expect(trace.snapshot()).toMatchObject({ inFlight: 4, pending: 32, dropped: 4, coalesced: 0, droppedEssential: 0, qualityDegraded: true })
     trace.record('rendererFailed', () => ({ reason: 'contextLost' }))
-    for (let i = 0; i < 10; i++) {
+    for (let i = 0; i < 24; i++) {
       resolvers.splice(0).forEach(resolve => resolve())
       await Promise.resolve()
     }
@@ -119,7 +119,7 @@ describe('browser trace budget', () => {
     expect(payload).toHaveBeenCalledTimes(36)
     trace.record('superResolutionFallback', () => ({ reason: 'contextLost' }))
     expect(trace.snapshot().pending).toBe(32)
-    for (let i = 0; i < 10; i++) {
+    for (let i = 0; i < 24; i++) {
       resolvers.splice(0).forEach(resolve => resolve())
       await Promise.resolve()
     }

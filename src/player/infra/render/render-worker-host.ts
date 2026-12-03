@@ -4,6 +4,7 @@ import type { RenderSurfaceObservation } from './render-surface-observation'
 import type { FrameLinkScope, RenderWorkerCommand, RenderWorkerReply, RenderWorkerSnapshot } from './render-worker-protocol'
 import { DecodedFrameClock } from './decoded-frame-clock'
 import { RenderDirectReader } from './render-direct-reader'
+import { renderMetadataBytes } from './render-metadata-bytes'
 import { observeRenderSurface } from './render-surface-observation'
 import { sameFrameScope, serializeRenderConfig } from './render-worker-protocol'
 import { getVideoFrameSource } from './video-frame-source'
@@ -178,6 +179,9 @@ export class RenderWorkerHost {
 
   private onMessage(message: RenderWorkerReply): void {
     this.controlMessagesReceived++
+    // ACK先释放Worker快照槽，字节诊断继续覆盖本条消息。
+    if (message.type === 'snapshot' && !this.stopped && sameFrameScope(message.snapshot.scope, this.scope))
+      this.send({ type: 'snapshotAck', scope: { ...this.scope } })
     if (message.type !== 'captureResult')
       this.controlBytesReceived += JSON.stringify(message).length * 2
     if (message.type === 'stopped') {
@@ -210,8 +214,6 @@ export class RenderWorkerHost {
       const previous = sameFrameScope(this.latest?.scope, message.snapshot.scope) && this.latest?.renderEpoch === message.snapshot.renderEpoch ? this.latest.resources : undefined
       this.latest = { ...message.snapshot, resources: { ...previous, ...message.snapshot.resources } }
       this.latestReceivedAtMs = performance.now()
-      if (message.type === 'snapshot')
-        this.send({ type: 'snapshotAck', scope: { ...this.scope } })
       if (message.type === 'snapshot' && performance.now() >= this.nextExecutionTraceAtMs) {
         this.nextExecutionTraceAtMs = performance.now() + 1000
         this.config.rendererExecutionNotifier?.('rendererExecutionObserved', this.snapshotResources())
@@ -248,8 +250,10 @@ export class RenderWorkerHost {
   private send(message: RenderWorkerCommand, transfer: Transferable[] = []): void {
     this.controlMessagesSent++
     const { canvas: _canvas, port: _port, ...metadata } = message as RenderWorkerCommand & { canvas?: OffscreenCanvas, port?: MessagePort }
-    this.controlBytesSent += JSON.stringify(metadata).length * 2
-    this.worker?.postMessage(message, transfer)
+    try {
+      this.worker?.postMessage(message, transfer)
+    }
+    finally { this.controlBytesSent += renderMetadataBytes(metadata) }
   }
 
   private probeClock(): void {

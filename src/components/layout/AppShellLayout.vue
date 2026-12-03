@@ -140,7 +140,7 @@ function handleEscapeKeydown(event: KeyboardEvent): void {
 }
 
 const footerStatus = computed(() => shell.overlay.value?.title || shell.page.value.status || t(APP_PAGE_LABEL_KEYS[activeNav.value]))
-
+const isShellOverlayActive = computed(() => isProfileMenuOpen.value || authRecovery.open.value || !!shell.overlay.value)
 watch(actionHintsHeight, () => {
   if (window.matchMedia('(max-width:700px)').matches
     && navigationEngine.isTopmostScope(SPATIAL_NAV_SCOPE_IDS.appShell)
@@ -321,7 +321,7 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <section class="app-shell" :class="{ 'app-shell--ambient-paused': isProfileMenuOpen || !!shell.overlay.value }" :style="{ '--ui-shell-floating-hints-height': `${actionHintsHeight}px` }">
+  <section class="app-shell" :class="{ 'app-shell--ambient-paused': isShellOverlayActive }" :style="{ '--ui-shell-floating-hints-height': `${actionHintsHeight}px` }">
     <FocusScope
       :id="SPATIAL_NAV_SCOPE_IDS.appShell"
       :default-focus-id="SPATIAL_NAV_NODE_IDS.topNav.brand"
@@ -333,13 +333,14 @@ onUnmounted(() => {
         :profile-display-name="resolvedDisplayName"
         :profile-open="isProfileMenuOpen"
         :controller-active="hasConnectedGamepad"
+        :inert="isShellOverlayActive"
         @select="handleTopNavSelect"
       />
 
       <main
         class="app-shell__content"
         data-nav-scroll-container
-        :inert="isProfileMenuOpen"
+        :inert="isShellOverlayActive"
         @touchstart="handleTouchStart"
         @touchend="handleTouchEnd"
       >
@@ -355,6 +356,7 @@ onUnmounted(() => {
         :exit-hint="shell.overlay.value?.exitHint || shell.page.value.exitHint"
         :available="gamepadSnapshot.owner === 'ui'"
         :exclusive="gamepadSnapshot.exclusiveCapture"
+        :has-gamepad="hasConnectedGamepad"
         @resize="actionHintsHeight = $event"
       />
     </FocusScope>

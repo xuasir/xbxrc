@@ -125,10 +125,7 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
-.stream-action-sheet__hint { margin: 0 0 12px; font-size: 13px; line-height: 1.6; color: var(--color-text-secondary); }
-</style>
-
-<style scoped>
+.stream-action-sheet__hint { margin: 0 16px 12px; font-size: 13px; line-height: 1.6; color: var(--color-text-secondary); }
 .stream-action-sheet__error { margin: 0 16px 12px; color: var(--ui-status-danger); font-size: 13px; line-height: 1.5; }
 .stream-action-sheet-layer {
   position: fixed;
@@ -184,7 +181,7 @@ onBeforeUnmount(() => {
 .stream-action-sheet__title {
   margin: 0;
   font-size: 20px;
-  font-weight: 800;
+  font-weight: var(--ui-font-weight-bold);
   letter-spacing: -0.01em;
 }
 
@@ -222,8 +219,12 @@ onBeforeUnmount(() => {
 .stream-action-sheet__item-label {
   flex: 1 1 auto;
   font-size: 16px;
-  font-weight: 700;
+  font-weight: var(--ui-font-weight-semibold);
   letter-spacing: -0.01em;
+}
+
+.stream-action-sheet__item:hover:not(:disabled) {
+  background: var(--ui-material-hover);
 }
 
 .stream-action-sheet__item[data-focused='true'] {

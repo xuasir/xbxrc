@@ -1,0 +1,141 @@
+{
+  "runtimeSourcePreserved": true,
+  "sourceFiles": 19,
+  "indexPreserved": true,
+  "indexSha256Before": {
+    "src/streaming/runtime/browser-runtime-trace.ts": "10850e8fd0810f594a27d9b7e90bf7d0e880f9e3dda675321c725b4061a4efaa",
+    "src/streaming/runtime/browser-playback-trace.ts": "fc6f68b6e095d0bca9311273109d67cee0341f6281d5c594e664d4d2b812754e",
+    "src/player/app/input/InputService.ts": "f79d9c3699bfdaf5600ea6398d6f9ac458a91b63add42d4254b0e8cf46053816",
+    "src/player/app/input/input-worker-host.ts": "0a3cde694c27a1128716767d62445fa9473539112c8092193244a30347846f0d",
+    "src/player/app/input/input-worker-runtime.ts": "823c4be9c6b09d01fe15113d54d8c32715d9662e80a5126aeb6c4ad0ef6a1eb8",
+    "src/player/infra/render/decoded-video-frame-worker-source.ts": "71930468f22dcd61cd6606e38b5899915d63a60d6e2a68adb28e385853ee538a",
+    "src/player/infra/render/render-worker-frame-source.ts": "03ceefaf1176331f26624623bfb2c87ab37717796d16d39bcf24b4f341baaed9",
+    "src/player/infra/render/render-worker-protocol.ts": "0587037685646f89678ab59fb46ce7b74325e4f5ee7755a26da53e5f1d9a7623",
+    "src/player/infra/render/render-worker-host.ts": "ba22c8a1d55e31738373834edf3a415ae011f1bbbe844cd565ab40d6a92d1197",
+    "src/player/infra/render/render-worker-runtime.ts": "26d131883c1b53419de054635b6ebee3f71e37f719ab2f52f9ea2760989f35a8",
+    "src/player/infra/render/decoded-frame-observer.ts": "0fe2377c3a7e7abd407e124e664becd07e8c63331948e92768c69dd8b8091276",
+    "src/player/infra/render/frame-supply-diagnostics.ts": "b9487f7226dac8a63bc029ac63ab8e0f3e0eade4e75130a3f2e2bba96c9caa7a",
+    "src/shared/latency-window.ts": "cd3b5e6496fc1225685c7abd6fc1de5be93747c1e70b34835b4e3ce81dde4886",
+    "src-tauri/src/mods/runtime_trace/service.rs": "5c825e1284a188a956cc635c36974234b9108bbf8da8f3c7bd703f9ae00830c9",
+    "src-tauri/src/mods/runtime_trace/writer.rs": "84b8407f2d79e960a737dbc5b1000ae29affd5bca84d918e135abac261b4d2b7",
+    "src-tauri/src/mods/runtime_trace/runtime_state.rs": "6e711b7d6b78d396975684ee9be5ee7b7ae8c3423e39dd51b94a539e6a8d67f0",
+    "src-tauri/src/mods/runtime_trace/rpc.rs": "3d916a140d8164bb16c7117bf380f089763cfdda7236aacd20ffab93bf68331f",
+    "src/streaming/runtime/browser-runtime-trace.test.ts": "9c839a7e1283c54b060cb5efc853704b3865ff3b99d1fb5979a12423cc8db155",
+    "src/streaming/runtime/production-trace-budget.test.ts": "45273f0a848479d19b5cc9f62c43973c155d7ad08075533a476fa5e168a74685"
+  },
+  "indexSha256After": {
+    "src/streaming/runtime/browser-runtime-trace.ts": "10850e8fd0810f594a27d9b7e90bf7d0e880f9e3dda675321c725b4061a4efaa",
+    "src/streaming/runtime/browser-playback-trace.ts": "fc6f68b6e095d0bca9311273109d67cee0341f6281d5c594e664d4d2b812754e",
+    "src/player/app/input/InputService.ts": "f79d9c3699bfdaf5600ea6398d6f9ac458a91b63add42d4254b0e8cf46053816",
+    "src/player/app/input/input-worker-host.ts": "0a3cde694c27a1128716767d62445fa9473539112c8092193244a30347846f0d",
+    "src/player/app/input/input-worker-runtime.ts": "823c4be9c6b09d01fe15113d54d8c32715d9662e80a5126aeb6c4ad0ef6a1eb8",
+    "src/player/infra/render/decoded-video-frame-worker-source.ts": "71930468f22dcd61cd6606e38b5899915d63a60d6e2a68adb28e385853ee538a",
+    "src/player/infra/render/render-worker-frame-source.ts": "03ceefaf1176331f26624623bfb2c87ab37717796d16d39bcf24b4f341baaed9",
+    "src/player/infra/render/render-worker-protocol.ts": "0587037685646f89678ab59fb46ce7b74325e4f5ee7755a26da53e5f1d9a7623",
+    "src/player/infra/render/render-worker-host.ts": "ba22c8a1d55e31738373834edf3a415ae011f1bbbe844cd565ab40d6a92d1197",
+    "src/player/infra/render/render-worker-runtime.ts": "26d131883c1b53419de054635b6ebee3f71e37f719ab2f52f9ea2760989f35a8",
+    "src/player/infra/render/decoded-frame-observer.ts": "0fe2377c3a7e7abd407e124e664becd07e8c63331948e92768c69dd8b8091276",
+    "src/player/infra/render/frame-supply-diagnostics.ts": "b9487f7226dac8a63bc029ac63ab8e0f3e0eade4e75130a3f2e2bba96c9caa7a",
+    "src/shared/latency-window.ts": "cd3b5e6496fc1225685c7abd6fc1de5be93747c1e70b34835b4e3ce81dde4886",
+    "src-tauri/src/mods/runtime_trace/service.rs": "5c825e1284a188a956cc635c36974234b9108bbf8da8f3c7bd703f9ae00830c9",
+    "src-tauri/src/mods/runtime_trace/writer.rs": "84b8407f2d79e960a737dbc5b1000ae29affd5bca84d918e135abac261b4d2b7",
+    "src-tauri/src/mods/runtime_trace/runtime_state.rs": "6e711b7d6b78d396975684ee9be5ee7b7ae8c3423e39dd51b94a539e6a8d67f0",
+    "src-tauri/src/mods/runtime_trace/rpc.rs": "3d916a140d8164bb16c7117bf380f089763cfdda7236aacd20ffab93bf68331f",
+    "src/streaming/runtime/browser-runtime-trace.test.ts": "9c839a7e1283c54b060cb5efc853704b3865ff3b99d1fb5979a12423cc8db155",
+    "src/streaming/runtime/production-trace-budget.test.ts": "45273f0a848479d19b5cc9f62c43973c155d7ad08075533a476fa5e168a74685"
+  },
+  "gitDiffCheckExitCode": 0,
+  "localLinksChecked": 24,
+  "codeLineChecks": [
+    {
+      "path": "src/streaming/runtime/browser-runtime-trace.ts",
+      "line": 113
+    },
+    {
+      "path": "src/player/app/input/InputService.ts",
+      "line": 14
+    },
+    {
+      "path": "src/player/app/input/input-worker-host.ts",
+      "line": 335
+    },
+    {
+      "path": "src/player/infra/render/render-worker-protocol.ts",
+      "line": 68
+    },
+    {
+      "path": "src/player/infra/render/render-worker-frame-source.ts",
+      "line": 78
+    },
+    {
+      "path": "src/player/infra/render/render-worker-frame-source.ts",
+      "line": 139
+    },
+    {
+      "path": "src/player/infra/render/render-worker-host.ts",
+      "line": 178
+    },
+    {
+      "path": "src/player/infra/render/render-worker-runtime.ts",
+      "line": 225
+    },
+    {
+      "path": "src/shared/latency-window.ts",
+      "line": 36
+    },
+    {
+      "path": "src/player/infra/render/decoded-frame-observer.ts",
+      "line": 162
+    },
+    {
+      "path": "src/player/infra/render/frame-supply-diagnostics.ts",
+      "line": 32
+    },
+    {
+      "path": "src-tauri/src/mods/runtime_trace/service.rs",
+      "line": 760
+    },
+    {
+      "path": "src-tauri/src/mods/runtime_trace/service.rs",
+      "line": 805
+    },
+    {
+      "path": "src-tauri/src/mods/runtime_trace/writer.rs",
+      "line": 142
+    },
+    {
+      "path": "src-tauri/src/mods/runtime_trace/writer.rs",
+      "line": 187
+    }
+  ],
+  "jsonFilesParsed": [
+    "production-cost.json",
+    "metadata-cost.json",
+    "log-facts.json",
+    "manifest.json",
+    "checks.json"
+  ],
+  "originalLogSha256Preserved": true,
+  "cleanup": {
+    "root": "/private/tmp/xbxrc-pc-trace-isolation-20261203-r1-_1f9aiu0",
+    "allTaskCommandsExited": true,
+    "removedFiles": [
+      "production-cost.json",
+      "log-facts.json",
+      "metadata-cost.json",
+      "baseline.json",
+      "tests.log",
+      "metadata-cost.mjs"
+    ],
+    "logicalBytesRemoved": 15741,
+    "allocatedFileBytesRemoved": 32768,
+    "remainingRoots": 0,
+    "freeBytesBefore": 71680000000,
+    "freeBytesAfter": 71680000000,
+    "retained": [
+      "repository evidence",
+      "shared test/compilation caches",
+      "existing original log archive"
+    ]
+  }
+}

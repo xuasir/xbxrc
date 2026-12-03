@@ -49,7 +49,7 @@
 
   --btn-radius: var(--ui-radius-md);
   --btn-height-md: 44px;
-  --btn-height-lg: var(--ui-size-control-xl);
+  --btn-height-lg: 48px;
   --btn-primary-bg: var(--ui-login-button-bg);
   --btn-primary-bg-hover: var(--ui-login-button-bg-focused);
   --btn-primary-text: var(--ui-login-button-text);
@@ -63,6 +63,14 @@
   --drawer-border: var(--ui-border-subtle);
   --drawer-shadow: var(--ui-focus-ring-shadow);
 
-  --scrim-bg: color-mix(in srgb, var(--color-bg) 72%, transparent);
+  --scrim-bg: var(--ui-scrim-bg);
   --scrim-blur: var(--blur-8);
+}
+
+:root[data-theme='light'] {
+  --color-focus-bg: rgba(0, 119, 56, 0.08);
+  --tile-shadow: var(--ui-shadow-low);
+  --pill-bg: rgba(0, 0, 0, 0.05);
+  --pill-bg-strong: rgba(0, 0, 0, 0.1);
+  --pill-text: var(--color-text-secondary);
 }

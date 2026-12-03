@@ -9,7 +9,7 @@ interface ReplayRow {
   sample: StreamingRuntimeSupervisionSample
   expected: Record<string, unknown>
 }
-const fixture = JSON.parse(readFileSync(new URL('../../../dev-docs/validation/2026-11-19-ios-streaming-pc-behavior-parity/shared-supervision-baseline.json', import.meta.url), 'utf8')) as { scenarios: { name: string, rows: ReplayRow[] }[] }
+const fixture = JSON.parse(readFileSync(new URL('../../../tests/fixtures/streaming-runtime/shared-supervision-baseline.json', import.meta.url), 'utf8')) as { scenarios: { name: string, rows: ReplayRow[] }[] }
 
 describe('公共 Rust 监督合同的 PC 行为基准', () => {
   for (const scenario of fixture.scenarios) {

@@ -4,6 +4,29 @@ import XCTest
 @testable import XBXRC
 
 final class StreamingStartupDiagnosticsTests: XCTestCase {
+    func testLoadingMessagesAndWaitingStatesMatchPC() {
+        XCTAssertEqual(StreamingFeatureState.preparingAccess.statusText, "正在准备串流...")
+        XCTAssertEqual(StreamingFeatureState.negotiating.statusText, "正在建立游戏连接…")
+        XCTAssertEqual(
+            StreamingFeatureState.waitingForFirstFrame.statusText, "连接已建立，正在等待画面…")
+        for phase in ["preparingConsole", "creatingSession", "waitingSessionReady"] {
+            XCTAssertEqual(StreamingStartupProgress(phase: phase).loadingStatusText, "正在启动串流...")
+        }
+        XCTAssertEqual(StreamingStartupProgress(phase: "ready").loadingStatusText, "正在准备画面…")
+        for state in [
+            StreamingFeatureState.preparingAccess, .creatingSession, .negotiating, .connecting,
+            .waitingForFirstFrame,
+        ] {
+            XCTAssertTrue(state.isWaitingForConnection)
+        }
+        for state in [
+            StreamingFeatureState.idle, .playing, .recovering, .stopping,
+            .failed(message: "failed", retryable: true),
+        ] {
+            XCTAssertFalse(state.isWaitingForConnection)
+        }
+    }
+
     func testSharedStartupFailureKeepsKindStatusAndRetryability() {
         let error = XboxStreamingError.Startup(
             failure: XboxStartupFailure(

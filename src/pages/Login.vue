@@ -1,11 +1,15 @@
 <script setup lang="ts">
+import type { ThemeMode } from '../app/theme'
 import type { AuthTraceContext } from '../services/auth-trace'
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import { Focusable, FocusScope } from '@/navigation/core/vue'
+import { applyTheme } from '../app/theme'
+import xboxLogoIcon from '../assets/nav/xbox-logo.svg'
 import BrandedLoading from '../components/common/BrandedLoading.vue'
 import ExportDiagnosticsButton from '../components/common/ExportDiagnosticsButton.vue'
+import { setUiLocale } from '../i18n'
 import { SPATIAL_NAV_NODE_IDS, SPATIAL_NAV_SCOPE_IDS } from '../navigation/spatial-nav.constants'
 import { createAuthTraceOperationId, recordAuthTrace } from '../services/auth-trace'
 import { retainDiagnosticIssue } from '../services/diagnostics'
@@ -13,13 +17,26 @@ import { events } from '../services/events'
 import { rpc } from '../services/rpc'
 import { loginRecoveryAction } from './login-recovery'
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const router = useRouter()
 const route = useRoute()
+const currentTheme = ref<ThemeMode>(typeof document !== 'undefined' && document.documentElement.dataset.theme === 'light' ? 'light' : 'dark')
 
-type LoginViewState = 'checking' | 'idle' | 'submitting'
+function toggleLocale(): void {
+  const next = locale.value === 'zh' ? 'en' : 'zh'
+  setUiLocale(next)
+  void rpc.config.set({ patch: { locale: next } }).catch(() => {})
+}
+
+function toggleTheme(): void {
+  const next: ThemeMode = currentTheme.value === 'dark' ? 'light' : 'dark'
+  currentTheme.value = next
+  applyTheme(next)
+  void rpc.config.set({ patch: { theme: next } }).catch(() => {})
+}
 
 const viewState = ref<LoginViewState>('checking')
+type LoginViewState = 'checking' | 'idle' | 'submitting'
 const failureIssueId = ref<string>()
 const loginFailed = ref(false)
 const recoveryAction = ref<'retry' | 'login' | null>(null)
@@ -245,7 +262,41 @@ onUnmounted(() => {
       :id="SPATIAL_NAV_SCOPE_IDS.login"
       :default-focus-id="SPATIAL_NAV_NODE_IDS.login.signIn"
     >
+      <header class="login-page__topbar" data-tauri-drag-region>
+        <div class="login-page__quick-tools">
+          <Focusable
+            id="login.locale"
+            :scope-id="SPATIAL_NAV_SCOPE_IDS.login"
+            as="button"
+            type="button"
+            class="login-page__tool"
+            :aria-label="t('login.switchLanguage')"
+            @click="toggleLocale"
+          >
+            {{ locale === 'zh' ? 'EN' : '中文' }}
+          </Focusable>
+          <Focusable
+            id="login.theme"
+            :scope-id="SPATIAL_NAV_SCOPE_IDS.login"
+            as="button"
+            type="button"
+            class="login-page__tool"
+            :aria-label="t('login.switchTheme')"
+            @click="toggleTheme"
+          >
+            {{ t(currentTheme === 'dark' ? 'login.themeLight' : 'login.themeDark') }}
+          </Focusable>
+        </div>
+      </header>
+
       <main class="login-content">
+        <div class="login-content__brand">
+          <img :src="xboxLogoIcon" alt="" class="login-content__logo" aria-hidden="true">
+          <h1 class="login-content__brand-name">
+            XBXRC
+          </h1>
+        </div>
+
         <p class="login-content__desc">
           {{ loginStatusLine }}
         </p>
@@ -269,7 +320,7 @@ onUnmounted(() => {
         >
           {{ loginActionLabel }}
         </Focusable>
-        <p v-if="loginFailed" role="alert" class="login-content__desc">
+        <p v-if="loginFailed" role="alert" class="login-content__desc login-content__error">
           {{ t('diagnostics.loginFailed') }}
         </p>
         <ExportDiagnosticsButton v-if="loginFailed" id="login.error.export" :scope-id="SPATIAL_NAV_SCOPE_IDS.login" :issue-id="failureIssueId" />
@@ -284,6 +335,50 @@ onUnmounted(() => {
   min-height: 100vh;
   color: var(--ui-page-text);
   background-color: var(--ui-page-bg);
+}
+
+.login-page__topbar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: var(--z-nav);
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  padding: var(--space-16) var(--space-24);
+}
+
+.login-page__quick-tools {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+.login-page__tool {
+  min-width: 52px;
+  min-height: 32px;
+  padding: var(--space-4) var(--space-12);
+  border: 1px solid var(--ui-border-subtle);
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-material-glass);
+  color: var(--color-text-secondary);
+  font: inherit;
+  font-size: 12px;
+  font-weight: var(--ui-font-weight-medium);
+  cursor: pointer;
+  transition: background-color var(--ui-motion-fast), color var(--ui-motion-fast), box-shadow var(--ui-motion-fast);
+}
+
+.login-page__tool:hover {
+  background: var(--ui-material-hover);
+  color: var(--color-text-primary);
+}
+
+.login-page__tool[data-focused='true'] {
+  color: var(--ui-focus-text);
+  background: var(--ui-material-selected);
+  box-shadow: var(--shadow-xbox-focus);
 }
 
 .login-content {
@@ -303,6 +398,28 @@ onUnmounted(() => {
     var(--ui-login-content-padding-bottom);
 }
 
+.login-content__brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-12);
+}
+
+.login-content__logo {
+  width: 56px;
+  height: 56px;
+  filter: var(--ui-nav-icon-filter);
+}
+
+.login-content__brand-name {
+  margin: 0;
+  font-size: 24px;
+  line-height: 1.2;
+  font-weight: var(--ui-font-weight-semibold);
+  letter-spacing: 0.08em;
+  color: var(--ui-page-text);
+}
+
 .login-content__desc {
   width: min(100%, var(--ui-login-desc-width));
   text-align: center;
@@ -310,6 +427,11 @@ onUnmounted(() => {
   line-height: var(--ui-line-height-relaxed);
   font-weight: var(--ui-font-weight-medium);
   color: var(--ui-page-text-soft);
+}
+
+.login-content__error {
+  font-size: var(--ui-text-body-sm);
+  color: var(--color-danger);
 }
 
 .login-content__loading {

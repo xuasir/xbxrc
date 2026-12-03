@@ -1,0 +1,41 @@
+{
+  "task": "2026-12-02-pc-log-review-1796204585244",
+  "recorded_at": "2026-12-02T17:59:07+08:00",
+  "source": "runtime-logs/runtime-trace-1796204585244-1.jsonl",
+  "source_sha256": "e442ede91eafd5be23fe433f8af8d1a78a6effb2e7cc7f6b88aa079f4fd3b78a",
+  "baseline_source": "runtime-logs/runtime-trace-1796197920201-1.jsonl",
+  "baseline_sha256": "4365a53aae45cdc5dd1211a96c0bbc1b52264e8a23e77803190543c49cd2ccd2",
+  "build": {
+    "buildTimestampUnixMs": "1796204567141",
+    "cargoProfile": "debug",
+    "edition": "browser",
+    "gitCommitShort": "98d563a7",
+    "sourceFingerprintSha256": "1e958895f4403131300572bde268c7cc1857f9d1528c5c1885c82b5c4708f7da",
+    "workspaceDirty": false
+  },
+  "source_build_match": {
+    "src/player/app/input/InputCore.ts": true,
+    "src/player/app/input/InputService.test.ts": true,
+    "src/player/app/input/input-worker-host.ts": true,
+    "src/player/app/input/input-worker-host.test.ts": true,
+    "src/player/app/media/PlaybackService.ts": true,
+    "src/player/app/media/PlaybackService.test.ts": true,
+    "src/player/infra/render/webgl-frame-processor.ts": true,
+    "src/player/infra/render/Renderers.test.ts": true,
+    "src/player/infra/render/renderer-scheduling.test.ts": true
+  },
+  "coverage_policy": "单一 production 配置/代次47.162秒，计数覆盖46.872秒；dev重叠窗口独立解读。",
+  "business_source_changed": false,
+  "evidence_sha256": {
+    "README.md": "8d4268508e6ed2139e6f4271953192a45de2948fa54459aebb0fca7e1587a23e",
+    "browser-behavior.json": "54a056c7f9a995a86327a0c9803ff55f8e1510dd288f77cdaa21a749ed3c7b62",
+    "checks.json": "91d64db94583f3fa1b868f7c87df1fb2556098fa328c5e639f33556d89fde830",
+    "evidence-anchors.json": "41d7ace7fb8f1796da2f98b0d997dbeb644a0656d312df75ebe96c01b38bf293",
+    "facts.json": "9de52eae292699cb10162f9f0d01efbf1a04c6d54fcb00529b2a1329419427e5",
+    "production-health.json": "149c6379957df2443c303a5f88af2180b14c4096b6d2b8e7cb1dbd80dc69a208",
+    "receive-feedback.json": "e634ea857817a8672df74e57732bf6eb8126a9727fec9469a6f76ac417c9c895",
+    "trace-summary.json": "253d09c12150a1008d033203fc1d0383b81ddc5ab7f8a54917a8c8321ecbde35",
+    "trace.jsonl.gz": "e304c2bf61bfc8f157bbc143753e37a7b81ee555110de07fa90487156aa4b537"
+  },
+  "temporary_paths_remaining": []
+}

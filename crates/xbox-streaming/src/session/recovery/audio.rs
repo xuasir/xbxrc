@@ -1,6 +1,10 @@
 use super::{RuntimeSupervisionSample, SOFT_WINDOW_MS, STABLE_WINDOW_MS};
 use serde::{Deserialize, Serialize};
 
+const AUDIO_TARGET_MS: u64 = 40;
+const EFFECT_WINDOW_MS: u64 = 5000;
+const MINIMUM_HELD_EFFECT_WINDOW_MS: u64 = 15000;
+
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 #[serde(default, rename_all = "camelCase")]
 pub struct RuntimeAudioObservation {
@@ -170,6 +174,7 @@ impl AudioBufferState {
         let audio = audio.unwrap();
         let buffer = audio.buffer_ms.unwrap();
         let target = audio.target_ms.unwrap();
+        let minimum = audio.minimum_ms.unwrap();
         let concealment = audio.concealed_ratio.unwrap();
         if self
             .last_sample_ms
@@ -217,12 +222,19 @@ impl AudioBufferState {
                 decision.action = Some(self.action(false, sample.now_ms));
             } else if self
                 .applied_at_ms
-                .is_some_and(|at| sample.now_ms.saturating_sub(at) >= 5000)
+                .is_some_and(|at| sample.now_ms.saturating_sub(at) >= EFFECT_WINDOW_MS)
             {
-                self.applied_at_ms = None;
                 if buffer <= self.baseline_buffer_ms - 20.0 {
+                    self.applied_at_ms = None;
                     self.effect = Some("improved".into());
-                } else {
+                } else if minimum <= 100.0
+                    || target > minimum + 20.0
+                    || self.applied_at_ms.is_some_and(|at| {
+                        sample.now_ms.saturating_sub(at) >= MINIMUM_HELD_EFFECT_WINDOW_MS
+                    })
+                {
+                    // 宿主最低缓冲维持时保留有界观察，给自适应回落留出时间。
+                    self.applied_at_ms = None;
                     self.effect = Some("neutral".into());
                     decision.action = Some(self.action(false, sample.now_ms));
                 }
@@ -250,7 +262,7 @@ impl AudioBufferState {
         RuntimeAudioBufferAction {
             id: self.sequence,
             kind: if reducing { "reduce" } else { "restore" }.into(),
-            target_ms: reducing.then_some(40),
+            target_ms: reducing.then_some(AUDIO_TARGET_MS),
         }
     }
 }

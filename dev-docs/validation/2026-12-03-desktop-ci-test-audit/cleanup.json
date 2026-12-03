@@ -1,0 +1,16 @@
+{
+  "temporaryRoot": "/private/tmp/xbxrc-desktop-test-audit-20261203-r1",
+  "processesEnded": true,
+  "processEvidence": "所有Node/Python/cargo exec session已返回最终退出状态；最后类型检查99345退出0",
+  "removedFiles": 3242,
+  "removedBytes": 14033361,
+  "rootRemoved": true,
+  "diskFreeBefore": 72499200000,
+  "diskFreeAfter": 72499200000,
+  "retained": [
+    "仓库audit/validation/diagnostics摘要与维护说明",
+    "正式共享监督夹具",
+    "共享target/browser构建缓存"
+  ],
+  "previousCiTemporaryRootRemoved": true
+}

@@ -147,8 +147,8 @@ fn config_can_supply_empty_ice_and_rebind_after_restart() {
                 && candidate.sdp_mid.as_deref() == Some("new-video")
         ));
 }
-#[test]
-fn remote_endpoint_wins_dedup_and_config_budget_releases_end_marker() {
+#[tokio::test(start_paused = true)]
+async fn remote_endpoint_wins_dedup_and_config_budget_releases_end_marker() {
     let mut state = bound_state();
     let mut remote = candidate(Some("current"));
     remote.sdp_mid = Some("video".into());
@@ -169,8 +169,9 @@ fn remote_endpoint_wins_dedup_and_config_budget_releases_end_marker() {
     assert_eq!(candidates.len(), 3);
     assert!(candidates[0].source.is_none());
     let mut state = bound_state();
-    state
-        .begin_configuration_poll(tokio::time::Instant::now() - std::time::Duration::from_secs(11));
+    state.begin_configuration_poll(tokio::time::Instant::now());
+    tokio::time::advance(std::time::Duration::from_secs(10)).await;
+    state.begin_configuration_poll(tokio::time::Instant::now());
     assert!(state
         .supplement_home_ice(Some(vec![end()]), &[], false)
         .is_some());

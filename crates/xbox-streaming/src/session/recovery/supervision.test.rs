@@ -337,8 +337,11 @@ fn cumulative_windows_include_observed_jitter_buffer_and_clear_on_counter_reset(
 
 #[test]
 fn same_facts_replay_pc_decode_and_network_baseline() {
-    let baseline: serde_json::Value = serde_json::from_str(include_str!(concat!(env!("CARGO_MANIFEST_DIR"),
-        "/../../dev-docs/validation/2026-11-19-ios-streaming-pc-behavior-parity/shared-supervision-baseline.json"))).unwrap();
+    let baseline: serde_json::Value = serde_json::from_str(include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../tests/fixtures/streaming-runtime/shared-supervision-baseline.json"
+    )))
+    .unwrap();
     for scenario in baseline["scenarios"].as_array().unwrap() {
         let mut state = RuntimeSupervisionState::default();
         for row in scenario["rows"].as_array().unwrap() {

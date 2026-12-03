@@ -61,13 +61,42 @@ body {
   min-width: 0;
 }
 
-/* 统一隐藏滚动条，滚轮、触摸和导航引擎继续使用原生滚动。 */
+/* 桌面端提供轻量化半透明细滚动条（复用主题 token），横向轨道与串流窗体保持隐藏。 */
 * {
-  scrollbar-width: none;
+  scrollbar-width: thin;
+  scrollbar-color: var(--ui-scrollbar-thumb) transparent;
   scrollbar-gutter: auto;
 }
 
 *::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: var(--ui-scrollbar-thumb);
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: var(--ui-scrollbar-thumb-hover);
+}
+
+.horizontal-list-rail__viewport,
+.xcloud-page__categories,
+body.stream-ui-window *,
+#app.stream-ui-window * {
+  scrollbar-width: none;
+}
+
+.horizontal-list-rail__viewport::-webkit-scrollbar,
+.xcloud-page__categories::-webkit-scrollbar,
+body.stream-ui-window *::-webkit-scrollbar,
+#app.stream-ui-window *::-webkit-scrollbar {
   display: none;
   width: 0;
   height: 0;

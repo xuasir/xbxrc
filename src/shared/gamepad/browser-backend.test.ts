@@ -30,6 +30,76 @@ function fixture() {
 afterEach(() => vi.useRealTimers())
 
 describe('browserGamepadBackend', () => {
+  it('scans an empty device list at heartbeat cadence and samples hotplugged controls immediately', async () => {
+    vi.useFakeTimers()
+    vi.setSystemTime(0)
+    let pads: BrowserPad[] = []
+    let changed!: () => void
+    let raf!: () => void
+    const releaseEvents = vi.fn()
+    const getGamepads = vi.fn(() => pads)
+    const startTimer = vi.fn((callback: () => void, ms: number) => setInterval(callback, ms))
+    const snapshots: GamepadSnapshot[] = []
+    const backend = new BrowserGamepadBackend({
+      getGamepads,
+      requestFrame: (callback) => {
+        raf = callback
+        return 1
+      },
+      cancelFrame: () => {},
+      now: () => Date.now(),
+      startTimer,
+      stopTimer: id => clearInterval(id),
+      subscribeDeviceChanges: (callback) => {
+        changed = callback
+        return releaseEvents
+      },
+    })
+    await backend.start(snapshot => snapshots.push(snapshot))
+    for (let i = 0; i < 60; i++) {
+      vi.advanceTimersByTime(16)
+      raf()
+    }
+    expect(getGamepads).toHaveBeenCalledTimes(10)
+    expect(startTimer).toHaveBeenLastCalledWith(expect.any(Function), 100)
+    const input = pad()
+    input.buttons[0].value = 1
+    pads = [input]
+    changed()
+    expect(snapshots.at(-1)?.samples[0].state.buttons.south).toBe(1)
+    expect(startTimer).toHaveBeenLastCalledWith(expect.any(Function), 4)
+    input.buttons[0].value = 0
+    vi.advanceTimersByTime(4)
+    expect(snapshots.at(-1)?.samples[0].state.buttons.south).toBe(0)
+    pads = []
+    changed()
+    expect(snapshots.at(-1)?.devices).toEqual([])
+    expect(startTimer).toHaveBeenLastCalledWith(expect.any(Function), 100)
+    await backend.stop()
+    expect(releaseEvents).toHaveBeenCalledOnce()
+    const count = getGamepads.mock.calls.length
+    changed()
+    vi.advanceTimersByTime(1000)
+    expect(getGamepads).toHaveBeenCalledTimes(count)
+    expect(vi.getTimerCount()).toBe(0)
+  })
+
+  it('detects a device through the bounded empty scan when hotplug events are unavailable', async () => {
+    vi.useFakeTimers()
+    vi.setSystemTime(0)
+    let pads: BrowserPad[] = []
+    const snapshots: GamepadSnapshot[] = []
+    const backend = new BrowserGamepadBackend({ getGamepads: () => pads, requestFrame: () => 1, cancelFrame: () => {}, now: () => Date.now(), startTimer: (callback, ms) => setInterval(callback, ms), stopTimer: id => clearInterval(id) })
+    await backend.start(snapshot => snapshots.push(snapshot))
+    pads = [pad()]
+    vi.advanceTimersByTime(100)
+    expect(snapshots.at(-1)?.devices).toHaveLength(1)
+    pads[0].buttons[0].value = 1
+    vi.advanceTimersByTime(4)
+    expect(snapshots.at(-1)?.samples[0].state.buttons.south).toBe(1)
+    await backend.stop()
+  })
+
   it.each(['standard', ''])('publishes independent extra button and axis changes for mapping %s', async (mapping) => {
     const f = fixture()
     const input = pad()

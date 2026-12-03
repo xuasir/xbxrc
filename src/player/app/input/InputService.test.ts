@@ -13,6 +13,7 @@ vi.mock('@shared/gamepad/runtime', async () => {
 })
 const recordEvent = vi.hoisted(() => vi.fn(async (_event: unknown) => {}))
 vi.mock('../../../services/rpc', () => ({ rpc: { runtimeTrace: { recordEvent } } }))
+vi.mock('../../../services/runtime-trace', () => ({ recordStreamTrace: (_producer: string, params: unknown) => recordEvent(params) }))
 beforeEach(() => recordEvent.mockClear())
 afterEach(async () => inputController.stop())
 

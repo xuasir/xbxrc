@@ -57,16 +57,16 @@ $ui-font-family:
   'Microsoft YaHei',
   sans-serif;
 
-// 基础间距沿 4 / 8 / 12 / 16 / 24 / 32px 尺度。
+// 基础间距沿 4 / 8 / 12 / 16 / 20 / 24 / 28 / 32 / 40px 严格递增尺度。
 $ui-space-1: 4px;
 $ui-space-2: 8px;
 $ui-space-3: 12px;
 $ui-space-4: 16px;
-$ui-space-5: 24px;
+$ui-space-5: 20px;
 $ui-space-6: 24px;
-$ui-space-7: 32px;
+$ui-space-7: 28px;
 $ui-space-8: 32px;
-$ui-space-9: 32px;
+$ui-space-9: 40px;
 
 // 统一标准间距命名，组件样式优先消费这组 token
 $ui-space-2xs: 2px;
@@ -90,10 +90,9 @@ $ui-radius-pill: 999px;
 $ui-text-body-sm: 14px;
 $ui-text-body-md: 16px;
 $ui-text-body-lg: 18px;
-$ui-text-body-xl: 16px;
+$ui-text-body-xl: 20px;
 $ui-text-title-md: 20px;
 $ui-text-title-lg: 28px;
-
 $ui-line-height-tight: 1.25;
 $ui-line-height-default: 1.4;
 $ui-line-height-relaxed: 1.5;

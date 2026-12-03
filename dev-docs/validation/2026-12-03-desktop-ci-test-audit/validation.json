@@ -1,0 +1,120 @@
+{
+  "checks": [
+    {
+      "name": "lint-fix",
+      "command": "pnpm lint:fix",
+      "exitCode": 0,
+      "durationSeconds": 9.184
+    },
+    {
+      "name": "cargo-fmt",
+      "command": "cargo fmt --all",
+      "exitCode": 0,
+      "durationSeconds": 0.717
+    },
+    {
+      "name": "typecheck",
+      "command": "pnpm typecheck",
+      "exitCode": 0,
+      "durationSeconds": 5.206
+    },
+    {
+      "name": "tools",
+      "command": "pnpm test:tools",
+      "exitCode": 0,
+      "durationSeconds": 0.237
+    },
+    {
+      "name": "release",
+      "command": "pnpm release:verify-pipeline",
+      "exitCode": 0,
+      "durationSeconds": 5.251
+    },
+    {
+      "name": "lifecycle",
+      "command": "pnpm test:lifecycle",
+      "exitCode": 0,
+      "durationSeconds": 0.178
+    },
+    {
+      "name": "lint-final",
+      "command": "pnpm lint:fix",
+      "exitCode": 0,
+      "durationSeconds": 10.183
+    },
+    {
+      "name": "render-recheck",
+      "command": "pnpm exec vitest run src/player/infra/render/renderer-scheduling.test.ts --reporter=dot",
+      "exitCode": 0,
+      "durationSeconds": 1.497
+    },
+    {
+      "name": "final-typecheck",
+      "command": "pnpm typecheck",
+      "exitCode": 0
+    },
+    {
+      "name": "final-diff",
+      "command": "git diff --check",
+      "exitCode": 0
+    },
+    {
+      "name": "evidence-and-preservation",
+      "exitCode": 0
+    }
+  ],
+  "frontend": {
+    "files": 133,
+    "passed": 1167,
+    "execution": "全量1163通过/4新增断言失败，修复后仅renderer-scheduling108项通过"
+  },
+  "rust": {
+    "passedUniqueTests": 412,
+    "packages": {
+      "xbox-streaming": 202,
+      "xbox-streaming-protocol": 11,
+      "xbxrc": 199
+    },
+    "summaries": [
+      {
+        "step": "rust",
+        "summaries": [
+          "test result: FAILED. 175 passed; 27 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.84s"
+        ]
+      },
+      {
+        "step": "rust-flow",
+        "summaries": [
+          "test result: FAILED. 71 passed; 1 failed; 0 ignored; 0 measured; 130 filtered out; finished in 30.03s"
+        ]
+      },
+      {
+        "step": "rust-request",
+        "summaries": [
+          "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 201 filtered out; finished in 0.02s"
+        ]
+      },
+      {
+        "step": "rust-sdp-recheck",
+        "summaries": [
+          "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 201 filtered out; finished in 1.02s"
+        ]
+      },
+      {
+        "step": "rust-desktop-protocol",
+        "summaries": [
+          "test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+          "test result: ok. 199 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s"
+        ]
+      }
+    ],
+    "execution": "首次流式库175通过/27沙箱监听失败；定向72会话流71通过/1过时夹具失败、单独请求1通过；SDP夹具修复后1通过；未执行的协议和桌面11/199通过"
+  },
+  "tools": 4,
+  "release": 9,
+  "lifecycle": {
+    "tests": 3,
+    "fixtures": 22
+  },
+  "remote": "release/test同步后接续CI，Windows由远端runner验证"
+}

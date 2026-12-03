@@ -1,6 +1,7 @@
 import type { Playtime, QueryResult } from '@/shared/rpc/library'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { effectScope, nextTick, ref } from 'vue'
+import { setUiLocale } from '@/i18n'
 import { clearLibraryCache, libraryAccountId } from './use-library-query'
 import { usePlaytimes } from './use-playtimes'
 
@@ -28,6 +29,7 @@ function create(ids: () => string[], loader: Parameters<typeof usePlaytimes>[3],
   return scope.run(() => usePlaytimes(ids, target, () => true, loader))!
 }
 beforeEach(() => {
+  setUiLocale('zh')
   clearLibraryCache()
   libraryAccountId.value = 'A'
 })
@@ -36,6 +38,7 @@ afterEach(() => {
   hooks.activated.length = 0
   hooks.deactivated.length = 0
   clearLibraryCache()
+  setUiLocale('en')
   vi.restoreAllMocks()
 })
 

@@ -7,9 +7,11 @@ import { i18n, setUiLocale } from './i18n'
 import { ensureShellGamepadListening } from './navigation/core'
 import { router } from './router'
 import { rpc } from './services/rpc'
+import { recordStreamTrace } from './services/runtime-trace'
 import { devWarn } from './shared/dev-log'
 import { installKeyboardFallbackBridge } from './shared/gamepad/keyboard-fallback-bridge'
 import { initializeGamepadInput, inputController } from './shared/gamepad/runtime'
+import { withOperationTimeout } from './streaming/execution/async-operation'
 import './styles/base.css'
 import './styles/tokens.css'
 import './styles/theme.scss'
@@ -29,7 +31,7 @@ async function bootstrap(): Promise<void> {
   inputController.subscribe((snapshot) => {
     if (snapshot.sampling && snapshot.sampling !== lastSampling) {
       lastSampling = snapshot.sampling
-      void rpc.runtimeTrace.recordEvent({ event: 'gamepadSamplingObserved', payload: snapshot.sampling }).catch(() => {})
+      void recordStreamTrace('input', { event: 'gamepadSamplingObserved', payload: snapshot.sampling })
     }
     if (lastInputStatus?.backend === snapshot.backend && lastInputStatus.owner === snapshot.owner
       && lastInputStatus.activeDeviceId === snapshot.activeDeviceId && lastInputStatus.isBackground === snapshot.isBackground
@@ -42,13 +44,9 @@ async function bootstrap(): Promise<void> {
     if (signature === lastSignature)
       return
     lastSignature = signature
-    void rpc.runtimeTrace.recordEvent({ event: 'gamepadInputChanged', payload }).catch(() => {})
+    void recordStreamTrace('input', { event: 'gamepadInputChanged', payload })
   })
-  createApp(App).use(router).use(i18n).mount('#app')
-
-  try {
-    // 不阻塞 Vue 挂载；启动优先保证首页与输入系统尽快可交互。
-    const config = await rpc.config.get({ keys: ['locale', 'theme'] })
+  const configSync = rpc.config.get({ keys: ['locale', 'theme'] }).then((config) => {
     if (isRecord(config)) {
       if (typeof config.locale === 'string') {
         setUiLocale(config.locale)
@@ -56,11 +54,17 @@ async function bootstrap(): Promise<void> {
       if (typeof config.theme === 'string') {
         applyTheme(config.theme as any)
       }
+      else {
+        applyTheme('dark')
+      }
     }
-  }
-  catch (error) {
+  }).catch((error) => {
     devWarn('[renderer] failed to sync config:', error)
-  }
+  })
+
+  // 给本地配置读取 250ms 窗口以消除首屏语言/主题闪烁；超时后立即挂载避免启动阻塞。
+  await withOperationTimeout(configSync, 250, 'startupConfigSyncTimeout').catch(() => {})
+  createApp(App).use(router).use(i18n).mount('#app')
 }
 
 void bootstrap()

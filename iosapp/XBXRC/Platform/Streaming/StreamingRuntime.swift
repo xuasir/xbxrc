@@ -459,6 +459,12 @@ final class StreamingFeatureStore: ObservableObject {
         return false
     }
 
+    var connectionWaitSeconds: Int {
+        guard sessionStartedAtMilliseconds > 0 else { return 0 }
+        let elapsed = ProcessInfo.processInfo.systemUptime * 1_000 - sessionStartedAtMilliseconds
+        return max(0, Int(elapsed / 1_000))
+    }
+
     func retry() {
         guard canRetry else { return }
         retryLaunch?()

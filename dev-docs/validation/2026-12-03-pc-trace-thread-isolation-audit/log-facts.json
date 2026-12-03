@@ -1,0 +1,188 @@
+{
+  "source": "runtime-logs/runtime-trace-1796204585244-1.jsonl",
+  "sha256": "e442ede91eafd5be23fe433f8af8d1a78a6effb2e7cc7f6b88aa079f4fd3b78a",
+  "rows": 1591,
+  "profileCounts": {
+    "dev": 1591
+  },
+  "eventCounts": {
+    "browserObservationConsumed": 47,
+    "browserWebRtcStatsObserved": 187,
+    "gamepadInputDeliveryObserved": 46,
+    "inputExecutionObserved": 51,
+    "renderExecutionObserved": 49,
+    "renderExecutionStopped": 1,
+    "traceBudgetNotice": 0,
+    "traceProducerDrainObserved": 1
+  },
+  "mediaCoveredMs": 46872.0,
+  "renderObservation": {
+    "aggregateCount": 49,
+    "cpuMaxMs": 1,
+    "cpuTotalMs": 53,
+    "snapshots": 486
+  },
+  "renderObservationMeanMs": 0.10905349794238683,
+  "renderObservationScope": "collect() CPU only; postMessage structured-clone, frame/ACK JSON counters and Main callback costs excluded",
+  "renderControl": {
+    "controlMessagesReceived": 506,
+    "controlMessagesSent": 501,
+    "controlBytesReceived": 2104450,
+    "controlBytesSent": 110712
+  },
+  "frameLink": {
+    "acknowledgements": 2762,
+    "applicationFrameLimit": 3,
+    "bytesReceived": 2460844,
+    "bytesSent": 1350490,
+    "deliveredFrames": 2762,
+    "frameQueueLimit": 1,
+    "frames": 2762,
+    "heldFrames": 0,
+    "messagesReceived": 2775,
+    "messagesSent": 2775,
+    "overwrittenFrames": 3,
+    "readFrames": 2765,
+    "rejectedFrames": 0,
+    "staleDrops": 0
+  },
+  "traceLoss": {
+    "status": "PASS",
+    "producerMaxCounters": {
+      "dropped": 0,
+      "droppedEssential": 0,
+      "ipcFailed": 0,
+      "ipcTimedOut": 0,
+      "producerRowOversized": 0,
+      "payloadFailed": 0,
+      "ackMissing": 0,
+      "coalesced": 0,
+      "profileFiltered": 0,
+      "queueFull": 0,
+      "rowOversized": 0,
+      "writerUnavailable": 0
+    },
+    "backendMaxCounters": {
+      "essentialDropped": 0,
+      "keyDropped": 0,
+      "debugDropped": 0,
+      "rawDropped": 0,
+      "ioDropped": 0,
+      "ioFailures": 0,
+      "oversizedDropped": 0
+    },
+    "counterScope": "maxObservedCumulativeWithinRun"
+  },
+  "longTaskStates": {
+    "unavailable": 46
+  },
+  "anchors": [
+    {
+      "seq": 1552,
+      "event": "renderExecutionStopped",
+      "tsMs": 1796204683568,
+      "payload": {
+        "captureWaiters": 0,
+        "clientGeneration": 1,
+        "clockDomain": "monotonic",
+        "execution": {
+          "clock": {
+            "ageMs": 4124,
+            "offsetMs": -1,
+            "probes": 14,
+            "rejected": 3,
+            "samples": 11,
+            "state": "calibrated",
+            "uncertaintyMs": 2
+          },
+          "controlBytesReceived": 2104450,
+          "controlBytesSent": 110712,
+          "controlMessagesReceived": 506,
+          "controlMessagesSent": 501,
+          "link": {
+            "acknowledgements": 2762,
+            "applicationFrameLimit": 3,
+            "bytesReceived": 2460844,
+            "bytesSent": 1350490,
+            "deliveredFrames": 2762,
+            "frameQueueLimit": 1,
+            "frames": 2762,
+            "heldFrames": 0,
+            "messagesReceived": 2775,
+            "messagesSent": 2775,
+            "overwrittenFrames": 3,
+            "readFrames": 2765,
+            "rejectedFrames": 0,
+            "staleDrops": 0
+          },
+          "mode": "worker-direct",
+          "observation": {
+            "aggregateCount": 49,
+            "cpuMaxMs": 1,
+            "cpuTotalMs": 53,
+            "snapshots": 486
+          },
+          "observedAtMs": 97930,
+          "renderEpoch": 1,
+          "scope": {
+            "linkEpoch": 1,
+            "readerGeneration": 1,
+            "surfaceGeneration": 1,
+            "videoGeneration": 1
+          },
+          "snapshotAgeMs": 1,
+          "snapshotReceivedAtMs": 97871,
+          "sourceHeight": 0,
+          "sourceWidth": 0,
+          "state": "stopped",
+          "stop": {
+            "acknowledged": true,
+            "elapsedMs": 7,
+            "gpuObjects": 0,
+            "heldFrames": 0
+          }
+        },
+        "frameRequests": 0,
+        "gpuObjects": 0,
+        "observedAtMs": 97931,
+        "rendererGeneration": 1,
+        "runtimeGeneration": 1
+      }
+    },
+    {
+      "seq": 1553,
+      "event": "traceProducerDrainObserved",
+      "tsMs": 1796204683569,
+      "payload": {
+        "clientGeneration": 1,
+        "clockDomain": "monotonic",
+        "observedAtMs": 97932,
+        "runtimeGeneration": 2,
+        "stage": "runtime",
+        "status": "flushed",
+        "trace": {
+          "ackMissing": 0,
+          "buffered": 0,
+          "coalesced": 0,
+          "dropped": 0,
+          "droppedEssential": 0,
+          "enqueued": 681,
+          "filtered": 0,
+          "inFlight": 0,
+          "ipcFailed": 0,
+          "ipcTimedOut": 0,
+          "payloadFailed": 0,
+          "peakPendingBytes": 23294,
+          "pending": 0,
+          "pendingBytes": 0,
+          "producerRowOversized": 0,
+          "profile": "dev",
+          "profileFiltered": 0,
+          "queueFull": 0,
+          "rowOversized": 0,
+          "writerUnavailable": 0
+        }
+      }
+    }
+  ]
+}

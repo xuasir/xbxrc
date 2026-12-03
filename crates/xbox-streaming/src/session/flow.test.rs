@@ -1227,7 +1227,8 @@ async fn pending_answer_has_a_total_deadline_and_keeps_the_session_available_for
     let server = TestServer::new(move |request| {
         let gate = (request.starts_with("GET") && reads.fetch_add(1, Ordering::SeqCst) >= 1)
             .then(|| held.clone());
-        (200, serde_json::json!({}), gate)
+        // 显式空响应按待就绪合同进入下一轮 SDP 查询。
+        (200, serde_json::json!({"exchangeResponse": ""}), gate)
     })
     .await;
     let flow = http_test_flow(HttpTestProvider::default());
@@ -1244,8 +1245,8 @@ async fn pending_answer_has_a_total_deadline_and_keeps_the_session_available_for
     // HTTP 握手完成后再推进虚拟时钟，保证期限验证由测试决定。
     tokio::time::pause();
     tokio::time::advance(std::time::Duration::from_millis(SIGNAL_TEST_TIMEOUT_MS)).await;
-    tokio::time::resume();
     let error = finish_test_future(offer).await.unwrap().unwrap_err();
+    tokio::time::resume();
     assert_eq!(error.message, "operationTimeout:stage=exchangeOffer");
     gate.release();
     assert_eq!(server.count("GET /v5/sessions/home/session/sdp"), 2);

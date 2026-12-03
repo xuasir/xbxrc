@@ -1,0 +1,20 @@
+[
+  {
+    "kind": "entry_setup",
+    "reason": "初版Node入口把目录作为文件参数；改为Node原生glob后工具4和发行9项通过。pnpm reporter参数属于pnpm本身；全量前端改用pnpm test执行。"
+  },
+  {
+    "kind": "gpu_fixture_assertion",
+    "reason": "新增GPU用例初版把第二次导入限定为texSubImage2D；实际产品使用texImage2D。修正为验证两个真实VideoFrame均经GPU纹理导入，独立的纹理策略回归继续保留。",
+    "recheck": "renderer-scheduling108通过"
+  },
+  {
+    "kind": "sandbox_loopback",
+    "reason": "27个HTTP夹具在127.0.0.1:0绑定被沙箱拒绝。允许本地监听后复验，保留会话与请求行为合同。"
+  },
+  {
+    "kind": "stale_sdp_fixture",
+    "reason": "{}已由当前解析合同归类为无效SDP响应，旧夹具提前失败并使第二次GET等待30秒。改为显式空exchangeResponse，握手后推进虚拟时钟并在恢复实时时钟前取得操作结果。",
+    "recheck": "唯一超时用例1通过，执行1.02秒"
+  }
+]

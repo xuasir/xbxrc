@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import ExportDiagnosticsButton from '@/components/common/ExportDiagnosticsButton.vue'
 import GameCard from '@/components/common/GameCard.vue'
@@ -14,6 +15,7 @@ import { useLibraryPage, useLibraryQuery } from './use-library-query'
 import { usePlaytimes } from './use-playtimes'
 
 const props = withDefaults(defineProps<{ mode?: string, targetXuid?: string }>(), { mode: 'achievements', targetXuid: '' })
+const { t } = useI18n()
 const router = useRouter()
 const route = useRoute()
 const history = useLibraryPage(() => `history:${props.targetXuid || 'self'}`, continuation => rpc.data.getGameHistory({ targetXuid: props.targetXuid || undefined, continuation }), g => g.xboxTitleId)
@@ -25,6 +27,11 @@ const times = usePlaytimes(() => games.value.map(g => g.xboxTitleId), () => prop
 const { values: timeValues, loading: timesLoading, error: timeError } = times
 const search = ref('')
 const filter = ref('all')
+const filterOptions = computed(() => [
+  { value: 'all', label: t('library.history.filterAll') },
+  { value: 'progress', label: t('library.history.filterInProgress') },
+  { value: 'completed', label: t('library.history.filterCompleted') },
+])
 const visible = computed(() => {
   const items = games.value.filter(g => g.name.toLowerCase().includes(search.value.toLowerCase()) && (filter.value === 'all' || (filter.value === 'completed' ? isCompleted(g.progress) : !isCompleted(g.progress) && (g.progress?.unlockedCount ?? 0) > 0)))
   return props.mode === 'statistics' ? rankGames(items, timeValues.value) : [...items].sort((a, b) => (b.lastPlayedAt ?? '').localeCompare(a.lastPlayedAt ?? '') || a.name.localeCompare(b.name))
@@ -49,14 +56,14 @@ async function refresh() {
 </script>
 
 <template>
-  <section class="library-stack" :aria-label="mode === 'statistics' ? '累计统计' : '游戏成就'" :aria-busy="state.loading || timesLoading">
+  <section class="library-stack" :aria-label="t(mode === 'statistics' ? 'library.history.statisticsAria' : 'library.history.achievementsAria')" :aria-busy="state.loading || timesLoading">
     <header class="library-toolbar">
       <component :is="targetXuid ? 'h2' : 'h1'" class="library-section-title">
-        {{ mode === 'statistics' ? '累计游玩' : targetXuid ? '玩家游戏历史' : '成就' }}
+        {{ t(mode === 'statistics' ? 'library.history.totalPlaytime' : targetXuid ? 'library.history.playerHistory' : 'library.sections.achievements') }}
       </component><LibraryRefresh :id="`my.${mode}.refresh`" :busy="state.loading || timesLoading" @refresh="refresh" />
     </header>
     <p v-if="mode === 'achievements' && !targetXuid" class="library-caption">
-      账户 Gamerscore {{ account.state.value.value?.profile?.gamerscore ?? '—' }} G · 下方进度覆盖已加载游戏
+      {{ t('library.history.gamerscoreHint', { score: account.state.value.value?.profile?.gamerscore ?? '—' }) }}
     </p>
     <p v-if="state.error || timeError" class="library-notice" role="alert">
       {{ state.error || timeError }}
@@ -64,22 +71,22 @@ async function refresh() {
     </p>
     <div v-if="mode === 'statistics'" class="library-metrics">
       <div class="library-metric">
-        <span class="library-caption">累计游玩</span><strong>{{ timesLoading && !knownTimes.length ? '查询中…' : formatMinutes(knownTimes.length ? totalMinutes : null) }}</strong><span class="library-caption">{{ knownTimes.length }} / {{ games.length }} 款已加载游戏有时长数据<span v-if="timesLoading"> · 正在查询</span></span>
+        <span class="library-caption">{{ t('library.history.totalPlaytime') }}</span><strong>{{ timesLoading && !knownTimes.length ? t('library.playtimes.loading') : formatMinutes(knownTimes.length ? totalMinutes : null) }}</strong><span class="library-caption">{{ t('library.history.knownTimesCount', { known: knownTimes.length, total: games.length }) }}<span v-if="timesLoading"> · {{ t('library.history.querying') }}</span></span>
       </div>
       <div class="library-metric">
-        <span class="library-caption">已加载游戏</span><strong>{{ games.length }}</strong><span class="library-caption">游戏历史当前加载范围</span>
+        <span class="library-caption">{{ t('library.history.loadedGames') }}</span><strong>{{ games.length }}</strong><span class="library-caption">{{ t('library.history.loadedGamesScope') }}</span>
       </div>
       <div class="library-metric">
-        <span class="library-caption">全成就游戏</span><strong>{{ games.filter(g => isCompleted(g.progress)).length }}</strong><span class="library-caption">根据已加载游戏的成就汇总</span>
+        <span class="library-caption">{{ t('library.history.completedGames') }}</span><strong>{{ games.filter(g => isCompleted(g.progress)).length }}</strong><span class="library-caption">{{ t('library.history.completedGamesScope') }}</span>
       </div>
     </div>
     <div class="library-toolbar">
-      <SettingInputControl :id="`my.${mode}.search`" v-model="search" scope-id="app.shell" label="搜索游戏" placeholder="搜索游戏" />
-      <LibrarySelectControl :id="`my.${mode}.filter`" v-model="filter" label="成就进度" :options="[{ value: 'all', label: '全部' }, { value: 'progress', label: '进行中' }, { value: 'completed', label: '已完成' }]" />
+      <SettingInputControl :id="`my.${mode}.search`" v-model="search" scope-id="app.shell" :label="t('library.history.searchGames')" :placeholder="t('library.history.searchGames')" />
+      <LibrarySelectControl :id="`my.${mode}.filter`" v-model="filter" :label="t('library.history.progressFilter')" :options="filterOptions" />
     </div>
     <div v-if="mode === 'statistics'" class="library-list">
       <Focusable v-for="(game, index) in visible" :id="`my.statistics.game.${game.xboxTitleId}`" :key="game.xboxTitleId" as="button" class="library-row" @click="open(game.xboxTitleId)">
-        <span class="library-caption">{{ index + 1 }}</span><RemoteImage class="library-thumb" :src="game.artworkUrl" /><span class="library-row__body"><strong>{{ game.name }}</strong><span class="library-caption">最近游玩 {{ formatDate(game.lastPlayedAt) }}<span v-if="isCompleted(game.progress)"> · 全成就</span></span></span><span class="library-row__value">{{ times.label(game.xboxTitleId) }}</span>
+        <span class="library-caption">{{ index + 1 }}</span><RemoteImage class="library-thumb" :src="game.artworkUrl" /><span class="library-row__body"><strong>{{ game.name }}</strong><span class="library-caption">{{ t('library.history.lastPlayed', { date: formatDate(game.lastPlayedAt) }) }}<span v-if="isCompleted(game.progress)"> · {{ t('library.history.completedBadge') }}</span></span></span><span class="library-row__value">{{ times.label(game.xboxTitleId) }}</span>
       </Focusable>
     </div>
     <div v-else class="library-grid">
@@ -91,7 +98,7 @@ async function refresh() {
     </div>
     <section v-if="mode === 'statistics' && games.some(g => isCompleted(g.progress))" class="library-stack">
       <h2 class="library-section-title">
-        全成就游戏
+        {{ t('library.history.completedGames') }}
       </h2>
       <div class="library-list">
         <Focusable v-for="game in games.filter(g => isCompleted(g.progress))" :id="`statistics.completed.${game.xboxTitleId}`" :key="game.xboxTitleId" as="button" class="library-row" @click="open(game.xboxTitleId)">
@@ -100,13 +107,13 @@ async function refresh() {
       </div>
     </section>
     <p v-if="state.loading && !games.length" class="library-state" role="status">
-      正在加载游戏历史…
+      {{ t('library.history.loading') }}
     </p><p v-else-if="!visible.length && !state.error" class="library-state">
-      {{ search || filter !== 'all' ? '当前筛选结果为空' : '当前可见游戏历史为空' }}
+      {{ search || filter !== 'all' ? t('library.emptyFilter') : t('library.history.empty') }}
     </p>
     <div class="library-actions">
-      <span class="library-caption">已加载 {{ games.length }} 款游戏<span v-if="state.updatedAt"> · {{ formatDate(state.updatedAt) }}</span></span><Focusable v-if="state.value?.continuation" :id="`my.${mode}.more`" as="button" class="library-control" :busy="state.loading" @click="history.more">
-        加载更多
+      <span class="library-caption">{{ t('library.history.loadedFooter', { count: games.length }) }}<span v-if="state.updatedAt"> · {{ formatDate(state.updatedAt) }}</span></span><Focusable v-if="state.value?.continuation" :id="`my.${mode}.more`" as="button" class="library-control" :busy="state.loading" @click="history.more">
+        {{ t('library.loadMore') }}
       </Focusable>
     </div>
   </section>

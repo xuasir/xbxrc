@@ -3,6 +3,7 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { inputUiTrace } from '../../navigation/core/input-trace'
 import { productionTraceEvents } from '../../shared/diagnostics/production-trace-contract'
+import { createRuntimeTraceTransport } from '../../shared/diagnostics/runtime-trace-transport'
 import { LatencyWindow } from '../../shared/latency-window'
 import { facts, observation } from './__fixtures__/playback'
 import { createBrowserPlaybackTrace } from './browser-playback-trace'
@@ -25,13 +26,13 @@ describe('production trace full-path budgets', () => {
         runtimeGeneration: 123,
         clientGeneration: 123,
       }),
-      write: async (params) => {
-        rows.push(writerRow(params, rows.length + 1))
-        return {
-          accepted: true,
-          disposition: 'enqueued',
-        }
-      },
+      transport: createRuntimeTraceTransport({
+        batchDelayMs: 0,
+        writeBatch: async ({ records }) => ({ results: records.map((params) => {
+          rows.push(writerRow(params, rows.length + 1))
+          return { accepted: true, disposition: 'enqueued' as const }
+        }) }),
+      }),
     })
     producer.configure('production')
     const durations: number[] = []
@@ -76,7 +77,8 @@ describe('production trace full-path budgets', () => {
       if (at > 0 && at % 1000 === 0)
         durations.push(Number(process.hrtime.bigint() - start) / 1e6)
       expect(trace.snapshot().ringSamples).toBeLessThanOrEqual(60)
-      await Promise.resolve()
+      // 每个250ms源采样窗口内排空零延迟RPC，避免把微任务积压伪装成持续压力。
+      await producer.flush()
     }
     trace.end('sessionEnded')
     await producer.flush()
@@ -121,13 +123,13 @@ describe('production trace full-path budgets', () => {
         runtimeGeneration: 123,
         clientGeneration: 123,
       }),
-      write: async (params) => {
-        rows.push(writerRow(params, rows.length + 1))
-        return {
-          accepted: true,
-          disposition: 'enqueued',
-        }
-      },
+      transport: createRuntimeTraceTransport({
+        batchDelayMs: 0,
+        writeBatch: async ({ records }) => ({ results: records.map((params) => {
+          rows.push(writerRow(params, rows.length + 1))
+          return { accepted: true, disposition: 'enqueued' as const }
+        }) }),
+      }),
     })
     producer.configure('production')
     const dispose = inputUiTrace.attach({ enabled: () => true, write: (event, payload, essential) => producer.record(event, payload, { intervalManaged: true, importance: essential ? 'essential' : undefined }), input: () => ({ owner: 'ui', backend: 'browser', activeDeviceId: 'private-device', exclusiveCapture: false, sampling: { sampledAtMs: at, pollingHz: 300, publishedHz: 40, gap: { retained: 256, p95Ms: 4, p99Ms: 10, maxMs: 25 } } }), anomaly: () => {} })

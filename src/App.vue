@@ -2,13 +2,11 @@
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { resolvePageMotion } from './app/page-motion'
-import { setupTheme } from './app/theme'
 import { setupUiDensity } from './app/ui-density'
 import { useUiMotionLifecycle } from './app/ui-motion'
 import UiMotionTransition from './components/common/UiMotionTransition.vue'
 import AppShellLayout from './components/layout/AppShellLayout.vue'
 import FocusFlowLayer from './components/navigation/FocusFlowLayer.vue'
-import SpatialNavGlobalHotkeys from './components/navigation/SpatialNavGlobalHotkeys.vue'
 import { useGamepadNavigation } from './navigation/core'
 import { events } from './services/events'
 import { rpc } from './services/rpc'
@@ -19,7 +17,6 @@ const router = useRouter()
 let disposeAuthSessionReady: (() => void) | undefined
 let disposeUiDensity: (() => void) | undefined
 let xcloudWarmupPromise: Promise<unknown> | undefined
-const streamUiInputEnabled = ref(false)
 const shellEpoch = ref(0)
 let disposeAuthStateChanged: (() => void) | undefined
 const pageMotion = ref<ReturnType<typeof resolvePageMotion>>({ direction: 'fade', axis: 'auto' })
@@ -31,19 +28,9 @@ const disposePageMotion = router.afterEach((to, from, failure) => {
 useUiMotionLifecycle()
 useGamepadNavigation()
 
-function handleStreamUiInputMode(event: Event): void {
-  const detail = (event as CustomEvent<{ enabled?: boolean }>).detail
-  streamUiInputEnabled.value = detail?.enabled === true
-}
-
 const isStreamRoute = computed(
   () => route.name === 'xhome-stream' || route.name === 'xcloud-stream',
 )
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
-
 function resolveRouteViewKey(currentRoute: {
   name?: unknown
   path: string
@@ -80,14 +67,6 @@ function warmupXcloudCatalog(): void {
 
 async function bootstrapAppWarmups(): Promise<void> {
   try {
-    const config = await rpc.config.get({ keys: ['theme'] })
-    if (isRecord(config) && typeof config.theme === 'string') {
-      setupTheme(config.theme as any)
-    }
-    else {
-      setupTheme('dark')
-    }
-
     const authState = await rpc.auth.getState()
     if (authState.isAuthenticated) {
       warmupXcloudCatalog()
@@ -108,7 +87,6 @@ onMounted(() => {
     if (!state.isAuthenticated && !state.isAuthenticating)
       shellEpoch.value++
   })
-  window.addEventListener('stream-ui-input-mode', handleStreamUiInputMode)
 })
 
 onUnmounted(() => {
@@ -122,14 +100,12 @@ onUnmounted(() => {
     disposeAuthSessionReady()
     disposeAuthSessionReady = undefined
   }
-  window.removeEventListener('stream-ui-input-mode', handleStreamUiInputMode)
 })
 </script>
 
 <template>
   <div class="app-root" data-nav-zone="app-root" style="display: contents">
     <FocusFlowLayer />
-    <SpatialNavGlobalHotkeys v-if="!isStreamRoute || streamUiInputEnabled" />
 
     <RouterView v-slot="{ Component, route: currentRoute }">
       <!--
@@ -139,16 +115,20 @@ onUnmounted(() => {
       <KeepAlive :max="1">
         <AppShellLayout v-if="currentRoute.meta.layout === 'shell'" :key="shellEpoch">
           <UiMotionTransition :direction="pageMotion.direction" :axis="pageMotion.axis">
-            <KeepAlive>
+            <KeepAlive v-if="currentRoute.meta.keepAlive !== false" :max="6">
               <component
                 :is="Component"
                 :key="resolveRouteViewKey(currentRoute)"
               />
             </KeepAlive>
+            <component
+              :is="Component"
+              v-else
+              :key="resolveRouteViewKey(currentRoute)"
+            />
           </UiMotionTransition>
         </AppShellLayout>
       </KeepAlive>
-
       <div
         v-if="currentRoute.meta.layout !== 'shell'"
         class="app-view-plain"

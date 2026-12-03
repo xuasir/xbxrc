@@ -51,3 +51,78 @@ async fn rpc_reports_oversized_rows_and_rejects_invalid_arguments() {
         .is_err());
     assert!(handle_rpc("unknown", None, recorder).await.is_err());
 }
+
+#[tokio::test]
+async fn batch_preserves_each_source_fact_and_returns_individual_admission() {
+    let recorder = Arc::new(RuntimeTraceRecorder::new_with_mode("dev").unwrap());
+    let records = json!([
+        {"event":"inputFixture", "sessionId":"s", "payload":{"observedAtMs":16.667,"sequence":1,"runtimeGeneration":1}},
+        {"event":"inputFixture", "sessionId":"s", "payload":{"observedAtMs":33.333,"sequence":2,"runtimeGeneration":2}}
+    ]);
+    let result = handle_rpc(
+        "recordBatch",
+        Some(json!({"records":records})),
+        recorder.clone(),
+    )
+    .await
+    .unwrap();
+    assert_eq!(
+        result["results"],
+        json!([
+            {"accepted":true,"disposition":"enqueued"}, {"accepted":true,"disposition":"enqueued"}
+        ])
+    );
+    recorder.flush();
+    let contents = std::fs::read_to_string(recorder.path().unwrap()).unwrap();
+    let actual = contents
+        .lines()
+        .filter_map(|row| serde_json::from_str::<Value>(row).ok())
+        .filter(|row| row["event"] == "inputFixture")
+        .collect::<Vec<_>>();
+    assert_eq!(actual.len(), 2);
+    for (index, row) in actual.iter().enumerate() {
+        assert_eq!(row["payload"], records[index]["payload"]);
+        assert_eq!(row["sessionId"], "s");
+    }
+    assert!(actual[0]["seq"].as_u64().unwrap() < actual[1]["seq"].as_u64().unwrap());
+    recorder.apply_trace_mode("off").unwrap();
+    let result = handle_rpc("recordBatch", Some(json!({"records":records})), recorder)
+        .await
+        .unwrap();
+    assert!(result["results"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .all(|ack| ack["disposition"] == "filtered"));
+}
+
+#[tokio::test]
+async fn batch_validates_all_arguments_before_recording_and_reports_partial_admission() {
+    let recorder = Arc::new(RuntimeTraceRecorder::new_with_mode("dev").unwrap());
+    for params in [
+        json!({"records":[]}),
+        json!({"records":vec![json!({"event":"fixture","payload":{}});17]}),
+        json!({"records":[{"event":"fixture","payload":{}}, {"event":123}]}),
+        json!({"records":[{"event":"fixture","payload":{"text":"x".repeat(65536)}}]}),
+    ] {
+        assert!(handle_rpc("recordBatch", Some(params), recorder.clone())
+            .await
+            .is_err());
+    }
+    recorder.flush();
+    assert!(!std::fs::read_to_string(recorder.path().unwrap())
+        .unwrap()
+        .contains("\"event\":\"fixture\""));
+    let result = handle_rpc(
+        "recordBatch",
+        Some(json!({"records":[
+            {"event":"fixture","payload":{}},
+            {"event":"fixture","payload":{"text":"x".repeat(65280)}}
+        ]})),
+        recorder,
+    )
+    .await
+    .unwrap();
+    assert_eq!(result["results"][0]["disposition"], "enqueued");
+    assert_eq!(result["results"][1]["disposition"], "rowOversized");
+}

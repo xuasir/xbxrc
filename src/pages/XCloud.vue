@@ -121,6 +121,10 @@ const gridColumnCount = computed(() => {
   if (uiDensity.value === 'compact') {
     return 4
   }
+  // 中窄桌面窗口（700–959px）提供 3 列过渡，避免卡片直接从 4 列断崖膨胀为 2 列。
+  if (viewportWidth.value >= 700) {
+    return 3
+  }
   return 2
 })
 
@@ -650,9 +654,9 @@ function unregisterTabSwitch(): void {
       <header class="xcloud-page__header">
         <div class="xcloud-page__toolbar">
           <div class="xcloud-page__title-block">
-            <p class="xcloud-page__title">
+            <h1 class="xcloud-page__title">
               {{ t('xcloudPage.toolbar.title') }}
-            </p>
+            </h1>
             <p class="xcloud-page__subtitle" role="status">
               {{ access === 'account' ? t('xcloudUx.accountCatalog') : t('xcloudUx.browseCatalog') }} · {{ isRefreshing ? t('xcloudPage.refreshingHint') : updatedAtLabel ? t(cacheState === 'stale' ? 'xcloudPage.cachedHint' : 'xcloudPage.freshHint', { time: updatedAtLabel }) : t('xcloudUx.waitingCatalog') }}
               <span v-if="Object.values(sources).includes('unavailable')"> · {{ t('xcloudUx.partialSources') }}</span>
@@ -775,7 +779,7 @@ function unregisterTabSwitch(): void {
           </div>
         </section>
       </div>
-      <p v-if="prefs.error.value" role="alert">
+      <p v-if="prefs.error.value" class="xcloud-page__error" role="alert">
         {{ prefs.error.value }}
       </p>
     </template>
@@ -808,7 +812,7 @@ function unregisterTabSwitch(): void {
   min-height: 0;
 }
 
-.xcloud-page__header { display: flex; flex: 0 0 auto; flex-direction: column; gap: var(--space-12); padding: var(--ui-focus-safe-inset); background: transparent; }
+.xcloud-page__header { display: flex; flex: 0 0 auto; flex-direction: column; gap: var(--space-8); padding: var(--ui-focus-safe-inset); background: transparent; }
 .xcloud-page__jumps { display: flex; align-items: center; gap: var(--space-8); flex-wrap: wrap; }
 .xcloud-page__jumps button { min-height: 32px; padding: var(--space-4) var(--space-12); border: 1px solid transparent; border-radius: var(--ui-radius-md); background: transparent; color: var(--color-text-secondary); font: inherit; font-size: 13px; line-height: 18px; cursor: pointer; }
 .xcloud-page__jumps button[aria-pressed='true'] { background: var(--ui-choice-selected-bg); color: var(--color-text-primary); border-color: var(--ui-choice-selected-border); }
@@ -816,33 +820,36 @@ function unregisterTabSwitch(): void {
 .xcloud-page__jumps button[data-focused='true'] { box-shadow: var(--shadow-xbox-focus); }
 .xcloud-page__categories { flex-wrap: nowrap; min-width: 0; overflow-x: auto; overflow-y: hidden; margin: calc(-1 * var(--ui-focus-safe-inset)); padding: var(--ui-focus-safe-inset); scroll-padding: var(--ui-focus-safe-inset); }
 .xcloud-page__categories button { flex: 0 0 auto; white-space: nowrap; }
+.xcloud-page__error { flex: 0 0 auto; margin: 0 var(--ui-focus-safe-inset) var(--space-8); padding: var(--space-8) var(--space-12); border: 1px solid color-mix(in srgb, var(--color-danger) 30%, transparent); border-radius: var(--ui-radius-md); background: color-mix(in srgb, var(--color-danger) 12%, transparent); color: var(--color-danger); font-size: 12px; line-height: 1.5; }
 
 .xcloud-page__toolbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 24px;
+  flex-wrap: wrap;
+  gap: var(--space-12) var(--space-20);
   padding: 0;
 }
 
 .xcloud-page__title-block {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 2px;
   min-width: 0;
 }
 
 .xcloud-page__title {
-  font-size: 28px;
-  line-height: 1.08;
-  font-weight: 500;
+  margin: 0;
+  font-size: 24px;
+  line-height: 1.2;
+  font-weight: var(--ui-font-weight-semibold);
   letter-spacing: -0.02em;
   color: var(--color-text-primary);
 }
 
 .xcloud-page__subtitle {
   max-width: 620px;
-  font-size: 13px;
+  font-size: 12px;
   line-height: 1.45;
   color: var(--color-text-secondary);
 }

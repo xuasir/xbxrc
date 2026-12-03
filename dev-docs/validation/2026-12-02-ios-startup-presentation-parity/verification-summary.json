@@ -1,0 +1,54 @@
+{
+  "task": "2026-12-02-ios-startup-presentation-parity",
+  "closedOn": "2026-12-03",
+  "coreXCTests": [
+    "XBXRCTests.StreamingStartupDiagnosticsTests testLoadingMessagesAndWaitingStatesMatchPC",
+    "XBXRCTests.XBXRCTests testStartupQueueProgressIsVisibleAndLateProgressIsDiscardedAfterStop",
+    "XBXRCTests.XBXRCTests testStreamingFeatureStoreEntersPlayingBeforeDelayedControlReady",
+    "XBXRCTests.XBXRCTests testStreamingFeatureStoreReachesPlayingThroughControlAndPeerStateMachine",
+    "XBXRCTests.XBXRCTests testStreamingPlaybackReadinessMatchesPCFirstPresentedFrame"
+  ],
+  "traceGateTests": {
+    "count": 18,
+    "passed": true
+  },
+  "sessionBoundaryPassed": true,
+  "localization": {
+    "keys": 10,
+    "languages": [
+      "zh-Hans",
+      "en"
+    ],
+    "passed": true
+  },
+  "sourceSha256": {
+    "iosapp/XBXRC/Platform/Streaming/StreamSessionActor.swift": "e3ac2c064652bee5596a924632f1da90c53aabcc8d83b11eb5aef0debb95680f",
+    "iosapp/XBXRC/Platform/Streaming/StreamingContracts.swift": "2b9386e375d958da17511d595db49e1de5ae7259f992ffa0b856eeb8788ba41a",
+    "iosapp/XBXRC/Platform/Streaming/StreamingPlayerView.swift": "30368221d681ef304e87671fc001b25401a49fcb509b800e6bb9494ef1c3fcbc",
+    "iosapp/XBXRC/Platform/Streaming/StreamingRuntime.swift": "c5cfe1a5ead87786dbefe5347dabf442da9a2a769c3884c6d55bd6897c6efd90",
+    "iosapp/XBXRC/Platform/Streaming/StreamingSessionState.swift": "835c4824302cc6a3f09af0e7f51472a44efdd7446906171b92af1e2155f94244",
+    "iosapp/XBXRC/Resources/Localizable.xcstrings": "3098942eaeaec36aa275e2889997486fe9c0653175afe4bc403fa9f1196101a0",
+    "iosapp/XBXRCTests/XBXRCTests.swift": "c47527a3389ad2a00373b4c654430942381fc6ffa0fbbd59e201d526beb45ddb",
+    "iosapp/XBXRCTests/StreamingStartupDiagnosticsTests.swift": "76c64b0756a4b80939cb7bc4c763c40cc982182d37dcd757734808d1f0a7fb0f",
+    "iosapp/scripts/check-streaming-core-trace.py": "ce6de14e52d2bafba6d133486a390ec1213c224f5cd2d3e9b20d6a48d85f2652",
+    "iosapp/scripts/tests/test_check_streaming_core_trace.py": "09c617ee56129e52a2e5ed39cc8001f53895a05e37e8cddb9c2e776966dc8c6b"
+  },
+  "simulator": {
+    "id": "2718E88F-5103-41F4-BEDB-94903986DA04",
+    "initialState": "Shutdown",
+    "startedWithUserAuthorization": true,
+    "finalState": "Shutdown"
+  },
+  "physicalValidation": "Home 首帧加载层收起、阶段等待秒数与取消体验由用户实机验收",
+  "lifecycleXCTests": [
+    "XBXRCTests.StreamingDisplayCallbackTests testBackgroundStartupContinuesOnOriginalPeerUntilFreshPresent",
+    "XBXRCTests.StreamingDisplayCallbackTests testLateVisibilityAndPresentationAfterStopKeepSessionClosed"
+  ],
+  "totalXCTests": 7,
+  "validationMethod": {
+    "core": "Simulator 编译 + 5 项核心 XCTest",
+    "lifecycle": "test-without-building 复用前轮构建，补跑 2 项生命周期 XCTest"
+  },
+  "swiftFormatting": "前轮 xcrun swift-format format 完成；接续保持源码",
+  "diffCheckPassed": true
+}

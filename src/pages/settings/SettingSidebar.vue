@@ -19,9 +19,9 @@ const { t } = useI18n()
 <template>
   <aside class="setting-sidebar" :aria-label="title || t('setting.aria.groups')">
     <header class="setting-sidebar__header">
-      <h1 class="setting-sidebar__title">
+      <p class="setting-sidebar__title" role="heading" aria-level="2">
         {{ title || t('setting.title') }}
-      </h1>
+      </p>
     </header>
 
     <nav class="setting-sidebar__nav" data-nav-scroll-container>
@@ -56,7 +56,7 @@ const { t } = useI18n()
 
 }
 .setting-sidebar__header { display: var(--ui-settings-sidebar-header-display); padding: var(--ui-space-sm) var(--ui-settings-focus-safe); }
-.setting-sidebar__title { margin: 0; font-size: var(--ui-text-title-md); font-weight: 500; color: var(--color-text-primary); }
+.setting-sidebar__title { margin: 0; font-size: var(--ui-text-title-md); font-weight: var(--ui-font-weight-semibold); color: var(--color-text-primary); }
 .setting-sidebar__nav {
   min-width: 0;
   min-height: 0;

@@ -81,7 +81,7 @@ export class DecodedFrameObserver {
 
   accept(frame: VideoFrame, consume: (frame: VideoFrame, delivery: DecodedFrameDelivery) => void, workerTiming?: DecodedFrameWorkerTiming): void {
     const receivedAtMs = performance.now()
-    const deliveryBudgetMs = this.deliveryBudget.observe(frame.timestamp)
+    const deliveryBudgetMs = this.deliveryBudget.observe(frame.timestamp, frame.duration)
     this.framePixelFormat = frame.format
     const receivedAtEpochMs = performance.timeOrigin + receivedAtMs
     const receiveIntervalMs = this.lastReceivedAtMs === undefined ? 0 : receivedAtMs - this.lastReceivedAtMs

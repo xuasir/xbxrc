@@ -1,0 +1,300 @@
+[
+  {
+    "id": 46853350009,
+    "run_number": 47,
+    "name": "Release beta",
+    "head_branch": "release/test",
+    "head_sha": "98d563a71c1118adaf888d1332e9cfcd8361c8b2",
+    "conclusion": "failure",
+    "html_url": "https://github.com/xuasir/xbxrc/actions/runs/46853350009",
+    "createdAtShanghai": "2026-12-02T17:40:24+08:00",
+    "jobs": [
+      {
+        "id": 143363465692,
+        "name": "build / browser-macos-aarch64",
+        "conclusion": "failure",
+        "html_url": "https://github.com/xuasir/xbxrc/actions/runs/46853350009/job/143363465692",
+        "failedSteps": [
+          {
+            "name": "Validate frontend and release contracts",
+            "number": 12
+          }
+        ],
+        "failures": [
+          {
+            "path": ".github",
+            "start_line": 623,
+            "title": "",
+            "message": "Process completed with exit code 1."
+          },
+          {
+            "path": "src/player/infra/render/sharpening-math.test.ts",
+            "start_line": 125,
+            "title": "src/player/infra/render/sharpening-math.test.ts > cas sharpening math > keeps the shader wired to the shared tuning constants",
+            "message": "AssertionError: expected 'import type { RendererRuntimeConfig }…' to contain 'CAS_GAIN_MAX.toFixed(4)'"
+          }
+        ]
+      },
+      {
+        "id": 143363466185,
+        "name": "build / browser-windows-x86_64",
+        "conclusion": "failure",
+        "html_url": "https://github.com/xuasir/xbxrc/actions/runs/46853350009/job/143363466185",
+        "failedSteps": [
+          {
+            "name": "Validate frontend and release contracts",
+            "number": 12
+          }
+        ],
+        "failures": [
+          {
+            "path": ".github",
+            "start_line": 674,
+            "title": "",
+            "message": "Process completed with exit code 1."
+          },
+          {
+            "path": "src/player/infra/render/sharpening-math.test.ts",
+            "start_line": 125,
+            "title": "src/player/infra/render/sharpening-math.test.ts > cas sharpening math > keeps the shader wired to the shared tuning constants",
+            "message": "AssertionError: expected 'import type { RendererRuntimeConfig }…' to contain 'CAS_GAIN_MAX.toFixed(4)'"
+          }
+        ]
+      },
+      {
+        "id": 143365701892,
+        "name": "publish",
+        "conclusion": "skipped",
+        "html_url": "https://github.com/xuasir/xbxrc/actions/runs/46853350009/job/143365701892",
+        "failedSteps": [],
+        "failures": []
+      }
+    ]
+  },
+  {
+    "id": 46623294363,
+    "run_number": 46,
+    "name": "Release beta",
+    "head_branch": "release/test",
+    "head_sha": "41a361230185a9fc9b695fec67eb9c69ac57eb76",
+    "conclusion": "failure",
+    "html_url": "https://github.com/xuasir/xbxrc/actions/runs/46623294363",
+    "createdAtShanghai": "2026-12-01T18:06:51+08:00",
+    "jobs": [
+      {
+        "id": 142558364087,
+        "name": "build / browser-macos-aarch64",
+        "conclusion": "failure",
+        "html_url": "https://github.com/xuasir/xbxrc/actions/runs/46623294363/job/142558364087",
+        "failedSteps": [
+          {
+            "name": "Validate frontend and release contracts",
+            "number": 12
+          }
+        ],
+        "failures": [
+          {
+            "path": ".github",
+            "start_line": 751,
+            "title": "",
+            "message": "Process completed with exit code 1."
+          },
+          {
+            "path": "src/player/infra/render/sharpening-math.test.ts",
+            "start_line": 125,
+            "title": "src/player/infra/render/sharpening-math.test.ts > cas sharpening math > keeps the shader wired to the shared tuning constants",
+            "message": "AssertionError: expected 'import type { RendererRuntimeConfig }…' to contain 'CAS_GAIN_MAX.toFixed(4)'"
+          },
+          {
+            "path": "src/player/app/media/PlaybackService.ts",
+            "start_line": 210,
+            "title": "src/player/infra/render/renderer-scheduling.test.ts > webgl2_sr decoded-only fallback integration > falls back to video on firstFrameTimeout and restores decoded rendering only after an explicit retry",
+            "message": "TypeError: document.addEventListener is not a function"
+          },
+          {
+            "path": "src/player/app/media/PlaybackService.ts",
+            "start_line": 210,
+            "title": "src/player/infra/render/renderer-scheduling.test.ts > webgl2_sr decoded-only fallback integration > falls back to video on readerFailed and restores decoded rendering only after an explicit retry",
+            "message": "TypeError: document.addEventListener is not a function"
+          },
+          {
+            "path": "src/player/app/media/PlaybackService.ts",
+            "start_line": 210,
+            "title": "src/player/infra/render/renderer-scheduling.test.ts > webgl2_sr decoded-only fallback integration > falls back to video on unsupported and restores decoded rendering only after an explicit retry",
+            "message": "TypeError: document.addEventListener is not a function"
+          },
+          {
+            "path": "src/player/app/media/PlaybackService.ts",
+            "start_line": 210,
+            "title": "src/player/infra/render/renderer-scheduling.test.ts > webgl2 decoded-only fallback integration > falls back to video on firstFrameTimeout and restores decoded rendering only after an explicit retry",
+            "message": "TypeError: document.addEventListener is not a function"
+          },
+          {
+            "path": "src/player/app/media/PlaybackService.ts",
+            "start_line": 210,
+            "title": "src/player/infra/render/renderer-scheduling.test.ts > webgl2 decoded-only fallback integration > falls back to video on readerFailed and restores decoded rendering only after an explicit retry",
+            "message": "TypeError: document.addEventListener is not a function"
+          },
+          {
+            "path": "src/player/app/media/PlaybackService.ts",
+            "start_line": 210,
+            "title": "src/player/infra/render/renderer-scheduling.test.ts > webgl2 decoded-only fallback integration > falls back to video on unsupported and restores decoded rendering only after an explicit retry",
+            "message": "TypeError: document.addEventListener is not a function"
+          }
+        ]
+      },
+      {
+        "id": 142558364662,
+        "name": "build / browser-windows-x86_64",
+        "conclusion": "failure",
+        "html_url": "https://github.com/xuasir/xbxrc/actions/runs/46623294363/job/142558364662",
+        "failedSteps": [
+          {
+            "name": "Validate frontend and release contracts",
+            "number": 12
+          }
+        ],
+        "failures": [
+          {
+            "path": ".github",
+            "start_line": 800,
+            "title": "",
+            "message": "Process completed with exit code 1."
+          },
+          {
+            "path": "src/player/infra/render/sharpening-math.test.ts",
+            "start_line": 125,
+            "title": "src/player/infra/render/sharpening-math.test.ts > cas sharpening math > keeps the shader wired to the shared tuning constants",
+            "message": "AssertionError: expected 'import type { RendererRuntimeConfig }…' to contain 'CAS_GAIN_MAX.toFixed(4)'"
+          },
+          {
+            "path": "src/player/app/media/PlaybackService.ts",
+            "start_line": 210,
+            "title": "src/player/infra/render/renderer-scheduling.test.ts > webgl2_sr decoded-only fallback integration > falls back to video on firstFrameTimeout and restores decoded rendering only after an explicit retry",
+            "message": "TypeError: document.addEventListener is not a function"
+          },
+          {
+            "path": "src/player/app/media/PlaybackService.ts",
+            "start_line": 210,
+            "title": "src/player/infra/render/renderer-scheduling.test.ts > webgl2_sr decoded-only fallback integration > falls back to video on readerFailed and restores decoded rendering only after an explicit retry",
+            "message": "TypeError: document.addEventListener is not a function"
+          },
+          {
+            "path": "src/player/app/media/PlaybackService.ts",
+            "start_line": 210,
+            "title": "src/player/infra/render/renderer-scheduling.test.ts > webgl2_sr decoded-only fallback integration > falls back to video on unsupported and restores decoded rendering only after an explicit retry",
+            "message": "TypeError: document.addEventListener is not a function"
+          },
+          {
+            "path": "src/player/app/media/PlaybackService.ts",
+            "start_line": 210,
+            "title": "src/player/infra/render/renderer-scheduling.test.ts > webgl2 decoded-only fallback integration > falls back to video on firstFrameTimeout and restores decoded rendering only after an explicit retry",
+            "message": "TypeError: document.addEventListener is not a function"
+          },
+          {
+            "path": "src/player/app/media/PlaybackService.ts",
+            "start_line": 210,
+            "title": "src/player/infra/render/renderer-scheduling.test.ts > webgl2 decoded-only fallback integration > falls back to video on readerFailed and restores decoded rendering only after an explicit retry",
+            "message": "TypeError: document.addEventListener is not a function"
+          },
+          {
+            "path": "src/player/app/media/PlaybackService.ts",
+            "start_line": 210,
+            "title": "src/player/infra/render/renderer-scheduling.test.ts > webgl2 decoded-only fallback integration > falls back to video on unsupported and restores decoded rendering only after an explicit retry",
+            "message": "TypeError: document.addEventListener is not a function"
+          }
+        ]
+      },
+      {
+        "id": 142561069591,
+        "name": "publish",
+        "conclusion": "skipped",
+        "html_url": "https://github.com/xuasir/xbxrc/actions/runs/46623294363/job/142561069591",
+        "failedSteps": [],
+        "failures": []
+      }
+    ]
+  },
+  {
+    "id": 45837455657,
+    "run_number": 45,
+    "name": "Release beta",
+    "head_branch": "release/test",
+    "head_sha": "41dfc65f21e3fabfdadae05f22d8a5a79085c9e9",
+    "conclusion": "failure",
+    "html_url": "https://github.com/xuasir/xbxrc/actions/runs/45837455657",
+    "createdAtShanghai": "2026-11-26T22:17:11+08:00",
+    "jobs": [
+      {
+        "id": 139969982440,
+        "name": "build / browser-macos-aarch64",
+        "conclusion": "failure",
+        "html_url": "https://github.com/xuasir/xbxrc/actions/runs/45837455657/job/139969982440",
+        "failedSteps": [
+          {
+            "name": "Validate frontend and release contracts",
+            "number": 12
+          }
+        ],
+        "failures": [
+          {
+            "path": ".github",
+            "start_line": 583,
+            "title": "",
+            "message": "Process completed with exit code 1."
+          },
+          {
+            "path": "src/player/infra/render/sharpening-math.test.ts",
+            "start_line": 125,
+            "title": "src/player/infra/render/sharpening-math.test.ts > cas sharpening math > keeps the shader wired to the shared tuning constants",
+            "message": "AssertionError: expected 'import type { RendererRuntimeConfig }…' to contain 'CAS_GAIN_MAX.toFixed(4)'"
+          }
+        ]
+      },
+      {
+        "id": 139969982610,
+        "name": "build / browser-windows-x86_64",
+        "conclusion": "failure",
+        "html_url": "https://github.com/xuasir/xbxrc/actions/runs/45837455657/job/139969982610",
+        "failedSteps": [
+          {
+            "name": "Validate frontend and release contracts",
+            "number": 12
+          }
+        ],
+        "failures": [
+          {
+            "path": ".github",
+            "start_line": 634,
+            "title": "",
+            "message": "Process completed with exit code 1."
+          },
+          {
+            "path": "src/player/infra/render/sharpening-math.test.ts",
+            "start_line": 125,
+            "title": "src/player/infra/render/sharpening-math.test.ts > cas sharpening math > keeps the shader wired to the shared tuning constants",
+            "message": "AssertionError: expected 'import type { RendererRuntimeConfig }…' to contain 'CAS_GAIN_MAX.toFixed(4)'"
+          }
+        ]
+      },
+      {
+        "id": 139972088228,
+        "name": "publish",
+        "conclusion": "skipped",
+        "html_url": "https://github.com/xuasir/xbxrc/actions/runs/45837455657/job/139972088228",
+        "failedSteps": [],
+        "failures": []
+      }
+    ]
+  },
+  {
+    "id": 45369927280,
+    "run_number": 44,
+    "name": "Release beta",
+    "head_branch": "release/test",
+    "head_sha": "a98e5457c8f9d67b099033710aa34d08d2fcd3cb",
+    "conclusion": "success",
+    "html_url": "https://github.com/xuasir/xbxrc/actions/runs/45369927280",
+    "createdAtShanghai": "2026-11-24T17:56:23+08:00"
+  }
+]

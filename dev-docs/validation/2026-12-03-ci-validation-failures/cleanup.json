@@ -1,0 +1,11 @@
+{
+  "temporaryRoot": "/private/tmp/xbxrc-ci-20261203-r1",
+  "processesEnded": true,
+  "processEvidence": "构建/测试脚本的exec session 85149已返回exitCode 0；curl调用均已结束",
+  "removedFiles": 16,
+  "removedBytes": 157871,
+  "rootRemoved": true,
+  "diskFreeBefore": 71680000000,
+  "diskFreeAfter": 71680000000,
+  "retained": "仓库CI错误摘要与最小验证"
+}

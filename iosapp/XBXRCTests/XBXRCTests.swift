@@ -901,7 +901,7 @@ final class XBXRCTests: XCTestCase {
         )
     }
 
-    func testStreamingPlaybackReadinessRequiresAllPresentationFacts() {
+    func testStreamingPlaybackReadinessMatchesPCFirstPresentedFrame() {
         var readiness = StreamingPlaybackReadiness()
         readiness.mark(.peerConnected)
         readiness.mark(.controlReady)
@@ -915,9 +915,13 @@ final class XBXRCTests: XCTestCase {
         XCTAssertFalse(readiness.mark(.framePresented))
 
         readiness.remove(.peerConnected)
-        XCTAssertFalse(readiness.isPlaybackReady)
+        readiness.remove(.controlReady)
+        XCTAssertTrue(readiness.isPlaybackReady)
         readiness.resetForPeer()
         XCTAssertTrue(readiness.facts.isEmpty)
+        XCTAssertFalse(readiness.isPlaybackReady)
+        readiness.mark(.framePresented)
+        XCTAssertTrue(readiness.isPlaybackReady)
     }
 
     func testStreamingCleanupStagesKeepPresentationFirstAndAccessLast() {
@@ -3103,7 +3107,7 @@ final class XBXRCTests: XCTestCase {
     }
 
     @MainActor
-    func testStreamingFeatureStoreWaitsForControlReadyAfterFirstFrame() async throws {
+    func testStreamingFeatureStoreEntersPlayingBeforeDelayedControlReady() async throws {
         let recorder = StreamingRuntimeRecorder()
         let peerFactory = StreamingTestPeerFactory(
             recorder: recorder,
@@ -3126,12 +3130,16 @@ final class XBXRCTests: XCTestCase {
             (await recorder.snapshot()).markConnectedCalls == 1
         }
         peerFactory.emitFirstVideoFrame()
-        try await markCurrentVideoSurfaceReady(store)
         try await Task.sleep(for: .milliseconds(20))
         XCTAssertEqual(store.state, .waitingForFirstFrame)
+        try await markCurrentVideoSurfaceReady(store)
+        try await waitUntil { store.state == .playing }
 
         peerFactory.emitControlReady()
-        try await waitUntil { store.state == .playing }
+        try await Task.sleep(for: .milliseconds(20))
+        XCTAssertEqual(store.state, .playing)
+        store.stop()
+        try await waitUntil { store.state == .idle }
     }
 
     @MainActor

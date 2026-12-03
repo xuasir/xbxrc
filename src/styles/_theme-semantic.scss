@@ -120,12 +120,30 @@
   --ui-status-danger: var(--color-danger);
 
   // 浮层 / 串流：避免组件内写死 rgba/#hex，随主题 token 变化
+  --ui-shadow-overlay: 0 19px 44px rgba(0, 0, 0, 0.42);
+  --ui-scrim-bg: rgba(0, 0, 0, 0.55);
   --ui-overlay-immersive-bg: color-mix(in srgb, var(--neutral-0) 96%, transparent);
   --ui-shadow-floating: 0 12px 32px color-mix(in srgb, var(--neutral-0) 24%, transparent);
   --ui-notice-warning-bg: color-mix(in srgb, var(--color-warning) 36%, transparent);
   --ui-notice-warning-border: color-mix(in srgb, var(--color-warning) 28%, transparent);
   --ui-notice-warning-mix: color-mix(in srgb, var(--ui-scrim-bg) 58%, var(--color-warning) 42%);
 
+  // 媒体封面与游戏详情浮层语义色（统一替代组件硬编码色值）
+  --ui-media-action-bg: color-mix(in srgb, var(--neutral-150) 88%, transparent);
+  --ui-media-action-hover-bg: color-mix(in srgb, var(--brand-primary) 55%, var(--neutral-150));
+  --ui-media-action-border: rgba(255, 255, 255, 0.2);
+  --ui-media-action-active-bg: color-mix(in srgb, var(--brand-primary) 92%, var(--neutral-150));
+  --ui-media-action-active-border: color-mix(in srgb, var(--ui-status-positive) 45%, transparent);
+  --ui-media-meta-text: color-mix(in srgb, var(--ui-status-positive) 55%, #ffffff);
+  --ui-media-badge-bg: color-mix(in srgb, var(--neutral-0) 76%, transparent);
+  --ui-media-hero-bg: #111f24;
+  --ui-media-hero-shade: linear-gradient(90deg, rgba(4, 12, 17, 0.88), rgba(4, 12, 17, 0.35) 70%, rgba(4, 12, 17, 0.2)), linear-gradient(0deg, rgba(4, 12, 17, 0.9), transparent 80%);
+  --ui-media-status-idle: color-mix(in srgb, var(--color-warning) 55%, #d6d6db);
+  --ui-media-status-ready: var(--ui-status-positive);
+  --ui-gamepad-south: #63bc52;
+  --ui-gamepad-east: #dc646a;
+  --ui-gamepad-west: #559de0;
+  --ui-gamepad-north: #b49b3e;
   // 串流遥测：被动运行条与交互详情使用明确的表面、字号和安全区。
   --ui-stream-metrics-inset: 16px;
   --ui-stream-metrics-top: 0px;
@@ -162,7 +180,7 @@
   --ui-rail-padding-block-end: 24px;
   --ui-loading-width: var(--ui-content-max-sm);
   --ui-loading-gap: var(--ui-space-md);
-  --ui-loading-font-size: calc(var(--ui-text-body-sm) * 0.82);
+  --ui-loading-font-size: 12px;
   --ui-loading-visual-size: calc(var(--ui-size-control-xl) * 1.7);
   --ui-game-card-size: 176px;
   --ui-game-card-radius: var(--ui-radius-md);
@@ -261,7 +279,7 @@
   --ui-user-menu-panel-radius: var(--ui-radius-panel);
   --ui-user-menu-avatar-size: 38px;
   --ui-user-menu-display-name-size: 16px;
-  --ui-user-menu-secondary-size: 10px;
+  --ui-user-menu-secondary-size: 12px;
   --ui-user-menu-close-size: 17px;
   --ui-user-menu-status-min-height: 28px;
   --ui-user-menu-logout-min-height: 34px;
@@ -273,7 +291,7 @@
   --ui-login-signin-width: var(--ui-content-max-sm);
   --ui-stream-topbar-padding: 20px 24px;
   --ui-stream-meta-gap: 4px;
-  --ui-stream-eyebrow-size: 11px;
+  --ui-stream-eyebrow-size: 12px;
   --ui-stream-title-size: 22px;
   --ui-stream-top-action-min-width: 96px;
   --ui-stream-top-action-padding: 10px 16px;
@@ -371,7 +389,7 @@
   --ui-rail-padding-block-end: 20px;
   --ui-loading-width: calc(var(--ui-content-max-sm) * 0.88);
   --ui-loading-gap: calc(var(--ui-space-md) * 0.62);
-  --ui-loading-font-size: calc(var(--ui-text-body-sm) * 0.58);
+  --ui-loading-font-size: 12px;
   --ui-loading-visual-size: calc(var(--ui-size-control-xl) * 1.15);
   --ui-game-card-size: 152px;
   --ui-game-card-title-min-height: 56px;
@@ -398,7 +416,7 @@
   --ui-settings-section-title-size: 16px;
   --ui-settings-row-label-size: 14px;
   --ui-settings-row-description-size: 12px;
-  --ui-settings-effect-size: 11px;
+  --ui-settings-effect-size: 12px;
   --ui-settings-row-value-size: 13px;
   --ui-settings-toggle-track-width: 42px;
   --ui-settings-toggle-track-height: 20px;
@@ -415,7 +433,7 @@
   --ui-xcloud-search-height: 52px;
   --ui-xcloud-search-padding-inline: 16px;
   --ui-tabs-gap: var(--ui-space-md);
-  --ui-tabs-font-size: 11px;
+  --ui-tabs-font-size: 12px;
   --ui-tabs-padding:
     calc((var(--ui-space-xs) * 0.72) + 1px)
     calc((var(--ui-space-lg) * 0.72) + 2px)
@@ -426,7 +444,7 @@
   --ui-user-menu-panel-padding: var(--ui-space-4xl) var(--ui-space-md) var(--ui-space-lg);
   --ui-user-menu-avatar-size: 32px;
   --ui-user-menu-display-name-size: 13px;
-  --ui-user-menu-secondary-size: 9px;
+  --ui-user-menu-secondary-size: 11px;
   --ui-login-content-gap: calc(var(--ui-space-3xl) * 0.72);
   --ui-login-content-padding-top: calc(var(--ui-space-5xl) * 0.55);
   --ui-login-signin-width: calc(var(--ui-content-max-sm) * 0.88);
@@ -476,7 +494,7 @@
   --ui-rail-padding-block-end: 16px;
   --ui-loading-width: calc(var(--ui-content-max-sm) * 0.88);
   --ui-loading-gap: calc(var(--ui-space-md) * 0.62);
-  --ui-loading-font-size: calc(var(--ui-text-body-sm) * 0.58);
+  --ui-loading-font-size: 12px;
   --ui-loading-visual-size: calc(var(--ui-size-control-xl) * 1.15);
   --ui-game-card-size: 140px;
   --ui-console-card-width: 228px;
@@ -518,7 +536,7 @@
   --ui-xcloud-search-height: 48px;
   --ui-xcloud-search-padding-inline: 14px;
   --ui-tabs-gap: var(--ui-space-md);
-  --ui-tabs-font-size: 11px;
+  --ui-tabs-font-size: 12px;
   --ui-tabs-padding:
     calc((var(--ui-space-xs) * 0.72) + 1px)
     calc((var(--ui-space-lg) * 0.72) + 2px)
@@ -533,7 +551,7 @@
   --ui-user-menu-panel-padding: var(--ui-space-4xl) var(--ui-space-md) var(--ui-space-lg);
   --ui-user-menu-avatar-size: 32px;
   --ui-user-menu-display-name-size: 13px;
-  --ui-user-menu-secondary-size: 9px;
+  --ui-user-menu-secondary-size: 11px;
   --ui-login-content-gap: calc(var(--ui-space-3xl) * 0.65);
   --ui-login-content-padding-top: calc(var(--ui-space-5xl) * 0.55);
   --ui-login-content-width: 100%;
@@ -541,7 +559,7 @@
   --ui-login-signin-width: calc(var(--ui-content-max-sm) * 0.88);
   --ui-stream-topbar-padding: 14px 14px;
   --ui-stream-meta-gap: 3px;
-  --ui-stream-eyebrow-size: 10px;
+  --ui-stream-eyebrow-size: 11px;
   --ui-stream-title-size: 16px;
   --ui-stream-top-action-min-width: 80px;
   --ui-stream-top-action-padding: 8px 12px;
@@ -694,7 +712,7 @@
 }
 
 .ui-page-body {
-  font-size: var(--ui-text-body-xl);
+  font-size: var(--ui-text-body-md);
   line-height: var(--ui-line-height-relaxed);
   color: var(--ui-page-text-soft);
 }

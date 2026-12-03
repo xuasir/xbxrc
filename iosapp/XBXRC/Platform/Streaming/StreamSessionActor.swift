@@ -2582,8 +2582,8 @@ actor StreamSessionActor {
     }
 
     private var connectionStateAfterNegotiation: StreamingFeatureState {
-        guard playbackReadiness.contains(.peerConnected) else { return .connecting }
-        return playbackReady ? .playing : .waitingForFirstFrame
+        if playbackReady { return .playing }
+        return playbackReadiness.contains(.peerConnected) ? .waitingForFirstFrame : .connecting
     }
 
     private func isCurrent(_ generation: UInt64) -> Bool {

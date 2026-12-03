@@ -1,10 +1,12 @@
 import type { Playtime, QueryResult } from '@/shared/rpc/library'
 import { onActivated, onDeactivated, onUnmounted, ref, watch } from 'vue'
+import { i18n } from '@/i18n'
 import { diagnosticIssueId, retainDiagnosticIssue } from '@/services/diagnostics'
 import { rpc } from '@/services/rpc'
 import { formatMinutes } from './library-view'
 import { libraryAccountId, libraryEpoch } from './use-library-query'
 
+const tr = (key: string) => String(i18n.global.t(key))
 type PlaytimeLoader = (params: { targetXuid?: string, xboxTitleIds: string[] }) => Promise<QueryResult<Playtime[]>>
 
 export function usePlaytimes(ids: () => string[], target: () => string, enabled: () => boolean, loader: PlaytimeLoader = params => rpc.data.getPlaytimes(params)) {
@@ -79,7 +81,7 @@ export function usePlaytimes(ids: () => string[], target: () => string, enabled:
           catch (cause) {
             if (!current())
               return
-            const message = cause instanceof Error ? cause.message : '时长查询暂不可用'
+            const message = cause instanceof Error ? cause.message : tr('library.playtimes.unavailable')
             issueId.value = diagnosticIssueId(cause)
             error.value = message
             for (const id of batch) failures.value.set(id, message)
@@ -99,8 +101,8 @@ export function usePlaytimes(ids: () => string[], target: () => string, enabled:
     if (values.value.has(id))
       return formatMinutes(values.value.get(id))
     if (failures.value.has(id))
-      return '查询失败'
-    return loading.value ? '查询中…' : '待查询'
+      return tr('library.playtimes.failed')
+    return loading.value ? tr('library.playtimes.loading') : tr('library.playtimes.pending')
   }
   watch(() => [target(), libraryEpoch.value], reset, { flush: 'sync' })
   watch(() => [ids(), enabled(), target(), libraryEpoch.value], () => {

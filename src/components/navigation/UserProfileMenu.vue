@@ -6,7 +6,6 @@ import { navigationEngine } from '@/navigation/core/engine'
 import { Focusable, FocusScope } from '@/navigation/core/vue'
 import exitIcon from '../../assets/nav/exit.svg'
 import { SPATIAL_NAV_NODE_IDS, SPATIAL_NAV_SCOPE_IDS } from '../../navigation/spatial-nav.constants'
-import BrandedLoading from '../common/BrandedLoading.vue'
 import { useShellOverlayHints } from '../layout/shell-context'
 import SettingConfirmSheet from '../settings/SettingConfirmSheet.vue'
 
@@ -162,7 +161,7 @@ function emitLogout(): void {
                   :on-back="emitClose"
                   @click="logoutConfirm = true"
                 >
-                  <BrandedLoading v-if="props.loggingOut" size="xs" />
+                  <span v-if="props.loggingOut" class="user-menu__logout-spinner" aria-hidden="true" />
                   <img v-else class="user-menu__logout-icon" :src="exitIcon" alt="" aria-hidden="true">
                   <span class="user-menu__logout-label">{{ t('userMenu.logout') }}</span>
                 </Focusable>
@@ -201,6 +200,8 @@ function emitLogout(): void {
 .user-menu__divider { height: 1px; margin: var(--space-16) 0; background: var(--ui-border-subtle); }
 .user-menu__logout { display: flex; align-items: center; gap: var(--space-12); min-height: 44px; width: 100%; padding: var(--space-12); border: 1px solid transparent; border-radius: var(--ui-radius-md); background: transparent; color: var(--color-text-primary); text-align: left; font: inherit; font-size: 14px; cursor: pointer; }
 .user-menu__logout-icon { width: 18px; height: 18px; filter: var(--ui-nav-icon-filter); }
+.user-menu__logout-spinner { width: 18px; height: 18px; flex-shrink: 0; border-radius: 50%; border: 2px solid color-mix(in srgb, currentColor 25%, transparent); border-top-color: currentColor; animation: user-menu-spin 800ms linear infinite; }
+@keyframes user-menu-spin { to { transform: rotate(360deg); } }
 .user-menu__close:hover, .user-menu__logout:hover { background: var(--ui-material-hover); }
 .user-menu__close[data-focused='true'], .user-menu__logout[data-focused='true'] { background: var(--ui-material-selected); box-shadow: var(--shadow-xbox-focus); }
 @media(max-width:700px) { .user-menu-anchor { right: 16px; } }

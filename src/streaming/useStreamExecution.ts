@@ -24,6 +24,7 @@ import { streamInputRouteController } from '../pages/stream/stream-input-route-c
 import { retainDiagnosticIssue } from '../services/diagnostics'
 import { events } from '../services/events'
 import { rpc } from '../services/rpc'
+import { recordStreamTrace, runtimeTraceTransport } from '../services/runtime-trace'
 import { copyRenderControls, projectRenderControls } from '../shared/config/render-controls'
 import { monotonicNowMs } from './clock'
 import { buildStreamDiagnosticsSnapshot, resetDiagnosticsNoticeLatch } from './diagnostics'
@@ -148,7 +149,6 @@ export function useStreamExecution(options: UseStreamExecutionOptions) {
   let cleanupAllowsRetry = true
   let pendingCleanupSessionId = ''
   let pendingCleanupAttemptId = ''
-  const pendingTraceRecords = new Set<Promise<unknown>>()
 
   async function recordExecutionTraceEvent(
     event: string,
@@ -156,11 +156,7 @@ export function useStreamExecution(options: UseStreamExecutionOptions) {
     traceSessionId: string | null = sessionId.value !== '' ? sessionId.value : null,
   ): Promise<RuntimeTraceAckResult | undefined> {
     try {
-      if (pendingTraceRecords.size >= 32)
-        return undefined
-      const recording = rpc.runtimeTrace.recordEvent({ event, sessionId: traceSessionId, payload })
-      pendingTraceRecords.add(recording)
-      void recording.then(() => pendingTraceRecords.delete(recording), () => pendingTraceRecords.delete(recording))
+      const recording = recordStreamTrace('execution', { event, sessionId: traceSessionId, payload })
       return await withOperationTimeout(recording, 750, 'traceRecordTimeout')
     }
     catch {
@@ -669,7 +665,8 @@ export function useStreamExecution(options: UseStreamExecutionOptions) {
       cleanupAllowsRetry = inputReleased && runtimeStopped && remoteClosed && startupCancelled
       let producerStatus = 'flushed'
       try {
-        await withOperationTimeout(Promise.allSettled([...pendingTraceRecords]), 750, 'traceRecordTimeout')
+        const flushed = await withOperationTimeout(runtimeTraceTransport.flush(750), 750, 'traceRecordTimeout')
+        producerStatus = flushed ? (runtimeTraceTransport.summary().qualityDegraded ? 'failed' : 'flushed') : 'timeout'
       }
       catch { producerStatus = 'timeout' }
       await recordExecutionTraceEvent('executionCleanupObserved', {

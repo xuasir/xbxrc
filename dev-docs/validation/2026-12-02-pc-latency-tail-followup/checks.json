@@ -1,0 +1,50 @@
+{
+  "sourceScopeFiles": 8,
+  "indexSha256Before": {
+    "src/shared/gamepad/browser-backend.ts": "ff33f5313c952f72cc3cb583528d1b303c005b5f170e1e0cbabac3dcf2cae8a7",
+    "src/shared/gamepad/browser-backend.test.ts": "b72ac6780c79a79cb2b263474f437157dfc748b848e9d63f95abb8705efe59ca",
+    "src/player/infra/render/frame-delivery-budget.ts": "af83c52f2c05a5c8e2f3d337745477aa4a12ed34b94b9164dc3cae30af0c4f95",
+    "src/player/infra/render/frame-delivery-budget.test.ts": "f95a1e374cb8ac691d24ca60250fb2ff09cfceef7c9842a0c0587a2810307d29",
+    "src/player/infra/render/decoded-frame-observer.ts": "0fe2377c3a7e7abd407e124e664becd07e8c63331948e92768c69dd8b8091276",
+    "src/player/infra/render/decoded-video-frame-reader.test.ts": "455fb07d021008c76ac15bbff59e5c843438184309c4ae6a0ba7e405d685a364",
+    "crates/xbox-streaming/src/session/recovery/audio.rs": "6a60e7de1103ecac048fa24636a9966b4e4cf6aee2b51371acc81b09a9e24265",
+    "crates/xbox-streaming/src/session/recovery/audio.test.rs": "cb7c3f052ad625bdb51801865a1aaf28cca54c71805a919d8677290bc1c85c17"
+  },
+  "indexSha256After": {
+    "src/shared/gamepad/browser-backend.ts": "ff33f5313c952f72cc3cb583528d1b303c005b5f170e1e0cbabac3dcf2cae8a7",
+    "src/shared/gamepad/browser-backend.test.ts": "b72ac6780c79a79cb2b263474f437157dfc748b848e9d63f95abb8705efe59ca",
+    "src/player/infra/render/frame-delivery-budget.ts": "af83c52f2c05a5c8e2f3d337745477aa4a12ed34b94b9164dc3cae30af0c4f95",
+    "src/player/infra/render/frame-delivery-budget.test.ts": "f95a1e374cb8ac691d24ca60250fb2ff09cfceef7c9842a0c0587a2810307d29",
+    "src/player/infra/render/decoded-frame-observer.ts": "0fe2377c3a7e7abd407e124e664becd07e8c63331948e92768c69dd8b8091276",
+    "src/player/infra/render/decoded-video-frame-reader.test.ts": "455fb07d021008c76ac15bbff59e5c843438184309c4ae6a0ba7e405d685a364",
+    "crates/xbox-streaming/src/session/recovery/audio.rs": "6a60e7de1103ecac048fa24636a9966b4e4cf6aee2b51371acc81b09a9e24265",
+    "crates/xbox-streaming/src/session/recovery/audio.test.rs": "cb7c3f052ad625bdb51801865a1aaf28cca54c71805a919d8677290bc1c85c17"
+  },
+  "indexPreserved": true,
+  "gitDiffCheckExitCode": 0,
+  "localLinksChecked": 21,
+  "testCountsVerifiedFromLogs": true,
+  "cleanup": {
+    "createdRoot": "/private/tmp/xbxrc-pc-latency-tail-20261202-r1-1vmekr3e",
+    "allTaskCommandsExited": true,
+    "removedFiles": [
+      "lint-initial-diagnostic.log",
+      "fmt.log",
+      "lint.log",
+      "index-before.json",
+      "typecheck.log",
+      "rust-tests.log",
+      "frontend-tests.log"
+    ],
+    "removedFileCount": 7,
+    "removedLogicalBytes": 6915,
+    "removedAllocatedFileBytes": 28672,
+    "remainingRoots": 0,
+    "freeBytesBefore": 72908800000,
+    "freeBytesAfter": 72908800000,
+    "retained": [
+      "repository validation evidence",
+      "shared dependencies and Browser compilation cache"
+    ]
+  }
+}

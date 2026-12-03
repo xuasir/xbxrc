@@ -1,0 +1,56 @@
+{
+  "source_sha256": "e442ede91eafd5be23fe433f8af8d1a78a6effb2e7cc7f6b88aa079f4fd3b78a",
+  "gzip_roundtrip": "PASS",
+  "json_parse": "PASS",
+  "sequence_monotonicity": "PASS",
+  "rows": 1591,
+  "frame_supply_count_check": "PASS",
+  "freeze_delta_sum": "PASS",
+  "feedback_budget": "PASS",
+  "ending": "PASS",
+  "local_links_checked": 11,
+  "source_build_match": "PASS",
+  "git_index_unchanged": true,
+  "commands": {
+    "summarize_runtime_trace": {
+      "exit_code": 0
+    },
+    "trace_production_health_report": {
+      "exit_code": 2,
+      "status": "INSUFFICIENT_EVIDENCE",
+      "reason": "单一同配置有效段47.162秒，低于60秒"
+    },
+    "trace_browser_webrtc_behavior_report": {
+      "exit_code": 2,
+      "reason": "完整持续稳定性证据不足"
+    },
+    "trace_receive_feedback_report": {
+      "exit_code": 0,
+      "qualification": "Browser Native ReferenceChain UNSUPPORTED；逐反馈事件0，实际效果率null"
+    }
+  },
+  "business_source_changed": false,
+  "temporary_root": "/private/tmp/xbxrc-pc-new-log-1796204585244-r1-gsz0mk_c",
+  "validation_commands_completed": true,
+  "diff_check": {
+    "command": "git diff --check",
+    "exit_code": 0
+  },
+  "cleanup": {
+    "created_temporary_paths": [
+      "/private/tmp/xbxrc-pc-new-log-1796204585244-r1-gsz0mk_c"
+    ],
+    "remaining_temporary_paths": [],
+    "released_file_bytes": 3943495,
+    "released_allocated_bytes": 3964928,
+    "disk_free_before_bytes": 79052800000,
+    "disk_free_after_bytes": 79052800000,
+    "process_completion": "全部分析脚本与最小检查已返回最终结果，清理本轮专属快照和一次性报告目录。",
+    "retained": [
+      "压缩冻结原件",
+      "四报告一次执行结果",
+      "事实与锚点",
+      "README与哈希/清理记录"
+    ]
+  }
+}

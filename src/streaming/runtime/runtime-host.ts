@@ -11,6 +11,7 @@ import type { ConnectionRecoveryOperation } from './connection-recovery'
 import type { RuntimePort, StreamRenderState, StreamRuntimePhase } from './runtime-contract'
 import { computed, nextTick, ref, shallowRef } from 'vue'
 import { rpc } from '../../services/rpc'
+import { recordStreamTrace } from '../../services/runtime-trace'
 import { projectRenderControls } from '../../shared/config/render-controls'
 import { monotonicNowMs } from '../clock'
 import { sleep } from '../utils'
@@ -86,7 +87,7 @@ export function useStreamRuntimeHost(options: UseStreamRuntimeHostOptions) {
     sessionId: string | null = activeSessionId,
   ): Promise<void> {
     try {
-      await rpc.runtimeTrace.recordEvent({
+      await recordStreamTrace('runtimeHost', {
         event,
         sessionId: typeof payload.sessionId === 'string' ? payload.sessionId : sessionId,
         payload,

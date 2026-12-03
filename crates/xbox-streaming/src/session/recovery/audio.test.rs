@@ -55,7 +55,11 @@ fn audio_buffer_target_is_bounded_and_ineffective_hint_restores() {
         .observe(&observation, true, false, true)
         .action
         .is_none());
-    let decision = state.observe(&sample(10000), true, false, true);
+    observation = sample(10000);
+    let audio = observation.audio_observation.as_mut().unwrap();
+    audio.target_ms = Some(40.0);
+    audio.minimum_ms = Some(40.0);
+    let decision = state.observe(&observation, true, false, true);
     assert_eq!(decision.effect.as_deref(), Some("neutral"));
     let restore = decision.action.unwrap();
     assert_eq!(restore.kind, "restore");
@@ -74,6 +78,81 @@ fn audio_buffer_target_is_bounded_and_ineffective_hint_restores() {
         .observe(&sample(20000), true, false, true)
         .action
         .is_none());
+}
+
+#[test]
+fn audio_buffer_waits_for_a_held_minimum_then_restores_at_the_bound() {
+    let mut state = AudioBufferState::default();
+    let action = reduce(&mut state);
+    let mut observation = sample(5000);
+    observation.audio_buffer_completion = Some(RuntimeAudioBufferCompletion {
+        id: action.id,
+        result: "applied".into(),
+        identity: "audio-1".into(),
+        generation: 1,
+    });
+    state.observe(&observation, true, false, true);
+    for at in (6000..20000).step_by(1000) {
+        let decision = state.observe(&sample(at), true, false, true);
+        assert!(decision.action.is_none());
+        assert!(decision.effect.is_none());
+    }
+    let decision = state.observe(&sample(20000), true, false, true);
+    assert_eq!(decision.effect.as_deref(), Some("neutral"));
+    let restore = decision.action.unwrap();
+    assert_eq!(restore.kind, "restore");
+    observation = sample(21000);
+    observation.audio_buffer_completion = Some(RuntimeAudioBufferCompletion {
+        id: restore.id,
+        result: "applied".into(),
+        identity: "audio-1".into(),
+        generation: 1,
+    });
+    state.observe(&observation, true, false, true);
+    assert!(state
+        .observe(&sample(22000), true, false, true)
+        .action
+        .is_none());
+}
+
+#[test]
+fn audio_buffer_accepts_late_improvement_and_restores_during_the_extended_window() {
+    for degraded in [false, true] {
+        let mut state = AudioBufferState::default();
+        let action = reduce(&mut state);
+        let mut observation = sample(5000);
+        observation.audio_buffer_completion = Some(RuntimeAudioBufferCompletion {
+            id: action.id,
+            result: "applied".into(),
+            identity: "audio-1".into(),
+            generation: 1,
+        });
+        state.observe(&observation, true, false, true);
+        for at in (6000..11000).step_by(1000) {
+            assert!(state
+                .observe(&sample(at), true, false, true)
+                .action
+                .is_none());
+        }
+        observation = sample(11000);
+        let audio = observation.audio_observation.as_mut().unwrap();
+        audio.buffer_ms = Some(70.0);
+        audio.target_ms = Some(40.0);
+        audio.minimum_ms = Some(40.0);
+        if degraded {
+            audio.concealed_ratio = Some(0.03);
+        }
+        let decision = state.observe(&observation, true, false, true);
+        assert_eq!(
+            decision.effect.as_deref(),
+            Some(if degraded { "degraded" } else { "improved" })
+        );
+        if degraded {
+            assert_eq!(decision.action.unwrap().kind, "restore");
+        } else {
+            assert!(decision.action.is_none());
+        }
+    }
 }
 
 #[test]

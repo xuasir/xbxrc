@@ -1,0 +1,1122 @@
+{
+  "scope": {
+    "source": "runtime-logs/runtime-trace-1796204585244-1.jsonl",
+    "sha256": "e442ede91eafd5be23fe433f8af8d1a78a6effb2e7cc7f6b88aa079f4fd3b78a",
+    "rows": 1591,
+    "duration_s": 105.478,
+    "raw_stats": 187,
+    "media_samples": 187,
+    "build": {
+      "buildTimestampUnixMs": "1796204567141",
+      "cargoProfile": "debug",
+      "edition": "browser",
+      "gitCommitShort": "98d563a7",
+      "sourceFingerprintSha256": "1e958895f4403131300572bde268c7cc1857f9d1528c5c1885c82b5c4708f7da",
+      "workspaceDirty": false
+    },
+    "validated_source_matches": {
+      "src/player/app/input/InputCore.ts": true,
+      "src/player/app/input/InputService.test.ts": true,
+      "src/player/app/input/input-worker-host.ts": true,
+      "src/player/app/input/input-worker-host.test.ts": true,
+      "src/player/app/media/PlaybackService.ts": true,
+      "src/player/app/media/PlaybackService.test.ts": true,
+      "src/player/infra/render/webgl-frame-processor.ts": true,
+      "src/player/infra/render/Renderers.test.ts": true,
+      "src/player/infra/render/renderer-scheduling.test.ts": true
+    },
+    "sessionId": "C1150AE4-562E-40DC-BEAD-FFFE47FAEB72",
+    "configuration": {
+      "bitrateCapKbps": 100000,
+      "brightness": 100,
+      "contrast": 100,
+      "displayRefreshHz": 60,
+      "displayRefreshSource": "rafEstimate",
+      "expectedFps": 60,
+      "outputHeight": 1440,
+      "outputWidth": 2560,
+      "pipelineType": "webgl2",
+      "preventResolutionDrops": true,
+      "processing": "usm",
+      "processingMode": "quality",
+      "rendererExecutionMode": "worker-direct",
+      "rendererFrameSource": "worker",
+      "rendererKind": "webgl2",
+      "rendererTargetFps": 60,
+      "requestedFps": 60,
+      "requestedHeight": 1440,
+      "requestedWidth": 2560,
+      "resolutionFeedbackState": "active",
+      "saturation": 100,
+      "sharpness": 3,
+      "sourceHeight": 1440,
+      "sourceWidth": 2560,
+      "superResolution": false
+    },
+    "health_coverage": {
+      "startMs": 50761.0,
+      "endMs": 97923.0,
+      "durationMs": 47162.0,
+      "samples": 48,
+      "publishedMs": 46793.0,
+      "publicationRatio": 0.9922,
+      "mediaValidMs": 46620.0,
+      "mediaValidRatio": 0.9885,
+      "longestPublicationGapMs": 9.0,
+      "maxSampleGapMs": 255.0,
+      "missingHealthSequences": 0,
+      "observationStates": {
+        "fresh": 48
+      },
+      "collectionStates": {
+        "pending": 47,
+        "fresh": 1
+      },
+      "maxCollectionAgeMs": 2.0,
+      "counterCoverageMs": {
+        "received": 46872.0,
+        "decoded": 46872.0,
+        "videoPresent": 46620.0,
+        "callbacks": 46620.0,
+        "rendererSubmit": 46620.0
+      },
+      "fps": {
+        "received": 58.632,
+        "decoded": 58.632,
+        "videoPresent": 58.547,
+        "callbacks": 44.946,
+        "rendererSubmit": 58.506
+      },
+      "deltaTotals": {
+        "bytesReceived": 139736161,
+        "callbackGaps": 13,
+        "callbacks": 2118,
+        "decoded": 2763,
+        "delivered": 2757,
+        "duplicates": 0,
+        "fir": 0,
+        "framesDropped": 0,
+        "freezeCount": 3,
+        "keyframes": 6,
+        "nack": 31,
+        "overwrites": 0,
+        "packetsReceived": 127328,
+        "pli": 1,
+        "presentedJumps": 627,
+        "rateLimitDrops": 0,
+        "read": 2760,
+        "readerOverwrites": 3,
+        "received": 2763,
+        "rendererSubmit": 2757,
+        "staleDrops": 0,
+        "submitFailures": 0,
+        "videoPresent": 2759
+      }
+    },
+    "gate": "INSUFFICIENT_EVIDENCE",
+    "gate_reason": "单一有效配置/代次持续47.162秒，低于60秒；production与dev观察段分别计数，聚合steadyDurationMs重复覆盖，仅采用配置有效段。"
+  },
+  "network": {
+    "rtt_ms": {
+      "count": 187,
+      "mean": 19.3476,
+      "p95": 31.0,
+      "max": 57.0
+    },
+    "video_loss_total": 193,
+    "video_packets_total": 127490,
+    "video_cumulative_loss_ratio": 0.0015115559628141569,
+    "rtx_packets_total": 585,
+    "rtx_only_windows": []
+  },
+  "video": {
+    "received": 2763,
+    "decoded": 2763,
+    "renderer_submit": 2758,
+    "decode_mean_ms": 4.582063336952587,
+    "freeze_count": 3,
+    "freeze_seconds": 0.745,
+    "freeze_per_media_minute": 3.8402457757296466,
+    "freeze_duration_ratio": 0.015894350571769928,
+    "freeze_events": [
+      {
+        "seq": 540,
+        "relative_s": 63.0,
+        "sampledAtMs": 62604,
+        "delta": {
+          "bytesReceivedDelta": 144309,
+          "elapsedMs": 251,
+          "firCountDelta": 0,
+          "framesAssembledFromMultiplePacketsDelta": 4,
+          "framesDecodedDelta": 4,
+          "framesDroppedDelta": 0,
+          "framesReceivedDelta": 4,
+          "freezeCountDelta": 1,
+          "headerBytesReceivedDelta": 3712,
+          "jitterBufferDelayDelta": 0.009025999999999534,
+          "jitterBufferEmittedCountDelta": 4,
+          "jitterBufferMinimumDelayDelta": 0.21975199999999973,
+          "jitterBufferTargetDelayDelta": 0.21975199999999973,
+          "keyFramesDecodedDelta": 0,
+          "nackCountDelta": 0,
+          "packetsLostDelta": 0,
+          "packetsReceivedDelta": 132,
+          "pauseCountDelta": 0,
+          "pliCountDelta": 0,
+          "retransmittedBytesReceivedDelta": 0,
+          "retransmittedPacketsReceivedDelta": 0,
+          "totalAssemblyTimeDelta": 0.003138000000000307,
+          "totalDecodeTimeDelta": 0.021113999999999855,
+          "totalFreezesDurationDelta": 0.36,
+          "totalInterFrameDelayDelta": 0.39700000000000024,
+          "totalPausesDurationDelta": 0,
+          "totalProcessingDelayDelta": 0.03033300000000061,
+          "totalSquaredInterFrameDelayDelta": 0.13012099999999993
+        },
+        "audio_packets_delta": 12
+      },
+      {
+        "seq": 1050,
+        "relative_s": 82.152,
+        "sampledAtMs": 81757,
+        "delta": {
+          "bytesReceivedDelta": 866920,
+          "elapsedMs": 251,
+          "firCountDelta": 0,
+          "framesAssembledFromMultiplePacketsDelta": 7,
+          "framesDecodedDelta": 7,
+          "framesDroppedDelta": 0,
+          "framesReceivedDelta": 18,
+          "freezeCountDelta": 1,
+          "headerBytesReceivedDelta": 22096,
+          "jitterBufferDelayDelta": 0.3651610000000005,
+          "jitterBufferEmittedCountDelta": 8,
+          "jitterBufferMinimumDelayDelta": 0.6784680000000094,
+          "jitterBufferTargetDelayDelta": 0.6784680000000094,
+          "keyFramesDecodedDelta": 0,
+          "nackCountDelta": 0,
+          "packetsLostDelta": 0,
+          "packetsReceivedDelta": 788,
+          "pauseCountDelta": 0,
+          "pliCountDelta": 0,
+          "retransmittedBytesReceivedDelta": 0,
+          "retransmittedPacketsReceivedDelta": 0,
+          "totalAssemblyTimeDelta": 0.24846599999999872,
+          "totalDecodeTimeDelta": 0.03323699999999974,
+          "totalFreezesDurationDelta": 0.1960000000000001,
+          "totalInterFrameDelayDelta": 0.25900000000000034,
+          "totalPausesDurationDelta": 0,
+          "totalProcessingDelayDelta": 0.3835300000000004,
+          "totalSquaredInterFrameDelayDelta": 0.03924299999999992
+        },
+        "audio_packets_delta": 15
+      },
+      {
+        "seq": 1214,
+        "relative_s": 88.2,
+        "sampledAtMs": 87804,
+        "delta": {
+          "bytesReceivedDelta": 890985,
+          "elapsedMs": 252,
+          "firCountDelta": 0,
+          "framesAssembledFromMultiplePacketsDelta": 8,
+          "framesDecodedDelta": 8,
+          "framesDroppedDelta": 0,
+          "framesReceivedDelta": 16,
+          "freezeCountDelta": 1,
+          "headerBytesReceivedDelta": 22768,
+          "jitterBufferDelayDelta": 0.1617449999999998,
+          "jitterBufferEmittedCountDelta": 9,
+          "jitterBufferMinimumDelayDelta": 0.743758999999983,
+          "jitterBufferTargetDelayDelta": 0.743758999999983,
+          "keyFramesDecodedDelta": 0,
+          "nackCountDelta": 0,
+          "packetsLostDelta": 0,
+          "packetsReceivedDelta": 812,
+          "pauseCountDelta": 0,
+          "pliCountDelta": 0,
+          "retransmittedBytesReceivedDelta": 0,
+          "retransmittedPacketsReceivedDelta": 0,
+          "totalAssemblyTimeDelta": 0.02956100000000106,
+          "totalDecodeTimeDelta": 0.03905299999999912,
+          "totalFreezesDurationDelta": 0.18899999999999997,
+          "totalInterFrameDelayDelta": 0.2629999999999981,
+          "totalPausesDurationDelta": 0,
+          "totalProcessingDelayDelta": 0.16175099999999887,
+          "totalSquaredInterFrameDelayDelta": 0.03678899999999996
+        },
+        "audio_packets_delta": 12
+      }
+    ],
+    "shortfall_windows": [
+      {
+        "seq": 773,
+        "rx": 17,
+        "decode": 13,
+        "rx_total": 1163,
+        "decode_total": 1158
+      },
+      {
+        "seq": 1050,
+        "rx": 18,
+        "decode": 7,
+        "rx_total": 1797,
+        "decode_total": 1785
+      },
+      {
+        "seq": 1214,
+        "rx": 16,
+        "decode": 8,
+        "rx_total": 2159,
+        "decode_total": 2151
+      },
+      {
+        "seq": 1346,
+        "rx": 15,
+        "decode": 9,
+        "rx_total": 2430,
+        "decode_total": 2424
+      }
+    ],
+    "last_long_window": {
+      "callbackFpsAvg": 45.99,
+      "coverageMs": 15000,
+      "decodeFpsAvg": 59.92,
+      "durationMs": 15000,
+      "inboundFpsAvg": 59.92,
+      "rendererSubmitFpsAvg": 59.64,
+      "sampleCount": 60,
+      "videoPresentFpsAvg": 59.99
+    },
+    "keyframes": 6,
+    "pli": 2,
+    "nack": 31,
+    "fir": 0
+  },
+  "input": {
+    "last_execution": {
+      "bufferedAmount": 0,
+      "channelGeneration": 1,
+      "clock": {
+        "ageMs": 639,
+        "offsetMs": 0,
+        "probes": 12,
+        "rejected": 1,
+        "samples": 11,
+        "state": "calibrated",
+        "uncertaintyMs": 2
+      },
+      "feedback": {
+        "deadlineMisses": 0,
+        "expiredFrames": 0,
+        "overflowFrames": 0,
+        "pendingFrames": 1,
+        "retentionBudgetMs": 100,
+        "sendAge": {
+          "capacity": 256,
+          "count": 2099,
+          "maxMs": 11,
+          "maxObservedMs": 12,
+          "meanMs": 7.671875,
+          "p50Ms": 9,
+          "p95Ms": 11,
+          "p99Ms": 11,
+          "retained": 256
+        },
+        "sendBudgetMs": 16,
+        "sentFrames": 2099
+      },
+      "feedbackState": "active",
+      "handoff": {
+        "batches": 2550,
+        "lastAgeMs": 0,
+        "maxAgeMs": 2,
+        "states": 450
+      },
+      "handoffInFlight": 0,
+      "inputEpoch": 47,
+      "messagesReceived": 3114,
+      "messagesSent": 3122,
+      "observedAtEpochMs": 1796204683043,
+      "pendingHandoff": 0,
+      "pendingInputs": 0,
+      "readyState": "open",
+      "stagedOverflows": 0,
+      "traceOverflows": 0
+    },
+    "last_delivery": {
+      "ageBudgetMs": 50,
+      "bufferedBytes": 0,
+      "channelGeneration": 1,
+      "drainAge": {
+        "capacity": 256,
+        "count": 2366,
+        "maxMs": 1,
+        "maxObservedMs": 1,
+        "meanMs": 0.02734375,
+        "p50Ms": 0,
+        "p95Ms": 0,
+        "p99Ms": 1,
+        "retained": 256
+      },
+      "drainBytesPerSecond": 4100,
+      "drainedBytes": 105152,
+      "executionDomain": "input-worker",
+      "inputEpoch": 43,
+      "ledgerEntries": 0,
+      "observationToSend": {
+        "capacity": 256,
+        "count": 489,
+        "maxMs": 136,
+        "maxObservedMs": 136,
+        "meanMs": 1.625,
+        "p50Ms": 0,
+        "p95Ms": 5,
+        "p99Ms": 6,
+        "retained": 256
+      },
+      "oldestBufferedAgeMs": 0,
+      "pendingInputs": 0,
+      "physicalSampleAge": {
+        "capacity": 256,
+        "count": 376,
+        "maxMs": 186,
+        "maxObservedMs": 186,
+        "meanMs": 6.8125,
+        "p50Ms": 1,
+        "p95Ms": 72,
+        "p99Ms": 101.5,
+        "retained": 256
+      },
+      "queueWait": {
+        "capacity": 256,
+        "count": 489,
+        "maxMs": 10,
+        "maxObservedMs": 10,
+        "meanMs": 0.85546875,
+        "p50Ms": 0,
+        "p95Ms": 5,
+        "p99Ms": 6,
+        "retained": 256
+      },
+      "softLimitBytes": 716,
+      "source": "browserBufferedAmount"
+    },
+    "backpressure_events": [
+      {
+        "seq": 201,
+        "payload": {
+          "channelGeneration": 1,
+          "discarded": 1,
+          "executionDomain": "input-worker",
+          "inputEpoch": 3,
+          "oldestAgeMs": 0,
+          "reason": "owner-changed",
+          "retained": 1
+        }
+      },
+      {
+        "seq": 202,
+        "payload": {
+          "channelGeneration": 1,
+          "discarded": 1,
+          "executionDomain": "input-worker",
+          "inputEpoch": 3,
+          "oldestAgeMs": 0,
+          "reason": "owner-changed",
+          "retained": 1
+        }
+      },
+      {
+        "seq": 1237,
+        "payload": {
+          "channelGeneration": 1,
+          "discarded": 1,
+          "executionDomain": "input-worker",
+          "inputEpoch": 14,
+          "oldestAgeMs": 0,
+          "reason": "owner-changed",
+          "retained": 2
+        }
+      }
+    ],
+    "max_buffered_bytes": {
+      "count": 46,
+      "mean": 21.3913,
+      "p95": 43,
+      "max": 43
+    },
+    "max_drain_age_ms": {
+      "count": 46,
+      "mean": 1,
+      "p95": 1,
+      "max": 1
+    },
+    "last_observation_send": {
+      "capacity": 256,
+      "count": 489,
+      "maxMs": 136,
+      "maxObservedMs": 136,
+      "meanMs": 1.625,
+      "p50Ms": 0,
+      "p95Ms": 5,
+      "p99Ms": 6,
+      "retained": 256
+    },
+    "high_observation_age_frames": [
+      {
+        "seq": 537,
+        "payload": {
+          "bufferedBytes": 0,
+          "channelGeneration": 1,
+          "dpadDown": 0,
+          "dpadLeft": 0,
+          "dpadRight": 0,
+          "dpadUp": 0,
+          "east": 0,
+          "executionDomain": "input-worker",
+          "home": 0,
+          "inputEpoch": 3,
+          "inputSequenceNum": 617,
+          "l1": 0,
+          "l2": 0,
+          "l3": 0,
+          "leftStickX": 0,
+          "leftStickY": 0,
+          "leftTrigger": 0,
+          "leftTriggerPeak": 0,
+          "menu": 0,
+          "north": 0,
+          "observationToSendMs": 116,
+          "observedAtMs": 62385,
+          "pendingInputs": 0,
+          "queueWaitMs": 0,
+          "r1": 0,
+          "r2": 0,
+          "r3": 0,
+          "reset": false,
+          "rightStickX": 0,
+          "rightStickY": 0,
+          "rightTrigger": 0,
+          "rightTriggerPeak": 0,
+          "sampleSequence": 6991,
+          "sampledAtMs": 62384,
+          "south": 0,
+          "view": 0,
+          "west": 0
+        }
+      },
+      {
+        "seq": 1042,
+        "payload": {
+          "bufferedBytes": 0,
+          "channelGeneration": 1,
+          "dpadDown": 0,
+          "dpadLeft": 0,
+          "dpadRight": 0,
+          "dpadUp": 0,
+          "east": 0,
+          "executionDomain": "input-worker",
+          "home": 0,
+          "inputEpoch": 3,
+          "inputSequenceNum": 1547,
+          "l1": 0,
+          "l2": 0,
+          "l3": 0,
+          "leftStickX": 0,
+          "leftStickY": 0,
+          "leftTrigger": 0,
+          "leftTriggerPeak": 0,
+          "menu": 0,
+          "north": 0,
+          "observationToSendMs": 136,
+          "observedAtMs": 81505,
+          "pendingInputs": 0,
+          "queueWaitMs": 0,
+          "r1": 0,
+          "r2": 0,
+          "r3": 0,
+          "reset": false,
+          "rightStickX": -1,
+          "rightStickY": 0,
+          "rightTrigger": 0,
+          "rightTriggerPeak": 0,
+          "sampleSequence": 10520,
+          "sampledAtMs": 81455,
+          "south": 0,
+          "view": 0,
+          "west": 0
+        }
+      }
+    ],
+    "sampling_active": {
+      "count": 46,
+      "poll_hz": {
+        "count": 46,
+        "mean": 184.7814,
+        "p95": 185.546875,
+        "max": 185.546875
+      },
+      "maximum_retained_gap_ms": 28,
+      "maximum_retained_gap_p99_ms": 10,
+      "last_gap": {
+        "capacity": 256,
+        "count": 13381,
+        "maxMs": 12,
+        "maxObservedMs": 1099,
+        "meanMs": 5.4375,
+        "p50Ms": 6,
+        "p95Ms": 9,
+        "p99Ms": 10,
+        "retained": 256
+      }
+    },
+    "active_device_ids": [
+      null
+    ]
+  },
+  "render": {
+    "last_timing": {
+      "duration": {
+        "capacity": 256,
+        "count": 2680,
+        "maxMs": 2,
+        "maxObservedMs": 21,
+        "meanMs": 0.3203125,
+        "p50Ms": 0,
+        "p95Ms": 1,
+        "p99Ms": 1,
+        "retained": 256
+      },
+      "interval": {
+        "capacity": 256,
+        "count": 2679,
+        "maxMs": 42,
+        "maxObservedMs": 363,
+        "meanMs": 16.37109375,
+        "p50Ms": 16,
+        "p95Ms": 26,
+        "p99Ms": 35,
+        "retained": 256
+      },
+      "readToSubmit": {
+        "capacity": 256,
+        "count": 2680,
+        "maxMs": 14.5,
+        "maxObservedMs": 63,
+        "meanMs": 1.064453125,
+        "p50Ms": 1,
+        "p95Ms": 2,
+        "p99Ms": 4.5,
+        "retained": 256
+      },
+      "receiveToSubmit": {
+        "capacity": 256,
+        "count": 2680,
+        "maxMs": 3,
+        "maxObservedMs": 22,
+        "meanMs": 0.3671875,
+        "p50Ms": 0,
+        "p95Ms": 1,
+        "p99Ms": 1,
+        "retained": 256
+      },
+      "submit": {
+        "capacity": 256,
+        "count": 2680,
+        "maxMs": 1,
+        "maxObservedMs": 1,
+        "meanMs": 0.01953125,
+        "p50Ms": 0,
+        "p95Ms": 0,
+        "p99Ms": 1,
+        "retained": 256
+      },
+      "upload": {
+        "capacity": 256,
+        "count": 2680,
+        "maxMs": 1,
+        "maxObservedMs": 21,
+        "meanMs": 0.296875,
+        "p50Ms": 0,
+        "p95Ms": 1,
+        "p99Ms": 1,
+        "retained": 256
+      }
+    },
+    "last_decoded_supply_timing": {
+      "ackDelivery": {
+        "capacity": 256,
+        "count": 2679,
+        "maxMs": 3.5,
+        "maxObservedMs": 5,
+        "meanMs": 0.29296875,
+        "p50Ms": 0,
+        "p95Ms": 0.5,
+        "p99Ms": 2.5,
+        "retained": 256
+      },
+      "ackRoundTrip": {
+        "capacity": 256,
+        "count": 2679,
+        "maxMs": 14,
+        "maxObservedMs": 65,
+        "meanMs": 1.14453125,
+        "p50Ms": 1,
+        "p95Ms": 2,
+        "p99Ms": 4,
+        "retained": 256
+      },
+      "consume": {
+        "capacity": 256,
+        "count": 2680,
+        "maxMs": 2,
+        "maxObservedMs": 21,
+        "meanMs": 0.37109375,
+        "p50Ms": 0,
+        "p95Ms": 1,
+        "p99Ms": 1,
+        "retained": 256
+      },
+      "pendingWait": {
+        "capacity": 256,
+        "count": 2680,
+        "maxMs": 0,
+        "maxObservedMs": 26,
+        "meanMs": 0,
+        "p50Ms": 0,
+        "p95Ms": 0,
+        "p99Ms": 0,
+        "retained": 256
+      },
+      "readWait": {
+        "capacity": 256,
+        "count": 2680,
+        "maxMs": 42,
+        "maxObservedMs": 2287,
+        "meanMs": 16.33203125,
+        "p50Ms": 16,
+        "p95Ms": 26,
+        "p99Ms": 35,
+        "retained": 256
+      },
+      "receiveInterval": {
+        "capacity": 256,
+        "count": 2679,
+        "maxMs": 42,
+        "maxObservedMs": 361,
+        "meanMs": 16.37109375,
+        "p50Ms": 16,
+        "p95Ms": 26,
+        "p99Ms": 35,
+        "retained": 256
+      },
+      "transfer": {
+        "capacity": 256,
+        "count": 2680,
+        "maxMs": 13.5,
+        "maxObservedMs": 41,
+        "meanMs": 0.74609375,
+        "p50Ms": 0.5,
+        "p95Ms": 1.5,
+        "p99Ms": 3.5,
+        "retained": 256
+      }
+    },
+    "last_gpu_timing": {
+      "completion": {
+        "completed": 44,
+        "fenceCount": 0,
+        "insertionCpuMaxMs": 1,
+        "latest": {
+          "insertedAtMs": 95886,
+          "lowerBoundMs": 0,
+          "observedAtMs": 95891,
+          "polls": 1,
+          "submittedAtMs": 95883,
+          "upperBoundMs": 8
+        },
+        "source": "webglFenceCompletionBounds",
+        "state": "ready",
+        "timeouts": 0,
+        "upperBound": {
+          "capacity": 256,
+          "count": 44,
+          "maxMs": 11,
+          "maxObservedMs": 11,
+          "meanMs": 7.818181818181818,
+          "p50Ms": 8,
+          "p95Ms": 10,
+          "p99Ms": 11,
+          "retained": 44
+        }
+      },
+      "disjointCount": 0,
+      "duration": {
+        "capacity": 256,
+        "count": 0,
+        "retained": 0
+      },
+      "queryCount": 0,
+      "source": "EXT_disjoint_timer_query_webgl2",
+      "state": "unavailable"
+    },
+    "render_causes": {
+      "renderStable": 39,
+      "frameDeliveryLimited": 7
+    },
+    "backpressure_states": {
+      "None": 46
+    },
+    "source_clocks": {
+      "rtpTimestamp": 46
+    },
+    "source_fps": {
+      "count": 46,
+      "mean": 59.3305,
+      "p95": 62.5,
+      "max": 62.5
+    },
+    "last_execution": {
+      "captureWaiters": 0,
+      "clientGeneration": 1,
+      "clockDomain": "monotonic",
+      "execution": {
+        "clock": {
+          "ageMs": 3862,
+          "offsetMs": -1,
+          "probes": 14,
+          "rejected": 3,
+          "samples": 11,
+          "state": "calibrated",
+          "uncertaintyMs": 2
+        },
+        "controlBytesReceived": 2094188,
+        "controlBytesSent": 110072,
+        "controlMessagesReceived": 503,
+        "controlMessagesSent": 498,
+        "latestSequence": 2749,
+        "link": {
+          "acknowledgements": 2746,
+          "applicationFrameLimit": 3,
+          "bytesReceived": 2446496,
+          "bytesSent": 1342554,
+          "deliveredFrames": 2746,
+          "frameQueueLimit": 1,
+          "frames": 2746,
+          "heldFrames": 1,
+          "messagesReceived": 2759,
+          "messagesSent": 2759,
+          "overwrittenFrames": 3,
+          "readFrames": 2749,
+          "rejectedFrames": 0,
+          "staleDrops": 0
+        },
+        "mode": "worker-direct",
+        "observation": {
+          "aggregateCount": 49,
+          "cpuMaxMs": 1,
+          "cpuTotalMs": 52,
+          "snapshots": 483
+        },
+        "observedAtMs": 97669,
+        "renderEpoch": 1,
+        "scope": {
+          "linkEpoch": 1,
+          "readerGeneration": 1,
+          "surfaceGeneration": 1,
+          "videoGeneration": 1
+        },
+        "snapshotAgeMs": 0,
+        "snapshotReceivedAtMs": 97669,
+        "sourceHeight": 1440,
+        "sourceWidth": 2560,
+        "state": "ready"
+      },
+      "frameRequests": 1,
+      "gpuObjects": 2,
+      "observedAtMs": 97669,
+      "rendererGeneration": 1,
+      "runtimeGeneration": 1
+    },
+    "diagnostic_task_states": {
+      "unavailable": 46
+    },
+    "submit_failures": 0,
+    "reader_overwrites": 3,
+    "latest_health_timing": {
+      "seq": 1547,
+      "timingScope": "retainedSamples",
+      "timing": {
+        "duration": {
+          "count": 256,
+          "maxMs": 2,
+          "p95Ms": 1,
+          "p99Ms": 1
+        },
+        "interval": {
+          "count": 256,
+          "maxMs": 36,
+          "p95Ms": 26,
+          "p99Ms": 33
+        },
+        "submit": {
+          "count": 256,
+          "maxMs": 1,
+          "p95Ms": 0,
+          "p99Ms": 1
+        },
+        "upload": {
+          "count": 256,
+          "maxMs": 1,
+          "p95Ms": 1,
+          "p99Ms": 1
+        }
+      }
+    }
+  },
+  "audio": {
+    "last_buffer_ms": 170.00000000000279,
+    "max_buffer": {
+      "seq": 1088,
+      "t": 83.663,
+      "ms": 262.5
+    },
+    "buffer_stats_ms": {
+      "count": 185,
+      "mean": 173.7614,
+      "p95": 252.30769230769138,
+      "max": 262.5
+    },
+    "concealed_samples_total": 11772,
+    "received_samples_total": 2246400,
+    "concealed_ratio_total": 0.0052403846153846155,
+    "concealment_events": 7,
+    "packets_lost": 1,
+    "packets_received": 2339,
+    "last_state": {
+      "audioGeneration": 1,
+      "audioStats": {
+        "concealedRatio": 0,
+        "concealedSamplesTotal": 11772,
+        "coverageMs": 252,
+        "insertedSamplesDelta": 0,
+        "insertedSamplesTotal": 2758,
+        "jitterBufferMinimumMs": 180,
+        "jitterBufferMs": 170,
+        "jitterBufferTargetMs": 180,
+        "packetsReceivedTotal": 2339,
+        "playoutEstimateState": "unavailable",
+        "progressObserved": true,
+        "removedSamplesDelta": 0,
+        "removedSamplesTotal": 4046,
+        "samplesPerSecond": 47619.05,
+        "samplesReceivedTotal": 2246400
+      },
+      "bufferRecoveryEffect": "neutral",
+      "bufferRecoveryPhase": "targetHeld",
+      "channelSource": "requested",
+      "codecChannelCount": 2,
+      "effectiveChannelCount": 2,
+      "intentionallySilent": false,
+      "recoveryAttempts": 0,
+      "recoveryReason": "attach",
+      "requestedChannelCount": 2,
+      "route": "direct",
+      "state": "ready",
+      "trackMuted": false,
+      "trackState": "live"
+    },
+    "actions": [
+      {
+        "seq": 633,
+        "payload": {
+          "audioGeneration": 1,
+          "bufferAction": "reduce",
+          "bufferActionId": 1,
+          "bufferActionResult": "applied",
+          "bufferHintSupported": true,
+          "bufferHintTargetMs": 40,
+          "bufferRecoveryEffect": null,
+          "bufferRecoveryPhase": "targetHeld",
+          "clientGeneration": 1,
+          "clockDomain": "monotonic",
+          "observedAtMs": 65792,
+          "runtimeGeneration": 1,
+          "state": "ready"
+        }
+      },
+      {
+        "seq": 789,
+        "payload": {
+          "audioGeneration": 1,
+          "bufferAction": "restore",
+          "bufferActionId": 2,
+          "bufferActionResult": "applied",
+          "bufferHintSupported": true,
+          "bufferRecoveryEffect": "neutral",
+          "bufferRecoveryPhase": "targetHeld",
+          "clientGeneration": 1,
+          "clockDomain": "monotonic",
+          "observedAtMs": 71816,
+          "runtimeGeneration": 1,
+          "state": "ready"
+        }
+      }
+    ]
+  },
+  "cleanup": {
+    "ending": {
+      "status": "PASS",
+      "partialEnding": false,
+      "sessions": [
+        {
+          "sessionId": "C1150AE4-562E-40DC-BEAD-FFFE47FAEB72",
+          "status": "PASS",
+          "summarySeq": 1548,
+          "cleanupSeq": 1567.0,
+          "cleanupState": "completed",
+          "flushed": true,
+          "reason": "powerOff"
+        }
+      ]
+    },
+    "trace_loss": {
+      "status": "PASS",
+      "producerMaxCounters": {
+        "dropped": 0,
+        "droppedEssential": 0,
+        "ipcFailed": 0,
+        "ipcTimedOut": 0,
+        "producerRowOversized": 0,
+        "payloadFailed": 0,
+        "ackMissing": 0,
+        "coalesced": 0,
+        "profileFiltered": 0,
+        "queueFull": 0,
+        "rowOversized": 0,
+        "writerUnavailable": 0
+      },
+      "backendMaxCounters": {
+        "essentialDropped": 0,
+        "keyDropped": 0,
+        "debugDropped": 0,
+        "rawDropped": 0,
+        "ioDropped": 0,
+        "ioFailures": 0,
+        "oversizedDropped": 0
+      },
+      "counterScope": "maxObservedCumulativeWithinRun"
+    },
+    "input_stop": {
+      "channelGeneration": 1,
+      "inputEpoch": 53,
+      "messagesReceived": 3155,
+      "messagesSent": 3163,
+      "pendingHandoff": 0,
+      "stop": {
+        "active": true,
+        "neutralAccepted": true,
+        "pendingFeedback": 0,
+        "pendingInputs": 0
+      }
+    },
+    "render_stop": {
+      "captureWaiters": 0,
+      "clientGeneration": 1,
+      "clockDomain": "monotonic",
+      "execution": {
+        "clock": {
+          "ageMs": 4124,
+          "offsetMs": -1,
+          "probes": 14,
+          "rejected": 3,
+          "samples": 11,
+          "state": "calibrated",
+          "uncertaintyMs": 2
+        },
+        "controlBytesReceived": 2104450,
+        "controlBytesSent": 110712,
+        "controlMessagesReceived": 506,
+        "controlMessagesSent": 501,
+        "link": {
+          "acknowledgements": 2762,
+          "applicationFrameLimit": 3,
+          "bytesReceived": 2460844,
+          "bytesSent": 1350490,
+          "deliveredFrames": 2762,
+          "frameQueueLimit": 1,
+          "frames": 2762,
+          "heldFrames": 0,
+          "messagesReceived": 2775,
+          "messagesSent": 2775,
+          "overwrittenFrames": 3,
+          "readFrames": 2765,
+          "rejectedFrames": 0,
+          "staleDrops": 0
+        },
+        "mode": "worker-direct",
+        "observation": {
+          "aggregateCount": 49,
+          "cpuMaxMs": 1,
+          "cpuTotalMs": 53,
+          "snapshots": 486
+        },
+        "observedAtMs": 97930,
+        "renderEpoch": 1,
+        "scope": {
+          "linkEpoch": 1,
+          "readerGeneration": 1,
+          "surfaceGeneration": 1,
+          "videoGeneration": 1
+        },
+        "snapshotAgeMs": 1,
+        "snapshotReceivedAtMs": 97871,
+        "sourceHeight": 0,
+        "sourceWidth": 0,
+        "state": "stopped",
+        "stop": {
+          "acknowledged": true,
+          "elapsedMs": 7,
+          "gpuObjects": 0,
+          "heldFrames": 0
+        }
+      },
+      "frameRequests": 0,
+      "gpuObjects": 0,
+      "observedAtMs": 97931,
+      "rendererGeneration": 1,
+      "runtimeGeneration": 1
+    }
+  },
+  "comparison": {
+    "baseline_source": "runtime-logs/runtime-trace-1796197920201-1.jsonl",
+    "baseline_sha256": "4365a53aae45cdc5dd1211a96c0bbc1b52264e8a23e77803190543c49cd2ccd2",
+    "baseline_media_coverage_ms": 82398,
+    "new_media_coverage_ms": 46872,
+    "baseline_freeze_ratio": 0.08347289982766572,
+    "new_freeze_ratio": 0.015894350571769928,
+    "baseline_freezes_per_minute": 5.825384111264836,
+    "new_freezes_per_minute": 3.8402457757296466,
+    "baseline_render_interval_p95_p99_ms": [
+      27,
+      35
+    ],
+    "new_render_interval_p95_p99_ms": [
+      26,
+      33
+    ],
+    "baseline_input_drain_max_ms": 489,
+    "new_input_drain_max_ms": 1,
+    "baseline_audio_last_max_ms": [
+      213.08,
+      471.54
+    ],
+    "new_audio_last_max_ms": [
+      170,
+      262.5
+    ],
+    "causality": "请求配置相同，实际分辨率覆盖、时长、网络条件有差异；观察改善保留归因限定。",
+    "baseline_actual_resolution_note": "旧样本720p约31秒，首段1440p平均decode4.170ms；本轮有效媒体1440p。"
+  }
+}
