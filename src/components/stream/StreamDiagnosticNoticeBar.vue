@@ -98,7 +98,7 @@ const notices = computed<StreamDiagnosticNoticeViewModel[]>(() => {
 }
 
 .stream-diagnostic-notice-bar__item--info {
-  background: var(--ui-scrim-bg);
+  background: var(--ui-surface-overlay);
   border: 1px solid var(--ui-border-subtle);
 }
 

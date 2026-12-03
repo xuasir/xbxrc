@@ -438,17 +438,49 @@ impl XcloudService {
         })
     }
 
+    #[cfg(test)]
     pub(crate) fn resolve_catalog_scope(locale: &str) -> CloudCatalogScope {
+        Self::resolve_catalog_scope_for_preferences("", locale)
+    }
+
+    /// 统一解析游戏查询语言：优先采用 `preferred_game_language`，未指定时再跟随应用 `locale`。
+    pub(crate) fn resolve_catalog_scope_for_preferences(
+        preferred_game_language: &str,
+        locale: &str,
+    ) -> CloudCatalogScope {
+        let normalized_preferred = normalize_query_language(preferred_game_language);
+        let language = normalized_preferred.unwrap_or_else(|| {
+            let lower = locale.trim().replace('_', "-").to_ascii_lowercase();
+            if lower.starts_with("zh-tw")
+                || lower.starts_with("zh-hk")
+                || lower.starts_with("zh-mo")
+                || lower.starts_with("zh-hant")
+            {
+                "zh-TW".to_string()
+            } else if lower.starts_with("zh") {
+                "zh-CN".to_string()
+            } else {
+                "en-US".to_string()
+            }
+        });
         CloudCatalogScope {
             market: XCLOUD_CATALOG_DEFAULT_MARKET.to_string(),
-            language: if locale.trim().to_ascii_lowercase().starts_with("zh") {
-                "zh-TW"
-            } else {
-                "en-US"
-            }
-            .to_string(),
+            language,
         }
     }
+}
+
+fn normalize_query_language(value: &str) -> Option<String> {
+    let trimmed = value.trim().replace('_', "-");
+    if trimmed.is_empty()
+        || trimmed.len() > 35
+        || !trimmed
+            .bytes()
+            .all(|byte| byte.is_ascii_alphanumeric() || byte == b'-')
+    {
+        return None;
+    }
+    Some(trimmed)
 }
 
 #[derive(Debug, Clone)]
@@ -562,16 +594,21 @@ mod tests {
     }
 
     #[test]
-    fn catalog_scope_uses_application_locale() {
-        for (locale, language) in [
-            ("zh", "zh-TW"),
-            ("zh-CN", "zh-TW"),
-            (" ZH_tw ", "zh-TW"),
-            ("en", "en-US"),
-            ("en-GB", "en-US"),
-            ("", "en-US"),
+    fn catalog_scope_uses_preferred_game_language_before_application_locale() {
+        for (preferred, locale, language) in [
+            ("zh-CN", "en", "zh-CN"),
+            ("zh-TW", "en", "zh-TW"),
+            ("ja-JP", "zh-CN", "ja-JP"),
+            ("en-GB", "zh", "en-GB"),
+            (" ZH_cn ", "en", "ZH-cn"),
+            ("", "zh", "zh-CN"),
+            ("", "zh-CN", "zh-CN"),
+            ("", " ZH_tw ", "zh-TW"),
+            ("", "en", "en-US"),
+            ("", "en-GB", "en-US"),
+            ("", "", "en-US"),
         ] {
-            let scope = XcloudService::resolve_catalog_scope(locale);
+            let scope = XcloudService::resolve_catalog_scope_for_preferences(preferred, locale);
             assert_eq!(scope.language, language);
             assert_eq!(scope.market, "US");
         }
@@ -621,7 +658,7 @@ mod tests {
             .resolve_cache_scope(&session, &XcloudService::resolve_catalog_scope("zh"))
             .unwrap();
         assert_eq!(chinese_scope.account_id, scope.account_id);
-        assert_eq!(chinese_scope.language, "zh-TW");
+        assert_eq!(chinese_scope.language, "zh-CN");
         assert_ne!(
             DataCacheRepository::scoped_cache_key(&scope),
             DataCacheRepository::scoped_cache_key(&chinese_scope)

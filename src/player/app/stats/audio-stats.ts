@@ -1,4 +1,4 @@
-import type { BrowserAudioStatsDelta, BrowserAudioStatsSummary, BrowserWebRtcStatsSample } from '../../domain/stats'
+import type { BrowserAudioRecoveryWindow, BrowserAudioStatsDelta, BrowserAudioStatsSummary, BrowserWebRtcStatsSample } from '../../domain/stats'
 
 const finite = (value: number | undefined) => value !== undefined && Number.isFinite(value) && value >= 0 ? value : undefined
 const fields = [
@@ -76,5 +76,47 @@ export function summarizeAudioStats(sample: BrowserWebRtcStatsSample): BrowserAu
     playoutDeltaMs: comparablePlayout ? audioPlayout - videoPlayout : undefined,
     playoutEstimateState: comparablePlayout ? 'available' : 'unavailable',
     resetReason: sample.audioDeltaResetReason,
+  }
+}
+
+/** 监督维持1Hz；资格窗口聚合已有采样，保留相邻消费之间的补偿峰。 */
+export class AudioRecoveryWindow {
+  private samples: Array<{ atMs: number, coverageMs: number, received: number, concealed: number }> = []
+
+  reset(): void {
+    this.samples = []
+  }
+
+  observe(sample: BrowserWebRtcStatsSample): BrowserAudioRecoveryWindow {
+    const delta = sample.audioDelta
+    const received = finite(delta?.totalSamplesReceivedDelta)
+    const concealed = finite(delta?.concealedSamplesDelta)
+    if (!sample.inboundAudio || sample.audioDeltaResetReason || !delta
+      || !Number.isFinite(sample.sampledAtMs) || !Number.isFinite(delta.elapsedMs) || delta.elapsedMs <= 0 || delta.elapsedMs > 1500
+      || received === undefined || received <= 0 || concealed === undefined || concealed > received) {
+      this.reset()
+      return this.snapshot()
+    }
+    const last = this.samples.at(-1)
+    if (last && sample.sampledAtMs <= last.atMs) {
+      if (sample.sampledAtMs < last.atMs)
+        this.reset()
+      return this.snapshot()
+    }
+    this.samples.push({ atMs: sample.sampledAtMs, coverageMs: delta.elapsedMs, received, concealed })
+    // 首窗保留与最近1秒相交的完整差分，通常4–5条，硬上限32条。
+    this.samples = this.samples.filter(item => item.atMs > sample.sampledAtMs - 1000).slice(-32)
+    return this.snapshot()
+  }
+
+  private snapshot(): BrowserAudioRecoveryWindow {
+    const received = this.samples.reduce((sum, item) => sum + item.received, 0)
+    return {
+      coverageMs: this.samples.reduce((sum, item) => sum + item.coverageMs, 0),
+      sampleCount: this.samples.length,
+      maxSampleGapMs: Math.max(0, ...this.samples.map(item => item.coverageMs)),
+      concealedRatio: received > 0 ? this.samples.reduce((sum, item) => sum + item.concealed, 0) / received : undefined,
+      maxConcealedRatio: received > 0 ? Math.max(...this.samples.map(item => item.concealed / item.received)) : undefined,
+    }
   }
 }

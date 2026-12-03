@@ -118,14 +118,23 @@ impl DataService {
         Fut: std::future::Future<Output = Result<T, xbox_webapi::WebApiError>> + Send,
     {
         let started = std::time::Instant::now();
+        let language = self
+            .catalog_scope()
+            .map(|scope| scope.language)
+            .unwrap_or_else(|_| "en-US".to_string());
         let request = &request;
         let result = self
             .session_resolver
-            .run_query(|session| async move {
-                let ctx =
-                    PersonalService::context(&session, target, self.runtime_trace.clone()).await?;
-                let data = request(ctx.clone()).await?;
-                Ok(ctx.wrap(data))
+            .run_query(|session| {
+                let language = language.clone();
+                async move {
+                    let ctx =
+                        PersonalService::context(&session, target, self.runtime_trace.clone())
+                            .await?
+                            .with_language(language);
+                    let data = request(ctx.clone()).await?;
+                    Ok(ctx.wrap(data))
+                }
             })
             .await;
         self.record_http_result(operation, started, result.as_ref().err());
@@ -174,12 +183,20 @@ impl DataService {
     fn catalog_scope_for(
         config_provider: &ConfigProviderRef,
     ) -> Result<xbox_cloud_catalog_flow::CloudCatalogScope, DataError> {
-        let config = config_provider.get_by_keys(&["locale".to_owned()])?;
+        let config = config_provider
+            .get_by_keys(&["preferred_game_language".to_owned(), "locale".to_owned()])?;
+        let preferred_game_language = config
+            .get("preferred_game_language")
+            .and_then(|value| value.as_str())
+            .unwrap_or("");
         let locale = config
             .get("locale")
             .and_then(|value| value.as_str())
             .unwrap_or("en");
-        Ok(XcloudService::resolve_catalog_scope(locale))
+        Ok(XcloudService::resolve_catalog_scope_for_preferences(
+            preferred_game_language,
+            locale,
+        ))
     }
 
     async fn resolve_xcloud_catalog_context(
@@ -777,11 +794,21 @@ impl DataProvider for DataService {
         language: String,
     ) -> Result<DataQuery<LibraryPage<LibraryAchievement>>, DataError> {
         self.personal_query("achievements", target.as_deref(), |ctx| {
-            let (title, continuation, language) =
+            let (title, continuation, fallback_language) =
                 (title.clone(), continuation.clone(), language.clone());
             async move {
-                PersonalService::achievements(&ctx, &title, continuation.as_deref(), &language)
-                    .await
+                let effective_language = if !ctx.language.trim().is_empty() {
+                    ctx.language.as_str()
+                } else {
+                    fallback_language.as_str()
+                };
+                PersonalService::achievements(
+                    &ctx,
+                    &title,
+                    continuation.as_deref(),
+                    effective_language,
+                )
+                .await
             }
         })
         .await

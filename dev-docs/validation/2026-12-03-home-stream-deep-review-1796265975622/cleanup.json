@@ -1,0 +1,33 @@
+{
+  "date": "2026-12-03",
+  "processesEnded": true,
+  "confirmationMethod": "all commands returned final exit codes; no background process created",
+  "removedRoot": "/private/tmp/xbxrc-home-deep-1796265975622-r1-12dngp77",
+  "removedFiles": [
+    {
+      "path": "/private/tmp/xbxrc-home-deep-1796265975622-r1-12dngp77/analyze_home.py",
+      "bytes": 8847
+    },
+    {
+      "path": "/private/tmp/xbxrc-home-deep-1796265975622-r1-12dngp77/manifest.json",
+      "bytes": 388
+    },
+    {
+      "path": "/private/tmp/xbxrc-home-deep-1796265975622-r1-12dngp77/trace.jsonl",
+      "bytes": 11271513
+    },
+    {
+      "path": "/private/tmp/xbxrc-home-deep-1796265975622-r1-12dngp77/home-deep-facts.json",
+      "bytes": 334677
+    }
+  ],
+  "removedBytes": 11615425,
+  "rootAbsent": true,
+  "freeBytesBefore": 74547200000,
+  "freeBytesAfter": 74547200000,
+  "preserved": [
+    "previous frozen archive and original trace",
+    "new Home facts, report and smoke checks",
+    "existing shared caches and other task artifacts"
+  ]
+}

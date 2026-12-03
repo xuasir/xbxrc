@@ -1,0 +1,28 @@
+{
+  "temporaryRoot": "/private/tmp/xbxrc-home-audio-1796265975622-r1-6a1yv38f",
+  "sourceArchive": "/Users/guo.xu/Documents/code/games/xbxrc/dev-docs/validation/2026-12-03-pc-log-review-1796265975622/trace.jsonl.gz",
+  "sourceSha256": "b12e2b806d4fd56a5ec02423f9f27fa74e51252650c7515a2e27ebf1b892c9cb",
+  "head": "78c181d724cc4c8305051bcc934d27acf263452c",
+  "indexSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "auditedSourceSha256": {
+    "crates/xbox-streaming/src/session/recovery/audio.rs": "89cb0e97367833b153f6c45d2457844424160a50cac4429fcc49e23af8683945",
+    "crates/xbox-streaming/src/session/recovery/audio.test.rs": "260b509ae39e9f0e2caf1ca791d6cb4c6df3b2977bbc9259af11505b0dd78551",
+    "crates/xbox-streaming/src/session/recovery/supervision.rs": "f49039293b4929a3b1d35beb5402ef5a9e0ada913a8263a9df4f052f363a4a8f",
+    "crates/xbox-streaming/src/session/recovery/quality.rs": "ba947448d53925ba046b2fa580b340d6c4857f635a8d16493452d758768b80d2",
+    "src/player/infra/webrtc/audio-buffer-target.ts": "7ae9d51565ddfe3824ba8a74f872f0194de3e99e45f20f85a57a8d657e8eea54",
+    "src/player/app/stats/audio-stats.ts": "0c5e349b515ade7fb9f9df747ea8f6e091f7414fd15cc4985c176cb69a8134b5",
+    "src/player/app/media/AudioEffectsService.ts": "0525b1a2ebe8f4e9420cedaed591cdd7cf6b3b2166a6d12a5d7bffbde5ada3a3",
+    "src/player/app/media/MediaService.ts": "195717826dfc36fa4d76533a7f3a08e0a673b1e66f019615c07e2dc4e31a4287",
+    "src/player/app/session/SessionService.ts": "73fce2bfdc0ff8dfb70578d0f84b39fabb51a5d3fe3188b32148ee2d0d0288ac",
+    "src/streaming/runtime/browser-runtime.ts": "1188c6b2ff6e6f876d88f4570af5c242faf288110a128103966147d7cfdb9866",
+    "src/player/app/media/PlaybackService.ts": "d505ae210711804bb34a738f0d59e19bae5cac4b5ee9085fc45642f60775c9d7"
+  },
+  "evidenceDirectory": "/Users/guo.xu/Documents/code/games/xbxrc/dev-docs/validation/2026-12-03-home-audio-deep-review-1796265975622",
+  "temporaryInventory": [
+    "/private/tmp/xbxrc-home-audio-1796265975622-r1-6a1yv38f/analysis-summary.json",
+    "/private/tmp/xbxrc-home-audio-1796265975622-r1-6a1yv38f/audio-facts.json",
+    "/private/tmp/xbxrc-home-audio-1796265975622-r1-6a1yv38f/manifest.json",
+    "/private/tmp/xbxrc-home-audio-1796265975622-r1-6a1yv38f/trace.jsonl",
+    "/private/tmp/xbxrc-home-audio-1796265975622-r1-6a1yv38f/analyze_audio.py"
+  ]
+}

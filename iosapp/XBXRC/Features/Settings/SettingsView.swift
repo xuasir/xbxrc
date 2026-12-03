@@ -43,33 +43,16 @@ struct AppearanceSettingsView: View {
     var body: some View {
         AppSettingsForm {
             Section {
-                AppSettingsPicker(
-                    "应用外观", selection: $settingsStore.appearanceMode,
-                    selectedTitle: settingsStore.appearanceMode.title
-                ) {
-                    ForEach(AppAppearanceMode.allCases) { mode in
-                        Text(LocalizedStringKey(mode.title)).tag(mode)
-                    }
-                }
-                .appSettingsHint("跟随系统外观，立即生效并保存", identifier: "appearance-theme")
-            } header: {
-                Text("外观")
-            }
-
-            Section {
                 ForEach(AppIconPreset.allCases) { preset in
                     Button {
                         applyIcon(preset)
                     } label: {
                         HStack(spacing: 12) {
-                            Image(systemName: preset.systemImage)
-                                .appFont(.title, weight: .semibold)
-                                .foregroundStyle(AppThemePalette.brand)
-                                .frame(width: 28)
+                            AppIconPreviewTile(preset: preset)
 
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(LocalizedStringKey(preset.title))
-                                    .foregroundStyle(.primary)
+                                    .foregroundStyle(AppThemePalette.textPrimary)
                                 Text(LocalizedStringKey(preset.description))
                                     .appFont(.caption, weight: .regular)
                                     .foregroundStyle(AppThemePalette.textSecondary)
@@ -81,9 +64,10 @@ struct AppearanceSettingsView: View {
                                     .controlSize(.small)
                             } else if settingsStore.appIconPreset == preset {
                                 Image(systemName: "checkmark.circle.fill")
-                                    .foregroundStyle(AppThemePalette.brand)
+                                    .foregroundStyle(AppThemePalette.brandAccent)
                             }
                         }
+                        .padding(.vertical, 4)
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(AppSettingsRowButtonStyle(inset: 16))
@@ -96,7 +80,7 @@ struct AppearanceSettingsView: View {
         }
         .scrollContentBackground(.hidden)
         .appThemeCanvas()
-        .appPageToolbar("外观与图标")
+        .appPageToolbar("应用图标")
         .alert(
             "设置操作失败",
             isPresented: Binding(
@@ -124,6 +108,51 @@ struct AppearanceSettingsView: View {
             applyingIcon = nil
             isApplyingIcon = false
         }
+    }
+}
+
+private struct AppIconPreviewTile: View {
+    let preset: AppIconPreset
+
+    private var backgroundColors: [Color] {
+        switch preset {
+        case .default:
+            [Color(red: 0x00 / 255, green: 0x87 / 255, blue: 0x46 / 255),
+             Color(red: 0x00 / 255, green: 0x5E / 255, blue: 0x2E / 255)]
+        case .forest:
+            [Color(red: 0x2F / 255, green: 0x52 / 255, blue: 0x41 / 255),
+             Color(red: 0x1D / 255, green: 0x35 / 255, blue: 0x2A / 255)]
+        case .midnight:
+            [Color(red: 0x1D / 255, green: 0x22 / 255, blue: 0x28 / 255),
+             Color(red: 0x0D / 255, green: 0x10 / 255, blue: 0x13 / 255)]
+        }
+    }
+
+    private var glyphColor: Color {
+        switch preset {
+        case .default: .white
+        case .forest, .midnight: Color(red: 0x2B / 255, green: 0xC2 / 255, blue: 0x4A / 255)
+        }
+    }
+
+    var body: some View {
+        ZStack {
+            LinearGradient(
+                colors: backgroundColors, startPoint: .topLeading, endPoint: .bottomTrailing)
+            Image("XboxLogo")
+                .renderingMode(.template)
+                .resizable()
+                .scaledToFit()
+                .frame(width: 22, height: 22)
+                .foregroundStyle(glyphColor)
+        }
+        .frame(width: 40, height: 40)
+        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+        .overlay {
+            RoundedRectangle(cornerRadius: 10, style: .continuous)
+                .strokeBorder(.white.opacity(0.16), lineWidth: 0.75)
+        }
+        .accessibilityHidden(true)
     }
 }
 
@@ -213,16 +242,21 @@ struct DiagnosticsSettingsView: View {
                     }
                 }
 
-                AppSettingsActionButton("导出当前 Trace", systemImage: "square.and.arrow.up") {
+                AppSettingsActionButton(
+                    isPreparingTraceExport ? "正在导出当前 Trace…" : "导出当前 Trace",
+                    systemImage: "square.and.arrow.up"
+                ) {
                     prepareTraceExport(allFiles: false)
                 }
                 .disabled(isPreparingTraceExport)
 
-                AppSettingsActionButton("导出全部 Trace", systemImage: "archivebox") {
+                AppSettingsActionButton(
+                    isPreparingTraceExport ? "正在导出全部 Trace…" : "导出全部 Trace",
+                    systemImage: "archivebox"
+                ) {
                     prepareTraceExport(allFiles: true)
                 }
                 .disabled(isPreparingTraceExport)
-
                 AppSettingsActionButton("清理 Trace", systemImage: "trash", role: .destructive) {
                     showsTraceClearConfirmation = true
                 }
@@ -235,10 +269,17 @@ struct DiagnosticsSettingsView: View {
         }
         .onChange(of: lightweight) { _, value in IOSRuntimeTrace.setLightweight(value) }
         .task {
+            records = await IOSRuntimeTrace.diagnosticRecords()
+            now = Date()
+        }
+        .task(id: activeRecord?.id) {
+            guard activeRecord != nil else { return }
             while !Task.isCancelled {
-                records = await IOSRuntimeTrace.diagnosticRecords()
-                now = Date()
                 try? await Task.sleep(for: .seconds(1))
+                guard !Task.isCancelled else { return }
+                now = Date()
+                records = await IOSRuntimeTrace.diagnosticRecords()
+                if activeRecord == nil { break }
             }
         }
         .confirmationDialog(

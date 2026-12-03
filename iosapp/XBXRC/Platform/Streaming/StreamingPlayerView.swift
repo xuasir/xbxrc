@@ -56,12 +56,12 @@ struct StreamingPlayerView: View {
                     if case .failed = playerState {
                         Image(systemName: "exclamationmark.triangle.fill")
                             .font(.largeTitle)
-                            .foregroundStyle(.orange)
+                            .foregroundStyle(AppThemePalette.warning)
                     } else {
                         ProgressView().controlSize(.large).tint(.white)
                     }
                     Text(LocalizedStringKey(statusText))
-                        .font(.headline)
+                        .appFont(.section, weight: .semibold)
                         .foregroundStyle(.white)
                         .multilineTextAlignment(.center)
                         .padding(.horizontal, 28)
@@ -83,15 +83,36 @@ struct StreamingPlayerView: View {
                             .multilineTextAlignment(.center).padding(.horizontal, 28)
                     }
                     if store.canRetry {
-                        Button("重新连接") { store.retry() }
-                            .buttonStyle(.borderedProminent).tint(AppThemePalette.brand)
+                        Button {
+                            store.retry()
+                        } label: {
+                            Text("重新连接")
+                                .appFont(.body, weight: .semibold)
+                                .foregroundStyle(AppThemePalette.onBrand)
+                                .padding(.horizontal, 20)
+                                .frame(minWidth: 132, minHeight: 44)
+                                .background(
+                                    AppThemePalette.brand,
+                                    in: RoundedRectangle(cornerRadius: AppLayoutPolicy.rowRadius))
+                        }
+                        .buttonStyle(.plain)
                     }
                     if playerState.isWaitingForConnection {
-                        Button(
-                            LocalizedStringKey(
-                                startupProgress?.totalWaitSeconds != nil ? "取消排队" : "取消连接")
-                        ) { store.stop() }
-                        .buttonStyle(.bordered).tint(.white)
+                        Button {
+                            store.stop()
+                        } label: {
+                            Text(
+                                LocalizedStringKey(
+                                    startupProgress?.totalWaitSeconds != nil ? "取消排队" : "取消连接")
+                            )
+                            .appFont(.body, weight: .medium)
+                            .foregroundStyle(.white)
+                            .padding(.horizontal, 20)
+                            .frame(minWidth: 132, minHeight: 44)
+                            .appSurface(
+                                radius: AppLayoutPolicy.rowRadius, prominent: true, forceDark: true)
+                        }
+                        .buttonStyle(.plain)
                         .accessibilityIdentifier("streaming.cancel-connection")
                     }
                 }

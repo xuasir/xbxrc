@@ -41,4 +41,14 @@ describe('catalog index query and incremental normalization', () => {
     expect(empty.orders.name).toEqual([])
     expect(empty.byId.size).toBe(0)
   })
+  it('supports popular and leaving sort orders', async () => {
+    const titles = [
+      { ...title(0), productId: 'P0', name: 'Alpha', popularRank: 2, leavingRank: null },
+      { ...title(1), productId: 'P1', name: 'Beta', popularRank: 1, leavingRank: 2 },
+      { ...title(2), productId: 'P2', name: 'Gamma', popularRank: null, leavingRank: 1 },
+    ]
+    const index = (await buildCatalogIndex(titles))!
+    expect((await queryCatalogIndex(index, '', '', 'popular'))?.map(item => item.productId)).toEqual(['P1', 'P0', 'P2'])
+    expect((await queryCatalogIndex(index, '', '', 'leaving'))?.map(item => item.productId)).toEqual(['P2', 'P1', 'P0'])
+  })
 })

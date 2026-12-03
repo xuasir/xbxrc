@@ -3,6 +3,7 @@ type BufferedReceiver = RTCRtpReceiver & { jitterBufferTarget: number | null }
 export interface AudioBufferTargetResult {
   status: 'applied' | 'unsupported' | 'failed'
   targetMs?: number | null
+  previousTargetMs?: number | null
 }
 
 /** 标准receiver提示只修改现有接收器，原值随接收器归属保存并在退出时恢复。 */
@@ -33,7 +34,7 @@ export class AudioBufferTargetController {
       this.originals.set(receiver, this.originals.has(receiver) ? this.originals.get(receiver)! : previous)
       receiver.jitterBufferTarget = targetMs
       if (receiver.jitterBufferTarget === targetMs)
-        return { status: 'applied', targetMs }
+        return { status: 'applied', targetMs, previousTargetMs: previous }
     }
     catch { /* 提示拒绝时恢复原值，播放生命周期继续由现有媒体栈推进。 */ }
     try {
@@ -47,16 +48,24 @@ export class AudioBufferTargetController {
 
   restore(): AudioBufferTargetResult {
     let status: AudioBufferTargetResult['status'] = 'applied'
+    let targetMs: number | null | undefined
+    let previousTargetMs: number | null | undefined
+    const singleReceiver = this.originals.size === 1
     for (const [receiver, original] of this.originals) {
       try {
+        const previous = receiver.jitterBufferTarget
         receiver.jitterBufferTarget = original
         if (receiver.jitterBufferTarget !== original)
           throw new Error('audioBufferTargetRestoreRejected')
+        if (singleReceiver) {
+          targetMs = receiver.jitterBufferTarget
+          previousTargetMs = previous
+        }
         this.originals.delete(receiver)
       }
       catch { status = 'failed' }
     }
-    return { status }
+    return { status, targetMs, previousTargetMs }
   }
 
   private receiver(trackId: string | undefined): BufferedReceiver | undefined {

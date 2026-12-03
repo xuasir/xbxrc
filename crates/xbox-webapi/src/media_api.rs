@@ -1,10 +1,13 @@
 use crate::{parse_media_page, HttpTransport, LibraryMedia, LibraryPage, MediaKind, WebApiError};
 use serde_json::json;
 
+const DEFAULT_ACCEPT_LANGUAGE: &str = "en-US";
+
 pub struct MediaApi {
     transport: HttpTransport,
     uhs: String,
     token: String,
+    accept_language: String,
 }
 impl MediaApi {
     pub fn new(uhs: String, token: String) -> Self {
@@ -12,7 +15,18 @@ impl MediaApi {
             transport: HttpTransport::for_queries(),
             uhs,
             token,
+            accept_language: DEFAULT_ACCEPT_LANGUAGE.to_string(),
         }
+    }
+    pub fn with_accept_language(mut self, language: impl Into<String>) -> Self {
+        let language = language.into();
+        let trimmed = language.trim();
+        self.accept_language = if trimmed.is_empty() {
+            DEFAULT_ACCEPT_LANGUAGE.to_string()
+        } else {
+            trimmed.to_string()
+        };
+        self
     }
     pub async fn search(
         &self,
@@ -26,6 +40,7 @@ impl MediaApi {
                 "Authorization",
                 &format!("XBL3.0 x={};{}", self.uhs, self.token),
             ),
+            ("Accept-Language", &self.accept_language),
             ("Accept", "application/json"),
             ("Content-Type", "application/json"),
             ("x-xbl-contract-version", "3"),

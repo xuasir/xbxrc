@@ -74,7 +74,7 @@ import {
   applyBrowserVideoDisplay,
 } from './browser-video-display'
 import { createConnectionRecoveryCoordinator } from './connection-recovery'
-import { compactAudio } from './playback-health'
+import { compactAudio, compactAudioBufferObservation, compactAudioBufferRecovery } from './playback-health'
 import { observeRenderState } from './render-state'
 import { createSerialOperationQueue } from './serial-operation'
 
@@ -2076,7 +2076,7 @@ export function createBrowserRuntime(options: {
           qualitySupported: assertClient().getRemoteVideoBitrateCapKbps() !== undefined,
           qualityCompletion,
           audioObservation: audio?.supported && latestWebRtcSample?.inboundAudio
-            ? { identity: audioIdentity!, generation: stats.audioPlayback?.generation ?? 0, sampledAtMs: Math.floor(audio.sampledAtMs), coverageMs: Math.floor(audio.coverageMs), ready: stats.audioPlayback?.state === 'ready', progress: audio.progressObserved === true, hintSupported: audioTarget?.supported === true, bufferMs: audio.jitterBufferMs, targetMs: audio.jitterBufferTargetMs, minimumMs: audio.jitterBufferMinimumMs, concealedRatio: audio.concealedRatio }
+            ? { identity: audioIdentity!, generation: stats.audioPlayback?.generation ?? 0, sampledAtMs: Math.floor(audio.sampledAtMs), coverageMs: Math.floor(audio.coverageMs), ready: stats.audioPlayback?.state === 'ready', progress: audio.progressObserved === true, hintSupported: audioTarget?.supported === true, bufferMs: audio.jitterBufferMs, targetMs: audio.jitterBufferTargetMs, minimumMs: audio.jitterBufferMinimumMs, concealedRatio: audio.concealedRatio, window: audio.recoveryWindow ? { ...audio.recoveryWindow, coverageMs: Math.floor(audio.recoveryWindow.coverageMs), maxSampleGapMs: Math.floor(audio.recoveryWindow.maxSampleGapMs) } : undefined }
             : undefined,
           audioBufferCompletion: audioCompletion,
           probe: probe ? { ...probe, startedAtMs: Math.floor(probe.startedAtMs), observeMs: Math.floor(probe.observeMs), requiredObserveMs: Math.floor(probe.requiredObserveMs) } : undefined,
@@ -2105,12 +2105,14 @@ export function createBrowserRuntime(options: {
       const current = audioAction.kind === 'restore' || (decision.fresh && !document.hidden && latestWebRtcSample?.inboundAudio?.id === audioIdentity && currentTarget?.trackId === audioTarget?.trackId && currentTarget?.supported === true)
       const result = current ? client?.applyAudioBufferTarget?.(audioAction.kind, audioAction.targetMs ?? 40) : undefined
       audioBufferCompletion = { id: audioAction.id, result: result?.status ?? 'unsupported', identity: audioBufferRecovery?.identity ?? audioIdentity ?? '', generation: audioBufferRecovery?.generation ?? 0 }
-      recordRuntimeTraceEvent('audioPlaybackStateObserved', () => ({ state: stats.audioPlayback?.state, audioGeneration: audioBufferRecovery?.generation, bufferRecoveryPhase: audioBufferRecovery?.phase, bufferRecoveryEffect: audioBufferRecovery?.effect, bufferAction: audioAction.kind, bufferActionId: audioAction.id, bufferHintSupported: currentTarget?.supported, bufferHintTargetMs: result?.targetMs, bufferActionResult: audioBufferCompletion?.result, observedAtMs: now }))
+      recordRuntimeTraceEvent('audioPlaybackStateObserved', () => ({ ...compactAudioBufferObservation(stats, 'action', runtimeTrace.snapshot().profile === 'dev'), audioGeneration: audioBufferRecovery?.generation, ...compactAudioBufferRecovery(audioBufferRecovery), bufferAction: audioAction.kind, bufferActionId: audioAction.id, bufferHintSupported: currentTarget?.supported, bufferHintTargetMs: result?.targetMs, bufferHintPreviousTargetMs: result?.previousTargetMs, bufferActionResult: audioBufferCompletion?.result, observedAtMs: now }))
     }
-    const audioDigest = JSON.stringify([audioBufferRecovery?.phase, audioBufferRecovery?.effect, audioBufferRecovery?.generation])
+    // 当前阶段由健康桶的buffer/target取证，详细事件只跟随决策及效果变化。
+    const audioDigest = JSON.stringify([audioBufferRecovery?.effect, audioBufferRecovery?.generation, audioBufferRecovery?.reason, audioBufferRecovery?.attemptCount, audioBufferRecovery?.retryArmed])
     if (audio?.supported && audioDigest !== audioBufferDigest) {
       audioBufferDigest = audioDigest
-      recordRuntimeTraceEvent('audioPlaybackStateObserved', () => ({ ...compactAudio(stats), bufferRecoveryPhase: audioBufferRecovery?.phase, bufferRecoveryEffect: audioBufferRecovery?.effect, bufferHintSupported: audioTarget?.supported, observedAtMs: now }))
+      if (!audioAction)
+        recordRuntimeTraceEvent('audioPlaybackStateObserved', () => ({ ...compactAudioBufferObservation(stats, 'decision', runtimeTrace.snapshot().profile === 'dev'), ...compactAudioBufferRecovery(audioBufferRecovery), bufferHintSupported: audioTarget?.supported, observedAtMs: now }))
     }
     if (decision.probeEffect && pendingActionEffectProbe === probe)
       finishRecoveryProbe({ ...decision.probeEffect, score: decision.probeEffect.score ?? undefined }, now, stats)

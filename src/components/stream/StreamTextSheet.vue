@@ -172,6 +172,7 @@ onBeforeUnmount(() => {
   background: var(--ui-surface-overlay);
   border: 1px solid var(--ui-border-subtle);
   border-radius: var(--ui-radius-panel);
+  box-shadow: var(--ui-shadow-overlay);
   display: flex;
   flex-direction: column;
   color: var(--ui-page-text);
@@ -214,9 +215,9 @@ onBeforeUnmount(() => {
   width: 100%;
   padding: 16px;
   height: 56px;
-  border: 2px solid var(--ui-border-subtle);
+  border: 1px solid var(--ui-border-hover);
   border-radius: var(--ui-radius-md);
-  background: var(--color-state-hover);
+  background: var(--ui-settings-choice-bg);
   color: var(--ui-page-text);
   font-size: 16px;
   transition: all var(--ui-motion-fast);
@@ -224,8 +225,9 @@ onBeforeUnmount(() => {
 
 .stream-text-sheet__panel :deep(.stream-text-sheet__input:focus-visible) { outline: none; }
 .stream-text-sheet__panel :deep(.stream-text-sheet__input[data-focused='true']) {
-  background: var(--color-focus-bg);
-  color: var(--ui-focus-text);
+  border-color: var(--ui-border-focus);
+  background: var(--ui-surface-panel-strong);
+  color: var(--ui-page-text);
 }
 
 .stream-text-sheet__actions {
@@ -235,12 +237,12 @@ onBeforeUnmount(() => {
 }
 
 .stream-text-sheet__action {
-  --focus-ring-border-width: 0px;
+  --focus-ring-border-width: 1px;
   flex: 1;
   padding: 14px;
-  border: 0;
+  border: 1px solid var(--ui-border-subtle);
   border-radius: var(--ui-radius-md);
-  background: var(--color-focus-bg);
+  background: var(--ui-settings-choice-bg);
   color: var(--ui-page-text);
   font-size: 16px;
   font-weight: 700;
@@ -248,18 +250,31 @@ onBeforeUnmount(() => {
   transition: all var(--ui-motion-fast);
 }
 
+.stream-text-sheet__action:hover:not(:disabled) {
+  background: var(--ui-material-hover);
+  border-color: var(--ui-border-hover);
+}
+
 .stream-text-sheet__action--primary {
+  border-color: transparent;
   background: var(--brand-primary);
+  color: var(--brand-on-primary);
+}
+
+.stream-text-sheet__action--primary:hover:not(:disabled) {
+  background: var(--brand-primary-strong);
+  border-color: transparent;
 }
 
 .stream-text-sheet__action[data-focused='true'] {
-  background: var(--color-focus-bg-strong);
+  background: var(--ui-material-selected);
   color: var(--ui-focus-text);
   box-shadow: var(--shadow-xbox-focus);
 }
 
 .stream-text-sheet__action--primary[data-focused='true'] {
   background: var(--brand-primary-strong);
+  color: var(--brand-on-primary);
 }
 
 .stream-text-sheet__action:disabled {

@@ -30,6 +30,8 @@ export function createBrowserPlaybackTrace(input: {
   let collectingAtMs = 0
   let healthSequence = 0
   let lastSupplyAnomaly = ''
+  let lastDecodedSupplyAtMs = -Infinity
+  let lastDecodedSupplyIdentity = ''
   let observationEpoch = 0
   let healthRecords = 0
   let validRecords = 0
@@ -75,7 +77,9 @@ export function createBrowserPlaybackTrace(input: {
     if (!active || !input.enabled())
       return
     const facts = input.facts()
-    const stamp = JSON.stringify([facts.configuration, facts.capabilities, input.trace().profile, latest?.sample.peerGeneration, latest?.stats.statsVideoGeneration, latest?.stats.rendererGeneration, facts.visibility])
+    const profile = input.trace().profile
+    const audioWindow = Boolean(latest?.stats.audioStats?.recoveryWindow)
+    const stamp = JSON.stringify([facts.configuration, facts.capabilities, profile, latest?.sample.peerGeneration, latest?.stats.statsVideoGeneration, latest?.stats.rendererGeneration, facts.visibility, audioWindow])
     if (stamp === lastManifest)
       return
     lastManifest = stamp
@@ -88,7 +92,7 @@ export function createBrowserPlaybackTrace(input: {
       peerGeneration: latest?.sample.peerGeneration,
       videoGeneration: latest?.stats.statsVideoGeneration,
       rendererGeneration: latest?.stats.rendererGeneration,
-      cadence: { collectionMs: 250, healthMs: 1000, checkpointMs: 30000, anomalyMs: 250 },
+      cadence: { collectionMs: 250, healthMs: 1000, checkpointMs: 30000, anomalyMs: 250, decodedSupplyMs: profile === 'production' && audioWindow ? 2000 : 1000 },
       clock: { monotonicMs: measured(now(), 1), wallTimeMs: Date.now(), timeOriginMs: measured(performance.timeOrigin, 1) },
     })
   }
@@ -96,9 +100,16 @@ export function createBrowserPlaybackTrace(input: {
   function publishHealth(at: number, partial = false): void {
     // 运输压力取窗口入口快照；本轮入队峰值和最终计数继续由运输账本留证。
     const traceState = input.trace()
-    if (latest?.stats.rendererDecodedFrameSupply)
-      emit('decodedFrameSupplyObserved', compactDecodedSupply(latest.stats))
     const supply = latest?.stats.rendererDecodedFrameSupply
+    const supplyIdentity = `${latest?.sample.peerGeneration}:${latest?.stats.rendererGeneration}:${latest?.stats.rendererExecution?.scope?.readerGeneration}`
+    // 音频完整窗加入生产健康后，Reader详情按2秒采样；1秒帧供给delta与异常证据继续推进。
+    const supplyIntervalMs = traceState.profile === 'production' && latest?.stats.audioStats?.recoveryWindow ? 2000 : 1000
+    if (supply && (supplyIdentity !== lastDecodedSupplyIdentity || at - lastDecodedSupplyAtMs >= supplyIntervalMs)) {
+      if (emit('decodedFrameSupplyObserved', compactDecodedSupply(latest!.stats))) {
+        lastDecodedSupplyAtMs = at
+        lastDecodedSupplyIdentity = supplyIdentity
+      }
+    }
     const anomaly = supply?.diagnostics?.samples.at(-1)
     const stamp = `${latest?.stats.rendererGeneration}:${anomaly?.sequence}`
     if (anomaly && stamp !== lastSupplyAnomaly) {
@@ -337,6 +348,8 @@ export function createBrowserPlaybackTrace(input: {
       latest = undefined
       healthSequence = healthRecords = validRecords = validMs = totalWindowMs = maxSampleGapMs = resets = 0
       lastSupplyAnomaly = ''
+      lastDecodedSupplyAtMs = -Infinity
+      lastDecodedSupplyIdentity = ''
       ring.length = 0
       lastCounters.clear()
       COUNTERS.forEach(counter => delete totals[counter])

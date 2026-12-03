@@ -7,9 +7,9 @@ describe('standard audio receiver buffer target', () => {
     const other = { track: { id: 'other', kind: 'audio', readyState: 'live' }, jitterBufferTarget: 100 } as unknown as typeof receiver
     const controller = new AudioBufferTargetController(() => [other, receiver])
     expect(controller.snapshot('selected')).toEqual({ supported: true, targetMs: null, trackId: 'selected' })
-    expect(controller.set(40, 'selected')).toEqual({ status: 'applied', targetMs: 40 })
+    expect(controller.set(40, 'selected')).toEqual({ status: 'applied', targetMs: 40, previousTargetMs: null })
     expect(other.jitterBufferTarget).toBe(100)
-    expect(controller.restore().status).toBe('applied')
+    expect(controller.restore()).toMatchObject({ status: 'applied', targetMs: null, previousTargetMs: 40 })
     expect(receiver.jitterBufferTarget).toBeNull()
   })
 

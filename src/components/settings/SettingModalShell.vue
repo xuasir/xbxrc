@@ -171,6 +171,7 @@ onUnmounted(() => window.removeEventListener('keydown', handleEscape))
   gap: var(--ui-space-md);
   /* body 独立滚动，标题和操作栏保留外扩焦点阴影。 */
   overflow: visible;
+  flex-shrink: 0;
   min-height: 0;
 }
 

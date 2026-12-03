@@ -39,59 +39,60 @@ struct ProfileView: View {
     init(isActive: Bool = true) { self.isActive = isActive }
 
     var body: some View {
-        NavigationStack(path: $path) {
-            AppPageScroll {
-                VStack(alignment: .leading, spacing: AppLayoutPolicy.sectionSpacing) {
-                    AppAccountRequestNotice()
-                    overview
-                    if authStore.isSignedIn {
-                        libraryOverview
-                        VStack(spacing: 12) {
-                            ForEach(MyRoute.allCases) { route in
-                                NavigationLink(value: route) {
-                                    AppNavigationRow(
-                                        title: route.title, subtitle: route.subtitle,
-                                        icon: route.icon, compact: true)
+        GeometryReader { geometry in
+            let isWide = geometry.size.width >= AppLayoutPolicy.secondarySidebarThreshold
+            NavigationStack(path: $path) {
+                AppPageScroll {
+                    VStack(alignment: .leading, spacing: AppLayoutPolicy.sectionSpacing) {
+                        AppAccountRequestNotice()
+                        if authStore.isSignedIn && isWide {
+                            HStack(alignment: .top, spacing: AppLayoutPolicy.sectionSpacing) {
+                                VStack(alignment: .leading, spacing: AppLayoutPolicy.sectionSpacing) {
+                                    overview
+                                    libraryOverview
                                 }
-                                .buttonStyle(.plain)
-                                .accessibilityIdentifier("section-\(route.id)")
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                VStack(alignment: .leading, spacing: 12) {
+                                    routeList
+                                    signOutRow
+                                }
+                                .frame(width: 340, alignment: .topLeading)
+                            }
+                        } else {
+                            overview
+                            if authStore.isSignedIn {
+                                libraryOverview
+                                routeList
+                                signOutRow
                             }
                         }
                     }
+                    .padding(AppLayoutPolicy.pageInset)
+                    .padding(.bottom, AppLayoutPolicy.pageInset)
+                    .frame(maxWidth: AppLayoutPolicy.contentMaximumWidth, alignment: .leading)
+                    .frame(maxWidth: .infinity)
                 }
-                .padding(AppLayoutPolicy.pageInset)
-                .padding(.bottom, AppLayoutPolicy.pageInset)
-                .frame(maxWidth: AppLayoutPolicy.contentMaximumWidth, alignment: .leading)
-                .frame(maxWidth: .infinity)
-            }
-            .accessibilityIdentifier("my-information-scroll")
-            .appThemeCanvas()
-            .appPageToolbar(
-                "我的", showsBrand: true, showsBack: false,
-                artwork: authStore.isSignedIn
-                    ? .avatar(XboxImageURL.resolve(authStore.profile?.displayPictureUrl)) : nil
-            )
-            .toolbar {
-                if authStore.isSignedIn {
-                    ToolbarItem(placement: .topBarTrailing) {
-                        Button {
-                            showsSignOutConfirmation = true
-                        } label: {
-                            AppIconView(.signOut, size: 22)
-                                .frame(width: 44, height: 44)
-                                .contentShape(Rectangle())
-                        }
-                        .buttonStyle(.plain)
-                        .foregroundStyle(AppThemePalette.textPrimary)
-                        .accessibilityLabel("退出登录")
-                        .accessibilityIdentifier("my-sign-out")
-                    }.sharedBackgroundVisibility(.hidden)
+                .accessibilityIdentifier("my-information-scroll")
+                .appThemeCanvas()
+                .appPageToolbar(
+                    "我的", showsBrand: true, showsBack: false,
+                    artwork: authStore.isSignedIn
+                        ? .avatar(XboxImageURL.resolve(authStore.profile?.displayPictureUrl)) : nil
+                )
+                .toolbar {
+                    if authStore.isSignedIn {
+                        ToolbarItem(placement: .topBarTrailing) {
+                            AppRefreshButton("刷新我的资料", isRefreshing: isRefreshingOverview) {
+                                await refresh()
+                            }
+                        }.sharedBackgroundVisibility(.hidden)
+                    }
                 }
-            }
-            .appRefreshable { await refresh() }
-            .navigationDestination(for: MyRoute.self) { route in
-                routeContent(route)
-                    .appPageToolbar(route.title)
+                .appRefreshable { await refresh() }
+                .navigationDestination(for: MyRoute.self) { route in
+                    routeContent(route)
+                        .appPageToolbar(route.title)
+                }
             }
         }
         .environment(\.appPageIsActive, isActive)
@@ -121,6 +122,45 @@ struct ProfileView: View {
         case .album: XboxAlbumView()
         }
     }
+    private var isRefreshingOverview: Bool {
+        authStore.profileSectionStates.values.contains { $0.isRefreshing }
+            || dataStore.historyState(targetID: nil).isRefreshing
+    }
+
+    private var routeList: some View {
+        VStack(spacing: 12) {
+            ForEach(MyRoute.allCases) { route in
+                NavigationLink(value: route) {
+                    AppNavigationRow(
+                        title: route.title, subtitle: route.subtitle,
+                        icon: route.icon, compact: true)
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("section-\(route.id)")
+            }
+        }
+    }
+
+    private var signOutRow: some View {
+        Button(role: .destructive) {
+            showsSignOutConfirmation = true
+        } label: {
+            HStack(spacing: 12) {
+                AppIconView(.signOut, size: 20)
+                Text("退出登录")
+                    .appFont(.body, weight: .semibold)
+                Spacer(minLength: 8)
+            }
+            .foregroundStyle(AppThemePalette.danger)
+            .padding(.horizontal, 16)
+            .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
+            .appSurface(radius: AppLayoutPolicy.cardRadius)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("退出登录")
+        .accessibilityIdentifier("my-sign-out")
+    }
 
     private func refresh() async {
         async let profile: Void = authStore.refreshProfile(reason: .manualPull)
@@ -136,7 +176,6 @@ struct ProfileView: View {
         case .social: "关注与粉丝"
         }
     }
-
     @ViewBuilder
     private var overview: some View {
         if authStore.isSignedIn {
@@ -159,19 +198,20 @@ struct ProfileView: View {
                     currentTitle: profile.currentTitleName, friendCount: profile.friendCount,
                     followingCount: profile.followingCount, followersCount: profile.followersCount)
             }
-            ForEach([XboxProfileSource.identity, .presence, .friends, .social], id: \.self) {
-                source in
-                let status = (authStore.profileSectionStates[source] ?? XboxSingleDataState())
-                    .requestStatus
-                if !showsSkeleton || status.failure != nil {
-                    AppSectionRequestState(
-                        title: profileSourceTitle(source), status: status,
-                        identifier: "profile-\(source)"
-                    ) {
-                        await authStore.refreshProfileSource(source)
-                    }
+            // 四个资料子源聚合管理：辅助字段（在线/好友数/社交）静默补齐，失败仍逐项暴露可重试。
+            AppGroupedRequestState(
+                items: [XboxProfileSource.identity, .presence, .friends, .social].map { source in
+                    let status = (authStore.profileSectionStates[source] ?? XboxSingleDataState())
+                        .requestStatus
+                    return AppRequestSourceItem(
+                        title: profileSourceTitle(source),
+                        status: status,
+                        identifier: "profile-\(source)",
+                        silentLoading: showsSkeleton || source != .identity || identityState.hasSnapshot,
+                        action: { await authStore.refreshProfileSource(source) }
+                    )
                 }
-            }
+            )
         } else {
             XboxLoginView(isBusy: authStore.isBusy, errorMessage: authStore.errorMessage) {
                 Task { await authStore.retry() }
@@ -185,7 +225,20 @@ struct ProfileView: View {
             !state.hasSnapshot && state.failure == nil
             && !authStore.needsDataSignIn && (state.phase == .idle || state.phase == .loading)
         return VStack(alignment: .leading, spacing: 8) {
-            Text("游戏与成就概况").appFont(.section, weight: .semibold)
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                Text("游戏与成就概况").appFont(.section, weight: .semibold)
+                Spacer(minLength: 8)
+                if let updatedAt = state.updatedAt {
+                    Text(
+                        appLocalizedFormat(
+                            "更新于 %@", locale: locale,
+                            updatedAt.formatted(
+                                Date.FormatStyle(date: .omitted, time: .shortened).locale(locale)))
+                    )
+                    .appFont(.caption)
+                    .foregroundStyle(AppThemePalette.textSecondary)
+                }
+            }
             if state.hasSnapshot {
                 PersonalLibraryOverview(games: dataStore.games)
             } else if showsSkeleton {

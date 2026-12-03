@@ -173,6 +173,7 @@ watch(
   background: var(--ui-surface-overlay);
   border: 1px solid var(--ui-border-subtle);
   border-radius: var(--ui-radius-panel);
+  box-shadow: var(--ui-shadow-overlay);
   display: flex;
   flex-direction: column;
   color: var(--ui-page-text);
@@ -208,11 +209,11 @@ watch(
 
 .stream-audio-sheet__step,
 .stream-audio-sheet__close {
-  --focus-ring-border-width: 2px;
+  --focus-ring-border-width: 1px;
   min-height: 56px;
-  border: 2px solid transparent;
+  border: 1px solid var(--ui-border-subtle);
   border-radius: var(--ui-radius-md);
-  background: var(--color-state-hover);
+  background: var(--ui-settings-choice-bg);
   color: var(--ui-page-text);
   font-size: 20px;
   font-weight: 700;
@@ -220,17 +221,23 @@ watch(
   transition: all var(--ui-motion-fast);
 }
 
+.stream-audio-sheet__step:hover:not(:disabled),
+.stream-audio-sheet__close:hover:not(:disabled) {
+  background: var(--ui-material-hover);
+  border-color: var(--ui-border-hover);
+}
+
 .stream-audio-sheet__value {
-  --focus-ring-border-width: 2px;
+  --focus-ring-border-width: 1px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 4px;
   padding: 10px;
-  border: 2px solid transparent;
+  border: 1px solid var(--ui-border-subtle);
   border-radius: var(--ui-radius-md);
-  background: var(--color-state-hover);
+  background: var(--ui-settings-choice-bg);
   transition: all var(--ui-motion-fast);
 }
 
@@ -263,7 +270,7 @@ watch(
 
 .stream-audio-sheet__step[data-focused='true'],
 .stream-audio-sheet__close[data-focused='true'] {
-  background: var(--color-focus-bg-strong);
+  background: var(--ui-material-selected);
   color: var(--ui-focus-text);
   box-shadow: var(--shadow-xbox-focus);
 }

@@ -30,7 +30,14 @@ describe('statsService browser WebRTC sampling', () => {
       expect(samples.at(-1)?.inboundAudio?.id).toBe('chosen-audio')
       expect(samples.at(-1)?.selectedAudioCodec).toMatchObject({ mimeType: 'audio/opus', channels: 2 })
       expect((await service.snapshot()).audioStats).toMatchObject({ coverageMs: 1000, jitterBufferMs: 20, samplesPerSecond: 48000, concealedRatio: 0.01, insertedSamplesDelta: 5, removedSamplesDelta: 2 })
+      expect((await service.snapshot()).audioStats?.recoveryWindow).toMatchObject({ coverageMs: 1000, sampleCount: 1, maxSampleGapMs: 1000, concealedRatio: 0.01 })
       expect(peer.getStats).toHaveBeenCalledTimes(2)
+      for (now = 2250; now <= 3000; now += 250) {
+        audio.totalSamplesReceived += 12000
+        audio.packetsReceived += 12
+        await service.sampleNow()
+      }
+      expect((await service.snapshot()).audioStats?.recoveryWindow).toMatchObject({ coverageMs: 1000, sampleCount: 4, maxSampleGapMs: 250, concealedRatio: 0, maxConcealedRatio: 0 })
     }
     finally {
       service.dispose()

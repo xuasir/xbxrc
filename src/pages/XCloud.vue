@@ -9,9 +9,9 @@ import { usePageFocus } from '@/navigation/core/usePageFocus'
 import { Focusable } from '@/navigation/core/vue'
 import { usePlayPreferences } from '../app/play-preferences'
 import { resolveUiDensity } from '../app/ui-density'
-import BrandedLoading from '../components/common/BrandedLoading.vue'
 import ExportDiagnosticsButton from '../components/common/ExportDiagnosticsButton.vue'
 import HorizontalListRail from '../components/common/HorizontalListRail.vue'
+import RefreshIcon from '../components/common/RefreshIcon.vue'
 import { useShellPageHints } from '../components/layout/shell-context'
 import SettingInputControl from '../components/settings/SettingInputControl.vue'
 import SettingSingleSelectPopupSheet from '../components/settings/SettingSingleSelectPopupSheet.vue'
@@ -137,7 +137,7 @@ const favoritesById = computed(() => new Map(favoriteTitles.value.map(title => [
 const categories = computed(() => catalogIndex.value?.categories ?? [])
 const filterOptions = computed(() => filterSheet.value === 'category'
   ? [{ value: '', label: t('xcloudUx.allCategories') }, ...categories.value.map(value => ({ value, label: value }))]
-  : ['name', 'recent', 'newest'].map(value => ({ value, label: t(`xcloudUx.sort.${value}`) })))
+  : ['name', 'popular', 'newest', 'recent', 'leaving'].map(value => ({ value, label: t(`xcloudUx.sort.${value}`) })))
 const selectedTitle = computed(() => catalogIndex.value?.byId.get(selectedProduct.value) ?? favoritesById.value.get(selectedProduct.value))
 const rails = computed(() => [
   { id: 'xcloud-recent', label: t('xcloudPage.sections.recent.title'), titles: catalogIndex.value?.collections.recent ?? [] },
@@ -203,7 +203,6 @@ function stopComputing() {
 }
 watch(titles, () => void rebuildIndex())
 watch([searchKeyword, category, sort], ([query], [previousQuery]) => scheduleQuery(query !== previousQuery))
-
 function registerWindow(id: string, value: unknown) {
   if (value)
     windows.set(id, value as InstanceType<typeof CloudCatalogWindow>)
@@ -386,12 +385,24 @@ function setFilter(value: string | number) {
 function clearSearch(): void {
   searchKeyword.value = ''
 }
+function clearAllFilters(): void {
+  searchKeyword.value = ''
+  category.value = ''
+  void prefs.update({ category: '' })
+}
+function handleCardHover(title: XcloudTitle): void {
+  if (!pageActive)
+    return
+  selectedProduct.value = title.productId
+  wait.focus(title.productId, access.value === 'account' && entitlement(title) === 'allowed')
+}
+function handleCardLeave(): void {
+  wait.cancel()
+}
 
 function handlePrimaryAction(): void {
   if (isFiltered.value) {
-    clearSearch()
-    category.value = ''
-    void prefs.update({ category: '' })
+    clearAllFilters()
     return
   }
   void loadTitles(true)
@@ -640,8 +651,27 @@ function unregisterTabSwitch(): void {
 
 <template>
   <section ref="pageRef" class="xcloud-page ui-page-shell" :aria-label="t('xcloudPage.ariaLabel')">
-    <div v-if="showInitialLoading" class="xcloud-page__loading">
-      <BrandedLoading :label="t('xcloudPage.loading')" />
+    <div v-if="showInitialLoading" class="xcloud-page__skeleton" role="status" :aria-label="t('xcloudPage.loading')">
+      <div class="xcloud-page__header" aria-hidden="true">
+        <div class="xcloud-page__toolbar">
+          <div class="xcloud-page__title-block">
+            <span class="ui-skeleton ui-skeleton-line ui-skeleton-line--xl" style="width: 160px" />
+            <span class="ui-skeleton ui-skeleton-line ui-skeleton-line--sm" style="width: 240px; margin-top: 6px" />
+          </div>
+          <span class="ui-skeleton" style="width: 36px; height: 36px" />
+        </div>
+        <div class="xcloud-page__filter-bar">
+          <span class="ui-skeleton" style="flex: 1 1 240px; height: 40px" />
+          <span class="ui-skeleton" style="width: 112px; height: 36px" />
+          <span class="ui-skeleton" style="width: 112px; height: 36px" />
+        </div>
+      </div>
+      <div class="xcloud-page__skeleton-body" aria-hidden="true">
+        <span class="ui-skeleton ui-skeleton-line" style="width: 140px" />
+        <div class="xcloud-page__skeleton-grid">
+          <span v-for="item in 12" :key="item" class="ui-skeleton xcloud-page__skeleton-card" />
+        </div>
+      </div>
     </div>
 
     <template v-else>
@@ -657,55 +687,56 @@ function unregisterTabSwitch(): void {
             <h1 class="xcloud-page__title">
               {{ t('xcloudPage.toolbar.title') }}
             </h1>
-            <p class="xcloud-page__subtitle" role="status">
-              {{ access === 'account' ? t('xcloudUx.accountCatalog') : t('xcloudUx.browseCatalog') }} · {{ isRefreshing ? t('xcloudPage.refreshingHint') : updatedAtLabel ? t(cacheState === 'stale' ? 'xcloudPage.cachedHint' : 'xcloudPage.freshHint', { time: updatedAtLabel }) : t('xcloudUx.waitingCatalog') }}
+            <p class="xcloud-page__subtitle">
+              {{ access === 'account' ? t('xcloudUx.accountCatalog') : t('xcloudUx.browseCatalog') }}<span v-if="updatedAtLabel"> · {{ t(cacheState === 'stale' ? 'xcloudPage.cachedHint' : 'xcloudPage.freshHint', { time: updatedAtLabel }) }}</span>
               <span v-if="Object.values(sources).includes('unavailable')"> · {{ t('xcloudUx.partialSources') }}</span>
             </p>
           </div>
-          <div class="xcloud-page__search-actions">
+          <div class="xcloud-page__top-actions">
             <Focusable v-if="recentCloud?.productId" id="xcloud.playRecent" as="button" type="button" class="ui-action-button ui-action-button--brand xcloud-page__recent" :title="recentCloud.name" :busy="starting" @click="playRecentCloud">
               {{ t('xcloudUx.playRecent', { name: recentCloud.name }) }}
             </Focusable>
-            <div class="xcloud-page__filters xcloud-page__jumps">
-              <Focusable id="xcloud.filter.category" as="button" type="button" :aria-label="t('xcloudUx.category')" aria-haspopup="dialog" :title="category || t('xcloudUx.allCategories')" @click="filterSheet = 'category'">
-                <span class="xcloud-page__filter-label">{{ category || t('xcloudUx.allCategories') }}</span>
-                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 6 4 4 4-4" /></svg>
-              </Focusable>
-              <Focusable id="xcloud.filter.sort" as="button" type="button" :aria-label="t('xcloudUx.sortLabel')" aria-haspopup="dialog" :title="t(`xcloudUx.sort.${sort}`)" @click="filterSheet = 'sort'">
-                <span class="xcloud-page__filter-label">{{ t(`xcloudUx.sort.${sort}`) }}</span>
-                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 6 4 4 4-4" /></svg>
-              </Focusable>
-            </div>
-            <div class="xcloud-page__search-controls">
-              <div class="xcloud-page__search-shell">
-                <span class="xcloud-page__search-icon" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" class="xcloud-page__search-svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
-                    <circle cx="10.5" cy="10.5" r="6.5" /><path d="m16 16 4 4" />
-                  </svg>
-                </span>
-                <SettingInputControl
-                  id="xcloud.search"
-                  v-model="searchKeyword"
-                  external-focus
-                  scope-id="app.shell"
-                  type="search"
-                  class="xcloud-page__search-input"
-                  :placeholder="t('xcloudPage.searchPlaceholder')"
-                  :label="t('xcloudPage.searchLabel')"
-                />
-              </div>
-              <Focusable id="xcloud.refresh" as="button" type="button" class="xcloud-page__refresh" :aria-label="t('xcloudPage.actions.refresh')" :title="t('xcloudPage.actions.refresh')" :busy="isRefreshing" @click="loadTitles(true)">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" :class="{ 'xcloud-page__refresh-icon--spinning': isRefreshing }"><path d="M20 7v5h-5M4 17v-5h5" /><path d="M6.2 6.2A8 8 0 0 1 20 12M4 12a8 8 0 0 0 13.8 5.8" /></svg>
-              </Focusable>
-            </div>
+            <Focusable id="xcloud.refresh" as="button" type="button" class="xcloud-page__refresh" :aria-label="t('xcloudPage.actions.refresh')" :title="t('xcloudPage.actions.refresh')" :busy="isRefreshing" @click="loadTitles(true)">
+              <RefreshIcon :spinning="isRefreshing" />
+            </Focusable>
           </div>
         </div>
-        <div v-if="isSearching || category" class="xcloud-page__jumps">
-          <Focusable id="xcloud.clear" as="button" @click="searchKeyword = ''; category = ''; prefs.update({ category: '' })">
-            {{ t('xcloudUx.clearFilters') }}
-          </Focusable>
+        <div class="xcloud-page__filter-bar">
+          <div class="xcloud-page__search-shell">
+            <span class="xcloud-page__search-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" class="xcloud-page__search-svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+                <circle cx="10.5" cy="10.5" r="6.5" /><path d="m16 16 4 4" />
+              </svg>
+            </span>
+            <SettingInputControl
+              id="xcloud.search"
+              v-model="searchKeyword"
+              external-focus
+              scope-id="app.shell"
+              type="search"
+              class="xcloud-page__search-input"
+              :placeholder="t('xcloudPage.searchPlaceholder')"
+              :label="t('xcloudPage.searchLabel')"
+            />
+            <Focusable v-if="searchKeyword" id="xcloud.search.clear" as="button" type="button" class="xcloud-page__search-clear" :aria-label="t('xcloudPage.actions.clearSearch')" :title="t('xcloudPage.actions.clearSearch')" @click="clearSearch">
+              ×
+            </Focusable>
+          </div>
+          <div class="xcloud-page__filters xcloud-page__jumps">
+            <Focusable id="xcloud.filter.category" as="button" type="button" :aria-label="t('xcloudUx.category')" :aria-pressed="!!category" aria-haspopup="dialog" :title="category || t('xcloudUx.allCategories')" @click="filterSheet = 'category'">
+              <span class="xcloud-page__filter-label">{{ category || t('xcloudUx.allCategories') }}</span>
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 6 4 4 4-4" /></svg>
+            </Focusable>
+            <Focusable id="xcloud.filter.sort" as="button" type="button" :aria-label="t('xcloudUx.sortLabel')" :aria-pressed="sort !== 'name'" aria-haspopup="dialog" :title="t(`xcloudUx.sort.${sort}`)" @click="filterSheet = 'sort'">
+              <span class="xcloud-page__filter-label">{{ t(`xcloudUx.sort.${sort}`) }}</span>
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 6 4 4 4-4" /></svg>
+            </Focusable>
+            <Focusable v-if="isFiltered" id="xcloud.clear" as="button" type="button" class="xcloud-page__clear-filters" @click="clearAllFilters">
+              {{ t('xcloudUx.clearFilters') }}
+            </Focusable>
+          </div>
         </div>
-        <nav v-if="!isSearching && (titles.length || rails.length)" class="xcloud-page__jumps xcloud-page__categories" data-nav-scroll-container :aria-label="t('shell.hints.regions')">
+        <nav v-if="!isFiltered && (titles.length || rails.length)" class="xcloud-page__jumps xcloud-page__categories" data-nav-scroll-container :aria-label="t('shell.hints.regions')">
           <Focusable v-for="rail in rails" :id="`xcloud.jump.${rail.id}`" :key="rail.id" as="button" type="button" :aria-pressed="activeSection === rail.id" @click="jumpToSection(rail.id)">
             {{ rail.label }}
           </Focusable>
@@ -716,7 +747,7 @@ function unregisterTabSwitch(): void {
       </header>
 
       <section
-        v-if="gridSourceTitles.length === 0 && (isSearching || category || !favoriteTitles.length)"
+        v-if="gridSourceTitles.length === 0 && (isFiltered || !favoriteTitles.length)"
         class="xcloud-page__state ui-page-panel ui-page-panel--spacious"
       >
         <p class="ui-page-title">
@@ -757,9 +788,9 @@ function unregisterTabSwitch(): void {
       </section>
 
       <div v-else ref="contentRef" class="xcloud-page__content" data-nav-scroll-container>
-        <template v-if="!isSearching && !category">
+        <template v-if="!isFiltered">
           <HorizontalListRail v-for="rail in rails" :key="rail.id" class="xcloud-page__rail" :data-nav-section="rail.id" :title="rail.label" :hint="t('xcloudPage.resultsCount', { count: rail.titles.length })" :aria-label="rail.label">
-            <CloudCatalogWindow :ref="value => registerWindow(rail.id, value)" :titles="rail.titles" :section-id="rail.id" horizontal :favorite-ids="favoriteIds" :available-ids="availableIds" :starting-product="startingProduct" :wait-product="wait.product.value" :wait-meta="waitLabel()" @select="openDetail" @play="startStream" @favorite="prefs.favorite" @demand="prioritizeWindow(rail.id, $event)" />
+            <CloudCatalogWindow :ref="value => registerWindow(rail.id, value)" :titles="rail.titles" :section-id="rail.id" horizontal :favorite-ids="favoriteIds" :available-ids="availableIds" :starting-product="startingProduct" :wait-product="wait.product.value" :wait-meta="waitLabel()" @select="openDetail" @play="startStream" @favorite="prefs.favorite" @demand="prioritizeWindow(rail.id, $event)" @hover="handleCardHover" @leave="handleCardLeave" />
           </HorizontalListRail>
         </template>
 
@@ -767,7 +798,7 @@ function unregisterTabSwitch(): void {
         <section class="xcloud-page__grid-section" data-nav-section="xcloud-all">
           <header class="xcloud-page__grid-header">
             <h2 class="xcloud-page__grid-title">
-              {{ isSearching ? t('xcloudPage.searchLabel') : t('xcloudPage.sections.all.title') }}
+              {{ isFiltered ? t('xcloudPage.searchLabel') : t('xcloudPage.sections.all.title') }}
             </h2>
             <p class="xcloud-page__results">
               {{ resultCountLabel }}
@@ -775,7 +806,7 @@ function unregisterTabSwitch(): void {
           </header>
 
           <div class="xcloud-page__grid">
-            <CloudCatalogWindow :ref="value => registerWindow('xcloud-all', value)" :titles="gridSourceTitles" section-id="xcloud-all" :columns="gridColumnCount" :favorite-ids="favoriteIds" :available-ids="availableIds" :starting-product="startingProduct" :wait-product="wait.product.value" :wait-meta="waitLabel()" @select="openDetail" @play="startStream" @favorite="prefs.favorite" @demand="prioritizeWindow('xcloud-all', $event)" />
+            <CloudCatalogWindow :ref="value => registerWindow('xcloud-all', value)" :titles="gridSourceTitles" section-id="xcloud-all" :columns="gridColumnCount" :favorite-ids="favoriteIds" :available-ids="availableIds" :starting-product="startingProduct" :wait-product="wait.product.value" :wait-meta="waitLabel()" @select="openDetail" @play="startStream" @favorite="prefs.favorite" @demand="prioritizeWindow('xcloud-all', $event)" @hover="handleCardHover" @leave="handleCardLeave" />
           </div>
         </section>
       </div>
@@ -788,13 +819,12 @@ function unregisterTabSwitch(): void {
 </template>
 
 <style scoped>
-.xcloud-page__recent { max-width: min(100%, 360px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.xcloud-page__selection { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px; border-top: 1px solid var(--color-border-subtle); }
-.xcloud-page__selection strong { font-size: 14px; }
-.xcloud-page__selection p { font-size: 12px; color: var(--color-text-secondary); margin-top: 4px; }
-.xcloud-page__selection-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-@media(max-width:700px) { .xcloud-page__selection { flex-direction: column; align-items: stretch; } }
-
+.xcloud-page__recent { max-width: min(100%, 320px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.xcloud-page__top-actions { display: flex; align-items: center; gap: var(--space-8); flex-shrink: 0; max-width: 100%; }
+.xcloud-page__filter-bar { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-10); min-width: 0; }
+.xcloud-page__search-clear { flex: 0 0 28px; width: 28px; height: 28px; display: grid; place-items: center; border: 0; border-radius: var(--ui-radius-sm); background: transparent; color: var(--color-text-secondary); font-size: 16px; line-height: 1; cursor: pointer; }
+.xcloud-page__search-clear:hover { background: var(--ui-material-hover); color: var(--color-text-primary); }
+.xcloud-page__clear-filters { color: var(--color-text-primary); }
 .xcloud-page {
   display: flex;
   flex-direction: column;
@@ -804,12 +834,29 @@ function unregisterTabSwitch(): void {
   overflow-anchor: none;
 }
 
-.xcloud-page__loading {
+.xcloud-page__skeleton {
   flex: 1 1 auto;
   display: flex;
-  align-items: center;
-  justify-content: center;
+  flex-direction: column;
+  gap: var(--space-16);
   min-height: 0;
+  overflow: hidden;
+}
+.xcloud-page__skeleton-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+  padding: 0 var(--ui-focus-safe-inset);
+}
+.xcloud-page__skeleton-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+  gap: var(--ui-xcloud-grid-gap);
+}
+.xcloud-page__skeleton-card {
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: var(--ui-game-card-radius);
 }
 
 .xcloud-page__header { display: flex; flex: 0 0 auto; flex-direction: column; gap: var(--space-8); padding: var(--ui-focus-safe-inset); background: transparent; }
@@ -860,20 +907,14 @@ function unregisterTabSwitch(): void {
   line-height: 1.4;
   color: var(--color-text-secondary);
 }
-
-.xcloud-page__search-actions { display: flex; align-items: center; gap: var(--space-12); flex: 0 1 580px; min-width: 0; flex-wrap: wrap; }
-.xcloud-page__search-controls { display: flex; align-items: center; gap: var(--space-12); flex: 1 1 248px; min-width: 0; }
-.xcloud-page__filters { flex: 0 1 auto; min-width: 0; flex-wrap: nowrap; }
-.xcloud-page__filters button { display: flex; align-items: center; gap: var(--space-8); min-width: 0; min-height: 36px; }
+.xcloud-page__filters { flex: 0 1 auto; min-width: 0; flex-wrap: wrap; }
+.xcloud-page__filters button { display: flex; align-items: center; gap: var(--space-8); min-width: 0; min-height: 36px; border: 1px solid var(--ui-border-subtle); background: var(--ui-settings-item-bg); }
 .xcloud-page__filters svg { flex: 0 0 14px; width: 14px; height: 14px; }
 .xcloud-page__filter-label { max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .xcloud-page__refresh { display: grid; place-items: center; flex: 0 0 36px; width: 36px; height: 36px; padding: 8px; border: 1px solid transparent; border-radius: var(--ui-radius-md); background: transparent; color: var(--color-text-primary); cursor: pointer; }
-.xcloud-page__refresh svg { width: 20px; height: 20px; }
 .xcloud-page__refresh:hover { background: var(--ui-material-hover); }
 .xcloud-page__refresh[data-focused='true'] { box-shadow: var(--shadow-xbox-focus); }
 .xcloud-page__refresh[aria-busy='true'] { opacity: .5; cursor: progress; }
-.xcloud-page__refresh-icon--spinning { animation: xcloud-refresh-spin 900ms linear infinite; }
-@keyframes xcloud-refresh-spin { to { transform: rotate(360deg); } }
 
 .xcloud-page__search-shell {
   position: relative;

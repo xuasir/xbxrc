@@ -530,7 +530,12 @@
       "bufferActionId",
       "bufferHintSupported",
       "bufferHintTargetMs",
-      "bufferActionResult"
+      "bufferActionResult",
+      "bufferRecoveryReason",
+      "bufferAttemptCount",
+      "bufferRetryArmed",
+      "bufferCooldownRemainingMs",
+      "bufferHintPreviousTargetMs"
     ],
     "localStallObserved": [
       "state",
@@ -991,7 +996,8 @@
       "collectionMs",
       "healthMs",
       "checkpointMs",
-      "anomalyMs"
+      "anomalyMs",
+      "decodedSupplyMs"
     ],
     "clock": [
       "monotonicMs",
@@ -1194,7 +1200,11 @@
       "errorKind",
       "audioStats",
       "bufferRecoveryPhase",
-      "bufferRecoveryEffect"
+      "bufferRecoveryEffect",
+      "bufferRecoveryReason",
+      "bufferAttemptCount",
+      "bufferRetryArmed",
+      "bufferCooldownRemainingMs"
     ],
     "wire": [],
     "collection": [
@@ -1369,7 +1379,8 @@
       "removedSamplesDelta",
       "playoutDeltaMs",
       "playoutEstimateState",
-      "resetReason"
+      "resetReason",
+      "recoveryWindow"
     ],
     "feedbackDelivery": [
       "pendingFrames",
@@ -1481,6 +1492,13 @@
       "failures",
       "cpuReadbackMaxMs",
       "waitMaxMs"
+    ],
+    "recoveryWindow": [
+      "coverageMs",
+      "sampleCount",
+      "maxSampleGapMs",
+      "concealedRatio",
+      "maxConcealedRatio"
     ]
   },
   "enums": [
@@ -1902,6 +1920,26 @@
     "pbo",
     "sync",
     "improved",
-    "degraded"
+    "degraded",
+    "duplicateObservation",
+    "identityChanged",
+    "actionTimeout",
+    "audioObservationUnavailable",
+    "audioSampleNotAdvancing",
+    "actionPending",
+    "audioWindowIncomplete",
+    "networkDegraded",
+    "severeConcealment",
+    "sustainedConcealment",
+    "concealmentObserving",
+    "hintImproved",
+    "hintNeutral",
+    "hintActive",
+    "awaitingDisturbance",
+    "attemptBudget",
+    "retryCooldown",
+    "healthyQualification",
+    "bufferWithinRange",
+    "hintRequested"
   ]
 }

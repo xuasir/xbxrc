@@ -54,8 +54,6 @@ const details = computed(() => [
   [t('gamepadCard.runtime.sampling'), `${frequency.value} Hz`],
   [t('gamepadCard.detailLabels.mapping'), device.value ? t(device.value.standard ? 'gamepadCard.deviceTypes.standard' : 'gamepadSettings.nonstandard') : '—'],
   [t('gamepadCard.deviceCapabilities.rumble'), device.value ? t(device.value.rumble ? 'gamepadCard.values.yes' : 'gamepadCard.values.no') : '—'],
-  [t('controllerPage.connectionType'), t('gamepadCard.values.unknown')],
-  [t('gamepadCard.deviceCapabilities.battery'), t('gamepadCard.values.unknown')],
 ])
 </script>
 
@@ -77,13 +75,17 @@ const details = computed(() => [
     </section>
     <section class="controller-connection__section">
       <h2>{{ t('gamepadSettings.device') }}</h2>
-      <ControllerDeviceList :snapshot="snapshot" scope-id="controller.content" nav-node-base-id="controller.connection" />
+      <div class="controller-connection__group">
+        <ControllerDeviceList :snapshot="snapshot" scope-id="controller.content" nav-node-base-id="controller.connection" />
+      </div>
     </section>
     <section class="controller-connection__section" :aria-label="t('controllerPage.liveInput')">
       <h2>{{ t('controllerPage.liveInput') }}</h2>
-      <SettingRow id="controller.connection.liveInput" scope-id="controller.content" :label="t('gamepadSettings.startLiveInput')" select @click="startLiveInput">
-        {{ t('gamepadSettings.lockedExit') }}
-      </SettingRow>
+      <div class="controller-connection__group">
+        <SettingRow id="controller.connection.liveInput" scope-id="controller.content" :label="t('gamepadSettings.startLiveInput')" select @click="startLiveInput">
+          {{ t('gamepadSettings.lockedExit') }}
+        </SettingRow>
+      </div>
     </section>
     <p v-if="snapshot.error" role="alert" class="controller-connection__error">
       {{ snapshot.error }}
@@ -92,21 +94,22 @@ const details = computed(() => [
 </template>
 
 <style scoped>
-.controller-connection { display: grid; gap: 16px; padding: var(--ui-settings-focus-safe) var(--ui-settings-side-padding) var(--ui-settings-focus-tail); }
-.controller-connection__hero { display: grid; grid-template-columns: minmax(120px, .7fr) minmax(0, 1fr); align-items: center; gap: 16px; padding: 16px; border: 1px solid var(--ui-border-subtle); border-radius: var(--ui-radius-panel); background: var(--ui-console-hero-bg); backdrop-filter: blur(16px); }
-.controller-connection__art { width: 100%; max-width: 260px; justify-self: center; filter: drop-shadow(0 12px 16px color-mix(in srgb, var(--neutral-0) 20%, transparent)); }
+.controller-connection { display: grid; gap: var(--ui-settings-section-gap); width: 100%; max-width: var(--ui-settings-list-max-width); padding: var(--ui-settings-focus-safe) var(--ui-settings-side-padding) var(--ui-settings-focus-tail); }
+.controller-connection__hero { display: grid; grid-template-columns: minmax(140px, .58fr) minmax(0, 1fr); align-items: center; gap: 24px; padding: 20px 24px; border: 1px solid var(--ui-border-subtle); border-radius: var(--ui-radius-panel); background: var(--ui-console-hero-bg); backdrop-filter: blur(16px); box-shadow: inset 0 1px 0 var(--ui-material-edge); }
+.controller-connection__art { width: 100%; max-width: 220px; justify-self: center; filter: drop-shadow(0 12px 16px color-mix(in srgb, var(--neutral-0) 20%, transparent)); }
 .controller-connection__identity { min-width: 0; }
-.controller-connection__identity h2 { margin: 8px 0 16px; font-size: 18px; font-weight: 500; overflow-wrap: anywhere; }
+.controller-connection__identity h2 { margin: 6px 0 16px; font-size: 18px; font-weight: var(--ui-font-weight-semibold); line-height: 1.3; overflow-wrap: anywhere; }
 .controller-connection__status { display: flex; align-items: center; gap: 8px; color: var(--color-text-secondary); font-size: 12px; }
-.controller-connection__status::before { content: ''; flex: 0 0 6px; width: 6px; height: 6px; border-radius: 50%; background: var(--color-text-tertiary); }
+.controller-connection__status::before { content: ''; flex: 0 0 7px; width: 7px; height: 7px; border-radius: 50%; background: var(--color-text-tertiary); }
 .controller-connection__status[data-connected='true']::before { background: var(--ui-status-positive); }
-.controller-connection__details { display: grid; gap: 8px; }
-.controller-connection__details div { display: flex; justify-content: space-between; gap: 12px; font-size: 12px; }
-.controller-connection__details dt { color: var(--color-text-secondary); }
-.controller-connection__details dd { text-align: right; }
-.controller-connection__section { display: grid; gap: 12px; min-width: 0; }
-.controller-connection__section h2 { font-size: var(--ui-settings-section-title-size); font-weight: 600; }
+.controller-connection__details { display: grid; grid-template-columns: repeat(auto-fit, minmax(124px, 1fr)); gap: 8px; margin: 0; }
+.controller-connection__details div { display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border-radius: var(--ui-radius-md); background: var(--ui-settings-choice-bg); min-width: 0; }
+.controller-connection__details dt { color: var(--color-text-tertiary); font-size: 11px; line-height: 1.3; }
+.controller-connection__details dd { margin: 0; color: var(--color-text-primary); font-size: 13px; font-weight: var(--ui-font-weight-medium); line-height: 1.35; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.controller-connection__section { display: grid; gap: 8px; min-width: 0; }
+.controller-connection__section h2 { margin: 0; padding-inline: 4px; font-size: var(--ui-settings-section-title-size); font-weight: var(--ui-font-weight-semibold); letter-spacing: 0.03em; color: var(--color-text-secondary); }
+.controller-connection__group { padding: 6px; border: 1px solid var(--ui-border-subtle); border-radius: var(--ui-radius-panel); background: var(--ui-material-glass); box-shadow: inset 0 1px 0 var(--ui-material-edge), var(--ui-shadow-low); }
 .controller-connection__error { color: var(--color-danger); font-size: 13px; }
-@media(max-width:1000px) { .controller-connection__hero { gap: 16px; padding: 16px; grid-template-columns: 120px minmax(0,1fr); } }
-@media(max-width:700px) { .controller-connection__hero { grid-template-columns: minmax(0,1fr); } .controller-connection__art { width: 180px; } }
+@media(max-width:1000px) { .controller-connection__hero { gap: 16px; padding: 18px; grid-template-columns: 140px minmax(0,1fr); } }
+@media(max-width:700px) { .controller-connection__hero { grid-template-columns: minmax(0,1fr); } .controller-connection__art { width: 170px; } }
 </style>

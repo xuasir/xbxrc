@@ -222,7 +222,7 @@
   --ui-settings-focus-safe: var(--ui-focus-safe-inset);
   --ui-settings-focus-tail: 16px;
   --ui-settings-header-padding: 16px;
-  --ui-settings-row-padding: 8px 12px;
+  --ui-settings-row-padding: 12px 14px;
   --ui-settings-control-height: 44px;
   --ui-settings-control-padding: 12px;
   --ui-settings-form-gap: 12px;
@@ -235,15 +235,15 @@
   --ui-settings-progress-duration: 1.6s;
   --ui-settings-shell-max-width: 1280px;
   --ui-settings-side-padding: 24px;
-  --ui-settings-list-max-width: 100%;
-  --ui-settings-section-gap: 16px;
-  --ui-settings-row-gap: 12px;
-  --ui-settings-row-min-height: 52px;
-  --ui-settings-section-title-size: 18px;
-  --ui-settings-row-label-size: 16px;
-  --ui-settings-row-description-size: 13px;
-  --ui-settings-effect-size: 12px;
-  --ui-settings-row-value-size: 14px;
+  --ui-settings-list-max-width: 840px;
+  --ui-settings-section-gap: 24px;
+  --ui-settings-row-gap: 16px;
+  --ui-settings-row-min-height: 48px;
+  --ui-settings-section-title-size: 13px;
+  --ui-settings-row-label-size: 14px;
+  --ui-settings-row-description-size: 12px;
+  --ui-settings-effect-size: 11px;
+  --ui-settings-row-value-size: 13px;
   --ui-settings-toggle-track-width: 52px;
   --ui-settings-toggle-track-height: 24px;
   --ui-settings-toggle-thumb-size: 16px;
@@ -362,7 +362,7 @@
   --ui-console-card-image-min-width: 152px;
   --ui-settings-shell-max-width: 1280px;
   --ui-settings-side-padding: 24px;
-  --ui-settings-list-max-width: 100%;
+  --ui-settings-list-max-width: 840px;
   --ui-xcloud-grid-gap: 16px;
   --ui-xcloud-search-height: 64px;
   --ui-tabs-underline-height: 4px;
@@ -410,10 +410,10 @@
   --ui-home-action-min-height: 38px;
   --ui-settings-shell-max-width: 1040px;
   --ui-settings-side-padding: 16px;
-  --ui-settings-section-gap: 16px;
-  --ui-settings-row-gap: 12px;
-  --ui-settings-row-min-height: 52px;
-  --ui-settings-section-title-size: 16px;
+  --ui-settings-section-gap: 24px;
+  --ui-settings-row-gap: 14px;
+  --ui-settings-row-min-height: 48px;
+  --ui-settings-section-title-size: 13px;
   --ui-settings-row-label-size: 14px;
   --ui-settings-row-description-size: 12px;
   --ui-settings-effect-size: 12px;
@@ -513,10 +513,10 @@
   --ui-home-empty-copy-size: 15px;
   --ui-settings-shell-max-width: 100%;
   --ui-settings-side-padding: 12px;
-  --ui-settings-list-max-width: 100%;
-  --ui-settings-section-gap: 16px;
-  --ui-settings-row-gap: 10px;
-  --ui-settings-row-min-height: 52px;
+  --ui-settings-list-max-width: 840px;
+  --ui-settings-section-gap: 24px;
+  --ui-settings-row-gap: 16px;
+  --ui-settings-row-min-height: 48px;
   --ui-settings-toggle-track-width: 42px;
   --ui-settings-toggle-track-height: 20px;
   --ui-settings-toggle-thumb-size: 12px;
@@ -613,19 +613,19 @@
   --ui-focus-ring-start: color-mix(in srgb, var(--ui-brand-border) 70%, #63766b);
   --ui-focus-ring-end: color-mix(in srgb, var(--ui-brand-edge-end) 55%, #637780);
   --ui-material-selected: rgba(22, 44, 70, .09);
-  --ui-choice-selected-bg: rgba(22, 44, 70, .18);
-  --ui-choice-selected-border: rgba(22, 44, 70, .2);
-  --ui-material-hover: rgba(22, 44, 70, .05);
-  // 浅色表面以白色覆盖率建立层次，环境色只保留少量透入。
+  --ui-choice-selected-bg: rgba(15, 23, 42, .08);
+  --ui-choice-selected-border: rgba(15, 23, 42, .12);
+  --ui-material-hover: rgba(15, 23, 42, .045);
+  // 浅色表面以白色覆盖率与轻投影建立层次，边框保持极克制的发丝线。
   --ui-material-glass: linear-gradient(165deg, rgba(255, 255, 255, .96), rgba(255, 255, 255, .92));
   --ui-material-overlay: radial-gradient(ellipse 120% 110% at 0% 0%, color-mix(in srgb, var(--ui-ambient-color) 3%, transparent), transparent 75%), linear-gradient(165deg, rgba(255, 255, 255, .98), rgba(255, 255, 255, .96));
   --ui-settings-item-bg: rgba(255, 255, 255, .92);
-  --ui-settings-choice-bg: rgba(22, 44, 70, .05);
-  --ui-settings-switch-off-bg: rgba(22, 44, 70, .12);
-  --ui-border-hover: rgba(96, 123, 156, .4);
+  --ui-settings-choice-bg: rgba(15, 23, 42, .045);
+  --ui-settings-switch-off-bg: rgba(15, 23, 42, .12);
+  --ui-border-hover: rgba(15, 23, 42, .16);
   --ui-material-edge: rgba(255, 255, 255, .9);
-  --ui-shadow-low: 0 4px 12px rgba(22, 44, 70, .08);
-  --ui-shadow-medium: 0 8px 20px rgba(22, 44, 70, .11), 0 16px 36px rgba(22, 44, 70, .06);
+  --ui-shadow-low: 0 1px 3px rgba(15, 23, 42, .04), 0 4px 12px rgba(15, 23, 42, .04);
+  --ui-shadow-medium: 0 8px 20px rgba(15, 23, 42, .09), 0 16px 36px rgba(15, 23, 42, .05);
   --ui-shadow-material: 0 12px 32px -12px rgba(22, 44, 70, .12);
   --ui-console-hero-bg: radial-gradient(ellipse at 10% 0%, rgba(111, 220, 148, .04), transparent 70%), radial-gradient(ellipse at 100% 100%, rgba(0, 110, 165, .025), transparent 75%), var(--ui-material-glass);
 
@@ -655,14 +655,15 @@
   --ui-login-overlay-gradient-top: #{$ui-login-overlay-gradient-top-light};
   --ui-login-overlay-gradient-bottom: #{$ui-login-overlay-gradient-bottom-light};
 
+  --ui-status-danger: #c62828;
   --ui-shadow-overlay: 0 12px 32px rgba(0, 0, 0, 0.12);
   --ui-scrim-bg: rgba(0, 0, 0, 0.35);
 
-  --ui-overlay-immersive-bg: color-mix(in srgb, var(--neutral-0) 96%, transparent);
+  --ui-overlay-immersive-bg: color-mix(in srgb, var(--ui-page-bg) 96%, transparent);
   --ui-shadow-floating: 0 12px 32px color-mix(in srgb, var(--neutral-0) 12%, transparent);
   --ui-notice-warning-bg: color-mix(in srgb, var(--color-warning) 28%, transparent);
-  --ui-notice-warning-border: color-mix(in srgb, var(--color-warning) 22%, transparent);
-  --ui-notice-warning-mix: color-mix(in srgb, var(--ui-scrim-bg) 52%, var(--color-warning) 48%);
+  --ui-notice-warning-border: color-mix(in srgb, var(--color-warning) 45%, transparent);
+  --ui-notice-warning-mix: color-mix(in srgb, var(--ui-surface-overlay) 78%, var(--color-warning) 22%);
 }
 
 :root[data-ui-density='compact'],

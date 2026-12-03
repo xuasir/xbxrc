@@ -270,9 +270,9 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .album-video { display: flex; flex-direction: column; gap: var(--ui-space-md); }
-.album-video__media { display: block; width: 100%; max-height: 60dvh; min-height: 0; object-fit: contain; border-radius: var(--ui-radius-md); }
+.album-video__media { display: block; width: 100%; height: min(56dvh, 520px); min-height: 0; object-fit: contain; border-radius: var(--ui-radius-lg); background: var(--ui-media-hero-bg); border: 1px solid var(--color-border-subtle); }
 .album-video__status { display: flex; justify-content: space-between; gap: var(--ui-space-md); flex-wrap: wrap; font-variant-numeric: tabular-nums; }
 .album-video--expanded, .album-video:fullscreen { position: fixed; inset: 0; z-index: calc(var(--z-modal) + 1); padding: var(--ui-space-lg); background: var(--ui-surface-overlay); overflow: auto; }
-.album-video--expanded .album-video__media, .album-video:fullscreen .album-video__media { flex: 1 1 0; max-height: none; }
+.album-video--expanded .album-video__media, .album-video:fullscreen .album-video__media { flex: 1 1 0; height: auto; max-height: none; }
 .album-video__actions { flex-shrink: 0; }
 </style>

@@ -9,10 +9,13 @@ pub struct UserPresence {
     pub current_title_name: Option<String>,
     pub rich_presence: Option<String>,
 }
+const DEFAULT_ACCEPT_LANGUAGE: &str = "en-US";
+
 pub struct UserPresenceApi {
     transport: HttpTransport,
     uhs: String,
     token: String,
+    accept_language: String,
 }
 impl UserPresenceApi {
     pub fn new(uhs: String, token: String) -> Self {
@@ -20,7 +23,18 @@ impl UserPresenceApi {
             transport: HttpTransport::for_queries(),
             uhs,
             token,
+            accept_language: DEFAULT_ACCEPT_LANGUAGE.to_string(),
         }
+    }
+    pub fn with_accept_language(mut self, language: impl Into<String>) -> Self {
+        let language = language.into();
+        let trimmed = language.trim();
+        self.accept_language = if trimmed.is_empty() {
+            DEFAULT_ACCEPT_LANGUAGE.to_string()
+        } else {
+            trimmed.to_string()
+        };
+        self
     }
     pub async fn get_current_user(&self) -> Result<UserPresence, WebApiError> {
         let value = self
@@ -42,6 +56,7 @@ impl UserPresenceApi {
                 "Authorization",
                 &format!("XBL3.0 x={};{}", self.uhs, self.token),
             ),
+            ("Accept-Language", &self.accept_language),
             ("Accept", "application/json"),
             ("Content-Type", "application/json"),
             ("x-xbl-contract-version", "3"),

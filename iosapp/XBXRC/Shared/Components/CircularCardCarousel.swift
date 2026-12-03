@@ -2,80 +2,6 @@ import Foundation
 import SwiftUI
 import UIKit
 
-struct CircularCardCarouselMetrics: Hashable, Sendable {
-    let cardWidth: CGFloat
-    let cardHeight: CGFloat
-    let cardSpacing: CGFloat
-
-    static let gameDetail = CircularCardCarouselMetrics(
-        cardWidth: 248,
-        cardHeight: 190,
-        cardSpacing: 14
-    )
-}
-
-struct CircularCardCarousel<Item: Identifiable, Card: View>: View where Item.ID: Hashable {
-    let items: [Item]
-    @Binding var selection: Item.ID?
-    let metrics: CircularCardCarouselMetrics
-    @ViewBuilder let card: (Item) -> Card
-
-    var body: some View {
-        GeometryReader { geometry in
-            Group {
-                ScrollView(.horizontal) {
-                    LazyHStack(spacing: metrics.cardSpacing) {
-                        ForEach(items) { item in
-                            card(item)
-                                .frame(width: metrics.cardWidth, height: metrics.cardHeight)
-                                .id(item.id)
-                        }
-                    }
-                    .scrollTargetLayout()
-                }
-                .scrollIndicators(.hidden)
-                .scrollTargetBehavior(.viewAligned(limitBehavior: .alwaysByOne))
-                .scrollPosition(id: $selection, anchor: .center)
-                .contentMargins(
-                    .horizontal,
-                    horizontalContentMargin(for: geometry.size.width),
-                    for: .scrollContent
-                )
-                .scrollDisabled(items.count <= 1)
-            }
-        }
-        .task(id: items.map(\.id)) {
-            normalizeSelection()
-        }
-        .onChange(of: selection) { _, newSelection in
-            IOSRuntimeTrace.state(
-                domain: "library-ui",
-                event: "detailCarouselSelectionChanged",
-                payload: [
-                    "items": .integer(Int64(items.count)),
-                    "selectedIndex": .integer(
-                        Int64(
-                            items.firstIndex { $0.id == newSelection } ?? 0
-                        )),
-                ],
-                dimension: .frontend,
-                importance: .debug
-            )
-        }
-        .sensoryFeedback(.selection, trigger: selection)
-    }
-
-    private func horizontalContentMargin(for viewportWidth: CGFloat) -> CGFloat {
-        max(metrics.cardSpacing, (viewportWidth - metrics.cardWidth) / 2)
-    }
-
-    private func normalizeSelection() {
-        guard items.contains(where: { $0.id == selection }) else {
-            selection = items.first?.id
-            return
-        }
-    }
-}
 
 actor RemoteImageLoader {
     static let shared = RemoteImageLoader()
@@ -493,7 +419,8 @@ struct CloudGameRemoteImage: View {
         .accessibilityHidden(true)
     }
 
-    private func placeholder(showProgress: Bool) -> some View {
+    private func placeholder(showProgress _: Bool) -> some View {
+        // 卡片小封面保持干净静态占位，避免网格与货架同时出现数十个转圈指示器。
         ZStack {
             LinearGradient(
                 colors: [
@@ -504,13 +431,8 @@ struct CloudGameRemoteImage: View {
                 endPoint: .bottomTrailing
             )
             Image(systemName: "gamecontroller.fill")
-                .font(.system(size: 54, weight: .semibold))
-                .foregroundStyle(.white.opacity(0.3))
-            if showProgress {
-                ProgressView()
-                    .tint(.white)
-                    .offset(y: 52)
-            }
+                .font(.system(size: 36, weight: .semibold))
+                .foregroundStyle(AppThemePalette.icon.opacity(0.32))
         }
     }
 }

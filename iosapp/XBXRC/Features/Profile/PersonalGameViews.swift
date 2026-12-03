@@ -14,35 +14,39 @@ enum PersonalGameSection: String, CaseIterable, Identifiable {
 }
 
 struct GameHistoryView: View {
-  var targetID: String? = nil
-  var statistics = false
+  let targetID: String?
+  let statistics: Bool
   @EnvironmentObject private var auth: AuthStore
   @EnvironmentObject private var data: XboxDataStore
   @Environment(\.appPageIsActive) private var isActive
+  @Environment(\.locale) private var locale
   @State private var search = ""
   @State private var filter: PersonalProgressFilter = .all
-  @State private var sort: PersonalHistorySort = .recent
-
+  @State private var sort: PersonalHistorySort
+  init(targetID: String? = nil, statistics: Bool = false) {
+    self.targetID = targetID
+    self.statistics = statistics
+    _sort = State(initialValue: statistics ? .playtime : .recent)
+  }
   private var state: XboxNativeDataState<GameSummary> { data.historyState(targetID: targetID) }
   private var games: [GameSummary] {
     PersonalLibraryPresentation.history(state.items, search: search, filter: filter, sort: sort)
   }
 
+  private var showsHistorySkeleton: Bool {
+    !state.hasSnapshot && state.failure == nil
+      && (state.phase == .idle || state.phase == .loading)
+  }
+
   var body: some View {
     AppInformationPage {
       Section {
-        VStack(alignment: .leading, spacing: 4) {
-          if state.hasSnapshot {
-            PersonalProgressSummary(games: state.items, statistics: statistics)
-          }
-          if statistics {
-            AppSectionRequestState(
-              title: "游玩时长",
-              status: (data.historyPlaytimeStates[targetID ?? "self"]
-                ?? XboxSingleDataState())
-                .requestStatus, identifier: "history-times"
-            ) { await data.loadHistoryPlaytimes(targetID: targetID) }
-          }
+        if state.hasSnapshot {
+          PersonalProgressSummary(games: state.items, statistics: statistics)
+        } else if showsHistorySkeleton {
+          // 指标卡槽位在冷加载时提前用同几何骨架占位，避免加载完成后将下方网格向下顶开。
+          AppMetricGridSkeleton(
+            count: statistics ? 3 : 2, accessibilityLabel: "正在载入游玩记录")
         }
       }
       Section {
@@ -57,39 +61,121 @@ struct GameHistoryView: View {
               Text(LocalizedStringKey($0.title)).tag($0)
             }
           }
+          if filter != .all || sort != defaultSort {
+            Button("重置筛选") { resetFilters() }
+              .buttonStyle(AppContentCapsuleButtonStyle())
+          }
         }
       }
-      if state.requestAttempt != .nextPage {
-        AppSectionRequestState(
-          title: "游玩记录", status: state.requestStatus, identifier: "history"
-        ) {
-          await data.loadHistory(targetID: targetID, refresh: true)
-        }
-      }
+      AppGroupedRequestState(items: historyRequestItems(silentLoading: showsHistorySkeleton))
       Section {
-        AppMediaGrid {
-          ForEach(games) { game in
-            NavigationLink {
-              PersonalGameDetailView(
-                game: game, targetID: targetID,
-                section: statistics ? .statistics : .achievements)
-            } label: {
-              PersonalGameCard(game: game, showsPlaytime: statistics)
-            }.buttonStyle(.plain)
+        if showsHistorySkeleton {
+          if statistics {
+            AppListRowsSkeleton(
+              count: 6, showsAvatar: true, avatarSize: 44, avatarRounded: false,
+              accessibilityLabel: appLocalizedString("正在载入游玩记录", locale: locale))
+          } else {
+            AppMediaGridSkeleton(
+              minimumWidth: 132, count: 6,
+              accessibilityLabel: appLocalizedString("正在载入游玩记录", locale: locale))
+          }
+        } else if statistics {
+          VStack(spacing: 10) {
+            ForEach(Array(games.enumerated()), id: \.element.id) { index, game in
+              NavigationLink {
+                PersonalGameDetailView(
+                  game: game, targetID: targetID, section: .statistics)
+              } label: {
+                PersonalPlaytimeRankRow(rank: index + 1, game: game)
+              }
+              .buttonStyle(.plain)
+              .accessibilityIdentifier("statistics-game-\(game.titleID)")
+            }
+          }
+        } else {
+          AppMediaGrid {
+            ForEach(games) { game in
+              NavigationLink {
+                PersonalGameDetailView(
+                  game: game, targetID: targetID, section: .achievements)
+              } label: {
+                PersonalGameCard(game: game, showsPlaytime: false)
+              }.buttonStyle(.plain)
+            }
           }
         }
         if games.isEmpty, state.phase == .loaded {
-          Text(
-            LocalizedStringKey(search.isEmpty && filter == .all ? "暂无游玩记录" : "当前筛选结果为空")
-          )
-          .foregroundStyle(AppThemePalette.textSecondary)
+          let hasFilters = !search.isEmpty || filter != .all || sort != defaultSort
+          AppThemeEmptyState(
+            title: search.isEmpty && filter == .all ? "暂无游玩记录" : "当前筛选结果为空",
+            systemImage: "gamecontroller",
+            actionTitle: hasFilters ? "重置筛选" : nil
+          ) {
+            resetFilters()
+          }
+          .frame(maxWidth: .infinity)
         }
       } header: {
         HStack {
-          Text("游戏")
+          Text(statistics ? "游玩排行" : "游戏")
           Spacer()
-          Text("\(games.count)").appFont(.caption).foregroundStyle(
+          if !statistics, targetID == nil, let score = auth.profile?.gamerScore {
+            Text("\(score) G")
+              .appFont(.caption, weight: .semibold)
+              .monospacedDigit()
+              .foregroundStyle(AppThemePalette.brandAccent)
+          }
+          Text("\(games.count)").appFont(.caption).monospacedDigit().foregroundStyle(
             AppThemePalette.textSecondary)
+        }
+      }
+      if statistics {
+        let completedGames = state.items.filter {
+          PersonalLibraryPresentation.isCompleted($0.achievementProgress)
+        }
+        if !completedGames.isEmpty {
+          Section {
+            VStack(spacing: 10) {
+              ForEach(completedGames) { game in
+                NavigationLink {
+                  PersonalGameDetailView(
+                    game: game, targetID: targetID, section: .achievements)
+                } label: {
+                  HStack(spacing: 12) {
+                    PersonalArtwork(url: game.artworkURL, size: 42)
+                    VStack(alignment: .leading, spacing: 3) {
+                      Text(game.name)
+                        .appFont(.bodySmall, weight: .semibold)
+                        .foregroundStyle(AppThemePalette.textPrimary)
+                        .lineLimit(1)
+                      if let progress = game.achievementProgress {
+                        Text(
+                          "\(progress.unlockedCount) / \(progress.totalCount) · \(progress.earnedGamerscore) G"
+                        )
+                        .appFont(.caption)
+                        .monospacedDigit()
+                        .foregroundStyle(AppThemePalette.brandAccent)
+                      }
+                    }
+                    Spacer(minLength: 8)
+                    AppIconView(.chevron, size: 14).foregroundStyle(AppThemePalette.textSecondary)
+                  }
+                  .padding(12)
+                  .appSurface(radius: AppLayoutPolicy.cardRadius)
+                  .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("statistics-completed-\(game.titleID)")
+              }
+            }
+          } header: {
+            HStack {
+              Text("全成就游戏")
+              Spacer()
+              Text("\(completedGames.count)").appFont(.caption).monospacedDigit()
+                .foregroundStyle(AppThemePalette.textSecondary)
+            }
+          }
         }
       }
       if state.requestAttempt == .nextPage, state.failure != nil {
@@ -109,13 +195,43 @@ struct GameHistoryView: View {
         }
       }
     }
+    .scrollDismissesKeyboard(.interactively)
     .appThemeCanvas()
     .task(id: "\(auth.ownerGeneration):\(targetID ?? "self"):\(isActive)") {
       guard isActive else { return }
-      sort = statistics ? .playtime : .recent
       await load(refresh: false)
     }
     .appRefreshable { await load(refresh: true) }
+  }
+
+  private func historyRequestItems(silentLoading: Bool) -> [AppRequestSourceItem] {
+    var items: [AppRequestSourceItem] = []
+    if state.requestAttempt != .nextPage {
+      items.append(
+        AppRequestSourceItem(
+          title: "游玩记录", status: state.requestStatus, identifier: "history",
+          silentLoading: silentLoading,
+          action: { await data.loadHistory(targetID: targetID, refresh: true) }))
+    }
+    if statistics {
+      items.append(
+        AppRequestSourceItem(
+          title: "游玩时长",
+          status: (data.historyPlaytimeStates[targetID ?? "self"] ?? XboxSingleDataState())
+            .requestStatus,
+          identifier: "history-times",
+          silentLoading: true,
+          action: { await data.loadHistoryPlaytimes(targetID: targetID) }))
+    }
+    return items
+  }
+
+  private var defaultSort: PersonalHistorySort { statistics ? .playtime : .recent }
+
+  private func resetFilters() {
+    search = ""
+    filter = .all
+    sort = defaultSort
   }
 
   private func load(refresh: Bool) async {
@@ -126,59 +242,17 @@ struct GameHistoryView: View {
   }
 }
 
-struct PersonalGameRow: View {
-  @Environment(\.locale) private var locale
-  let game: GameSummary
-  var showsPlaytime = false
-  var body: some View {
-    HStack(spacing: 12) {
-      PersonalArtwork(url: game.artworkURL, size: 52)
-      VStack(alignment: .leading, spacing: 5) {
-        Text(game.name).appFont(.body, weight: .semibold).foregroundStyle(.primary)
-        if showsPlaytime {
-          Text(XboxPresentation.playtime(game.playtimeMinutes, locale: locale)).appFont(
-            .bodySmall
-          )
-          .foregroundStyle(AppThemePalette.textSecondary)
-        } else if let progress = game.achievementProgress {
-          Text(
-            "\(progress.unlockedCount)/\(progress.totalCount) 项 · \(progress.earnedGamerscore)/\(progress.totalGamerscore) G"
-          )
-          .appFont(.caption).foregroundStyle(AppThemePalette.textSecondary)
-          ProgressView(value: Double(progress.percentage), total: 100).tint(
-            AppThemePalette.brand)
-        } else {
-          Text("成就数据暂缺").appFont(.caption).foregroundStyle(AppThemePalette.textSecondary)
-        }
-        if let date = game.lastPlayedAt {
-          Text(
-            date.formatted(
-              Date.FormatStyle(date: .abbreviated, time: .omitted).locale(locale))
-          )
-          .appFont(.caption).foregroundStyle(AppThemePalette.textSecondary)
-        }
-        if PersonalLibraryPresentation.isCompleted(game.achievementProgress) {
-          Text("全成就").appFont(.caption, weight: .semibold).foregroundStyle(
-            AppThemePalette.brand)
-        }
-      }
-    }
-    .padding(.vertical, 4).frame(maxWidth: .infinity, alignment: .leading)
-  }
-}
 
 struct PersonalArtwork: View {
   let url: URL?
   var size: CGFloat = 64
   var body: some View {
-    AsyncImage(url: url) { phase in
-      if let image = phase.image {
-        image.resizable().scaledToFill()
-      } else {
-        Rectangle().fill(.quaternary).overlay {
-          Image(systemName: "gamecontroller").foregroundStyle(
-            AppThemePalette.textSecondary)
-        }
+    SharedRemoteImage(url: url) { image in
+      image.resizable().scaledToFill()
+    } placeholder: { _ in
+      Rectangle().fill(AppThemePalette.panel.opacity(0.45)).overlay {
+        Image(systemName: "gamecontroller").foregroundStyle(
+          AppThemePalette.textSecondary)
       }
     }
     .frame(width: size, height: size).clipShape(RoundedRectangle(cornerRadius: 8))
@@ -207,28 +281,90 @@ struct PersonalProgressSummary: View {
   let games: [GameSummary]
   var statistics = false
   private var progress: [AchievementProgress] { games.compactMap(\.achievementProgress) }
+  private var knownTimeCount: Int { games.filter { $0.playtimeMinutes != nil }.count }
   var body: some View {
     AppMetricGrid {
       if statistics {
         AppMetric(
           title: "已记录时长",
           value: XboxPresentation.playtime(
-            games.isEmpty || games.contains(where: { $0.playtimeMinutes != nil })
+            games.isEmpty || knownTimeCount > 0
               ? games.compactMap(\.playtimeMinutes).reduce(0, +) : nil, locale: locale),
-          identifier: "personal-playtime-summary")
+          identifier: "personal-playtime-summary",
+          context: games.isEmpty
+            ? nil
+            : String(
+              format: appLocalizedString("已记录 %lld / %lld 款", locale: locale),
+              Int64(knownTimeCount), Int64(games.count)))
+        AppMetric(
+          title: "已载入游戏",
+          value: "\(games.count)")
       }
       AppMetric(
         title: "全成就游戏",
         value:
           "\(games.filter { PersonalLibraryPresentation.isCompleted($0.achievementProgress) }.count)",
         hint: "当前游戏列表")
-      AppMetric(
-        title: "成就点数",
-        value:
-          games.isEmpty || !progress.isEmpty
-          ? "\(progress.reduce(0) { $0 + $1.earnedGamerscore }) G" : "—",
-        hint: "当前游戏列表")
+      if !statistics {
+        AppMetric(
+          title: "成就点数",
+          value:
+            games.isEmpty || !progress.isEmpty
+            ? "\(progress.reduce(0) { $0 + $1.earnedGamerscore }) G" : "—",
+          hint: "当前游戏列表")
+      }
     }
+  }
+}
+
+struct PersonalPlaytimeRankRow: View {
+  @Environment(\.locale) private var locale
+  let rank: Int
+  let game: GameSummary
+
+  var body: some View {
+    HStack(spacing: 12) {
+      Text("\(rank)")
+        .appFont(.bodySmall, weight: .bold)
+        .monospacedDigit()
+        .foregroundStyle(rank <= 3 ? AppThemePalette.brandAccent : AppThemePalette.textSecondary)
+        .frame(width: 24, alignment: .center)
+      PersonalArtwork(url: game.artworkURL, size: 44)
+      VStack(alignment: .leading, spacing: 3) {
+        Text(game.name)
+          .appFont(.bodySmall, weight: .semibold)
+          .foregroundStyle(AppThemePalette.textPrimary)
+          .lineLimit(1)
+        HStack(spacing: 6) {
+          if let lastPlayed = game.lastPlayedAt {
+            Text(
+              lastPlayed.formatted(
+                Date.FormatStyle(date: .abbreviated, time: .omitted).locale(locale))
+            )
+          }
+          if PersonalLibraryPresentation.isCompleted(game.achievementProgress) {
+            Text("· 全成就")
+              .foregroundStyle(AppThemePalette.brandAccent)
+          }
+        }
+        .appFont(.caption)
+        .foregroundStyle(AppThemePalette.textSecondary)
+        .lineLimit(1)
+      }
+      Spacer(minLength: 8)
+      Text(XboxPresentation.playtime(game.playtimeMinutes, locale: locale))
+        .appFont(.caption, weight: .semibold)
+        .monospacedDigit()
+        .foregroundStyle(AppThemePalette.textPrimary)
+        .fixedSize(horizontal: true, vertical: false)
+      AppIconView(.chevron, size: 14)
+        .foregroundStyle(AppThemePalette.textSecondary)
+    }
+    .padding(12)
+    .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
+    .appSurface(radius: AppLayoutPolicy.cardRadius)
+    .contentShape(Rectangle())
+    .accessibilityElement(children: .combine)
   }
 }
 
@@ -236,31 +372,40 @@ struct PersonalGameCard: View {
   @Environment(\.locale) private var locale
   let game: GameSummary
   var showsPlaytime = false
+
+  private var metaText: String? {
+    if showsPlaytime {
+      return XboxPresentation.playtime(game.playtimeMinutes, locale: locale)
+    }
+    if let progress = game.achievementProgress {
+      return appLocalizedFormat("%lld%% 成就进度", locale: locale, progress.percentage)
+    }
+    return nil
+  }
+
+  private var progressFraction: Double? {
+    guard !showsPlaytime, let progress = game.achievementProgress, progress.totalCount > 0 else {
+      return nil
+    }
+    return Double(progress.unlockedCount) / Double(progress.totalCount)
+  }
+
   var body: some View {
-    VStack(alignment: .leading, spacing: AppLayoutPolicy.itemSpacing) {
-      Color.clear.aspectRatio(1, contentMode: .fit)
-        .overlay {
-          AsyncImage(url: game.artworkURL) { image in
-            image.resizable().scaledToFill()
-          } placeholder: {
-            Rectangle().fill(.quaternary).overlay { AppIconView(.controller, size: 40) }
-          }
+    AppBrandGameCard(
+      title: game.name,
+      meta: metaText,
+      badge: PersonalLibraryPresentation.isCompleted(game.achievementProgress) ? "全成就" : nil,
+      progressFraction: progressFraction
+    ) {
+      SharedRemoteImage(url: game.artworkURL) { image in
+        image.resizable().scaledToFill()
+      } placeholder: { _ in
+        Rectangle().fill(AppThemePalette.panel).overlay {
+          AppIconView(.controller, size: 34)
+            .foregroundStyle(AppThemePalette.icon.opacity(0.45))
         }
-        .clipShape(RoundedRectangle(cornerRadius: 8)).accessibilityHidden(true)
-      Text(game.name).appFont(.body, weight: .semibold)
-        .foregroundStyle(AppThemePalette.textPrimary)
-      if showsPlaytime {
-        Text(XboxPresentation.playtime(game.playtimeMinutes, locale: locale)).appFont(
-          .caption
-        )
-        .foregroundStyle(AppThemePalette.textSecondary)
-      } else if let progress = game.achievementProgress {
-        Text(appLocalizedFormat("%lld%% 成就进度", locale: locale, progress.percentage))
-          .appFont(.caption)
-          .foregroundStyle(AppThemePalette.textSecondary)
       }
     }
-    .frame(maxWidth: .infinity, alignment: .leading).contentShape(Rectangle())
     .accessibilityElement(children: .combine)
   }
 }
@@ -289,7 +434,12 @@ struct PersonalGameDetailView: View {
     self.targetID = targetID
     self.installedGame = installedGame
     self.host = host
-    _section = State(initialValue: section)
+    let resolvedSection = (targetID != nil && section == .album) ? .overview : section
+    _section = State(initialValue: resolvedSection)
+  }
+
+  private var visibleSections: [PersonalGameSection] {
+    targetID == nil ? PersonalGameSection.allCases : [.overview, .achievements, .statistics]
   }
 
   private var key: String { XboxPersonalQueryKey.game(initialGame.titleID, targetID: targetID) }
@@ -337,7 +487,7 @@ struct PersonalGameDetailView: View {
         header(compact: geometry.size.height < 520 || textSize.isAccessibilitySize)
           .frame(maxWidth: AppLayoutPolicy.contentMaximumWidth)
         AppTextTabs(
-          selection: $section, values: PersonalGameSection.allCases, title: { $0.title },
+          selection: $section, values: visibleSections, title: { $0.title },
           identifier: "personal-game-sections", buttonPrefix: "personal-game-section"
         )
         .frame(maxWidth: AppLayoutPolicy.contentMaximumWidth)
@@ -366,12 +516,24 @@ struct PersonalGameDetailView: View {
     }
   }
 
+  private var matchingCloudGame: CloudLibraryGame? {
+    if let productID, let match = cloud.games.first(where: { $0.productID == productID }) {
+      return match
+    }
+    return cloud.games.first { $0.xboxTitleID == game.titleID }
+  }
+
   private func header(compact: Bool) -> some View {
-    HStack(alignment: .bottom, spacing: 16) {
-      PersonalArtwork(url: coverURL, size: compact ? 56 : 96)
-      VStack(alignment: .leading, spacing: compact ? 4 : 8) {
+    // 与云游戏详情统一：身份区直接融于通顶艺术背景渐隐，不再套叠大白卡遮挡封面。
+    HStack(alignment: .bottom, spacing: 14) {
+      PersonalArtwork(url: coverURL, size: compact ? 56 : 76)
+        .overlay {
+          RoundedRectangle(cornerRadius: 8).strokeBorder(AppThemePalette.border, lineWidth: 1)
+        }
+      VStack(alignment: .leading, spacing: compact ? 4 : 6) {
         HStack(alignment: .center, spacing: 12) {
-          Text(game.name).appFont(.hero, weight: .semibold)
+          Text(game.name).appFont(compact ? .title : .hero, weight: .bold)
+            .lineLimit(2)
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityAddTraits(.isHeader)
@@ -387,79 +549,126 @@ struct PersonalGameDetailView: View {
             .accessibilityIdentifier("personal-game-start-stream")
           }
         }
-        if let progress = game.achievementProgress {
-          Text(
-            appLocalizedFormat(
-              "%lld%% 成就进度", locale: locale, progress.percentage)
-          ).appFont(.bodySmall)
+        HStack(spacing: 10) {
+          if let progress = game.achievementProgress {
+            Text(
+              appLocalizedFormat(
+                "%lld%% 成就进度", locale: locale, progress.percentage)
+            )
+            .appFont(.bodySmall)
+            .monospacedDigit()
             .foregroundStyle(AppThemePalette.textSecondary)
+          }
+          Text(
+            XboxPresentation.playtime(
+              timeState.hasSnapshot && timeState.failure == nil
+                ? timeState.value : game.playtimeMinutes, locale: locale)
+          )
+          .appFont(.caption)
+          .monospacedDigit()
+          .foregroundStyle(AppThemePalette.textSecondary)
         }
-        Text(
-          XboxPresentation.playtime(
-            timeState.hasSnapshot && timeState.failure == nil
-              ? timeState.value : game.playtimeMinutes, locale: locale)
-        )
-        .appFont(.caption).foregroundStyle(AppThemePalette.textSecondary)
       }
       .frame(maxWidth: .infinity, alignment: .leading)
     }
-    .frame(maxWidth: .infinity, minHeight: compact ? 0 : 160, alignment: .bottomLeading)
+    .frame(maxWidth: .infinity, minHeight: compact ? 0 : 124, alignment: .bottomLeading)
     .padding(.horizontal, AppLayoutPolicy.pageInset)
-    .padding(.top, compact ? AppLayoutPolicy.groupSpacing : AppLayoutPolicy.pageInset)
-    .padding(.bottom, AppLayoutPolicy.groupSpacing)
+    .padding(.top, compact ? AppLayoutPolicy.itemSpacing : AppLayoutPolicy.groupSpacing)
+    .padding(.bottom, AppLayoutPolicy.itemSpacing)
     .accessibilityElement(children: .contain)
     .accessibilityIdentifier("personal-game-header")
   }
 
   private var overview: some View {
     AppInformationPage {
-      if installedGame != nil {
+      if installedGame != nil || matchingCloudGame != nil {
         Section {
-          GameTouchLayoutsLink(
-            game: CloudLibraryGame(gameSummary: game),
-            identifier: "installed-official-touch-layouts")
-        }
-      }
-      Section {
-        if let productID {
-          AppSectionRequestState(
-            title: "游戏资料", status: productState.requestStatus,
-            identifier: "personal-game-catalog"
-          ) {
-            await cloud.loadProductDetail(productID: productID, refresh: true)
+          if installedGame != nil {
+            GameTouchLayoutsLink(
+              game: CloudLibraryGame(gameSummary: game),
+              identifier: "installed-official-touch-layouts")
+          }
+          if let cloudGame = matchingCloudGame {
+            NavigationLink {
+              GameDetailView(game: cloudGame)
+            } label: {
+              HStack(spacing: 12) {
+                AppIconView(.cloud).foregroundStyle(AppThemePalette.brandAccent)
+                VStack(alignment: .leading, spacing: 3) {
+                  Text("在云游戏中查看").appFont(.body, weight: .semibold)
+                  Text("查看云游戏详情或直接云端游玩")
+                    .appFont(.caption)
+                    .foregroundStyle(AppThemePalette.textSecondary)
+                }
+                Spacer(minLength: 8)
+                AppIconView(.chevron, size: 16).foregroundStyle(AppThemePalette.textSecondary)
+              }
+              .padding(16)
+              .frame(minHeight: 44)
+              .contentShape(Rectangle())
+              .appSurface(radius: AppLayoutPolicy.cardRadius)
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("personal-game-open-cloud")
           }
         }
-        AppSectionRequestState(
-          title: "游戏记录", status: detailState.requestStatus, identifier: "personal-game"
-        ) {
-          await data.loadLibraryGame(
-            titleID: initialGame.titleID, targetID: targetID, refresh: true)
-        }
-        AppSectionRequestState(
-          title: "游玩时长", status: timeState.requestStatus, identifier: "personal-game-time"
-        ) {
-          await data.loadPlayerPlaytime(
-            titleID: initialGame.titleID, targetID: targetID, refresh: true)
-        }
+      }
+      let showsDescriptionSkeleton =
+        (game.description?.isEmpty ?? true)
+        && ((productID != nil && productState.isRefreshing && productState.failure == nil)
+          || (!detailState.hasSnapshot && detailState.isRefreshing && detailState.failure == nil))
+      Section {
+        AppGroupedRequestState(
+          items: overviewRequestItems(silentLoading: showsDescriptionSkeleton))
       }
       if let description = game.description, !description.isEmpty {
+        let needsCollapse = shouldCollapseDescription(description)
         Section {
           Text(description).appFont(.body)
-            .lineLimit(descriptionExpanded || description.count <= 140 ? nil : 3)
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .lineLimit(descriptionExpanded || !needsCollapse ? nil : 3)
         } header: {
           HStack(alignment: .firstTextBaseline) {
             Text("游戏简介")
             Spacer(minLength: 8)
-            if description.count > 140 {
+            if needsCollapse {
               Button(descriptionExpanded ? "收起简介" : "展开简介") {
                 descriptionExpanded.toggle()
               }
-              .appFont(.caption).foregroundStyle(AppThemePalette.brand)
+              .appFont(.caption).foregroundStyle(AppThemePalette.brandAccent)
               .frame(minHeight: 44).buttonStyle(.plain)
               .accessibilityIdentifier("game-description-toggle")
             }
           }
+        }
+      } else if showsDescriptionSkeleton {
+        Section("游戏简介") {
+          AppTextBlockSkeleton(
+            lines: 3, accessibilityLabel: appLocalizedString("正在载入游戏资料", locale: locale))
+        }
+      } else if installedGame == nil {
+        let resolvedPlaytime =
+          timeState.hasSnapshot && timeState.failure == nil
+          ? timeState.value : game.playtimeMinutes
+        Section("游玩概况") {
+          AppMetricGrid {
+            AppMetric(
+              title: targetID == nil ? "我的游玩时长" : "玩家游玩时长",
+              value: XboxPresentation.playtime(resolvedPlaytime, locale: locale))
+            if let progress = game.achievementProgress {
+              AppMetric(
+                title: "已解锁成就",
+                value: "\(progress.unlockedCount) / \(progress.totalCount)")
+            }
+            if let date = game.lastPlayedAt {
+              AppMetric(
+                title: "最近游玩",
+                value: date.formatted(
+                  Date.FormatStyle(date: .abbreviated, time: .omitted).locale(locale)))
+            }
+          }
+          Text("暂无游戏简介")
+            .appFont(.caption)
+            .foregroundStyle(AppThemePalette.textSecondary)
         }
       }
       if let installedGame {
@@ -475,27 +684,19 @@ struct PersonalGameDetailView: View {
               } ?? "大小未知")
             if let date = installedGame.installedAt {
               AppMetric(
-                title:
-                  "安装时间",
+                title: "安装时间",
                 value: date.formatted(
-                  Date.FormatStyle(date: .abbreviated, time: .omitted).locale(
-                    locale)))
+                  Date.FormatStyle(date: .numeric, time: .omitted).locale(locale)))
             }
             if let date = installedGame.lastPlayedAt {
               AppMetric(
-                title:
-                  "最近游玩",
+                title: "最近游玩",
                 value: date.formatted(
-                  Date.FormatStyle(date: .abbreviated, time: .omitted).locale(
-                    locale)))
+                  Date.FormatStyle(date: .numeric, time: .omitted).locale(locale)))
             }
           }
         } header: {
           Text("安装信息")
-        } footer: {
-          if host != nil {
-            Text("连接后进入主机界面，选择此游戏开始游玩。")
-          }
         }
       }
     }
@@ -503,48 +704,63 @@ struct PersonalGameDetailView: View {
   }
 
   private var statistics: some View {
-    AppInformationPage {
+    let showsStatsSkeleton =
+      !detailState.hasSnapshot && !timeState.hasSnapshot
+      && game.achievementProgress == nil && game.playtimeMinutes == nil
+      && detailState.failure == nil && timeState.failure == nil
+      && (detailState.isRefreshing || timeState.isRefreshing)
+    return AppInformationPage {
       Section {
-        AppMetricGrid {
-          AppMetric(
-            title: targetID == nil ? "我的游玩时长" : "玩家游玩时长",
-            value: XboxPresentation.playtime(
-              timeState.hasSnapshot && timeState.failure == nil
-                ? timeState.value : game.playtimeMinutes, locale: locale))
-          if let date = game.lastPlayedAt {
+        if showsStatsSkeleton {
+          AppMetricGridSkeleton(
+            count: 4, accessibilityLabel: appLocalizedString("正在载入游玩记录", locale: locale))
+        } else {
+          AppMetricGrid {
             AppMetric(
-              title: "最近游玩",
-              value: date.formatted(
-                Date.FormatStyle(date: .abbreviated, time: .shortened).locale(
-                  locale)))
+              title: targetID == nil ? "我的游玩时长" : "玩家游玩时长",
+              value: XboxPresentation.playtime(
+                timeState.hasSnapshot && timeState.failure == nil
+                  ? timeState.value : game.playtimeMinutes, locale: locale))
+            if let date = game.lastPlayedAt {
+              AppMetric(
+                title: "最近游玩",
+                value: date.formatted(
+                  Date.FormatStyle(date: .abbreviated, time: .shortened).locale(
+                    locale)))
+            }
+            if let progress = game.achievementProgress {
+              AppMetric(
+                title: "已解锁成就",
+                value: "\(progress.unlockedCount) / \(progress.totalCount)")
+              AppMetric(
+                title: "成就点数",
+                value: "\(progress.earnedGamerscore) / \(progress.totalGamerscore) G")
+            }
           }
           if let progress = game.achievementProgress {
-            AppMetric(
-              title: "已解锁成就",
-              value: "\(progress.unlockedCount) / \(progress.totalCount)")
-            AppMetric(
-              title: "成就点数",
-              value: "\(progress.earnedGamerscore) / \(progress.totalGamerscore) G")
+            ProgressView(value: Double(progress.percentage), total: 100).tint(
+              AppThemePalette.brandAccent)
           }
         }
-        if let progress = game.achievementProgress {
-          ProgressView(value: Double(progress.percentage), total: 100).tint(
-            AppThemePalette.brand)
-        }
-        AppSectionRequestState(
-          title: "游玩时长", status: timeState.requestStatus,
-          identifier: "game-statistics-time"
-        ) {
-          await data.loadPlayerPlaytime(
-            titleID: initialGame.titleID, targetID: targetID, refresh: true)
-        }
-        AppSectionRequestState(
-          title: "游戏记录", status: detailState.requestStatus,
-          identifier: "game-statistics-record"
-        ) {
-          await data.loadLibraryGame(
-            titleID: initialGame.titleID, targetID: targetID, refresh: true)
-        }
+        AppGroupedRequestState(items: [
+          AppRequestSourceItem(
+            title: "游玩时长", status: timeState.requestStatus,
+            identifier: "game-statistics-time",
+            silentLoading: true,
+            action: {
+              await data.loadPlayerPlaytime(
+                titleID: initialGame.titleID, targetID: targetID, refresh: true)
+            }),
+          AppRequestSourceItem(
+            title: "游戏记录", status: detailState.requestStatus,
+            identifier: "game-statistics-record",
+            silentLoading: showsStatsSkeleton || game.achievementProgress != nil
+              || game.playtimeMinutes != nil,
+            action: {
+              await data.loadLibraryGame(
+                titleID: initialGame.titleID, targetID: targetID, refresh: true)
+            }),
+        ])
       } header: {
         Text("游玩统计")
       } footer: {
@@ -552,6 +768,41 @@ struct PersonalGameDetailView: View {
       }
     }
     .appRefreshable { await load(refresh: true) }
+  }
+  private func overviewRequestItems(silentLoading: Bool) -> [AppRequestSourceItem] {
+    var items: [AppRequestSourceItem] = []
+    if let productID {
+      items.append(
+        AppRequestSourceItem(
+          title: "游戏资料", status: productState.requestStatus,
+          identifier: "personal-game-catalog",
+          silentLoading: silentLoading || !(game.description?.isEmpty ?? true),
+          action: { await cloud.loadProductDetail(productID: productID, refresh: true) }))
+    }
+    items.append(
+      AppRequestSourceItem(
+        title: "游戏记录", status: detailState.requestStatus, identifier: "personal-game",
+        silentLoading: silentLoading || detailState.hasSnapshot,
+        action: {
+          await data.loadLibraryGame(
+            titleID: initialGame.titleID, targetID: targetID, refresh: true)
+        }))
+    items.append(
+      AppRequestSourceItem(
+        title: "游玩时长", status: timeState.requestStatus, identifier: "personal-game-time",
+        silentLoading: true,
+        action: {
+          await data.loadPlayerPlaytime(
+            titleID: initialGame.titleID, targetID: targetID, refresh: true)
+        }))
+    return items
+  }
+
+  private func shouldCollapseDescription(_ text: String) -> Bool {
+    let visualUnits = text.unicodeScalars.reduce(0) { total, scalar in
+      total + (scalar.value > 0x2E80 ? 2 : 1)
+    }
+    return visualUnits > 220
   }
 
   private func load(refresh: Bool) async {

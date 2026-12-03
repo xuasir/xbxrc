@@ -1,0 +1,46 @@
+{
+  "tempRoot": "/private/tmp/xbxrc-diagnostics-worker-review-20261203-y87ymhue",
+  "createdTemporaryPaths": [
+    "/private/tmp/xbxrc-diagnostics-worker-review-20261203-y87ymhue/before-state.json",
+    "/private/tmp/xbxrc-diagnostics-worker-review-20261203-y87ymhue/latest-summary.json",
+    "/private/tmp/xbxrc-diagnostics-worker-review-20261203-y87ymhue/latest-ui-manifest.json",
+    "/private/tmp/xbxrc-diagnostics-worker-review-20261203-y87ymhue/latest-ui-summary.json",
+    "/private/tmp/xbxrc-diagnostics-worker-review-20261203-y87ymhue/manifest.json",
+    "/private/tmp/xbxrc-diagnostics-worker-review-20261203-y87ymhue/runtime-trace-1796265975622-1.jsonl",
+    "/private/tmp/xbxrc-diagnostics-worker-review-20261203-y87ymhue/runtime-trace-1796275823307-1.jsonl",
+    "/private/tmp/xbxrc-diagnostics-worker-review-20261203-y87ymhue/runtime-trace-1796276467967-1.jsonl",
+    "/private/tmp/xbxrc-diagnostics-worker-review-20261203-y87ymhue/stream-summary.json"
+  ],
+  "reusedEvidence": [
+    {
+      "path": "dev-docs/validation/2026-12-03-pc-log-review-1796265975622/trace.jsonl.gz",
+      "sha256": "465bb578cd020e0559a8dffe9b117d588e53150e6baf2e96763f3c98e66a1d55"
+    },
+    {
+      "path": "dev-docs/validation/2026-12-03-pc-log-review-1796265975622/facts.json",
+      "sha256": "4af3d2a8ace99521f2b719a7e56dc9b622ac50306d70fb89e604a7fcf2680325"
+    },
+    {
+      "path": "dev-docs/validation/2026-12-03-pc-log-review-1796265975622/build-qualification.json",
+      "sha256": "962a5dede7c45bd6bb22634c2c734df537b189dec5e96d3175385e0f8924ffbe"
+    },
+    {
+      "path": "dev-docs/validation/2026-12-03-home-stream-deep-review-1796265975622/home-deep-facts.json",
+      "sha256": "5fd431d047c0567fe64ef41feb1b7c9e7c5814a28db6d6ffb80cb5644c9b1acf"
+    }
+  ],
+  "codeChanges": [],
+  "gitMutations": 0,
+  "diagnostics": [
+    {
+      "step": "initial scope query",
+      "error": "sessionId can be null",
+      "resolution": "Normalize absent session IDs and use known per-session sequence bounds for shared Main/Input rows."
+    },
+    {
+      "step": "source search",
+      "error": "Two guessed input paths absent",
+      "resolution": "Scope source reading to existing Render/Browser files; reuse input audit and raw per-session bounds."
+    }
+  ]
+}

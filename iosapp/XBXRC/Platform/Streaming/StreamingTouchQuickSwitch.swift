@@ -6,6 +6,7 @@ struct StreamingTouchQuickSwitch: View {
   let session: StreamInputSession
   @EnvironmentObject private var settings: AppSettingsStore
   @EnvironmentObject private var library: SavedTouchLayoutsStore
+  @Environment(\.locale) private var locale
   @State private var operation: Task<Void, Never>?
   @State private var revision = 0
 
@@ -50,8 +51,10 @@ struct StreamingTouchQuickSwitch: View {
     .accessibilityLabel(
       Text(
         verbatim: nextSelection.map {
-          "切换到 " + controller.displayName(for: $0, preferences: settings.mobile, library: library)
-        } ?? "暂无最近布局")
+          appLocalizedFormat(
+            "切换到 %@", locale: locale,
+            controller.displayName(for: $0, preferences: settings.mobile, library: library))
+        } ?? appLocalizedString("暂无最近布局", locale: locale))
     )
     .accessibilityValue(
       Text(

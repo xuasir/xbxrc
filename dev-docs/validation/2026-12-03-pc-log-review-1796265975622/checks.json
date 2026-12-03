@@ -1,0 +1,50 @@
+{
+  "date": "2026-12-03",
+  "status": "PASS",
+  "jsonArtifactsParsed": 10,
+  "traceRows": 4860,
+  "seqContinuous": true,
+  "originalAndArchiveSha256Match": true,
+  "sourceFingerprintMatches": true,
+  "sessionFinalCountersVerified": true,
+  "freezeCountAndDurationVerified": true,
+  "deliveryBudgetsVerified": true,
+  "evidenceLinks": [
+    {
+      "target": "../../../runtime-logs/runtime-trace-1796265975622-1.jsonl",
+      "exists": true
+    },
+    {
+      "target": "trace.jsonl.gz",
+      "exists": true
+    },
+    {
+      "target": "build-qualification.json",
+      "exists": true
+    },
+    {
+      "target": "../2026-12-02-pc-log-review-1796204585244/README.md",
+      "exists": true
+    },
+    {
+      "target": "normalized-segments.json",
+      "exists": true
+    },
+    {
+      "target": "checks.json",
+      "exists": true
+    },
+    {
+      "target": "manifest.json",
+      "exists": true
+    },
+    {
+      "target": "cleanup.json",
+      "exists": true
+    }
+  ],
+  "indexPreserved": true,
+  "diffCheckExitCode": 0,
+  "analysisScriptsRunsPerScript": 1,
+  "validationScope": "analysis only: JSON/hash/counters/links; no business source changes"
+}

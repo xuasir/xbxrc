@@ -1,5 +1,6 @@
 import { createApp } from 'vue'
 import App from './App.vue'
+import { syncPreferredGameLanguage } from './app/game-language'
 import { applyTheme } from './app/theme'
 import { installUiMotionInput } from './app/ui-motion'
 import { i18n, setUiLocale } from './i18n'
@@ -46,11 +47,12 @@ async function bootstrap(): Promise<void> {
     lastSignature = signature
     void recordStreamTrace('input', { event: 'gamepadInputChanged', payload })
   })
-  const configSync = rpc.config.get({ keys: ['locale', 'theme'] }).then((config) => {
+  const configSync = rpc.config.get({ keys: ['locale', 'theme', 'preferred_game_language'] }).then((config) => {
     if (isRecord(config)) {
       if (typeof config.locale === 'string') {
         setUiLocale(config.locale)
       }
+      syncPreferredGameLanguage(config.preferred_game_language)
       if (typeof config.theme === 'string') {
         applyTheme(config.theme as any)
       }

@@ -1,0 +1,25 @@
+{
+  "status": "PASS",
+  "checkedAt": "2026-12-03T13:26:53.371571+08:00",
+  "ownedSourceFiles": 18,
+  "frontendUniqueCases": 87,
+  "rustCases": 46,
+  "headUnchanged": true,
+  "indexUnchanged": true,
+  "eventBudgetsUnchanged": true,
+  "diffCheckExitCode": 0,
+  "productionBudget": "PASS",
+  "traceWindowReplay": "PASS",
+  "protectedOriginalFiles": 88,
+  "initialProtectionObservation": "protection-observation.json",
+  "additionalParallelChangesDuringClosure": [
+    "src/pages/CloudGameDetail.vue",
+    "src/pages/ConsoleLibrary.vue",
+    "src/pages/library/AchievementsPanel.vue",
+    "docs/reports/2026-12-03-pc-ui-content-layout-usability.md"
+  ],
+  "scopeHandling": "同期修改保留当前内容；收口只写任务归属源码注释、文档与证据。",
+  "processCompletion": "全部本轮已知测试/lint/typecheck会话已获得完成回执；Rust/fmt复用初轮完成证据。",
+  "markdownMissingTargets": [],
+  "temporaryCleanup": "PASS"
+}

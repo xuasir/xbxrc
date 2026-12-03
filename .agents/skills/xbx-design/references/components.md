@@ -82,11 +82,14 @@ Left-docked stream menu (`z-index: var(--z-overlay)`, `width: min(calc(100vw - 4
 
 ## 5. LOADING, LOGIN & DETAIL PATTERNS
 
-### BrandedLoading (`src/components/common/BrandedLoading.vue`)
-Brand loading indicator (`xs` / `sm` / `md` / `lg` / `xl`) with rotating conic ring and breathing Xbox glyph. Use for page/overlay loading states; do **not** squeeze `xs` (`32px`) inside `18px` inline button icon slots.
+### Loading Governance (Skeleton vs. Header-Right Spinner)
+- **Full-page / cold loading** (no rendered content yet): use structural skeleton placeholders (`.ui-skeleton`, `.ui-skeleton-line`, `.ui-skeleton--circle`, `.ui-skeleton--pill` from `src/styles/base.css`) matching the page's real layout geometry (hero, cards, grouped rows, or grids) instead of blocking full-screen overlays or plain loading text.
+- **Incremental / background refresh** (content already visible): spin the unified `RefreshIcon` (`src/components/common/RefreshIcon.vue`) aligned to the **right edge of the section/page title row** (`.library-toolbar > .library-refresh { margin-left: auto; }`, `.home-page__header`, `.xcloud-page__toolbar`, `.cloud-detail__toolbar`).
+- **Zero layout shift rule**: never insert a temporary "Loading / Refreshing..." banner above or below rendered content that disappears after completion and shifts page layout.
+- **`BrandedLoading` (`src/components/common/BrandedLoading.vue`)**: reserved for full-screen immersive connection states without content geometry (e.g. `Stream.vue` session handshake / waiting for first frame); do **not** squeeze `xs` (`32px`) inside `18px` inline button icon slots.
 
 ### Login (`src/pages/Login.vue`)
 Plain-layout entry screen featuring centered XBXRC logo + `<h1>` brand title, status/sign-in CTA, and top-right quick toggles for language (`EN` / `中文`) and theme (`Dark` / `Light`) persisted via `rpc.config.set({ patch: ... })`.
 
 ### CloudGameDetail (`src/pages/CloudGameDetail.vue`)
-Full-bleed media hero (`--ui-radius-panel`, `--ui-media-hero-shade`, `--btn-primary-bg` play CTA) + two-column body with `--ui-material-glass` info cards, `≥ 12px` tables/facts, `--color-danger` error banner, `useShellPageHints` reporting, and screenshot preview modal supporting keyboard `ArrowLeft`/`ArrowRight` and gamepad `LB`/`RB`.
+Centered `max-width: 1180px` layout with full-bleed media hero (`--ui-radius-panel`, `--ui-media-hero-shade`, `--btn-primary-bg` play CTA), modular `--ui-material-glass` content & info cards (`max-width: 68ch` prose), `≥ 12px` tables/facts, `--color-danger` error banner, `useShellPageHints` reporting, and fixed-height 16:9 screenshot preview modal (`eager` loading) supporting keyboard `ArrowLeft`/`ArrowRight` and gamepad `LB`/`RB`.

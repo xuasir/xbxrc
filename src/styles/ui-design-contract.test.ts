@@ -91,4 +91,38 @@ describe('pC 端 UI 设计体系与多语言合同', () => {
       expect(withoutComments, `${file} 模板存在硬编码中文`).not.toMatch(/[\u4E00-\u9FA5]/)
     }
   })
+
+  it('pC 串流页亮色模式遵循主题表面与前景对比合同', () => {
+    const baseCss = readText('src/styles/base.css')
+    const semanticScss = readText('src/styles/_theme-semantic.scss')
+    const streamVue = readText('src/pages/Stream.vue')
+    const streamChromeCss = readText('src/components/stream/stream-menu-chrome.css')
+    const streamTextSheet = readText('src/components/stream/StreamTextSheet.vue')
+    const streamMic = readText('src/components/stream/StreamMicrophoneStatus.vue')
+    const streamBadge = readText('src/components/stream/StreamBadgeRow.vue')
+    const streamNoticeBar = readText('src/components/stream/StreamDiagnosticNoticeBar.vue')
+
+    // 串流透明窗体必须在浅色模式下覆盖浅色表面，避免黑底黑字。
+    expect(baseCss).toContain(':root[data-theme=\'light\'] body.stream-ui-window')
+    expect(baseCss).toContain(':root[data-theme=\'light\'] #app.stream-ui-window')
+
+    // 浅色沉浸式加载遮罩使用浅色画布而非纯黑 neutral-0。
+    const lightRootBlock = semanticScss.slice(semanticScss.indexOf(':root[data-theme=\'light\']'))
+    expect(lightRootBlock).toContain('--ui-overlay-immersive-bg: color-mix(in srgb, var(--ui-page-bg)')
+    expect(lightRootBlock).not.toContain('--ui-overlay-immersive-bg: color-mix(in srgb, var(--neutral-0)')
+
+    // 串流页及弹层不残留未生效的硬编码 data-theme="dark"。
+    expect(streamVue).not.toContain('data-theme="dark"')
+
+    // 角标按钮具备独立底面，避免浅色深色图标落入暗视频画面隐身。
+    expect(streamChromeCss).not.toMatch(/\.stream-page__chrome\s*\{[^}]*background:\s*transparent/)
+
+    // 文本输入弹层主按钮需声明 on-primary 前景，避免浅色下绿底黑字。
+    expect(streamTextSheet).toMatch(/\.stream-text-sheet__action--primary\s*\{[^}]*color:\s*var\(--brand-on-primary\)/)
+
+    // 浮层胶囊/信息条统一消费 surface-overlay 而非深色 scrim-bg。
+    expect(streamMic).not.toContain('background: var(--ui-scrim-bg)')
+    expect(streamBadge).not.toContain('background: var(--ui-scrim-bg)')
+    expect(streamNoticeBar).not.toContain('background: var(--ui-scrim-bg)')
+  })
 })

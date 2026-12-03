@@ -267,13 +267,13 @@ struct TouchLayoutWorkspace<SettingsContent: View>: View {
                 .frame(maxWidth: .infinity)
             }
         }
-        .ignoresSafeArea(.keyboard)
+        .ignoresSafeArea(.keyboard, edges: showsSettings ? [] : .all)
         .toolbar(.hidden, for: .navigationBar)
         .environment(\.colorScheme, .dark)
         .preferredColorScheme(.dark)
         .appResponsiveTypography()
         .appFont(.body).foregroundStyle(AppThemePalette.textPrimary)
-        .tint(AppThemePalette.brand)
+        .tint(AppThemePalette.brandAccent)
     }
 
     @ViewBuilder

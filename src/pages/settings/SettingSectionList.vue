@@ -67,13 +67,13 @@ function effect(row: SettingIndexedRow) {
 <style scoped src="../../components/settings/setting-layout.css"></style>
 
 <style scoped>
-.setting-panel__inline-field { padding: var(--ui-space-md) 0 0; border-radius: var(--ui-radius-md); background: var(--ui-settings-item-bg); }
-.setting-panel__inline-label { margin: 0 0 var(--ui-space-xs); padding: 0 var(--ui-settings-control-padding); font-size: var(--ui-settings-row-label-size); color: var(--color-text-primary); font-weight: var(--ui-font-weight-medium); }
-.setting-panel__inline-field > .setting-panel__status { padding: 0 var(--ui-settings-control-padding); font-size: var(--ui-settings-row-description-size); }
+.setting-panel__inline-field { padding: 10px 0 4px; border-radius: var(--ui-radius-md); background: transparent; }
+.setting-panel__inline-label { margin: 0 0 3px; padding: 0 14px; font-size: var(--ui-settings-row-label-size); color: var(--color-text-primary); font-weight: var(--ui-font-weight-medium); }
+.setting-panel__inline-field > .setting-panel__status { padding: 0 14px; font-size: var(--ui-settings-row-description-size); max-width: 58ch; }
 .setting-panel__region-field :deep(.setting-row__copy) { flex: 1 1 0; }
-.setting-panel__notice--card { padding: var(--ui-settings-row-padding); border-radius: var(--settings-item-radius); background: var(--ui-settings-item-bg); }
-.setting-panel__notice-heading { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: var(--ui-space-sm); margin-bottom: var(--ui-space-xs); }
+.setting-panel__notice--card { padding: 12px 14px; border-radius: var(--ui-radius-md); background: color-mix(in srgb, var(--ui-settings-choice-bg) 75%, transparent); }
+.setting-panel__notice-heading { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: var(--ui-space-sm); margin-bottom: 4px; }
 .setting-panel__notice-heading h3 { margin: 0; font-size: var(--ui-settings-row-label-size); font-weight: var(--ui-font-weight-medium); color: var(--color-text-primary); }
-.setting-panel__notice-heading span { font-size: var(--ui-settings-row-value-size); }
-.setting-panel__notice p { margin: 0; font-size: var(--ui-settings-row-description-size); }
+.setting-panel__notice-heading span { font-size: var(--ui-settings-row-value-size); color: var(--color-text-secondary); }
+.setting-panel__notice p { margin: 0; font-size: var(--ui-settings-row-description-size); max-width: 60ch; }
 </style>

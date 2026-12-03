@@ -1,0 +1,6 @@
+{
+  "firstSmoke": "index-equality assertion changed during external commit; preceding parsing, hash, counts, units and links passed",
+  "followup": "verified HEAD78c181d7 parent98d563a7 and empty index; no application test rerun",
+  "artifactTools": "system and bundled Python lacked matplotlib; no plot artifact created",
+  "runtimeCodeChanges": 0
+}

@@ -50,9 +50,11 @@ function handleConfirm(): void {
     @click="handleConfirm"
   >
     <span class="setting-toggle-row__content">
-      <span class="setting-toggle-row__label">{{ props.label }}</span>
+      <span class="setting-row__title-line">
+        <span class="setting-toggle-row__label">{{ props.label }}</span>
+        <span v-if="props.effectLabel" class="setting-row__effect">{{ props.effectLabel }}</span>
+      </span>
       <span v-if="props.description" :id="`${props.id}.description`" class="setting-toggle-row__description">{{ props.description }}</span>
-      <span v-if="props.effectLabel" class="setting-row__effect">{{ props.effectLabel }}</span>
     </span>
 
     <span class="setting-toggle-row__switch" aria-hidden="true">

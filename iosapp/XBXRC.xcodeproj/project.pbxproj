@@ -26,6 +26,7 @@
 		09ED27373282777A6D445986 /* OfficialTouchLayoutModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 78455ADE4B460029DEFF4C19 /* OfficialTouchLayoutModels.swift */; };
 		C5DAD6886F11B8D41EA420B1 /* StreamingStartupDiagnostics.swift in Sources */ = {isa = PBXBuildFile; fileRef = 384FD9083CB51D185D4C2016 /* StreamingStartupDiagnostics.swift */; };
 		5CF3B5786EEAA3DF425A05D5 /* StreamingStartupDiagnosticsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A08116442E67A7B6294ABA1 /* StreamingStartupDiagnosticsTests.swift */; };
+		A9D0123456789ABCDEF00001 /* UIDesignContractTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B9D0123456789ABCDEF00001 /* UIDesignContractTests.swift */; };
 		A10000000000000000000001 /* WebRTC in Frameworks */ = {isa = PBXBuildFile; productRef = C10000000000000000000001 /* WebRTC */; };
 		A00000000000000000000001 /* XBXRCApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = B00000000000000000000001 /* XBXRCApp.swift */; };
 		A00000000000000000000002 /* AppRootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B00000000000000000000002 /* AppRootView.swift */; };
@@ -89,7 +90,6 @@
 		A00000000000000000000022 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B00000000000000000000029 /* SettingsView.swift */; };
 		A00000000000000000000023 /* XboxHostSummary.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0000000000000000000002A /* XboxHostSummary.swift */; };
 		A00000000000000000000024 /* HostListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0000000000000000000002B /* HostListView.swift */; };
-		A0000000000000000000002B /* OrbitCardCarousel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B00000000000000000000032 /* OrbitCardCarousel.swift */; };
 		A960814176DD25A8CECF942D /* AdaptiveSectionNavigation.swift in Sources */ = {isa = PBXBuildFile; fileRef = B960814176DD25A8CECF942D /* AdaptiveSectionNavigation.swift */; };
 		AE602F3CC34084E8BAA6B72A /* AppInformationPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE602F3CC34084E8BAA6B72A /* AppInformationPage.swift */; };
 		A9B70ADF05C9FF4427D8FF9C /* MobilePreferences.swift in Sources */ = {isa = PBXBuildFile; fileRef = B9B70ADF05C9FF4427D8FF9C /* MobilePreferences.swift */; };
@@ -195,6 +195,7 @@
 		78455ADE4B460029DEFF4C19 /* OfficialTouchLayoutModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OfficialTouchLayoutModels.swift; sourceTree = "<group>"; };
 		384FD9083CB51D185D4C2016 /* StreamingStartupDiagnostics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StreamingStartupDiagnostics.swift; sourceTree = "<group>"; };
 		2A08116442E67A7B6294ABA1 /* StreamingStartupDiagnosticsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StreamingStartupDiagnosticsTests.swift; sourceTree = "<group>"; };
+		B9D0123456789ABCDEF00001 /* UIDesignContractTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UIDesignContractTests.swift; sourceTree = "<group>"; };
 		B00000000000000000000001 /* XBXRCApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = XBXRCApp.swift; sourceTree = "<group>"; };
 		B00000000000000000000002 /* AppRootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppRootView.swift; sourceTree = "<group>"; };
 		B00000000000000000000035 /* AppOrientation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppOrientation.swift; sourceTree = "<group>"; };
@@ -245,7 +246,6 @@
 		B0000000000000000000002F /* LibWebRtcRuntime.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibWebRtcRuntime.swift; sourceTree = "<group>"; };
 		B00000000000000000000030 /* StreamingPlayerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StreamingPlayerView.swift; sourceTree = "<group>"; };
 		B00000000000000000000031 /* XboxStreamDataChannels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = XboxStreamDataChannels.swift; sourceTree = "<group>"; };
-		B00000000000000000000032 /* OrbitCardCarousel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OrbitCardCarousel.swift; sourceTree = "<group>"; };
 		B00000000000000000000033 /* IOSStreamInputProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IOSStreamInputProtocol.swift; sourceTree = "<group>"; };
 		B00000000000000000000037 /* AuthCredentialCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthCredentialCoordinator.swift; sourceTree = "<group>"; };
 		B00000000000000000000038 /* SettingsPersistence.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsPersistence.swift; sourceTree = "<group>"; };
@@ -599,7 +599,6 @@
 				B544DD12D0B6A0F9C7BBFADE /* AppSectionRequestState.swift */,
 				B0000000000000000000001D /* GamerscoreCoinIcon.swift */,
 				B0000000000000000000001F /* CircularCardCarousel.swift */,
-				B00000000000000000000032 /* OrbitCardCarousel.swift */,
 				B0000000000000000000001C /* SkeletonPulse.swift */,
 			);
 			path = Components;
@@ -675,6 +674,7 @@
 				B00000000000000000000043 /* StreamingAudioLifecycleStateTests.swift */,
 				B00000000000000000000047 /* StreamingControlsStateTests.swift */,
 				2A08116442E67A7B6294ABA1 /* StreamingStartupDiagnosticsTests.swift */,
+				B9D0123456789ABCDEF00001 /* UIDesignContractTests.swift */,
 			);
 			path = XBXRCTests;
 			sourceTree = "<group>";
@@ -1007,7 +1007,6 @@
 				A20000000000000000000001 /* MobileSettingsModels.swift in Sources */,
 				A00000000000000000000023 /* XboxHostSummary.swift in Sources */,
 				A00000000000000000000024 /* HostListView.swift in Sources */,
-				A0000000000000000000002B /* OrbitCardCarousel.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -1033,6 +1032,7 @@
 				A00000000000000000000043 /* StreamingAudioLifecycleStateTests.swift in Sources */,
 				A00000000000000000000047 /* StreamingControlsStateTests.swift in Sources */,
 				5CF3B5786EEAA3DF425A05D5 /* StreamingStartupDiagnosticsTests.swift in Sources */,
+				A9D0123456789ABCDEF00001 /* UIDesignContractTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

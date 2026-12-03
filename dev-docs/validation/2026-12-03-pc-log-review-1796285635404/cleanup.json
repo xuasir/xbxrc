@@ -1,0 +1,13 @@
+{
+  "temporaryCreated": [],
+  "temporaryRemaining": [],
+  "releasedBytes": 0,
+  "result": "本轮所有产物直接写入最终证据目录，临时清单为空。",
+  "preserved": [
+    "original runtime trace",
+    "compressed evidence snapshot",
+    "final summaries and raw anchors",
+    "pre-existing task files"
+  ],
+  "availableDiskBytes": 63897600000
+}

@@ -10,10 +10,13 @@ pub struct ConsoleDevice {
     pub is_active: bool,
 }
 
+const DEFAULT_ACCEPT_LANGUAGE: &str = "en-US";
+
 pub struct SmartglassApi {
     transport: HttpTransport,
     uhs: String,
     token: String,
+    accept_language: String,
 }
 
 impl SmartglassApi {
@@ -22,6 +25,7 @@ impl SmartglassApi {
             transport: HttpTransport::for_queries(),
             uhs,
             token,
+            accept_language: DEFAULT_ACCEPT_LANGUAGE.to_string(),
         }
     }
 
@@ -30,9 +34,20 @@ impl SmartglassApi {
             transport,
             uhs,
             token,
+            accept_language: DEFAULT_ACCEPT_LANGUAGE.to_string(),
         }
     }
 
+    pub fn with_accept_language(mut self, language: impl Into<String>) -> Self {
+        let language = language.into();
+        let trimmed = language.trim();
+        self.accept_language = if trimmed.is_empty() {
+            DEFAULT_ACCEPT_LANGUAGE.to_string()
+        } else {
+            trimmed.to_string()
+        };
+        self
+    }
     fn authorization_header(&self) -> String {
         format!("XBL3.0 x={};{}", self.uhs, self.token)
     }
@@ -66,6 +81,7 @@ impl SmartglassApi {
         let url = console_query_url(path, console_id, query)?;
         let headers = HttpTransport::create_header_map(&[
             ("Authorization", &self.authorization_header()),
+            ("Accept-Language", &self.accept_language),
             ("Accept", "application/json"),
             ("Content-Type", "application/json"),
             ("x-xbl-contract-version", "4"),
@@ -79,7 +95,7 @@ impl SmartglassApi {
     pub async fn get_consoles_list(&self) -> Result<serde_json::Value, WebApiError> {
         let headers = HttpTransport::create_header_map(&[
             ("Authorization", &self.authorization_header()),
-            ("Accept-Language", "en-US"),
+            ("Accept-Language", &self.accept_language),
             ("Accept", "application/json"),
             ("Content-Type", "application/json"),
             ("x-xbl-contract-version", "4"),

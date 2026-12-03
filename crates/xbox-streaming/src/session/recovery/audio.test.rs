@@ -19,6 +19,7 @@ fn sample(at: u64) -> RuntimeSupervisionSample {
             target_ms: Some(280.0),
             minimum_ms: Some(280.0),
             concealed_ratio: Some(0.0),
+            window: None,
         }),
         ..RuntimeSupervisionSample::default()
     }
@@ -290,4 +291,192 @@ fn audio_buffer_identity_change_restores_and_failed_restore_is_bounded() {
     next = sample(8000);
     next.audio_observation.as_mut().unwrap().identity = "audio-2".into();
     assert!(state.observe(&next, true, false, true).action.is_none());
+}
+
+fn window_sample(at: u64, average: f64, peak: f64) -> RuntimeSupervisionSample {
+    let mut observation = sample(at);
+    observation.audio_observation.as_mut().unwrap().window = Some(RuntimeAudioRecoveryWindow {
+        coverage_ms: 1000,
+        sample_count: 4,
+        max_sample_gap_ms: 250,
+        concealed_ratio: Some(average),
+        max_concealed_ratio: Some(peak),
+    });
+    observation
+}
+
+fn window_reduce(state: &mut AudioBufferState, start: u64) -> RuntimeAudioBufferAction {
+    for at in [start, start + 1000, start + 2000] {
+        assert!(state
+            .observe(&window_sample(at, 0.0, 0.0), true, false, true)
+            .action
+            .is_none());
+    }
+    state
+        .observe(&window_sample(start + 3000, 0.0, 0.0), true, false, true)
+        .action
+        .unwrap()
+}
+
+fn complete_window_action(
+    state: &mut AudioBufferState,
+    at: u64,
+    action: &RuntimeAudioBufferAction,
+) -> RuntimeAudioBufferDecision {
+    let mut observation = window_sample(at, 0.0, 0.0);
+    observation.audio_buffer_completion = Some(RuntimeAudioBufferCompletion {
+        id: action.id,
+        result: "applied".into(),
+        identity: "audio-1".into(),
+        generation: 1,
+    });
+    state.observe(&observation, true, false, true)
+}
+
+#[test]
+fn complete_audio_window_keeps_the_hint_after_one_lost_packet() {
+    let mut state = AudioBufferState::default();
+    let action = window_reduce(&mut state, 1000);
+    complete_window_action(&mut state, 5000, &action);
+    let mut observation = window_sample(6000, 867.0 / 48480.0, 867.0 / 12000.0);
+    observation
+        .audio_observation
+        .as_mut()
+        .unwrap()
+        .concealed_ratio = Some(867.0 / 12000.0);
+    let decision = state.observe(&observation, true, false, true);
+    assert!(decision.action.is_none());
+    assert_eq!(decision.reason, "hintActive");
+    assert_ne!(decision.effect.as_deref(), Some("degraded"));
+    assert!(state
+        .observe(&window_sample(7000, 0.0, 0.0), true, false, true)
+        .action
+        .is_none());
+}
+
+#[test]
+fn complete_audio_window_restores_on_severe_recent_or_sustained_compensation() {
+    for (average, peak) in [(0.01, 0.30), (0.05, 0.05)] {
+        let mut state = AudioBufferState::default();
+        let action = window_reduce(&mut state, 1000);
+        complete_window_action(&mut state, 5000, &action);
+        let decision = state.observe(&window_sample(6000, average, peak), true, false, true);
+        assert_eq!(decision.action.unwrap().kind, "restore");
+        assert_eq!(decision.reason, "severeConcealment");
+    }
+    let mut state = AudioBufferState::default();
+    let action = window_reduce(&mut state, 1000);
+    complete_window_action(&mut state, 5000, &action);
+    for at in [6000, 7000, 8000] {
+        let decision = state.observe(&window_sample(at, 0.03, 0.03), true, false, true);
+        assert_eq!(decision.reason, "concealmentObserving");
+        assert!(decision.action.is_none());
+    }
+    let decision = state.observe(&window_sample(9000, 0.03, 0.03), true, false, true);
+    assert_eq!(decision.action.unwrap().kind, "restore");
+    assert_eq!(decision.reason, "sustainedConcealment");
+}
+
+#[test]
+fn complete_audio_window_retries_with_cooldown_and_a_rolling_budget() {
+    let mut state = AudioBufferState::default();
+    let mut action = window_reduce(&mut state, 1000);
+    for (apply, degrade, restored, retry) in
+        [(5000, 6000, 7000, 12000), (13000, 14000, 15000, 20000)]
+    {
+        complete_window_action(&mut state, apply, &action);
+        let restore = state
+            .observe(&window_sample(degrade, 0.10, 0.10), true, false, true)
+            .action
+            .unwrap();
+        let completion = complete_window_action(&mut state, restored, &restore);
+        assert_eq!(completion.cooldown_remaining_ms, 5000);
+        for at in (restored + 1000..retry).step_by(1000) {
+            assert!(state
+                .observe(&window_sample(at, 0.0, 0.0), true, false, true)
+                .action
+                .is_none());
+        }
+        action = state
+            .observe(&window_sample(retry, 0.0, 0.0), true, false, true)
+            .action
+            .unwrap();
+        assert_eq!(action.kind, "reduce");
+        assert!(action.id > restore.id);
+    }
+    complete_window_action(&mut state, 21000, &action);
+    let restore = state
+        .observe(&window_sample(22000, 0.10, 0.10), true, false, true)
+        .action
+        .unwrap();
+    complete_window_action(&mut state, 23000, &restore);
+    for at in (24000..64000).step_by(1000) {
+        let decision = state.observe(&window_sample(at, 0.0, 0.0), true, false, true);
+        assert!(decision.action.is_none());
+        assert_eq!(decision.reason, "attemptBudget");
+        assert_eq!(decision.attempt_count, 3);
+    }
+    let decision = state.observe(&window_sample(64000, 0.0, 0.0), true, false, true);
+    assert_eq!(decision.action.unwrap().kind, "reduce");
+    assert_eq!(decision.attempt_count, 3);
+}
+
+#[test]
+fn neutral_audio_hint_waits_for_new_disturbance_before_retrying() {
+    let mut state = AudioBufferState::default();
+    let action = window_reduce(&mut state, 1000);
+    complete_window_action(&mut state, 5000, &action);
+    for at in [6000, 7000, 8000, 9000] {
+        state.observe(&window_sample(at, 0.0, 0.0), true, false, true);
+    }
+    let mut observation = window_sample(10000, 0.0, 0.0);
+    let audio = observation.audio_observation.as_mut().unwrap();
+    audio.target_ms = Some(40.0);
+    audio.minimum_ms = Some(40.0);
+    let neutral = state.observe(&observation, true, false, true);
+    assert_eq!(neutral.reason, "hintNeutral");
+    complete_window_action(&mut state, 11000, &neutral.action.unwrap());
+    for at in (12000..21000).step_by(1000) {
+        let decision = state.observe(&window_sample(at, 0.0, 0.0), true, false, true);
+        assert_eq!(decision.reason, "awaitingDisturbance");
+        assert!(decision.action.is_none());
+    }
+    state.observe(&window_sample(21000, 0.10, 0.10), true, false, true);
+    let action = window_reduce(&mut state, 22000);
+    assert_eq!(action.kind, "reduce");
+}
+
+#[test]
+fn incomplete_audio_window_blocks_qualification_and_restores_a_held_hint() {
+    for (coverage, gap) in [(250, 250), (1250, 750)] {
+        let mut state = AudioBufferState::default();
+        let action = window_reduce(&mut state, 1000);
+        complete_window_action(&mut state, 5000, &action);
+        let mut observation = window_sample(6000, 0.0, 0.0);
+        let window = observation
+            .audio_observation
+            .as_mut()
+            .unwrap()
+            .window
+            .as_mut()
+            .unwrap();
+        window.coverage_ms = coverage;
+        window.max_sample_gap_ms = gap;
+        let decision = state.observe(&observation, true, false, true);
+        assert_eq!(decision.action.unwrap().kind, "restore");
+        assert_eq!(decision.reason, "audioWindowIncomplete");
+        state = AudioBufferState::default();
+        for at in [1000, 2000, 3000, 4000] {
+            observation.now_ms = at;
+            observation
+                .audio_observation
+                .as_mut()
+                .unwrap()
+                .sampled_at_ms = at;
+            assert!(state
+                .observe(&observation, true, false, true)
+                .action
+                .is_none());
+        }
+    }
 }

@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import type { LibraryMedia, LibraryPage, MediaKind, QueryResult } from '@/shared/rpc/library'
-import { computed, onDeactivated, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onDeactivated, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import ExportDiagnosticsButton from '@/components/common/ExportDiagnosticsButton.vue'
 import RemoteImage from '@/components/common/RemoteImage.vue'
 import SettingModalShell from '@/components/settings/SettingModalShell.vue'
+import { navigationEngine } from '@/navigation/core'
 import { Focusable } from '@/navigation/core/vue'
 import { rpc } from '@/services/rpc'
 import AlbumVideoPlayer from './AlbumVideoPlayer.vue'
@@ -31,6 +32,7 @@ const gameFilter = ref('')
 const preview = ref<MediaView | null>(null)
 const previewError = ref('')
 const previewBusy = ref(false)
+const previewImageLoaded = ref(false)
 const saveBusy = ref(false)
 const saveMessage = ref('')
 const items = computed(() => coveredMediaRange([...(filter.value !== 'clip' ? [{ page: screenshots.state.value.value, failed: !!screenshots.state.value.error }] : []), ...(filter.value !== 'screenshot' ? [{ page: clips.state.value.value, failed: !!clips.state.value.error }] : [])]))
@@ -92,6 +94,7 @@ function open(item: MediaView) {
   saveRevision++
   previewBusy.value = saveBusy.value = false
   preview.value = item
+  previewImageLoaded.value = false
   previewError.value = ''
   saveMessage.value = ''
   automaticRetried = false
@@ -106,7 +109,48 @@ function close() {
   previewBusy.value = false
   saveBusy.value = false
 }
-onDeactivated(close)
+const previewIndex = computed(() => preview.value ? visible.value.findIndex(item => item.id === preview.value!.id && item.kind === preview.value!.kind) : -1)
+function stepPreview(delta: number) {
+  if (!visible.value.length || previewIndex.value < 0)
+    return
+  const next = visible.value[(previewIndex.value + delta + visible.value.length) % visible.value.length]
+  if (next)
+    open(next)
+}
+let disposePreviewSwitch: (() => void) | undefined
+function handlePreviewKeydown(event: KeyboardEvent) {
+  if (!preview.value || visible.value.length <= 1 || event.defaultPrevented || !navigationEngine.isTopmostScope('album.preview'))
+    return
+  if (event.key === 'ArrowLeft') {
+    event.preventDefault()
+    stepPreview(-1)
+  }
+  else if (event.key === 'ArrowRight') {
+    event.preventDefault()
+    stepPreview(1)
+  }
+}
+function teardownPreviewListeners() {
+  if (typeof window !== 'undefined')
+    window.removeEventListener('keydown', handlePreviewKeydown)
+  disposePreviewSwitch?.()
+  disposePreviewSwitch = undefined
+}
+watch(() => !!preview.value, (isOpen) => {
+  teardownPreviewListeners()
+  if (isOpen && typeof window !== 'undefined') {
+    window.addEventListener('keydown', handlePreviewKeydown)
+    disposePreviewSwitch = navigationEngine.onPageSwitch((direction) => {
+      if (preview.value && visible.value.length > 1 && navigationEngine.isTopmostScope('album.preview'))
+        stepPreview(direction === 'next' ? 1 : -1)
+    })
+  }
+})
+onDeactivated(() => {
+  teardownPreviewListeners()
+  close()
+})
+onBeforeUnmount(teardownPreviewListeners)
 watch(libraryEpoch, close)
 watch(() => route.fullPath, close)
 async function save() {
@@ -158,14 +202,19 @@ function openGame() {
     <div class="library-toolbar">
       <LibrarySelectControl id="album.filter" v-model="filter" :label="t('library.album.mediaType')" :options="mediaTypeOptions" /><LibrarySelectControl v-if="!xboxTitleId" id="album.game-filter" v-model="gameFilter" :label="t('library.album.gameFilter')" :options="gameOptions" /><span class="library-caption">{{ t('library.album.rangeSummary', { count: items.length }) }}</span>
     </div>
-    <div class="album-grid">
+    <div v-if="busy && !items.length" class="album-grid" role="status" :aria-label="t('library.album.loading')">
+      <div v-for="item in 6" :key="item" class="album-card album-card--skeleton" aria-hidden="true">
+        <span class="ui-skeleton library-skeleton-media" />
+        <span class="ui-skeleton ui-skeleton-line" style="width: 68%; margin-top: 10px" />
+        <span class="ui-skeleton ui-skeleton-line ui-skeleton-line--sm" style="width: 44%; margin-top: 6px" />
+      </div>
+    </div>
+    <div v-else-if="visible.length" class="album-grid">
       <Focusable v-for="item in visible" :id="`album.${item.kind}.${item.id}`" :key="`${item.kind}:${item.id}`" as="button" type="button" class="album-card" :aria-label="`${item.titleName} ${t(item.kind === 'clip' ? 'library.album.clip' : 'library.album.screenshot')}`" @click="open(item)">
         <span class="album-card__media"><RemoteImage class="album-card__art" :src="item.thumbnailUrl" /><span v-if="item.kind === 'clip'" class="album-card__duration">▶ {{ t('library.album.durationSeconds', { seconds: item.durationSeconds ?? '—' }) }}</span></span><strong>{{ item.titleName }}</strong><span class="library-caption">{{ formatDate(item.capturedAt) }}</span>
       </Focusable>
     </div>
-    <p v-if="busy" class="library-state" role="status">
-      {{ t('library.album.loading') }}
-    </p><p v-else-if="!visible.length" class="library-state">
+    <p v-else class="library-state">
       {{ items.length ? t('library.emptyFilter') : t('library.album.empty') }}
     </p>
     <Focusable v-if="moreAvailable" id="album.more" as="button" class="library-control" :busy="busy" @click="more">
@@ -173,7 +222,12 @@ function openGame() {
     </Focusable>
     <SettingModalShell :open="!!preview" scope-id="album.preview" :title="preview?.titleName ?? t('library.album.previewTitle')" :eyebrow="t('library.album.aria')" width="min(100%, 1000px)" default-focus-id="album.preview.close" :busy="saveBusy" @close="close">
       <template v-if="preview">
-        <AlbumVideoPlayer v-if="preview.kind === 'clip' && preview.url" :src="preview.url" :busy="previewBusy || saveBusy" @error="failed" @operation-error="previewError = $event" /><img v-else-if="preview.url" :key="preview.url" class="album-preview" :src="preview.url" :alt="preview.titleName" @error="failed"><p class="library-copy">
+        <AlbumVideoPlayer v-if="preview.kind === 'clip' && preview.url" :src="preview.url" :busy="previewBusy || saveBusy" @error="failed" @operation-error="previewError = $event" />
+        <div v-else class="album-preview__stage" :data-loaded="previewImageLoaded || undefined">
+          <img v-if="preview.thumbnailUrl" class="album-preview__placeholder" :src="preview.thumbnailUrl" alt="" aria-hidden="true">
+          <img v-if="preview.url" :key="preview.url" class="album-preview__image" :class="{ 'is-loaded': previewImageLoaded }" :src="preview.url" :alt="preview.titleName" loading="eager" decoding="async" @load="previewImageLoaded = true" @error="failed">
+        </div>
+        <p class="library-copy">
           {{ t(preview.kind === 'clip' ? 'library.album.clip' : 'library.album.screenshot') }} · {{ formatDate(preview.capturedAt) }}
         </p><p v-if="previewError" class="library-notice" role="alert">
           {{ previewError }}
@@ -182,7 +236,16 @@ function openGame() {
         </p>
       </template>
       <template #footer>
-        <div class="library-actions">
+        <div class="library-actions album-preview__footer">
+          <div v-if="visible.length > 1 && previewIndex >= 0" class="album-preview__pager">
+            <Focusable id="album.preview.previous" as="button" type="button" class="library-control" :aria-label="t('xcloudUx.previousImage')" :busy="saveBusy" @click="stepPreview(-1)">
+              ←
+            </Focusable>
+            <span class="library-caption">{{ previewIndex + 1 }} / {{ visible.length }}</span>
+            <Focusable id="album.preview.next" as="button" type="button" class="library-control" :aria-label="t('xcloudUx.nextImage')" :busy="saveBusy" @click="stepPreview(1)">
+              →
+            </Focusable>
+          </div>
           <LibraryRefresh id="album.preview.refresh" :busy="previewBusy || saveBusy" @refresh="renew" /><Focusable id="album.preview.save" as="button" class="library-control" :busy="saveBusy || previewBusy" @click="save">
             {{ t(saveBusy ? 'library.album.saving' : 'library.album.saveLocal') }}
           </Focusable><Focusable v-if="preview?.xboxTitleId && !xboxTitleId" id="album.preview.game" as="button" class="library-control" :busy="saveBusy" @click="openGame">
@@ -202,5 +265,10 @@ function openGame() {
 .album-card__duration { position:absolute; right:8px; bottom:8px; color:var(--color-text-on-media); background:color-mix(in srgb,var(--neutral-0) 88%,transparent); padding:4px 8px; border-radius:var(--ui-radius-md); font-size:var(--ui-text-body-sm); line-height:var(--ui-line-height-default); font-weight:var(--ui-font-weight-medium); }
 .album-card strong { display:block; font-size:var(--ui-text-body-md); line-height:var(--ui-line-height-default); font-weight:var(--ui-font-weight-medium); margin:8px 0 4px; overflow-wrap:anywhere; }
 .album-card[data-focused='true'] { box-shadow:var(--shadow-xbox-focus); }
-.album-preview { display:block; width:100%; max-height:60dvh; object-fit:contain; border-radius:var(--ui-radius-md); }
+.album-preview__stage { position:relative; width:100%; height:min(56dvh, 520px); overflow:hidden; border-radius:var(--ui-radius-lg); background:var(--ui-media-hero-bg); border:1px solid var(--color-border-subtle); }
+.album-preview__placeholder { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; opacity:.7; filter:blur(2px); transform:scale(1.01); }
+.album-preview__image { position:relative; z-index:1; display:block; width:100%; height:100%; object-fit:contain; opacity:0; transition:opacity 180ms ease-out; }
+.album-preview__image.is-loaded { opacity:1; }
+.album-preview__footer { width:100%; }
+.album-preview__pager { display:inline-flex; align-items:center; gap:var(--space-8); margin-right:auto; font-variant-numeric:tabular-nums; }
 </style>

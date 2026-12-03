@@ -13,7 +13,7 @@ import type {
   InputPacketStats,
 } from '../../domain/stats'
 import type { RendererObservationSnapshot } from '../../infra/render/render-observation'
-import { buildAudioStatsDelta, summarizeAudioStats } from './audio-stats'
+import { AudioRecoveryWindow, buildAudioStatsDelta, summarizeAudioStats } from './audio-stats'
 import { BrowserStatsProjection } from './browser-stats'
 import { rendererSubmitAge } from './renderer-submit-age'
 
@@ -179,6 +179,7 @@ export class StatsService {
   private lastSample: BrowserWebRtcStatsSample | null = null
   private latest = emptyStats()
   private projection = new BrowserStatsProjection()
+  private readonly audioRecoveryWindow = new AudioRecoveryWindow()
   private connectedAtMs?: number
   private milestones = new Set<BrowserWebRtcTimelineEvent['kind']>()
   private fpsCounts: FpsStats = { video: 0, input: 0, metadata: 0 }
@@ -251,6 +252,7 @@ export class StatsService {
     this.lastSample = null
     this.latest = emptyStats()
     this.projection = new BrowserStatsProjection()
+    this.audioRecoveryWindow.reset()
     this.connectedAtMs = undefined
     this.milestones.clear()
     this.presentation = { videoGeneration: undefined, localSequence: undefined, frames: 0, callbacks: 0, sampledFrames: 0, sampledCallbacks: 0, sampledAtMs: undefined, lastFrameAtMs: undefined, gaps: 0, jumps: 0, maxGap: 0, maxJump: 0 }
@@ -421,6 +423,7 @@ export class StatsService {
       p.sampledAtMs = sample.sampledAtMs
       this.lastRendererObservation = renderer ? { ...renderer, resources: { ...renderer.resources } } : undefined
       const audioStats = summarizeAudioStats(sample)
+      audioStats.recoveryWindow = this.audioRecoveryWindow.observe(sample)
       this.latest = {
         ...emptyStats(),
         ...this.projection.observe(sample, presentation),

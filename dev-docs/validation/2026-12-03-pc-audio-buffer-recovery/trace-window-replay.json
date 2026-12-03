@@ -1,0 +1,81 @@
+{
+  "status": "PASS",
+  "kind": "真实日志统计窗口回放；保持原媒体事实，验证新聚合及阈值分类",
+  "rawAudioSamples": 232,
+  "selectedSupervisionSamples": 58,
+  "completeSelectedWindows": 57,
+  "oldDirectCoverageMs": 14610,
+  "newCompleteWindowUnionMs": 57208,
+  "completeWindowSpanMs": 57208,
+  "coverageRatio": 1,
+  "isolatedPacket": {
+    "consumerSeq": 4222,
+    "consumerAtMs": 377400,
+    "seq": 4219,
+    "atMs": 377349,
+    "latestCoverageMs": 252,
+    "latestConcealedRatio": 0.07225,
+    "coverageMs": 1008,
+    "sampleCount": 4,
+    "maxSampleGapMs": 253,
+    "concealedRatio": 0.017883663366336632,
+    "maxConcealedRatio": 0.07225
+  },
+  "majorDisruptions": [
+    {
+      "eventSeq": 3471,
+      "eventAtMs": 349377,
+      "consumer": {
+        "consumerSeq": 3491,
+        "consumerAtMs": 350292,
+        "seq": 3489,
+        "atMs": 350134,
+        "latestCoverageMs": 253,
+        "latestConcealedRatio": 0,
+        "coverageMs": 1008,
+        "sampleCount": 4,
+        "maxSampleGapMs": 253,
+        "concealedRatio": 0.13810416666666667,
+        "maxConcealedRatio": 0.5524166666666667
+      },
+      "severe": true
+    },
+    {
+      "eventSeq": 4274,
+      "eventAtMs": 379365,
+      "consumer": {
+        "consumerSeq": 4276,
+        "consumerAtMs": 379408,
+        "seq": 4274,
+        "atMs": 379365,
+        "latestCoverageMs": 253,
+        "latestConcealedRatio": 0.4155,
+        "coverageMs": 1008,
+        "sampleCount": 4,
+        "maxSampleGapMs": 253,
+        "concealedRatio": 0.103875,
+        "maxConcealedRatio": 0.4155
+      },
+      "severe": true
+    },
+    {
+      "eventSeq": 4545,
+      "eventAtMs": 388436,
+      "consumer": {
+        "consumerSeq": 4546,
+        "consumerAtMs": 388444,
+        "seq": 4545,
+        "atMs": 388436,
+        "latestCoverageMs": 251,
+        "latestConcealedRatio": 0.2980769230769231,
+        "coverageMs": 1007,
+        "sampleCount": 4,
+        "maxSampleGapMs": 252,
+        "concealedRatio": 0.07673267326732673,
+        "maxConcealedRatio": 0.2980769230769231
+      },
+      "severe": true
+    }
+  ],
+  "limitations": "媒体实际供给和缓冲响应沿冻结日志取值；新策略闭环时延与实机听感由新构建验证。"
+}

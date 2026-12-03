@@ -1,0 +1,41 @@
+{
+  "date": "2026-12-03",
+  "source": "/Users/guo.xu/Documents/code/games/xbxrc/runtime-logs/runtime-trace-1796285635404-1.jsonl",
+  "sourceBytes": 4326729,
+  "sourceSha256": "12204eb40ff34c543f9290821d33f053d9445a590b054654624a67e873fa01aa",
+  "evidenceRoot": "/Users/guo.xu/Documents/code/games/xbxrc/dev-docs/validation/2026-12-03-pc-log-review-1796285635404",
+  "temporaryCreated": [],
+  "analysisCommands": [
+    {
+      "script": "summarize_runtime_trace.py",
+      "exitCode": 0
+    },
+    {
+      "script": "trace_production_health_report.py --fail-on-gate --require-clean-ending",
+      "exitCode": 2,
+      "meaning": "sustained source/submit deficits; each stable source configuration shorter than 60s"
+    },
+    {
+      "script": "trace_browser_webrtc_behavior_report.py --require-stability",
+      "exitCode": 2,
+      "meaning": "consumes same production health gate"
+    },
+    {
+      "script": "trace_receive_feedback_report.py",
+      "exitCode": 0,
+      "meaning": "Browser Native ReferenceChain unsupported; empty-evidence PASS remains unqualified"
+    }
+  ],
+  "evidenceSha256": {
+    "README.md": "9eced4ba0390e008bd8cc318ead693ffc92eda7425cd20c349f507b121f62b43",
+    "browser-behavior.json": "576a68562ca869bb7c998b6d187c66ab4e83892a4fa13484bd97c9a25f76a5ab",
+    "checks.json": "bd5cfea75d1d49b78a45299049657db9656d0d0fe00efe53a8d23f05dc3e7b7b",
+    "cleanup.json": "fbf6cd238360ec426f2ef275992bfeb23ef394a26ba18ecb882513871774af9e",
+    "evidence-anchors.json": "31935dce80ae6e04a4c3054f85009a297228a1d0cb787c66875704c3a51078e9",
+    "facts.json": "0fcaed3d23254ab8acfbdfe566b4627f3216739dd5aaacae450f4380ed185988",
+    "production-health.json": "2f6cceebae6664d68b3ae927f125a9c600d96031e7824439fe16ef6e33b53633",
+    "receive-feedback.json": "e634ea857817a8672df74e57732bf6eb8126a9727fec9469a6f76ac417c9c895",
+    "trace-summary.json": "90740dc3bd8f16fa093faaeba84cb4db75720763ccefa78f10fbdfddd589409b",
+    "trace.jsonl.gz": "265b135836fb3b27a10dc880d81ef1727ae2257c5e1ea1ea0b63cb403399cbaf"
+  }
+}

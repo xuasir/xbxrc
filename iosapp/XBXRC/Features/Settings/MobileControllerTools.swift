@@ -423,9 +423,9 @@ struct MobileControllerPicture: View {
                         let active =
                             selected == target.0 || highlighted.contains { $0.rawValue == target.0 }
                         if mode == "mapping" {
-                            Circle().fill(active ? AppThemePalette.brand.opacity(0.65) : .clear)
+                            Circle().fill(active ? AppThemePalette.brandAccent.opacity(0.65) : .clear)
                                 .overlay(
-                                    Circle().stroke(AppThemePalette.brand.opacity(active ? 1 : 0.3))
+                                    Circle().stroke(AppThemePalette.brandAccent.opacity(active ? 1 : 0.35))
                                 )
                                 .frame(width: 18, height: 18)
                                 .position(x: target.1 * scale, y: max(22, target.2 * scale))
@@ -434,10 +434,10 @@ struct MobileControllerPicture: View {
                             Button {
                                 select(target.0)
                             } label: {
-                                Circle().fill(AppThemePalette.brand.opacity(active ? 0.65 : 0.08))
+                                Circle().fill(AppThemePalette.brandAccent.opacity(active ? 0.65 : 0.08))
                                     .overlay(
                                         Circle().stroke(
-                                            AppThemePalette.brand.opacity(active ? 1 : 0.3))
+                                            AppThemePalette.brandAccent.opacity(active ? 1 : 0.35))
                                     )
                                     .frame(width: 44, height: 44).contentShape(Rectangle())
                             }
@@ -529,7 +529,13 @@ struct MobileShortcutControls: View {
                                         AppThemePalette.textSecondary)
                             }
                             Spacer()
-                            Text("A").appFont(.caption)
+                            if streaming.input.hasController {
+                                Text("A")
+                                    .appFont(.caption, weight: .semibold)
+                                    .foregroundStyle(AppThemePalette.textSecondary)
+                                    .padding(.horizontal, 8).padding(.vertical, 3)
+                                    .background(AppThemePalette.filterTrack, in: Capsule())
+                            }
                         }.frame(maxWidth: .infinity, minHeight: 44).contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
@@ -613,7 +619,8 @@ struct MobileShortcutControls: View {
                     }
                 }
                 previous = held
-                try? await Task.sleep(for: .milliseconds(8))
+                let interval = (capture.target != nil || streaming.input.hasController) ? 8 : 250
+                try? await Task.sleep(for: .milliseconds(interval))
             }
             capture.cancel()
         }
@@ -725,8 +732,9 @@ struct MobileGamepadMappingControls: View {
                         }))
             }
             Button("恢复当前手柄默认映射") { confirmRestore = true }
+                .buttonStyle(AppSettingsRowButtonStyle(inset: AppLayoutPolicy.rowInset))
                 .disabled(capture.target != nil || !streaming.input.hasController)
-                .padding(.horizontal, AppLayoutPolicy.rowInset)
+                .appSurface()
         }
         .appSettingsInformation(ownsPadding: true)
         .alert("恢复当前手柄默认映射？", isPresented: $confirmRestore) {
@@ -763,7 +771,8 @@ struct MobileGamepadMappingControls: View {
                     }
                 }
                 previous = held
-                try? await Task.sleep(for: .milliseconds(8))
+                let interval = (capture.target != nil || streaming.input.hasController) ? 8 : 250
+                try? await Task.sleep(for: .milliseconds(interval))
             }
             capture.cancel()
         }

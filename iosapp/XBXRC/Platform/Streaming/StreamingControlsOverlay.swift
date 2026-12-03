@@ -7,7 +7,7 @@ struct StreamingControlsOverlay: View {
     let store: StreamingFeatureStore
     let revealToken: Int
     let revealSource: StreamingControlsRevealSource
-    var autoHideAfter: Duration? = .seconds(5)
+    var autoHideAfter: Duration? = .seconds(8)
     @EnvironmentObject private var settings: AppSettingsStore
     @EnvironmentObject private var library: SavedTouchLayoutsStore
     @State private var layoutEditor: StreamingTouchEditorPresentation?
@@ -28,6 +28,8 @@ struct StreamingControlsOverlay: View {
     @State private var exportError: String?
     @State private var autoHideTask: Task<Void, Never>?
     @State private var messageTask: Task<Void, Never>?
+    @AppStorage("ios.streaming.gestureHintShown") private var gestureHintShown = false
+    @State private var showsGestureHint = false
 
     var body: some View {
         ZStack {
@@ -51,25 +53,37 @@ struct StreamingControlsOverlay: View {
             }
             if let message {
                 VStack {
-                    Text(message)
-                        .font(.subheadline.weight(.semibold)).foregroundStyle(.white)
+                    Text(LocalizedStringKey(message))
+                        .appFont(.bodySmall, weight: .semibold).foregroundStyle(.white)
                         .lineLimit(2).padding(.horizontal, 14).padding(.vertical, 9)
-                        .background(.black.opacity(0.5), in: Capsule())
+                        .background(.black.opacity(0.55), in: Capsule())
                     Spacer()
                 }.padding(.top, 18).padding(.horizontal, 64)
+            } else if showsGestureHint && controls.surface == .hidden {
+                VStack {
+                    Text("轻点空白处或双指内滑呼出菜单")
+                        .appFont(.caption, weight: .medium).foregroundStyle(.white.opacity(0.92))
+                        .padding(.horizontal, 14).padding(.vertical, 8)
+                        .background(.black.opacity(0.52), in: Capsule())
+                    Spacer()
+                }
+                .padding(.top, 18).padding(.horizontal, 64)
+                .allowsHitTesting(false)
+                .transition(.opacity)
+                .accessibilityIdentifier("stream-gesture-hint")
             }
             if controls.dockVisible {
                 GeometryReader { geometry in
+                    // 横屏按安全区可用高度自适应展开，危险退出固定在底端不被滚走。
+                    let maxRailHeight = max(44, geometry.size.height - 24)
+                    let operationHeight = min(
+                        maxRailHeight, capabilities.canPowerOff ? 430 : 386)
+                    let diagnosticHeight = min(maxRailHeight, 236)
                     HStack(alignment: .center) {
-                        rail(
-                            height: min(
-                                geometry.size.height * 0.5, capabilities.canPowerOff ? 412 : 368)
-                        ) {
-                            operationButtons
-                        }
-                        .accessibilityIdentifier("stream-operations-rail")
+                        operationRail(height: operationHeight)
+                            .accessibilityIdentifier("stream-operations-rail")
                         Spacer(minLength: 0)
-                        rail(height: min(geometry.size.height * 0.5, 236)) {
+                        rail(height: diagnosticHeight) {
                             diagnosticButtons
                         }
                         .accessibilityIdentifier("stream-diagnostics-rail")
@@ -189,7 +203,17 @@ struct StreamingControlsOverlay: View {
                 try? await Task.sleep(for: .seconds(1))
             }
         }
-        .onAppear { scheduleAutoHide() }
+        .onAppear {
+            scheduleAutoHide()
+            if !gestureHintShown {
+                gestureHintShown = true
+                showsGestureHint = true
+                Task { @MainActor in
+                    try? await Task.sleep(for: .seconds(3.5))
+                    withAnimation(.easeOut(duration: 0.25)) { showsGestureHint = false }
+                }
+            }
+        }
         .onDisappear {
             cancelAutoHide()
             messageTask?.cancel()
@@ -198,7 +222,7 @@ struct StreamingControlsOverlay: View {
         }
     }
 
-    private var operationButtons: some View {
+    private var routineOperationButtons: some View {
         Group {
             dockButton(
                 systemName: "gamecontroller", label: "切换触屏布局",
@@ -224,7 +248,9 @@ struct StreamingControlsOverlay: View {
                 label: audioMuted ? "恢复声音" : "静音", identifier: "stream-audio-toggle",
                 active: audioMuted
             ) {
-                store.setAudioMuted(!audioMuted)
+                let nextMuted = !audioMuted
+                store.setAudioMuted(nextMuted)
+                showLocalToast(nextMuted ? "已静音" : "已恢复声音")
                 scheduleAutoHide()
             }.disabled(!capabilities.canMuteAudio)
             dockButton(
@@ -242,6 +268,7 @@ struct StreamingControlsOverlay: View {
                 label: "画面\(videoContentMode.title)", identifier: "stream-aspect-toggle"
             ) {
                 store.toggleVideoContentMode()
+                showLocalToast(videoContentMode == .fit ? "已切换为填充画面" : "已切换为完整显示")
                 scheduleAutoHide()
             }
             if capabilities.canSendText {
@@ -254,16 +281,29 @@ struct StreamingControlsOverlay: View {
                 .accessibilityLabel("粘贴并发送文字")
                 .accessibilityIdentifier("stream-paste-text")
             }
+        }
+    }
+
+    private var dangerOperationButtons: some View {
+        VStack(spacing: 0) {
+            Rectangle()
+                .fill(.white.opacity(0.16))
+                .frame(width: 28, height: 1)
+                .padding(.vertical, 4)
+                .accessibilityHidden(true)
             dockButton(
                 systemName: "rectangle.portrait.and.arrow.right", label: "结束串流",
-                identifier: "stream-exit"
+                identifier: "stream-exit", destructive: true
             ) {
                 cancelAutoHide()
                 controls.present(.confirmingExit)
                 confirmExit = true
             }
             if capabilities.canPowerOff {
-                dockButton(systemName: "power", label: "关闭主机并结束", identifier: "stream-power-off") {
+                dockButton(
+                    systemName: "power", label: "关闭主机并结束",
+                    identifier: "stream-power-off", destructive: true
+                ) {
                     cancelAutoHide()
                     controls.present(.confirmingPowerOff)
                     confirmPowerOff = true
@@ -281,6 +321,7 @@ struct StreamingControlsOverlay: View {
                 active: settings.mobile.compactPerformanceOverlay
             ) {
                 settings.mobile.compactPerformanceOverlay.toggle()
+                showLocalToast(settings.mobile.compactPerformanceOverlay ? "已显示运行指标" : "已隐藏运行指标")
                 scheduleAutoHide()
             }
             dockButton(
@@ -310,31 +351,55 @@ struct StreamingControlsOverlay: View {
         }
     }
 
+    private func operationRail(height: CGFloat) -> some View {
+        VStack(spacing: 0) {
+            ScrollView(.vertical) {
+                VStack(spacing: 0) { routineOperationButtons }
+            }
+            .scrollIndicators(.automatic)
+            .simultaneousGesture(DragGesture(minimumDistance: 4).onChanged { _ in scheduleAutoHide() })
+            // 危险退出动作固定在轨道底端，横屏窄高度下依然一眼可见、无需盲滚寻找。
+            dangerOperationButtons
+        }
+        .padding(4)
+        .frame(width: 52, height: max(44, height))
+        .appSurface(radius: 10, prominent: true, forceDark: true)
+    }
+
     private func rail<Content: View>(height: CGFloat, @ViewBuilder content: () -> Content)
         -> some View
     {
         ScrollView(.vertical) {
             VStack(spacing: 0, content: content).padding(4)
         }
-        .scrollIndicators(.hidden)
+        .scrollIndicators(.automatic)
+        .simultaneousGesture(DragGesture(minimumDistance: 4).onChanged { _ in scheduleAutoHide() })
         .frame(width: 52, height: max(44, height))
-        // 菜单与诊断共用公共突出浮层的背景和降低透明度回退。
-        .appSurface(radius: 14, prominent: true, forceDark: true)
+        // 菜单与诊断共用公共突出浮层的炭黑玻璃背景和降低透明度回退。
+        .appSurface(radius: 10, prominent: true, forceDark: true)
     }
 
     private func dockButton(
         systemName: String, label: String, identifier: String, active: Bool = false,
+        destructive: Bool = false,
         action: @escaping () -> Void
     ) -> some View {
         Button(action: action) {
             Image(systemName: systemName)
-                .font(.system(size: 19, weight: .medium)).foregroundStyle(.white)
+                .font(.system(size: 19, weight: .medium))
+                .foregroundStyle(destructive ? AppThemePalette.danger : .white)
                 .shadow(color: .black.opacity(0.6), radius: 1)
                 .frame(width: 44, height: 44)
                 .background(
-                    active ? AppThemePalette.brand.opacity(0.3) : .clear,
-                    in: RoundedRectangle(cornerRadius: 10)
+                    active ? AppThemePalette.brand : .clear,
+                    in: RoundedRectangle(cornerRadius: 8, style: .continuous)
                 )
+                .overlay {
+                    if active {
+                        RoundedRectangle(cornerRadius: 8, style: .continuous)
+                            .strokeBorder(AppThemePalette.brandAccent.opacity(0.55), lineWidth: 1)
+                    }
+                }
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain).accessibilityLabel(label).accessibilityIdentifier(identifier)
@@ -385,6 +450,7 @@ struct StreamingControlsOverlay: View {
     }
 
     private func reveal(source: StreamingControlsRevealSource) {
+        showsGestureHint = false
         controls.reveal()
         UIImpactFeedbackGenerator(style: .light).impactOccurred()
         scheduleAutoHide()
@@ -404,6 +470,16 @@ struct StreamingControlsOverlay: View {
             payload: ["visible": .bool(true), "source": .string("blankTap")],
             dimension: .input,
             importance: .debug)
+    }
+
+    private func showLocalToast(_ text: String) {
+        messageTask?.cancel()
+        message = text
+        messageTask = Task { @MainActor in
+            try? await Task.sleep(for: .seconds(1.8))
+            guard !Task.isCancelled, message == text else { return }
+            message = nil
+        }
     }
 
     private func resumeDock() {

@@ -45,27 +45,81 @@ struct FriendsView: View {
         AppSegmentedFilter(
           selection: $filter, values: FriendFilter.allCases, title: { $0.title },
           identifier: "friends-state-filter", label: "好友状态")
-      }
-
-      AppSectionRequestState(
-        title: "好友列表", status: data.friendsState.requestStatus, identifier: "friends"
-      ) { await data.loadFriends(refresh: true) }
-      Section {
-        ForEach(friends) { friend in
-          NavigationLink {
-            FriendDetailView(friend: friend)
-          } label: {
-            PersonalProfileRow(person: friend)
+        if data.friendsState.hasSnapshot {
+          let total = data.friendsState.items.count
+          let online = data.friendsState.items.filter {
+            $0.presenceState?.lowercased() == "online"
+          }.count
+          HStack(spacing: 6) {
+            Circle()
+              .fill(online > 0 ? AppThemePalette.success : AppThemePalette.textSecondary)
+              .frame(width: 6, height: 6)
+              .accessibilityHidden(true)
+            Text(
+              String(
+                format: appLocalizedString("共 %lld 位好友 · %lld 位在线", locale: locale),
+                Int64(total), Int64(online))
+            )
+            .appFont(.caption, weight: .medium)
+            .monospacedDigit()
+            .foregroundStyle(AppThemePalette.textSecondary)
           }
-          .buttonStyle(.plain)
-          .accessibilityIdentifier("friend-\(friend.id)")
+          .accessibilityIdentifier("friends-online-summary")
         }
       }
-      if friends.isEmpty, data.friendsState.phase == .loaded {
-        Text(LocalizedStringKey(search.isEmpty && filter == .all ? "好友列表为空" : "当前筛选结果为空"))
-          .foregroundStyle(AppThemePalette.textSecondary)
+
+      let showsSkeleton =
+        !data.friendsState.hasSnapshot && data.friendsState.failure == nil
+        && (data.friendsState.phase == .idle || data.friendsState.phase == .loading)
+      AppSectionRequestState(
+        title: "好友列表", status: data.friendsState.requestStatus, identifier: "friends",
+        silentLoading: showsSkeleton
+      ) { await data.loadFriends(refresh: true) }
+      Section {
+        if showsSkeleton {
+          AppListRowsSkeleton(
+            count: 5, showsAvatar: true, avatarSize: 40, avatarRounded: true,
+            accessibilityLabel: appLocalizedString("正在载入好友", locale: locale))
+        } else {
+          ForEach(friends) { friend in
+            NavigationLink {
+              FriendDetailView(friend: friend)
+            } label: {
+              PersonalProfileRow(person: friend)
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("friend-\(friend.id)")
+          }
+        }
+        if friends.isEmpty, data.friendsState.phase == .loaded {
+          let hasFilters = !search.isEmpty || filter != .all
+          AppThemeEmptyState(
+            title: hasFilters ? "当前筛选结果为空" : "好友列表为空",
+            systemImage: "person.2",
+            actionTitle: hasFilters ? "重置筛选" : nil
+          ) {
+            search = ""
+            filter = .all
+          }
+          .frame(maxWidth: .infinity)
+        }
+      } header: {
+        let onlineCount = data.friendsState.items.filter {
+          $0.presenceState?.lowercased() == "online"
+        }.count
+        HStack {
+          Text("好友")
+          Spacer()
+          Text(
+            appLocalizedFormat(
+              "共 %lld 位 · %lld 位在线", locale: locale,
+              Int64(friends.count), Int64(onlineCount))
+          )
+          .appFont(.caption).foregroundStyle(AppThemePalette.textSecondary)
+        }
       }
     }
+    .scrollDismissesKeyboard(.interactively)
     .appThemeCanvas()
     .task(id: "\(auth.ownerGeneration):\(isActive)") {
       guard isActive else { return }
@@ -79,17 +133,21 @@ struct PersonalProfileRow: View {
   let person: XboxFriendSummary
   var body: some View {
     HStack(spacing: 12) {
-      AsyncImage(url: person.avatarURL) { image in
+      SharedRemoteImage(url: person.avatarURL) { image in
         image.resizable().scaledToFill()
-      } placeholder: {
+      } placeholder: { _ in
         Image(systemName: "person.crop.circle.fill").resizable().foregroundStyle(
           AppThemePalette.textSecondary)
       }
       .frame(width: 40, height: 40).clipShape(Circle()).accessibilityHidden(true)
       VStack(alignment: .leading, spacing: 4) {
         Text(person.gamertag.isEmpty ? person.displayName : person.gamertag)
-          .appFont(.body, weight: .semibold).foregroundStyle(.primary)
-        HStack(spacing: 4) {
+          .appFont(.body, weight: .semibold).foregroundStyle(AppThemePalette.textPrimary)
+        HStack(spacing: 5) {
+          Circle()
+            .fill(Self.presenceColor(person.presenceState))
+            .frame(width: 6, height: 6)
+            .accessibilityHidden(true)
           if !person.displayName.isEmpty, person.displayName != person.gamertag {
             Text(person.displayName)
             Text("·")
@@ -122,6 +180,14 @@ struct PersonalProfileRow: View {
     case "away": "离开"
     case "offline": "离线"
     default: "状态暂缺"
+    }
+  }
+
+  static func presenceColor(_ state: String?) -> Color {
+    switch state?.lowercased() {
+    case "online": AppThemePalette.success
+    case "away": AppThemePalette.warning
+    default: AppThemePalette.textSecondary
     }
   }
 }
@@ -181,23 +247,45 @@ struct FriendDetailView: View {
           }.accessibilityIdentifier("friend-game-statistics")
         }
       }
-      Section("最近游玩") {
-        let history = data.historyState(targetID: friend.id)
+      let history = data.historyState(targetID: friend.id)
+      Section {
+        let showsHistorySkeleton =
+          !history.hasSnapshot && history.failure == nil
+          && (history.phase == .idle || history.phase == .loading)
         AppSectionRequestState(
-          title: "最近游玩", status: history.requestStatus, identifier: "player-history"
+          title: "最近游玩", status: history.requestStatus, identifier: "player-history",
+          silentLoading: showsHistorySkeleton
         ) { await data.loadHistory(targetID: friend.id, refresh: true) }
-        AppMediaGrid {
-          ForEach(Array(history.items.prefix(5))) { game in
-            NavigationLink {
-              PersonalGameDetailView(
-                game: game, targetID: friend.id, section: .achievements)
-            } label: {
-              PersonalGameCard(game: game)
-            }.buttonStyle(.plain)
+        if showsHistorySkeleton {
+          AppMediaGridSkeleton(
+            minimumWidth: 132, count: 4, accessibilityLabel: "正在载入游玩记录")
+        } else {
+          AppMediaGrid {
+            ForEach(Array(history.items.prefix(5))) { game in
+              NavigationLink {
+                PersonalGameDetailView(
+                  game: game, targetID: friend.id, section: .achievements)
+              } label: {
+                PersonalGameCard(game: game)
+              }.buttonStyle(.plain)
+            }
           }
         }
         if history.items.isEmpty, history.phase == .loaded {
           Text("暂无可见游戏记录").foregroundStyle(AppThemePalette.textSecondary)
+        }
+      } header: {
+        HStack(alignment: .firstTextBaseline) {
+          Text("最近游玩")
+          Spacer(minLength: 8)
+          if history.items.count > 5 {
+            NavigationLink("查看全部") {
+              GameHistoryView(targetID: friend.id).appPageToolbar("玩家游戏历史")
+            }
+            .appFont(.caption, weight: .semibold)
+            .foregroundStyle(AppThemePalette.brandAccent)
+            .accessibilityIdentifier("friend-recent-see-all")
+          }
         }
       }
     }
@@ -239,9 +327,9 @@ struct PersonalIdentityHero: View {
         ? AnyLayout(VStackLayout(alignment: .leading, spacing: 16))
         : AnyLayout(HStackLayout(alignment: .center, spacing: 16))
       identityLayout {
-        AsyncImage(url: person.avatarURL) { image in
+        SharedRemoteImage(url: person.avatarURL) { image in
           image.resizable().scaledToFill()
-        } placeholder: {
+        } placeholder: { _ in
           Image(systemName: "person.crop.circle.fill").resizable()
             .foregroundStyle(AppThemePalette.textSecondary)
         }
@@ -256,10 +344,7 @@ struct PersonalIdentityHero: View {
             }
             HStack(spacing: 5) {
               Circle()
-                .fill(
-                  person.presenceState?.lowercased() == "online"
-                    ? AppThemePalette.brand : AppThemePalette.icon
-                )
+                .fill(PersonalProfileRow.presenceColor(person.presenceState))
                 .frame(width: 6, height: 6)
                 .accessibilityHidden(true)
               Text(
@@ -292,7 +377,6 @@ struct PersonalIdentityHero: View {
     .frame(maxWidth: .infinity, minHeight: isSidebar ? 0 : 144, alignment: .bottomLeading)
     .accessibilityIdentifier("personal-identity-hero")
   }
-
   private var activity: String? {
     let activity = person.presenceText.flatMap { $0.isEmpty ? nil : $0 }
     guard let currentTitle, !currentTitle.isEmpty else { return activity }

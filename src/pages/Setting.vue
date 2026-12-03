@@ -13,13 +13,14 @@ import { useRoute, useRouter } from 'vue-router'
 import { navigationEngine, syncHapticsConfig } from '@/navigation/core'
 import { requestPageFocus, usePageFocus } from '@/navigation/core/usePageFocus'
 import { Focusable } from '@/navigation/core/vue'
+import { bumpGameLanguageEpoch, getPreferredGameLanguage, syncPreferredGameLanguage } from '../app/game-language'
 import { applyTheme } from '../app/theme'
-import BrandedLoading from '../components/common/BrandedLoading.vue'
 import ExportDiagnosticsButton from '../components/common/ExportDiagnosticsButton.vue'
 import UiMotionTransition from '../components/common/UiMotionTransition.vue'
 import { useShellPageHints } from '../components/layout/shell-context'
 import SettingConfirmSheet from '../components/settings/SettingConfirmSheet.vue'
 import SettingDisplayOptionsSheet from '../components/settings/SettingDisplayOptionsSheet.vue'
+import SettingInputControl from '../components/settings/SettingInputControl.vue'
 import SettingSingleSelectPopupSheet from '../components/settings/SettingSingleSelectPopupSheet.vue'
 import SettingValueSheet from '../components/settings/SettingValueSheet.vue'
 import { resolveUiLocale, setUiLocale } from '../i18n'
@@ -27,12 +28,15 @@ import { SPATIAL_NAV_NODE_IDS, SPATIAL_NAV_SCOPE_IDS } from '../navigation/spati
 import { diagnosticIssueId } from '../services/diagnostics'
 import { events } from '../services/events'
 import { rpc } from '../services/rpc'
+import { clearLibraryCache } from './library/use-library-query'
 import { getConfigFieldValue, getSectionsForPage, getSettingEffect, isSettingFieldVisible, SETTING_PAGE_LABEL_KEYS, SETTING_PAGE_ORDER } from './settings/setting-page-schema'
 import SettingAppUpdateSection from './settings/SettingAppUpdateSection.vue'
 import SettingCustomTurnSheet from './settings/SettingCustomTurnSheet.vue'
 import SettingDiagnosticsSection from './settings/SettingDiagnosticsSection.vue'
 import SettingSectionList from './settings/SettingSectionList.vue'
 import SettingSidebar from './settings/SettingSidebar.vue'
+import { clearCloudDetailViews } from './xcloud/detail-view-state'
+import { cloudCatalog } from './xcloud/use-cloud-catalog'
 
 type SettingGroupMap = Awaited<ReturnType<typeof rpc.config.getGroups>>
 
@@ -60,6 +64,8 @@ const renderSheetOpen = ref(false)
 let renderEditorGeneration = 0
 const customTurnOpen = ref(false)
 const panelRef = ref<HTMLElement | null>(null)
+const searchKeyword = ref('')
+const normalizedSearch = computed(() => searchKeyword.value.trim().toLowerCase())
 const scrollPositions = new Map<string, number>()
 const expandedSections = ref<Partial<Record<SettingTabKey, Set<string>>>>({})
 const currentExpanded = computed({
@@ -215,9 +221,9 @@ const turnConfig = computed(() => ({
   server_username: String(getConfigFieldValue(groupState.value, 'server_username') ?? ''),
   server_credential: String(getConfigFieldValue(groupState.value, 'server_credential') ?? ''),
 }))
-const activeSections = computed<SettingIndexedSection[]>(() => {
+function buildPageSections(pageKey: SettingPageKey): SettingIndexedSection[] {
   let index = 0
-  return getSectionsForPage(activeTabKey.value as SettingPageKey).map((section) => {
+  return getSectionsForPage(pageKey).map((section) => {
     const entries: SettingSectionEntry[] = []
     for (const item of section.items) {
       if (item.kind === 'field' && isSettingFieldVisible(groupState.value, item.fieldKey)) {
@@ -228,18 +234,18 @@ const activeSections = computed<SettingIndexedSection[]>(() => {
           key: item.fieldKey,
           value,
           valueText: formatConfigValue(item.fieldKey, value, definition.options),
-          nodeId: `setting.items.${activeTabKey.value}.${item.fieldKey}`,
+          nodeId: `setting.items.${pageKey}.${item.fieldKey}`,
           index: index++,
           effect: getSettingEffect(item.fieldKey),
         } })
       }
       else if (item.kind === 'action') {
         if (item.actionId === 'streamShortcuts') {
-          entries.push({ kind: 'action', actionId: item.actionId, nodeId: `setting.actions.${activeTabKey.value}.${item.actionId}`, label: t('gamepadSettings.streamShortcuts'), description: t('gamepadSettings.shortcutEntryHint'), value: t('gamepadSettings.configureShortcuts'), variant: 'default', index: index++ })
+          entries.push({ kind: 'action', actionId: item.actionId, nodeId: `setting.actions.${pageKey}.${item.actionId}`, label: t('gamepadSettings.streamShortcuts'), description: t('gamepadSettings.shortcutEntryHint'), value: t('gamepadSettings.configureShortcuts'), variant: 'default', index: index++ })
         }
         else {
           const configured = !!turnConfig.value.server_url && !!turnConfig.value.server_username && !!turnConfig.value.server_credential
-          entries.push({ kind: 'action', actionId: item.actionId, nodeId: `setting.actions.${activeTabKey.value}.${item.actionId}`, label: t('setting.experience.turn.title'), value: t(configured ? 'setting.experience.turn.custom' : 'setting.experience.turn.default'), variant: 'default', index: index++ })
+          entries.push({ kind: 'action', actionId: item.actionId, nodeId: `setting.actions.${pageKey}.${item.actionId}`, label: t('setting.experience.turn.title'), value: t(configured ? 'setting.experience.turn.custom' : 'setting.experience.turn.default'), variant: 'default', index: index++ })
         }
       }
       else if (item.kind === 'notice') {
@@ -248,6 +254,29 @@ const activeSections = computed<SettingIndexedSection[]>(() => {
     }
     return { key: section.key, label: t(section.labelKey), collapsible: section.collapsible, entries }
   })
+}
+const activeSections = computed<SettingIndexedSection[]>(() => {
+  const query = normalizedSearch.value
+  if (!query)
+    return buildPageSections(activeTabKey.value as SettingPageKey)
+  const matched: SettingIndexedSection[] = []
+  for (const pageKey of SETTING_PAGE_ORDER) {
+    const pageTitle = t(SETTING_PAGE_LABEL_KEYS[pageKey])
+    for (const section of buildPageSections(pageKey)) {
+      const entries = section.entries.filter((entry) => {
+        if (entry.kind === 'field')
+          return `${entry.row.label} ${entry.row.description ?? ''} ${entry.row.valueText}`.toLowerCase().includes(query)
+        if (entry.kind === 'action')
+          return `${entry.label} ${entry.description ?? ''} ${entry.value ?? ''}`.toLowerCase().includes(query)
+        if (entry.kind === 'notice')
+          return `${entry.label ?? ''} ${entry.body}`.toLowerCase().includes(query)
+        return false
+      })
+      if (entries.length)
+        matched.push({ key: `${pageKey}.${section.key}`, label: `${pageTitle} · ${section.label}`, collapsible: false, entries })
+    }
+  }
+  return matched
 })
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -300,7 +329,9 @@ function applyAppearance() {
   if (!groupState.value)
     return
   const app = groupState.value.app as Record<string, unknown>
+  const streaming = groupState.value.streaming as Record<string, unknown> | undefined
   setUiLocale(app.locale)
+  syncPreferredGameLanguage(streaming?.preferred_game_language)
   applyTheme(app.theme as 'dark' | 'light')
   syncHapticsConfig(app.ui_haptics === true, app.ui_audio !== false)
 }
@@ -363,6 +394,12 @@ async function persistRowValue(row: SettingIndexedRow, value: string | number | 
     statusMessage.value = t(`setting.experience.saved.${row.effect ?? 'instant'}`)
     if (row.key === 'force_region_ip')
       invalidateRegions()
+    if (row.key === 'preferred_game_language' || (row.key === 'locale' && !getPreferredGameLanguage())) {
+      bumpGameLanguageEpoch()
+      clearLibraryCache()
+      clearCloudDetailViews()
+      cloudCatalog.clear()
+    }
     if (row.key === 'preferred_game_language' || row.key === 'force_region_ip') {
       try {
         await rpc.auth.clearAuthCache({ scope: 'ephemeral' })
@@ -520,6 +557,12 @@ usePageFocus(() => pageRef.value, () => activeTabKey.value, () => SPATIAL_NAV_NO
           <h1 class="setting-panel__group-title">
             {{ activeLabel }}
           </h1>
+          <div class="setting-panel__search">
+            <SettingInputControl id="setting.search" v-model="searchKeyword" scope-id="app.shell" type="search" :label="t('setting.experience.searchLabel')" :placeholder="t('setting.experience.searchPlaceholder')" />
+            <Focusable v-if="searchKeyword" id="setting.search.clear" as="button" type="button" class="setting-panel__action" @click="searchKeyword = ''">
+              {{ t('xcloudPage.actions.clearSearch') }}
+            </Focusable>
+          </div>
         </header>
         <div ref="panelRef" class="setting-panel__content ui-motion-stack" data-nav-scroll-container>
           <div v-if="loadError" class="setting-panel__state">
@@ -531,7 +574,23 @@ usePageFocus(() => pageRef.value, () => activeTabKey.value, () => SPATIAL_NAV_NO
             </Focusable>
             <ExportDiagnosticsButton id="setting.load.export" :scope-id="panelScope" :issue-id="loadIssueId" />
           </div>
-          <template v-else-if="!isLoading">
+          <div v-else-if="isLoading" class="setting-panel__list" role="status" :aria-label="t('setting.states.loading')">
+            <section v-for="group in 3" :key="group" class="setting-panel__section" aria-hidden="true">
+              <header class="setting-panel__section-header">
+                <span class="ui-skeleton ui-skeleton-line ui-skeleton-line--sm" style="width: 88px" />
+              </header>
+              <div class="setting-panel__section-body">
+                <div v-for="row in (group === 1 ? 3 : 2)" :key="row" class="setting-panel__skeleton-row">
+                  <div class="setting-panel__skeleton-copy">
+                    <span class="ui-skeleton ui-skeleton-line" style="width: 36%" />
+                    <span class="ui-skeleton ui-skeleton-line ui-skeleton-line--sm" style="width: 58%" />
+                  </div>
+                  <span class="ui-skeleton ui-skeleton-line" style="width: 76px; height: 22px" />
+                </div>
+              </div>
+            </section>
+          </div>
+          <template v-else>
             <div v-if="statusError && !activeSingleSelectRow && !activeValueEditorRow && !renderSheetOpen" class="setting-panel__feedback">
               <p role="alert">
                 {{ statusMessage }}
@@ -544,18 +603,18 @@ usePageFocus(() => pageRef.value, () => activeTabKey.value, () => SPATIAL_NAV_NO
               </Focusable>
             </div>
             <UiMotionTransition kind="panel" :direction="panelDirection">
-              <div :key="activeTabKey">
-                <SettingSectionList v-model:expanded="currentExpanded" :sections="activeSections" :scope-id="panelScope" :pending-action-key="pendingActionKey" @row-confirm="handleRowConfirm" @row-select="selectRow" @action-click="handleAction" />
-                <SettingAppUpdateSection v-if="activeTabKey === 'general'" :scope-id="panelScope" nav-node-base-id="setting.update" />
-                <SettingDiagnosticsSection v-if="activeTabKey === 'advancedDiagnostics'" :scope-id="panelScope" />
+              <div :key="normalizedSearch ? 'search' : activeTabKey">
+                <p v-if="normalizedSearch && !activeSections.length" class="setting-panel__state" role="status">
+                  {{ t('setting.experience.searchEmpty') }}
+                </p>
+                <SettingSectionList v-else v-model:expanded="currentExpanded" :sections="activeSections" :scope-id="panelScope" :pending-action-key="pendingActionKey" @row-confirm="handleRowConfirm" @row-select="selectRow" @action-click="handleAction" />
+                <SettingAppUpdateSection v-if="!normalizedSearch && activeTabKey === 'general'" :scope-id="panelScope" nav-node-base-id="setting.update" />
+                <SettingDiagnosticsSection v-if="!normalizedSearch && activeTabKey === 'advancedDiagnostics'" :scope-id="panelScope" />
               </div>
             </UiMotionTransition>
           </template>
         </div>
       </section>
-      <div v-if="isLoading" class="setting-page__loading-overlay" role="status">
-        <BrandedLoading :label="t('setting.states.loading')" size="lg" />
-      </div>
     </div>
     <SettingValueSheet :key="activeValueEditorRow?.nodeId" :open="!!activeValueEditorRow" :scope-id="`setting.editor.${activeValueEditorRow?.key ?? 'idle'}`" :title="activeValueEditorRow?.label ?? ''" :hint="activeValueEditorRow?.description" :mode="activeValueEditorRow?.control === 'numberInput' ? 'number' : 'text'" :current-value="(activeValueEditorRow?.value as string | number) ?? null" :min="activeValueEditorRow?.input?.min" :max="activeValueEditorRow?.input?.max" :step="activeValueEditorRow?.input?.step" :busy="!!pendingActionKey" :diagnostic-issue-id="statusIssueId" :error="statusError ? statusMessage : ''" @close="activeValueEditorRow = null" @submit="submitValue" />
     <SettingDisplayOptionsSheet :open="renderSheetOpen" scope-id="setting.render-sheet" :title="t('setting.renderControls.title')" :hint="t('setting.renderControls.defaultHint')" :current-value="renderControls" :loading="pendingActionKey === 'display_options'" :diagnostic-issue-id="statusIssueId" :error="statusError ? statusMessage : ''" @close="renderSheetOpen = false" @submit="saveRenderDefault" />
@@ -572,9 +631,11 @@ usePageFocus(() => pageRef.value, () => activeTabKey.value, () => SPATIAL_NAV_NO
 .setting-page__layout { position: relative; display: grid; grid-template-columns: var(--ui-settings-layout-columns); grid-template-rows: var(--ui-settings-layout-rows); height: 100%; min-height: 0; gap: var(--space-16); }
 .setting-panel { position: relative; display: grid; grid-template-rows: auto minmax(0, 1fr); min-height: 0; min-width: 0; overflow: hidden; background: transparent; }
 .setting-panel__content { min-height: 0; min-width: 0; overflow: auto; scroll-padding: var(--ui-settings-focus-safe) var(--ui-settings-focus-safe) var(--ui-settings-focus-tail); }
-.setting-panel__header { padding: var(--ui-space-sm) var(--ui-settings-side-padding); }
+.setting-panel__header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--space-12); width: 100%; max-width: var(--ui-settings-list-max-width); padding: var(--ui-space-sm) var(--ui-settings-side-padding); }
+.setting-panel__search { display: flex; align-items: center; gap: var(--space-8); flex: 0 1 300px; min-width: 200px; }
 .setting-panel__group-title { margin: 0; font-size: var(--ui-text-title-lg); line-height: var(--ui-line-height-tight); font-weight: var(--ui-font-weight-semibold); color: var(--color-text-primary); }
-.setting-panel__feedback { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-space-lg); padding: var(--ui-settings-focus-safe) var(--ui-settings-side-padding) var(--ui-settings-focus-tail); }
-.setting-panel__state { display: grid; justify-items: start; gap: var(--ui-space-xl); padding: var(--ui-settings-side-padding); color: var(--color-text-secondary); }
-.setting-page__loading-overlay { position: absolute; inset: 0; z-index: var(--z-overlay); display: flex; align-items: center; justify-content: center; background: var(--ui-settings-glass-bg); backdrop-filter: blur(var(--ui-settings-glass-blur)); }
+.setting-panel__feedback { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-space-lg); width: 100%; max-width: var(--ui-settings-list-max-width); padding: var(--ui-settings-focus-safe) var(--ui-settings-side-padding) var(--ui-settings-focus-tail); }
+.setting-panel__state { display: grid; justify-items: start; gap: var(--ui-space-xl); width: 100%; max-width: var(--ui-settings-list-max-width); padding: var(--ui-settings-side-padding); color: var(--color-text-secondary); }
+.setting-panel__skeleton-row { display: flex; align-items: center; justify-content: space-between; gap: var(--ui-settings-row-gap); min-height: var(--ui-settings-row-min-height); padding: var(--ui-settings-row-padding); }
+.setting-panel__skeleton-copy { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
 </style>

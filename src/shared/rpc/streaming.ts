@@ -412,6 +412,13 @@ export interface StreamingRuntimeSupervisionSample {
     targetMs?: number
     minimumMs?: number
     concealedRatio?: number
+    window?: {
+      coverageMs: number
+      sampleCount: number
+      maxSampleGapMs: number
+      concealedRatio?: number
+      maxConcealedRatio?: number
+    }
   }
   audioBufferCompletion?: { id: number, result: 'applied' | 'unsupported' | 'failed', identity: string, generation: number }
   nowMs: number
@@ -469,7 +476,7 @@ export interface StreamingRuntimeSupervisionSample {
 }
 
 export interface StreamingRuntimeSupervisionDecision {
-  audioBuffer?: { phase: string, identity?: string | null, generation: number, effect?: string | null, action?: { id: number, kind: 'reduce' | 'restore', targetMs?: number | null } | null } | null
+  audioBuffer?: { phase: string, identity?: string | null, generation: number, effect?: string | null, reason?: string, attemptCount?: number, retryArmed?: boolean, cooldownRemainingMs?: number, action?: { id: number, kind: 'reduce' | 'restore', targetMs?: number | null } | null } | null
   fresh: boolean
   duplicate: boolean
   stallThresholdMs: number

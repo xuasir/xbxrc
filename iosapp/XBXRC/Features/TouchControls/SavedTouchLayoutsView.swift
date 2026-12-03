@@ -16,7 +16,10 @@ struct SavedTouchLayoutsView: View {
                 }
             }
             if library.isLoading && library.layouts.isEmpty {
-                Section { ProgressView("正在读取已保存布局") }
+                Section {
+                    AppListRowsSkeleton(count: 3, accessibilityLabel: "正在读取已保存布局")
+                        .appSettingsInformation(ownsPadding: true)
+                }
             } else if library.layouts.isEmpty {
                 Section {
                     Text("在游戏详情中保存布局，再从串流菜单选择使用。")
@@ -83,7 +86,7 @@ struct SavedTouchLayoutRow: View {
                     Text(favorite ? "此游戏常用" : "已保存到本机 · 点按试用")
                         .appFont(.caption)
                         .foregroundStyle(
-                            favorite ? AppThemePalette.brand : AppThemePalette.textSecondary
+                            favorite ? AppThemePalette.brandAccent : AppThemePalette.textSecondary
                         )
                         .accessibilityIdentifier("saved-touch-status-\(item.id)")
                 }.frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
@@ -126,11 +129,13 @@ struct SavedTouchLayoutPreviewView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var prepared: PreparedTouchLayout?
     @State private var appearance = TouchLayoutAppearance()
+    @State private var initialAppearance = TouchLayoutAppearance()
     @State private var orientation: TouchLayoutOrientation = .portrait
     @State private var error: String?
     @State private var revision = 0
     @State private var applying = false
     @State private var applyTask: Task<Void, Never>?
+    @State private var showDiscard = false
     private var favorite: Bool { settings.mobile.gameTouchLayoutIDs[item.xboxTitleId] == item.id }
     private var canApply: Bool {
         streaming.isPresentingPlayer
@@ -144,7 +149,15 @@ struct SavedTouchLayoutPreviewView: View {
                     title: "试按布局", saveIdentifier: "saved-touch-preview-save",
                     onSave: saveAndClose, orientation: $orientation, appearance: appearance,
                     configuration: .init(identity: item.id, scale: appearance.scale),
-                    preparedLayout: prepared, onBack: saveAndClose, backLabel: "保存并返回",
+                    preparedLayout: prepared,
+                    onBack: {
+                        if appearance.normalized() != initialAppearance.normalized() {
+                            showDiscard = true
+                        } else {
+                            dismiss()
+                        }
+                    },
+                    backLabel: "返回",
                     saving: applying
                 ) {
                     LabeledContent("游戏") { Text(verbatim: item.gameName) }
@@ -190,8 +203,15 @@ struct SavedTouchLayoutPreviewView: View {
         .environment(\.appFloatingNavigationInset, 0).environment(\.appCanvasBounds, nil)
         .preferredColorScheme(.dark).interactiveDismissDisabled()
         .onDisappear { applyTask?.cancel() }
+        .confirmationDialog("保存外观调整？", isPresented: $showDiscard, titleVisibility: .visible) {
+            Button("保存并返回") { saveAndClose() }
+            Button("放弃调整", role: .destructive) { dismiss() }
+            Button("继续试按", role: .cancel) {}
+        }
         .task(id: revision) {
-            appearance = settings.mobile.savedTouchAppearance(for: item.id)
+            let loaded = settings.mobile.savedTouchAppearance(for: item.id)
+            appearance = loaded
+            initialAppearance = loaded
             error = nil
             do { prepared = try await library.load(item) } catch {
                 if !Task.isCancelled { self.error = CloudLibraryDiagnostics.safeError(error) }

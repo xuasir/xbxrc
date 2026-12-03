@@ -7,7 +7,7 @@ struct MobileTurnSettingsView: View {
     @State private var draft: MobileTurnConfiguration?
     @State private var error: String?
     @State private var confirmingClear = false
-
+    @State private var copiedTemplate = false
     var body: some View {
         AppSettingsForm {
             Section {
@@ -34,10 +34,11 @@ struct MobileTurnSettingsView: View {
                 .buttonStyle(AppSettingsRowButtonStyle(inset: AppLayoutPolicy.rowInset))
                 .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                 .containerValue(\.appSettingsRowOwnsPadding, true)
-                AppSettingsActionButton("复制配置模板") {
+                AppSettingsActionButton(copiedTemplate ? "已复制配置模板" : "复制配置模板") {
                     UIPasteboard.general.string = """
                         {"server_url":"turn:relay.example.com:3478?transport=udp","server_username":"user","server_credential":"password"}
                         """
+                    copiedTemplate = true
                 }
             } header: {
                 Text("导入配置")
@@ -53,7 +54,9 @@ struct MobileTurnSettingsView: View {
             }
             if let error {
                 Section {
-                    Text(LocalizedStringKey(error)).foregroundStyle(.red).appSettingsInformation()
+                    Text(LocalizedStringKey(error))
+                        .foregroundStyle(AppThemePalette.danger)
+                        .appSettingsInformation()
                 }
             }
         }

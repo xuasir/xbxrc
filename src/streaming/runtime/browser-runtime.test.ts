@@ -396,21 +396,24 @@ describe('browser-runtime super resolution state', () => {
     try {
       await runtime.launch(createLaunchSpec())
       const client = getClient()
-      client.statsController.snapshot.mockResolvedValue({ inboundVideoFps: 60, decodeFps: 60, presentFps: 60, presentAgeMs: 0, audioPlayback: { state: 'ready', generation: 1 }, audioStats: { supported: true, sampledAtMs: 1000, coverageMs: 250, progressObserved: true, jitterBufferMs: 280, jitterBufferTargetMs: 280, jitterBufferMinimumMs: 280, concealedRatio: 0 } })
+      client.statsController.snapshot.mockResolvedValue({ inboundVideoFps: 60, decodeFps: 60, presentFps: 60, presentAgeMs: 0, audioPlayback: { state: 'ready', generation: 1 }, audioStats: { supported: true, sampledAtMs: 1000, coverageMs: 250, progressObserved: true, jitterBufferMs: 280, jitterBufferTargetMs: 280, jitterBufferMinimumMs: 280, concealedRatio: 0, recoveryWindow: { coverageMs: 1000.75, sampleCount: 4, maxSampleGapMs: 252.5, concealedRatio: 867 / 48480, maxConcealedRatio: 867 / 12000 } } })
       client.eventBus.emit('transport.connectionState', { state: 'connected' })
       client.eventBus.emit('stats.browserWebRtc', { sampleId: 'audio-sample', peerGeneration: 1, sampledAtMs: 1000, inboundAudio: { id: 'audio-1' } })
       const completions: unknown[] = []
+      const windows: unknown[] = []
       let actions = 0
       testState.rpc.streaming.decideRecovery.mockImplementation(async (request) => {
         if (request.fact.type !== 'supervision')
           return { shouldReconnect: false }
         completions.push(request.fact.sample.audioBufferCompletion)
+        windows.push(request.fact.sample.audioObservation?.window)
         const kind = actions++ === 0 ? 'reduce' as const : 'restore' as const
         return { shouldReconnect: false, supervision: { fresh: true, duplicate: false, stallThresholdMs: 5000, hasInboundProgress: true, decodeRecoveryEligible: false, decodePressureSustainedMs: 0, healthyEpisodeComplete: false, mediaConnectionEligible: false, networkPressure: 'stable', audioBuffer: { phase: 'targetHeld', identity: 'audio-1', generation: 1, action: actions <= 2 ? { id: actions, kind, targetMs: 40 } : undefined } } }
       })
       await vi.advanceTimersByTimeAsync(3000)
       expect(client.applyAudioBufferTarget.mock.calls).toEqual([['reduce', 40], ['restore', 40]])
       expect(completions.filter(value => value !== undefined)).toEqual([{ id: 1, result: 'applied', identity: 'audio-1', generation: 1 }, { id: 2, result: 'applied', identity: 'audio-1', generation: 1 }])
+      expect(windows[0]).toEqual({ coverageMs: 1000, sampleCount: 4, maxSampleGapMs: 252, concealedRatio: 867 / 48480, maxConcealedRatio: 867 / 12000 })
     }
     finally {
       await runtime.stop()

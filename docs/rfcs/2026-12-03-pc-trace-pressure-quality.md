@@ -3,7 +3,7 @@
 ## 状态
 
 - 完成度：M0/M1/M2与M4锁收敛已交付；M3与writer编码迁移按成本门保留当前执行域。
-- 当前状态：validation-pending；工程验收完成，实机门待验。
+- 当前状态：validation-pending；工程验收完成，实机运输/局部成本已取证，完整成本与持续资格待验。
 - 执行方式：主窗口单窗口，按阶段直接执行。
 - 更新日期：2026-12-03，Asia/Shanghai。
 - 用户要求：保持功能架构，降低 Main/Reader/Render 的诊断压力，同时保持采集日志质量。
@@ -114,5 +114,9 @@ M1/M2后，WebView聚合/编码超过既有0.5ms成本门，或受控对照确�
 - M3决策：Node生产聚合P95约0.213ms，低于0.5ms门；额外Diagnostics Worker接续设备成本证据。Rust对象入队/编码迁移保持候选状态，现有容量合同与writer继续生效。
 
 Node元数据计数均值约降低24%，受控RPC从467降至249（46.68%）；生产聚合P95由前次Node基线0.190ms至0.213ms，新增不可变JSON捕获具有额外成本。完整WebView/JSC、GC、IPC及Main/Render长尾净收益保留实机门，成本验收项持续待证。
+
+实机接续M3决策（2026-12-03）：最近完整串流日志为10:46的Cloud/Home两会话，Render终态collect分别95ms/900次与60ms/614次，平均0.106/0.098ms，约1ms/秒；单次历史峰2/1ms。共享service累计4218条/2584批，RPC减少38.74%，峰23条/44,417B，全部排空，丢弃/超时/缺回执及backend IO失败为0。继续暂缓独立Diagnostics Worker，保留有界批量方案。
+
+collect仅覆盖快照与1Hz聚合；逐帧计数、structured clone、Main payload/JSON/RPC同步调用及GC的完整实机分布继续待证。Cloud的2ms峰首次投影与零入包同窗，因果仍需完整成本/系统证据；Home主要冻结伴随已解码帧供给停顿，同窗transfer/ACK≤5ms。Home连续前台配置段58.499秒，60秒持续资格继续保留待验。[专项复核](../../dev-docs/validation/2026-12-03-pc-diagnostics-worker-review/README.md)记录源锚点、六维健康与最小验证。
 
 工程证据：[验收目录](../../dev-docs/validation/2026-12-03-pc-trace-pressure-quality/README.md)；[交付报告](../reports/2026-12-03-pc-trace-pressure-quality.md)。

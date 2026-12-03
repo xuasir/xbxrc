@@ -3,49 +3,75 @@ import type { BrowserPlaybackStats } from '../../player/domain/media'
 
 export type PlaybackObservation = PlayerEvents['stats.browserObservation']
 
-export function compactAudio(stats: BrowserPlaybackStats | undefined): Record<string, unknown> | undefined {
+export function compactAudio(stats: BrowserPlaybackStats | undefined, detail = true): Record<string, unknown> | undefined {
   const output = stats?.audioPlayback
   const source = stats?.audioStats
   if (!output && !source?.supported)
     return undefined
   return {
     state: output?.state,
-    route: output?.route,
     audioGeneration: output?.generation,
-    contextState: output?.contextState,
-    trackState: output?.trackState,
-    trackMuted: output?.trackMuted,
-    requestedChannelCount: output?.format?.requestedChannelCount,
-    effectiveChannelCount: output?.format?.effectiveChannelCount,
-    codecChannelCount: output?.format?.codecChannelCount,
-    sourceChannelCount: output?.format?.sourceChannelCount,
-    channelSource: output?.format?.source,
-    outputChannelCount: output?.outputChannelCount,
-    channelFallbackReason: output?.channelFallbackReason,
     intentionallySilent: output?.intentionallySilent,
-    recoveryAttempts: output?.recoveryAttempts,
-    recoveryReason: output?.recoveryReason,
-    errorKind: output?.errorKind,
+    ...(detail
+      ? {
+          route: output?.route,
+          trackState: output?.trackState,
+          trackMuted: output?.trackMuted,
+          contextState: output?.contextState,
+          requestedChannelCount: output?.format?.requestedChannelCount,
+          effectiveChannelCount: output?.format?.effectiveChannelCount,
+          codecChannelCount: output?.format?.codecChannelCount,
+          sourceChannelCount: output?.format?.sourceChannelCount,
+          channelSource: output?.format?.source,
+          outputChannelCount: output?.outputChannelCount,
+          channelFallbackReason: output?.channelFallbackReason,
+          recoveryAttempts: output?.recoveryAttempts,
+          recoveryReason: output?.recoveryReason,
+          errorKind: output?.errorKind,
+        }
+      : {}),
     audioStats: source?.supported
       ? {
-          coverageMs: source.coverageMs,
-          progressObserved: source.progressObserved,
-          samplesPerSecond: measured(source.samplesPerSecond),
           jitterBufferMs: measured(source.jitterBufferMs),
           jitterBufferTargetMs: measured(source.jitterBufferTargetMs),
           jitterBufferMinimumMs: measured(source.jitterBufferMinimumMs),
-          concealedRatio: measured(source.concealedRatio, 4),
           packetsReceivedTotal: source.packetsReceivedTotal,
           samplesReceivedTotal: source.samplesReceivedTotal,
           concealedSamplesTotal: source.concealedSamplesTotal,
           insertedSamplesTotal: source.insertedSamplesTotal,
           removedSamplesTotal: source.removedSamplesTotal,
-          insertedSamplesDelta: source.insertedSamplesDelta,
-          removedSamplesDelta: source.removedSamplesDelta,
-          playoutDeltaMs: measured(source.playoutDeltaMs),
-          playoutEstimateState: source.playoutEstimateState,
+          ...(detail
+            ? {
+                coverageMs: source.coverageMs,
+                progressObserved: source.progressObserved,
+                samplesPerSecond: measured(source.samplesPerSecond),
+                concealedRatio: measured(source.concealedRatio, 4),
+                insertedSamplesDelta: source.insertedSamplesDelta,
+                removedSamplesDelta: source.removedSamplesDelta,
+                playoutDeltaMs: measured(source.playoutDeltaMs),
+                playoutEstimateState: source.playoutEstimateState,
+              }
+            : {}),
           resetReason: source.resetReason,
+          recoveryWindow: source.recoveryWindow
+            ? { ...(detail ? { sampleCount: source.recoveryWindow.sampleCount, maxSampleGapMs: source.recoveryWindow.maxSampleGapMs } : {}), coverageMs: source.recoveryWindow.coverageMs, concealedRatio: measured(source.recoveryWindow.concealedRatio, 4), maxConcealedRatio: measured(source.recoveryWindow.maxConcealedRatio, 4) }
+            : undefined,
         }
+      : undefined,
+  }
+}
+
+/** 生产状态行保留决策与回执，完整累计事实由连续健康桶承载。 */
+export function compactAudioBufferObservation(stats: BrowserPlaybackStats | undefined, scope: 'action' | 'decision', detailed = false): Record<string, unknown> | undefined {
+  if (detailed)
+    return compactAudio(stats)
+  const output = stats?.audioPlayback
+  const window = stats?.audioStats?.supported ? stats.audioStats.recoveryWindow : undefined
+  return {
+    state: output?.state,
+    audioGeneration: output?.generation,
+    audioStats: scope === 'decision' && window
+      ? { recoveryWindow: { coverageMs: window.coverageMs, sampleCount: window.sampleCount, maxSampleGapMs: window.maxSampleGapMs, concealedRatio: measured(window.concealedRatio, 4), maxConcealedRatio: measured(window.maxConcealedRatio, 4) } }
       : undefined,
   }
 }
@@ -53,8 +79,19 @@ export const COUNTERS = ['received', 'decoded', 'videoPresent', 'callbacks', 're
 export type Counter = typeof COUNTERS[number]
 export type Counters = Partial<Record<Counter, number>>
 
+export function compactAudioBufferRecovery(recovery: PlaybackTraceFacts['audioBufferRecovery'] | null): Record<string, unknown> {
+  return {
+    bufferRecoveryPhase: recovery?.phase,
+    bufferRecoveryEffect: recovery?.effect,
+    bufferRecoveryReason: recovery?.reason,
+    bufferAttemptCount: recovery?.attemptCount,
+    bufferRetryArmed: recovery?.retryArmed,
+    bufferCooldownRemainingMs: recovery?.cooldownRemainingMs,
+  }
+}
+
 export interface PlaybackTraceFacts {
-  audioBufferRecovery?: { phase: string, generation: number, effect?: string | null }
+  audioBufferRecovery?: { phase: string, generation: number, effect?: string | null, reason?: string, attemptCount?: number, retryArmed?: boolean, cooldownRemainingMs?: number }
   lifecyclePhase: string
   expectedFps: number
   networkState: string
@@ -299,9 +336,10 @@ export class PlaybackHealthWindow {
       window: { startMs: measured(startMs, 1), endMs: measured(endMs, 1), elapsedMs: measured(elapsedMs, 1), sampleCount: this.sampleCount, validSampleCount: this.validSampleCount, firstSampleId: this.firstSampleId, lastSampleId: sample?.sampleId, partial, resetReasons: [...this.resets] },
       coverage: { elapsedMs: measured(elapsedMs, 1), validMs: measured(this.validMs, 1), ratio: elapsedMs > 0 ? measured(this.validMs / elapsedMs, 4) : 0, maxSampleGapMs: measured(Math.max(this.maxSampleGapMs, stale && sample ? now - sample.sampledAtMs : 0), 1), counterMs: Object.fromEntries(['received', 'decoded', 'videoPresent', 'callbacks', 'rendererSubmit'].map(key => [key, this.counterMs[key as Counter] ?? 0])), partial },
       network: { state: facts.networkState, rttMs: measured(stats?.networkRttMs), jitterMs: measured(stats?.networkJitterMs), packetLossRatio: this.validMs > 0 && this.delta.packetsReceived !== undefined ? measured(Math.max(0, this.packetsLostDelta) / Math.max(1, this.delta.packetsReceived + this.packetsLostDelta), 4) : undefined, bitrateKbps: this.delta.bytesReceived !== undefined && elapsedMs > 0 ? measured(this.delta.bytesReceived * 8 / elapsedMs) : undefined, jitterBufferMs: measured(stats?.jitterBufferMs), packetAgeMs: measured(stats?.packetAgeMs), packetsLostDelta: this.validMs > 0 ? this.packetsLostDelta : undefined, transportPath: sample?.selectedCandidatePair?.localCandidate?.candidateType },
-      audio: stats?.audioStats?.supported ? { ...compactAudio(stats), bufferRecoveryPhase: facts.audioBufferRecovery?.phase, bufferRecoveryEffect: facts.audioBufferRecovery?.effect } : compactAudio(stats),
+      // 健康桶保留连续事实；动作效果由状态事件记录，局部差分由累计值重建。
+      audio: stats?.audioStats?.supported ? { ...compactAudio(stats, false), bufferRecoveryPhase: stats.audioStats.recoveryWindow ? undefined : facts.audioBufferRecovery?.phase, bufferRecoveryEffect: stats.audioStats.recoveryWindow ? undefined : facts.audioBufferRecovery?.effect } : compactAudio(stats, false),
       recovery: { cause: facts.recoveryCause, firstFrameStage: facts.firstFrameStage, presentationMilestone: facts.presentationMilestone, controlChannelState: facts.controlChannelState, controlChannelSendFailBurst: facts.controlChannelSendFailBurst, actionPending: facts.actionPending, totalFreezesDuration: measured(video?.totalFreezesDuration), decodeMs: this.delta.decoded ? measured(this.decodeTimeMs / this.delta.decoded) : undefined, nativeRecoveryGate: 'unsupported' },
-      frameSupply: { rateScope: 'bucket', sourceFpsClock: facts.capabilities.sourceFpsClock, receivedFps: rate('received'), decodeFps: rate('decoded'), videoPresentFps: rate('videoPresent'), callbackFps: rate('callbacks'), rendererSubmitFps: rate('rendererSubmit'), delta: this.delta, totals, sourceWidth: stats?.renderSourceWidth ?? video?.frameWidth, sourceHeight: stats?.renderSourceHeight ?? video?.frameHeight, outputWidth: stats?.renderActualOutputWidth, outputHeight: stats?.renderActualOutputHeight, maxCallbackIntervalMs: measured(this.maxCallbackIntervalMs), maxPresentedFramesDelta: this.maxPresentedFramesDelta, trackingSource: facts.capabilities.trackingSource, windows: observation ? compactWindows(observation) : undefined },
+      frameSupply: { rateScope: 'bucket', sourceFpsClock: facts.capabilities.sourceFpsClock, receivedFps: rate('received'), decodeFps: rate('decoded'), videoPresentFps: rate('videoPresent'), callbackFps: rate('callbacks'), rendererSubmitFps: rate('rendererSubmit'), delta: this.delta, totals, sourceWidth: stats?.renderSourceWidth ?? video?.frameWidth, sourceHeight: stats?.renderSourceHeight ?? video?.frameHeight, outputWidth: stats?.renderActualOutputWidth, outputHeight: stats?.renderActualOutputHeight, maxCallbackIntervalMs: measured(this.maxCallbackIntervalMs), maxPresentedFramesDelta: this.maxPresentedFramesDelta, trackingSource: facts.capabilities.trackingSource, windows: observation && !stats?.audioStats?.recoveryWindow ? compactWindows(observation) : undefined },
       renderer: { cause: stats?.renderCause, videoPresentAgeMs: measured(stats?.videoPresentAgeMs), submitAgeMs: measured(stats?.rendererSubmitAgeMs), maxSubmitAgeMs: measured(this.maxSubmitAgeMs), maxVideoPresentAgeMs: measured(this.maxVideoPresentAgeMs), ...(observation ? compactTimings(observation) : {}), screenPresentState: 'unavailable' },
       trace: healthTrace(trace),
     }

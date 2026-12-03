@@ -34,6 +34,19 @@
       "remotePlay": "Remote Play",
       "installedGames": "Installed games"
     },
+    "facts": {
+      "title": "Console status",
+      "capabilities": "Remote features & network",
+      "remotePlay": "Remote play",
+      "remoteWake": "Remote wake",
+      "ready": "Ready",
+      "disabled": "Off",
+      "wirelessWarning": "Console is on Wi-Fi; streaming may experience jitter",
+      "outOfHomeWarning": "Outside local network; remote latency may be higher",
+      "storage": "Console storage",
+      "updatedAt": "Updated {time}",
+      "recheck": "Check status again"
+    },
     "lastUsed": "Last used"
   },
   "xcloudPage": {
@@ -1369,6 +1382,7 @@
       },
       "preferred_game_language": {
         "label": "Preferred game language",
+        "description": "Controls in-game language as well as cloud catalog, game details, history, achievements, and console library queries.",
         "options": {
           "empty": {
             "label": "Default",
@@ -1646,6 +1660,9 @@
     "experience": {
       "loadFailed": "Could not load settings. Please retry.",
       "retry": "Retry",
+      "searchLabel": "Search settings",
+      "searchPlaceholder": "Filter settings (bitrate, region, fullscreen)",
+      "searchEmpty": "No matching settings",
       "saving": "Saving…",
       "saveFailed": "Could not save. Please retry.",
       "savedRefreshPending": "Saved. Authentication cache refresh failed; retry before the next connection.",
@@ -2022,8 +2039,10 @@
     "sortLabel": "Sort",
     "sort": {
       "name": "Name",
+      "popular": "Popular first",
       "recent": "Recently played first",
-      "newest": "Newest first"
+      "newest": "Newest first",
+      "leaving": "Leaving soon first"
     },
     "favorites": "Favorites",
     "popular": "Popular games",
@@ -2148,6 +2167,7 @@
       "filterOnline": "Online",
       "filterPlaying": "In game",
       "loadedCount": "{count} friends loaded",
+      "loadedOnlineSummary": "{count} friends loaded · {online} online",
       "loadingFriends": "Loading friends…",
       "friendsMissing": "Friends data unavailable",
       "loading": "Loading account and friends…",
@@ -2284,6 +2304,7 @@
       "openAchievementsCompare": "Compare achievements",
       "openAchievements": "View achievements",
       "openAlbum": "View captures",
+      "openInCloud": "View in Cloud Gaming",
       "gameTotalPlaytime": "Total playtime",
       "xboxPlaytimeRecord": "Xbox playtime record",
       "noExtraData": "Achievements and captures are unavailable for this game. You can still inspect installation info or stream this console."

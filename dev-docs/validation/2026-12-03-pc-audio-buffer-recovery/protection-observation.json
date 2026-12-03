@@ -1,0 +1,26 @@
+{
+  "protectedFiles": 88,
+  "protectedChanged": [
+    "src/pages/Home.vue",
+    "src/pages/XCloud.vue",
+    "src/pages/library/AccountPanel.vue",
+    "src/pages/library/GameHistoryPanel.vue",
+    "src/pages/library/library.scss"
+  ],
+  "headUnchanged": true,
+  "indexUnchanged": true,
+  "traceEventBudgetsUnchanged": true,
+  "head": "78c181d724cc4c8305051bcc934d27acf263452c",
+  "indexSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "status": "OBSERVED_PARALLEL_UI_UPDATES",
+  "observedAt": "2026-12-03T13:23:11.982725+08:00",
+  "sourceMtimes": {
+    "src/pages/Home.vue": "2026-12-03T13:20:56.083174+08:00",
+    "src/pages/XCloud.vue": "2026-12-03T13:20:56.092252+08:00",
+    "src/pages/library/AccountPanel.vue": "2026-12-03T13:21:51.566419+08:00",
+    "src/pages/library/GameHistoryPanel.vue": "2026-12-03T13:21:51.563649+08:00",
+    "src/pages/library/library.scss": "2026-12-03T13:20:56.055689+08:00"
+  },
+  "lintStartedAt": "2026-12-03T13:21:19.131902+08:00",
+  "interpretation": "3个UI文件更新时间早于末次lint启动，另2个UI文件在同一时刻更新；保留同期UI当前内容。以收口时指纹核验后续文档/归档动作的写入边界。"
+}

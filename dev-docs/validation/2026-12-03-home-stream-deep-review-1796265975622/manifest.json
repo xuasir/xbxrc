@@ -1,0 +1,37 @@
+{
+  "temporaryRoot": "/private/tmp/xbxrc-home-deep-1796265975622-r1-12dngp77",
+  "sourceArchive": "/Users/guo.xu/Documents/code/games/xbxrc/dev-docs/validation/2026-12-03-pc-log-review-1796265975622/trace.jsonl.gz",
+  "sourceSha256": "b12e2b806d4fd56a5ec02423f9f27fa74e51252650c7515a2e27ebf1b892c9cb",
+  "indexSha256": "4db1ef85d3496ca6d351ce8267b582174b745a2129df7cf0e61ae0cc8e295696",
+  "task": "2026-12-03-home-stream-deep-review-1796265975622",
+  "date": "2026-12-03",
+  "sessionId": "8964626D-D289-49E6-B004-21FBBB78FC46",
+  "userNetworkContext": {
+    "xbox": "wired",
+    "computer": "wifi",
+    "sameLan": false,
+    "streamType": "Home remote-play over WAN",
+    "source": "explicit user reply in this conversation"
+  },
+  "reusedEvidenceRoot": "dev-docs/validation/2026-12-03-pc-log-review-1796265975622",
+  "analysisScope": "Home session deep dive; prior scripts reused; no application code edits",
+  "temporaryCreated": [
+    "/private/tmp/xbxrc-home-deep-1796265975622-r1-12dngp77"
+  ],
+  "preserved": [
+    "previous frozen archive and original trace",
+    "new Home facts, report and smoke checks",
+    "existing shared caches and other task artifacts"
+  ],
+  "externalCommitDuringAnalysis": {
+    "head": "78c181d7",
+    "parent": "98d563a7"
+  },
+  "evidenceSha256": {
+    "checks.json": "470f0fdb334974f7ba0b476a6fa4a52e5c44b3491670e1d1c2f45fc15c4470d3",
+    "README.md": "e30b73c0656445cb4597000411945a2aa0eadf29b1bbee2066e7372745e16e4a",
+    "cleanup.json": "769c0bd0ad908491fb417af981c50df8b273af2f06e1fdac1a4d1d585444abdb",
+    "verification-diagnostics.json": "59edaaace7f7b36e640b6e1c749b919df1db220a405a6c1638fcfcaebe512349",
+    "home-deep-facts.json": "5fd431d047c0567fe64ef41feb1b7c9e7c5814a28db6d6ffb80cb5644c9b1acf"
+  }
+}

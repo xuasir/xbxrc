@@ -1,6 +1,6 @@
 import type { BrowserWebRtcStatsSample } from '../../domain/stats'
 import { describe, expect, it } from 'vitest'
-import { buildAudioStatsDelta, summarizeAudioStats } from './audio-stats'
+import { AudioRecoveryWindow, buildAudioStatsDelta, summarizeAudioStats } from './audio-stats'
 
 function sample(at: number, offset = 0): BrowserWebRtcStatsSample {
   return {
@@ -58,5 +58,54 @@ describe('audio statistics coverage', () => {
     Object.assign(after, buildAudioStatsDelta(before, after))
     expect(summarizeAudioStats(after)).toMatchObject({ supported: true, progressObserved: false, jitterBufferMs: undefined, jitterBufferTargetMs: undefined, jitterBufferMinimumMs: undefined, concealedRatio: undefined, playoutEstimateState: 'unavailable' })
     expect(buildAudioStatsDelta(before, sample(4000)).audioDeltaResetReason).toBe('audioSampleGap')
+  })
+})
+
+describe('complete audio recovery observation', () => {
+  function observed(at: number, concealed = 0, received = 12000): BrowserWebRtcStatsSample {
+    return { ...sample(at), audioDelta: { elapsedMs: 250, totalSamplesReceivedDelta: received, concealedSamplesDelta: concealed } }
+  }
+
+  it('keeps a missed short-window peak and weights all samples over one second', () => {
+    const window = new AudioRecoveryWindow()
+    window.observe(observed(250))
+    window.observe(observed(500, 867))
+    window.observe(observed(750, 0, 12480))
+    const latest = window.observe(observed(1000))
+    expect(latest).toMatchObject({ coverageMs: 1000, sampleCount: 4, maxSampleGapMs: 250 })
+    expect(latest.concealedRatio).toBeCloseTo(867 / 48480)
+    expect(latest.maxConcealedRatio).toBeCloseTo(867 / 12000)
+    expect(window.observe(observed(1000))).toEqual(latest)
+    window.observe(observed(1250))
+    expect(window.observe(observed(1500)).concealedRatio).toBe(0)
+  })
+
+  it('retains a major compensation event until the full window advances', () => {
+    const window = new AudioRecoveryWindow()
+    window.observe(observed(250, 6629))
+    window.observe(observed(500))
+    window.observe(observed(750))
+    expect(window.observe(observed(1000))).toMatchObject({ concealedRatio: 6629 / 48000, maxConcealedRatio: 6629 / 12000 })
+    expect(window.observe(observed(1250)).maxConcealedRatio).toBe(0)
+  })
+
+  it.each(['audioIdentityChanged', 'audioCounterReset', 'audioSampleGap'])('rebuilds coverage after %s', (reason) => {
+    const window = new AudioRecoveryWindow()
+    window.observe(observed(250, 1000))
+    expect(window.observe({ ...sample(2000), audioDeltaResetReason: reason })).toMatchObject({ coverageMs: 0, sampleCount: 0, concealedRatio: undefined })
+    expect(window.observe(observed(2250))).toMatchObject({ coverageMs: 250, sampleCount: 1, concealedRatio: 0 })
+  })
+
+  it('keeps missing compensation evidence unknown and bounds frequent samples', () => {
+    const window = new AudioRecoveryWindow()
+    window.observe(observed(250))
+    expect(window.observe({ ...observed(500), audioDelta: { elapsedMs: 250, totalSamplesReceivedDelta: 12000 } }).sampleCount).toBe(0)
+    expect(window.observe({ ...observed(500), sampledAtMs: Number.NaN }).sampleCount).toBe(0)
+    for (let at = 1; at <= 1000; at++) {
+      const current = observed(at)
+      current.audioDelta!.elapsedMs = 1
+      window.observe(current)
+    }
+    expect(window.observe({ ...observed(1000), audioDelta: { elapsedMs: 1, totalSamplesReceivedDelta: 12000, concealedSamplesDelta: 0 } })).toMatchObject({ sampleCount: 32, coverageMs: 32 })
   })
 })

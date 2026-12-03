@@ -66,11 +66,28 @@ struct XboxAlbumView: View {
       await load()
     }
     .appRefreshable { await load(refresh: true) }
+    .toolbar {
+      if !isEmbedded {
+        ToolbarItem(placement: .topBarTrailing) {
+          AppRefreshButton("刷新相册", isRefreshing: sources.contains(where: \.isRefreshing)) {
+            await load(refresh: true)
+          }
+        }.sharedBackgroundVisibility(.hidden)
+      }
+    }
     .onChange(of: auth.ownerGeneration) { _, _ in
       selectedMedia = nil
       gameFilter = "all"
     }
-    .navigationDestination(item: $selectedMedia) { AlbumMediaDetailView(item: $0) }
+    .onChange(of: filter) { _, _ in
+      normalizeGameFilter()
+    }
+    .onChange(of: gameOptions.map(\.id)) { _, _ in
+      normalizeGameFilter()
+    }
+    .navigationDestination(item: $selectedMedia) { selected in
+      AlbumMediaDetailView(items: items, initialItem: selected)
+    }
   }
 
   private func albumContent(minimumHeight: CGFloat) -> some View {
@@ -90,31 +107,49 @@ struct XboxAlbumView: View {
       } else {
         mediaFilter(fillsWidth: true)
       }
-      ForEach(filter.kinds) { kind in
-        let state = data.albumStates[kind] ?? XboxNativeDataState()
-        if state.requestAttempt != .nextPage {
-          AppSectionRequestState(
+      let showsAlbumSkeleton =
+        items.isEmpty
+        && sources.allSatisfy({ !$0.hasSnapshot && $0.failure == nil })
+        && sources.contains(where: { $0.phase == .idle || $0.phase == .loading })
+      // 截图与游戏片段冷加载由 240×160 等几何网格骨架承接，失败仍按来源暴露重试。
+      AppGroupedRequestState(
+        items: filter.kinds.compactMap { kind in
+          let state = data.albumStates[kind] ?? XboxNativeDataState()
+          guard state.requestAttempt != .nextPage else { return nil }
+          return AppRequestSourceItem(
             title: kind.title, status: state.requestStatus,
-            identifier: "album-\(kind.rawValue)"
-          ) { await data.loadAlbum(kind: kind, refresh: true) }
+            identifier: "album-\(kind.rawValue)",
+            silentLoading: showsAlbumSkeleton,
+            action: { await data.loadAlbum(kind: kind, refresh: true) })
         }
-      }
-      LazyVGrid(columns: [GridItem(.adaptive(minimum: 240), spacing: 16)], spacing: 16) {
-        ForEach(items, id: \.queryIdentity) { item in
-          Button {
-            selectedMedia = item
-          } label: {
-            mediaCard(item)
-          }.buttonStyle(.plain)
-            .accessibilityIdentifier("album-media-\(item.queryIdentity)")
+      )
+      if showsAlbumSkeleton {
+        AppAlbumGridSkeleton(
+          count: 4,
+          accessibilityLabel: appLocalizedString("正在载入 Xbox 相册", locale: locale))
+      } else {
+        LazyVGrid(columns: [GridItem(.adaptive(minimum: 240), spacing: 16)], spacing: 16) {
+          ForEach(items, id: \.queryIdentity) { item in
+            Button {
+              selectedMedia = item
+            } label: {
+              mediaCard(item)
+            }.buttonStyle(.plain)
+              .accessibilityIdentifier("album-media-\(item.queryIdentity)")
+          }
         }
       }
       if items.isEmpty, sources.allSatisfy({ $0.phase == .loaded }) {
+        let hasFilters = filter != .all || (fixedTitleID == nil && gameFilter != "all")
         Spacer(minLength: 0)
         AppThemeEmptyState(
           title: fixedTitleID == nil && gameFilter == "all" ? "暂无媒体记录" : "当前游戏暂无媒体记录",
-          systemImage: "photo.on.rectangle"
-        )
+          systemImage: "photo.on.rectangle",
+          actionTitle: hasFilters ? "查看全部媒体" : nil
+        ) {
+          filter = .all
+          gameFilter = "all"
+        }
         .accessibilityIdentifier("album-empty-state")
         Spacer(minLength: 0)
       }
@@ -150,16 +185,14 @@ struct XboxAlbumView: View {
 
   private func mediaCard(_ item: XboxAlbumMedia) -> some View {
     VStack(alignment: .leading, spacing: 8) {
-      AsyncImage(url: item.thumbnailURL ?? (item.kind == .screenshot ? item.url : nil)) {
-        phase in
-        if let image = phase.image {
-          image.resizable().scaledToFill()
-        } else {
-          Rectangle().fill(.quaternary).overlay {
-            Image(systemName: item.kind == .clip ? "play.rectangle" : "photo").font(
-              .largeTitle
-            ).foregroundStyle(AppThemePalette.textSecondary)
-          }
+      SharedRemoteImage(url: item.thumbnailURL ?? (item.kind == .screenshot ? item.url : nil)) {
+        image in
+        image.resizable().scaledToFill()
+      } placeholder: { _ in
+        Rectangle().fill(AppThemePalette.panel.opacity(0.45)).overlay {
+          Image(systemName: item.kind == .clip ? "play.rectangle" : "photo").font(
+            .largeTitle
+          ).foregroundStyle(AppThemePalette.textSecondary)
         }
       }
       .frame(height: 160).clipped().clipShape(RoundedRectangle(cornerRadius: 8))
@@ -185,9 +218,14 @@ struct XboxAlbumView: View {
         Text("打开后刷新媒体链接").appFont(.caption).foregroundStyle(AppThemePalette.textSecondary)
       }
     }
-    .foregroundStyle(.primary).padding(.bottom, 8).frame(
+    .foregroundStyle(AppThemePalette.textPrimary).padding(.bottom, 8).frame(
       maxWidth: .infinity, alignment: .leading
     ).contentShape(Rectangle())
+  }
+  private func normalizeGameFilter() {
+    if gameFilter != "all", !gameOptions.contains(where: { $0.id == gameFilter }) {
+      gameFilter = "all"
+    }
   }
 
   private func load(refresh: Bool = false, nextPage: Bool = false) async {
@@ -218,15 +256,28 @@ private struct AlbumMediaDetailView: View {
   @EnvironmentObject private var auth: AuthStore
   @EnvironmentObject private var data: XboxDataStore
   @Environment(\.appFloatingNavigationInset) private var navigationInset
-  @State private var item: XboxAlbumMedia
+  @State private var items: [XboxAlbumMedia]
+  @State private var currentIndex: Int
   @State private var failure: SectionRequestFailure?
   @State private var busy = false
   @State private var saveRequest: AlbumSaveRequest?
   @State private var operation: Task<Void, Never>?
-  init(item: XboxAlbumMedia) { _item = State(initialValue: item) }
+  @State private var imageRevision = 0
+  @State private var zoomScale: CGFloat = 1
+  @State private var lastZoomScale: CGFloat = 1
+  init(items: [XboxAlbumMedia], initialItem: XboxAlbumMedia) {
+    let resolved = items.isEmpty ? [initialItem] : items
+    let index = resolved.firstIndex { $0.queryIdentity == initialItem.queryIdentity } ?? 0
+    _items = State(initialValue: resolved)
+    _currentIndex = State(initialValue: index)
+  }
+
+  private var item: XboxAlbumMedia {
+    items.indices.contains(currentIndex) ? items[currentIndex] : items[0]
+  }
 
   var body: some View {
-    VStack(spacing: 16) {
+    VStack(spacing: 12) {
       preview.frame(maxWidth: .infinity, maxHeight: .infinity)
       if let failure {
         AppSectionRequestState(
@@ -237,32 +288,80 @@ private struct AlbumMediaDetailView: View {
           await renew()
         }.padding(.horizontal, AppLayoutPolicy.pageInset)
       }
-      if busy { ProgressView("正在处理媒体").padding(.bottom, AppLayoutPolicy.pageInset) }
+      if items.count > 1 {
+        HStack(spacing: 16) {
+          Button {
+            stepMedia(by: -1)
+          } label: {
+            AppIconView(.chevron, size: 16).rotationEffect(.degrees(180))
+              .frame(width: 44, height: 44).contentShape(Rectangle())
+          }
+          .buttonStyle(.plain)
+          .disabled(currentIndex <= 0)
+          .opacity(currentIndex <= 0 ? 0.35 : 1)
+          .accessibilityLabel("上一项媒体")
+          .accessibilityIdentifier("album-preview-prev")
+
+          Text("\(currentIndex + 1) / \(items.count)")
+            .appFont(.caption, weight: .semibold).monospacedDigit()
+            .foregroundStyle(AppThemePalette.textSecondary)
+            .accessibilityIdentifier("album-preview-counter")
+
+          Button {
+            stepMedia(by: 1)
+          } label: {
+            AppIconView(.chevron, size: 16)
+              .frame(width: 44, height: 44).contentShape(Rectangle())
+          }
+          .buttonStyle(.plain)
+          .disabled(currentIndex >= items.count - 1)
+          .opacity(currentIndex >= items.count - 1 ? 0.35 : 1)
+          .accessibilityLabel("下一项媒体")
+          .accessibilityIdentifier("album-preview-next")
+        }
+        .padding(.horizontal, 12)
+        .appCapsuleSurface()
+      }
     }
-    .padding(.bottom, navigationInset)
+    .padding(.bottom, navigationInset + 16)
     .appThemeCanvas().appPageToolbar(item.titleName.isEmpty ? item.kind.title : item.titleName)
     .toolbar {
       ToolbarItem(placement: .topBarTrailing) {
         AppRefreshButton("刷新媒体链接", isRefreshing: busy) { await renew() }
       }.sharedBackgroundVisibility(.hidden)
       ToolbarItem(placement: .topBarTrailing) {
-        Menu {
-          Button("保存与分享文件", systemImage: "square.and.arrow.up") {
-            saveRequest = AlbumSaveRequest(item: item)
-          }
-          .disabled(item.url == nil)
+        // 取消单选项菜单，点按分享直接触发下载与系统分享表。
+        Button {
+          saveRequest = AlbumSaveRequest(item: item)
         } label: {
           AppIconView(.share, size: 22).foregroundStyle(AppThemePalette.textPrimary)
+            .frame(width: 44, height: 44).contentShape(Rectangle())
         }
-        .disabled(busy).accessibilityLabel("媒体操作")
+        .buttonStyle(.plain)
+        .disabled(busy || item.url == nil)
+        .accessibilityLabel("保存与分享文件")
+        .accessibilityIdentifier("album-media-share")
       }.sharedBackgroundVisibility(.hidden)
     }
-    .task { if item.isExpired { await renew() } }
+    .task(id: item.queryIdentity) {
+      failure = nil
+      if item.isExpired { await renew() }
+    }
     .onDisappear {
       operation?.cancel()
       operation = nil
     }
     .sheet(item: $saveRequest) { AlbumSaveSheet(item: $0.item) }
+  }
+
+  private func stepMedia(by delta: Int) {
+    let next = currentIndex + delta
+    guard items.indices.contains(next) else { return }
+    operation?.cancel()
+    failure = nil
+    zoomScale = 1
+    lastZoomScale = 1
+    currentIndex = next
   }
 
   @ViewBuilder
@@ -275,22 +374,55 @@ private struct AlbumMediaDetailView: View {
           failure = SectionRequestFailure(kind: .network)
         }
       } else {
-        AsyncImage(url: url) { phase in
-          switch phase {
-          case .success(let image): image.resizable().scaledToFit()
-          case .failure(let error):
+        SharedRemoteImage(url: url) { image in
+          image.resizable().scaledToFit()
+            .scaleEffect(zoomScale)
+            .gesture(
+              MagnifyGesture()
+                .onChanged { value in
+                  zoomScale = min(max(lastZoomScale * value.magnification, 1), 4)
+                }
+                .onEnded { _ in
+                  lastZoomScale = zoomScale
+                }
+            )
+            .simultaneousGesture(
+              DragGesture(minimumDistance: 36)
+                .onEnded { value in
+                  guard zoomScale <= 1.01,
+                    abs(value.translation.width) > abs(value.translation.height)
+                  else { return }
+                  if value.translation.width < -48 {
+                    stepMedia(by: 1)
+                  } else if value.translation.width > 48 {
+                    stepMedia(by: -1)
+                  }
+                }
+            )
+            .onTapGesture(count: 2) {
+              withAnimation(.easeInOut(duration: 0.2)) {
+                zoomScale = zoomScale > 1.01 ? 1 : 2.5
+                lastZoomScale = zoomScale
+              }
+            }
+        } placeholder: { showProgress in
+          if showProgress || busy {
+            ProgressView("正在载入截图")
+          } else {
             AppSectionRequestState(
               title: "截图",
               status: SectionRequestStatus(
                 phase: .failed,
-                failure: SectionRequestFailure(error: error)),
+                failure: SectionRequestFailure(kind: .network)),
               identifier: "album-image"
-            ) { await renew() }
+            ) {
+              imageRevision += 1
+              await renew()
+            }
             .padding(AppLayoutPolicy.pageInset)
-          case .empty: ProgressView("正在载入截图")
-          @unknown default: ProgressView()
           }
         }
+        .id("\(item.queryIdentity):\(imageRevision)")
       }
     } else {
       AppThemeEmptyState(title: "媒体链接暂不可用", systemImage: "photo", actionTitle: "刷新链接") {
@@ -310,11 +442,15 @@ private struct AlbumMediaDetailView: View {
     busy = true
     failure = nil
     let owner = auth.ownerGeneration
+    let targetIndex = currentIndex
+    let targetItem = item
     defer { busy = false }
     do {
-      let fresh = try await data.renewAlbumMedia(item)
+      let fresh = try await data.renewAlbumMedia(targetItem)
       guard !Task.isCancelled, owner == auth.ownerGeneration else { return }
-      item = fresh
+      if items.indices.contains(targetIndex) {
+        items[targetIndex] = fresh
+      }
       if fresh.isExpired { failure = SectionRequestFailure(kind: .invalidResponse) }
     } catch {
       if !SectionRequestFailure.isCancellation(error) {
@@ -322,9 +458,7 @@ private struct AlbumMediaDetailView: View {
       }
     }
   }
-
 }
-
 private struct AlbumSaveSheet: View {
   @EnvironmentObject private var auth: AuthStore
   @EnvironmentObject private var data: XboxDataStore
@@ -368,7 +502,7 @@ private struct AlbumSaveSheet: View {
           ProgressView(value: progress) {
             Text(item.isExpired ? "正在更新媒体链接" : "正在下载媒体")
           }
-          .progressViewStyle(.linear).tint(AppThemePalette.brand)
+          .progressViewStyle(.linear).tint(AppThemePalette.brandAccent)
           .accessibilityIdentifier("album-download-progress")
           .accessibilityValue(
             progress.map { $0.formatted(.percent.precision(.fractionLength(0))) }

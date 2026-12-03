@@ -1,0 +1,29 @@
+{
+  "status": "completed",
+  "tempRoot": "/private/tmp/xbxrc-diagnostics-worker-review-20261203-y87ymhue",
+  "removedPaths": [
+    "/private/tmp/xbxrc-diagnostics-worker-review-20261203-y87ymhue/before-state.json",
+    "/private/tmp/xbxrc-diagnostics-worker-review-20261203-y87ymhue/latest-summary.json",
+    "/private/tmp/xbxrc-diagnostics-worker-review-20261203-y87ymhue/latest-ui-manifest.json",
+    "/private/tmp/xbxrc-diagnostics-worker-review-20261203-y87ymhue/latest-ui-summary.json",
+    "/private/tmp/xbxrc-diagnostics-worker-review-20261203-y87ymhue/manifest.json",
+    "/private/tmp/xbxrc-diagnostics-worker-review-20261203-y87ymhue/runtime-trace-1796265975622-1.jsonl",
+    "/private/tmp/xbxrc-diagnostics-worker-review-20261203-y87ymhue/runtime-trace-1796275823307-1.jsonl",
+    "/private/tmp/xbxrc-diagnostics-worker-review-20261203-y87ymhue/runtime-trace-1796276467967-1.jsonl",
+    "/private/tmp/xbxrc-diagnostics-worker-review-20261203-y87ymhue/stream-summary.json"
+  ],
+  "logicalBytesRemoved": 11685121,
+  "tempRootAbsent": true,
+  "freeBytesBefore": 72908800000,
+  "freeBytesAfter": 72908800000,
+  "activeTaskProcesses": 0,
+  "processEvidence": "All task summarize and inline analysis commands returned an exit code before cleanup.",
+  "retained": [
+    "facts.json",
+    "manifest.json",
+    "checks.json",
+    "README.md",
+    "Prior stream trace.jsonl.gz and audits"
+  ],
+  "runtimeSourceChanges": 0
+}

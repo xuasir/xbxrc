@@ -44,6 +44,10 @@ struct HostInstalledGamesView: View {
                     AppContentToolbar {
                         sortPicker
                         storagePicker
+                        if storageID != "all" || sort != .recent {
+                            Button("重置筛选") { resetFilters() }
+                                .buttonStyle(AppContentCapsuleButtonStyle())
+                        }
                     }
                     HStack(spacing: 8) {
                         Text(libraryHint).appFont(.caption)
@@ -51,23 +55,44 @@ struct HostInstalledGamesView: View {
                             .lineLimit(1)
                     }
                     .accessibilityIdentifier("installed-library-hint")
-                    AppSectionRequestState(
-                        title: "安装游戏", status: sectionStatus(.games), identifier: "installed-games"
-                    ) { await retry(.games) }
-                    AppSectionRequestState(
-                        title: "游戏封面", status: sectionStatus(.artwork),
-                        identifier: "installed-artwork"
-                    ) { await retry(.artwork) }
-                    gameGrid
-                    if games.isEmpty, state.sections[.games]?.phase == .loaded {
-                        Text(
-                            LocalizedStringKey(
-                                state.snapshot?.games == nil
-                                    ? "安装游戏暂时无法载入" : search.isEmpty ? "当前筛选下暂无安装游戏" : "没有匹配的游戏")
-                        )
-                        .appFont(.body).foregroundStyle(AppThemePalette.textSecondary)
+                    let showsGamesSkeleton =
+                        state.snapshot == nil && games.isEmpty
+                        && state.sections[.games]?.failure == nil
+                        && (state.sections[.games]?.phase == .idle
+                            || state.sections[.games]?.phase == .loading)
+                    // 游戏列表冷加载由等几何网格骨架承接；封面静默补齐，失败仍保留独立重试。
+                    AppGroupedRequestState(items: [
+                        AppRequestSourceItem(
+                            title: "安装游戏", status: sectionStatus(.games),
+                            identifier: "installed-games",
+                            silentLoading: showsGamesSkeleton,
+                            action: { await retry(.games) }),
+                        AppRequestSourceItem(
+                            title: "游戏封面", status: sectionStatus(.artwork),
+                            identifier: "installed-artwork",
+                            silentLoading: true,
+                            action: { await retry(.artwork) }),
+                    ])
+                    if showsGamesSkeleton {
+                        AppMediaGridSkeleton(
+                            minimumWidth: 132, count: 6,
+                            accessibilityLabel: appLocalizedString("正在载入安装游戏", locale: locale))
+                    } else {
+                        gameGrid
                     }
-
+                    if games.isEmpty, state.sections[.games]?.phase == .loaded {
+                        let canReset = state.snapshot?.games != nil && hasActiveFilters
+                        AppThemeEmptyState(
+                            title: state.snapshot?.games == nil
+                                ? "安装游戏暂时无法载入"
+                                : search.isEmpty ? "当前筛选下暂无安装游戏" : "没有匹配的游戏",
+                            systemImage: "books.vertical",
+                            actionTitle: canReset ? "重置筛选" : nil
+                        ) {
+                            resetFilters()
+                        }
+                        .frame(maxWidth: .infinity)
+                    }
                 }
                 .padding(AppLayoutPolicy.pageInset).padding(.bottom, AppLayoutPolicy.pageInset)
                 .frame(maxWidth: AppLayoutPolicy.contentMaximumWidth, alignment: .leading)
@@ -92,15 +117,15 @@ struct HostInstalledGamesView: View {
         }
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                Button {
-                    Task { await load(refresh: true) }
-                } label: {
-                    AppIconView(.refresh, size: 22).foregroundStyle(AppThemePalette.textPrimary)
-                }.disabled(state.isRefreshing).accessibilityLabel("刷新安装游戏")
+                AppRefreshButton("刷新安装游戏", isRefreshing: state.isRefreshing) {
+                    await load(refresh: true)
+                }
             }.sharedBackgroundVisibility(.hidden)
         }
         .onChange(of: host.id) { _, _ in
+            search = ""
             storageID = "all"
+            sort = .recent
             selectedGame = nil
         }
         .onChange(of: storageDevices.map(\.id)) { _, devices in
@@ -192,7 +217,7 @@ struct HostInstalledGamesView: View {
     }
 
     private var hostOverview: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: 14) {
             if dynamicTypeSize.isAccessibilitySize {
                 hostInformation
                 HStack(alignment: .bottom, spacing: 16) {
@@ -202,11 +227,11 @@ struct HostInstalledGamesView: View {
                 }
             } else {
                 ViewThatFits(in: .horizontal) {
-                    HStack(alignment: .bottom, spacing: 32) {
-                        hostInformation.frame(width: 320)
+                    HStack(alignment: .bottom, spacing: 28) {
+                        hostInformation.frame(maxWidth: 360, alignment: .leading)
                         Spacer(minLength: 0)
                         HStack(alignment: .bottom, spacing: 16) {
-                            consoleArtwork(width: 224, height: 224)
+                            consoleArtwork(width: 176, height: 176)
                             startButton
                         }
                     }
@@ -214,21 +239,29 @@ struct HostInstalledGamesView: View {
                         hostInformation
                         Spacer(minLength: 0)
                         VStack(alignment: .trailing, spacing: 8) {
-                            consoleArtwork(width: 144, height: 176)
+                            consoleArtwork(width: 124, height: 148)
                             startButton
                         }
                     }
                 }
             }
-            AppSectionRequestState(
-                title: "主机状态", status: sectionStatus(.status), identifier: "installed-status"
-            ) { await retry(.status) }
-            AppSectionRequestState(
-                title: "存储信息", status: sectionStatus(.storage), identifier: "installed-storage"
-            ) { await retry(.storage) }
+
+            // 主机状态与存储摘要合并为单加载提示，已有主机列表缓存时静默补齐存储。
+            AppGroupedRequestState(items: [
+                AppRequestSourceItem(
+                    title: "主机状态", status: sectionStatus(.status),
+                    identifier: "installed-status",
+                    silentLoading: true,
+                    action: { await retry(.status) }),
+                AppRequestSourceItem(
+                    title: "存储信息", status: sectionStatus(.storage),
+                    identifier: "installed-storage",
+                    silentLoading: !storageDevices.isEmpty,
+                    action: { await retry(.storage) }),
+            ])
         }
         .padding(.horizontal, AppLayoutPolicy.pageInset)
-        .padding(.top, AppLayoutPolicy.sectionSpacing).padding(.bottom, AppLayoutPolicy.pageInset)
+        .padding(.top, AppLayoutPolicy.groupSpacing).padding(.bottom, AppLayoutPolicy.groupSpacing)
         .frame(maxWidth: AppLayoutPolicy.contentMaximumWidth, alignment: .leading)
         .frame(maxWidth: .infinity)
         .accessibilityElement(children: .contain)
@@ -236,22 +269,24 @@ struct HostInstalledGamesView: View {
     }
 
     private var hostInformation: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            VStack(alignment: .leading, spacing: 8) {
-                Text(host.name).appFont(.hero, weight: .semibold)
-                Text(LocalizedStringKey(hostStatus)).appFont(.body)
+        VStack(alignment: .leading, spacing: 14) {
+            VStack(alignment: .leading, spacing: 6) {
+                Text(host.name).appFont(.hero, weight: .bold)
+                Text("\(host.consoleType) · \(appLocalizedString(hostStatus, locale: locale))")
+                    .appFont(.caption)
                     .foregroundStyle(AppThemePalette.textSecondary)
             }
             storageOverview
         }
-        .frame(maxWidth: 320, alignment: .leading)
+        .frame(maxWidth: 340, alignment: .leading)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("installed-host-hero")
     }
 
     private func consoleArtwork(width: CGFloat, height: CGFloat) -> some View {
         Image(
-            host.consoleType.lowercased().contains("series s") ? "ConsoleSeriesS" : "ConsoleSeriesX"
+            host.consoleType.lowercased().replacingOccurrences(of: " ", with: "")
+                .contains("seriess") ? "ConsoleSeriesS" : "ConsoleSeriesX"
         )
         .resizable().scaledToFit()
         .frame(width: width, height: height)
@@ -294,7 +329,7 @@ struct HostInstalledGamesView: View {
                             .foregroundStyle(AppThemePalette.textSecondary)
                     }
                     if let fraction = device.usedFraction {
-                        ProgressView(value: fraction).tint(AppThemePalette.brand)
+                        ProgressView(value: fraction).tint(AppThemePalette.brandAccent)
                     }
                 }
             }
@@ -340,36 +375,29 @@ struct HostInstalledGamesView: View {
     private var gameGrid: some View {
         AppMediaGrid {
             ForEach(games) { game in
+                let storageName = storageDevices.first(where: { $0.id == game.storageDeviceID })?.name
+                let metaLine = [bytes(game.sizeBytes), storageName]
+                    .compactMap { $0 }
+                    .joined(separator: " · ")
                 Button {
                     selectedGame = game
                 } label: {
-                    VStack(alignment: .leading, spacing: AppLayoutPolicy.itemSpacing) {
-                        Color.clear.aspectRatio(1, contentMode: .fit)
-                            .overlay {
-                                AsyncImage(url: artwork(for: game)) { image in
-                                    image.resizable().scaledToFill()
-                                } placeholder: {
-                                    Rectangle().fill(.quaternary).overlay {
-                                        AppIconView(.controller, size: 40)
-                                    }
-                                }
+                    AppBrandGameCard(
+                        title: game.name,
+                        meta: metaLine
+                    ) {
+                        SharedRemoteImage(url: artwork(for: game)) { image in
+                            image.resizable().scaledToFill()
+                        } placeholder: { _ in
+                            Rectangle().fill(AppThemePalette.panel).overlay {
+                                AppIconView(.controller, size: 34)
+                                    .foregroundStyle(AppThemePalette.icon.opacity(0.45))
                             }
-                            .clipShape(RoundedRectangle(cornerRadius: 8))
-                            .accessibilityHidden(true)
-                        Text(game.name).appFont(.body, weight: .semibold).foregroundStyle(
-                            .primary)
-                        Text(bytes(game.sizeBytes)).appFont(.caption).foregroundStyle(
-                            .secondary)
-                        if let storage = storageDevices.first(where: {
-                            $0.id == game.storageDeviceID
-                        }) {
-                            Text(storage.name).appFont(.caption).foregroundStyle(
-                                AppThemePalette.textSecondary)
                         }
-                    }.frame(maxWidth: .infinity, alignment: .leading).contentShape(
-                        Rectangle())
+                    }
                 }
-                .buttonStyle(.plain).accessibilityIdentifier("installed-game-\(game.id)")
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("installed-game-\(game.id)")
             }
         }
     }
@@ -425,6 +453,16 @@ struct HostInstalledGamesView: View {
     private func artwork(for game: XboxInstalledGameSummary) -> URL? {
         game.artworkURL ?? data.games.first { $0.titleID == game.titleID }?.artworkURL
     }
+    private var hasActiveFilters: Bool {
+        !search.isEmpty || storageID != "all" || sort != .recent
+    }
+
+    private func resetFilters() {
+        search = ""
+        storageID = "all"
+        sort = .recent
+    }
+
     private func startHost() {
         if let target = host.streamTargetID {
             streaming.startHome(targetID: target) { startup in
@@ -445,7 +483,7 @@ struct HostStreamButton: View {
             Image(systemName: "play.fill")
                 .font(.system(size: size >= 56 ? 20 : 16, weight: .semibold))
                 .offset(x: 1.5).frame(width: size, height: size)
-                .foregroundStyle(.white)
+                .foregroundStyle(AppThemePalette.onBrand)
                 .background(AppThemePalette.brand, in: Circle())
         }
         .buttonStyle(.plain).disabled(!host.canStartRemotePlay)

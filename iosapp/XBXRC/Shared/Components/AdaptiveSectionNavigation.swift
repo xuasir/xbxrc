@@ -117,6 +117,11 @@ enum AppLayoutPolicy {
   static let groupSpacing: CGFloat = 12
   static let sectionSpacing: CGFloat = 32
   static let rowInset: CGFloat = 12
+  // 设置项与下方说明紧随（6pt），有说明时与下一项拉大分隔（16pt），无说明保持 12pt。
+  static let settingsHintSpacing: CGFloat = 6
+  static let settingsRowSpacing: CGFloat = 12
+  static let settingsHintRowSpacing: CGFloat = 16
+  static let settingsInformationSpacing: CGFloat = 6
   static let controllerArtworkMaximumWidth: CGFloat = 440
   static let secondarySidebarThreshold: CGFloat = 900
   static let secondarySidebarWidth: CGFloat = 220
@@ -157,10 +162,16 @@ extension EnvironmentValues {
   }
 }
 
+enum AppPageToolbarPresentation: Equatable {
+  case navigation
+  case modal
+}
+
 extension View {
-  /// 标题与操作叠在页面背景上，子页沿用系统返回和边缘返回手势。
+  /// 标题与操作叠在页面背景上，子页沿用系统返回和边缘返回手势；模态弹窗展示关闭图标。
   func appPageToolbar(
     _ title: String, showsBrand: Bool = false, showsBack: Bool = true,
+    presentation: AppPageToolbarPresentation = .navigation,
     backIdentifier: String = "app-navigation-back",
     artwork: AppPageArtwork? = nil, onArtworkSuccess: ((URL) -> Void)? = nil,
     status: String? = nil
@@ -168,6 +179,7 @@ extension View {
     modifier(
       AppPageToolbarModifier(
         title: title, showsBrand: showsBrand, showsBack: showsBack,
+        presentation: presentation,
         backIdentifier: backIdentifier,
         artwork: artwork, onArtworkSuccess: onArtworkSuccess, status: status)
     )
@@ -199,6 +211,11 @@ extension View {
         prominent: prominent, forceDark: forceDark))
   }
 
+  /// PC Play Xbox 主机/重点 Hero 同款对角绿蓝极光玻璃表面。
+  func appBrandHeroSurface(radius: CGFloat = 10) -> some View {
+    modifier(AppBrandHeroSurfaceModifier(radius: radius))
+  }
+
   /// 胶囊表面独立于触屏区域，紧凑视觉与44pt操作目标共用同一控件。
   func appCapsuleSurface(verticalInset: CGFloat = 0) -> some View {
     modifier(
@@ -206,10 +223,14 @@ extension View {
         outline: Capsule(), prominent: false, forceDark: false, verticalInset: verticalInset))
   }
 
-  /// 筛选与下拉共用实色底槽，44pt操作区内保留相同的视觉留白。
+  /// 筛选与下拉共用中性底槽与细描边，44pt操作区内保留相同的视觉留白。
   func appFilterTrackSurface() -> some View {
     background {
-      Capsule().fill(AppThemePalette.filterTrack)
+      Capsule()
+        .fill(AppThemePalette.filterTrack)
+        .overlay {
+          Capsule().strokeBorder(AppThemePalette.border, lineWidth: 1)
+        }
         .padding(.vertical, AppContentControlMetrics.trackInset)
     }
   }
@@ -217,7 +238,11 @@ extension View {
   func appFilterSelectionSurface(isSelected: Bool, namespace: Namespace.ID) -> some View {
     background {
       if isSelected {
-        Capsule().fill(AppThemePalette.filterSelection)
+        Capsule()
+          .fill(AppThemePalette.filterSelection)
+          .overlay {
+            Capsule().strokeBorder(AppThemePalette.surfaceEdge, lineWidth: 1)
+          }
           .matchedGeometryEffect(id: "filter-selection", in: namespace)
           .padding(
             .vertical,
@@ -284,7 +309,7 @@ private struct AppRootContentTransitionModifier: ViewModifier {
   }
 }
 
-/// 透明渐变沿 PC 装配方式，移动端表面保持参考图的可读明度。
+/// 对齐 PC Play Xbox 炭黑/纯白玻璃材质：深色炭黑渐隐 + 冷灰描边 + 顶部 1pt 高光边，去泛绿感。
 private struct AppSurfaceModifier<Outline: InsettableShape>: ViewModifier {
   @Environment(\.colorScheme) private var colorScheme
   @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
@@ -297,17 +322,17 @@ private struct AppSurfaceModifier<Outline: InsettableShape>: ViewModifier {
 
   private var darkSurfaceColors: [Color] {
     if reduceTransparency {
-      return Array(repeating: Color(red: 65 / 255, green: 93 / 255, blue: 78 / 255), count: 2)
+      return Array(repeating: Color(red: 23 / 255, green: 25 / 255, blue: 27 / 255), count: 2)
     }
     if prominent {
       return [
-        Color(red: 52 / 255, green: 74 / 255, blue: 63 / 255).opacity(0.72),
-        Color(red: 46 / 255, green: 67 / 255, blue: 57 / 255).opacity(0.68),
+        Color(red: 23 / 255, green: 25 / 255, blue: 27 / 255).opacity(0.92),
+        Color(red: 12 / 255, green: 14 / 255, blue: 17 / 255).opacity(0.88),
       ]
     }
     return [
-      Color(red: 171 / 255, green: 208 / 255, blue: 184 / 255).opacity(0.08),
-      Color(red: 145 / 255, green: 179 / 255, blue: 163 / 255).opacity(0.04),
+      Color(red: 23 / 255, green: 25 / 255, blue: 27 / 255).opacity(0.68),
+      Color(red: 9 / 255, green: 11 / 255, blue: 14 / 255).opacity(0.48),
     ]
   }
 
@@ -333,19 +358,65 @@ private struct AppSurfaceModifier<Outline: InsettableShape>: ViewModifier {
         .overlay {
           outline
             .strokeBorder(
-              isDark ? .white.opacity(0.11) : .black.opacity(0.06), lineWidth: 1)
+              LinearGradient(
+                colors: isDark
+                  ? [
+                    Color.white.opacity(0.09),
+                    Color(red: 155 / 255, green: 158 / 255, blue: 164 / 255).opacity(0.17),
+                  ]
+                  : [
+                    Color.white.opacity(0.9),
+                    Color(red: 15 / 255, green: 23 / 255, blue: 42 / 255).opacity(0.08),
+                  ],
+                startPoint: .top, endPoint: .bottom
+              ),
+              lineWidth: 1
+            )
         }
         .shadow(
-          color: .black.opacity(isDark ? 0.06 : 0.05),
-          radius: prominent ? 10 : 4, y: prominent ? 4 : 2
+          color: .black.opacity(isDark ? (prominent ? 0.34 : 0.22) : 0.05),
+          radius: prominent ? 16 : 8, y: prominent ? 8 : 3
         )
         .padding(.vertical, verticalInset)
     }
   }
 }
 
-/// 选中态共用轻主题色材质，形状决定导航和选项的轮廓。
-struct AppSelectionBackdrop<Outline: Shape>: View {
+/// PC `--ui-console-hero-bg` 同款对角绿蓝极光玻璃卡，突出品牌重点展示区。
+private struct AppBrandHeroSurfaceModifier: ViewModifier {
+  @Environment(\.colorScheme) private var colorScheme
+  let radius: CGFloat
+
+  func body(content: Content) -> some View {
+    let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
+    content
+      .background {
+        ZStack {
+          RadialGradient(
+            colors: [
+              Color(red: 111 / 255, green: 220 / 255, blue: 148 / 255)
+                .opacity(colorScheme == .dark ? 0.10 : 0.06),
+              .clear,
+            ],
+            center: UnitPoint(x: 0.10, y: 0.0), startRadius: 0, endRadius: 340
+          )
+          RadialGradient(
+            colors: [
+              Color(red: 0 / 255, green: 110 / 255, blue: 165 / 255)
+                .opacity(colorScheme == .dark ? 0.10 : 0.05),
+              .clear,
+            ],
+            center: UnitPoint(x: 1.0, y: 1.0), startRadius: 0, endRadius: 360
+          )
+        }
+        .clipShape(shape)
+      }
+      .appSurface(radius: radius)
+  }
+}
+
+/// 选中态采用中性高质感微亮材质（对齐 PC `--ui-material-selected`），避免绿雾扩散。
+struct AppSelectionBackdrop<Outline: InsettableShape>: View {
   let outline: Outline
   @Environment(\.colorScheme) private var colorScheme
   @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
@@ -353,13 +424,22 @@ struct AppSelectionBackdrop<Outline: Shape>: View {
   var body: some View {
     Group {
       if reduceTransparency {
-        outline.fill(AppThemePalette.canvas)
+        outline.fill(AppThemePalette.filterSelection)
       } else {
-        outline.fill(.ultraThinMaterial)
+        outline.fill(
+          colorScheme == .dark
+            ? Color.white.opacity(0.11)
+            : Color.black.opacity(0.06)
+        )
       }
     }
     .overlay {
-      outline.fill(AppThemePalette.brand.opacity(colorScheme == .dark ? 0.16 : 0.12))
+      outline.strokeBorder(
+        colorScheme == .dark
+          ? Color.white.opacity(0.12)
+          : Color.black.opacity(0.06),
+        lineWidth: 1
+      )
     }
     .allowsHitTesting(false)
     .accessibilityHidden(true)
@@ -431,6 +511,7 @@ private struct AppPageToolbarModifier: ViewModifier {
   let title: String
   let showsBrand: Bool
   let showsBack: Bool
+  let presentation: AppPageToolbarPresentation
   let backIdentifier: String
   let artwork: AppPageArtwork?
   let onArtworkSuccess: ((URL) -> Void)?
@@ -453,10 +534,14 @@ private struct AppPageToolbarModifier: ViewModifier {
   private var headingWidth: CGFloat {
     let font = UIFont.systemFont(ofSize: headingSize, weight: .semibold)
     let localizedTitle = appLocalizedString(title, locale: locale)
-    let available = status == nil ? 160 : max(72, pageWidth - 200)
-    return min(
-      available, 160,
-      ceil((localizedTitle as NSString).size(withAttributes: [.font: font]).width))
+    let measured = ceil((localizedTitle as NSString).size(withAttributes: [.font: font]).width)
+    if status != nil {
+      let available = max(72, pageWidth - 200)
+      return min(available, 180, measured)
+    }
+    // 无状态副文时按可用窗口宽度放宽长标题显示，保留右侧工具图标安全间距。
+    let maxTitleWidth = max(160, min(280, pageWidth - (showsBrand || showsBack ? 168 : 112)))
+    return min(maxTitleWidth, measured)
   }
 
   private var statusWidth: CGFloat {
@@ -506,7 +591,7 @@ private struct AppPageToolbarModifier: ViewModifier {
           artwork: backgroundArtwork, onArtworkSuccess: onArtworkSuccess, isActive: isActive
         )
         .frame(width: 0, height: 0)
-        if !showsBrand && showsBack {
+        if !showsBrand && showsBack && presentation == .navigation {
           AppNavigationBackGesture().frame(width: 0, height: 0)
         }
       }
@@ -520,14 +605,21 @@ private struct AppPageToolbarModifier: ViewModifier {
                 MobileInteractionFeedback.play(settings.mobile)
                 dismiss()
               } label: {
-                AppIconView(.chevron)
-                  .rotationEffect(.degrees(180))
-                  .foregroundStyle(AppThemePalette.textPrimary)
-                  .frame(width: 44, height: 44)
-                  .contentShape(Rectangle())
+                Group {
+                  if presentation == .modal {
+                    Image(systemName: "xmark")
+                      .font(.system(size: 18, weight: .semibold))
+                  } else {
+                    AppIconView(.chevron)
+                      .rotationEffect(.degrees(180))
+                  }
+                }
+                .foregroundStyle(AppThemePalette.textPrimary)
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
               }
               .buttonStyle(.plain)
-              .accessibilityLabel(Text("返回"))
+              .accessibilityLabel(Text(presentation == .modal ? "关闭" : "返回"))
               .accessibilityIdentifier(backIdentifier)
             }
             if let status {
@@ -974,6 +1066,7 @@ struct AppNavigationRow: View {
 
 /// PC 设置保持独立透明选项行，原生控件沿现有绑定更新。
 struct AppSettingsForm<Content: View>: View {
+  @Environment(\.locale) private var locale
   @ViewBuilder var content: () -> Content
 
   var body: some View {
@@ -989,10 +1082,19 @@ struct AppSettingsForm<Content: View>: View {
                 .padding(.horizontal, AppLayoutPolicy.rowInset)
             }
             Group {
+              let lastRowID = section.content.last?.id
               VStack(spacing: 0) {
                 ForEach(subviews: section.content) { row in
+                  let isInformation = row.containerValues.appSettingsRowIsInformation
+                  let isLastRow = row.id == lastRowID
+                  let combinedHint = AppSettingEffect.composeHint(
+                    effect: row.containerValues.appSettingsEffect,
+                    hint: row.containerValues.appSettingsHintText,
+                    locale: locale
+                  )
+                  let hasHint = combinedHint != nil
                   VStack(
-                    alignment: .leading, spacing: AppLayoutPolicy.detailSpacing
+                    alignment: .leading, spacing: AppLayoutPolicy.settingsHintSpacing
                   ) {
                     row
                       .appFont(.body)
@@ -1008,30 +1110,32 @@ struct AppSettingsForm<Content: View>: View {
                         .vertical,
                         row.containerValues.appSettingsRowOwnsPadding
                           ? 0
-                          : row.containerValues
-                            .appSettingsRowIsInformation
-                            ? 2 : 6
+                          : isInformation ? 2 : 6
                       )
                       .frame(
-                        minHeight: row.containerValues
-                          .appSettingsRowIsInformation ? 0 : 44
+                        minHeight: isInformation ? 0 : 44
                       )
                       .appSettingsRowSurface(
-                        isInformation: row.containerValues
-                          .appSettingsRowIsInformation
+                        isInformation: isInformation
                       )
-                    if let hint = row.containerValues.appSettingsHintText {
+                    if let combinedHint {
                       AppInlineHint(
-                        hint,
-                        identifier: row.containerValues
-                          .appSettingsHintIdentifier
+                        combinedHint,
+                        identifier: row.containerValues.appSettingsHintIdentifier,
+                        isLocalized: true
                       )
                       .padding(.horizontal, AppLayoutPolicy.rowInset)
                     }
                   }
                   .padding(
                     .bottom,
-                    row.containerValues.appSettingsRowIsInformation ? 4 : 12
+                    isLastRow
+                      ? 0
+                      : isInformation
+                        ? AppLayoutPolicy.settingsInformationSpacing
+                        : hasHint
+                          ? AppLayoutPolicy.settingsHintRowSpacing
+                          : AppLayoutPolicy.settingsRowSpacing
                   )
                 }
               }
@@ -1056,7 +1160,7 @@ struct AppSettingsForm<Content: View>: View {
     .labeledContentStyle(AppSettingsValueStyle())
     .toggleStyle(AppSettingsToggleStyle())
     .buttonStyle(AppSettingsRowButtonStyle())
-    .tint(AppThemePalette.brand)
+    .tint(AppThemePalette.brandAccent)
     .appThemeCanvas()
     .appInformationTypography()
   }
@@ -1107,13 +1211,44 @@ struct AppSettingsPicker<Selection: Hashable, Content: View>: View {
   }
 }
 
+enum AppSettingEffect: String, Equatable, Sendable {
+  case instant
+  case nextConnection
+  case nextAuthorization
+  case nextLaunch
+
+  var title: String {
+    switch self {
+    case .instant: "立即生效"
+    case .nextConnection: "下次连接生效"
+    case .nextAuthorization: "下次授权生效"
+    case .nextLaunch: "下次启动生效"
+    }
+  }
+
+  /// 合并生效时机与说明文本，分别按当前语言本地化后再拼接。
+  static func composeHint(effect: AppSettingEffect?, hint: String?, locale: Locale) -> String? {
+    let effectPrefix = effect.flatMap { $0 == .instant ? nil : appLocalizedString($0.title, locale: locale) }
+    let localizedHint = hint.map { appLocalizedString($0, locale: locale) }
+    switch (effectPrefix, localizedHint) {
+    case (let effect?, let hint?) where !hint.isEmpty:
+      return "\(effect) · \(hint)"
+    case (let effect?, _):
+      return effect
+    case (nil, let hint?) where !hint.isEmpty:
+      return hint
+    default:
+      return nil
+    }
+  }
+}
 extension ContainerValues {
   @Entry var appSettingsRowOwnsPadding = false
   @Entry var appSettingsRowIsInformation = false
   @Entry var appSettingsHintText: String? = nil
   @Entry var appSettingsHintIdentifier: String? = nil
+  @Entry var appSettingsEffect: AppSettingEffect? = nil
 }
-
 struct AppSettingsFact: View {
   let title: String
   let value: String
@@ -1135,6 +1270,11 @@ extension View {
   func appSettingsHint(_ text: String, identifier: String? = nil) -> some View {
     containerValue(\.appSettingsHintText, text)
       .containerValue(\.appSettingsHintIdentifier, identifier)
+  }
+
+  /// 统一标注设置生效时机，与 PC 设置行保持一致。
+  func appSettingsEffect(_ effect: AppSettingEffect) -> some View {
+    containerValue(\.appSettingsEffect, effect)
   }
 
   /// 只读事实与说明自然排布，交互项保留独立表面和完整触屏区域。
@@ -1247,12 +1387,16 @@ struct AppSettingsActionButton: View {
   }
   var body: some View {
     Button(role: role, action: action) {
-      if let systemImage {
-        Label(LocalizedStringKey(title), systemImage: systemImage)
-          .labelStyle(AppIconLabelStyle())
-      } else {
-        Text(LocalizedStringKey(title))
+      Group {
+        if let systemImage {
+          Label(LocalizedStringKey(title), systemImage: systemImage)
+            .labelStyle(AppIconLabelStyle())
+        } else {
+          Text(LocalizedStringKey(title))
+        }
       }
+      .foregroundStyle(
+        role == .destructive ? AppThemePalette.danger : AppThemePalette.textPrimary)
     }
     .buttonStyle(AppSettingsRowButtonStyle(inset: AppLayoutPolicy.rowInset))
     .accessibilityIdentifier("settings-action-\(title)")
@@ -1268,10 +1412,18 @@ struct AppSettingsNavigationLink<Destination: View>: View {
     self.destination = destination
   }
   var body: some View {
-    NavigationLink(destination: destination) { Text(LocalizedStringKey(title)) }
-      .buttonStyle(AppSettingsRowButtonStyle(inset: AppLayoutPolicy.rowInset))
-      .accessibilityIdentifier("settings-action-\(title)")
-      .containerValue(\.appSettingsRowOwnsPadding, true)
+    NavigationLink(destination: destination) {
+      HStack(spacing: 12) {
+        Text(LocalizedStringKey(title))
+          .foregroundStyle(AppThemePalette.textPrimary)
+        Spacer(minLength: 8)
+        AppIconView(.chevron, size: 14)
+          .foregroundStyle(AppThemePalette.textSecondary)
+      }
+    }
+    .buttonStyle(AppSettingsRowButtonStyle(inset: AppLayoutPolicy.rowInset))
+    .accessibilityIdentifier("settings-action-\(title)")
+    .containerValue(\.appSettingsRowOwnsPadding, true)
   }
 }
 
@@ -1283,8 +1435,18 @@ struct AppSettingsExternalLink: View {
     self.destination = destination
   }
   var body: some View {
-    Link(LocalizedStringKey(title), destination: destination)
-      .buttonStyle(AppSettingsRowButtonStyle(inset: AppLayoutPolicy.rowInset))
-      .containerValue(\.appSettingsRowOwnsPadding, true)
+    Link(destination: destination) {
+      HStack(spacing: 12) {
+        Text(LocalizedStringKey(title))
+          .foregroundStyle(AppThemePalette.textPrimary)
+        Spacer(minLength: 8)
+        Image(systemName: "arrow.up.right")
+          .appFont(.caption, weight: .semibold)
+          .foregroundStyle(AppThemePalette.textSecondary)
+          .accessibilityHidden(true)
+      }
+    }
+    .buttonStyle(AppSettingsRowButtonStyle(inset: AppLayoutPolicy.rowInset))
+    .containerValue(\.appSettingsRowOwnsPadding, true)
   }
 }

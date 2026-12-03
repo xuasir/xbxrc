@@ -34,6 +34,19 @@
       "remotePlay": "远程游玩",
       "installedGames": "已安装游戏"
     },
+    "facts": {
+      "title": "主机运行状态",
+      "capabilities": "远程能力与网络",
+      "remotePlay": "远程游玩",
+      "remoteWake": "远程唤醒",
+      "ready": "可用",
+      "disabled": "未开启",
+      "wirelessWarning": "主机当前使用无线网络，串流可能受干扰或抖动",
+      "outOfHomeWarning": "当前不在同一局域网，外网串流延迟可能升高",
+      "storage": "主机存储",
+      "updatedAt": "更新于 {time}",
+      "recheck": "重新检测状态"
+    },
     "lastUsed": "上次使用"
   },
   "xcloudPage": {
@@ -1369,6 +1382,7 @@
       },
       "preferred_game_language": {
         "label": "游戏语言偏好",
+        "description": "统一控制游戏内语言及云游戏目录、详情、游玩历史、成就与主机库查询语言。",
         "options": {
           "empty": {
             "label": "默认",
@@ -1646,6 +1660,9 @@
     "experience": {
       "loadFailed": "设置读取失败，请重试。",
       "retry": "重试",
+      "searchLabel": "搜索设置项",
+      "searchPlaceholder": "搜索设置（如码率、全屏、区域）",
+      "searchEmpty": "没有匹配的设置项",
       "saving": "正在保存…",
       "saveFailed": "保存失败，请重试。",
       "savedRefreshPending": "已保存；认证缓存刷新失败，下次连接时可重试。",
@@ -2022,8 +2039,10 @@
     "sortLabel": "排序",
     "sort": {
       "name": "按名称",
+      "popular": "热门优先",
       "recent": "最近游玩优先",
-      "newest": "最新加入优先"
+      "newest": "最新加入优先",
+      "leaving": "即将离库优先"
     },
     "favorites": "收藏",
     "popular": "热门游戏",
@@ -2148,6 +2167,7 @@
       "filterOnline": "在线",
       "filterPlaying": "游戏中",
       "loadedCount": "已加载 {count} 位好友",
+      "loadedOnlineSummary": "已加载 {count} 位好友 · {online} 位在线",
       "loadingFriends": "正在查询好友…",
       "friendsMissing": "好友数据暂缺",
       "loading": "正在加载账户与好友…",
@@ -2284,6 +2304,7 @@
       "openAchievementsCompare": "查看成就对比",
       "openAchievements": "查看成就",
       "openAlbum": "查看相册",
+      "openInCloud": "在云游戏中查看",
       "gameTotalPlaytime": "此游戏累计游玩",
       "xboxPlaytimeRecord": "Xbox 累计游玩记录",
       "noExtraData": "此游戏暂未提供成就和相册信息。可查看安装信息并串流此主机。"

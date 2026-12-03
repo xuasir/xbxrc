@@ -46,7 +46,13 @@ async function refresh() {
             {{ query.state.value.error }}
           </p><p v-for="notice in query.state.value.value?.notices" :key="notice" class="library-notice" role="status">
             {{ notice }}
-          </p><div v-if="profile || presence" class="library-profile">
+          </p><div v-if="query.state.value.loading && !profile && !presence" class="library-skeleton-profile" role="status" :aria-label="t('library.account.loading')">
+            <span class="ui-skeleton ui-skeleton--circle library-skeleton-profile__avatar" aria-hidden="true" />
+            <div class="library-skeleton-profile__copy" aria-hidden="true">
+              <span class="ui-skeleton ui-skeleton-line ui-skeleton-line--lg" style="width: 160px" />
+              <span class="ui-skeleton ui-skeleton-line ui-skeleton-line--sm" style="width: 110px" />
+            </div>
+          </div><div v-else-if="profile || presence" class="library-profile">
             <RemoteImage :src="profile?.avatarUrl || presence?.avatarUrl" :fallback="(profile?.gamertag || presence?.gamertag || '').slice(0, 1)" class="library-profile__avatar" /><div>
               <h1>{{ profile?.gamertag || presence?.gamertag }}</h1><p class="library-copy">
                 {{ profile?.gamerscore || presence?.gamerscore || '—' }} G

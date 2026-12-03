@@ -143,6 +143,7 @@ async function copySnapshot(): Promise<void> {
   border-radius: var(--ui-radius-lg);
   border: 1px solid var(--ui-border-subtle);
   background: var(--ui-stream-diagnostic-bg);
+  box-shadow: var(--ui-shadow-overlay);
   color: var(--ui-page-text);
   font-family: var(--ui-font-family);
   font-size: var(--ui-text-body-sm);
@@ -167,7 +168,7 @@ async function copySnapshot(): Promise<void> {
 .stream-diagnostic__close { min-width: var(--ui-stream-diagnostic-control-height); font-size: var(--ui-text-title-md); }
 .stream-diagnostic__tab { flex: 1; min-width: 0; white-space: nowrap; }
 .stream-diagnostic__button:hover { background: var(--ui-material-hover); }
-.stream-diagnostic__tab[aria-selected='true'] { background: var(--ui-choice-selected-bg); }
+.stream-diagnostic__tab[aria-selected='true'] { background: var(--ui-choice-selected-bg); border-color: var(--ui-choice-selected-border); }
 .stream-diagnostic__rows { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 12px; margin-inline: -12px; scroll-padding: 12px; animation: ui-content-enter 160ms ease-out; }
 .stream-diagnostic__row { --focus-ring-radius: var(--ui-radius-sm); display: flex; align-items: baseline; justify-content: space-between; gap: var(--ui-space-lg); padding: var(--ui-space-md) var(--ui-space-xs); border: 1px solid transparent; border-bottom-color: var(--ui-border-subtle); border-radius: var(--focus-ring-radius); }
 .stream-diagnostic__label { flex: 1; color: var(--ui-page-text-soft); }
@@ -176,8 +177,7 @@ async function copySnapshot(): Promise<void> {
 .stream-diagnostic__footer { display: flex; align-items: center; gap: var(--ui-space-sm); }
 .stream-diagnostic__copy { border-color: var(--ui-border-subtle); }
 .stream-diagnostic__copy-state { color: var(--ui-page-text-soft); }
-.stream-diagnostic__button[data-focused='true'], .stream-diagnostic__row[data-focused='true'] { color: var(--ui-focus-text); box-shadow: var(--shadow-xbox-focus); position: relative; z-index: 1; }
-.stream-diagnostic__row[data-focused='true'] { background: var(--ui-material-selected); }
+.stream-diagnostic__button[data-focused='true'], .stream-diagnostic__row[data-focused='true'] { background: var(--ui-material-selected); color: var(--ui-focus-text); box-shadow: var(--shadow-xbox-focus); position: relative; z-index: 1; }
 .stream-diagnostic__row[data-focused='true'] .stream-diagnostic__label, .stream-diagnostic__row[data-focused='true'] .stream-diagnostic__value { color: var(--ui-focus-text); }
 .stream-diagnostic-enter-active, .stream-diagnostic-leave-active { transition: opacity var(--ui-motion-fast), transform var(--ui-motion-fast); }
 .stream-diagnostic-enter-from, .stream-diagnostic-leave-to { opacity: 0; transform: translateX(var(--ui-space-xl)); }

@@ -2,7 +2,7 @@
 
 原生 SwiftUI iOS 应用，目标系统为 iOS 26。Xbox Auth 与 API 协议复用 Rust，系统登录、Keychain、生命周期和界面由 Swift 管理。
 
-页面层级、胶囊工具区、透明表面、导航、系统字号与无障碍验收统一遵循 [iOS / iPad 设计规范](DESIGN.md)。
+页面层级、胶囊工具区、透明表面、导航、单页加载、系统字号与无障碍验收统一遵循 [XBXRC iOS 设计规范 Skill](../.agents/skills/xbx-ios-design/SKILL.md)。
 
 ## 环境准备
 

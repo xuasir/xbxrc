@@ -13,7 +13,7 @@ mod audio;
 use audio::AudioBufferState;
 pub use audio::{
     RuntimeAudioBufferAction, RuntimeAudioBufferCompletion, RuntimeAudioBufferDecision,
-    RuntimeAudioObservation,
+    RuntimeAudioObservation, RuntimeAudioRecoveryWindow,
 };
 
 #[path = "display.rs"]

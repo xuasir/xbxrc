@@ -1,0 +1,66 @@
+{
+  "date": "2026-12-03",
+  "processesEnded": true,
+  "confirmationMethod": "all analysis exec commands returned final exit codes; no background process created",
+  "removedRoot": "/private/tmp/xbxrc-pc-log-review-1796265975622-r1-nmt3s7yn",
+  "removedFiles": [
+    {
+      "path": "/private/tmp/xbxrc-pc-log-review-1796265975622-r1-nmt3s7yn/production-stdout.json",
+      "bytes": 0
+    },
+    {
+      "path": "/private/tmp/xbxrc-pc-log-review-1796265975622-r1-nmt3s7yn/receive-feedback.json",
+      "bytes": 1481
+    },
+    {
+      "path": "/private/tmp/xbxrc-pc-log-review-1796265975622-r1-nmt3s7yn/freeze-windows.json",
+      "bytes": 41524
+    },
+    {
+      "path": "/private/tmp/xbxrc-pc-log-review-1796265975622-r1-nmt3s7yn/evidence-anchors.json",
+      "bytes": 103960
+    },
+    {
+      "path": "/private/tmp/xbxrc-pc-log-review-1796265975622-r1-nmt3s7yn/browser-behavior.json",
+      "bytes": 263419
+    },
+    {
+      "path": "/private/tmp/xbxrc-pc-log-review-1796265975622-r1-nmt3s7yn/production-health.json",
+      "bytes": 94760
+    },
+    {
+      "path": "/private/tmp/xbxrc-pc-log-review-1796265975622-r1-nmt3s7yn/runtime-trace-1796265975622-1.jsonl",
+      "bytes": 11271513
+    },
+    {
+      "path": "/private/tmp/xbxrc-pc-log-review-1796265975622-r1-nmt3s7yn/build-qualification.json",
+      "bytes": 443
+    },
+    {
+      "path": "/private/tmp/xbxrc-pc-log-review-1796265975622-r1-nmt3s7yn/manifest.json",
+      "bytes": 499
+    },
+    {
+      "path": "/private/tmp/xbxrc-pc-log-review-1796265975622-r1-nmt3s7yn/facts.json",
+      "bytes": 88762
+    },
+    {
+      "path": "/private/tmp/xbxrc-pc-log-review-1796265975622-r1-nmt3s7yn/trace-summary.json",
+      "bytes": 7627
+    },
+    {
+      "path": "/private/tmp/xbxrc-pc-log-review-1796265975622-r1-nmt3s7yn/normalized-segments.json",
+      "bytes": 45449
+    }
+  ],
+  "removedBytes": 11919437,
+  "rootAbsent": true,
+  "freeBytesBefore": 74547200000,
+  "freeBytesAfter": 74547200000,
+  "preserved": [
+    "original runtime trace",
+    "compressed snapshot",
+    "final analysis summaries",
+    "existing caches and other task artifacts"
+  ]
+}

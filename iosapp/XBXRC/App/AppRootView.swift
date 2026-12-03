@@ -1,22 +1,83 @@
 import SwiftUI
 
-/// 沿 PC 色板与透明模式，按移动端参考图提高画布和内容表面的明度差。
+/// 对齐 PC Play Xbox / XBXRC 品牌色板：黑曜石深色基底、冷白浅色基底、正宗 Xbox 绿主 CTA 与解耦强调色，全表面满足 WCAG 2.1 AA。
+enum AppThemePaletteHex {
+  static let brandDark: UInt32 = 0x007738
+  static let brandLight: UInt32 = 0x007738
+  static let brandPressedDark: UInt32 = 0x008746
+  static let brandPressedLight: UInt32 = 0x008746
+  static let brandAccentDark: UInt32 = 0x2BC24A
+  static let brandAccentLight: UInt32 = 0x006E38
+  static let canvasDark: UInt32 = 0x07090B
+  static let canvasLight: UInt32 = 0xF8F9FB
+  static let textPrimaryDark: UInt32 = 0xFFFFFF
+  static let textPrimaryLight: UInt32 = 0x202329
+  static let textSecondaryDark: UInt32 = 0xB9BEC6
+  static let textSecondaryLight: UInt32 = 0x525963
+  static let onBrandDark: UInt32 = 0xFFFFFF
+  static let onBrandLight: UInt32 = 0xFFFFFF
+  static let iconDark: UInt32 = 0xD7DBE0
+  static let iconLight: UInt32 = 0x525963
+  static let panelDark: UInt32 = 0x17191B
+  static let panelLight: UInt32 = 0xFFFFFF
+  static let filterTrackDark: UInt32 = 0x16191D
+  static let filterTrackLight: UInt32 = 0xE8ECF0
+  static let filterSelectionDark: UInt32 = 0x2B3038
+  static let filterSelectionLight: UInt32 = 0xFFFFFF
+  static let successDark: UInt32 = 0x73D9B2
+  static let successLight: UInt32 = 0x006E38
+  static let warningDark: UInt32 = 0xFDB900
+  static let warningLight: UInt32 = 0x9A5B00
+  static let dangerDark: UInt32 = 0xFF6B6B
+  static let dangerLight: UInt32 = 0xC62828
+  static let infoDark: UInt32 = 0x52AAFF
+  static let infoLight: UInt32 = 0x005A9E
+}
+
 enum AppThemePalette {
-  static let brand = adaptive(dark: 0x95E8B1, light: 0x008746)
-  static let canvas = adaptive(dark: 0x202E27, light: 0xF6FAF8)
-  static let textPrimary = adaptive(dark: 0xFFFFFF, light: 0x202329)
-  static let textSecondary = adaptive(dark: 0xCAD8D0, light: 0x525963)
-  static let onBrand = adaptive(dark: 0x202E27, light: 0xFFFFFF)
-  static let icon = adaptive(dark: 0xCADFD1, light: 0x525963)
-  static let panel = adaptive(dark: 0x415D4E, light: 0xFFFFFF)
-  static let filterTrack = adaptive(dark: 0x31433B, light: 0xE0E8E5)
-  static let filterSelection = adaptive(dark: 0x607568, light: 0xFFFFFF)
-  static let ambient = adaptive(dark: 0xBBDCC5, light: 0x8ACDB1)
-  static let ambientAccent = adaptive(dark: 0x8ECDB2, light: 0x8ACDB1)
+  /// 主 CTA 实底专用（深浅模式统一正宗 Xbox Brand Green `#007738` + `#FFFFFF`）。
+  static let brand = adaptive(
+    dark: AppThemePaletteHex.brandDark, light: AppThemePaletteHex.brandLight)
+  static let brandPressed = adaptive(
+    dark: AppThemePaletteHex.brandPressedDark, light: AppThemePaletteHex.brandPressedLight)
+  /// 文本、图标、下划线、进度条与勾选强调（对齐 PC `--brand-accent`）。
+  static let brandAccent = adaptive(
+    dark: AppThemePaletteHex.brandAccentDark, light: AppThemePaletteHex.brandAccentLight)
+  static let canvas = adaptive(
+    dark: AppThemePaletteHex.canvasDark, light: AppThemePaletteHex.canvasLight)
+  static let textPrimary = adaptive(
+    dark: AppThemePaletteHex.textPrimaryDark, light: AppThemePaletteHex.textPrimaryLight)
+  static let textSecondary = adaptive(
+    dark: AppThemePaletteHex.textSecondaryDark, light: AppThemePaletteHex.textSecondaryLight)
+  static let onBrand = adaptive(
+    dark: AppThemePaletteHex.onBrandDark, light: AppThemePaletteHex.onBrandLight)
+  static let icon = adaptive(dark: AppThemePaletteHex.iconDark, light: AppThemePaletteHex.iconLight)
+  static let panel = adaptive(
+    dark: AppThemePaletteHex.panelDark, light: AppThemePaletteHex.panelLight)
+  static let filterTrack = adaptive(
+    dark: AppThemePaletteHex.filterTrackDark, light: AppThemePaletteHex.filterTrackLight)
+  static let filterSelection = adaptive(
+    dark: AppThemePaletteHex.filterSelectionDark, light: AppThemePaletteHex.filterSelectionLight)
+  static let success = adaptive(
+    dark: AppThemePaletteHex.successDark, light: AppThemePaletteHex.successLight)
+  static let warning = adaptive(
+    dark: AppThemePaletteHex.warningDark, light: AppThemePaletteHex.warningLight)
+  static let danger = adaptive(
+    dark: AppThemePaletteHex.dangerDark, light: AppThemePaletteHex.dangerLight)
+  static let info = adaptive(dark: AppThemePaletteHex.infoDark, light: AppThemePaletteHex.infoLight)
+  static let ambient = adaptive(dark: 0x566A57, light: 0x566A57)
+  static let ambientAccent = adaptive(dark: 0x008746, light: 0x008746)
   static let ambientEdge = adaptive(dark: 0x007DB5, light: 0x007DB5)
   static let border = Color(
     uiColor: UIColor { traits in
-      UIColor(white: traits.userInterfaceStyle == .dark ? 1 : 0, alpha: 0.08)
+      if traits.userInterfaceStyle == .dark {
+        return UIColor(red: 155 / 255, green: 158 / 255, blue: 164 / 255, alpha: 0.17)
+      }
+      return UIColor(red: 15 / 255, green: 23 / 255, blue: 42 / 255, alpha: 0.08)
+    })
+  static let surfaceEdge = Color(
+    uiColor: UIColor { traits in
+      UIColor(white: 1, alpha: traits.userInterfaceStyle == .dark ? 0.06 : 0.80)
     })
 
   private static func adaptive(dark: UInt32, light: UInt32) -> Color {
@@ -43,28 +104,30 @@ struct AppThemeBackground: View {
       ZStack {
         AppThemePalette.canvas
         ZStack {
-          if colorScheme == .dark {
-            RadialGradient(
-              colors: [AppThemePalette.ambient.opacity(0.16), .clear],
-              center: UnitPoint(x: 0.55, y: 0.2), startRadius: 0,
-              endRadius: max(bounds.width, bounds.height * 0.9)
-            )
-          }
+          // 对齐 PC AppShellLayout：顶部居中克制森林绿微光 + 左右 Xbox 绿/青蓝双极柔光。
+          RadialGradient(
+            colors: [
+              AppThemePalette.ambient.opacity(colorScheme == .dark ? 0.34 : 0.08),
+              .clear,
+            ],
+            center: UnitPoint(x: 0.48, y: 0.0), startRadius: 0,
+            endRadius: max(bounds.width * 0.75, bounds.height * 0.56)
+          )
           RadialGradient(
             colors: [
               AppThemePalette.ambientAccent.opacity(
-                colorScheme == .dark ? 0.09 : 0.10),
+                colorScheme == .dark ? 0.08 : 0.045),
               .clear,
-            ], center: UnitPoint(x: 0.12, y: 0.28), startRadius: 0,
-            endRadius: max(bounds.width * 0.8, bounds.height * 0.7)
+            ], center: UnitPoint(x: 0.25, y: 0.16), startRadius: 0,
+            endRadius: max(bounds.width * 0.65, bounds.height * 0.52)
           )
           RadialGradient(
             colors: [
               AppThemePalette.ambientEdge.opacity(
-                colorScheme == .dark ? 0.06 : 0.055),
+                colorScheme == .dark ? 0.07 : 0.04),
               .clear,
-            ], center: UnitPoint(x: 0.9, y: 0.4), startRadius: 0,
-            endRadius: max(bounds.width * 0.7, bounds.height * 0.65)
+            ], center: UnitPoint(x: 0.72, y: 0.08), startRadius: 0,
+            endRadius: max(bounds.width * 0.6, bounds.height * 0.48)
           )
         }
       }
@@ -167,9 +230,11 @@ private struct AppThemeCanvasModifier: ViewModifier {
 
 struct AppRootView: View {
   @EnvironmentObject private var authStore: AuthStore
+  @EnvironmentObject private var settings: AppSettingsStore
   let streamingStore: StreamingFeatureStore
   @State private var streamingPresented = false
   @State private var selection: AppSection = .hosts
+  @State private var didApplyStartupPage = false
   @State private var launchVisible = true
 
   init(streamingStore: StreamingFeatureStore) {
@@ -178,6 +243,7 @@ struct AppRootView: View {
     #if DEBUG
       if ProcessInfo.processInfo.arguments.contains("--settings-ui-test") {
         _selection = State(initialValue: .settings)
+        _didApplyStartupPage = State(initialValue: true)
         _launchVisible = State(initialValue: false)
       }
     #endif
@@ -210,6 +276,10 @@ struct AppRootView: View {
       }
     }
     .onAppear {
+      if !didApplyStartupPage {
+        didApplyStartupPage = true
+        selection = AppSection.resolvedStartup(from: settings.mobile)
+      }
       AppOrientationCoordinator.shared.sync(
         streamingPresented: streamingStore.isPresentingPlayer
       )
@@ -244,6 +314,28 @@ enum AppSection: Int, CaseIterable, Identifiable {
 
   var id: Self { self }
 
+  var storageKey: String {
+    switch self {
+    case .hosts: "hosts"
+    case .library: "library"
+    case .my: "my"
+    case .controller: "controller"
+    case .settings: "settings"
+    }
+  }
+
+  static func fromStorageKey(_ key: String) -> AppSection? {
+    allCases.first { $0.storageKey == key }
+  }
+
+  static func resolvedStartup(from preferences: MobilePreferences) -> AppSection {
+    switch preferences.startupPage {
+    case .hosts: .hosts
+    case .library: .library
+    case .last: fromStorageKey(preferences.lastPrimaryTab) ?? .hosts
+    }
+  }
+
   var title: String {
     switch self {
     case .hosts: "主机"
@@ -274,7 +366,6 @@ enum AppSection: Int, CaseIterable, Identifiable {
     }
   }
 }
-
 struct AppNavigationShell: View {
   @EnvironmentObject private var settings: AppSettingsStore
   @EnvironmentObject private var streamingStore: StreamingFeatureStore
@@ -311,27 +402,50 @@ struct AppNavigationShell: View {
         }
         .tabViewStyle(.tabBarOnly)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        PrimaryNavigation(selection: selection, onSelect: select)
+        PrimaryNavigation(
+          selection: selection,
+          input: streamingStore.input,
+          onSelect: select
+        )
           .padding(.horizontal, 8)
           .padding(.vertical, 8)
           .frame(maxWidth: 560)
           .background {
+            // 品牌融合悬浮胶囊：Play Xbox 深邃炭黑/纯白高透磨砂 + 顶部高光与极淡绿蓝微边。
             Capsule(style: .continuous)
               .fill(.ultraThinMaterial)
               .overlay {
                 Capsule(style: .continuous)
                   .fill(
-                    AppThemePalette.canvas.opacity(
-                      colorScheme == .dark ? 0.38 : 0.28))
+                    colorScheme == .dark
+                      ? Color(red: 12 / 255, green: 14 / 255, blue: 18 / 255).opacity(0.76)
+                      : Color.white.opacity(0.82)
+                  )
               }
               .overlay {
                 Capsule(style: .continuous)
-                  .strokeBorder(AppThemePalette.border, lineWidth: 1)
+                  .strokeBorder(
+                    LinearGradient(
+                      colors: colorScheme == .dark
+                        ? [
+                          Color.white.opacity(0.14),
+                          AppThemePalette.border,
+                          AppThemePalette.ambientEdge.opacity(0.16),
+                        ]
+                        : [
+                          Color.white.opacity(0.9),
+                          AppThemePalette.border,
+                        ],
+                      startPoint: .topLeading,
+                      endPoint: .bottomTrailing
+                    ),
+                    lineWidth: 1
+                  )
               }
               .shadow(
-                color: .black.opacity(colorScheme == .dark ? 0.18 : 0.07),
-                radius: 16,
-                y: 5)
+                color: .black.opacity(colorScheme == .dark ? 0.36 : 0.09),
+                radius: 20,
+                y: 8)
           }
           .padding(.horizontal, AppLayoutPolicy.pageInset)
           .padding(
@@ -346,9 +460,12 @@ struct AppNavigationShell: View {
       .environment(\.appCanvasBounds, canvasBounds)
       // 悬浮底栏叠在完整内容区上，页面和安全区共享一张连续画布。
       .background { AppThemeBackground() }
-      .tint(AppThemePalette.brand)
+      .tint(AppThemePalette.brandAccent)
       .appResponsiveTypography()
       .onChange(of: selection) { _, section in
+        if settings.mobile.lastPrimaryTab != section.storageKey {
+          settings.mobile.lastPrimaryTab = section.storageKey
+        }
         MobileInteractionFeedback.play(settings.mobile)
       }
     }
@@ -377,6 +494,7 @@ struct AppNavigationShell: View {
 
 private struct PrimaryNavigation: View {
   let selection: AppSection
+  @ObservedObject var input: StreamInputSession
   let onSelect: (AppSection) -> Void
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @Namespace private var selectionAnimation
@@ -384,31 +502,55 @@ private struct PrimaryNavigation: View {
   var body: some View {
     HStack(spacing: 0) {
       ForEach(AppSection.allCases) { section in
+        let isSelected = selection == section
         Button {
           onSelect(section)
         } label: {
-          AppIconView(section.icon, size: 26, selected: selection == section)
-            .foregroundStyle(
-              selection == section
-                ? AppThemePalette.textPrimary
-                : AppThemePalette.icon
-            )
-            .frame(maxWidth: .infinity)
-            .frame(height: 48)
-            .background {
-              if selection == section {
-                AppSelectionBackdrop(outline: Capsule())
-                  .matchedGeometryEffect(
-                    id: "primary-selection", in: selectionAnimation
-                  )
-                  .padding(.horizontal, 3)
+          ZStack {
+            AppIconView(section.icon, size: 24, selected: isSelected)
+              .foregroundStyle(
+                isSelected
+                  ? AppThemePalette.textPrimary
+                  : AppThemePalette.icon
+              )
+              .overlay(alignment: .topTrailing) {
+                if section == .controller && input.hasController {
+                  Circle()
+                    .fill(AppThemePalette.success)
+                    .frame(width: 6, height: 6)
+                    .offset(x: 5, y: -3)
+                    .accessibilityHidden(true)
+                }
               }
+              .offset(y: isSelected ? -2 : 0)
+          }
+          .frame(maxWidth: .infinity)
+          .frame(height: 48)
+          .background {
+            if isSelected {
+              AppSelectionBackdrop(outline: Capsule())
+                .matchedGeometryEffect(
+                  id: "primary-selection", in: selectionAnimation
+                )
+                .padding(.horizontal, 3)
             }
-            .contentShape(Rectangle())
+          }
+          .overlay(alignment: .bottom) {
+            if isSelected {
+              Capsule()
+                .fill(AppThemePalette.brandAccent)
+                .frame(width: 14, height: 2)
+                .padding(.bottom, 3)
+                .matchedGeometryEffect(
+                  id: "primary-indicator", in: selectionAnimation
+                )
+            }
+          }
+          .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel(Text(LocalizedStringKey(section.title)))
-        .accessibilityAddTraits(selection == section ? .isSelected : [])
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
         .accessibilityIdentifier("primary-navigation-\(section)")
       }
     }
@@ -416,9 +558,7 @@ private struct PrimaryNavigation: View {
       reduceMotion ? .easeInOut(duration: 0.16) : .smooth(duration: 0.28), value: selection
     )
   }
-
 }
-
 private struct StreamingPageRoot: View {
   let store: StreamingFeatureStore
 

@@ -109,9 +109,8 @@ final class SavedOfficialTouchLayoutInteractionTests: XCTestCase {
     let preview = app.buttons["game-touch-preview-" + id]
     reveal(preview, in: app)
     preview.tap()
-    let close = app.buttons["official-touch-preview-close"]
-    XCTAssertTrue(close.waitForExistence(timeout: 8))
-    XCTAssertTrue(close.label.contains("保存并退出"))
+    let saveAction = app.buttons["official-touch-preview-save"]
+    XCTAssertTrue(saveAction.waitForExistence(timeout: 8))
     waitForPreviewOrientation(app, orientation: "portrait")
     let pad = app.buttons["touch-control-right/outer/0/2"]
     XCTAssertTrue(pad.waitForExistence(timeout: 5))
@@ -126,9 +125,9 @@ final class SavedOfficialTouchLayoutInteractionTests: XCTestCase {
     save(app, "protocol-community-landscape")
     XCUIDevice.shared.orientation = .portrait
     waitForPreviewOrientation(app, orientation: "portrait")
-    XCTAssertTrue(close.isHittable)
-    close.tap()
-    XCTAssertTrue(close.waitForNonExistence(timeout: 5))
+    XCTAssertTrue(saveAction.isHittable)
+    saveAction.tap()
+    XCTAssertTrue(saveAction.waitForNonExistence(timeout: 5))
     reveal(preview, in: app)
     waitSaved(preview)
     XCTAssertTrue(app.buttons["game-touch-save-" + id].label.contains("重新保存"))
@@ -163,9 +162,8 @@ final class SavedOfficialTouchLayoutInteractionTests: XCTestCase {
     XCTAssertTrue(saveButton.label.contains("重新保存"))
     save(app, "second-layout-card-saved")
     preview.tap()
-    let close = app.buttons["official-touch-preview-close"]
-    XCTAssertTrue(close.waitForExistence(timeout: 8))
-    XCTAssertTrue(close.label.contains("保存并退出"))
+    let saveAction = app.buttons["official-touch-preview-save"]
+    XCTAssertTrue(saveAction.waitForExistence(timeout: 8))
     let pad = app.buttons["touch-control-right/inner/1"]
     XCTAssertTrue(pad.waitForExistence(timeout: 5))
     let start = pad.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
@@ -173,7 +171,7 @@ final class SavedOfficialTouchLayoutInteractionTests: XCTestCase {
     start.press(forDuration: 0.1, thenDragTo: end)
     XCTAssertEqual(pad.value as? String, "释放")
     save(app, "second-layout-touchpad-preview")
-    close.tap()
+    saveAction.tap()
     XCTAssertTrue(preview.waitForExistence(timeout: 5))
     waitSaved(preview)
     XCTAssertFalse(app.staticTexts["布局等待适配"].exists)
@@ -214,14 +212,14 @@ final class SavedOfficialTouchLayoutInteractionTests: XCTestCase {
       let saveButton = app.buttons["game-touch-save-" + bundleID + ":default"]
       waitEnabled(saveButton)
       preview.tap()
-      let close = app.buttons["official-touch-preview-close"]
-      XCTAssertTrue(close.waitForExistence(timeout: 8))
+      let saveAction = app.buttons["official-touch-preview-save"]
+      XCTAssertTrue(saveAction.waitForExistence(timeout: 8))
       let button = app.buttons["touch-control-right/inner/1"]
       XCTAssertTrue(button.waitForExistence(timeout: 5))
       button.press(forDuration: 0.4)
       XCTAssertEqual(button.value as? String, "释放")
       save(app, index == 0 ? "tak-official-preview" : "tak-community-preview")
-      close.tap()
+      saveAction.tap()
       XCTAssertTrue(preview.waitForExistence(timeout: 5))
       waitSaved(preview)
     }
@@ -465,9 +463,9 @@ final class SavedOfficialTouchLayoutInteractionTests: XCTestCase {
       predicate: NSPredicate { _, _ in app.frame.height > app.frame.width }, object: nil)
     XCTAssertEqual(XCTWaiter.wait(for: [portrait], timeout: 5), .completed)
     waitForPreviewOrientation(app, orientation: "portrait")
-    let close = app.buttons["official-touch-preview-close"]
-    XCTAssertTrue(close.label.contains("保存并退出"))
-    close.tap()
+    let saveAction = app.buttons["official-touch-preview-save"]
+    XCTAssertTrue(saveAction.waitForExistence(timeout: 5))
+    saveAction.tap()
     XCTAssertTrue(previewEntry.waitForExistence(timeout: 5))
     waitSaved(previewEntry)
     app.buttons["primary-navigation-controller"].tap()
@@ -543,12 +541,12 @@ final class SavedOfficialTouchLayoutInteractionTests: XCTestCase {
     waitEnabled(saveButton)
     save(app, "official-touch-ready-to-save")
     app.buttons["game-touch-preview-fixture-1:default"].tap()
-    XCTAssertTrue(app.buttons["official-touch-preview-close"].waitForExistence(timeout: 5))
+    XCTAssertTrue(app.buttons["official-touch-preview-save"].waitForExistence(timeout: 5))
     save(app, "official-touch-preview-portrait")
     XCUIDevice.shared.orientation = .landscapeLeft
     waitForLandscape(app)
     save(app, "official-touch-preview-landscape")
-    app.buttons["official-touch-preview-close"].tap()
+    app.buttons["official-touch-preview-save"].tap()
     XCUIDevice.shared.orientation = .portrait
     reveal(saveButton, in: app)
     waitSaved(app.buttons["game-touch-preview-fixture-1:default"])

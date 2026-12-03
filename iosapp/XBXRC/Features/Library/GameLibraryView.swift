@@ -4,8 +4,10 @@ struct GameLibraryView: View {
   @EnvironmentObject private var authStore: AuthStore
   @EnvironmentObject private var cloudStore: CloudLibraryStore
   @EnvironmentObject private var settingsStore: AppSettingsStore
+  @EnvironmentObject private var streamingStore: StreamingFeatureStore
   @EnvironmentObject private var favorites: CloudFavoritesStore
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+  @Environment(\.locale) private var locale
   @State private var page: CloudLibraryPage = .discover
   @State private var didTraceAppearance = false
   let isActive: Bool
@@ -21,7 +23,13 @@ struct GameLibraryView: View {
   private var collections: [LibraryCollection] {
     LibraryPresentation.collections(
       fromCloudGames: cloudStore.games, favorites: favorites.games(in: cloudStore.games),
-      visibleSources: Set(cloudStore.sourceStates.keys))
+      visibleSources: Set(cloudStore.sourceStates.keys)
+    ).filter { collection in
+      if !collection.games.isEmpty { return true }
+      // 仅保留存在局部失败需要重试提示的空栏目，避免首页出现空白“查看全部”货架。
+      guard let source = collection.kind.requestSource else { return false }
+      return cloudStore.sourceStates[source]?.failure != nil
+    }
   }
 
   var body: some View {
@@ -41,29 +49,38 @@ struct GameLibraryView: View {
         .appThemeCanvas()
         .appPageToolbar("云游戏", showsBrand: true)
         .toolbar {
-          ToolbarItem(placement: .topBarTrailing) {
-            NavigationLink(value: CloudLibraryPage.favorites) {
-              AppIconView(.star, size: 22)
-                .foregroundStyle(AppThemePalette.textPrimary)
+          if authStore.isSignedIn {
+            ToolbarItem(placement: .topBarTrailing) {
+              AppRefreshButton("刷新云游戏", isRefreshing: cloudStore.isRefreshing) {
+                await refreshCloudLibrary(reason: .manualRetry)
+              }
             }
-            .accessibilityLabel("收藏")
-            .accessibilityIdentifier("cloud-open-favorites")
-          }
-          .sharedBackgroundVisibility(.hidden)
-          ToolbarItem(placement: .topBarTrailing) {
-            NavigationLink(value: CloudLibraryPage.search) {
-              AppIconView(.search, size: 22)
-                .foregroundStyle(AppThemePalette.textPrimary)
+            .sharedBackgroundVisibility(.hidden)
+            ToolbarItem(placement: .topBarTrailing) {
+              NavigationLink(value: CloudLibraryPage.favorites) {
+                AppIconView(.star, size: 22)
+                  .foregroundStyle(AppThemePalette.textPrimary)
+              }
+              .accessibilityLabel("收藏")
+              .accessibilityIdentifier("cloud-open-favorites")
             }
-            .accessibilityLabel("搜索云游戏")
+            .sharedBackgroundVisibility(.hidden)
+            ToolbarItem(placement: .topBarTrailing) {
+              NavigationLink(value: CloudLibraryPage.search) {
+                AppIconView(.search, size: 22)
+                  .foregroundStyle(AppThemePalette.textPrimary)
+              }
+              .accessibilityLabel("搜索云游戏")
+            }
+            .sharedBackgroundVisibility(.hidden)
           }
-          .sharedBackgroundVisibility(.hidden)
         }
         .navigationDestination(for: CloudLibraryPage.self) { route in
           AppSecondaryPageLayout(
             usesSidebar: usesSidebar, sidebar: { cloudSidebar }
           ) {
             CloudLibraryBrowserView(page: route, usesSidebar: usesSidebar)
+              .id(route)
           }
         }
       }
@@ -116,28 +133,34 @@ struct GameLibraryView: View {
 
   private var libraryContent: some View {
     GeometryReader { geometry in
-      AppPageScroll {
-        LazyVStack(spacing: 0) {
-          if authStore.needsDataSignIn || cloudStore.catalogFailure != nil
-            || cloudStore.metadataState.requestStatus.failure != nil
-          {
-            CloudCatalogStatusView(cloud: cloudStore, showsLoading: false)
+      ScrollViewReader { proxy in
+        AppPageScroll {
+          LazyVStack(spacing: 0) {
+            if authStore.needsDataSignIn || cloudStore.catalogFailure != nil
+              || cloudStore.metadataState.requestStatus.failure != nil
+            {
+              CloudCatalogStatusView(cloud: cloudStore, showsLoading: false)
+                .padding(.horizontal, AppLayoutPolicy.pageInset)
+                .padding(.bottom, AppLayoutPolicy.pageInset)
+            }
+            cloudOverviewBar(scrollProxy: proxy)
               .padding(.horizontal, AppLayoutPolicy.pageInset)
-              .padding(.bottom, AppLayoutPolicy.pageInset)
+              .padding(.bottom, 20)
+            ForEach(collections) { collection in
+              LibraryShelf(collection: collection)
+                .id(collection.id)
+                .padding(.bottom, 32)
+            }
           }
-          ForEach(collections) { collection in
-            LibraryShelf(collection: collection)
-              .padding(.bottom, 32)
-          }
+          .padding(.top, AppLayoutPolicy.pageInset)
+          .padding(.bottom, 24)
+          .frame(maxWidth: AppLayoutPolicy.contentMaximumWidth).frame(maxWidth: .infinity)
         }
-        .padding(.top, AppLayoutPolicy.pageInset)
-        .padding(.bottom, 24)
-        .frame(maxWidth: AppLayoutPolicy.contentMaximumWidth).frame(maxWidth: .infinity)
-      }
-      .background(.clear)
-      .accessibilityIdentifier("cloud-library-scroll")
-      .appRefreshable {
-        await refreshCloudLibrary(reason: .pullToRefresh)
+        .background(.clear)
+        .accessibilityIdentifier("cloud-library-scroll")
+        .appRefreshable {
+          await refreshCloudLibrary(reason: .pullToRefresh)
+        }
       }
     }
     .onAppear {
@@ -151,6 +174,65 @@ struct GameLibraryView: View {
         dimension: .frontend,
         importance: .key
       )
+    }
+  }
+  private func cloudOverviewBar(scrollProxy: ScrollViewProxy) -> some View {
+    VStack(alignment: .leading, spacing: 12) {
+      if let recentID = settingsStore.mobile.recentCloudProductID,
+        let recentName = settingsStore.mobile.recentCloudName
+          ?? cloudStore.games.first(where: { $0.productID == recentID })?.name
+      {
+        Button {
+          settingsStore.mobile.recentCloudProductID = recentID
+          settingsStore.mobile.recentCloudName = recentName
+          streamingStore.startCloudGame(productID: recentID) { startup in
+            try await authStore.prepareCloudAccess(startup: startup)
+          }
+        } label: {
+          HStack(spacing: 8) {
+            Image(systemName: "play.fill")
+              .font(.system(size: 12, weight: .semibold))
+            Text(appLocalizedFormat("继续游玩 %@", locale: locale, recentName))
+              .appFont(.bodySmall, weight: .semibold)
+              .lineLimit(1)
+            Spacer(minLength: 4)
+            AppIconView(.chevron, size: 12)
+              .opacity(0.85)
+          }
+          .foregroundStyle(AppThemePalette.onBrand)
+          .padding(.horizontal, 14)
+          .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+          .background(
+            AppThemePalette.brand,
+            in: RoundedRectangle(cornerRadius: AppLayoutPolicy.rowRadius, style: .continuous)
+          )
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("cloud-play-recent")
+      }
+      if collections.count > 1 {
+        ScrollView(.horizontal) {
+          HStack(spacing: 8) {
+            ForEach(collections) { collection in
+              Button {
+                withAnimation(.easeInOut(duration: 0.25)) {
+                  scrollProxy.scrollTo(collection.id, anchor: .top)
+                }
+              } label: {
+                Text(LocalizedStringKey(collection.title))
+                  .appFont(.caption, weight: .medium)
+                  .foregroundStyle(AppThemePalette.textPrimary)
+                  .padding(.horizontal, 12)
+                  .frame(minHeight: 36)
+                  .appSurface(radius: AppLayoutPolicy.rowRadius)
+              }
+              .buttonStyle(.plain)
+              .accessibilityIdentifier("cloud-jump-\(collection.id)")
+            }
+          }
+        }
+        .scrollIndicators(.hidden)
+      }
     }
   }
 
@@ -170,9 +252,12 @@ struct GameLibraryView: View {
     case .loaded:
       refreshableEmptyState {
         AppThemeEmptyState(
-          title: "暂无游戏记录",
-          systemImage: "play.rectangle.on.rectangle"
-        )
+          title: "暂无可用云游戏",
+          systemImage: "play.rectangle.on.rectangle",
+          actionTitle: "刷新"
+        ) {
+          Task { await refreshCloudLibrary(reason: .manualRetry) }
+        }
       }
     }
   }
@@ -308,7 +393,7 @@ struct AppThemeEmptyState: View {
       VStack(spacing: 8) {
         Text(LocalizedStringKey(title))
           .appFont(.title, weight: .bold)
-          .foregroundStyle(.primary)
+          .foregroundStyle(AppThemePalette.textPrimary)
 
         if let description {
           Text(LocalizedStringKey(description))
@@ -339,7 +424,7 @@ private struct AppThemeActionButtonStyle: ButtonStyle {
   func makeBody(configuration: Configuration) -> some View {
     configuration.label
       .appFont(.body, weight: .semibold)
-      .foregroundStyle(.primary)
+      .foregroundStyle(AppThemePalette.textPrimary)
       .padding(.horizontal, 20)
       .frame(minHeight: 48)
       .contentShape(Capsule())
@@ -352,56 +437,49 @@ private struct AppThemeActionButtonStyle: ButtonStyle {
 
 private struct GameLibraryLoadingView: View {
   var body: some View {
-    GeometryReader { geometry in
-      AppPageScroll {
-        VStack(spacing: 28) {
-          RoundedRectangle(cornerRadius: 0)
-            .fill(.quaternary)
-            .frame(height: LibraryLayoutMetrics.heroHeight(for: geometry.size.height))
-            .overlay(alignment: .bottomLeading) {
-              VStack(alignment: .leading, spacing: 10) {
-                placeholderLine(width: 210, height: 26)
-                placeholderLine(width: 168, height: 14)
-              }
-              .padding(20)
-              .padding(.bottom, 30)
+    AppPageScroll {
+      // 骨架屏与真实纯货架布局严格对齐（3 组方形封面货架），避免加载完成后发生剧烈跳变。
+      VStack(alignment: .leading, spacing: 32) {
+        ForEach(0..<3, id: \.self) { _ in
+          VStack(alignment: .leading, spacing: 16) {
+            HStack {
+              placeholderLine(width: 112, height: 20)
+              Spacer()
+              placeholderLine(width: 56, height: 14)
             }
+            .padding(.horizontal, AppLayoutPolicy.pageInset)
 
-          ForEach(LibraryCollectionKind.allCases) { kind in
-            VStack(alignment: .leading, spacing: 12) {
-              placeholderLine(width: 132, height: 22)
-                .padding(.horizontal, AppLayoutPolicy.pageInset)
-
-              ScrollView(.horizontal) {
-                HStack(spacing: 12) {
-                  ForEach(0..<3, id: \.self) { _ in
+            ScrollView(.horizontal) {
+              HStack(spacing: 16) {
+                ForEach(0..<4, id: \.self) { _ in
+                  VStack(alignment: .leading, spacing: 8) {
                     RoundedRectangle(
                       cornerRadius: LibraryLayoutMetrics.posterCornerRadius,
                       style: .continuous
                     )
                     .fill(.quaternary)
                     .frame(
-                      width: kind == .recent
-                        ? LibraryLayoutMetrics.recentCardWidth
-                        : LibraryLayoutMetrics.posterWidth,
-                      height: kind == .recent
-                        ? LibraryLayoutMetrics.recentCardHeight
-                        : LibraryLayoutMetrics.posterHeight
+                      width: LibraryLayoutMetrics.posterWidth,
+                      height: LibraryLayoutMetrics.posterHeight
                     )
+                    placeholderLine(width: 116, height: 14)
+                    placeholderLine(width: 84, height: 11)
                   }
                 }
               }
-              .contentMargins(
-                .horizontal, AppLayoutPolicy.pageInset, for: .scrollContent
-              )
-              .scrollDisabled(true)
-              .scrollIndicators(.hidden)
             }
+            .contentMargins(
+              .horizontal, AppLayoutPolicy.pageInset, for: .scrollContent
+            )
+            .scrollDisabled(true)
+            .scrollIndicators(.hidden)
           }
         }
-        .padding(.bottom, 24)
       }
-      .ignoresSafeArea(edges: .top)
+      .padding(.top, AppLayoutPolicy.pageInset)
+      .padding(.bottom, 24)
+      .frame(maxWidth: AppLayoutPolicy.contentMaximumWidth)
+      .frame(maxWidth: .infinity)
     }
     .skeletonPulse(accessibilityLabel: "正在载入游戏库")
     .onAppear {
@@ -409,9 +487,9 @@ private struct GameLibraryLoadingView: View {
         domain: "library-ui",
         event: "skeletonPresented",
         payload: [
-          "heroSections": 1,
-          "shelfSections": .integer(Int64(LibraryCollectionKind.allCases.count)),
-          "cardsPerShelf": 3,
+          "heroSections": 0,
+          "shelfSections": 3,
+          "cardsPerShelf": 4,
         ],
         dimension: .frontend,
         importance: .key

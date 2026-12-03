@@ -143,7 +143,7 @@ export async function buildCatalogIndex(titles: CloudTitle[], previous?: Catalog
 }
 
 export async function queryCatalogIndex(index: CatalogIndex, query: string, category = '', sort = 'name', current = () => true): Promise<CloudTitle[] | undefined> {
-  const order = sort === 'recent' || sort === 'newest' ? sort : 'name'
+  const order: Order = sort === 'recent' || sort === 'newest' || sort === 'popular' || sort === 'leaving' ? sort : 'name'
   const source = index.orders[order]
   const words = normalizeSearch(query).split(' ').filter(Boolean)
   if (!words.length && !category)
@@ -153,7 +153,8 @@ export async function queryCatalogIndex(index: CatalogIndex, query: string, cate
   for (let position = 0; position < source.length; position++) {
     const title = source[position]
     const entry = index.records.get(title.productId)!
-    if ((!category || title.categories.includes(category)) && words.every(word => entry.all.includes(word))) {
+    if ((!category || title.categories.includes(category))
+      && words.every(word => entry.all.includes(word))) {
       const score = words.reduce((score, word) => score + (entry.name.includes(word) ? 2 : entry.aliases.includes(word) ? 1 : 0), 0)
       if (!scores.has(score))
         scores.set(score, [])

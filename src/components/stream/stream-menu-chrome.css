@@ -27,8 +27,18 @@
   pointer-events: auto;
   width: var(--ui-size-control-xl) !important;
   height: var(--ui-size-control-xl) !important;
-  background: transparent;
-  border: 1px solid var(--ui-border-subtle);
+  background: color-mix(in srgb, var(--ui-surface-overlay) 88%, transparent);
+  border: 1px solid var(--ui-border-hover);
+  box-shadow: var(--ui-shadow-low);
+}
+.stream-page__chrome:hover:not(:disabled) {
+  background: var(--ui-surface-overlay);
+  border-color: var(--ui-border-focus);
+}
+.stream-page__chrome[data-focused='true'] {
+  background: var(--ui-surface-overlay);
+  border-color: var(--ui-border-focus);
+  box-shadow: var(--shadow-xbox-focus);
 }
 .stream-page__chrome :deep(.sn-icon-button__icon-shell),
 .stream-page__chrome :deep(.sn-icon-button__icon) {

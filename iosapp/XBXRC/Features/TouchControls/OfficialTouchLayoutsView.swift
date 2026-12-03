@@ -10,17 +10,17 @@ struct GameTouchLayoutsLink: View {
       OfficialTouchLayoutsView(game: game)
     } label: {
       HStack(spacing: 12) {
-        AppIconView(.touch).foregroundStyle(AppThemePalette.brand)
+        AppIconView(.touch).foregroundStyle(AppThemePalette.brandAccent)
         VStack(alignment: .leading, spacing: 4) {
           Text("查看游戏布局").appFont(.body, weight: .semibold)
           Text("试按、保存并设为此游戏常用")
             .appFont(.caption).foregroundStyle(AppThemePalette.textSecondary)
           if library.layouts.contains(where: { $0.productId == game.productID }) {
-            Text("已保存到本机").appFont(.caption).foregroundStyle(AppThemePalette.brand)
+            Text("已保存到本机").appFont(.caption).foregroundStyle(AppThemePalette.brandAccent)
           }
         }
         Spacer(minLength: 8)
-        AppIconView(.chevron, size: 16).foregroundStyle(AppThemePalette.brand)
+        AppIconView(.chevron, size: 16).foregroundStyle(AppThemePalette.textSecondary)
       }
       .padding(16).frame(minHeight: 44).contentShape(Rectangle())
       .appSurface(radius: AppLayoutPolicy.cardRadius)
@@ -69,7 +69,7 @@ struct OfficialTouchLayoutsView: View {
           if !auth.isSignedIn {
             Text("登录后查看游戏触屏布局").appFont(.body)
           } else if querying {
-            ProgressView("正在查询游戏布局").frame(minHeight: 80)
+            AppListRowsSkeleton(count: 3, accessibilityLabel: "正在查询游戏布局")
           } else if let queryError {
             GameTouchRequestFailure(
               error: queryError, title: "游戏触屏布局", identifier: "official-touch-query"
@@ -286,7 +286,7 @@ private struct GameTouchLayoutCard: View {
                 .lineLimit(1)
               if context.choice.isDefault {
                 Text("包内默认").appFont(.caption).foregroundStyle(
-                  AppThemePalette.brand
+                  AppThemePalette.brandAccent
                 )
                 .fixedSize()
               }
@@ -305,7 +305,7 @@ private struct GameTouchLayoutCard: View {
               )
               .appFont(.caption)
               .foregroundStyle(
-                saved == nil ? AppThemePalette.textSecondary : AppThemePalette.brand
+                saved == nil ? AppThemePalette.textSecondary : AppThemePalette.brandAccent
               )
               .accessibilityIdentifier("game-touch-saved-\(context.id)")
             }

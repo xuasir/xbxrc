@@ -1,0 +1,18 @@
+{
+  "status": "COMPLETE",
+  "temporaryRoot": "/private/tmp/xbxrc-home-audio-1796265975622-r1-6a1yv38f",
+  "allAnalysisCommandsCompleted": true,
+  "processCompletionEvidence": "全部分析和冒烟命令同步返回exit_code=0，无session_id及运行中的exec cell；操作系统ps读取受沙箱限制，沿用工具完成回执确认。",
+  "cleanupPrecheckDiagnostic": "ps: PermissionError [Errno 1] Operation not permitted；首次清理停在进程检查，目录保留，使用既有同步完成证据后清理。",
+  "removedFileCount": 5,
+  "removedLogicalBytes": 11510482,
+  "removedAllocatedBytes": 11517952,
+  "diskFreeBeforeBytes": 75366400000,
+  "diskFreeAfterBytes": 75366400000,
+  "temporaryRootAbsent": true,
+  "retained": [
+    "专项README、audio-facts.json、manifest.json、checks.json、cleanup.json",
+    "复用前轮冻结trace.jsonl.gz及既有分析证据"
+  ],
+  "scope": "仅清理本轮清单中的解压日志、一次性脚本和中间结果；原始日志及其他工作区产物保留"
+}

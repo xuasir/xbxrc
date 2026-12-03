@@ -9,8 +9,8 @@
   min-height: var(--ui-settings-row-min-height);
   padding: var(--ui-settings-row-padding);
   border: 1px solid transparent;
-  border-radius: var(--settings-item-radius);
-  background: var(--ui-settings-item-bg);
+  border-radius: var(--ui-radius-md);
+  background: transparent;
   color: var(--color-text-primary);
   text-align: left;
   scroll-margin: var(--ui-settings-focus-safe);
@@ -30,7 +30,15 @@
 .setting-toggle-row__content {
   display: flex;
   flex-direction: column;
-  gap: var(--ui-space-xs);
+  gap: 3px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.setting-row__title-line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
   min-width: 0;
 }
 .setting-row__label,
@@ -43,16 +51,18 @@
 .setting-row__desc,
 .setting-toggle-row__description {
   font-size: var(--ui-settings-row-description-size);
-  line-height: var(--ui-line-height-relaxed);
-  color: var(--color-text-secondary);
+  line-height: 1.5;
+  color: color-mix(in srgb, var(--color-text-secondary) 86%, transparent);
+  max-width: 58ch;
 }
 .setting-row__effect {
-  align-self: flex-start;
-  padding: 2px 6px;
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 7px;
   border-radius: var(--ui-radius-sm);
   background: var(--ui-settings-choice-bg);
   font-size: var(--ui-settings-effect-size);
-  line-height: var(--ui-line-height-relaxed);
+  line-height: 1.45;
   color: var(--color-text-secondary);
 }
 .setting-row__value {

@@ -121,6 +121,8 @@ const busyStatusText = computed(() => operations.pending.exit ? t('streamPage.fa
 interface StreamMenuActionViewModel {
   id: string
   label: string
+  value?: string
+  dividerBefore?: boolean
   danger?: boolean
   disabled?: boolean
   busy?: boolean
@@ -323,6 +325,7 @@ const streamMenuActions = computed<StreamMenuActionViewModel[]>(() => {
     items.push({
       id: 'display',
       label: t('streamPage.actions.display'),
+      value: renderStateLabel(renderState.value, t),
     })
   }
 
@@ -330,15 +333,18 @@ const streamMenuActions = computed<StreamMenuActionViewModel[]>(() => {
     items.push({
       id: 'audio',
       label: t('streamPage.actions.audio'),
+      value: `${Math.round(audioVolume.value * 100)}%`,
     })
   }
 
   if (ability.canToggleMicrophone.value) {
+    const micEnabled = microphone.value.desiredEnabled || microphoneOpen.value
     items.push({
       id: 'microphone',
-      label: microphone.value.desiredEnabled || microphoneOpen.value
+      label: micEnabled
         ? t('streamPage.actions.closeMic')
         : t('streamPage.actions.openMic'),
+      value: t(micEnabled ? 'setting.values.on' : 'setting.values.off'),
     })
   }
 
@@ -354,10 +360,12 @@ const streamMenuActions = computed<StreamMenuActionViewModel[]>(() => {
     label: t('streamPage.actions.fullscreen'),
   })
 
+  const hasNonDangerBefore = items.length > 0
   if (ability.canPowerOffConsole.value) {
     items.push({
       id: 'powerOffExit',
       label: t('streamPage.actions.powerOffExit'),
+      dividerBefore: hasNonDangerBefore,
       danger: true,
     })
   }
@@ -365,6 +373,7 @@ const streamMenuActions = computed<StreamMenuActionViewModel[]>(() => {
   items.push({
     id: 'exit',
     label: t(streamRoute.targetType.value === 'home' ? 'streamPage.actions.disconnect' : 'streamPage.actions.endCloud'),
+    dividerBefore: hasNonDangerBefore && !ability.canPowerOffConsole.value,
     danger: true,
   })
 
@@ -380,6 +389,7 @@ const diagnosticsMenuActions = computed<StreamMenuActionViewModel[]>(() => {
       label: execution.experienceMetricsVisible.value
         ? t('streamPage.diagnosticsMenu.hideExperience')
         : t('streamPage.diagnosticsMenu.showExperience'),
+      value: t(execution.experienceMetricsVisible.value ? 'setting.values.on' : 'setting.values.off'),
     })
   }
   if (ability.canToggleBrowserDiagnostics.value) {
@@ -388,6 +398,7 @@ const diagnosticsMenuActions = computed<StreamMenuActionViewModel[]>(() => {
       label: execution.browserDiagnosticsVisible.value
         ? t('streamPage.diagnosticsMenu.hideBrowserDiagnostics')
         : t('streamPage.diagnosticsMenu.showBrowserDiagnostics'),
+      value: t(execution.browserDiagnosticsVisible.value ? 'setting.values.on' : 'setting.values.off'),
     })
   }
   if (ability.canExportSuperResolutionComparison.value) {
@@ -400,7 +411,14 @@ const diagnosticsMenuActions = computed<StreamMenuActionViewModel[]>(() => {
       disabled: renderState.value.engine !== 'passthrough' || renderState.value.pending || renderControls.value.compatibilityMode,
     })
   }
-  items.push({ id: 'captureRuntimeTrace', label: t(diagnosticCapture.value?.state === 'active' ? 'diagnostics.stopExport' : 'diagnostics.start'), busy: operations.pending.traceExport === true })
+  const capturing = diagnosticCapture.value?.state === 'active'
+  items.push({
+    id: 'captureRuntimeTrace',
+    label: t(capturing ? 'diagnostics.stopExport' : 'diagnostics.start'),
+    value: capturing ? t('setting.values.on') : undefined,
+    dividerBefore: items.length > 0,
+    busy: operations.pending.traceExport === true,
+  })
   items.push({ id: 'exportRuntimeTrace', label: t(operations.pending.traceExport ? 'streamPage.diagnosticsMenu.exportingRuntimeTrace' : 'streamPage.diagnosticsMenu.exportRuntimeTrace'), busy: operations.pending.traceExport === true })
   return items
 })
@@ -987,7 +1005,6 @@ async function handleDiagnosticsMenuAction(id: string): Promise<void> {
   >
     <section
       class="stream-page"
-      data-theme="dark"
       :aria-label="t('streamPage.ariaLabel', { name: displayName })"
     >
       <div
@@ -1082,7 +1099,6 @@ async function handleDiagnosticsMenuAction(id: string): Promise<void> {
 
       <StreamActionSheet
         :open="isMenuSheetOpen"
-        data-theme="dark"
         scope-id="stream.action-sheet"
         :title="displayName"
         :eyebrow="eyebrow"
@@ -1107,7 +1123,6 @@ async function handleDiagnosticsMenuAction(id: string): Promise<void> {
       />
       <StreamActionSheet
         :open="isDiagnosticsMenuSheetOpen"
-        data-theme="dark"
         scope-id="stream.diagnostics-menu-sheet"
         :title="t('streamPage.diagnosticsMenu.title')"
         :eyebrow="eyebrow"
@@ -1286,8 +1301,18 @@ async function handleDiagnosticsMenuAction(id: string): Promise<void> {
   border: 1px solid var(--ui-border-subtle);
   border-radius: var(--ui-radius-panel);
   color: var(--ui-page-text-soft);
+  box-shadow: var(--ui-shadow-low);
 }
 
+.stream-page__cancel:hover:not(:disabled) {
+  background: var(--ui-material-hover);
+}
+
+.stream-page__cancel[data-focused='true'] {
+  background: var(--ui-material-selected);
+  color: var(--ui-focus-text);
+  box-shadow: var(--shadow-xbox-focus);
+}
 .stream-page__queue-row {
   display: flex;
   align-items: center;

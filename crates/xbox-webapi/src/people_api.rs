@@ -2,10 +2,13 @@ use crate::{HttpTransport, WebApiError};
 use reqwest::header::HeaderMap;
 use serde_json::Value;
 
+const DEFAULT_ACCEPT_LANGUAGE: &str = "en-US";
+
 pub struct PeopleApi {
     transport: HttpTransport,
     uhs: String,
     token: String,
+    accept_language: String,
 }
 impl PeopleApi {
     pub fn new(uhs: String, token: String) -> Self {
@@ -13,7 +16,19 @@ impl PeopleApi {
             transport: HttpTransport::for_queries(),
             uhs,
             token,
+            accept_language: DEFAULT_ACCEPT_LANGUAGE.to_string(),
         }
+    }
+
+    pub fn with_accept_language(mut self, language: impl Into<String>) -> Self {
+        let language = language.into();
+        let trimmed = language.trim();
+        self.accept_language = if trimmed.is_empty() {
+            DEFAULT_ACCEPT_LANGUAGE.to_string()
+        } else {
+            trimmed.to_string()
+        };
+        self
     }
 
     pub async fn get_friends_count(&self) -> Result<Option<u32>, WebApiError> {
@@ -40,7 +55,7 @@ impl PeopleApi {
             ("Content-Type", "application/json"),
             // PeopleHub 明确要求合同版本，当前服务版本为 7。
             ("x-xbl-contract-version", "7"),
-            ("Accept-Language", "en-US"),
+            ("Accept-Language", &self.accept_language),
         ])
     }
 }
@@ -73,5 +88,10 @@ mod tests {
             .unwrap();
         assert_eq!(headers["x-xbl-contract-version"], "7");
         assert_eq!(headers["accept-language"], "en-US");
+        let custom = PeopleApi::new("hash".into(), "token".into())
+            .with_accept_language("ja-JP")
+            .headers()
+            .unwrap();
+        assert_eq!(custom["accept-language"], "ja-JP");
     }
 }

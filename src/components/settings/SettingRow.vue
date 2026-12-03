@@ -25,9 +25,11 @@ const emit = defineEmits<{ click: [] }>()
     @click="emit('click')"
   >
     <span class="setting-row__copy">
-      <span :id="`${props.id}.label`" class="setting-row__label">{{ props.label }}</span>
+      <span class="setting-row__title-line">
+        <span :id="`${props.id}.label`" class="setting-row__label">{{ props.label }}</span>
+        <span v-if="props.effectLabel" class="setting-row__effect">{{ props.effectLabel }}</span>
+      </span>
       <span v-if="props.description" :id="`${props.id}.description`" class="setting-row__desc">{{ props.description }}</span>
-      <span v-if="props.effectLabel" class="setting-row__effect">{{ props.effectLabel }}</span>
     </span>
     <span :id="`${props.id}.value`" class="setting-row__value"><slot>{{ props.value }}</slot><span v-if="props.select" class="setting-row__chevron" aria-hidden="true">›</span></span>
   </Focusable>

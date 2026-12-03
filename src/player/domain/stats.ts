@@ -132,6 +132,14 @@ export interface BrowserAudioStatsDelta {
   removedSamplesForAccelerationDelta?: number
 }
 
+export interface BrowserAudioRecoveryWindow {
+  coverageMs: number
+  sampleCount: number
+  maxSampleGapMs: number
+  concealedRatio?: number
+  maxConcealedRatio?: number
+}
+
 export interface BrowserAudioStatsSummary {
   supported: boolean
   sampledAtMs: number
@@ -154,6 +162,7 @@ export interface BrowserAudioStatsSummary {
   playoutDeltaMs?: number
   playoutEstimateState: 'available' | 'unavailable'
   resetReason?: string
+  recoveryWindow?: BrowserAudioRecoveryWindow
 }
 
 export interface BrowserWebRtcCandidatePairSample {

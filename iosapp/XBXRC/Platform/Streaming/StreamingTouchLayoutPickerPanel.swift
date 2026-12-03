@@ -65,8 +65,20 @@ struct StreamingTouchLayoutPickerPanel: View {
                     Image(systemName: "magnifyingglass").accessibilityHidden(true)
                     TextField("搜索游戏或布局", text: $search).submitLabel(.search)
                         .accessibilityIdentifier("stream-touch-layout-search")
+                    if !search.isEmpty {
+                        Button {
+                            search = ""
+                        } label: {
+                            Image(systemName: "xmark.circle.fill")
+                                .foregroundStyle(.white.opacity(0.65))
+                                .frame(width: 32, height: 32)
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel("清除搜索")
+                    }
                 }
-                .padding(12).background(
+                .padding(.horizontal, 12).padding(.vertical, 8).background(
                     .white.opacity(0.08), in: RoundedRectangle(cornerRadius: 10)
                 )
                 .padding(.horizontal, 12).padding(.bottom, 8)
@@ -94,10 +106,25 @@ struct StreamingTouchLayoutPickerPanel: View {
                             }
                             if localGameLayouts.isEmpty || showsMoreSources { currentGameLayouts }
                         } else {
-                            ForEach(
-                                settings.mobile.touchLayoutTemplates.filter { matches($0.name) }
-                            ) {
-                                template in
+                            let matchingTemplates = settings.mobile.touchLayoutTemplates.filter {
+                                matches($0.name)
+                            }
+                            let matchingRecent = recentLayouts.filter {
+                                matches($0.layoutName) || matches($0.gameName)
+                            }
+                            let matchingFavorites = favoriteLayouts.filter {
+                                matches($0.gameName) || matches($0.layoutName)
+                            }
+                            let matchingGroups: [(group: SavedTouchLayoutGroup, items: [XboxSavedTouchLayout])] =
+                                library.groups.compactMap { group in
+                                    let items = group.layouts.filter { item in
+                                        (matches(group.name) || matches(item.layoutName))
+                                            && !recentLayouts.contains(where: { $0.id == item.id })
+                                            && !favoriteLayouts.contains(where: { $0.id == item.id })
+                                    }
+                                    return items.isEmpty ? nil : (group, items)
+                                }
+                            ForEach(matchingTemplates) { template in
                                 row(
                                     name: template.name, selection: .template(template.id),
                                     identifier: "template-\(template.id)")
@@ -111,53 +138,53 @@ struct StreamingTouchLayoutPickerPanel: View {
                             if library.isLoading && library.layouts.isEmpty {
                                 ProgressView("正在读取已保存布局")
                             }
-                            if !recentLayouts.isEmpty {
+                            if !matchingRecent.isEmpty {
                                 Text("最近使用").font(.subheadline.weight(.semibold))
-                                ForEach(
-                                    recentLayouts.filter {
-                                        matches($0.layoutName) || matches($0.gameName)
-                                    }
-                                ) { item in
+                                ForEach(matchingRecent) { item in
                                     row(
                                         name: item.layoutName, detail: item.gameName,
                                         selection: .saved(item.id), identifier: item.id)
                                 }
                             }
-                            if !favoriteLayouts.isEmpty {
+                            if !matchingFavorites.isEmpty {
                                 Text("此游戏常用").font(.subheadline.weight(.semibold))
-                                ForEach(
-                                    favoriteLayouts.filter {
-                                        matches($0.gameName) || matches($0.layoutName)
-                                    }
-                                ) { item in
+                                ForEach(matchingFavorites) { item in
                                     row(
                                         name: item.layoutName, detail: item.gameName,
                                         selection: .saved(item.id), identifier: item.id)
                                 }
                             }
-                            ForEach(library.groups) { group in
-                                let items = group.layouts.filter { item in
-                                    (matches(group.name) || matches(item.layoutName))
-                                        && !recentLayouts.contains(where: { $0.id == item.id })
-                                        && !favoriteLayouts.contains(where: { $0.id == item.id })
-                                }
-                                if !items.isEmpty {
-                                    Text(verbatim: group.name).font(.subheadline.weight(.semibold))
-                                        .padding(.top, 12)
-                                    ForEach(items) { item in
-                                        row(
-                                            name: item.layoutName,
-                                            detail: settings.mobile.gameTouchLayoutIDs[
-                                                item.xboxTitleId] == item.id
-                                                ? "此游戏常用"
-                                                : appLocalizedString("已保存到本机", locale: locale),
-                                            selection: .saved(item.id), identifier: item.id
-                                        )
-                                        .disabled(library.deletingIDs.contains(item.id))
-                                    }
+                            ForEach(matchingGroups, id: \.group.id) { entry in
+                                Text(verbatim: entry.group.name).font(.subheadline.weight(.semibold))
+                                    .padding(.top, 12)
+                                ForEach(entry.items) { item in
+                                    row(
+                                        name: item.layoutName,
+                                        detail: settings.mobile.gameTouchLayoutIDs[
+                                            item.xboxTitleId] == item.id
+                                            ? "此游戏常用"
+                                            : appLocalizedString("已保存到本机", locale: locale),
+                                        selection: .saved(item.id), identifier: item.id
+                                    )
+                                    .disabled(library.deletingIDs.contains(item.id))
                                 }
                             }
-                            if library.layouts.isEmpty && !library.isLoading {
+                            let hasQuery = !search.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                            let hasAnyHomeMatch =
+                                matches("通用 Xbox") || !matchingTemplates.isEmpty
+                                || !matchingRecent.isEmpty || !matchingFavorites.isEmpty
+                                || !matchingGroups.isEmpty
+                            if hasQuery && !hasAnyHomeMatch {
+                                VStack(spacing: 8) {
+                                    Text("没有匹配的触屏布局")
+                                        .font(.subheadline)
+                                        .foregroundStyle(.white.opacity(0.75))
+                                    Button("清除搜索") { search = "" }
+                                        .frame(minHeight: 44)
+                                }
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 16)
+                            } else if library.layouts.isEmpty && !library.isLoading {
                                 Text("在云游戏详情中保存官方或社区布局，随后可在 Home 串流中切换。")
                                     .font(.caption).foregroundStyle(.white.opacity(0.7)).padding(
                                         .top, 12)
@@ -170,7 +197,9 @@ struct StreamingTouchLayoutPickerPanel: View {
                             .accessibilityIdentifier("stream-touch-layout-error")
                         }
                     }.padding(12)
-                }.accessibilityIdentifier("stream-touch-layout-scroll")
+                }
+                .scrollDismissesKeyboard(.interactively)
+                .accessibilityIdentifier("stream-touch-layout-scroll")
                 Text(
                     LocalizedStringKey(
                         controller.streamTarget == .cloud
@@ -183,7 +212,7 @@ struct StreamingTouchLayoutPickerPanel: View {
             .frame(width: size.width, height: min(580, size.height))
             .appSurface(radius: 14, prominent: true, forceDark: true)
             .clipShape(RoundedRectangle(cornerRadius: 14))
-            .position(x: geometry.size.width / 2, y: geometry.size.height / 2)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
             .accessibilityElement(children: .contain)
             .accessibilityIdentifier("stream-touch-layout-panel")
         }
@@ -321,7 +350,7 @@ struct StreamingTouchLayoutPickerPanel: View {
                     ProgressView()
                 } else if selected {
                     Image(systemName: "checkmark.circle.fill").foregroundStyle(
-                        AppThemePalette.brand)
+                        AppThemePalette.brandAccent)
                 }
             }
             .padding(12).frame(minHeight: 44)

@@ -18,113 +18,9 @@ enum LibraryLayoutMetrics {
     }
 }
 
-struct RecentlyPlayedHeroCarousel: View {
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-    let games: [CloudLibraryGame]
-    let height: CGFloat
-
-    @State private var selection = ""
-
-    var body: some View {
-        ZStack(alignment: .bottom) {
-            TabView(selection: $selection) {
-                ForEach(games) { game in
-                    NavigationLink {
-                        GameDetailView(game: game)
-                            .toolbar(.visible, for: .navigationBar)
-                    } label: {
-                        LibraryHeroSlide(game: game)
-                    }
-                    .buttonStyle(LibraryPressStyle())
-                    .tag(game.id)
-                }
-            }
-            .tabViewStyle(.page(indexDisplayMode: .never))
-
-            LibraryHeroBackgroundFade()
-                .frame(height: 88)
-                .offset(y: 14)
-
-            if games.count > 1 {
-                LibraryPageIndicator(
-                    games: games,
-                    selection: selection
-                )
-                .padding(.bottom, 20)
-            }
-        }
-        .frame(height: height)
-        .padding(.bottom, 14)
-        .ignoresSafeArea(edges: .top)
-        .onAppear(perform: normalizeSelection)
-        .onChange(of: games.map(\.id)) { _, _ in
-            normalizeSelection()
-        }
-        .task(id: autoAdvanceID) {
-            await scheduleAutoAdvance()
-        }
-        .sensoryFeedback(.selection, trigger: selection)
-        .accessibilityElement(children: .contain)
-    }
-
-    private var autoAdvanceID: String {
-        "\(reduceMotion)-\(selection)-\(games.map(\.id).joined(separator: ":"))"
-    }
-
-    private func normalizeSelection() {
-        guard let firstGame = games.first else {
-            selection = ""
-            return
-        }
-        if !games.contains(where: { $0.id == selection }) {
-            selection = firstGame.id
-            IOSRuntimeTrace.state(
-                domain: "library-ui",
-                event: "heroSelectionNormalized",
-                payload: ["games": .integer(Int64(games.count))],
-                dimension: .frontend,
-                importance: .debug
-            )
-        }
-    }
-
-    @MainActor
-    private func scheduleAutoAdvance() async {
-        guard !reduceMotion, games.count > 1, !selection.isEmpty else {
-            return
-        }
-
-        do {
-            try await Task.sleep(for: .seconds(6))
-        } catch {
-            return
-        }
-        guard !Task.isCancelled,
-            let currentIndex = games.firstIndex(where: { $0.id == selection })
-        else {
-            return
-        }
-
-        let nextIndex = games.index(after: currentIndex)
-        let nextGame = nextIndex == games.endIndex ? games[0] : games[nextIndex]
-        withAnimation(.easeInOut(duration: 0.45)) {
-            selection = nextGame.id
-        }
-        IOSRuntimeTrace.event(
-            domain: "library-ui",
-            event: "heroAutoAdvanced",
-            payload: [
-                "games": .integer(Int64(games.count)),
-                "nextIndex": .integer(Int64(nextIndex == games.endIndex ? 0 : nextIndex)),
-            ],
-            dimension: .frontend,
-            importance: .debug
-        )
-    }
-}
-
 struct LibraryShelf: View {
+    @EnvironmentObject private var favorites: CloudFavoritesStore
+    @Environment(\.locale) private var locale
     let collection: LibraryCollection
 
     var body: some View {
@@ -136,10 +32,21 @@ struct LibraryShelf: View {
                 HStack(spacing: 8) {
                     Text(LocalizedStringKey(collection.title))
                         .appFont(.section, weight: .semibold)
-                        .foregroundStyle(.primary)
+                        .foregroundStyle(AppThemePalette.textPrimary)
+                    if !collection.games.isEmpty {
+                        Text("\(collection.games.count)")
+                            .appFont(.caption, weight: .medium)
+                            .monospacedDigit()
+                            .foregroundStyle(AppThemePalette.textSecondary)
+                            .padding(.horizontal, 7)
+                            .padding(.vertical, 2)
+                            .background(AppThemePalette.filterTrack, in: Capsule())
+                    }
                     Spacer(minLength: 12)
                     Text("查看全部")
                         .appFont(.bodySmall, weight: .medium)
+                        .foregroundStyle(AppThemePalette.textSecondary)
+                    AppIconView(.chevron, size: 12)
                         .foregroundStyle(AppThemePalette.textSecondary)
                 }
                 .frame(minHeight: 44)
@@ -147,389 +54,104 @@ struct LibraryShelf: View {
             }
             .buttonStyle(LibraryPressStyle())
             .padding(.horizontal, AppLayoutPolicy.pageInset)
-            .accessibilityLabel("\(collection.title)，共 \(collection.games.count) 个游戏")
-            .accessibilityHint("打开完整列表")
+            .accessibilityLabel(
+                appLocalizedFormat(
+                    "%@，共 %lld 个游戏", locale: locale,
+                    appLocalizedString(collection.title, locale: locale),
+                    Int64(collection.games.count))
+            )
+            .accessibilityHint(Text("打开完整列表"))
 
             if let source = collection.kind.requestSource {
-                CloudSourceRequestStateView(source: source, title: collection.title)
-                    .padding(.horizontal, AppLayoutPolicy.pageInset)
+                // 货架已有内容时后台更新保持静默，避免首页多货架同时转圈；失败仍局部暴露可重试。
+                CloudSourceRequestStateView(
+                    source: source, title: collection.title,
+                    silentLoading: !collection.homeGames.isEmpty
+                )
+                .padding(.horizontal, AppLayoutPolicy.pageInset)
             }
 
-            ScrollView(.horizontal) {
-                LazyHStack(alignment: .top, spacing: 16) {
-                    ForEach(collection.homeGames) { game in
-                        NavigationLink {
-                            GameDetailView(game: game)
-                                .toolbar(.visible, for: .navigationBar)
-                        } label: {
-                            if collection.kind == .recent {
-                                LibraryRecentCard(game: game)
-                            } else {
+            if !collection.homeGames.isEmpty {
+                ScrollView(.horizontal) {
+                    LazyHStack(alignment: .top, spacing: 16) {
+                        ForEach(collection.homeGames) { game in
+                            NavigationLink {
+                                GameDetailView(game: game)
+                                    .toolbar(.visible, for: .navigationBar)
+                            } label: {
                                 LibraryPosterCard(
                                     game: game,
                                     kind: collection.kind
                                 )
                             }
+                            .buttonStyle(LibraryPressStyle())
+                            .contextMenu {
+                                Button(
+                                    favorites.productIDs.contains(game.productID) ? "移除收藏" : "收藏",
+                                    systemImage: "star"
+                                ) { favorites.toggle(game) }
+                                Button(
+                                    favorites.pinnedIDs.contains(game.productID) ? "取消置顶" : "置顶收藏",
+                                    systemImage: "pin"
+                                ) { favorites.togglePin(game) }
+                            }
+                            .accessibilityLabel(gameAccessibilityLabel(game))
+                            .accessibilityHint(Text("查看游戏详情"))
+                            .accessibilityIdentifier("cloud-game-\(game.productID)")
                         }
-                        .buttonStyle(LibraryPressStyle())
-                        .accessibilityLabel(gameAccessibilityLabel(game))
-                        .accessibilityHint("查看游戏详情")
-                        .accessibilityIdentifier("cloud-game-\(game.productID)")
                     }
                 }
+                .contentMargins(.horizontal, AppLayoutPolicy.pageInset, for: .scrollContent)
+                .scrollIndicators(.hidden)
             }
-            .contentMargins(.horizontal, AppLayoutPolicy.pageInset, for: .scrollContent)
-            .scrollIndicators(.hidden)
         }
     }
 
     private func gameAccessibilityLabel(_ game: CloudLibraryGame) -> String {
         [
             game.name,
-            LibraryPresentation.metadata(for: game, kind: collection.kind),
+            LibraryPresentation.metadata(for: game, kind: collection.kind, locale: locale),
         ].joined(separator: "，")
     }
-}
-
-struct LibraryCollectionView: View {
-    @ScaledMetric(relativeTo: .largeTitle) private var titleSize: CGFloat = 24
-
-    let collection: LibraryCollection
-    @State private var visibleGameCount = LibraryLayoutMetrics.collectionPageSize
-
-    private var visibleGames: [CloudLibraryGame] {
-        Array(collection.games.prefix(visibleGameCount))
-    }
-
-    var body: some View {
-        AppPageScroll {
-            LazyVStack(spacing: 12) {
-                Text(collection.title)
-                    .font(.system(size: titleSize, weight: .medium))
-                    .multilineTextAlignment(.leading)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.horizontal, AppLayoutPolicy.pageInset)
-                    .padding(.top, 16)
-                    .padding(.bottom, 12)
-                    .accessibilityAddTraits(.isHeader)
-
-                Group {
-                    LazyVStack(spacing: 12) {
-                        ForEach(visibleGames) { game in
-                            NavigationLink {
-                                GameDetailView(game: game)
-                                    .toolbar(.visible, for: .navigationBar)
-                            } label: {
-                                LibraryListRow(
-                                    game: game,
-                                    kind: collection.kind
-                                )
-                            }
-                            .buttonStyle(LibraryPressStyle())
-                            .accessibilityHint("查看游戏详情")
-                            .onAppear {
-                                loadMoreIfNeeded(currentGame: game)
-                            }
-                        }
-                    }
-                }
-                .padding(.horizontal, AppLayoutPolicy.pageInset)
-            }
-            .padding(.bottom, 32)
-        }
-        .appThemeCanvas()
-        .navigationTitle("")
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar(.visible, for: .navigationBar)
-        .toolbarBackground(.hidden, for: .navigationBar)
-        .toolbar(.hidden, for: .tabBar)
-        .onAppear {
-            IOSRuntimeTrace.event(
-                domain: "library-ui",
-                event: "collectionPageAppeared",
-                payload: [
-                    "collection": .string(collection.kind.rawValue),
-                    "totalGames": .integer(Int64(collection.games.count)),
-                    "visibleGames": .integer(Int64(visibleGames.count)),
-                ],
-                dimension: .frontend,
-                importance: .key
-            )
-        }
-        .onChange(of: collection.games.map(\.id)) { _, _ in
-            visibleGameCount = min(
-                LibraryLayoutMetrics.collectionPageSize,
-                collection.games.count
-            )
-        }
-    }
-
-    private func loadMoreIfNeeded(currentGame: CloudLibraryGame) {
-        guard currentGame.id == visibleGames.last?.id,
-            visibleGameCount < collection.games.count
-        else {
-            return
-        }
-        visibleGameCount = min(
-            collection.games.count,
-            visibleGameCount + LibraryLayoutMetrics.collectionPageSize
-        )
-        IOSRuntimeTrace.snapshot(
-            domain: "library-ui",
-            event: "collectionPageExpanded",
-            payload: [
-                "collection": .string(collection.kind.rawValue),
-                "visibleGames": .integer(Int64(visibleGameCount)),
-                "totalGames": .integer(Int64(collection.games.count)),
-                "pageSize": .integer(Int64(LibraryLayoutMetrics.collectionPageSize)),
-            ],
-            dimension: .frontend,
-            importance: .debug
-        )
-    }
-}
-
-private struct LibraryHeroSlide: View {
-    let game: CloudLibraryGame
-
-    var body: some View {
-        ZStack(alignment: .bottomLeading) {
-            LibraryArtwork(game: game)
-
-            LinearGradient(
-                colors: [
-                    .black.opacity(0.4),
-                    .clear,
-                    .black.opacity(0.14),
-                    .black.opacity(0.9),
-                    AppThemePalette.panel.opacity(0.46),
-                ],
-                startPoint: .top,
-                endPoint: .bottom
-            )
-
-            VStack(alignment: .leading, spacing: 8) {
-                Text(game.name)
-                    .appFont(.hero, weight: .bold)
-                    .foregroundStyle(.white)
-                    .lineLimit(2)
-                    .shadow(color: .black.opacity(0.35), radius: 5, y: 2)
-
-                Text(recentMetadata)
-                    .appFont(.bodySmall, weight: .medium)
-                    .foregroundStyle(.white.opacity(0.82))
-                    .lineLimit(2)
-
-                if let progress = game.achievementProgress {
-                    HStack(spacing: 8) {
-                        Label(
-                            "\(progress.percentage)%",
-                            systemImage: "chart.bar.fill"
-                        )
-                        HStack(spacing: 6) {
-                            GamerscoreCoinIcon()
-                            Text("\(progress.earnedGamerscore)")
-                        }
-                    }
-                    .appFont(.caption, weight: .bold).monospacedDigit()
-                    .foregroundStyle(.white.opacity(0.9))
-                }
-            }
-            .padding(.horizontal, 20)
-            .padding(.bottom, 86)
-            .frame(maxWidth: .infinity, alignment: .leading)
-        }
-        .contentShape(Rectangle())
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(accessibilityLabel)
-        .accessibilityHint("查看游戏详情")
-    }
-
-    private var accessibilityLabel: String {
-        var values = [
-            game.name,
-            recentMetadata,
-        ]
-        if let progress = game.achievementProgress {
-            values.append("成就进度 \(progress.percentage)%")
-            values.append("已获得 \(progress.earnedGamerscore) 点成就分数")
-        }
-        return values.joined(separator: "，")
-    }
-
-    private var recentMetadata: String {
-        [
-            LibraryPresentation.metadata(for: game, kind: .recent),
-            XboxPresentation.playtime(game.playtimeMinutes),
-        ].joined(separator: " · ")
-    }
-}
-
-private struct LibraryHeroBackgroundFade: View {
-    var body: some View {
-        Rectangle()
-            .fill(AppThemePalette.panel.opacity(0.035))
-            .appSurface(radius: 0)
-            .opacity(0.16)
-            .mask {
-                LinearGradient(
-                    stops: [
-                        .init(color: .clear, location: 0),
-                        .init(color: .white.opacity(0.12), location: 0.24),
-                        .init(color: .white.opacity(0.24), location: 0.58),
-                        .init(color: .white.opacity(0.1), location: 0.82),
-                        .init(color: .clear, location: 1),
-                    ],
-                    startPoint: .top,
-                    endPoint: .bottom
-                )
-            }
-            .allowsHitTesting(false)
-            .accessibilityHidden(true)
-    }
-}
-
-private struct LibraryPageIndicator: View {
-    let games: [CloudLibraryGame]
-    let selection: String
-
-    var body: some View {
-        HStack(spacing: 7) {
-            ForEach(games) { game in
-                Capsule()
-                    .fill(
-                        game.id == selection
-                            ? Color.white
-                            : Color.white.opacity(0.35)
-                    )
-                    .frame(
-                        width: game.id == selection ? 18 : 6,
-                        height: 6
-                    )
-            }
-        }
-        .padding(.horizontal, 11)
-        .padding(.vertical, 8)
-        .appSurface(radius: 999)
-        .animation(.easeInOut(duration: 0.2), value: selection)
-        .accessibilityHidden(true)
-    }
-}
-
-private struct LibraryRecentCard: View {
-    let game: CloudLibraryGame
-    var body: some View { LibraryPosterCard(game: game, kind: .recent) }
 }
 
 private struct LibraryPosterCard: View {
-    let game: CloudLibraryGame
-    let kind: LibraryCollectionKind
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            CloudGameRemoteImage(
-                candidates: [game.tileURL, game.artworkURL, game.posterURL].compactMap { $0 },
-                contentMode: .fill
-            )
-            .frame(
-                width: LibraryLayoutMetrics.posterWidth, height: LibraryLayoutMetrics.posterHeight
-            )
-            .clipShape(RoundedRectangle(cornerRadius: LibraryLayoutMetrics.posterCornerRadius))
-            Text(game.name).appFont(.bodySmall, weight: .medium)
-                .foregroundStyle(AppThemePalette.textPrimary).lineLimit(2)
-            Text(LibraryPresentation.metadata(for: game, kind: kind))
-                .appFont(.caption, weight: .regular).foregroundStyle(AppThemePalette.textSecondary)
-                .lineLimit(1)
-        }
-        .frame(width: LibraryLayoutMetrics.posterWidth, alignment: .leading)
-        .contentShape(Rectangle())
-    }
-}
-
-private struct LibraryListRow: View {
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-
-    let game: CloudLibraryGame
-    let kind: LibraryCollectionKind
-
-    var body: some View {
-        Group {
-            if dynamicTypeSize.isAccessibilitySize {
-                VStack(alignment: .leading, spacing: 14) {
-                    artwork
-                        .frame(maxWidth: .infinity)
-                        .frame(height: 170)
-                    details
-                }
-            } else {
-                HStack(alignment: .center, spacing: 14) {
-                    artwork
-                        .frame(width: 128, height: 80)
-                    details
-                }
-            }
-        }
-        .padding(14)
-        .frame(maxWidth: .infinity, minHeight: 108, alignment: .leading)
-        .overlay {
-            RoundedRectangle(cornerRadius: 8, style: .continuous)
-                .stroke(.separator.opacity(0.35), lineWidth: 0.5)
-        }
-        .appSurface(radius: 8)
-        .contentShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(accessibilityLabel)
-    }
-
-    private var artwork: some View {
-        LibraryArtwork(game: game)
-            .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
-            .overlay {
-                RoundedRectangle(cornerRadius: 8, style: .continuous)
-                    .stroke(.white.opacity(0.15), lineWidth: 0.5)
-            }
-    }
-
-    private var details: some View {
-        VStack(alignment: .leading, spacing: 7) {
-            Text(game.name)
-                .appFont(.body, weight: .semibold)
-                .foregroundStyle(.primary)
-                .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 2)
-                .frame(maxWidth: .infinity, alignment: .leading)
-
-            Text(LibraryPresentation.metadata(for: game, kind: kind))
-                .appFont(.bodySmall, weight: .regular)
-                .foregroundStyle(AppThemePalette.textSecondary)
-                .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 2)
-                .frame(maxWidth: .infinity, alignment: .leading)
-
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    private var accessibilityLabel: String {
-        [
-            game.name,
-            LibraryPresentation.metadata(for: game, kind: kind),
-        ].joined(separator: "，")
-    }
-}
-
-private struct LibraryArtwork: View {
     @EnvironmentObject private var cloudStore: CloudLibraryStore
-
+    @EnvironmentObject private var favorites: CloudFavoritesStore
+    @Environment(\.locale) private var locale
     let game: CloudLibraryGame
+    let kind: LibraryCollectionKind
+
+    private var imageCandidates: [URL] {
+        var seen = Set<URL>()
+        return [
+            cloudStore.preferredImageURL(for: game),
+            game.tileURL, game.artworkURL, game.posterURL,
+        ].compactMap { $0 }.filter { seen.insert($0).inserted }
+    }
+
+    private var badgeText: String? {
+        if favorites.pinnedIDs.contains(game.productID) { return "已置顶" }
+        if game.supportedInputTypes.contains(where: { $0.localizedCaseInsensitiveContains("touch") }) {
+            return "官方触控"
+        }
+        return nil
+    }
 
     var body: some View {
-        CloudGameRemoteImage(
-            candidates: game.imageCandidates(
-                preferredURL: cloudStore.preferredImageURL(for: game)
-            ),
-            contentMode: .fill
-        ) { url in
-            cloudStore.recordSuccessfulImage(productID: game.productID, url: url)
+        AppBrandGameCard(
+            title: game.name,
+            meta: LibraryPresentation.metadata(for: game, kind: kind, locale: locale),
+            badge: badgeText,
+            isFavorited: favorites.productIDs.contains(game.productID)
+        ) {
+            CloudGameRemoteImage(
+                candidates: imageCandidates,
+                contentMode: .fill,
+                onSuccess: { cloudStore.recordSuccessfulImage(productID: game.productID, url: $0) }
+            )
         }
+        .frame(width: LibraryLayoutMetrics.posterWidth)
     }
 }
 

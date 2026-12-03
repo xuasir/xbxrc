@@ -111,12 +111,12 @@ struct ControllerTestView: View {
           }
           if input.hasController {
             Label(locked ? "测试中" : "已连接", systemImage: "circle.fill")
-              .appFont(.caption).foregroundStyle(AppThemePalette.brand)
+              .appFont(.caption).foregroundStyle(AppThemePalette.brandAccent)
             DisclosureGroup("设备详情") {
               AppFactGroup(facts: deviceFacts, usesSurface: false)
                 .padding(.top, 8)
             }
-            .appFont(.body).tint(AppThemePalette.brand)
+            .appFont(.body).tint(AppThemePalette.brandAccent)
             .frame(minHeight: 44).accessibilityIdentifier("controller-device-details")
           } else {
             Text("在系统设置的蓝牙页面配对 Xbox、PlayStation 或兼容的游戏手柄。")
@@ -187,7 +187,8 @@ struct ControllerTestView: View {
         }
         if !input.hasController { setLocked(false) }
         previousA = a
-        try? await Task.sleep(for: .milliseconds(16))
+        // 无实体手柄连接时降频至 250ms 轮询，降低空转功耗。
+        try? await Task.sleep(for: .milliseconds(input.hasController ? 16 : 250))
       }
       setLocked(false)
       readingFrequency = 0
@@ -234,7 +235,7 @@ struct ControllerInputHistoryStrip: View {
               .appFont(.body, weight: .semibold)
               .foregroundStyle(
                 index == entries.count - 1
-                  ? AppThemePalette.brand : AppThemePalette.textSecondary
+                  ? AppThemePalette.brandAccent : AppThemePalette.textSecondary
               )
               .frame(minWidth: 24, minHeight: 44).id(index)
           }
@@ -295,12 +296,8 @@ struct ControllerTouchSettingsView: View {
       Section("布局与外观") {
         AppSettingsActionButton("调整布局与试按") { present() }
           .accessibilityIdentifier("controller-touch-adjust")
-        NavigationLink {
-          SavedTouchLayoutsView()
-        } label: {
-          Text("已保存的游戏布局")
-        }
-        .frame(minHeight: 44).accessibilityIdentifier("controller-saved-touch-layouts")
+        AppSettingsNavigationLink("已保存的游戏布局", destination: SavedTouchLayoutsView())
+          .accessibilityIdentifier("controller-saved-touch-layouts")
       }
     }
     .appThemeCanvas()
@@ -341,9 +338,10 @@ struct ControllerStickSettingsView: View {
       Section("摇杆调节") {
         MobileControllerPicture(
           selected: selectedStick, mode: "sticks", select: { selectedStick = $0 })
-        Label("点按摇杆选择调节部位", systemImage: "hand.tap")
-          .appFont(.caption).foregroundStyle(AppThemePalette.textSecondary)
-          .appSettingsInformation()
+        AppSegmentedFilter(
+          selection: $selectedStick, values: ["leftX", "rightX"],
+          title: { $0 == "leftX" ? "左摇杆" : "右摇杆" },
+          identifier: "controller-stick-selector", label: "选择摇杆")
         if selectedStick == "leftX" {
           preferenceSlider(
             "左摇杆死区", value: $settings.mobile.leftStickDeadzone, range: 0...0.3)
@@ -412,19 +410,23 @@ struct ControllerVibrationView: View {
       Section("通道调节") {
         MobileControllerPicture(
           selected: selectedChannel, mode: "vibration", select: { selectedChannel = $0 })
-        Label("点按握把或扳机选择通道", systemImage: "hand.tap").appFont(.caption).foregroundStyle(
-          AppThemePalette.textSecondary
-        )
-        .appSettingsInformation()
+        AppSegmentedFilter(
+          selection: $selectedChannel,
+          values: ["leftHandle", "rightHandle", "leftTrigger", "rightTrigger"],
+          title: { channelLabel($0) },
+          identifier: "controller-vibration-channel-selector", label: "震动通道")
         vibrationPicker(channelName, selection: channelBinding)
+        let localitySupported =
+          input.currentController?.haptics?.supportedLocalities.contains(selectedLocality) == true
         AppSettingsActionButton(channelTitle(selectedLocality)) { test(selectedLocality) }
-          .disabled(
-            !settings.mobile.vibrationEnabled
-              || input.currentController?.haptics?.supportedLocalities.contains(
-                selectedLocality) != true
-          )
+          .disabled(!settings.mobile.vibrationEnabled || !localitySupported)
         if input.currentController?.haptics == nil {
           Text("连接支持触觉的游戏手柄后可测试。").appFont(.caption).foregroundStyle(
+            AppThemePalette.textSecondary
+          )
+          .appSettingsInformation()
+        } else if !localitySupported {
+          Text("当前手柄不支持此震动通道。").appFont(.caption).foregroundStyle(
             AppThemePalette.textSecondary
           )
           .appSettingsInformation()
@@ -461,8 +463,9 @@ struct ControllerVibrationView: View {
     default: .leftHandle
     }
   }
-  private var channelName: String {
-    switch selectedChannel {
+  private var channelName: String { channelLabel(selectedChannel) }
+  private func channelLabel(_ id: String) -> String {
+    switch id {
     case "leftTrigger": "左扳机"
     case "rightTrigger": "右扳机"
     case "rightHandle": "右握把"

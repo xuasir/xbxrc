@@ -37,10 +37,17 @@ body.stream-ui-window,
   /* 滚动条宽度为0 */
   scrollbar-width: none;
 
-  /* 全面清理 backdrop-filter (避免闪烁)；色值走 neutral，便于与全局主题 token 对齐 */
+  /* 全面清理 backdrop-filter (避免闪烁)；暗色默认走 neutral，浅色由下方独立覆盖 */
   --ui-scrim-bg: color-mix(in srgb, var(--neutral-0) 72%, transparent);
   --ui-surface-overlay: color-mix(in srgb, var(--neutral-200) 94%, transparent);
   --ui-surface-info-panel: color-mix(in srgb, var(--neutral-100) 88%, transparent);
+}
+
+:root[data-theme='light'] body.stream-ui-window,
+:root[data-theme='light'] #app.stream-ui-window {
+  --ui-scrim-bg: rgba(15, 23, 42, 0.36);
+  --ui-surface-overlay: color-mix(in srgb, var(--ui-panel-top) 96%, transparent);
+  --ui-surface-info-panel: color-mix(in srgb, var(--ui-panel-top) 92%, transparent);
 }
 
 html,
@@ -170,6 +177,31 @@ body.stream-ui-window *::-webkit-scrollbar,
   outline: 2px solid var(--color-focus-ring);
   outline-offset: 4px;
 }
+
+/* 通用骨架屏基元：全量首屏加载占位，与浅/深色主题和静默动效自动对齐。 */
+@keyframes ui-skeleton-shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+.ui-skeleton {
+  display: block;
+  border-radius: var(--ui-radius-md);
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--color-text-primary) 7%, transparent) 25%,
+    color-mix(in srgb, var(--color-text-primary) 14%, transparent) 50%,
+    color-mix(in srgb, var(--color-text-primary) 7%, transparent) 75%
+  );
+  background-size: 200% 100%;
+  animation: ui-skeleton-shimmer 1.6s ease-in-out infinite;
+}
+.ui-skeleton--circle { border-radius: 50%; }
+.ui-skeleton--pill { border-radius: 999px; }
+.ui-skeleton--card { border-radius: var(--ui-radius-panel); }
+.ui-skeleton-line { height: 14px; border-radius: var(--ui-radius-sm); }
+.ui-skeleton-line--sm { height: 11px; }
+.ui-skeleton-line--lg { height: 22px; }
+.ui-skeleton-line--xl { height: 32px; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }

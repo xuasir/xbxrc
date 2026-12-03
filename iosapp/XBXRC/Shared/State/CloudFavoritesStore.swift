@@ -2,14 +2,16 @@ import Combine
 import Foundation
 
 enum CloudLibrarySort: String, CaseIterable, Identifiable, Codable {
-    case source, name, recent, newest
+    case source, name, popular, newest, recent, leaving
     var id: Self { self }
     var title: String {
         switch self {
         case .source: "栏目顺序"
         case .name: "名称"
+        case .popular: "热门排行"
+        case .newest: "新入库"
         case .recent: "最近游玩"
-        case .newest: "新增游戏"
+        case .leaving: "即将离库"
         }
     }
 }

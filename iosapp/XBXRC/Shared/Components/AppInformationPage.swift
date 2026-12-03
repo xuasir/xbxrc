@@ -33,7 +33,7 @@ struct AppInformationPage<Content: View>: View {
     }
     .pickerStyle(.menu)
     .buttonStyle(AppInformationActionStyle())
-    .tint(AppThemePalette.brand)
+    .tint(AppThemePalette.brandAccent)
     .appThemeCanvas()
     .appInformationTypography()
   }
@@ -52,9 +52,9 @@ enum AppArtworkBackdropStyle {
   static func overlayStops(for colorScheme: ColorScheme) -> [Gradient.Stop] {
     [
       .init(
-        color: AppThemePalette.canvas.opacity(colorScheme == .dark ? 0.36 : 0.52), location: 0),
+        color: AppThemePalette.canvas.opacity(colorScheme == .dark ? 0.34 : 0.48), location: 0),
       .init(
-        color: AppThemePalette.canvas.opacity(colorScheme == .dark ? 0.52 : 0.70), location: 0.45),
+        color: AppThemePalette.canvas.opacity(colorScheme == .dark ? 0.62 : 0.72), location: 0.48),
       .init(color: AppThemePalette.canvas, location: 1),
     ]
   }
@@ -113,7 +113,7 @@ struct AppArtworkBackdrop: View {
                   ? "person.crop.circle.fill" : "gamecontroller.fill"
               )
               .resizable().scaledToFit().padding(64)
-              .foregroundStyle(AppThemePalette.brand.opacity(0.3))
+              .foregroundStyle(AppThemePalette.brandAccent.opacity(0.32))
             }
             .blur(radius: isAvatar ? 12 : 2)
           case .cloudGame(let candidates):
@@ -150,18 +150,26 @@ struct AppArtworkBackdrop: View {
 struct AppInlineHint: View {
   let text: String
   let identifier: String
+  var isLocalized: Bool = false
 
-  init(_ text: String, identifier: String? = nil) {
+  init(_ text: String, identifier: String? = nil, isLocalized: Bool = false) {
     self.text = text
     self.identifier = identifier ?? text
+    self.isLocalized = isLocalized
   }
 
   var body: some View {
     Label {
-      Text(LocalizedStringKey(text))
-        .appFont(.caption)
-        .fixedSize(horizontal: false, vertical: true)
-        .accessibilityIdentifier("settings-hint-\(identifier)")
+      Group {
+        if isLocalized {
+          Text(verbatim: text)
+        } else {
+          Text(LocalizedStringKey(text))
+        }
+      }
+      .appFont(.caption)
+      .fixedSize(horizontal: false, vertical: true)
+      .accessibilityIdentifier("settings-hint-\(identifier)")
     } icon: {
       Image(systemName: "info.circle").appFont(.caption)
     }
@@ -181,9 +189,9 @@ struct AppInstructionSteps: View {
         HStack(spacing: 6) {
           Text("\(index + 1)")
             .appFont(.caption, weight: .semibold)
-            .foregroundStyle(AppThemePalette.brand)
+            .foregroundStyle(AppThemePalette.brandAccent)
             .frame(minWidth: 20, minHeight: 20)
-            .background(AppThemePalette.brand.opacity(0.12), in: Circle())
+            .background(AppThemePalette.filterTrack, in: Circle())
           Text(LocalizedStringKey(step))
             .appFont(.caption)
             .foregroundStyle(AppThemePalette.textSecondary)
@@ -195,6 +203,7 @@ struct AppInstructionSteps: View {
 }
 
 struct AppMetric: View {
+  @Environment(\.dynamicTypeSize) private var textSize
   let title: String
   let value: String
   var identifier: String?
@@ -204,8 +213,12 @@ struct AppMetric: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: AppLayoutPolicy.detailSpacing) {
-      Text(value).appFont(.section, weight: .semibold).monospacedDigit()
+      Text(value)
+        .appFont(.section, weight: .semibold)
+        .monospacedDigit()
         .foregroundStyle(AppThemePalette.textPrimary)
+        .lineLimit(textSize.isAccessibilitySize ? nil : 1)
+        .minimumScaleFactor(textSize.isAccessibilitySize ? 1 : 0.78)
         .fixedSize(horizontal: compact, vertical: true)
       Text(LocalizedStringKey(title)).appFont(.caption)
         .foregroundStyle(AppThemePalette.textSecondary)
@@ -232,7 +245,7 @@ struct AppMetricGrid<Content: View>: View {
     LazyVGrid(
       columns: textSize.isAccessibilitySize
         ? [GridItem(.flexible(), alignment: .topLeading)]
-        : [GridItem(.adaptive(minimum: 132), spacing: 16, alignment: .topLeading)],
+        : [GridItem(.adaptive(minimum: 156), spacing: 16, alignment: .topLeading)],
       alignment: .leading, spacing: 16, content: content
     )
     .padding(16).appSurface(radius: AppLayoutPolicy.cardRadius)
@@ -411,13 +424,13 @@ struct AppTextTabs<Selection: Hashable>: View {
               AppSelectionText(title: title(value), selected: selection == value, style: .body)
                 .foregroundStyle(
                   selection == value
-                    ? AppThemePalette.brand : AppThemePalette.textSecondary
+                    ? AppThemePalette.textPrimary : AppThemePalette.textSecondary
                 )
                 .padding(.vertical, AppContentControlMetrics.verticalPadding)
                 .frame(minWidth: AppContentControlMetrics.minimumHitSize, minHeight: 48)
                 .overlay(alignment: .bottom) {
                   if selection == value {
-                    Capsule().fill(AppThemePalette.brand)
+                    Capsule().fill(AppThemePalette.brandAccent)
                       .frame(height: AppContentControlMetrics.underlineHeight)
                       .matchedGeometryEffect(id: "content-selection", in: selectionAnimation)
                   }
@@ -448,7 +461,7 @@ struct AppTextTabs<Selection: Hashable>: View {
 struct AppInformationActionStyle: ButtonStyle {
   func makeBody(configuration: Configuration) -> some View {
     configuration.label.appFont(.body, weight: .semibold)
-      .foregroundStyle(AppThemePalette.brand)
+      .foregroundStyle(AppThemePalette.brandAccent)
       .padding(.horizontal, 12).padding(.vertical, 8)
       .frame(minHeight: 44, alignment: .leading)
       .contentShape(Rectangle())
@@ -560,16 +573,28 @@ extension View {
 struct AppContentSearch: View {
   @Binding var text: String
   let prompt: String
-  @State private var isExpanded = false
+  var initiallyExpanded = false
+  @State private var isExpanded: Bool
   @FocusState private var focused: Bool
+
+  init(text: Binding<String>, prompt: String, initiallyExpanded: Bool = false) {
+    _text = text
+    self.prompt = prompt
+    self.initiallyExpanded = initiallyExpanded
+    _isExpanded = State(initialValue: initiallyExpanded)
+  }
 
   var body: some View {
     Group {
       if isExpanded || !text.isEmpty {
         HStack(spacing: 8) {
           Button {
-            isExpanded.toggle()
-            focused = isExpanded
+            if text.isEmpty {
+              isExpanded = false
+              focused = false
+            } else {
+              focused = true
+            }
           } label: {
             AppIconView(.search, size: 22).frame(width: 44, height: 44).contentShape(
               Rectangle())
@@ -584,7 +609,9 @@ struct AppContentSearch: View {
             Button {
               text = ""
             } label: {
-              Image(systemName: "xmark.circle.fill").frame(width: 44, height: 44)
+              Image(systemName: "xmark.circle.fill")
+                .foregroundStyle(AppThemePalette.textSecondary)
+                .frame(width: 44, height: 44)
             }.buttonStyle(.plain).accessibilityLabel("清除搜索")
           }
         }
@@ -610,10 +637,25 @@ struct AppContentSearch: View {
       }
     }
     .appFont(.body).accessibilityElement(children: .contain)
+    .onAppear {
+      if initiallyExpanded {
+        isExpanded = true
+        focused = true
+      }
+    }
+    .onChange(of: initiallyExpanded) { _, expanded in
+      if expanded {
+        isExpanded = true
+        focused = true
+      }
+    }
+    .onChange(of: focused) { _, isFocused in
+      if !isFocused && text.isEmpty && !initiallyExpanded {
+        isExpanded = false
+      }
+    }
   }
 }
-
-/// 下拉与筛选共用底槽和高度，当前值与箭头共同表达操作。
 struct AppInformationPicker<Selection: Hashable, Content: View>: View {
   @EnvironmentObject private var settings: AppSettingsStore
   let title: String
@@ -721,7 +763,7 @@ struct AppSegmentedFilter<Selection: Hashable>: View {
 struct AppContentCapsuleButtonStyle: ButtonStyle {
   func makeBody(configuration: Configuration) -> some View {
     configuration.label.appFont(.bodySmall, weight: .semibold)
-      .foregroundStyle(AppThemePalette.brand)
+      .foregroundStyle(AppThemePalette.brandAccent)
       .padding(.horizontal, AppContentControlMetrics.horizontalPadding)
       .padding(.vertical, AppContentControlMetrics.verticalPadding)
       .frame(
@@ -754,7 +796,7 @@ struct AppLoadMoreButton: View {
         if (isLoading || running) && !isPullRefreshing { ProgressView().controlSize(.small) }
         Text(LocalizedStringKey((isLoading || running) && !isPullRefreshing ? "正在载入…" : title))
       }
-      .appFont(.bodySmall, weight: .semibold).foregroundStyle(AppThemePalette.brand)
+      .appFont(.bodySmall, weight: .semibold).foregroundStyle(AppThemePalette.brandAccent)
       .padding(.horizontal, 16).frame(minHeight: 44)
       .appCapsuleSurface(verticalInset: 6).contentShape(Rectangle())
     }
@@ -770,5 +812,121 @@ struct AppCompactPlayButtonStyle: ButtonStyle {
       .padding(.horizontal, 16).frame(minWidth: 112, minHeight: 44)
       .background(AppThemePalette.brand, in: RoundedRectangle(cornerRadius: 6))
       .opacity(configuration.isPressed ? 0.75 : 1)
+  }
+}
+
+/// PC 标志性微字距 Eyebrow 引导标题，提升重点卡片与详情页的品牌层级感。
+struct AppEyebrow: View {
+  let text: String
+  var isOnMedia = false
+
+  var body: some View {
+    Text(LocalizedStringKey(text))
+      .appFont(.caption, weight: .semibold)
+      .tracking(0.8)
+      .foregroundStyle(isOnMedia ? Color.white.opacity(0.76) : AppThemePalette.textSecondary)
+      .textCase(.uppercase)
+      .lineLimit(2)
+  }
+}
+
+/// 融合 PC `GameCard.vue` 的沉浸式封面卡与 iOS 触控交互：满铺封面、深黑渐隐标题叠层、角标与可选进度条。
+struct AppBrandGameCard<Artwork: View>: View {
+  let title: String
+  var meta: String? = nil
+  var badge: String? = nil
+  var isFavorited = false
+  var progressFraction: Double? = nil
+  var aspectRatio: CGFloat = 1
+  var cornerRadius: CGFloat = AppLayoutPolicy.cardRadius
+  @ViewBuilder var artwork: () -> Artwork
+
+  var body: some View {
+    let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+    VStack(alignment: .leading, spacing: 0) {
+      Color.clear
+        .aspectRatio(aspectRatio, contentMode: .fit)
+        .overlay {
+          artwork()
+        }
+        .overlay {
+          LinearGradient(
+            stops: [
+              .init(color: .clear, location: 0.42),
+              .init(color: Color.black.opacity(0.74), location: 0.74),
+              .init(color: Color.black.opacity(0.94), location: 1),
+            ],
+            startPoint: .top, endPoint: .bottom
+          )
+          .allowsHitTesting(false)
+        }
+        .overlay(alignment: .topLeading) {
+          if let badge, !badge.isEmpty {
+            Text(LocalizedStringKey(badge))
+              .appFont(.caption, weight: .medium)
+              .foregroundStyle(.white)
+              .padding(.horizontal, 7)
+              .padding(.vertical, 3)
+              .background(Color.black.opacity(0.76), in: RoundedRectangle(cornerRadius: 5))
+              .overlay {
+                RoundedRectangle(cornerRadius: 5)
+                  .strokeBorder(Color.white.opacity(0.14), lineWidth: 1)
+              }
+              .padding(8)
+              .lineLimit(1)
+          }
+        }
+        .overlay(alignment: .topTrailing) {
+          if isFavorited {
+            AppIconView(.star, size: 14, selected: true)
+              .foregroundStyle(.white)
+              .frame(width: 28, height: 28)
+              .background(AppThemePalette.brand.opacity(0.92), in: Circle())
+              .overlay {
+                Circle().strokeBorder(AppThemePalette.success.opacity(0.45), lineWidth: 1)
+              }
+              .padding(8)
+              .accessibilityHidden(true)
+          }
+        }
+        .overlay(alignment: .bottomLeading) {
+          VStack(alignment: .leading, spacing: 3) {
+            if let meta, !meta.isEmpty {
+              Text(LocalizedStringKey(meta))
+                .appFont(.caption, weight: .medium)
+                .foregroundStyle(Color(red: 185 / 255, green: 235 / 255, blue: 212 / 255))
+                .lineLimit(1)
+            }
+            Text(title)
+              .appFont(.bodySmall, weight: .semibold)
+              .foregroundStyle(.white)
+              .lineLimit(2)
+              .multilineTextAlignment(.leading)
+          }
+          .padding(.horizontal, 10)
+          .padding(.vertical, 10)
+          .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .clipped()
+
+      if let progressFraction {
+        let clamped = min(1, max(0, progressFraction))
+        GeometryReader { bar in
+          ZStack(alignment: .leading) {
+            Rectangle().fill(Color.white.opacity(0.14))
+            Rectangle()
+              .fill(AppThemePalette.brandAccent)
+              .frame(width: bar.size.width * clamped)
+          }
+        }
+        .frame(height: 3)
+      }
+    }
+    .clipShape(shape)
+    .overlay {
+      shape.strokeBorder(AppThemePalette.border, lineWidth: 1)
+    }
+    .shadow(color: .black.opacity(0.22), radius: 8, y: 4)
+    .contentShape(shape)
   }
 }

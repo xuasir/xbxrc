@@ -17,6 +17,8 @@ Node元数据计数均值从0.000793至0.000605ms/条，约下降24%。正式批
 
 前端定向8文件94项、Rust trace 48项通过；cargo fmt、pnpm lint:fix、完整typecheck、三个Worker/32模块构建和diff检查通过。此前Render Host/InputService/runtime-host入口集成也通过。首轮旧测试的单条RPC假设、回放墙钟及临时Worker构建alias已修正；全局UI编辑中的临时模板/配置参数错误由该工作流修复，本轮保持其变更。源码指纹、索引保护及清理清单见[验收证据](../../dev-docs/validation/2026-12-03-pc-trace-pressure-quality/README.md)。
 
-状态为Validation Pending。实机采用同档位1440p60、USM锐度3、连续前台串流至少60秒，覆盖实体手柄短按/释放、菜单开合及正常停止。新日志需核对输入/Browser覆盖、所有来源终态计数与回执、采集成本，并联合复盘网络健康、恢复链、media/steady supply、submit/present长尾和帧供给delta。当前工程证据支持日志保真与有界减负，实机健康及完整隔离效果由该轮验收确认。
+实机接续：10:46 Cloud/Home日志已运行有界批量运输，共享service累计4218条/2584批、RPC减少38.74%，峰23条/44,417B，所有来源排空且丢弃/超时/缺回执为0。Render终态collect分别平均0.106/0.098ms、约1ms/秒，最大2/1ms。继续暂缓Diagnostics Worker；完整Main编码、复制、RPC同步调用和GC的分布接续取证，详见[实机必要性复核](../../dev-docs/validation/2026-12-03-pc-diagnostics-worker-review/README.md)。
+
+状态为Validation Pending。同档位1440p60、USM锐度3的Home连续前台配置段58.499秒；至少60秒持续资格、实体手柄短按/释放与完整WebView成本门继续待验。已观察运输与局部成本取得证据，网络/恢复、media/steady supply、submit/present长尾和帧供给delta按能力与窗口分别验收。
 
 [RFC](../rfcs/2026-12-03-pc-trace-pressure-quality.md)

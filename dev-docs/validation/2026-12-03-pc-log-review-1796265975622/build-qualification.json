@@ -1,0 +1,13 @@
+{
+  "traceFingerprint": {
+    "buildTimestampUnixMs": "1796265959270",
+    "cargoProfile": "debug",
+    "edition": "browser",
+    "gitCommitShort": "98d563a7",
+    "sourceFingerprintSha256": "a03ef3601804bbb7b5a85ac5d1c05a232836cc0f8edc2605f0f00f0468ac681a",
+    "workspaceDirty": true
+  },
+  "currentSourceFingerprint": "a03ef3601804bbb7b5a85ac5d1c05a232836cc0f8edc2605f0f00f0468ac681a",
+  "matchesCurrentSource": true,
+  "inputPaths": 754
+}

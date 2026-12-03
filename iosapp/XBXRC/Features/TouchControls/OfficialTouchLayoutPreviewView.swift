@@ -28,11 +28,12 @@ struct OfficialTouchLayoutPreviewView: View {
           appearance: .init(
             opacity: settings.mobile.touchOpacity, scale: settings.mobile.touchScale),
           configuration: .init(identity: prepared.id, scale: settings.mobile.touchScale),
-          preparedLayout: prepared, onBack: saveAndClose,
+          // 返回按钮仅退出预览而不静默落盘，保存动作由显式“保存”按钮触发。
+          preparedLayout: prepared, onBack: { dismiss() },
           backIdentifier: "official-touch-preview-close",
-          backLabel: canSave ? "保存并返回" : "退出预览", saving: saving,
+          backLabel: "退出预览", saving: saving,
           saveDisabled: !canSave || library.isSaving,
-          backDisabled: canSave && library.isSaving
+          backDisabled: saving
         ) {
           LabeledContent("游戏") { Text(verbatim: gameName) }
           LabeledContent("布局") { Text(verbatim: choice.name) }
@@ -108,7 +109,7 @@ struct OfficialTouchLayoutPreviewView: View {
         .accessibilityIdentifier("official-touch-preview-close")
     }
     .appResponsiveTypography().foregroundStyle(AppThemePalette.textPrimary)
-    .tint(AppThemePalette.brand)
+    .tint(AppThemePalette.brandAccent)
   }
 
   private func preparePreview() async {

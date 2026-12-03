@@ -1,0 +1,45 @@
+{
+  "rowBytes": 4510,
+  "sections": {
+    "window": 178,
+    "network": 122,
+    "recovery": 190,
+    "frameSupply": 1156,
+    "renderer": 686,
+    "trace": 386,
+    "coverage": 184,
+    "collection": 17,
+    "audio": 686
+  },
+  "audio": {
+    "audioStats": {
+      "coverageMs": 250,
+      "progressObserved": true,
+      "samplesPerSecond": 48000,
+      "jitterBufferMs": 170.25,
+      "jitterBufferTargetMs": 100,
+      "jitterBufferMinimumMs": 100,
+      "concealedRatio": 0,
+      "packetsReceivedTotal": 90000,
+      "samplesReceivedTotal": 86400000,
+      "concealedSamplesTotal": 20000,
+      "insertedSamplesTotal": 500,
+      "removedSamplesTotal": 10000,
+      "insertedSamplesDelta": 0,
+      "removedSamplesDelta": 0,
+      "playoutEstimateState": "unavailable",
+      "recoveryWindow": {
+        "coverageMs": 1008,
+        "sampleCount": 4,
+        "maxSampleGapMs": 253,
+        "concealedRatio": 0.0018,
+        "maxConcealedRatio": 0.0072
+      }
+    },
+    "bufferRecoveryPhase": "catchingUp",
+    "bufferRecoveryReason": "hintActive",
+    "bufferAttemptCount": 3,
+    "bufferRetryArmed": false,
+    "bufferCooldownRemainingMs": 0
+  }
+}

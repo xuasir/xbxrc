@@ -1,0 +1,35 @@
+{
+  "sourceSha256Matches": true,
+  "compressedSnapshotMatches": true,
+  "rowCount": 2012,
+  "sequenceContinuous": true,
+  "schemaVersion3": true,
+  "receivedDecodedBoth3050": true,
+  "freezeCount6": true,
+  "freezeTotalMatches": true,
+  "audioActionsReduceRestoreReduce": true,
+  "sourceSizes": [
+    [
+      2560,
+      1440
+    ],
+    [
+      1280,
+      720
+    ],
+    [
+      1920,
+      1080
+    ],
+    [
+      2560,
+      1440
+    ]
+  ],
+  "sourceSizesVerified": true,
+  "stillLatestTrace": true,
+  "jsonFilesParsed": 9,
+  "reportLinksExist": true,
+  "temporaryRemainingEmpty": true,
+  "smokeStatus": "PASS"
+}

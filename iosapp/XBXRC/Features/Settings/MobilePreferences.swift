@@ -12,6 +12,20 @@ enum TouchControllerMode: String, Codable, CaseIterable, Identifiable, Sendable 
     }
 }
 
+enum MobileStartupPage: String, Codable, CaseIterable, Identifiable, Sendable {
+    case hosts
+    case library
+    case last
+    var id: String { rawValue }
+    var title: String {
+        switch self {
+        case .hosts: "主机"
+        case .library: "云游戏"
+        case .last: "上次访问"
+        }
+    }
+}
+
 /// v2 记录移动平台偏好；既有 v1 连接设置按原合同迁移。
 struct MobilePreferences: Codable, Equatable, Sendable {
     var schemaVersion = 2
@@ -63,6 +77,11 @@ struct MobilePreferences: Codable, Equatable, Sendable {
     var menuShortcut: MobileMenuShortcut = .menuView
     var customMenuButtons: [MobileShortcutButton]?
     var diagnosticsButtons: [MobileShortcutButton] = []
+    var startupPage: MobileStartupPage = .hosts
+    var lastPrimaryTab = "hosts"
+    var recentHomeHostID: String?
+    var recentCloudProductID: String?
+    var recentCloudName: String?
 
     func shortcutButtons(for target: MobileShortcutTarget) -> [MobileShortcutButton] {
         target == .menu ? (customMenuButtons ?? menuShortcut.buttons) : diagnosticsButtons
@@ -142,6 +161,19 @@ struct MobilePreferences: Codable, Equatable, Sendable {
         if value.shortcutConflicts(value.diagnosticsButtons, for: .diagnostics) {
             value.diagnosticsButtons = []
         }
+        let validTabs: Set<String> = ["hosts", "library", "my", "controller", "settings"]
+        if !validTabs.contains(value.lastPrimaryTab) {
+            value.lastPrimaryTab = "hosts"
+        }
+        value.recentHomeHostID = value.recentHomeHostID?
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+        if value.recentHomeHostID?.isEmpty == true { value.recentHomeHostID = nil }
+        value.recentCloudProductID = value.recentCloudProductID?
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+        if value.recentCloudProductID?.isEmpty == true { value.recentCloudProductID = nil }
+        value.recentCloudName = value.recentCloudName?
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+        if value.recentCloudName?.isEmpty == true { value.recentCloudName = nil }
         return value
     }
 
@@ -197,5 +229,10 @@ extension MobilePreferences {
         menuShortcut = value(.menuShortcut, menuShortcut)
         customMenuButtons = value(.customMenuButtons, customMenuButtons)
         diagnosticsButtons = value(.diagnosticsButtons, diagnosticsButtons)
+        startupPage = value(.startupPage, startupPage)
+        lastPrimaryTab = value(.lastPrimaryTab, lastPrimaryTab)
+        recentHomeHostID = value(.recentHomeHostID, recentHomeHostID)
+        recentCloudProductID = value(.recentCloudProductID, recentCloudProductID)
+        recentCloudName = value(.recentCloudName, recentCloudName)
     }
 }

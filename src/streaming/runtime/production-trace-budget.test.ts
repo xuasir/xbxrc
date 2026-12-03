@@ -8,6 +8,7 @@ import { LatencyWindow } from '../../shared/latency-window'
 import { facts, observation } from './__fixtures__/playback'
 import { createBrowserPlaybackTrace } from './browser-playback-trace'
 import { createBrowserRuntimeTrace } from './browser-runtime-trace'
+import { compactAudioBufferObservation, compactAudioBufferRecovery } from './playback-health'
 
 const encoder = new TextEncoder()
 function writerRow(params: RuntimeTraceRecordEventParams, sequence: number) {
@@ -66,14 +67,21 @@ describe('production trace full-path budgets', () => {
       timing: { readWait: distribution, pendingWait: distribution, transfer: distribution, consume: distribution, receiveInterval: distribution, ackRoundTrip: distribution, ackDelivery: distribution },
     }
     const backend = { writtenRows: 500000, writtenBytes: 16777216, flushedSequence: 500000, sequence: 500001, ioFailures: 0, pendingRows: 1, pendingBytes: 4096, peakPendingRows: 8192, peakPendingBytes: 8388608, essentialDropped: 0, keyDropped: 0, debugDropped: 0, rawDropped: 0, oversizedDropped: 0, configurationDropped: 0, ioDropped: 0 }
-    const trace = createBrowserPlaybackTrace({ enabled: () => true, now: () => at, facts: () => facts, trace: () => ({ ...producer.snapshot(), backend, backendSampleAgeMs: 29000 }), write: (event, payload, options) => producer.record(event, payload, options) })
+    const audioFacts = { ...facts, audioBufferRecovery: { phase: 'catchingUp', generation: 1, effect: 'degraded', reason: 'hintActive', attemptCount: 3, retryArmed: false, cooldownRemainingMs: 0 } }
+    const trace = createBrowserPlaybackTrace({ enabled: () => true, now: () => at, facts: () => audioFacts, trace: () => ({ ...producer.snapshot(), backend, backendSampleAgeMs: 29000 }), write: (event, payload, options) => producer.record(event, payload, options) })
     trace.begin()
     for (at = 0; at <= 1800000; at += 250) {
       decodedSupply.diagnostics.samples[0]!.sequence = Math.floor(at / 1000)
       const current = observation(at, { rendererTiming: timing, rendererDecodedFrameSupply: decodedSupply, rendererFrameSource: 'worker', rendererGpuTiming: { source: 'EXT_disjoint_timer_query_webgl2', state: 'ready', queryCount: 108000, disjointCount: 0, duration: distribution, completion: { source: 'webglFenceCompletionBounds', state: 'ready', fenceCount: 0, completed: 1800, timeouts: 0, insertionCpuMaxMs: 1, latest: { submittedAtMs: 1799000, insertedAtMs: 1799001, observedAtMs: 1799005, lowerBoundMs: 0, upperBoundMs: 5, polls: 1 }, upperBound: distribution } }, browserStatsWindows: { short: { sampleCount: 12, durationMs: 3000, inboundFpsAvg: 60, decodeFpsAvg: 60, videoPresentFpsAvg: 60, callbackFpsAvg: 60, rendererSubmitFpsAvg: 60, receivedCoverageMs: 3000, decodeCoverageMs: 3000, videoCoverageMs: 3000, callbackCoverageMs: 3000, rendererCoverageMs: 3000 }, long: { sampleCount: 60, durationMs: 15000, inboundFpsAvg: 60, decodeFpsAvg: 60, videoPresentFpsAvg: 60, callbackFpsAvg: 60, rendererSubmitFpsAvg: 60, receivedCoverageMs: 15000, decodeCoverageMs: 15000, videoCoverageMs: 15000, callbackCoverageMs: 15000, rendererCoverageMs: 15000 } }, maxCallbackIntervalMs: at >= 900000 ? 150 : 16.67, renderCause: 'healthy', videoPresentAgeMs: 5, rendererSubmitAgeMs: 5, renderDrawDurationMsAvg: 1, renderUploadDurationMsAvg: 0.5 })
+      current.stats.audioStats = { supported: true, sampledAtMs: at, coverageMs: 250, progressObserved: true, jitterBufferMs: 170.25, jitterBufferTargetMs: 100, jitterBufferMinimumMs: 100, samplesPerSecond: 48000, concealedRatio: 0, packetsReceivedTotal: 90000, samplesReceivedTotal: 86400000, concealedSamplesTotal: 20000, insertedSamplesTotal: 500, removedSamplesTotal: 10000, insertedSamplesDelta: 0, removedSamplesDelta: 0, playoutEstimateState: 'unavailable', recoveryWindow: { coverageMs: 1008, sampleCount: 4, maxSampleGapMs: 253, concealedRatio: 0.0018, maxConcealedRatio: 0.0072 } }
+      current.stats.audioPlayback = { generation: 1, observedAtMs: at, state: 'ready', route: 'direct', trackState: 'live', trackMuted: false, intentionallySilent: false, recoveryAttempts: 0 }
       const start = process.hrtime.bigint()
       trace.observe(current)
       trace.tick()
+      if (at > 0 && at % 3000 === 0) {
+        const action = at % 6000 === 0
+        producer.record('audioPlaybackStateObserved', { ...compactAudioBufferObservation(current.stats, action ? 'action' : 'decision'), ...compactAudioBufferRecovery({ ...audioFacts.audioBufferRecovery, reason: 'audioObservationUnavailable' }), audioGeneration: 1000, bufferHintSupported: true, ...(action ? { bufferAction: 'restore', bufferActionId: 1000, bufferHintTargetMs: 4000.25, bufferHintPreviousTargetMs: 40, bufferActionResult: 'applied' } : {}) })
+      }
       if (at > 0 && at % 1000 === 0)
         durations.push(Number(process.hrtime.bigint() - start) / 1e6)
       expect(trace.snapshot().ringSamples).toBeLessThanOrEqual(60)
@@ -83,7 +91,15 @@ describe('production trace full-path budgets', () => {
     trace.end('sessionEnded')
     await producer.flush()
     const health = rows.filter(row => row.event === 'browserPlaybackHealthObserved')
+    const audioRows = rows.filter(row => row.event === 'audioPlaybackStateObserved')
+    const decodedSupplyRows = rows.filter(row => row.event === 'decodedFrameSupplyObserved')
+    expect(decodedSupplyRows).toHaveLength(900)
+    expect(rows.find(row => row.event === 'playbackObservationManifest' && (row.payload as any).peerGeneration === 1)?.payload).toMatchObject({ cadence: { healthMs: 1000, decodedSupplyMs: 2000 } })
+    expect(audioRows).toHaveLength(600)
+    expect(audioRows.find(row => (row.payload as any).bufferAction)?.payload).toMatchObject({ bufferAction: 'restore', bufferHintTargetMs: 4000.25, bufferHintPreviousTargetMs: 40, bufferRecoveryReason: 'audioObservationUnavailable', bufferAttemptCount: 3 })
+    expect(audioRows.find(row => !(row.payload as any).bufferAction)?.payload).toMatchObject({ audioStats: { recoveryWindow: { coverageMs: 1008, sampleCount: 4, maxSampleGapMs: 253, concealedRatio: 0.0018, maxConcealedRatio: 0.0072 } } })
     expect(health.length, JSON.stringify(producer.snapshot())).toBeGreaterThanOrEqual(1800)
+    expect(health.find(row => (row.payload as any).window.elapsedMs >= 1000)?.payload).toMatchObject({ audio: { state: 'ready', audioStats: { samplesReceivedTotal: 86400000, concealedSamplesTotal: 20000, recoveryWindow: { coverageMs: 1008, maxConcealedRatio: 0.0072 } } }, frameSupply: { rateScope: 'bucket', receivedFps: 60, decodeFps: 60, rendererSubmitFps: 60 }, renderer: { timing: { duration: { p95Ms: expect.any(Number) }, interval: { p99Ms: expect.any(Number) } } } })
     for (const row of rows) {
       const descriptor = productionTraceEvents.find(item => item.event === row.event)!
       expect(encoder.encode(`${JSON.stringify(row)}\n`).length, row.event).toBeLessThanOrEqual(descriptor.maxRowBytes)
@@ -108,7 +124,7 @@ describe('production trace full-path budgets', () => {
     if (process.env.PRODUCTION_TRACE_VERIFY_COST === '1')
       expect(p95Ms).toBeLessThanOrEqual(0.5)
     if (process.env.PRODUCTION_TRACE_METRICS_PATH)
-      writeFileSync(process.env.PRODUCTION_TRACE_METRICS_PATH, `${JSON.stringify({ healthRecords: health.length, normalBytesPerMinute, anomalyBytes, anomalyBytesPerMinute: maxAnomalyBytesPerMinute, healthEncodingP95Ms: p95Ms, maxHealthRowBytes: Math.max(...health.map(row => encoder.encode(`${JSON.stringify(row)}\n`).length)), producer: producer.snapshot() }, null, 2)}\n`)
+      writeFileSync(process.env.PRODUCTION_TRACE_METRICS_PATH, `${JSON.stringify({ healthRecords: health.length, audioRecords: audioRows.length, decodedSupplyRecords: decodedSupplyRows.length, maxAudioRowBytes: Math.max(...audioRows.map(row => encoder.encode(`${JSON.stringify(row)}\n`).length)), normalBytesPerMinute, anomalyBytes, anomalyBytesPerMinute: maxAnomalyBytesPerMinute, healthEncodingP95Ms: p95Ms, maxHealthRowBytes: Math.max(...health.map(row => encoder.encode(`${JSON.stringify(row)}\n`).length)), producer: producer.snapshot() }, null, 2)}\n`)
     if (process.env.PRODUCTION_TRACE_FIXTURE_PATH)
       writeFileSync(process.env.PRODUCTION_TRACE_FIXTURE_PATH, `${rows.map(row => JSON.stringify(row)).join('\n')}\n`)
   })

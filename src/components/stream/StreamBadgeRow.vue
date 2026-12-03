@@ -97,7 +97,7 @@ const visible = computed(() =>
   gap: 8px;
   min-height: 32px;
   padding: 6px 10px;
-  background: var(--ui-scrim-bg);
+  background: var(--ui-surface-overlay);
   border: 1px solid var(--ui-border-subtle);
   border-radius: 999px;
   color: var(--ui-page-text);

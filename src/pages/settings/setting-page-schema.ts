@@ -125,7 +125,7 @@ const PAGE_STREAMING: SettingSchemaSectionDef[] = [
   { key: 'sound', labelKey: 'setting.experience.sections.sound', items: [
     { kind: 'field', fieldKey: 'enable_audio_control' },
   ] },
-  { key: 'advanced', labelKey: 'setting.experience.sections.streamingAdvanced', items: [
+  { key: 'advanced', labelKey: 'setting.experience.sections.streamingAdvanced', collapsible: true, items: [
     { kind: 'field', fieldKey: 'codec' },
     { kind: 'field', fieldKey: 'xhome_bitrate_mode' },
     { kind: 'field', fieldKey: 'xhome_bitrate' },

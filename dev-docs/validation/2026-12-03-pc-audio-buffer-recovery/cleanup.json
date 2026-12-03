@@ -1,0 +1,13 @@
+{
+  "status": "PASS",
+  "cleanedAt": "2026-12-03T13:26:53.377131+08:00",
+  "temporaryRoot": "/private/tmp/xbxrc-audio-recovery-r1-rvj5wij6",
+  "rootExistsAfterCleanup": false,
+  "removedFileCount": 37,
+  "removedLogicalBytes": 138884,
+  "diskFreeBeforeBytes": 74547200000,
+  "diskFreeAfterBytes": 74547200000,
+  "preservedEvidenceDirectory": "/Users/guo.xu/Documents/code/games/xbxrc/dev-docs/validation/2026-12-03-pc-audio-buffer-recovery",
+  "preservedFrozenTrace": "dev-docs/validation/2026-12-03-pc-log-review-1796265975622/trace.jsonl.gz",
+  "processCompletionEvidence": "已知测试、格式与类型检查会话全部完成后清理。"
+}

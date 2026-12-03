@@ -1,0 +1,56 @@
+{
+  "temporaryRoot": "/private/tmp/xbxrc-pc-log-review-1796265975622-r1-nmt3s7yn",
+  "source": "/Users/guo.xu/Documents/code/games/xbxrc/runtime-logs/runtime-trace-1796265975622-1.jsonl",
+  "snapshot": "/private/tmp/xbxrc-pc-log-review-1796265975622-r1-nmt3s7yn/runtime-trace-1796265975622-1.jsonl",
+  "sourceSha256": "b12e2b806d4fd56a5ec02423f9f27fa74e51252650c7515a2e27ebf1b892c9cb",
+  "sourceBytes": 11271513,
+  "indexSha256": "4db1ef85d3496ca6d351ce8267b582174b745a2129df7cf0e61ae0cc8e295696",
+  "task": "2026-12-03-pc-log-review-1796265975622",
+  "date": "2026-12-03",
+  "evidenceRoot": "/Users/guo.xu/Documents/code/games/xbxrc/dev-docs/validation/2026-12-03-pc-log-review-1796265975622",
+  "analysisCommands": [
+    {
+      "script": "summarize_runtime_trace.py --json",
+      "exitCode": 0
+    },
+    {
+      "script": "trace_production_health_report.py --fail-on-gate --require-clean-ending",
+      "exitCode": 2,
+      "meaning": "Cloud network/supply failures; Home continuous production segment 58.499s below 60s"
+    },
+    {
+      "script": "trace_browser_webrtc_behavior_report.py --require-stability",
+      "exitCode": 2,
+      "meaning": "consumes same production gate"
+    },
+    {
+      "script": "trace_receive_feedback_report.py",
+      "exitCode": 0,
+      "meaning": "Browser Native ReferenceChain unsupported; empty evidence does not prove recovery acceptance"
+    }
+  ],
+  "temporaryCreated": [
+    "/private/tmp/xbxrc-pc-log-review-1796265975622-r1-nmt3s7yn"
+  ],
+  "preserved": [
+    "original runtime trace",
+    "compressed snapshot",
+    "final analysis summaries",
+    "existing caches and other task artifacts"
+  ],
+  "evidenceSha256": {
+    "receive-feedback.json": "e634ea857817a8672df74e57732bf6eb8126a9727fec9469a6f76ac417c9c895",
+    "freeze-windows.json": "a05a2d28dbfb772e2e58b95d25dc4c7ec71517806c44e85c893264f84a96d9fb",
+    "checks.json": "b306d7a55556d7ecf0eeb8bcf18d9a045177fb7d0844de132e856e6bd3f71d3a",
+    "README.md": "f68c25b76ede664c112cca571a42e8fc5d8fca85d0f30243202fca45b72f9a90",
+    "cleanup.json": "73e58871439eabfd997182132720e4101568f8957ef6ced46d7eb7423fc28836",
+    "evidence-anchors.json": "10c417cb484c76d2cd7a81cdfe009146091328f36f428b8a0c6771cb3943ba3d",
+    "browser-behavior.json": "866f1439b58fe0e8b58c0ae4b5a9e64db58e884ab47f45907c487af3dc0102fc",
+    "production-health.json": "a12626d29ca56b4daf1e9fe4129622bbbe6b27ac7b8b56db40e1098695754e70",
+    "build-qualification.json": "962a5dede7c45bd6bb22634c2c734df537b189dec5e96d3175385e0f8924ffbe",
+    "trace.jsonl.gz": "465bb578cd020e0559a8dffe9b117d588e53150e6baf2e96763f3c98e66a1d55",
+    "facts.json": "4af3d2a8ace99521f2b719a7e56dc9b622ac50306d70fb89e604a7fcf2680325",
+    "trace-summary.json": "43c169fed45018fc1c75e0fe7148b9876bcadd0838ad79a7b7edd4d0820a3270",
+    "normalized-segments.json": "8dab5c0896fa3d6b0887dc20d48518bcb94eff24ff970d68c2a1d298e0476f6d"
+  }
+}

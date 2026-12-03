@@ -22,9 +22,18 @@ pub struct PersonalContext {
     pub claims: WebTokenClaims,
     pub account_id: String,
     pub target_id: String,
+    pub language: String,
     runtime_trace: RuntimeTraceRecorderRef,
 }
 impl PersonalContext {
+    pub fn with_language(mut self, language: impl Into<String>) -> Self {
+        let language = language.into();
+        let trimmed = language.trim();
+        if !trimmed.is_empty() {
+            self.language = trimmed.to_string();
+        }
+        self
+    }
     async fn request<T>(
         &self,
         operation: &'static str,
@@ -91,14 +100,17 @@ impl PersonalService {
             claims,
             account_id,
             target_id,
+            language: "en-US".to_string(),
             runtime_trace,
         })
     }
     pub async fn account(ctx: &PersonalContext) -> Result<DataPersonalAccount, WebApiError> {
         let c = &ctx.claims;
         let profile_api = ProfileApi::new(c.uhs.clone(), c.user_token.clone());
-        let people_api = PeopleApi::new(c.uhs.clone(), c.user_token.clone());
-        let presence_api = UserPresenceApi::new(c.uhs.clone(), c.user_token.clone());
+        let people_api =
+            PeopleApi::new(c.uhs.clone(), c.user_token.clone()).with_accept_language(&ctx.language);
+        let presence_api = UserPresenceApi::new(c.uhs.clone(), c.user_token.clone())
+            .with_accept_language(&ctx.language);
         let own = ctx.target_id == ctx.account_id;
         let (profile, friends, presence) = tokio::join!(
             ctx.request("accountProfile", profile_api.get_user(&ctx.target_id)),
@@ -186,7 +198,8 @@ impl PersonalService {
         ctx: &PersonalContext,
         title: &str,
     ) -> Result<Option<LibraryGame>, WebApiError> {
-        let api = TitleHubApi::new(ctx.claims.uhs.clone(), ctx.claims.user_token.clone());
+        let api = TitleHubApi::new(ctx.claims.uhs.clone(), ctx.claims.user_token.clone())
+            .with_accept_language(&ctx.language);
         let v = ctx
             .request("titleDetail", api.get_title_detail(&ctx.target_id, title))
             .await?;
@@ -196,7 +209,8 @@ impl PersonalService {
         ctx: &PersonalContext,
         continuation: Option<&str>,
     ) -> Result<LibraryPage<LibraryGame>, WebApiError> {
-        let api = TitleHubApi::new(ctx.claims.uhs.clone(), ctx.claims.user_token.clone());
+        let api = TitleHubApi::new(ctx.claims.uhs.clone(), ctx.claims.user_token.clone())
+            .with_accept_language(&ctx.language);
         let v = ctx
             .request(
                 "titleHistory",
@@ -298,7 +312,8 @@ impl PersonalService {
         if id.trim().is_empty() {
             return Err(WebApiError::parse("主机标识暂不可用"));
         }
-        let api = SmartglassApi::new(ctx.claims.uhs.clone(), ctx.claims.user_token.clone());
+        let api = SmartglassApi::new(ctx.claims.uhs.clone(), ctx.claims.user_token.clone())
+            .with_accept_language(&scope.language);
         let (games, storage, status) = tokio::join!(
             ctx.request("installedGames", api.get_installed_apps(id)),
             ctx.request("consoleStorage", api.get_storage_devices(id)),
@@ -398,11 +413,9 @@ impl PersonalService {
         let page = ctx
             .request(
                 "mediaSearch",
-                MediaApi::new(ctx.claims.uhs.clone(), ctx.claims.user_token.clone()).search(
-                    &ctx.target_id,
-                    kind,
-                    continuation,
-                ),
+                MediaApi::new(ctx.claims.uhs.clone(), ctx.claims.user_token.clone())
+                    .with_accept_language(&ctx.language)
+                    .search(&ctx.target_id, kind, continuation),
             )
             .await?;
         ctx.record_parsed("mediaSearch", serde_json::json!({
@@ -507,6 +520,9 @@ fn apply_installed_artwork(
         else {
             continue;
         };
+        if !product.name.trim().is_empty() {
+            game.name = product.name.clone();
+        }
         game.artwork_url = [
             product.tile_image_url.as_str(),
             product.poster_image_url.as_str(),
@@ -642,6 +658,7 @@ mod tests {
             },
             account_id: "private-account".into(),
             target_id: "private-target".into(),
+            language: "en-US".into(),
             runtime_trace: recorder,
         }
     }
@@ -861,5 +878,14 @@ mod tests {
         assert!(games[1].artwork_url.is_none());
         assert!(games[2].artwork_url.is_none());
         assert_eq!(games[1].name, "Two");
+        let localized = HashMap::from([(
+            "PRODUCT-B".into(),
+            CloudCatalogBaseEntry {
+                name: "双人成行".into(),
+                ..Default::default()
+            },
+        )]);
+        apply_installed_artwork(&mut games, &localized);
+        assert_eq!(games[1].name, "双人成行");
     }
 }

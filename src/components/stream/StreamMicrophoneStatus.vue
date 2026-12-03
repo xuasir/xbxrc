@@ -60,9 +60,10 @@ const sourceLabel = computed(() =>
   gap: 8px;
   min-height: 32px;
   padding: 6px 12px;
-  background: var(--ui-scrim-bg);
+  background: var(--ui-surface-overlay);
   border: 1px solid var(--ui-border-subtle);
   border-radius: 999px;
+  box-shadow: var(--ui-shadow-floating);
   color: var(--ui-page-text);
   pointer-events: none;
 }

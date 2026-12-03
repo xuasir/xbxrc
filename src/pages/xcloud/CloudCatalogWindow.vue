@@ -18,7 +18,7 @@ const props = withDefaults(defineProps<{
   waitProduct: string
   waitMeta: string
 }>(), { horizontal: false, columns: 6 })
-const emit = defineEmits<{ select: [title: CloudTitle], play: [title: CloudTitle], favorite: [title: CloudTitle], demand: [ids: string[]] }>()
+const emit = defineEmits<{ select: [title: CloudTitle], play: [title: CloudTitle], favorite: [title: CloudTitle], demand: [ids: string[]], hover: [title: CloudTitle], leave: [] }>()
 const root = ref<HTMLElement | null>(null)
 const measureRef = ref<HTMLElement | null>(null)
 const size = ref(180)
@@ -232,7 +232,7 @@ defineExpose({ reveal, activateAnchor, measure })
 <template>
   <div ref="root" class="cloud-catalog-window" :class="{ 'cloud-catalog-window--horizontal': horizontal }" :style="windowStyle" :data-cloud-window="sectionId" :data-cloud-columns="columns" :data-cloud-total="titles.length">
     <span v-if="horizontal" ref="measureRef" class="cloud-catalog-window__measure" aria-hidden="true" />
-    <CloudCatalogCard v-for="card in cards" :key="card.title.productId" :style="card.style" class="cloud-catalog-window__card" :title="card.title" :section="nodeSection" :image-size="size" :favorite="favoriteIds.has(card.title.productId)" :available="availableIds.has(card.title.productId)" :play-busy="startingProduct === card.title.productId" :meta="waitProduct === card.title.productId ? waitMeta : ''" @select="emit('select', $event)" @play="emit('play', $event)" @favorite="emit('favorite', $event)" />
+    <CloudCatalogCard v-for="card in cards" :key="card.title.productId" :style="card.style" class="cloud-catalog-window__card" :title="card.title" :section="nodeSection" :image-size="size" :favorite="favoriteIds.has(card.title.productId)" :available="availableIds.has(card.title.productId)" :play-busy="startingProduct === card.title.productId" :meta="waitProduct === card.title.productId ? waitMeta : ''" @select="emit('select', $event)" @play="emit('play', $event)" @favorite="emit('favorite', $event)" @hover="emit('hover', $event)" @leave="emit('leave')" />
   </div>
 </template>
 

@@ -161,8 +161,8 @@ async function confirmed() {
 <style scoped src="../../components/settings/setting-layout.css"></style>
 
 <style scoped>
-.setting-app-update { padding: var(--ui-settings-focus-safe) var(--ui-settings-side-padding) var(--ui-settings-focus-tail); }
-.setting-app-update__card { display: flex; flex-direction: column; gap: var(--ui-space-lg); padding: var(--ui-space-lg); border-radius: var(--ui-radius-md); background: var(--ui-settings-item-bg); }
+.setting-app-update { width: 100%; max-width: var(--ui-settings-list-max-width); padding: var(--ui-settings-focus-safe) var(--ui-settings-side-padding) var(--ui-settings-focus-tail); }
+.setting-app-update__card { display: flex; flex-direction: column; gap: var(--ui-space-lg); padding: 18px 20px; border: 1px solid var(--ui-border-subtle); border-radius: var(--ui-radius-panel); background: var(--ui-material-glass); box-shadow: inset 0 1px 0 var(--ui-material-edge), var(--ui-shadow-low); }
 .setting-app-update__identity { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--ui-space-sm) var(--ui-space-lg); }
 .setting-app-update__channel, .setting-app-update__result { display: grid; gap: var(--ui-space-sm); min-width: 0; }
 .setting-app-update__channel :deep(.setting-inline-select) { padding: 0; }

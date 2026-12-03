@@ -20,6 +20,7 @@ interface ConsoleStatusCardProps {
   imageSrc: string
   imageAlt?: string
   ariaLabel?: string
+  powerState?: 'on' | 'standby' | 'off' | 'unknown'
   neighbors?: SpatialNavNeighbors
   index?: SpatialNavNodeIndex
   disabled?: boolean
@@ -30,13 +31,13 @@ interface ConsoleStatusCardProps {
 const props = withDefaults(defineProps<ConsoleStatusCardProps>(), {
   imageAlt: '',
   ariaLabel: '',
+  powerState: 'unknown',
   neighbors: undefined,
   index: undefined,
   disabled: false,
   selected: false,
   onClick: undefined,
 })
-
 // 统一生成可读的无障碍文案，避免页面每次重复拼接。
 const resolvedAriaLabel = computed(() => {
   return props.ariaLabel || `${props.title}. ${props.status}. ${props.description}.`
@@ -61,7 +62,7 @@ const resolvedAriaLabel = computed(() => {
 
     <span class="console-status-card__body">
       <span class="console-status-card__title">{{ props.title }}</span>
-      <span class="console-status-card__status">{{ props.status }}</span>
+      <span class="console-status-card__status" :data-power="props.powerState">{{ props.status }}</span>
       <span class="console-status-card__description">{{ props.description }}</span>
     </span>
   </Focusable>
@@ -77,6 +78,8 @@ const resolvedAriaLabel = computed(() => {
 .console-status-card__image { display: block; width: 100%; height: 100%; object-fit: contain; }
 .console-status-card__body { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }
 .console-status-card__title { font-size: 16px; line-height: 20px; font-weight: 500; overflow-wrap: anywhere; }
-.console-status-card__status, .console-status-card__description { font-size: 12px; line-height: 18px; color: var(--color-text-secondary); }
-.console-status-card__description { display: none; }
+.console-status-card__status { display: flex; align-items: center; gap: 6px; font-size: 12px; line-height: 18px; color: var(--color-text-secondary); }
+.console-status-card__status::before { content: ''; width: 6px; height: 6px; flex-shrink: 0; border-radius: 50%; background: var(--color-text-tertiary); }
+.console-status-card__status[data-power='on']::before, .console-status-card__status[data-power='standby']::before { background: var(--ui-status-positive); }
+.console-status-card__description { font-size: 12px; line-height: 16px; color: var(--color-text-tertiary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 </style>

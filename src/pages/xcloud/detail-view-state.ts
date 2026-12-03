@@ -16,3 +16,6 @@ export function cloudDetailView(key: string): DetailViewState | undefined {
   }
   return value
 }
+export function clearCloudDetailViews(): void {
+  views.clear()
+}

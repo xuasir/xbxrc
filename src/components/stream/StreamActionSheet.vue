@@ -7,6 +7,8 @@ import { Focusable, FocusScope } from '@/navigation/core/vue'
 interface StreamActionItem {
   id: string
   label: string
+  value?: string
+  dividerBefore?: boolean
   danger?: boolean
   disabled?: boolean
   busy?: boolean
@@ -102,21 +104,23 @@ onBeforeUnmount(() => {
           </p>
 
           <div class="stream-action-sheet__list" data-nav-scroll-container>
-            <Focusable
-              v-for="item in props.items"
-              :id="item.id"
-              :key="item.id"
-              as="button"
-              type="button"
-              class="stream-action-sheet__item"
-              :class="{ 'stream-action-sheet__item--danger': item.danger }"
-              :disabled="item.disabled"
-              :busy="item.busy"
-              :on-back="handleClose"
-              @click="handleSelect(item.id)"
-            >
-              <span class="stream-action-sheet__item-label">{{ item.label }}</span>
-            </Focusable>
+            <template v-for="item in props.items" :key="item.id">
+              <div v-if="item.dividerBefore" class="stream-action-sheet__divider" aria-hidden="true" />
+              <Focusable
+                :id="item.id"
+                as="button"
+                type="button"
+                class="stream-action-sheet__item"
+                :class="{ 'stream-action-sheet__item--danger': item.danger }"
+                :disabled="item.disabled"
+                :busy="item.busy"
+                :on-back="handleClose"
+                @click="handleSelect(item.id)"
+              >
+                <span class="stream-action-sheet__item-label">{{ item.label }}</span>
+                <span v-if="item.value" class="stream-action-sheet__item-value">{{ item.value }}</span>
+              </Focusable>
+            </template>
           </div>
         </FocusScope>
       </div>
@@ -158,10 +162,12 @@ onBeforeUnmount(() => {
   background: var(--ui-surface-overlay);
   border: 1px solid var(--ui-border-subtle);
   border-radius: var(--ui-radius-panel);
+  box-shadow: var(--ui-shadow-overlay);
   display: flex;
   flex-direction: column;
   color: var(--ui-page-text);
   overflow: hidden;
+  --color-focus-bg-strong: var(--ui-material-selected);
 }
 
 .stream-action-sheet__header {
@@ -201,10 +207,18 @@ onBeforeUnmount(() => {
   display: none;
 }
 
+.stream-action-sheet__divider {
+  height: 1px;
+  margin: 4px 12px;
+  background: var(--ui-border-subtle);
+  flex-shrink: 0;
+}
+
 .stream-action-sheet__item {
   width: 100%;
   min-height: 52px;
   padding: 12px 16px;
+  gap: 12px;
   border: 1px solid transparent;
   border-radius: var(--ui-radius-md);
   background: transparent;
@@ -223,6 +237,18 @@ onBeforeUnmount(() => {
   letter-spacing: -0.01em;
 }
 
+.stream-action-sheet__item-value {
+  flex: 0 0 auto;
+  max-width: 44%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  font-weight: var(--ui-font-weight-medium);
+  font-variant-numeric: tabular-nums;
+  color: var(--ui-page-text-soft);
+}
+
 .stream-action-sheet__item:hover:not(:disabled) {
   background: var(--ui-material-hover);
 }
@@ -234,12 +260,21 @@ onBeforeUnmount(() => {
   z-index: 10;
 }
 
+.stream-action-sheet__item[data-focused='true'] .stream-action-sheet__item-value {
+  color: var(--ui-focus-text);
+}
+
 .stream-action-sheet__item--danger {
   color: var(--ui-status-danger);
 }
-
+.stream-action-sheet__item--danger:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--ui-status-danger) 10%, transparent);
+}
 .stream-action-sheet__item--danger[data-focused='true'] {
   background: var(--ui-status-danger);
+  color: var(--brand-on-primary);
+}
+.stream-action-sheet__item--danger[data-focused='true'] .stream-action-sheet__item-value {
   color: var(--brand-on-primary);
 }
 

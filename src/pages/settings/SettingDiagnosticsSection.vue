@@ -230,11 +230,11 @@ function operation(record: DiagnosticRecord) {
 <style scoped src="../../components/settings/setting-layout.css"></style>
 
 <style scoped>
-.diagnostic-panel { display: grid; gap: var(--ui-space-lg); padding: var(--ui-settings-focus-safe) var(--ui-settings-side-padding) var(--ui-settings-focus-tail); }
-.diagnostic-panel__mode-row { display: grid; gap: var(--ui-space-sm); min-width: 0; }
+.diagnostic-panel { display: grid; gap: var(--ui-space-lg); width: 100%; max-width: var(--ui-settings-list-max-width); padding: var(--ui-settings-focus-safe) var(--ui-settings-side-padding) var(--ui-settings-focus-tail); }
+.diagnostic-panel__mode-row { display: grid; gap: var(--ui-space-sm); padding: 16px 18px; border: 1px solid var(--ui-border-subtle); border-radius: var(--ui-radius-panel); background: var(--ui-material-glass); box-shadow: inset 0 1px 0 var(--ui-material-edge), var(--ui-shadow-low); min-width: 0; }
 .diagnostic-panel__heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--ui-space-md); }
 .diagnostic-panel h2, .diagnostic-panel h3 { margin: 0; font-size: var(--ui-settings-row-label-size); color: var(--color-text-primary); }
-.diagnostic-panel__copy { margin: 0; font-size: var(--ui-settings-row-description-size); line-height: var(--ui-line-height-relaxed); color: var(--color-text-secondary); }
+.diagnostic-panel__copy { margin: 0; font-size: var(--ui-settings-row-description-size); line-height: var(--ui-line-height-relaxed); color: var(--color-text-secondary); max-width: 60ch; }
 .diagnostic-panel__controls { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-space-md); }
 .diagnostic-panel__status { flex: 1 1 180px; margin: 0; color: var(--color-text-secondary); font-size: var(--ui-settings-row-description-size); }
 .diagnostic-panel__controls .setting-panel__actions { margin: 0; }

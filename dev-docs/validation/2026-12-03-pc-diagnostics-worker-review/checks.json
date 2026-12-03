@@ -1,0 +1,28 @@
+{
+  "status": "PASS",
+  "checks": {
+    "frozenStreamSha256Matches": true,
+    "streamRowCountAndSchema": true,
+    "streamSeqStrictlyIncreasing": true,
+    "latestUiFrozenPrefixMatches": true,
+    "latestUiHasOnlyUiEvents": true,
+    "reusedEvidenceHashesMatch": true,
+    "rawAnchorsMatch": true,
+    "renderTerminalCountersMatch": true,
+    "meanCostFormulaMatches": true,
+    "traceDrainAndQualityHealthy": true,
+    "rpcCumulativeFormulaMatches": true,
+    "boundedTransportPeaks": true,
+    "stoppedMediaResourcesReleased": true,
+    "homeContinuousQualificationPending": true,
+    "trackedRuntimeSourcesUnchanged": true,
+    "gitIndexUnchanged": true,
+    "documentLinksResolve": true,
+    "documentWhitespaceClean": true,
+    "scopedDiffCheck": true
+  },
+  "protectedSourcePaths": 803,
+  "missingLinks": [],
+  "diffDiagnostics": "",
+  "verificationScope": "One targeted evidence smoke; six-dimension scripts reused; no runtime source changes."
+}

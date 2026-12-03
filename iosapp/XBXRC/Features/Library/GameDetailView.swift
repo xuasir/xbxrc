@@ -11,9 +11,8 @@ struct GameDetailView: View {
   @Environment(\.locale) private var locale
   private let initialGame: CloudLibraryGame
   var onPlay: ((String) -> Void)?
-  @State private var selectedScreenshot: CloudScreenshotItem?
+  @State private var selectedScreenshotIndex: CloudScreenshotSelection?
   @State private var descriptionExpanded = false
-
   init(game: CloudLibraryGame, onPlay: ((String) -> Void)? = nil) {
     initialGame = game
     self.onPlay = onPlay
@@ -60,14 +59,16 @@ struct GameDetailView: View {
   }
 
   var body: some View {
-    AppPageScroll(bottomClearance: playBarHeight + 16) {
-      VStack(alignment: .leading, spacing: 32) {
+    AppPageScroll(bottomClearance: playBarHeight + 24) {
+      VStack(alignment: .leading, spacing: 28) {
         AppAccountRequestNotice()
         header
-        touchLayoutsSection
-        personalSection
-        productSection
+        // 按用户决策顺序排布：先了解游戏内容与截图，再看发行事实、个人记录与触控布局。
+        aboutSection
         screenshots
+        releaseSection
+        if showsPersonalSection { personalSection }
+        touchLayoutsSection
         languages
         accessibility
       }
@@ -91,19 +92,22 @@ struct GameDetailView: View {
         } action: {
           playBarHeight = $0
         }
-        .padding(.bottom, navigationInset)
+        .padding(.bottom, navigationInset + 12)
     }
     .toolbar {
       ToolbarItem(placement: .topBarTrailing) {
+        let isFavorited = favorites.productIDs.contains(game.productID)
         Button {
           favorites.toggle(game)
         } label: {
-          AppIconView(
-            .star, size: 22, selected: favorites.productIDs.contains(game.productID)
-          )
-          .foregroundStyle(AppThemePalette.textPrimary)
-        }.accessibilityLabel(
-          favorites.productIDs.contains(game.productID) ? "移除收藏" : "收藏游戏")
+          AppIconView(.star, size: 22, selected: isFavorited)
+            .foregroundStyle(
+              isFavorited ? AppThemePalette.brandAccent : AppThemePalette.textPrimary)
+            .frame(width: 44, height: 44)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(isFavorited ? "移除收藏" : "收藏游戏")
       }.sharedBackgroundVisibility(.hidden)
       ToolbarItem(placement: .topBarTrailing) {
         Menu {
@@ -115,7 +119,11 @@ struct GameDetailView: View {
             Task { await load(refresh: true) }
           }
         } label: {
-          AppIconView(.sliders, size: 22).foregroundStyle(AppThemePalette.textPrimary)
+          Image(systemName: "ellipsis")
+            .font(.system(size: 18, weight: .semibold))
+            .foregroundStyle(AppThemePalette.textPrimary)
+            .frame(width: 44, height: 44)
+            .contentShape(Rectangle())
         }
         .accessibilityLabel("游戏操作")
       }.sharedBackgroundVisibility(.hidden)
@@ -128,44 +136,74 @@ struct GameDetailView: View {
       await load(refresh: false)
     }
     .appRefreshable { await load(refresh: true) }
-    .sheet(item: $selectedScreenshot) { screenshot in
-      NavigationStack { CloudScreenshotPreview(url: screenshot.url) }
-        .presentationDragIndicator(.visible)
+    .navigationDestination(item: $selectedScreenshotIndex) { selection in
+      CloudScreenshotPreview(
+        screenshots: detail?.screenshots ?? [selection.url],
+        initialIndex: selection.index)
     }
-    .onChange(of: authStore.ownerGeneration) { _, _ in selectedScreenshot = nil }
+    .onChange(of: authStore.ownerGeneration) { _, _ in selectedScreenshotIndex = nil }
   }
 
   private var header: some View {
-    HStack(alignment: .bottom, spacing: 16) {
-      CloudGameRemoteImage(
-        candidates: coverCandidates, contentMode: .fill,
-        onSuccess: { cloudStore.recordSuccessfulImage(productID: game.productID, url: $0) }
-      )
-      .frame(width: 80, height: 80).clipped()
-      .clipShape(RoundedRectangle(cornerRadius: 8))
-      .accessibilityHidden(true)
-      .accessibilityIdentifier("cloud-detail-cover")
-      VStack(alignment: .leading, spacing: 8) {
-        Text(detail?.name ?? game.name).appFont(.hero, weight: .semibold)
-        Text(detail?.publisherName ?? game.publisherName).appFont(.caption).foregroundStyle(
-          AppThemePalette.textSecondary)
-        if favorites.pinnedIDs.contains(game.productID) {
-          Label("已置顶", systemImage: "pin.fill").appFont(.caption).foregroundStyle(
-            AppThemePalette.brand)
+    VStack(alignment: .leading, spacing: 14) {
+      HStack(alignment: .bottom, spacing: 16) {
+        CloudGameRemoteImage(
+          candidates: coverCandidates, contentMode: .fill,
+          onSuccess: { cloudStore.recordSuccessfulImage(productID: game.productID, url: $0) }
+        )
+        .frame(width: 84, height: 84).clipped()
+        .clipShape(RoundedRectangle(cornerRadius: 8))
+        .overlay {
+          RoundedRectangle(cornerRadius: 8).strokeBorder(AppThemePalette.border, lineWidth: 1)
         }
-        AppWrappingLayout(spacing: 12, lineSpacing: 4) {
-          Label("云游戏", systemImage: "cloud")
-          if game.supportedInputTypes.contains(where: {
-            $0.localizedCaseInsensitiveContains("touch")
-          }) {
-            Label("官方触控", systemImage: "hand.tap")
+        .accessibilityHidden(true)
+        .accessibilityIdentifier("cloud-detail-cover")
+        VStack(alignment: .leading, spacing: 6) {
+          AppEyebrow(text: "Xbox 云游戏")
+          Text(detail?.name ?? game.name).appFont(.hero, weight: .bold)
+            .foregroundStyle(AppThemePalette.textPrimary)
+          Text(detail?.publisherName ?? game.publisherName).appFont(.caption).foregroundStyle(
+            AppThemePalette.textSecondary)
+          if favorites.pinnedIDs.contains(game.productID) {
+            Label("已置顶", systemImage: "pin.fill").appFont(.caption, weight: .medium)
+              .foregroundStyle(AppThemePalette.brandAccent)
           }
-          if game.supportedInputTypes.contains(where: {
-            ["controller", "gamepad"].contains($0.lowercased())
-          }) {
-            Label("手柄", systemImage: "gamecontroller")
+        }
+      }
+      AppWrappingLayout(spacing: 12, lineSpacing: 4) {
+        Label("手柄", systemImage: "gamecontroller")
+        if game.supportedInputTypes.contains(where: {
+          $0.localizedCaseInsensitiveContains("touch")
+        }) {
+          Label("官方触控", systemImage: "hand.tap")
+        }
+        if game.supportedInputTypes.contains(where: {
+          let lowered = $0.lowercased()
+          return lowered.contains("mouse") || lowered.contains("keyboard") || lowered.contains("mnk")
+        }) {
+          Label("键鼠", systemImage: "keyboard")
+        }
+      }.appFont(.caption).foregroundStyle(AppThemePalette.textSecondary)
+      let rating = detail?.rating ?? ""
+      let heroChips =
+        Array((detail?.categories ?? game.categories).prefix(3))
+        + (rating.isEmpty ? [] : [rating])
+      if !heroChips.isEmpty {
+        AppWrappingLayout(spacing: 6, lineSpacing: 6) {
+          ForEach(Array(heroChips.enumerated()), id: \.offset) { _, chip in
+            Text(chip)
+              .appFont(.caption)
+              .foregroundStyle(AppThemePalette.textSecondary)
+              .padding(.horizontal, 8)
+              .padding(.vertical, 4)
+              .background(AppThemePalette.filterTrack, in: RoundedRectangle(cornerRadius: 6))
+              .overlay {
+                RoundedRectangle(cornerRadius: 6)
+                  .strokeBorder(AppThemePalette.border, lineWidth: 1)
+              }
           }
-        }.appFont(.caption).foregroundStyle(AppThemePalette.textSecondary)
+        }
+        .accessibilityIdentifier("cloud-detail-chips")
       }
     }
     .frame(
@@ -197,25 +235,42 @@ struct GameDetailView: View {
   private var personalLastPlayed: Date? {
     recordState.hasSnapshot ? recordState.value?.lastPlayedAt : game.lastPlayedAt
   }
+  private var showsPersonalSection: Bool {
+    game.xboxTitleID != nil || personalPlaytime != nil || personalProgress != nil
+      || personalLastPlayed != nil
+  }
   private var personalSection: some View {
-    VStack(alignment: .leading, spacing: 16) {
+    let hasPersonalFacts =
+      personalPlaytime != nil || personalProgress != nil || personalLastPlayed != nil
+    let showsPersonalSkeleton =
+      game.xboxTitleID != nil && !hasPersonalFacts && !recordState.hasSnapshot
+      && recordState.failure == nil && recordState.isRefreshing
+    return VStack(alignment: .leading, spacing: 16) {
       Text("我的游戏记录").appFont(.section, weight: .semibold)
-      AppSectionRequestState(
-        title: "我的游戏记录", status: recordState.requestStatus, identifier: "cloud-record"
-      ) {
-        if let title = game.xboxTitleID {
-          await dataStore.loadLibraryGame(titleID: title, refresh: true)
-        }
-      }
-      AppSectionRequestState(
-        title: "游玩时长", status: recordTimeState.requestStatus,
-        identifier: "cloud-record-time"
-      ) {
-        if let title = game.xboxTitleID {
-          await dataStore.loadPlayerPlaytime(titleID: title, refresh: true)
-        }
-      }
-      if recordState.hasSnapshot, recordState.value == nil, recordState.failure == nil {
+      // 冷加载由局部骨架承接，已有快照的增量刷新静默不插行，失败按源保留独立重试。
+      AppGroupedRequestState(items: [
+        AppRequestSourceItem(
+          title: "我的游戏记录", status: recordState.requestStatus, identifier: "cloud-record",
+          silentLoading: showsPersonalSkeleton || hasPersonalFacts,
+          action: {
+            if let title = game.xboxTitleID {
+              await dataStore.loadLibraryGame(titleID: title, refresh: true)
+            }
+          }),
+        AppRequestSourceItem(
+          title: "游玩时长", status: recordTimeState.requestStatus,
+          identifier: "cloud-record-time",
+          silentLoading: true,
+          action: {
+            if let title = game.xboxTitleID {
+              await dataStore.loadPlayerPlaytime(titleID: title, refresh: true)
+            }
+          }),
+      ])
+      if showsPersonalSkeleton {
+        AppTextBlockSkeleton(
+          lines: 2, accessibilityLabel: appLocalizedString("正在载入游玩记录", locale: locale))
+      } else if recordState.hasSnapshot, recordState.value == nil, recordState.failure == nil {
         Text("暂无此游戏的游玩记录").appFont(.caption).foregroundStyle(AppThemePalette.textSecondary)
       }
       if personalPlaytime != nil || personalProgress != nil || personalLastPlayed != nil {
@@ -233,54 +288,81 @@ struct GameDetailView: View {
         }
         if let date = personalLastPlayed {
           Text(
-            "上次游玩 · \(date.formatted(Date.FormatStyle(date: .abbreviated, time: .omitted).locale(locale)))"
+            "\(appLocalizedString("上次游玩", locale: locale)) · \(date.formatted(Date.FormatStyle(date: .abbreviated, time: .omitted).locale(locale)))"
           )
           .appFont(.caption).foregroundStyle(AppThemePalette.textSecondary)
         }
       }
       if let personalGame {
-        NavigationLink {
-          PersonalGameDetailView(game: personalGame, section: .achievements)
-        } label: {
-          HStack(spacing: 12) {
-            AppIconView(.trophy).foregroundStyle(AppThemePalette.brand)
-            VStack(alignment: .leading, spacing: 4) {
-              Text("成就、相册与统计").appFont(.body, weight: .semibold)
-              Text("查看我的游戏资料与解锁进度").appFont(.caption)
-                .foregroundStyle(AppThemePalette.textSecondary)
-            }
-            Spacer(minLength: 8)
-            AppIconView(.chevron, size: 16).foregroundStyle(AppThemePalette.brand)
-          }.padding(12).frame(minHeight: 44).contentShape(Rectangle())
-            .appSurface(radius: AppLayoutPolicy.cardRadius)
-        }.buttonStyle(.plain)
+        VStack(spacing: 10) {
+          NavigationLink {
+            PersonalGameDetailView(game: personalGame, section: .achievements)
+          } label: {
+            HStack(spacing: 12) {
+              AppIconView(.trophy).foregroundStyle(AppThemePalette.brandAccent)
+              VStack(alignment: .leading, spacing: 4) {
+                Text("成就与游玩统计").appFont(.body, weight: .semibold)
+                Text("查看我的解锁进度与游玩数据").appFont(.caption)
+                  .foregroundStyle(AppThemePalette.textSecondary)
+              }
+              Spacer(minLength: 8)
+              AppIconView(.chevron, size: 16).foregroundStyle(AppThemePalette.textSecondary)
+            }.padding(12).frame(minHeight: 44).contentShape(Rectangle())
+              .appSurface(radius: AppLayoutPolicy.cardRadius)
+          }.buttonStyle(.plain)
+          NavigationLink {
+            PersonalGameDetailView(game: personalGame, section: .album)
+          } label: {
+            HStack(spacing: 12) {
+              AppIconView(.photos).foregroundStyle(AppThemePalette.brandAccent)
+              VStack(alignment: .leading, spacing: 4) {
+                Text("Xbox 相册").appFont(.body, weight: .semibold)
+                Text("查看此游戏的截图与录制片段").appFont(.caption)
+                  .foregroundStyle(AppThemePalette.textSecondary)
+              }
+              Spacer(minLength: 8)
+              AppIconView(.chevron, size: 16).foregroundStyle(AppThemePalette.textSecondary)
+            }.padding(12).frame(minHeight: 44).contentShape(Rectangle())
+              .appSurface(radius: AppLayoutPolicy.cardRadius)
+          }.buttonStyle(.plain)
+        }
       }
     }
   }
 
-  private var productSection: some View {
-    VStack(alignment: .leading, spacing: 24) {
-      let description = detail?.description ?? game.description
-      VStack(alignment: .leading, spacing: 8) {
-        HStack(alignment: .firstTextBaseline) {
-          Text("关于游戏").appFont(.section, weight: .semibold)
-
-          Spacer(minLength: 8)
-          if description.count > 140 {
-            descriptionToggle
-          }
-        }
-        AppSectionRequestState(
-          title: "游戏资料", status: detailState.requestStatus,
-          identifier: "cloud-product"
-        ) {
-          await cloudStore.loadProductDetail(productID: game.productID, refresh: true)
-        }
-        if !description.isEmpty {
-          Text(description).appFont(.body).fixedSize(horizontal: false, vertical: true)
-            .lineLimit(descriptionExpanded || description.count <= 140 ? nil : 3)
+  private var aboutSection: some View {
+    let description = detail?.description ?? game.description
+    let needsCollapse = shouldCollapseDescription(description)
+    let showsAboutSkeleton =
+      description.isEmpty && detailState.failure == nil
+      && (detailState.phase == .idle || detailState.phase == .loading)
+    return VStack(alignment: .leading, spacing: 8) {
+      HStack(alignment: .firstTextBaseline) {
+        Text("关于游戏").appFont(.section, weight: .semibold)
+        Spacer(minLength: 8)
+        if needsCollapse {
+          descriptionToggle
         }
       }
+      AppSectionRequestState(
+        title: "游戏资料", status: detailState.requestStatus,
+        identifier: "cloud-product",
+        silentLoading: showsAboutSkeleton || !description.isEmpty
+      ) {
+        await cloudStore.loadProductDetail(productID: game.productID, refresh: true)
+      }
+      if showsAboutSkeleton {
+        AppTextBlockSkeleton(
+          lines: 3, accessibilityLabel: appLocalizedString("正在载入游戏资料", locale: locale))
+      } else if !description.isEmpty {
+        Text(description).appFont(.body).fixedSize(horizontal: false, vertical: true)
+          .lineLimit(descriptionExpanded || !needsCollapse ? nil : 3)
+      }
+    }
+  }
+
+  private var releaseSection: some View {
+    VStack(alignment: .leading, spacing: 24) {
       VStack(alignment: .leading, spacing: 12) {
         Text("发行信息").appFont(.section, weight: .semibold)
         productFact("开发商", detail?.developer)
@@ -299,10 +381,13 @@ struct GameDetailView: View {
           AppWrappingLayout(spacing: 8, lineSpacing: 8) {
             ForEach(Array(attributes.enumerated()), id: \.offset) { _, attribute in
               Text(attribute).appFont(.caption)
+                .foregroundStyle(AppThemePalette.textSecondary)
                 .padding(.horizontal, 10).padding(.vertical, 6)
-                .background(
-                  AppThemePalette.brand.opacity(0.08),
-                  in: RoundedRectangle(cornerRadius: 6))
+                .background(AppThemePalette.filterTrack, in: RoundedRectangle(cornerRadius: 6))
+                .overlay {
+                  RoundedRectangle(cornerRadius: 6)
+                    .strokeBorder(AppThemePalette.border, lineWidth: 1)
+                }
             }
           }
         }.padding(16).frame(maxWidth: .infinity, alignment: .leading)
@@ -310,6 +395,13 @@ struct GameDetailView: View {
           .accessibilityIdentifier("cloud-features-card")
       }
     }
+  }
+  /// 按视觉宽度估算折叠阈值：中日韩字符按 2 倍宽度计，避免中英文 140 字符数不对等。
+  private func shouldCollapseDescription(_ text: String) -> Bool {
+    let visualUnits = text.unicodeScalars.reduce(0) { total, scalar in
+      total + (scalar.value > 0x2E80 ? 2 : 1)
+    }
+    return visualUnits > 220
   }
 
   private var descriptionToggle: some View {
@@ -320,7 +412,7 @@ struct GameDetailView: View {
         Text(descriptionExpanded ? "收起简介" : "展开简介")
         AppIconView(.chevron, size: 10)
           .rotationEffect(.degrees(descriptionExpanded ? -90 : 90))
-      }.appFont(.caption).foregroundStyle(AppThemePalette.brand).frame(minHeight: 44)
+      }.appFont(.caption).foregroundStyle(AppThemePalette.brandAccent).frame(minHeight: 44)
     }
     .buttonStyle(.plain).accessibilityIdentifier("cloud-description-toggle")
   }
@@ -355,22 +447,38 @@ struct GameDetailView: View {
   private var screenshots: some View {
     if let screenshots = detail?.screenshots, !screenshots.isEmpty {
       VStack(alignment: .leading, spacing: 16) {
-        Text("游戏截图").appFont(.section, weight: .semibold)
+        HStack(alignment: .firstTextBaseline) {
+          Text("游戏截图").appFont(.section, weight: .semibold)
+          Spacer(minLength: 8)
+          Text("\(screenshots.count)")
+            .appFont(.caption)
+            .monospacedDigit()
+            .foregroundStyle(AppThemePalette.textSecondary)
+        }
         ScrollView(.horizontal) {
           LazyHStack(spacing: 16) {
             ForEach(Array(screenshots.enumerated()), id: \.offset) { index, url in
               Button {
-                selectedScreenshot = CloudScreenshotItem(url: url)
+                selectedScreenshotIndex = CloudScreenshotSelection(index: index, url: url)
               } label: {
                 CloudGameRemoteImage(
                   candidates: [url], contentMode: .fill, onSuccess: { _ in }
                 )
-                .frame(width: 280, height: 158).clipped().clipShape(
-                  RoundedRectangle(cornerRadius: 8)
-                )
+                .frame(width: 280, height: 158).clipped()
+                .overlay(alignment: .bottomTrailing) {
+                  Image(systemName: "arrow.up.left.and.arrow.down.right")
+                    .font(.system(size: 11, weight: .semibold))
+                    .foregroundStyle(.white)
+                    .padding(6)
+                    .background(.black.opacity(0.55), in: RoundedRectangle(cornerRadius: 6))
+                    .padding(8)
+                    .accessibilityHidden(true)
+                }
+                .clipShape(RoundedRectangle(cornerRadius: 8))
                 .contentShape(Rectangle())
               }.buttonStyle(.plain)
-                .accessibilityLabel("查看游戏截图 \(index + 1)")
+                .accessibilityLabel(
+                  appLocalizedFormat("查看游戏截图 %lld", locale: locale, Int64(index + 1)))
                 .accessibilityIdentifier("cloud-screenshot-\(index)")
             }
           }
@@ -384,32 +492,91 @@ struct GameDetailView: View {
   @ViewBuilder
   private var languages: some View {
     if let languages = detail?.languages, !languages.isEmpty {
-      VStack(alignment: .leading, spacing: 16) {
+      let sorted = CloudLanguageSupportSorter.sort(
+        languages,
+        preferredGameLocale: settings.preferredGameLocale,
+        appLocale: locale
+      )
+      let primary = Array(sorted.prefix(4))
+      let remaining = Array(sorted.dropFirst(4))
+      VStack(alignment: .leading, spacing: 12) {
         Text("语言支持").appFont(.section, weight: .semibold)
-        ForEach(languages.sorted { $0.locale < $1.locale }) { language in
-          VStack(alignment: .leading, spacing: 6) {
-            Text(
-              locale.localizedString(forIdentifier: language.locale)
-                ?? language.locale
-            )
-            .appFont(.body, weight: .semibold)
-            AppWrappingLayout(spacing: 16, lineSpacing: 4) {
-              productFact(
-                "界面",
-                appLocalizedString(supportText(language.interface), locale: locale))
-              productFact(
-                "配音",
-                appLocalizedString(supportText(language.audio), locale: locale))
-              productFact(
-                "字幕",
-                appLocalizedString(supportText(language.subtitles), locale: locale))
+        VStack(spacing: 0) {
+          HStack(spacing: 8) {
+            Text("语言").frame(maxWidth: .infinity, alignment: .leading)
+            Text("界面").frame(width: 52, alignment: .center)
+            Text("配音").frame(width: 52, alignment: .center)
+            Text("字幕").frame(width: 52, alignment: .center)
+          }
+          .appFont(.caption, weight: .semibold)
+          .foregroundStyle(AppThemePalette.textSecondary)
+          .padding(.horizontal, 12)
+          .padding(.vertical, 8)
+          Divider().overlay(AppThemePalette.border)
+          ForEach(primary) { language in
+            languageTableRow(language)
+          }
+          if !remaining.isEmpty {
+            DisclosureGroup {
+              VStack(spacing: 0) {
+                ForEach(remaining) { language in
+                  languageTableRow(language)
+                }
+              }
+            } label: {
+              Text(
+                appLocalizedFormat("查看其余 %lld 种语言", locale: locale, Int64(remaining.count))
+              )
+              .appFont(.caption, weight: .semibold)
+              .foregroundStyle(AppThemePalette.brandAccent)
+              .padding(.vertical, 6)
             }
-          }.frame(maxWidth: .infinity, alignment: .leading)
+            .tint(AppThemePalette.brandAccent)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 6)
+            .accessibilityIdentifier("cloud-languages-more")
+          }
         }
+        .appSurface(radius: AppLayoutPolicy.cardRadius)
       }
     }
   }
 
+  private func languageTableRow(_ language: CloudLanguageSupport) -> some View {
+    VStack(spacing: 0) {
+      HStack(spacing: 8) {
+        Text(locale.localizedString(forIdentifier: language.locale) ?? language.locale)
+          .appFont(.bodySmall, weight: .medium)
+          .foregroundStyle(AppThemePalette.textPrimary)
+          .frame(maxWidth: .infinity, alignment: .leading)
+          .lineLimit(1)
+        languageCell(language.interface)
+        languageCell(language.audio)
+        languageCell(language.subtitles)
+      }
+      .padding(.horizontal, 12)
+      .padding(.vertical, 9)
+      Divider().overlay(AppThemePalette.border.opacity(0.6))
+    }
+    .accessibilityElement(children: .combine)
+  }
+
+  private func languageCell(_ value: UInt64?) -> some View {
+    Group {
+      if value == 1 {
+        Image(systemName: "checkmark")
+          .font(.system(size: 11, weight: .bold))
+          .foregroundStyle(AppThemePalette.brandAccent)
+          .accessibilityLabel(Text("支持"))
+      } else {
+        Text("—")
+          .appFont(.caption)
+          .foregroundStyle(AppThemePalette.textSecondary.opacity(0.65))
+          .accessibilityLabel(Text(LocalizedStringKey(supportText(value))))
+      }
+    }
+    .frame(width: 52, alignment: .center)
+  }
   @ViewBuilder
   private var accessibility: some View {
     if let features = detail?.accessibility, !features.isEmpty {
@@ -437,10 +604,10 @@ struct GameDetailView: View {
         playAction
       }
     }
-    .padding(12)
+    .padding(.horizontal, 12).padding(.vertical, 8)
     .frame(maxWidth: .infinity, alignment: .leading)
     .appSurface(radius: AppLayoutPolicy.cardRadius, prominent: true)
-    .padding(.horizontal, AppLayoutPolicy.pageInset).padding(.vertical, 8)
+    .padding(.horizontal, AppLayoutPolicy.pageInset).padding(.vertical, 4)
     .frame(maxWidth: AppLayoutPolicy.contentMaximumWidth, alignment: .leading)
     .frame(maxWidth: .infinity, alignment: .center)
   }
@@ -464,6 +631,27 @@ struct GameDetailView: View {
           seconds == 0
             ? appLocalizedString("当前预计可直接进入", locale: locale)
             : appLocalizedFormat("预计等待 %@", locale: locale, waitText(seconds)))
+      } else if waitState.isRefreshing {
+        Text("正在查询排队时间…")
+      } else if waitState.failure != nil {
+        HStack(spacing: 8) {
+          Text("排队时间暂不可用")
+          if let streamTitleID = game.streamTitleID {
+            Button("重试") {
+              Task {
+                await cloudStore.loadWaitTime(
+                  productID: game.productID, streamTitleID: streamTitleID, refresh: true
+                ) {
+                  try await authStore.prepareCloudAccess()
+                }
+              }
+            }
+            .appFont(.caption, weight: .semibold)
+            .foregroundStyle(AppThemePalette.brandAccent)
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("cloud-wait-retry")
+          }
+        }
       } else {
         Text("准备好就开始游玩")
       }
@@ -489,6 +677,8 @@ struct GameDetailView: View {
   }
   private func handlePlay() {
     guard canPlay else { return }
+    settings.mobile.recentCloudProductID = game.productID
+    settings.mobile.recentCloudName = detail?.name ?? game.name
     if let onPlay, let streamTitleID = game.streamTitleID {
       onPlay(streamTitleID)
     } else {
@@ -519,40 +709,161 @@ struct GameDetailView: View {
   }
 }
 
-private struct CloudScreenshotItem: Identifiable {
+private struct CloudScreenshotSelection: Identifiable, Hashable {
+  let index: Int
   let url: URL
-  var id: String { url.absoluteString }
+  var id: String { "\(index):\(url.absoluteString)" }
+}
+/// 语言支持表优先排序（对齐 PC CloudGameDetail：首选游戏语言 > 当前应用语言 > 常用中英 > 字母序）。
+enum CloudLanguageSupportSorter {
+  static func sort(
+    _ languages: [CloudLanguageSupport],
+    preferredGameLocale: String,
+    appLocale: Locale
+  ) -> [CloudLanguageSupport] {
+    let appLang = appLocale.language.languageCode?.identifier.lowercased() ?? ""
+    let fallback: [String] = appLang.hasPrefix("zh") ? ["zh-cn", "zh-tw", "en-us"] : ["en-us", "en-gb"]
+    var preferred: [String] = []
+    let normalizedPreferred = preferredGameLocale.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+    if !normalizedPreferred.isEmpty { preferred.append(normalizedPreferred) }
+    for item in fallback where !preferred.contains(item) { preferred.append(item) }
+    func priority(_ code: String) -> Int {
+      let lowered = code.lowercased()
+      if let exact = preferred.firstIndex(of: lowered) { return exact }
+      if !appLang.isEmpty && lowered.hasPrefix(appLang) { return preferred.count }
+      return preferred.count + 10
+    }
+    return languages.sorted { lhs, rhs in
+      let lp = priority(lhs.locale)
+      let rp = priority(rhs.locale)
+      if lp != rp { return lp < rp }
+      return lhs.locale < rhs.locale
+    }
+  }
 }
 
 private struct CloudScreenshotPreview: View {
-  let url: URL
+  @Environment(\.appFloatingNavigationInset) private var navigationInset
+  let screenshots: [URL]
+  @State private var currentIndex: Int
   @State private var revision = 0
+  @State private var zoomScale: CGFloat = 1
+  @State private var committedScale: CGFloat = 1
+
+  init(screenshots: [URL], initialIndex: Int) {
+    self.screenshots = screenshots
+    _currentIndex = State(initialValue: min(max(0, initialIndex), max(0, screenshots.count - 1)))
+  }
+
+  private var currentURL: URL? {
+    screenshots.indices.contains(currentIndex) ? screenshots[currentIndex] : screenshots.first
+  }
+
   var body: some View {
-    AsyncImage(url: url) { phase in
-      switch phase {
-      case .success(let image): image.resizable().scaledToFit()
-      case .failure(let error):
-        AppSectionRequestState(
-          title: "截图",
-          status: SectionRequestStatus(
-            phase: .failed,
-            failure: SectionRequestFailure(error: error)),
-          identifier: "cloud-screenshot"
-        ) { revision += 1 }
-        .padding(AppLayoutPolicy.pageInset)
-      case .empty: ProgressView("正在载入截图")
-      @unknown default: ProgressView()
+    VStack(spacing: 12) {
+      TabView(selection: $currentIndex) {
+        ForEach(Array(screenshots.enumerated()), id: \.offset) { index, url in
+          SharedRemoteImage(url: url) { image in
+            image.resizable().scaledToFit()
+              .scaleEffect(index == currentIndex ? zoomScale : 1)
+              .gesture(
+                MagnifyGesture()
+                  .onChanged { value in
+                    zoomScale = min(4, max(1, committedScale * value.magnification))
+                  }
+                  .onEnded { _ in
+                    committedScale = zoomScale
+                  }
+              )
+              .onTapGesture(count: 2) {
+                withAnimation(.easeInOut(duration: 0.2)) {
+                  if zoomScale > 1.05 {
+                    zoomScale = 1
+                    committedScale = 1
+                  } else {
+                    zoomScale = 2.2
+                    committedScale = 2.2
+                  }
+                }
+              }
+          } placeholder: { showProgress in
+            if showProgress {
+              ProgressView("正在载入截图")
+            } else {
+              AppSectionRequestState(
+                title: "截图",
+                status: SectionRequestStatus(
+                  phase: .failed,
+                  failure: SectionRequestFailure(kind: .network)),
+                identifier: "cloud-screenshot"
+              ) { revision += 1 }
+              .padding(AppLayoutPolicy.pageInset)
+            }
+          }
+          .id("\(revision):\(index)")
+          .tag(index)
+        }
+      }
+      .tabViewStyle(.page(indexDisplayMode: .never))
+      .onChange(of: currentIndex) { _, _ in
+        zoomScale = 1
+        committedScale = 1
+      }
+
+      // 与相册大图预览保持一致：底部胶囊翻页器并留足与主导航底栏的呼吸间距。
+      if screenshots.count > 1 {
+        HStack(spacing: 16) {
+          Button {
+            withAnimation(.easeInOut(duration: 0.2)) {
+              currentIndex = max(0, currentIndex - 1)
+            }
+          } label: {
+            AppIconView(.chevron, size: 16).rotationEffect(.degrees(180))
+              .frame(width: 44, height: 44).contentShape(Rectangle())
+          }
+          .buttonStyle(.plain)
+          .disabled(currentIndex <= 0)
+          .opacity(currentIndex <= 0 ? 0.35 : 1)
+          .accessibilityLabel("上一张截图")
+          .accessibilityIdentifier("cloud-screenshot-prev")
+
+          Text("\(currentIndex + 1) / \(screenshots.count)")
+            .appFont(.caption, weight: .semibold).monospacedDigit()
+            .foregroundStyle(AppThemePalette.textSecondary)
+            .accessibilityIdentifier("cloud-screenshot-counter")
+
+          Button {
+            withAnimation(.easeInOut(duration: 0.2)) {
+              currentIndex = min(screenshots.count - 1, currentIndex + 1)
+            }
+          } label: {
+            AppIconView(.chevron, size: 16)
+              .frame(width: 44, height: 44).contentShape(Rectangle())
+          }
+          .buttonStyle(.plain)
+          .disabled(currentIndex >= screenshots.count - 1)
+          .opacity(currentIndex >= screenshots.count - 1 ? 0.35 : 1)
+          .accessibilityLabel("下一张截图")
+          .accessibilityIdentifier("cloud-screenshot-next")
+        }
+        .padding(.horizontal, 12)
+        .appCapsuleSurface()
       }
     }
-    .id(revision).frame(maxWidth: .infinity, maxHeight: .infinity)
-    .appThemeCanvas().appPageToolbar("游戏截图", backIdentifier: "cloud-screenshot-close")
+    .padding(.bottom, navigationInset + 16)
+    .frame(maxWidth: .infinity, maxHeight: .infinity)
+    .appThemeCanvas()
+    .appPageToolbar("游戏截图", backIdentifier: "cloud-screenshot-close")
     .toolbar {
-      ToolbarItem(placement: .topBarTrailing) {
-        ShareLink(item: url) {
-          AppIconView(.share, size: 22).foregroundStyle(AppThemePalette.textPrimary)
-        }
-        .accessibilityLabel("分享截图")
-      }.sharedBackgroundVisibility(.hidden)
+      if let currentURL {
+        ToolbarItem(placement: .topBarTrailing) {
+          ShareLink(item: currentURL) {
+            AppIconView(.share, size: 22).foregroundStyle(AppThemePalette.textPrimary)
+              .frame(width: 44, height: 44).contentShape(Rectangle())
+          }
+          .accessibilityLabel("分享截图")
+        }.sharedBackgroundVisibility(.hidden)
+      }
     }
   }
 }

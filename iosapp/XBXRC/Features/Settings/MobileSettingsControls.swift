@@ -7,18 +7,18 @@ import UIKit
     import MetalFX
 #endif
 
-/// 数值通过拖动、预设与步进调整，完整操作区适配触屏与大字号。
+/// 数值通过单滑动条调整，保持 44pt 触屏操作高度与等宽读数。
 struct MobileIntegerSetting: View {
     let title: String
     @Binding var value: Int
     let range: ClosedRange<Int>
     let unit: String
-    var presets: [Int] = []
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: 4) {
             LabeledContent {
                 Text("\(value) \(unit)")
+                    .monospacedDigit()
             } label: {
                 Text(LocalizedStringKey(title))
             }
@@ -29,32 +29,6 @@ struct MobileIntegerSetting: View {
             .frame(minHeight: 44)
             .accessibilityLabel(Text(LocalizedStringKey(title)))
             .accessibilityValue("\(value) \(unit)")
-            if !presets.isEmpty {
-                ViewThatFits(in: .horizontal) {
-                    HStack { presetButtons }
-                    ScrollView(.horizontal) { HStack { presetButtons } }
-                }
-            }
-            Stepper("精细调整", value: $value, in: range)
-                .frame(minHeight: 44)
-                .accessibilityLabel(Text("\(Text(LocalizedStringKey(title)))，精细调整"))
-        }
-    }
-
-    private var presetButtons: some View {
-        ForEach(presets, id: \.self) { preset in
-            Button {
-                value = preset
-            } label: {
-                Text("\(preset)").appFont(.caption)
-                    .frame(minWidth: 44, minHeight: 44)
-                    .foregroundStyle(
-                        value == preset ? AppThemePalette.brand : AppThemePalette.textPrimary
-                    )
-                    .appSurface(radius: 6)
-            }
-            .accessibilityLabel(Text("\(Text(LocalizedStringKey(title))) \(preset) \(unit)"))
-            .accessibilityAddTraits(value == preset ? .isSelected : [])
         }
     }
 }
@@ -69,11 +43,14 @@ struct MobilePictureSettingsView: View {
         AppSettingsForm {
             Section {
                 if let videoContentMode {
-                    Picker("画面比例", selection: videoContentMode) {
+                    AppSettingsPicker(
+                        "画面比例", selection: videoContentMode,
+                        selectedTitle: videoContentMode.wrappedValue.title
+                    ) {
                         ForEach(StreamingVideoContentMode.allCases, id: \.self) { mode in
-                            Text(mode.title).tag(mode)
+                            Text(LocalizedStringKey(mode.title)).tag(mode)
                         }
-                    }.pickerStyle(.menu)
+                    }
                 }
                 AppSettingsToggle("兼容显示", isOn: $picture.compatibilityMode)
                     .appSettingsHint("使用原始画面，保留增强偏好", identifier: "picture-compatibility")

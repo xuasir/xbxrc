@@ -82,37 +82,58 @@ async function refresh() {
       </p><p v-for="notice in state.value?.notices" :key="notice" class="library-notice" role="status">
         {{ notice }}
       </p>
-      <div v-if="storage.length" class="library-metrics">
-        <div v-for="device in storage" :key="device.id" class="library-metric library-metric--storage">
-          <div class="library-metric__heading">
-            <span class="library-caption">{{ device.name }}</span><strong>{{ t('library.console.freeSpace', { size: formatBytes(device.freeBytes) }) }}</strong>
-          </div><p class="library-caption">
-            {{ t('library.console.totalSpace', { size: formatBytes(device.totalBytes) }) }}
-          </p><progress v-if="device.totalBytes && device.freeBytes != null" :value="device.totalBytes - device.freeBytes" :max="device.totalBytes" :aria-label="t('library.console.usedSpaceAria', { name: device.name })" />
-        </div>
-      </div>
-      <div v-if="!games.length" class="library-empty" role="status">
-        {{ state.loading && !state.value ? t('library.console.loading') : state.value?.games ? t('library.console.empty') : t('library.console.unavailable') }}
-      </div>
-      <template v-else>
-        <div class="library-toolbar">
-          <SettingInputControl id="console.games.search" v-model="search" scope-id="app.shell" :label="t('library.console.searchLabel')" :placeholder="t('library.console.searchPlaceholder')" /><LibrarySelectControl id="console.games.storage" v-model="storageFilter" :label="t('library.console.storageLocation')" :options="storageOptions" /><LibrarySelectControl id="console.games.sort" v-model="sort" :label="t('library.console.sortLabel')" :options="sortOptions" />
-        </div>
-        <section class="library-results" :aria-label="t('library.console.listAria')">
-          <p class="library-caption">
-            {{ t('library.console.loadedCount', { count: games.length }) }}
-          </p>
-          <div class="library-grid">
-            <div v-for="game in visible" :key="game.id" class="library-game">
-              <GameCard :id="`console.game.${game.id}`" scope-id="app.shell" :title="game.name" :image-url="game.artworkUrl || covers.get(game.xboxTitleId ?? '') || ''" @select="router.push({ name: 'console-game', params: { consoleKey, installedItemKey: game.id }, query: { from: route.fullPath } })" /><p class="library-caption">
-                {{ formatBytes(game.sizeBytes) }} · {{ storage.find(s => s.id === game.storageDeviceId)?.name || t('library.console.storageMissing') }}
-              </p>
-            </div>
+      <template v-if="state.loading && !state.value">
+        <div class="library-metrics" role="status" :aria-label="t('library.console.loading')">
+          <div v-for="item in 2" :key="item" class="library-metric" aria-hidden="true">
+            <span class="ui-skeleton ui-skeleton-line ui-skeleton-line--sm" style="width: 96px" />
+            <span class="ui-skeleton ui-skeleton-line ui-skeleton-line--lg" style="width: 140px; margin: 6px 0" />
+            <span class="ui-skeleton ui-skeleton-line ui-skeleton-line--sm" style="width: 100%; height: 6px" />
           </div>
-        </section>
-        <p v-if="!visible.length" class="library-state">
-          {{ t('library.emptyFilter') }}
-        </p>
+        </div>
+        <div class="library-grid" aria-hidden="true">
+          <div v-for="item in 8" :key="item" class="library-game">
+            <span class="ui-skeleton library-skeleton-card" />
+            <span class="ui-skeleton ui-skeleton-line ui-skeleton-line--sm" style="width: 72%; margin-top: 8px" />
+          </div>
+        </div>
+      </template>
+      <template v-else>
+        <div v-if="storage.length" class="library-metrics">
+          <div v-for="device in storage" :key="device.id" class="library-metric library-metric--storage">
+            <div class="library-metric__heading">
+              <span class="library-caption">{{ device.name }}</span><strong>{{ t('library.console.freeSpace', { size: formatBytes(device.freeBytes) }) }}</strong>
+            </div><p class="library-caption">
+              {{ t('library.console.totalSpace', { size: formatBytes(device.totalBytes) }) }}
+            </p><progress v-if="device.totalBytes && device.freeBytes != null" :value="device.totalBytes - device.freeBytes" :max="device.totalBytes" :aria-label="t('library.console.usedSpaceAria', { name: device.name })" />
+          </div>
+        </div>
+        <div v-if="!games.length" class="library-empty" role="status">
+          {{ state.value?.games ? t('library.console.empty') : t('library.console.unavailable') }}
+        </div>
+        <template v-else>
+          <div class="library-toolbar">
+            <SettingInputControl id="console.games.search" v-model="search" scope-id="app.shell" :label="t('library.console.searchLabel')" :placeholder="t('library.console.searchPlaceholder')" />
+            <Focusable v-if="search" id="console.games.search.clear" as="button" type="button" class="library-control" @click="search = ''">
+              {{ t('xcloudPage.actions.clearSearch') }}
+            </Focusable>
+            <LibrarySelectControl id="console.games.storage" v-model="storageFilter" :label="t('library.console.storageLocation')" :options="storageOptions" /><LibrarySelectControl id="console.games.sort" v-model="sort" :label="t('library.console.sortLabel')" :options="sortOptions" />
+          </div>
+          <section class="library-results" :aria-label="t('library.console.listAria')">
+            <p class="library-caption">
+              {{ t('library.console.loadedCount', { count: games.length }) }}
+            </p>
+            <div class="library-grid">
+              <div v-for="game in visible" :key="game.id" class="library-game">
+                <GameCard :id="`console.game.${game.id}`" scope-id="app.shell" :title="game.name" :image-url="game.artworkUrl || covers.get(game.xboxTitleId ?? '') || ''" @select="router.push({ name: 'console-game', params: { consoleKey, installedItemKey: game.id }, query: { from: route.fullPath } })" /><p class="library-caption">
+                  {{ formatBytes(game.sizeBytes) }} · {{ storage.find(s => s.id === game.storageDeviceId)?.name || t('library.console.storageMissing') }}
+                </p>
+              </div>
+            </div>
+          </section>
+          <p v-if="!visible.length" class="library-state">
+            {{ t('library.emptyFilter') }}
+          </p>
+        </template>
       </template>
     </div>
   </section>

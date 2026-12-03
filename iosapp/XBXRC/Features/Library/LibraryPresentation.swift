@@ -81,39 +81,47 @@ enum LibraryPresentation {
         return Array(source.prefix(LibraryLayoutMetrics.heroLimit))
     }
 
-    static func metadata(for game: GameSummary, kind: LibraryCollectionKind) -> String {
-        metadata(for: CloudLibraryGame(gameSummary: game), kind: kind)
+    static func metadata(
+        for game: GameSummary, kind: LibraryCollectionKind, locale: Locale? = nil
+    ) -> String {
+        metadata(for: CloudLibraryGame(gameSummary: game), kind: kind, locale: locale)
     }
 
-    static func metadata(for game: CloudLibraryGame, kind: LibraryCollectionKind) -> String {
+    static func metadata(
+        for game: CloudLibraryGame, kind: LibraryCollectionKind, locale: Locale? = nil
+    ) -> String {
+        let text: (String) -> String = { key in
+            locale.map { appLocalizedString(key, locale: $0) } ?? key
+        }
+        let formatDate: (Date) -> String = { date in
+            if let locale {
+                return date.formatted(
+                    Date.RelativeFormatStyle(presentation: .named, unitsStyle: .wide).locale(locale))
+            }
+            return date.formatted(.relative(presentation: .named, unitsStyle: .wide))
+        }
         switch kind {
         case .recent:
             guard let lastPlayedAt = game.lastPlayedAt else {
-                return "最近游玩时间未知"
+                return text("最近游玩时间未知")
             }
-            let relativeDate = lastPlayedAt.formatted(
-                .relative(presentation: .named, unitsStyle: .wide)
-            )
-            return "上次游玩 · \(relativeDate)"
+            return "\(text("上次游玩")) · \(formatDate(lastPlayedAt))"
         case .newlyAdded:
             if let category = game.categories.first {
-                return "Game Pass 新入库 · \(category)"
+                return "\(text("Game Pass 新入库")) · \(category)"
             }
-            return "Game Pass 新入库"
-        case .favorites: return "已收藏"
-        case .popular: return "Game Pass 热门游戏"
-        case .leaving: return "即将离开 Game Pass"
+            return text("Game Pass 新入库")
+        case .favorites: return text("已收藏")
+        case .popular: return text("Game Pass 热门游戏")
+        case .leaving: return text("即将离开 Game Pass")
         case .all:
             if let minutes = game.playtimeMinutes {
-                return playtime(minutes)
+                return XboxPresentation.playtime(minutes, locale: locale)
             }
             if let lastPlayedAt = game.lastPlayedAt {
-                let relativeDate = lastPlayedAt.formatted(
-                    .relative(presentation: .named, unitsStyle: .wide)
-                )
-                return "上次游玩 · \(relativeDate)"
+                return "\(text("上次游玩")) · \(formatDate(lastPlayedAt))"
             }
-            return "Xbox 游戏"
+            return text("Xbox 游戏")
         }
     }
 
