@@ -2,12 +2,12 @@
   {
     "event": "playbackObservationManifest",
     "observedAtMs": 0,
-    "sha256": "3e42a1f3cc08b1e7f49b97c56d79632a4c8b0207abd6978813953dd5b922cf92"
+    "sha256": "f8c04f01efbb9756bb8e50049b5eab43f75f28154bdcd8777a5377cf8706c25c"
   },
   {
     "event": "playbackObservationManifest",
     "observedAtMs": 0,
-    "sha256": "056a4391943a8e5f438752c75f8dc6eb7123389512e29c2fd091667c0d33dd95"
+    "sha256": "bbba8ee9b3a30bb52d787648d2ebc6b4d0c4e171109c50e0452ebe7f8e969b82"
   },
   {
     "event": "browserWebRtcStatsObserved",

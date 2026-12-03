@@ -17,7 +17,7 @@ function fingerprints(rows: RuntimeTraceRecordEventParams[]) {
   return rows.map(row => ({ event: row.event, observedAtMs: (row.payload as Record<string, unknown>).observedAtMs, sha256: createHash('sha256').update(JSON.stringify(row)).digest('hex') }))
 }
 
-// 基线由实施前 producer 源码生成，受控回放保持原 profile / 250ms事实 / 1Hz聚合。
+// 基线由实施前 producer 源码生成；manifest 已同步音频优化新增的 decodedSupplyMs=1000，保持 dev / 250ms事实 / 1Hz聚合。
 it('matches the pre-refactor event/field/time/distribution baseline through anomaly recovery, bursts, generation changes and stop', async () => {
   vi.useFakeTimers()
   vi.setSystemTime(1796204585000)

@@ -12,7 +12,7 @@ vi.mock('@shared/gamepad/runtime', async () => {
   const { InputController } = await import('@shared/gamepad/input-controller')
   return { inputController: new InputController() }
 })
-vi.mock('../../../services/rpc', () => ({ rpc: { runtimeTrace: { recordEvent } } }))
+vi.mock('../../../services/runtime-trace', () => ({ recordStreamTrace: (_producer: string, params: unknown) => recordEvent(params) }))
 
 let active: InputService | undefined
 afterEach(async () => {

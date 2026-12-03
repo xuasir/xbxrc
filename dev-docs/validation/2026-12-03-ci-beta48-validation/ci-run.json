@@ -1,0 +1,75 @@
+{
+  "id": 47078088271,
+  "runNumber": 48,
+  "branch": "release/test",
+  "headSha": "fdf1666e2d0277af2f60dbb1eec78e3a952f9229",
+  "createdAtShanghai": "2026-12-03T17:38:51+08:00",
+  "url": "https://github.com/xuasir/xbxrc/actions/runs/47078088271",
+  "jobs": [
+    {
+      "id": 144154509889,
+      "name": "build / browser-macos-aarch64",
+      "conclusion": "failure",
+      "html_url": "https://github.com/xuasir/xbxrc/actions/runs/47078088271/job/144154509889",
+      "failedSteps": [
+        "Validate frontend and release contracts"
+      ],
+      "failures": [
+        {
+          "path": ".github",
+          "start_line": 403,
+          "title": "",
+          "message": "Process completed with exit code 1."
+        },
+        {
+          "path": "src/player/app/input/InputDelivery.test.ts",
+          "start_line": 159,
+          "title": "src/player/app/input/InputDelivery.test.ts > physical browser input delivery > records sampling identity and queue delay while limiting continuous analog traces",
+          "message": "AssertionError: expected [] to have a length of 10 but got +0\n\n- Expected\n+ Received\n\n- 10\n+ 0\n\n ❯ src/player/app/input/InputDelivery.test.ts:159:20\n\n"
+        },
+        {
+          "path": "src/streaming/runtime/trace-fidelity-replay.test.ts",
+          "start_line": 85,
+          "title": "src/streaming/runtime/trace-fidelity-replay.test.ts > matches the pre-refactor event/field/time/distribution baseline through anomaly recovery, bursts, generation changes and stop",
+          "message": "AssertionError: expected [ Array(467) ] to deeply equal [ Array(467) ]\n\n- Expected\n+ Received\n\n@@ -1,15 +1,15 @@\n  [\n    {\n      \"event\": \"playbackObservationManifest\",\n      \"observedAtMs\": 0,\n-     \"sha256\": \"3e42a1f3cc08b1e7f49b97c56d79632a4c8b0207abd6978813953dd5b922cf92\",\n+     \"sha256\": \"f8c04f01efbb9756bb8e50049b5eab43f75f28154bdcd8777a5377cf8706c25c\",\n    },\n    {\n      \"event\": \"playbackObservationManifest\",\n      \"observedAtMs\": 0,\n-     \"sha256\": \"056a4391943a8e5f438752c75f8dc6eb7123389512e29c2fd091667c0d33dd95\",\n+     \"sha256\": \"bbba8ee9b3a30bb52d787648d2ebc6b4d0c4e171109c50e0452ebe7f8e969b82\",\n    },\n    {\n      \"event\": \"browserWebRtcStatsObserved\",\n      \"observedAtMs\": 0,\n      \"sha256\": \"a49542d58c23a2c1b58c3ad3a3b912cc8b9118ccfde9109e5bf6fa7af144017c\",\n\n ❯ src/streaming/runtime/trace-fidelity-replay.test.ts:85:23\n\n"
+        }
+      ]
+    },
+    {
+      "id": 144154510212,
+      "name": "build / browser-windows-x86_64",
+      "conclusion": "failure",
+      "html_url": "https://github.com/xuasir/xbxrc/actions/runs/47078088271/job/144154510212",
+      "failedSteps": [
+        "Validate frontend and release contracts"
+      ],
+      "failures": [
+        {
+          "path": ".github",
+          "start_line": 452,
+          "title": "",
+          "message": "Process completed with exit code 1."
+        },
+        {
+          "path": "src/player/app/input/InputDelivery.test.ts",
+          "start_line": 159,
+          "title": "src/player/app/input/InputDelivery.test.ts > physical browser input delivery > records sampling identity and queue delay while limiting continuous analog traces",
+          "message": "AssertionError: expected [] to have a length of 10 but got +0\n\n- Expected\n+ Received\n\n- 10\n+ 0\n\n ❯ src/player/app/input/InputDelivery.test.ts:159:20\n\n"
+        },
+        {
+          "path": "src/streaming/runtime/trace-fidelity-replay.test.ts",
+          "start_line": 85,
+          "title": "src/streaming/runtime/trace-fidelity-replay.test.ts > matches the pre-refactor event/field/time/distribution baseline through anomaly recovery, bursts, generation changes and stop",
+          "message": "AssertionError: expected [ Array(467) ] to deeply equal [ Array(467) ]\n\n- Expected\n+ Received\n\n@@ -1,15 +1,15 @@\n  [\n    {\n      \"event\": \"playbackObservationManifest\",\n      \"observedAtMs\": 0,\n-     \"sha256\": \"3e42a1f3cc08b1e7f49b97c56d79632a4c8b0207abd6978813953dd5b922cf92\",\n+     \"sha256\": \"f8c04f01efbb9756bb8e50049b5eab43f75f28154bdcd8777a5377cf8706c25c\",\n    },\n    {\n      \"event\": \"playbackObservationManifest\",\n      \"observedAtMs\": 0,\n-     \"sha256\": \"056a4391943a8e5f438752c75f8dc6eb7123389512e29c2fd091667c0d33dd95\",\n+     \"sha256\": \"bbba8ee9b3a30bb52d787648d2ebc6b4d0c4e171109c50e0452ebe7f8e969b82\",\n    },\n    {\n      \"event\": \"browserWebRtcStatsObserved\",\n      \"observedAtMs\": 0,\n      \"sha256\": \"a49542d58c23a2c1b58c3ad3a3b912cc8b9118ccfde9109e5bf6fa7af144017c\",\n\n ❯ src/streaming/runtime/trace-fidelity-replay.test.ts:85:23\n\n"
+        }
+      ]
+    },
+    {
+      "id": 144156682659,
+      "name": "publish",
+      "conclusion": "skipped",
+      "html_url": "https://github.com/xuasir/xbxrc/actions/runs/47078088271/job/144156682659",
+      "failedSteps": []
+    }
+  ]
+}

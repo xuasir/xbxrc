@@ -1,0 +1,83 @@
+{
+  "date": "2026-12-03",
+  "sourceHead": "fdf1666e2d0277af2f60dbb1eec78e3a952f9229",
+  "reproduction": {
+    "command": "CI=true npm_package_version=0.1.0-beta.48 pnpm exec vitest run src/player/app/input/InputDelivery.test.ts src/streaming/runtime/trace-fidelity-replay.test.ts --reporter=dot",
+    "exitCode": 1,
+    "durationSeconds": 1.071,
+    "files": 2,
+    "passed": 6,
+    "failed": 2
+  },
+  "checks": [
+    {
+      "name": "lint-fix",
+      "command": "CI=true npm_package_version=0.1.0-beta.48 pnpm lint:fix",
+      "exitCode": 0,
+      "durationSeconds": 10.107
+    },
+    {
+      "name": "typecheck",
+      "command": "CI=true npm_package_version=0.1.0-beta.48 pnpm typecheck",
+      "exitCode": 0,
+      "durationSeconds": 5.079
+    },
+    {
+      "name": "frontend-cli-argument-diagnostic",
+      "command": "CI=true npm_package_version=0.1.0-beta.48 pnpm test --reporter=dot",
+      "exitCode": 2,
+      "durationSeconds": 0.017
+    },
+    {
+      "name": "frontend-ci",
+      "command": "CI=true npm_package_version=0.1.0-beta.48 pnpm test",
+      "exitCode": 0,
+      "durationSeconds": 5.78
+    },
+    {
+      "name": "diff-scope-evidence",
+      "command": "git diff --check + source scope / JSON / SHA-256",
+      "exitCode": 0,
+      "durationSeconds": 0.05
+    }
+  ],
+  "frontend": {
+    "files": 139,
+    "passed": 1189,
+    "failed": 0,
+    "execution": "一次全量CI环境测试；启动参数纠正发生于测试执行前"
+  },
+  "manifestDelta": {
+    "totalRows": 467,
+    "unchangedRows": 465,
+    "changedRows": [
+      {
+        "index": 0,
+        "field": "payload.cadence.decodedSupplyMs",
+        "value": 1000,
+        "before": "3e42a1f3cc08b1e7f49b97c56d79632a4c8b0207abd6978813953dd5b922cf92",
+        "after": "f8c04f01efbb9756bb8e50049b5eab43f75f28154bdcd8777a5377cf8706c25c"
+      },
+      {
+        "index": 1,
+        "field": "payload.cadence.decodedSupplyMs",
+        "value": 1000,
+        "before": "056a4391943a8e5f438752c75f8dc6eb7123389512e29c2fd091667c0d33dd95",
+        "after": "bbba8ee9b3a30bb52d787648d2ebc6b4d0c4e171109c50e0452ebe7f8e969b82"
+      }
+    ]
+  },
+  "scope": "输入测试模拟与manifest黄金基线；生产源码和工作流保持现状",
+  "remoteValidation": "release/test同步修复后取证",
+  "tempRoot": "/private/tmp/xbxrc-ci-beta48-20261203-r1",
+  "sourceSha256": {
+    "src/player/app/input/InputDelivery.test.ts": "ce55ec6e1b992c3dc24cecc2e6d087b17a539c17e4ee3d061e1b3297903dd23c",
+    "src/streaming/runtime/trace-fidelity-replay.test.ts": "475822e8a46913a2c1417e384ec718581221c14b3cbd32ea4231a11a23c91117",
+    "src/streaming/runtime/__fixtures__/trace-fidelity-baseline.json": "9454a9b05eebe7214da69c02fb40e0a66132e4e223b3112cf42bde0e21839793"
+  },
+  "cleanup": {
+    "removedBytes": 25510,
+    "rootAbsent": true,
+    "retainedTemporaryItems": 0
+  }
+}

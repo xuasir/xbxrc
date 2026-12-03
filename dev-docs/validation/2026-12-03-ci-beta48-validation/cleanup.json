@@ -1,0 +1,58 @@
+{
+  "tempRoot": "/private/tmp/xbxrc-ci-beta48-20261203-r1",
+  "knownCheckProcessesCompleted": true,
+  "processEvidence": "各校验 subprocess.run 已返回；相关 exec 会话均已完成，日志句柄关闭",
+  "removedFiles": [
+    {
+      "path": "/private/tmp/xbxrc-ci-beta48-20261203-r1/checks.json",
+      "bytes": 659
+    },
+    {
+      "path": "/private/tmp/xbxrc-ci-beta48-20261203-r1/frontend-ci.log",
+      "bytes": 249
+    },
+    {
+      "path": "/private/tmp/xbxrc-ci-beta48-20261203-r1/jobs.json",
+      "bytes": 15974
+    },
+    {
+      "path": "/private/tmp/xbxrc-ci-beta48-20261203-r1/lint-fix.log",
+      "bytes": 19
+    },
+    {
+      "path": "/private/tmp/xbxrc-ci-beta48-20261203-r1/macos-annotations.json",
+      "bytes": 2998
+    },
+    {
+      "path": "/private/tmp/xbxrc-ci-beta48-20261203-r1/manifest-delta.json",
+      "bytes": 606
+    },
+    {
+      "path": "/private/tmp/xbxrc-ci-beta48-20261203-r1/reproduction.json",
+      "bytes": 237
+    },
+    {
+      "path": "/private/tmp/xbxrc-ci-beta48-20261203-r1/reproduction.log",
+      "bytes": 2169
+    },
+    {
+      "path": "/private/tmp/xbxrc-ci-beta48-20261203-r1/typecheck.log",
+      "bytes": 19
+    },
+    {
+      "path": "/private/tmp/xbxrc-ci-beta48-20261203-r1/windows-annotations.json",
+      "bytes": 2580
+    }
+  ],
+  "removedBytes": 25510,
+  "rootAbsent": true,
+  "availableBytesBefore": 59392000000,
+  "availableBytesAfter": 59392000000,
+  "retained": [
+    "dev-docs/validation/2026-12-03-ci-beta48-validation/README.md",
+    "dev-docs/validation/2026-12-03-ci-beta48-validation/ci-run.json",
+    "dev-docs/validation/2026-12-03-ci-beta48-validation/validation.json",
+    "dev-docs/validation/2026-12-03-ci-beta48-validation/cleanup.json"
+  ],
+  "retainedTemporaryItems": []
+}
