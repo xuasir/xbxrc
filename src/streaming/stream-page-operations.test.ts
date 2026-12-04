@@ -69,4 +69,37 @@ describe('stream page operation feedback', () => {
     expect(actions.errorCodes.powerOff).toBeUndefined()
     expect(actions.errors.powerOff).toBe('streamPage.operations.powerOff')
   })
+
+  it('records operationCompleted instead of cancelled when a leave-page operation unmounts cleanly', async () => {
+    const { inputUiTrace } = await import('../navigation/core/input-trace')
+    const recorded: Array<Record<string, unknown>> = []
+    const detach = inputUiTrace.attach({
+      enabled: () => true,
+      write: (_event, payload) => {
+        recorded.push(payload)
+        return true
+      },
+      anomaly: () => {},
+      input: () => ({ owner: 'ui', backend: 'browser', activeDeviceId: null, exclusiveCapture: false }),
+    })
+    try {
+      const actions = useStreamPageOperations(key => key)
+      const onSuccess = vi.fn()
+      const leaving = actions.run('powerOff', async () => {
+        actions.invalidate(undefined, 'unmount')
+      }, onSuccess, { completeOnUnmount: true })
+      expect(await leaving).toBe(true)
+      expect(onSuccess).not.toHaveBeenCalled()
+      expect(recorded.at(-1)).toMatchObject({ action: 'powerOff', outcome: 'operationCompleted' })
+
+      const cancelled = actions.run('display', async () => {
+        actions.invalidate(undefined, 'unmount')
+      })
+      expect(await cancelled).toBe(false)
+      expect(recorded.at(-1)).toMatchObject({ action: 'display', outcome: 'cancelled', reason: 'cancelled' })
+    }
+    finally {
+      detach()
+    }
+  })
 })

@@ -68,10 +68,15 @@ where
             if matches!(tick, Ok(false)) || cancelled.is_cancelled() {
                 return;
             }
+            let phase = self
+                .get_session_progress(&session_id)
+                .await
+                .map(|progress| progress.phase);
+            let sleep_ms = resolve_monitor_sleep_ms(phase, monitor_interval_ms);
             tokio::select! {
                 biased;
                 _ = cancelled.cancelled() => return,
-                _ = tokio::time::sleep(std::time::Duration::from_millis(monitor_interval_ms)) => {}
+                _ = tokio::time::sleep(std::time::Duration::from_millis(sleep_ms)) => {}
             }
         }
     }
@@ -447,9 +452,17 @@ fn should_continue_monitor_loop(phase: SessionPhase, state_should_continue: bool
     }
 }
 
+/// 播放期进入 SessionReady 后降低远端状态轮询频率，避免每秒持续打控制面 API 和刷屏日志。
+fn resolve_monitor_sleep_ms(phase: Option<SessionPhase>, monitor_interval_ms: u64) -> u64 {
+    match phase {
+        Some(SessionPhase::SessionReady) => monitor_interval_ms.saturating_mul(10).min(10_000),
+        _ => monitor_interval_ms,
+    }
+}
+
 #[cfg(test)]
 mod tests {
-    use super::should_continue_monitor_loop;
+    use super::{resolve_monitor_sleep_ms, should_continue_monitor_loop};
     use crate::session::flow::SessionPhase;
 
     #[test]
@@ -464,5 +477,21 @@ mod tests {
     fn monitor_stops_for_remote_terminal_phases() {
         assert!(!should_continue_monitor_loop(SessionPhase::Failed, false));
         assert!(!should_continue_monitor_loop(SessionPhase::Closed, true));
+    }
+
+    #[test]
+    fn monitor_backs_off_polling_interval_during_session_ready() {
+        assert_eq!(
+            resolve_monitor_sleep_ms(Some(SessionPhase::WaitingSessionReady), 1_000),
+            1_000
+        );
+        assert_eq!(
+            resolve_monitor_sleep_ms(Some(SessionPhase::SessionReady), 1_000),
+            10_000
+        );
+        assert_eq!(
+            resolve_monitor_sleep_ms(Some(SessionPhase::SessionReady), 1),
+            10
+        );
     }
 }

@@ -15,7 +15,7 @@ import { createAuthTraceOperationId, recordAuthTrace } from '../services/auth-tr
 import { retainDiagnosticIssue } from '../services/diagnostics'
 import { events } from '../services/events'
 import { rpc } from '../services/rpc'
-import { loginRecoveryAction } from './login-recovery'
+import { createSingleFlightRedirect, loginRecoveryAction } from './login-recovery'
 
 const { t, locale } = useI18n()
 const router = useRouter()
@@ -82,7 +82,7 @@ const loginActionLabel = computed(() => {
   return t('login.signInSimple')
 })
 
-async function redirectIfAuthenticated(trigger: AuthTraceContext['trigger'] = 'bootstrap'): Promise<boolean> {
+const redirectIfAuthenticated = createSingleFlightRedirect(async (trigger: AuthTraceContext['trigger'] = 'bootstrap'): Promise<boolean> => {
   const startedAt = performance.now()
   const operationId = createAuthTraceOperationId()
   const context = { operationId, parentOperationId: loginTraceId, trigger }
@@ -94,7 +94,7 @@ async function redirectIfAuthenticated(trigger: AuthTraceContext['trigger'] = 'b
     if (authState.isAuthenticated) {
       const failure = await router.replace(redirectTarget.value)
       trace('loginRedirectCompleted', { ...context, to: router.currentRoute.value, durationMs: Math.round(performance.now() - startedAt), outcome: failure ? 'failed' : 'success', navigationFailureType: failure?.type })
-      return true
+      return !failure
     }
     trace('loginRedirectCompleted', { ...context, to, durationMs: Math.round(performance.now() - startedAt), outcome: 'skipped' })
     return false
@@ -103,7 +103,7 @@ async function redirectIfAuthenticated(trigger: AuthTraceContext['trigger'] = 'b
     trace('loginRedirectFailed', { ...context, to, durationMs: Math.round(performance.now() - startedAt), error })
     throw error
   }
-}
+})
 
 function applyAuthStateView(
   authState: Awaited<ReturnType<typeof rpc.auth.getState>>,

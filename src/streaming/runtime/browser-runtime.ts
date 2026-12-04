@@ -472,7 +472,7 @@ export function createBrowserRuntime(options: {
       const plan = lastBrowserRendererPlan
       const display = currentDisplayState?.displayOptions
       return {
-        lifecyclePhase: runtimePhase,
+        lifecyclePhase: resolvePlaybackLifecyclePhase(),
         expectedFps: expectedContentFpsResolved,
         networkState: networkPolicy.state,
         recoveryCause: recoveryCause ?? 'unknown',
@@ -1563,6 +1563,17 @@ export function createBrowserRuntime(options: {
     emit({ type: 'phaseChanged', phase })
   }
 
+  /** 播放观测使用的生命周期阶段：传输连接或首帧就绪后推进为 connected，重连中保持 reconnecting。 */
+  function resolvePlaybackLifecyclePhase(): StreamRuntimePhase | 'connected' {
+    if (runtimePhase === 'reconnecting') {
+      return 'reconnecting'
+    }
+    if (transportState === 'connected' || presentationMilestone === 'connected' || presentationMilestone === 'mediaReady') {
+      return 'connected'
+    }
+    return runtimePhase
+  }
+
   function resolveDefaultVideoBitrateKbps(spec: RuntimeLaunchSpec): number {
     const configured = spec.runtime.maxVideoBitrateKbps ?? 0
     if (configured > 0) {
@@ -2600,11 +2611,12 @@ export function createBrowserRuntime(options: {
           : plan ? projectRenderShaderPathFromPlan(plan) : rendererProjection.renderShaderPath
       const observedFpsBudget = resources.actualTargetFps ?? plan?.targetFps ?? rendererProjection.renderFpsBudget
       const observedPresentTarget = plan?.presentTarget
+      const observedLifecyclePhase = resolvePlaybackLifecyclePhase()
       const snapshot = normalizeObservedPresentationStats({
         ...stats,
         resolutionFeedbackState: client?.getResolutionFeedbackState(),
-        streamLifecyclePhase: runtimePhase,
-        sessionPhase: runtimePhase,
+        streamLifecyclePhase: observedLifecyclePhase,
+        sessionPhase: observedLifecyclePhase,
         transportState,
         stallKind: lastStallReason ?? stats.stallKind,
         lastRecoveryReason: lastReconnectReason ?? stats.lastRecoveryReason,

@@ -206,7 +206,7 @@ onMounted(() => {
 onBeforeUnmount(() => {
   clearInterval(waitingTimer)
   pageDisposed = true
-  operations.invalidate()
+  operations.invalidate(undefined, 'unmount')
   applyStreamUiWindowClass(false)
   void streamInputRouteController.resetOnLeaveStream()
   window.removeEventListener('stream-menu-toggle-requested', handleStreamMenuToggleRequested)
@@ -538,10 +538,10 @@ async function confirmPowerOff(): Promise<void> {
   if (!isConnected.value || pageHasError.value || menuBusy.value)
     return
   lastMenuAction.value = 'powerOffExit'
-  await operations.run('powerOff', powerOffAndDisconnect)
+  await operations.run('powerOff', powerOffAndDisconnect, undefined, { completeOnUnmount: true })
 }
 async function cancelConnection(): Promise<void> {
-  await operations.run('exit', () => disconnectStream({ navigateBack: true, reason: 'cancelConnection' }))
+  await operations.run('exit', () => disconnectStream({ navigateBack: true, reason: 'cancelConnection' }), undefined, { completeOnUnmount: true })
 }
 
 function openActionSheet(): void {
@@ -638,7 +638,7 @@ async function handleFailedSheetAction(id = 'stream.failure.exit'): Promise<void
     return
   }
   if (id === 'stream.failure.powerOff') {
-    await operations.run('powerOff', actions.powerOffAndDisconnect)
+    await operations.run('powerOff', actions.powerOffAndDisconnect, undefined, { completeOnUnmount: true })
     return
   }
   if (id === 'stream.failure.retry') {
@@ -646,10 +646,10 @@ async function handleFailedSheetAction(id = 'stream.failure.exit'): Promise<void
     return
   }
   if (id === 'stream.failure.login') {
-    await operations.run('login', actions.relogin)
+    await operations.run('login', actions.relogin, undefined, { completeOnUnmount: true })
     return
   }
-  await operations.run('exit', () => disconnectStream({ navigateBack: true, reason: 'failedSheetExit' }))
+  await operations.run('exit', () => disconnectStream({ navigateBack: true, reason: 'failedSheetExit' }), undefined, { completeOnUnmount: true })
 }
 
 async function handleWarningSheetAction(id: string): Promise<void> {
@@ -659,7 +659,7 @@ async function handleWarningSheetAction(id: string): Promise<void> {
     void moveStreamSpatialNavFocusToPostOverlaySink()
     return
   }
-  await operations.run('exit', () => disconnectStream({ navigateBack: true, reason: 'warningSheetExit' }))
+  await operations.run('exit', () => disconnectStream({ navigateBack: true, reason: 'warningSheetExit' }), undefined, { completeOnUnmount: true })
 }
 
 async function handleSendText(text: string): Promise<void> {
@@ -951,8 +951,13 @@ async function handleStreamMenuAction(id: string): Promise<void> {
   const selected = operationsByAction[id as keyof typeof operationsByAction]
   if (selected) {
     lastMenuAction.value = id
-    const succeeded = await operations.run(selected.operation, selected.perform)
-    if (succeeded) {
+    const succeeded = await operations.run(
+      selected.operation,
+      selected.perform,
+      undefined,
+      selected.operation === 'exit' ? { completeOnUnmount: true } : undefined,
+    )
+    if (succeeded && !pageDisposed) {
       lastMenuAction.value = null
       closeActionSheet()
     }

@@ -75,6 +75,28 @@ fn production_and_dev_retain_safe_http_failure_diagnostics() {
 }
 
 #[test]
+fn stale_scope_refresh_records_stale_outcome_instead_of_parse_failure() {
+    let recorder: RuntimeTraceRecorderRef =
+        Arc::new(RuntimeTraceRecorder::new_with_mode("dev").unwrap());
+    record_data_http_result(
+        &recorder,
+        "cloudCatalog",
+        Instant::now(),
+        Some(&WebApiError::parse("登录或目录设置已更新，请刷新")),
+    );
+    let contents = std::fs::read_to_string(recorder.path().unwrap()).unwrap();
+    let rows: Vec<Value> = contents
+        .lines()
+        .map(|line| serde_json::from_str::<Value>(line).unwrap())
+        .filter(|row| row["domain"] == "data")
+        .collect();
+    assert_eq!(rows.len(), 1);
+    assert_eq!(rows[0]["payload"]["operation"], "cloudCatalog");
+    assert_eq!(rows[0]["payload"]["outcome"], "stale");
+    assert_eq!(rows[0]["payload"]["reason"], "scopeChanged");
+    assert!(rows[0]["payload"]["error"].is_null());
+}
+#[test]
 fn cloud_catalog_rpc_and_event_match_optional_timestamp_contract() {
     for updated_at in [None, Some(0), Some(1_790_000_000_000)] {
         let payload = serde_json::to_value(DataXcloudCatalogPayload {

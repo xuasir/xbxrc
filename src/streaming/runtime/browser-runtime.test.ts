@@ -2494,4 +2494,29 @@ describe('browser-runtime super resolution state', () => {
       vi.useRealTimers()
     }
   })
+
+  it('advances playback trace lifecyclePhase from connecting to connected and back to reconnecting', async () => {
+    vi.useFakeTimers()
+    try {
+      const runtime = createBrowserRuntime({ playerElementId: 'player', initialAudioVolume: 1 })
+      await runtime.launch(createLaunchSpec({ targetWidth: 1920, targetHeight: 1080 }))
+      const client = getClient()
+      client.statsController.snapshot.mockResolvedValue({ transportPath: 'Direct', rtt: '12ms', jit: '2ms', fps: 60, decodeFps: 60, presentFps: 60, inboundVideoFps: 60, presentAgeMs: 0, packetAgeMs: 0, networkPacketLossRatio: 0, inboundVideoBitrateKbps: 18000 })
+      client.eventBus.emit('transport.connectionState', { state: 'connected' })
+      client.eventBus.emit('media.videoReady', { width: 1920, height: 1080 })
+      await vi.advanceTimersByTimeAsync(1200)
+
+      const healthEvents = testState.rpc.runtimeTrace.recordEvent.mock.calls
+        .map(([entry]) => entry)
+        .filter(entry => entry.event === 'browserPlaybackHealthObserved')
+      expect(healthEvents.length).toBeGreaterThan(0)
+      expect(healthEvents.at(-1)?.payload).toMatchObject({ lifecyclePhase: 'connected' })
+      expect((await runtime.snapshotStats()).streamLifecyclePhase).toBe('connected')
+
+      await runtime.stop()
+    }
+    finally {
+      vi.useRealTimers()
+    }
+  })
 })

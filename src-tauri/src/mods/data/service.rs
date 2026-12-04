@@ -565,7 +565,11 @@ impl DataService {
                 let status = context
                     .cache_repository
                     .delivered_catalog_status(&scope, &retained, false)?;
-                if loaded.titles.is_empty() && scope.region_host != "public" {
+                // 登录态或目录范围已切换时，旧范围刷新应直接退场，不再回退拉取 public 目录。
+                if !is_stale_scope_refresh_error(&error)
+                    && loaded.titles.is_empty()
+                    && scope.region_host != "public"
+                {
                     let public_scope = XcloudCatalogCacheScope {
                         region_host: "public".into(),
                         ..scope.clone()
@@ -1108,12 +1112,38 @@ fn catalog_data_error(error: xbox_webapi::WebApiError) -> DataError {
     DataError::request(error, message)
 }
 
+fn is_stale_scope_refresh_error(error: &xbox_webapi::WebApiError) -> bool {
+    matches!(
+        error,
+        xbox_webapi::WebApiError::Parse { message }
+            if matches!(
+                message.as_str(),
+                "登录或目录设置已更新，请刷新" | "登录状态已更新，请重新查询"
+            )
+    )
+}
+
 fn record_data_http_result(
     recorder: &RuntimeTraceRecorderRef,
     operation: &'static str,
     started: std::time::Instant,
     error: Option<&xbox_webapi::WebApiError>,
 ) {
+    if error.is_some_and(is_stale_scope_refresh_error) {
+        recorder.record_event(
+            "data",
+            "httpQueryFinished",
+            None,
+            serde_json::json!({
+                "operation": operation,
+                "elapsedMs": started.elapsed().as_millis(),
+                "outcome": "stale",
+                "reason": "scopeChanged",
+                "error": serde_json::Value::Null,
+            }),
+        );
+        return;
+    }
     recorder.record_event(
         "data",
         "httpQueryFinished",

@@ -10,10 +10,15 @@ export function useStreamPageOperations(t: (key: string) => string) {
   const errors = reactive<Partial<Record<StreamPageOperation, string>>>({})
   const errorCodes = reactive<Partial<Record<StreamPageOperation, 'navigationFailed'>>>({})
   const tokens = new Map<StreamPageOperation, symbol>()
+  const invalidatedReasons = new Map<symbol, 'cancelled' | 'unmount'>()
 
-  function invalidate(operation?: StreamPageOperation): void {
+  function invalidate(operation?: StreamPageOperation, reason: 'cancelled' | 'unmount' = 'cancelled'): void {
     const keys = operation ? [operation] : [...tokens.keys(), ...Object.keys(errors) as StreamPageOperation[]]
     for (const key of keys) {
+      const activeToken = tokens.get(key)
+      if (activeToken !== undefined) {
+        invalidatedReasons.set(activeToken, reason)
+      }
       tokens.delete(key)
       pending[key] = false
       delete errors[key]
@@ -21,7 +26,12 @@ export function useStreamPageOperations(t: (key: string) => string) {
     }
   }
 
-  async function run(operation: StreamPageOperation, perform: (isCurrent: () => boolean) => Promise<unknown>, onSuccess?: () => void): Promise<boolean> {
+  async function run(
+    operation: StreamPageOperation,
+    perform: (isCurrent: () => boolean) => Promise<unknown>,
+    onSuccess?: () => void,
+    options?: { completeOnUnmount?: boolean },
+  ): Promise<boolean> {
     const recordResult = inputUiTrace.beginOperation(operation)
     if (pending[operation]) {
       recordResult('blocked', 'busy')
@@ -34,7 +44,14 @@ export function useStreamPageOperations(t: (key: string) => string) {
     delete errorCodes[operation]
     try {
       const result = await perform(() => tokens.get(operation) === token)
+      const invalidationReason = invalidatedReasons.get(token)
+      invalidatedReasons.delete(token)
       if (tokens.get(operation) !== token) {
+        // 关机/退出等导航离页操作会主动触发组件卸载，若执行无错完成则按成功收口，不再误记为 cancelled。
+        if (invalidationReason === 'unmount' && options?.completeOnUnmount === true && result !== STREAM_OPERATION_CANCELLED && result !== false) {
+          recordResult('operationCompleted')
+          return true
+        }
         recordResult('cancelled', 'cancelled')
         return false
       }
@@ -60,6 +77,7 @@ export function useStreamPageOperations(t: (key: string) => string) {
       return false
     }
     finally {
+      invalidatedReasons.delete(token)
       if (tokens.get(operation) === token) {
         pending[operation] = false
         tokens.delete(operation)
