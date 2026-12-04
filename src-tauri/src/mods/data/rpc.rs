@@ -49,6 +49,31 @@ pub enum DataCommand {
         id: String,
         continuation: Option<String>,
     },
+    GetLocalMedia,
+    #[serde(rename_all = "camelCase")]
+    SaveStreamScreenshot {
+        png_base64: String,
+        title_name: String,
+        xbox_title_id: Option<String>,
+    },
+    #[serde(rename_all = "camelCase")]
+    DownloadMedia {
+        kind: super::types::MediaKind,
+        id: String,
+        continuation: Option<String>,
+    },
+    #[serde(rename_all = "camelCase")]
+    ExportLocalMedia {
+        id: String,
+    },
+    #[serde(rename_all = "camelCase")]
+    ShareMedia {
+        kind: super::types::MediaKind,
+        id: String,
+        local: bool,
+        continuation: Option<String>,
+    },
+    OpenLocalMediaDirectory,
     #[serde(rename_all = "camelCase")]
     GetLibraryGame {
         target_xuid: Option<String>,
@@ -230,6 +255,38 @@ pub async fn handle_rpc(
         } => Ok(serde_json::to_value(
             data.save_media(kind, id, continuation).await?,
         )?),
+        DataCommand::GetLocalMedia => Ok(serde_json::to_value(data.get_local_media().await?)?),
+        DataCommand::SaveStreamScreenshot {
+            png_base64,
+            title_name,
+            xbox_title_id,
+        } => Ok(serde_json::to_value(
+            data.save_stream_screenshot(png_base64, title_name, xbox_title_id)
+                .await?,
+        )?),
+        DataCommand::DownloadMedia {
+            kind,
+            id,
+            continuation,
+        } => Ok(serde_json::to_value(
+            data.download_media(kind, id, continuation).await?,
+        )?),
+        DataCommand::ExportLocalMedia { id } => {
+            Ok(serde_json::to_value(data.export_local_media(id).await?)?)
+        }
+        DataCommand::ShareMedia {
+            kind,
+            id,
+            local,
+            continuation,
+        } => {
+            data.share_media(kind, id, local, continuation).await?;
+            Ok(json!({"opened": true}))
+        }
+        DataCommand::OpenLocalMediaDirectory => {
+            data.open_local_media_directory().await?;
+            Ok(json!({"opened": true}))
+        }
         DataCommand::GetUserProfile => Ok(serde_json::to_value(data.get_user_profile().await?)?),
         DataCommand::GetHosts => Ok(serde_json::to_value(data.get_hosts().await?)?),
         DataCommand::GetHostsSnapshot => {

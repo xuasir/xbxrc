@@ -11,3 +11,4 @@ export interface ConsoleStorage { id: string, name: string, freeBytes: number | 
 export interface ConsoleLibrary { consoleId: string, games: InstalledGame[] | null, storage: ConsoleStorage[] | null, powerState: string | null, notices: string[] }
 export type MediaKind = 'screenshot' | 'clip'
 export interface LibraryMedia { id: string, kind: MediaKind, xboxTitleId: string | null, titleName: string, capturedAt: string | null, durationSeconds: number | null, thumbnailUrl: string | null, url: string | null, expiresAt: string | null }
+export interface LocalLibraryMedia extends LibraryMedia { filePath: string }

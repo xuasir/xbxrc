@@ -2289,6 +2289,12 @@ dependencies = [
 ]
 
 [[package]]
+name = "http-range"
+version = "0.1.6"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "2149c4b4b83390c71fab669730347d578ec6bdf759f2160c581ad8b8819733b4"
+
+[[package]]
 name = "httparse"
 version = "1.10.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -5082,6 +5088,7 @@ dependencies = [
  "gtk",
  "heck 0.5.0",
  "http",
+ "http-range",
  "jni",
  "libc",
  "log",
@@ -7361,6 +7368,9 @@ dependencies = [
  "hex-literal",
  "hmac",
  "log",
+ "objc2",
+ "objc2-app-kit",
+ "objc2-foundation",
  "p256",
  "parking_lot",
  "rand 0.10.0",
@@ -7386,6 +7396,8 @@ dependencies = [
  "tokio",
  "url",
  "uuid",
+ "windows 0.61.3",
+ "windows-collections",
  "xbox-auth-flow",
  "xbox-cloud-catalog-flow",
  "xbox-streaming",

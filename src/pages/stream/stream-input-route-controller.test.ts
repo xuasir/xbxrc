@@ -29,6 +29,17 @@ describe('stream capture integration', () => {
     await streamInputRouteController.releaseUiInput('diagnostics-close')
     expect(inputController.getSnapshot().owner).toBe('stream')
   })
+  it('hands menu input to quick actions and returns to gameplay on release or unmount', async () => {
+    await streamInputRouteController.captureUiInput('menu')
+    await streamInputRouteController.captureUiInput('quickActions')
+    await streamInputRouteController.releaseUiInput('menu-close')
+    expect(inputController.getSnapshot().owner).toBe('ui')
+    await streamInputRouteController.releaseUiInput('quickActions-close')
+    expect(inputController.getSnapshot().owner).toBe('stream')
+    await streamInputRouteController.captureUiInput('quickActions')
+    await streamInputRouteController.resetOnLeaveStream()
+    expect(inputController.getSnapshot().uiCapturing).toBe(false)
+  })
   it('leaving a session releases stream captures and preserves an independent settings capture', async () => {
     await streamInputRouteController.captureUiInput('menu')
     inputController.setUiCapture('settings', true, true)

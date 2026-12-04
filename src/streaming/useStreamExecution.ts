@@ -939,7 +939,7 @@ export function useStreamExecution(options: UseStreamExecutionOptions) {
       ),
       canPressNexus: computed(() => isConnected.value),
       canLongPressNexus: computed(
-        () => isConnected.value && routeState.targetType.value === 'home',
+        () => isConnected.value,
       ),
     },
     execution: {

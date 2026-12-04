@@ -24,6 +24,8 @@
   transform: translateY(20px) scale(0.9);
 }
 .stream-page__chrome {
+  --focus-ring-radius: var(--ui-radius-pill);
+  border-radius: var(--focus-ring-radius);
   pointer-events: auto;
   width: var(--ui-size-control-xl) !important;
   height: var(--ui-size-control-xl) !important;

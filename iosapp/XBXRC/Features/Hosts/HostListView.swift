@@ -101,63 +101,49 @@ struct HostListView: View {
     }
 
     private var hostContent: some View {
-        GeometryReader { geometry in
-            let contentWidth = max(
-                0,
-                min(geometry.size.width, AppLayoutPolicy.contentMaximumWidth)
-                    - AppLayoutPolicy.pageInset * 2)
-            AppPageScroll {
-                VStack(alignment: .leading, spacing: 16) {
-                    AppAccountRequestNotice()
-                    hostRequestState
+        HostOverviewPage { contentWidth in
+            AppAccountRequestNotice()
+            hostRequestState
 
-                    if let selectedHost {
-                        hostHeaderHint
-                        HostOverviewHero(
-                            host: selectedHost,
-                            width: contentWidth,
-                            isRecentHost: settings.mobile.recentHomeHostID == selectedHost.id,
-                            isStreamReady: selectedHost.canStartRemotePlay,
-                            canStream: canStream(selectedHost),
-                            isRefreshing: dataStore.isRefreshingHosts,
-                            isPowerExecuting: dataStore.hostPowerCommandState.isExecuting,
-                            powerAction: powerAction(for: selectedHost),
-                            isPowerEnabled: powerAction(for: selectedHost).map {
-                                isPowerActionEnabled($0, for: selectedHost)
-                            } ?? false,
-                            onStream: { streamSelectedHost(selectedHost) },
-                            onPower: {
-                                switch powerAction(for: selectedHost) {
-                                case .powerOn: powerOnSelectedHost(selectedHost)
-                                case .powerOff: confirmPowerOffHost = selectedHost
-                                case nil: break
-                                }
-                            },
-                            onInstalled: { page = .installed },
-                            onRecheck: { Task { await dataStore.refreshHosts() } }
-                        )
-                    }
-
-                    if let error = dataStore.hostPowerCommandState.errorMessage {
-                        Label(error, systemImage: "exclamationmark.triangle")
-                            .appFont(.caption)
-                            .foregroundStyle(AppThemePalette.warning)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    if let selectedHost {
-                        HostFactsSection(host: selectedHost, width: contentWidth)
-                    }
-                    if dataStore.hosts.count > 1 { hostSwitcher }
-                }
-                .padding(AppLayoutPolicy.pageInset)
-                .padding(.bottom, AppLayoutPolicy.pageInset)
-                .frame(maxWidth: AppLayoutPolicy.contentMaximumWidth)
-                .frame(maxWidth: .infinity)
+            if let selectedHost {
+                hostHeaderHint
+                HostOverviewHero(
+                    host: selectedHost,
+                    width: contentWidth,
+                    isRecentHost: settings.mobile.recentHomeHostID == selectedHost.id,
+                    isStreamReady: selectedHost.canStartRemotePlay,
+                    canStream: canStream(selectedHost),
+                    isRefreshing: dataStore.isRefreshingHosts,
+                    isPowerExecuting: dataStore.hostPowerCommandState.isExecuting,
+                    powerAction: powerAction(for: selectedHost),
+                    isPowerEnabled: powerAction(for: selectedHost).map {
+                        isPowerActionEnabled($0, for: selectedHost)
+                    } ?? false,
+                    onStream: { streamSelectedHost(selectedHost) },
+                    onPower: {
+                        switch powerAction(for: selectedHost) {
+                        case .powerOn: powerOnSelectedHost(selectedHost)
+                        case .powerOff: confirmPowerOffHost = selectedHost
+                        case nil: break
+                        }
+                    },
+                    onInstalled: { page = .installed },
+                    onRecheck: { Task { await dataStore.refreshHosts() } }
+                )
             }
-            .accessibilityIdentifier("host-overview-scroll")
-            .scrollIndicators(.hidden)
-            .appRefreshable { await dataStore.refreshHosts() }
+
+            if let error = dataStore.hostPowerCommandState.errorMessage {
+                Label(error, systemImage: "exclamationmark.triangle")
+                    .appFont(.caption)
+                    .foregroundStyle(AppThemePalette.warning)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            if let selectedHost {
+                HostFactsSection(host: selectedHost, width: contentWidth)
+            }
+            if dataStore.hosts.count > 1 { hostSwitcher }
         }
+        .appRefreshable { await dataStore.refreshHosts() }
     }
 
     private var hostHeaderHint: some View {
@@ -405,6 +391,7 @@ extension XboxHostSummary {
 /// 严格参考 PC `Home.vue` `.home-page__hero`：极光玻璃卡承载 4 项精炼信息、单排动作与右侧高清主机图。
 private struct HostOverviewHero: View {
     @Environment(\.locale) private var locale
+    @Environment(\.redactionReasons) private var redactionReasons
     let host: XboxHostSummary
     let width: CGFloat
     let isRecentHost: Bool
@@ -441,11 +428,18 @@ private struct HostOverviewHero: View {
     }
 
     private func artwork(width: CGFloat, height: CGFloat) -> some View {
-        Image(host.consoleAssetName)
-            .resizable().scaledToFit()
-            .frame(width: width, height: height)
-            .shadow(color: .black.opacity(0.28), radius: 16, x: 8, y: 12)
-            .accessibilityHidden(true)
+        Group {
+            if redactionReasons.contains(.placeholder) {
+                RoundedRectangle(cornerRadius: AppLayoutPolicy.cardRadius)
+                    .fill(.quaternary)
+            } else {
+                Image(host.consoleAssetName)
+                    .resizable().scaledToFit()
+                    .shadow(color: .black.opacity(0.28), radius: 16, x: 8, y: 12)
+            }
+        }
+        .frame(width: width, height: height)
+        .accessibilityHidden(true)
     }
 
     private var isStandbyWake: Bool {
@@ -494,8 +488,10 @@ private struct HostOverviewHero: View {
                     .padding(.horizontal, 20)
                     .frame(minWidth: expands ? 128 : 116, minHeight: 44)
                     .background(
-                        AppThemePalette.brand,
-                        in: RoundedRectangle(cornerRadius: AppLayoutPolicy.rowRadius, style: .continuous)
+                        redactionReasons.contains(.placeholder)
+                            ? AppThemePalette.filterTrack : AppThemePalette.brand,
+                        in: RoundedRectangle(
+                            cornerRadius: AppLayoutPolicy.rowRadius, style: .continuous)
                     )
                     .opacity(canStream ? 1 : 0.42)
             }
@@ -508,7 +504,8 @@ private struct HostOverviewHero: View {
             if !isStreamReady {
                 HostActionButton(
                     title: "重新检测状态", systemImage: "arrow.clockwise",
-                    isEnabled: !isRefreshing, isLoading: isRefreshing, expands: false, action: onRecheck,
+                    isEnabled: !isRefreshing, isLoading: isRefreshing, expands: false,
+                    action: onRecheck,
                     accessibilityLabel: appLocalizedString("重新检测状态", locale: locale),
                     accessibilityHint: appLocalizedString("刷新主机电源与远程游玩状态", locale: locale),
                     identifier: "host-recheck-status"
@@ -788,59 +785,61 @@ private struct HostActionButton: View {
     }
 }
 
-private struct HostListLoadingView: View {
+/// 冷加载与真实内容共用宽度、章节间距和底部留白。
+private struct HostOverviewPage<Content: View>: View {
+    @ViewBuilder var content: (CGFloat) -> Content
+
     var body: some View {
-        AppPageScroll {
-            VStack(alignment: .leading, spacing: AppLayoutPolicy.sectionSpacing) {
-                // 骨架屏与真实 HostOverviewHero 保持左图右文结构一致，消除加载完成后布局跳变。
-                HStack(alignment: .center, spacing: AppLayoutPolicy.pageInset) {
-                    RoundedRectangle(cornerRadius: AppLayoutPolicy.cardRadius)
-                        .fill(.quaternary)
-                        .frame(width: 148, height: 210)
-                    VStack(alignment: .leading, spacing: AppLayoutPolicy.groupSpacing) {
-                        Capsule().fill(.quaternary).frame(width: 150, height: 22)
-                        Capsule().fill(.quaternary).frame(width: 110, height: 14)
-                        Capsule().fill(.quaternary).frame(width: 132, height: 12)
-                        Capsule().fill(.quaternary).frame(width: 96, height: 12)
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
+        GeometryReader { geometry in
+            let contentWidth = max(
+                0,
+                min(geometry.size.width, AppLayoutPolicy.contentMaximumWidth)
+                    - AppLayoutPolicy.pageInset * 2)
+            AppPageScroll {
+                VStack(alignment: .leading, spacing: 16) {
+                    content(contentWidth)
                 }
-                VStack(alignment: .leading, spacing: AppLayoutPolicy.itemSpacing) {
-                    RoundedRectangle(cornerRadius: AppLayoutPolicy.rowRadius)
-                        .fill(.quaternary).frame(height: 48)
-                    HStack(spacing: AppLayoutPolicy.itemSpacing) {
-                        RoundedRectangle(cornerRadius: AppLayoutPolicy.rowRadius)
-                            .fill(.quaternary).frame(height: 44)
-                        RoundedRectangle(cornerRadius: AppLayoutPolicy.rowRadius)
-                            .fill(.quaternary).frame(height: 44)
-                    }
-                }
-                VStack(alignment: .leading, spacing: AppLayoutPolicy.groupSpacing) {
-                    VStack(alignment: .leading, spacing: 10) {
-                        Capsule().fill(.quaternary).frame(width: 108, height: 12)
-                        HStack(spacing: 8) {
-                            Capsule().fill(.quaternary).frame(width: 116, height: 28)
-                            Capsule().fill(.quaternary).frame(width: 116, height: 28)
-                        }
-                    }
-                    .padding(16)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .appSurface(radius: AppLayoutPolicy.cardRadius)
-                    VStack(alignment: .leading, spacing: 10) {
-                        Capsule().fill(.quaternary).frame(width: 84, height: 12)
-                        Capsule().fill(.quaternary).frame(height: 12)
-                        Capsule().fill(.quaternary).frame(height: 6)
-                    }
-                    .padding(16)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .appSurface(radius: AppLayoutPolicy.cardRadius)
-                }
+                .padding(AppLayoutPolicy.pageInset)
+                .padding(.bottom, AppLayoutPolicy.pageInset)
+                .frame(maxWidth: AppLayoutPolicy.contentMaximumWidth)
+                .frame(maxWidth: .infinity)
             }
-            .padding(AppLayoutPolicy.pageInset)
-            .frame(maxWidth: AppLayoutPolicy.contentMaximumWidth)
-            .frame(maxWidth: .infinity)
+            .accessibilityIdentifier("host-overview-scroll")
+            .scrollIndicators(.hidden)
         }
-        .scrollIndicators(.hidden)
+    }
+}
+
+private struct HostListLoadingView: View {
+    private let placeholderHost = XboxHostSummary(
+        id: "loading", commandID: nil, streamTargetID: nil, name: "Xbox Series X",
+        consoleType: "XboxSeriesX", locale: nil, region: nil, powerState: "On",
+        remoteManagementEnabled: true, consoleStreamingEnabled: true,
+        wirelessWarning: nil, outOfHomeWarning: nil,
+        storageDevices: [
+            XboxHostStorageSummary(
+                id: "loading-storage", name: "SSD", freeBytes: 500_000_000_000,
+                totalBytes: 1_000_000_000_000)
+        ])
+
+    var body: some View {
+        HostOverviewPage { contentWidth in
+            Text("选择主机，开始远程游玩")
+                .appFont(.caption)
+                .foregroundStyle(AppThemePalette.textSecondary)
+            // 占位数据仅用于同组件排版，真实字号、按钮换行和双卡断点由组件统一决定。
+            HostOverviewHero(
+                host: placeholderHost, width: contentWidth,
+                isRecentHost: false, isStreamReady: true, canStream: true,
+                isRefreshing: false, isPowerExecuting: false,
+                powerAction: .powerOff, isPowerEnabled: true,
+                onStream: {}, onPower: {}, onInstalled: {}, onRecheck: {}
+            )
+            .disabled(true)
+            HostFactsSection(host: placeholderHost, width: contentWidth)
+        }
+        .redacted(reason: .placeholder)
         .skeletonPulse(accessibilityLabel: "正在载入主机")
+        .accessibilityIdentifier("host-list-loading")
     }
 }

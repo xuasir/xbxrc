@@ -1,8 +1,8 @@
 import { inputController } from '@shared/gamepad/runtime'
 
-export type UiCaptureReason = 'menu' | 'diagnostics' | 'sheet' | 'warning' | 'failed'
-export type UiReleaseReason = 'menu-close' | 'diagnostics-close' | 'sheet-close' | 'warning-close' | 'failed-close' | 'page-unmount'
-const REASONS: UiCaptureReason[] = ['menu', 'diagnostics', 'sheet', 'warning', 'failed']
+export type UiCaptureReason = 'menu' | 'diagnostics' | 'sheet' | 'warning' | 'failed' | 'quickActions'
+export type UiReleaseReason = 'menu-close' | 'diagnostics-close' | 'sheet-close' | 'warning-close' | 'failed-close' | 'quickActions-close' | 'page-unmount'
+const REASONS: UiCaptureReason[] = ['menu', 'diagnostics', 'sheet', 'warning', 'failed', 'quickActions']
 
 class StreamInputRouteController {
   async replaceUiCapture(from: UiCaptureReason | null, to: UiCaptureReason): Promise<void> {

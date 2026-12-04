@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { LibraryMedia, LibraryPage, MediaKind, QueryResult } from '@/shared/rpc/library'
-import { computed, onBeforeUnmount, onDeactivated, ref, watch } from 'vue'
+import { convertFileSrc } from '@tauri-apps/api/core'
+import { computed, onActivated, onBeforeUnmount, onDeactivated, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import ExportDiagnosticsButton from '@/components/common/ExportDiagnosticsButton.vue'
@@ -17,7 +18,7 @@ import { coveredMediaRange } from './media-range'
 import { libraryAccountId, libraryEpoch, useLibraryPage } from './use-library-query'
 
 const props = withDefaults(defineProps<{ xboxTitleId?: string }>(), { xboxTitleId: '' })
-interface MediaView extends LibraryMedia { pageToken?: string }
+interface MediaView extends LibraryMedia { pageToken?: string, local?: boolean }
 const { t } = useI18n()
 const route = useRoute()
 const router = useRouter()
@@ -27,6 +28,42 @@ async function load(kind: MediaKind, continuation?: string): Promise<QueryResult
 }
 const screenshots = useLibraryPage(() => 'media:screenshot', token => load('screenshot', token), m => m.id)
 const clips = useLibraryPage(() => 'media:clip', token => load('clip', token), m => m.id)
+const localItems = ref<MediaView[]>([])
+const localBusy = ref(false)
+const localError = ref('')
+const sourceFilter = ref('all')
+let localRevision = 0
+async function refreshLocal() {
+  if (localBusy.value)
+    return
+  const revision = ++localRevision
+  localBusy.value = true
+  localError.value = ''
+  try {
+    const result = await rpc.data.getLocalMedia()
+    if (revision === localRevision) {
+      localItems.value = result.map((item) => {
+        const url = convertFileSrc(item.filePath)
+        return { ...item, local: true, url, thumbnailUrl: item.kind === 'screenshot' ? url : null }
+      })
+    }
+  }
+  catch (error) {
+    if (revision === localRevision)
+      localError.value = error instanceof Error ? error.message : t('library.album.localLoadFailed')
+  }
+  finally {
+    if (revision === localRevision)
+      localBusy.value = false
+  }
+}
+onMounted(refreshLocal)
+onActivated(refreshLocal)
+const sourceOptions = computed(() => [
+  { value: 'all', label: t('library.album.allSources') },
+  { value: 'local', label: t('library.album.localSource') },
+  { value: 'xbox', label: t('library.album.xboxSource') },
+])
 const filter = ref('all')
 const gameFilter = ref('')
 const preview = ref<MediaView | null>(null)
@@ -34,8 +71,12 @@ const previewError = ref('')
 const previewBusy = ref(false)
 const previewImageLoaded = ref(false)
 const saveBusy = ref(false)
+const mediaAction = ref<'save' | 'share'>('save')
 const saveMessage = ref('')
-const items = computed(() => coveredMediaRange([...(filter.value !== 'clip' ? [{ page: screenshots.state.value.value, failed: !!screenshots.state.value.error }] : []), ...(filter.value !== 'screenshot' ? [{ page: clips.state.value.value, failed: !!clips.state.value.error }] : [])]))
+const items = computed(() => [
+  ...(sourceFilter.value !== 'xbox' ? localItems.value : []),
+  ...(sourceFilter.value !== 'local' ? coveredMediaRange([...(filter.value !== 'clip' ? [{ page: screenshots.state.value.value, failed: !!screenshots.state.value.error }] : []), ...(filter.value !== 'screenshot' ? [{ page: clips.state.value.value, failed: !!clips.state.value.error }] : [])]) : []),
+].sort((a, b) => (b.capturedAt ?? '').localeCompare(a.capturedAt ?? '')))
 const games = computed(() => [...new Map(items.value.filter(m => m.xboxTitleId).map(m => [m.xboxTitleId!, m.titleName])).entries()])
 const gameOptions = computed(() => [{ value: '', label: t('library.album.allGames') }, ...games.value.map(([value, label]) => ({ value, label }))])
 const mediaTypeOptions = computed(() => [
@@ -44,11 +85,11 @@ const mediaTypeOptions = computed(() => [
   { value: 'clip', label: t('library.album.clip') },
 ])
 const visible = computed(() => items.value.filter(m => (filter.value === 'all' || m.kind === filter.value) && (!props.xboxTitleId || m.xboxTitleId === props.xboxTitleId) && (!gameFilter.value || m.xboxTitleId === gameFilter.value)))
-const busy = computed(() => screenshots.state.value.loading || clips.state.value.loading)
-const moreAvailable = computed(() => screenshots.state.value.value?.continuation || clips.state.value.value?.continuation)
+const busy = computed(() => (sourceFilter.value !== 'xbox' && localBusy.value) || (sourceFilter.value !== 'local' && (screenshots.state.value.loading || clips.state.value.loading)))
+const moreAvailable = computed(() => sourceFilter.value !== 'local' && (screenshots.state.value.value?.continuation || clips.state.value.value?.continuation))
 useLibraryFocusFallback(() => ['album.filter', ...visible.value.map(m => `album.${m.kind}.${m.id}`), ...(moreAvailable.value ? ['album.more'] : [])])
 async function refresh() {
-  await Promise.allSettled([screenshots.refresh(), clips.refresh()])
+  await Promise.allSettled([refreshLocal(), ...(sourceFilter.value !== 'local' ? [screenshots.refresh(), clips.refresh()] : [])])
 }
 async function more() {
   await Promise.allSettled([screenshots.more(), clips.more()])
@@ -66,6 +107,16 @@ async function renew() {
   previewBusy.value = true
   previewError.value = ''
   try {
+    if (current.local) {
+      const result = (await rpc.data.getLocalMedia()).find(item => item.id === current.id)
+      if (!result)
+        throw new Error(t('library.album.localMissing'))
+      if (generation === renewal) {
+        const url = convertFileSrc(result.filePath)
+        preview.value = { ...result, local: true, url, thumbnailUrl: result.kind === 'screenshot' ? url : null }
+      }
+      return
+    }
     const result = await rpc.data.resolveMedia({ id: current.id, kind: current.kind, continuation: current.pageToken })
     if (generation === renewal && epoch === libraryEpoch.value && result.accountId === libraryAccountId.value)
       preview.value = { ...result.data, pageToken: current.pageToken }
@@ -111,7 +162,7 @@ function close() {
 }
 const previewIndex = computed(() => preview.value ? visible.value.findIndex(item => item.id === preview.value!.id && item.kind === preview.value!.kind) : -1)
 function stepPreview(delta: number) {
-  if (!visible.value.length || previewIndex.value < 0)
+  if (saveBusy.value || !visible.value.length || previewIndex.value < 0)
     return
   const next = visible.value[(previewIndex.value + delta + visible.value.length) % visible.value.length]
   if (next)
@@ -147,13 +198,18 @@ watch(() => !!preview.value, (isOpen) => {
   }
 })
 onDeactivated(() => {
+  localRevision++
+  localBusy.value = false
   teardownPreviewListeners()
   close()
 })
-onBeforeUnmount(teardownPreviewListeners)
+onBeforeUnmount(() => {
+  localRevision++
+  teardownPreviewListeners()
+})
 watch(libraryEpoch, close)
 watch(() => route.fullPath, close)
-async function save() {
+async function save(action: 'save' | 'share' = 'save') {
   const current = preview.value
   if (!current || saveBusy.value)
     return
@@ -162,21 +218,42 @@ async function save() {
   const request = ++saveRevision
   const currentPreview = () => request === saveRevision && session === previewRevision && epoch === libraryEpoch.value && preview.value?.id === current.id && preview.value?.kind === current.kind
   saveBusy.value = true
+  mediaAction.value = action
   saveMessage.value = ''
   try {
-    const result = await rpc.data.saveMedia({ id: current.id, kind: current.kind, continuation: current.pageToken })
+    let message: string
+    if (action === 'share') {
+      await rpc.data.shareMedia({ id: current.id, kind: current.kind, local: current.local === true, continuation: current.pageToken })
+      message = t('library.album.shareOpened')
+    }
+    else if (current.local) {
+      const result = await rpc.data.exportLocalMedia({ id: current.id })
+      message = t(result.saved ? 'library.album.saved' : 'library.album.saveCancelled')
+    }
+    else {
+      await rpc.data.downloadMedia({ id: current.id, kind: current.kind, continuation: current.pageToken })
+      message = t('library.album.downloaded')
+    }
     if (!currentPreview())
       return
-    saveMessage.value = result.saved ? t('library.album.saved') : t('library.album.saveCancelled')
+    saveMessage.value = message
+    if (!current.local)
+      await refreshLocal()
   }
   catch (error) {
     if (currentPreview())
-      saveMessage.value = error instanceof Error ? error.message : t('library.album.saveFailed')
+      saveMessage.value = error instanceof Error ? error.message : t(action === 'share' ? 'library.album.shareFailed' : 'library.album.saveFailed')
   }
   finally {
     if (request === saveRevision)
       saveBusy.value = false
   }
+}
+async function openDirectory() {
+  try {
+    await rpc.data.openLocalMediaDirectory()
+  }
+  catch (error) { localError.value = error instanceof Error ? error.message : t('library.album.localLoadFailed') }
 }
 function openGame() {
   const current = preview.value
@@ -195,11 +272,18 @@ function openGame() {
       </h1><span class="library-caption">{{ t('library.album.subtitle') }}</span><LibraryRefresh id="album.refresh" :busy="busy" @refresh="refresh" />
     </header>
     <template v-for="(source, index) in [screenshots.state.value, clips.state.value]" :key="index">
-      <p v-if="source.error" class="library-notice" role="alert">
+      <p v-if="source.error && sourceFilter !== 'local'" class="library-notice" role="alert">
         {{ t('library.album.sourceError', { kind: t(index ? 'library.album.clip' : 'library.album.screenshot'), error: source.error }) }} <ExportDiagnosticsButton :id="`album.error.export.${index}`" scope-id="app.shell" :issue-id="source.issueId" /> <LibraryRefresh :id="`album.retry.${index}`" :busy="source.loading" @refresh="index ? clips.refresh() : screenshots.refresh()" />
       </p>
     </template>
+    <p v-if="localError && sourceFilter !== 'xbox'" class="library-notice" role="alert">
+      {{ localError }}
+    </p>
     <div class="library-toolbar">
+      <LibrarySelectControl id="album.source" v-model="sourceFilter" :label="t('library.album.source')" :options="sourceOptions" />
+      <Focusable id="album.open-directory" as="button" class="library-control" @click="openDirectory">
+        {{ t('library.album.openDirectory') }}
+      </Focusable>
       <LibrarySelectControl id="album.filter" v-model="filter" :label="t('library.album.mediaType')" :options="mediaTypeOptions" /><LibrarySelectControl v-if="!xboxTitleId" id="album.game-filter" v-model="gameFilter" :label="t('library.album.gameFilter')" :options="gameOptions" /><span class="library-caption">{{ t('library.album.rangeSummary', { count: items.length }) }}</span>
     </div>
     <div v-if="busy && !items.length" class="album-grid" role="status" :aria-label="t('library.album.loading')">
@@ -211,7 +295,7 @@ function openGame() {
     </div>
     <div v-else-if="visible.length" class="album-grid">
       <Focusable v-for="item in visible" :id="`album.${item.kind}.${item.id}`" :key="`${item.kind}:${item.id}`" as="button" type="button" class="album-card" :aria-label="`${item.titleName} ${t(item.kind === 'clip' ? 'library.album.clip' : 'library.album.screenshot')}`" @click="open(item)">
-        <span class="album-card__media"><RemoteImage class="album-card__art" :src="item.thumbnailUrl" /><span v-if="item.kind === 'clip'" class="album-card__duration">▶ {{ t('library.album.durationSeconds', { seconds: item.durationSeconds ?? '—' }) }}</span></span><strong>{{ item.titleName }}</strong><span class="library-caption">{{ formatDate(item.capturedAt) }}</span>
+        <span class="album-card__media"><RemoteImage class="album-card__art" :src="item.thumbnailUrl" /><span v-if="item.kind === 'clip'" class="album-card__duration">▶ {{ t('library.album.durationSeconds', { seconds: item.durationSeconds ?? '—' }) }}</span></span><strong>{{ item.titleName }}</strong><span class="library-caption">{{ formatDate(item.capturedAt) }} · {{ t(item.local ? 'library.album.localSource' : 'library.album.xboxSource') }}</span>
       </Focusable>
     </div>
     <p v-else class="library-state">
@@ -246,8 +330,10 @@ function openGame() {
               →
             </Focusable>
           </div>
-          <LibraryRefresh id="album.preview.refresh" :busy="previewBusy || saveBusy" @refresh="renew" /><Focusable id="album.preview.save" as="button" class="library-control" :busy="saveBusy || previewBusy" @click="save">
-            {{ t(saveBusy ? 'library.album.saving' : 'library.album.saveLocal') }}
+          <LibraryRefresh id="album.preview.refresh" :busy="previewBusy || saveBusy" @refresh="renew" /><Focusable id="album.preview.save" as="button" class="library-control" :busy="saveBusy || previewBusy" @click="save()">
+            {{ t(saveBusy && mediaAction === 'save' ? 'library.album.saving' : preview?.local ? 'library.album.exportCopy' : 'library.album.downloadSave') }}
+          </Focusable><Focusable id="album.preview.share" as="button" class="library-control" :busy="saveBusy || previewBusy" @click="save('share')">
+            {{ t(saveBusy && mediaAction === 'share' ? 'library.album.sharing' : 'library.album.share') }}
           </Focusable><Focusable v-if="preview?.xboxTitleId && !xboxTitleId" id="album.preview.game" as="button" class="library-control" :busy="saveBusy" @click="openGame">
             {{ t('library.album.openGame') }}
           </Focusable>

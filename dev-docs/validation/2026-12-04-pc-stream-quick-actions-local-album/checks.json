@@ -1,0 +1,85 @@
+{
+  "date": "2026-12-04",
+  "branch": "main",
+  "rust_data_tests": {
+    "passed": 77,
+    "failed": 0,
+    "command": "cargo test -p xbxrc --lib mods::data:: --offline"
+  },
+  "frontend_tests": {
+    "files": 7,
+    "passed": 21,
+    "failed": 0,
+    "affected_scope_recheck": {
+      "files": 1,
+      "passed": 6,
+      "failed": 0
+    }
+  },
+  "typecheck": "passed",
+  "lint_fix": "passed",
+  "cargo_fmt": "passed",
+  "build": {
+    "modules": 470,
+    "result": "passed"
+  },
+  "navigation": {
+    "interactiveSites": 236,
+    "supportedSites": 236,
+    "violations": 0
+  },
+  "windows_share_contract": {
+    "target": "x86_64-pc-windows-msvc",
+    "result": "passed",
+    "scope": "生产 share_windows.rs 的 WinRT/COM API 类型检查；Tauri 窗口提供 hwnd 桩；完整 Windows 应用打包和系统交互待实机"
+  },
+  "manual_pending": [
+    "真实串流 Xbox 短按/长按及远端反应",
+    "实体手柄及触屏交互",
+    "真实帧截图与相册文件查看",
+    "macOS/Windows 系统分享面板与目标应用交付"
+  ],
+  "temporary_paths": [
+    "/private/tmp/xbxrc-pc-quick-actions-20261204.QR9dqR"
+  ],
+  "screenshots_created": 0,
+  "source_sha256": {
+    "Cargo.lock": "1d5a3ea3e9c30848bdc20f2ad1a33452a55248f992d8877b89005820f616c371",
+    "src-tauri/Cargo.toml": "83787070678ec0c8ce5eba8aaf332c60a9e139cddbffff724d5116c12a350a70",
+    "src-tauri/src/mods/data/local_media/mod.rs": "064e457134b34a43ce5aeac2440cd9e895ff078ab102fcbaa372ed26b8cf985b",
+    "src-tauri/src/mods/data/local_media/repository.rs": "31a5717dc73b47a45961ca19953f97c10a92fbfea4fd2fb905120343a5e9da47",
+    "src-tauri/src/mods/data/local_media/repository.test.rs": "b686f26bb37704b21951c1910005b2e4f181069aac54e74a647e5334ea296dfb",
+    "src-tauri/src/mods/data/local_media/share.rs": "9732ffe4c7435a2037d0e03e41c4a5b3e431f8e542eb1098fa596c57fb84fe4b",
+    "src-tauri/src/mods/data/local_media/share_macos.rs": "dce70ac322e78f91d075ee46800ed0a27f2bb8d8c80efe8545e171038d4c11bc",
+    "src-tauri/src/mods/data/local_media/share_windows.rs": "24be47b79fd00eda2751cfdc2fffe1d9d91981aadcbf317fc48c2466554474d0",
+    "src-tauri/src/mods/data/local_media_service.rs": "1b4300294965f4cd1ae87161375f89a210a8ee99e0c057c1818c60935057f621",
+    "src-tauri/src/mods/data/mod.rs": "d705c283796403cbb63e72bac368f17ae639e5036610b093c69d01b7bbff060a",
+    "src-tauri/src/mods/data/rpc.rs": "c17690ff5a002fa63a329a3eee4221ecb124de9c25f575ce839bd7b5d9cd3cae",
+    "src-tauri/src/mods/data/service.rs": "e8459225c2a3a4d206d4d49187afe208d667538b3310530b9824dadd6c8a8ce1",
+    "src-tauri/src/mods/data/services/media_save.rs": "93af32cd7311060fa019f116d8a54c579f14bbac6184a3bbbe4e399e1eb18d22",
+    "src-tauri/tauri.conf.json": "ee6997a5a5dfc3d9bad6e6e32b2268cbfe08e1d6f0cd6b0210c48b231d66c8c7",
+    "src/components/stream/StreamXboxButton.vue": "f5930c38f0ee493a35c83c33b49a42a3c004b669967129beac3a8a1fdcee9132",
+    "src/components/stream/stream-xbox-button.test.ts": "1725296c061ac58914a36427c2072b09589ecbd5592e8ce18599f6634cad61ca",
+    "src/components/stream/xbox-button-press.test.ts": "277487aa0301ae1e485815449d95f59080af381983fd24a2ece924663ed23354",
+    "src/components/stream/xbox-button-press.ts": "9a5d42b23b697e0a5fcf5ec5291bf6207ecaf3d54313b6346e4b2cf60db23964",
+    "src/i18n/locales/en.json": "7d60cbc70152543e739eb4b91c645137462afb8286c3594fdbadebd6a00e6911",
+    "src/i18n/locales/zh.json": "429b1b6e58237cf030e22b45ec23e093918c0054d459b2c3a32f3e711d5cfa58",
+    "src/navigation/spatial-nav.constants.ts": "95e9e17d670bd5f4680b59fcd369a8ed4ea618c29197c9c2c150d7d4d86699ac",
+    "src/pages/CloudGameDetail.vue": "0bb3d06a39694e8aaa0948b6c569be648c82d76f4406cdb8ccc94ec086fbcedb",
+    "src/pages/Stream.vue": "66badeef3818215907ebd3b6f7741397134f1f62e82887a22ce5edfaaca671c6",
+    "src/pages/XCloud.vue": "d78ed5d1bb51793cba18173c18618f96ee813a668aea04c96f23a74f2574a3ed",
+    "src/pages/library/AlbumPanel.vue": "f375c8ac96196a61b0190a82b9372985ef618b5ec066d36d589a7a23f85d3811",
+    "src/pages/library/album-media-actions.test.ts": "1518fb4e54e3e40654901d9db5eceb9ada6c6a1a0e2c1a419836733396f75767",
+    "src/pages/stream/stream-input-route-controller.test.ts": "9d4d37a6467d0ec98ee8044d3ba62852b84380a42d5f3de49040760d4ad3d94d",
+    "src/pages/stream/stream-input-route-controller.ts": "5f866de0b6621a03963434ab99497f9fc6d6a7fd31e89ba8ed0c5a7416216374",
+    "src/shared/rpc/contract.ts": "05428379acb27cf15e05fd779683ab959fc9d69aa86db4d963aeba28cd5901f9",
+    "src/shared/rpc/library.ts": "bff2fe3325362032bd8ad83e8605297e07eed451aea678a2c8ff8668b2a3b213",
+    "src/streaming/useStreamExecution.ts": "f17f18743e198107873a232f080c600e1e60952f895fccf6fc3d89cd85df5296"
+  },
+  "cleanup": {
+    "result": "passed",
+    "removed_bytes": 80608372,
+    "path_exists": false,
+    "remaining_temporary_paths": 0
+  }
+}

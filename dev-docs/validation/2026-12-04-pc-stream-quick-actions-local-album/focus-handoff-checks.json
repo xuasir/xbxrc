@@ -1,0 +1,57 @@
+{
+  "date": "2026-12-04",
+  "scope": "圆形选中外圈、快捷操作完成后的串流输入归还",
+  "frontend_tests": {
+    "files": 3,
+    "passed": 13,
+    "failed": 0,
+    "command": "pnpm test src/components/stream/stream-xbox-button.test.ts src/pages/stream/stream-experience-ui.test.ts src/pages/stream/stream-input-route-controller.test.ts",
+    "initial": {
+      "passed": 10,
+      "failed": 3,
+      "reason": "夹具配置键应使用 gamepad_control_source；抓帧桩需提供 width/height"
+    },
+    "affected_page_recheck": {
+      "files": 1,
+      "passed": 7,
+      "failed": 0
+    },
+    "simulation": "真实 Vue 页面与 InputController，逻辑 A 状态经键盘输入测试源注入；捕获/冒泡事件由受控 DOM 分阶段派发"
+  },
+  "lint_fix": "passed",
+  "typecheck": "passed",
+  "build": {
+    "modules": 470,
+    "result": "passed"
+  },
+  "navigation": {
+    "supportedSites": 235,
+    "interactiveSites": 235,
+    "violations": 0
+  },
+  "source_sha256": {
+    "src/components/stream/stream-menu-chrome.css": "1700ab7ec1c50421726d59315f528c2af1a73bdad3dff723b1fdc4c3abc935be",
+    "src/components/stream/StreamXboxButton.vue": "05af84a5fd48bc4b1c17c74a93f00f5810d15229e1aa012d785c040d19a860ea",
+    "src/components/stream/stream-xbox-button.test.ts": "9e7120493b7a8dc8932a968fe01b8d7bd95796259dd4dffa7e0dc16679de4aca",
+    "src/pages/Stream.vue": "cf38866c951ff3f9314c33bb92fcecaff2d07f145376d8447a07c873d5d2522e",
+    "src/pages/stream/stream-experience-ui.test.ts": "598fac2c48681409695a5b19426d764ab53905d8bee2e31285bc999b80166a42",
+    "src/i18n/locales/zh.json": "b6fdc978f4b23d4d7ce796e865cf3fa13ce40170b4d48ced0918b3eccbfcf2aa",
+    "src/i18n/locales/en.json": "422605baa512b3f0d3f3df1f661fc944a87bc76f90ab52466e8d3ef49a3f468f"
+  },
+  "screenshot": {
+    "file": "focus-handoff-user-reproduction.png",
+    "kind": "用户提供的修复前复现截图",
+    "final_runtime_capture_created": false
+  },
+  "cleanup": {
+    "temporary_path": "/private/tmp/xbxrc-quick-actions-focus-20261204.A7mUIW",
+    "removed_bytes": 11000,
+    "path_exists": false,
+    "free_bytes_after": 56524800000,
+    "result": "passed"
+  },
+  "manual_pending": [
+    "圆形外圈的实机视觉验收",
+    "实体手柄与触屏的真实串流短按/长按及截图后输入归还"
+  ]
+}

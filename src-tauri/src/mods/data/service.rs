@@ -1,5 +1,7 @@
 #[path = "cloud_queries.rs"]
 mod cloud_queries;
+#[path = "local_media_service.rs"]
+mod local_media_service;
 #[path = "play_preferences.rs"]
 mod play_preferences;
 use crate::mods::auth::{AuthProviderRef, AuthTokenScope};
@@ -37,6 +39,7 @@ pub struct DataService {
     runtime_state: Arc<DataRuntimeState>,
     cloud_queries: cloud_queries::CloudQueryState,
     play_preferences_mutation: std::sync::Mutex<()>,
+    local_media_mutation: tokio::sync::Mutex<()>,
     host_service: HostService,
     profile_service: ProfileService,
     streaming_query_service: StreamingQueryService,
@@ -165,6 +168,7 @@ impl DataService {
             runtime_state: Arc::new(DataRuntimeState::new()),
             cloud_queries: cloud_queries::CloudQueryState::new(),
             play_preferences_mutation: std::sync::Mutex::new(()),
+            local_media_mutation: tokio::sync::Mutex::new(()),
             host_service: HostService::new(),
             profile_service: ProfileService::new(),
             streaming_query_service: StreamingQueryService::new(
@@ -884,6 +888,41 @@ impl DataProvider for DataService {
             continuation.as_deref(),
         )
         .await
+    }
+
+    async fn get_local_media(&self) -> Result<Vec<super::LocalMedia>, DataError> {
+        self.local_media_list().await
+    }
+    async fn save_stream_screenshot(
+        &self,
+        png: String,
+        title: String,
+        title_id: Option<String>,
+    ) -> Result<super::LocalMedia, DataError> {
+        self.local_screenshot(png, title, title_id).await
+    }
+    async fn download_media(
+        &self,
+        kind: MediaKind,
+        id: String,
+        continuation: Option<String>,
+    ) -> Result<super::LocalMedia, DataError> {
+        self.local_download(kind, id, continuation).await
+    }
+    async fn export_local_media(&self, id: String) -> Result<DataMediaSaveResult, DataError> {
+        self.local_export(id).await
+    }
+    async fn share_media(
+        &self,
+        kind: MediaKind,
+        id: String,
+        local: bool,
+        continuation: Option<String>,
+    ) -> Result<(), DataError> {
+        self.local_share(kind, id, local, continuation).await
+    }
+    async fn open_local_media_directory(&self) -> Result<(), DataError> {
+        self.local_open_directory().await
     }
 
     async fn get_user_profile(&self) -> Result<DataUserProfile, DataError> {

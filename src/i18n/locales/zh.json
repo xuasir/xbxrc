@@ -812,6 +812,14 @@
       "elapsed": "已等待 {seconds} 秒",
       "cancelQueue": "取消排队",
       "cancelConnection": "取消连接"
+    },
+    "quickActions": {
+      "navigate": "快捷操作",
+      "xbox": "Xbox 按钮：短按 / 长按",
+      "screenshot": "截图",
+      "saving": "正在保存截图",
+      "saved": "截图已保存，可在相册中查看",
+      "captureFailed": "截图失败，请等待游玩画面后重试"
     }
   },
   "login": {
@@ -2229,7 +2237,7 @@
     "album": {
       "aria": "Xbox 相册",
       "title": "相册",
-      "subtitle": "Xbox 网络已上传的截图与录像",
+      "subtitle": "游玩截图、录像与本地收藏",
       "screenshot": "截图",
       "clip": "录像",
       "sourceError": "{kind}：{error}",
@@ -2268,7 +2276,21 @@
         "mute": "静音",
         "exitFullscreen": "退出全屏",
         "enterFullscreen": "全屏查看"
-      }
+      },
+      "source": "来源",
+      "allSources": "全部来源",
+      "localSource": "本地",
+      "xboxSource": "Xbox 云端",
+      "openDirectory": "打开保存目录",
+      "localLoadFailed": "本地相册读取失败",
+      "localMissing": "本地媒体已移除，请刷新相册",
+      "downloadSave": "下载保存",
+      "downloaded": "已下载到本地相册",
+      "exportCopy": "另存为",
+      "share": "分享",
+      "sharing": "正在准备分享",
+      "shareOpened": "已打开系统分享面板",
+      "shareFailed": "分享失败，请重试"
     },
     "console": {
       "allStorage": "全部存储",

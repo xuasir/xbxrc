@@ -1,7 +1,7 @@
 import type { RuntimeFeatureCapabilities } from '../config/runtime-features'
 import type { CloudCatalog, CloudCatalogStatus, CloudDetail, CloudPreferences, CloudTitle, CloudTitleSummary, CloudWait } from './cloud'
 import type { HostsSnapshot, HostSummary } from './hosts'
-import type { ConsoleLibrary, LibraryAchievement, LibraryGame, LibraryMedia, LibraryPage, MediaKind, PersonalAccount, Playtime, QueryResult } from './library'
+import type { ConsoleLibrary, LibraryAchievement, LibraryGame, LibraryMedia, LibraryPage, LocalLibraryMedia, MediaKind, PersonalAccount, Playtime, QueryResult } from './library'
 import type { PlayPreferences, PlayPreferencesPatch } from './play'
 import type {
   DiagnosticCapture,
@@ -125,6 +125,12 @@ export interface XBoxRpcSchema {
     getMedia: RpcMethod<{ kind: MediaKind, continuation?: string }, QueryResult<LibraryPage<LibraryMedia>>>
     resolveMedia: RpcMethod<{ kind: MediaKind, id: string, continuation?: string }, QueryResult<LibraryMedia>>
     saveMedia: RpcMethod<{ kind: MediaKind, id: string, continuation?: string }, { saved: boolean, canceled: boolean }>
+    getLocalMedia: RpcMethod<void, LocalLibraryMedia[]>
+    saveStreamScreenshot: RpcMethod<{ pngBase64: string, titleName: string, xboxTitleId?: string }, LocalLibraryMedia>
+    downloadMedia: RpcMethod<{ kind: MediaKind, id: string, continuation?: string }, LocalLibraryMedia>
+    exportLocalMedia: RpcMethod<{ id: string }, { saved: boolean, canceled: boolean }>
+    shareMedia: RpcMethod<{ kind: MediaKind, id: string, local: boolean, continuation?: string }, { opened: boolean }>
+    openLocalMediaDirectory: RpcMethod<void, { opened: boolean }>
 
     getUserProfile: RpcMethod<
       void,

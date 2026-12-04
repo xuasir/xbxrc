@@ -114,12 +114,27 @@ impl Drop for TemporaryDownload {
     }
 }
 
+pub(crate) async fn download_to(
+    media: &LibraryMedia,
+    path: &Path,
+) -> Result<&'static str, DataError> {
+    let client = reqwest::Client::builder()
+        .connect_timeout(std::time::Duration::from_secs(5))
+        .timeout(std::time::Duration::from_secs(300))
+        .https_only(true)
+        .build()
+        .map_err(|_| "下载初始化失败")?;
+    download_media(&client, media_url(media)?, path, media.kind)
+        .await
+        .map_err(DataError::from)
+}
+
 async fn download_media(
     client: &reqwest::Client,
     url: reqwest::Url,
     path: &Path,
     kind: MediaKind,
-) -> Result<(), &'static str> {
+) -> Result<&'static str, &'static str> {
     let temporary =
         TemporaryDownload(path.with_file_name(format!(".xbxrc-{}.download", uuid::Uuid::new_v4())));
     let mut response = client
@@ -175,7 +190,28 @@ async fn download_media(
     tokio::fs::rename(&temporary.0, path)
         .await
         .map_err(|_| "媒体保存失败")?;
-    Ok(())
+    Ok(media_extension(kind, &prefix))
+}
+
+fn media_extension(kind: MediaKind, prefix: &[u8]) -> &'static str {
+    if kind == MediaKind::Clip {
+        "mp4"
+    } else if prefix.starts_with(b"\x89PNG") {
+        "png"
+    } else if prefix.starts_with(b"GIF8") {
+        "gif"
+    } else if prefix.starts_with(b"RIFF") {
+        "webp"
+    } else if prefix
+        .get(8..12)
+        .is_some_and(|brand| brand == b"avif" || brand == b"avis")
+    {
+        "avif"
+    } else if prefix.get(4..8) == Some(b"ftyp") {
+        "heic"
+    } else {
+        "jpg"
+    }
 }
 
 fn media_request_error(error: reqwest::Error) -> &'static str {

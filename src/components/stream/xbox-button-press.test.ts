@@ -1,0 +1,35 @@
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { createXboxButtonPress } from './xbox-button-press'
+
+afterEach(() => vi.useRealTimers())
+describe('xbox quick button press', () => {
+  it('emits one short press on release and one long press after holding', () => {
+    vi.useFakeTimers()
+    const short = vi.fn()
+    const long = vi.fn()
+    const button = createXboxButtonPress(short, long)
+    button.start()
+    vi.advanceTimersByTime(200)
+    button.release()
+    button.release()
+    expect(short).toHaveBeenCalledTimes(1)
+    button.start()
+    button.start()
+    vi.advanceTimersByTime(600)
+    button.release()
+    expect(long).toHaveBeenCalledTimes(1)
+    expect(short).toHaveBeenCalledTimes(1)
+  })
+  it('cancels a held press when input ownership or the view changes', () => {
+    vi.useFakeTimers()
+    const short = vi.fn()
+    const long = vi.fn()
+    const button = createXboxButtonPress(short, long)
+    button.start()
+    button.cancel()
+    vi.advanceTimersByTime(1000)
+    button.release()
+    expect(short).toHaveBeenCalledTimes(0)
+    expect(long).toHaveBeenCalledTimes(0)
+  })
+})

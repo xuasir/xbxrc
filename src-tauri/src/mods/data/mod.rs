@@ -3,6 +3,7 @@ mod catalog_projection;
 pub mod error;
 pub mod events;
 mod host_cache;
+mod local_media;
 pub mod rpc;
 pub mod runtime_state;
 pub mod service;
@@ -11,6 +12,7 @@ pub mod session_resolver;
 pub mod types;
 
 pub use error::DataError;
+pub use local_media::LocalMedia;
 pub use service::DataService;
 pub use types::*;
 
@@ -121,6 +123,40 @@ pub trait DataProvider: Send + Sync {
         id: String,
         continuation: Option<String>,
     ) -> Result<DataMediaSaveResult, DataError>;
+    async fn get_local_media(&self) -> Result<Vec<LocalMedia>, DataError> {
+        Err("本地相册暂不可用".into())
+    }
+    async fn save_stream_screenshot(
+        &self,
+        _png: String,
+        _title: String,
+        _title_id: Option<String>,
+    ) -> Result<LocalMedia, DataError> {
+        Err("截图暂不可用".into())
+    }
+    async fn download_media(
+        &self,
+        _kind: MediaKind,
+        _id: String,
+        _continuation: Option<String>,
+    ) -> Result<LocalMedia, DataError> {
+        Err("下载暂不可用".into())
+    }
+    async fn export_local_media(&self, _id: String) -> Result<DataMediaSaveResult, DataError> {
+        Err("另存为暂不可用".into())
+    }
+    async fn share_media(
+        &self,
+        _kind: MediaKind,
+        _id: String,
+        _local: bool,
+        _continuation: Option<String>,
+    ) -> Result<(), DataError> {
+        Err("分享暂不可用".into())
+    }
+    async fn open_local_media_directory(&self) -> Result<(), DataError> {
+        Err("本地相册暂不可用".into())
+    }
     async fn get_user_profile(&self) -> Result<DataUserProfile, DataError>;
     async fn get_hosts(&self) -> Result<Vec<DataHostSummary>, DataError>;
     async fn get_hosts_snapshot(&self) -> Result<DataHostsSnapshot, DataError>;

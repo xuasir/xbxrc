@@ -21,6 +21,7 @@ import StreamExperiencePanel from '../components/stream/StreamExperiencePanel.vu
 import StreamMicrophoneStatus from '../components/stream/StreamMicrophoneStatus.vue'
 import StreamStatusNotice from '../components/stream/StreamStatusNotice.vue'
 import StreamTextSheet from '../components/stream/StreamTextSheet.vue'
+import StreamXboxButton from '../components/stream/StreamXboxButton.vue'
 import { inputUiTrace } from '../navigation/core/input-trace'
 import { SPATIAL_NAV_NODE_IDS, SPATIAL_NAV_SCOPE_IDS } from '../navigation/spatial-nav.constants'
 import { rpc } from '../services/rpc'
@@ -83,6 +84,11 @@ const {
 const dismissWarning = actions.dismissWarning
 const operations = useStreamPageOperations(t)
 const exportInFlight = ref(false)
+const screenshotBusy = ref(false)
+const screenshotMessage = ref('')
+const screenshotError = ref(false)
+const quickActionsActive = ref(false)
+let screenshotNoticeTimer: ReturnType<typeof setTimeout> | undefined
 const sendingText = computed(() => operations.pending.text === true)
 const exportingSrComparison = computed(() => operations.pending.export === true || exportInFlight.value)
 const lastMenuAction = ref<string | null>(null)
@@ -205,6 +211,7 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   clearInterval(waitingTimer)
+  clearTimeout(screenshotNoticeTimer)
   pageDisposed = true
   operations.invalidate(undefined, 'unmount')
   applyStreamUiWindowClass(false)
@@ -306,6 +313,8 @@ const streamMenuActions = computed<StreamMenuActionViewModel[]>(() => {
   }
 
   const items: StreamMenuActionViewModel[] = []
+
+  items.push({ id: 'quickActions', label: t('streamPage.quickActions.navigate') })
 
   if (ability.canPressNexus.value) {
     items.push({
@@ -563,6 +572,107 @@ function closeActionSheet(): void {
   closeSheet('menu')
   void moveStreamSpatialNavFocusToPostOverlaySink()
 }
+
+async function engageQuickActions(focusXbox = false): Promise<void> {
+  if (!isConnected.value || pageHasError.value || execution.closing.value)
+    return
+  // 先接住 UI 输入，再关闭菜单，保持按键归属连续。
+  quickActionsActive.value = true
+  void streamInputRouteController.captureUiInput('quickActions')
+  closeSheet('menu')
+  if (focusXbox) {
+    await nextTick()
+    if (quickActionsActive.value && !pageDisposed) {
+      const button = document.getElementById(SPATIAL_NAV_NODE_IDS.streamPage.xbox)
+      if (button)
+        navigationEngine.focusElement(button, false)
+    }
+  }
+}
+
+function releaseQuickActions(event?: Event): void {
+  if (!quickActionsActive.value || hasInteractiveSheet.value)
+    return
+  event?.preventDefault()
+  completeQuickAction()
+}
+
+function completeQuickAction(): void {
+  quickActionsActive.value = false
+  void streamInputRouteController.releaseUiInput('quickActions-close')
+  void moveStreamSpatialNavFocusToPostOverlaySink()
+}
+
+function quickActionsKeydown(event: KeyboardEvent): void {
+  if (event.key === 'Escape' && !event.defaultPrevented)
+    releaseQuickActions(event)
+}
+
+watch([isConnected, hasInteractiveSheet, execution.closing], ([connected, sheet, closing]) => {
+  if (quickActionsActive.value && (!connected || sheet || closing)) {
+    quickActionsActive.value = false
+    void streamInputRouteController.releaseUiInput('quickActions-close')
+  }
+})
+
+function pressXbox(long = false): void {
+  if (!ability.canPressNexus.value || execution.closing.value)
+    return
+  if (long)
+    actions.longPressNexus()
+  else
+    actions.pressNexus()
+  completeQuickAction()
+}
+
+async function saveScreenshot(): Promise<void> {
+  if (screenshotBusy.value || !isConnected.value || !execution.hasPresentedFrame.value || execution.closing.value)
+    return
+  const session = execution.sessionId.value
+  const current = () => !pageDisposed && session === execution.sessionId.value
+  screenshotBusy.value = true
+  completeQuickAction()
+  screenshotMessage.value = ''
+  clearTimeout(screenshotNoticeTimer)
+  try {
+    const frame = await captureFrameForSrExport()
+    const blob = await new Promise<Blob>((resolve, reject) => frame.toBlob(value => value ? resolve(value) : reject(new Error(t('streamPage.quickActions.captureFailed'))), 'image/png'))
+    const pngBase64 = await new Promise<string>((resolve, reject) => {
+      const reader = new FileReader()
+      reader.onload = () => resolve(String(reader.result).split(',', 2)[1] ?? '')
+      reader.onerror = () => reject(new Error(t('streamPage.quickActions.captureFailed')))
+      reader.readAsDataURL(blob)
+    })
+    if (!current())
+      return
+    const titleId = route.query.xboxTitleId
+    await rpc.data.saveStreamScreenshot({ pngBase64, titleName: displayName.value, xboxTitleId: typeof titleId === 'string' ? titleId : undefined })
+    if (current()) {
+      screenshotError.value = false
+      screenshotMessage.value = t('streamPage.quickActions.saved')
+    }
+  }
+  catch (error) {
+    if (current()) {
+      screenshotError.value = true
+      screenshotMessage.value = error instanceof Error && !error.message.startsWith('stream') ? error.message : t('streamPage.quickActions.captureFailed')
+    }
+  }
+  finally {
+    if (current()) {
+      screenshotBusy.value = false
+      screenshotNoticeTimer = setTimeout(() => {
+        screenshotMessage.value = ''
+      }, 4000)
+    }
+  }
+}
+
+watch(execution.sessionId, () => {
+  screenshotBusy.value = false
+  screenshotMessage.value = ''
+  clearTimeout(screenshotNoticeTimer)
+})
 
 function openDiagnosticsMenu(): void {
   void rpc.runtimeTrace.getStatus().then((status) => {
@@ -920,6 +1030,10 @@ async function handleExportErrorAction(id: string): Promise<void> {
 }
 
 async function handleStreamMenuAction(id: string): Promise<void> {
+  if (id === 'quickActions') {
+    await engageQuickActions(true)
+    return
+  }
   if (id === 'powerOffExit') {
     openSheet('powerOffConfirm')
     return
@@ -1007,6 +1121,8 @@ async function handleDiagnosticsMenuAction(id: string): Promise<void> {
     :id="SPATIAL_NAV_SCOPE_IDS.streamPage"
     :restore-focus="true"
     :default-focus-id="defaultFocusId"
+    @nav-back="releaseQuickActions"
+    @keydown="quickActionsKeydown"
   >
     <section
       class="stream-page"
@@ -1020,6 +1136,15 @@ async function handleDiagnosticsMenuAction(id: string): Promise<void> {
         aria-hidden="true"
       />
       <div id="stream-page-video" class="stream-page__video" />
+      <div class="stream-page__quick-actions" role="group" :aria-label="t('streamPage.quickActions.navigate')">
+        <StreamXboxButton :id="SPATIAL_NAV_NODE_IDS.streamPage.xbox" :label="t('streamPage.quickActions.xbox')" :disabled="!ability.canPressNexus.value || execution.closing.value" @engage="engageQuickActions()" @short-press="pressXbox()" @long-press="pressXbox(true)" />
+        <SpatialNavIconButton :id="SPATIAL_NAV_NODE_IDS.streamPage.screenshot" class="stream-page__chrome" :label="t(screenshotBusy ? 'streamPage.quickActions.saving' : 'streamPage.quickActions.screenshot')" :title="t('streamPage.quickActions.screenshot')" :round="true" :disabled="!isConnected || !execution.hasPresentedFrame.value || execution.closing.value" :busy="screenshotBusy" @click="saveScreenshot">
+          <svg class="stream-page__capture-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h4l2-2h4l2 2h4v14H4Z" /><circle cx="12" cy="13" r="4" /></svg>
+        </SpatialNavIconButton>
+      </div>
+      <p v-if="screenshotMessage" class="stream-page__capture-notice" :class="{ 'is-error': screenshotError }" :role="screenshotError ? 'alert' : 'status'">
+        {{ screenshotMessage }}
+      </p>
       <StreamExperiencePanel
         :visible="experienceMetricsVisible && (isConnected || experienceBinding.phase === 'mounted')"
         :mount="experienceBinding"
@@ -1218,6 +1343,11 @@ async function handleDiagnosticsMenuAction(id: string): Promise<void> {
 <style scoped src="../components/stream/stream-menu-chrome.css"></style>
 
 <style scoped>
+.stream-page__quick-actions { position:absolute; top:max(24px, env(safe-area-inset-top)); right:max(24px, env(safe-area-inset-right)); z-index:var(--z-stream-chrome); display:flex; align-items:center; gap:var(--space-12); }
+.stream-page__capture-icon { width:var(--ui-size-icon-lg); height:var(--ui-size-icon-lg); }
+.stream-page__capture-notice { color:var(--color-text-primary); background:var(--ui-surface-overlay); border:1px solid var(--ui-border-hover); border-radius:var(--ui-radius-md); padding:var(--space-8) var(--space-12); font-size:var(--ui-text-body-sm); }
+.stream-page__capture-notice { position:absolute; right:24px; top:132px; z-index:var(--z-stream-chrome); max-width:min(400px, calc(100vw - 48px)); }
+.stream-page__capture-notice.is-error { color:var(--color-danger); }
 .stream-page {
   position: relative;
   width: 100vw;

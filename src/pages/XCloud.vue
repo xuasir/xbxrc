@@ -342,7 +342,7 @@ async function startStream(title: XcloudTitle): Promise<void> {
     anchorProduct = title.productId
     restoreCard = true
     pageFocus.save()
-    await router.push({ name: 'xcloud-stream', params: { targetId: current.titleId }, query: { name: title.name, productId: current.productId, from: router.currentRoute.value.fullPath } })
+    await router.push({ name: 'xcloud-stream', params: { targetId: current.titleId }, query: { name: title.name, productId: current.productId, xboxTitleId: current.xboxTitleId ? String(current.xboxTitleId) : undefined, from: router.currentRoute.value.fullPath } })
   }
   catch (cause) {
     if (catalogRequests.isCurrent(generation))

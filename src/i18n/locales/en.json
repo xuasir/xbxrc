@@ -812,6 +812,14 @@
       "elapsed": "Waiting for {seconds} seconds",
       "cancelQueue": "Cancel queue",
       "cancelConnection": "Cancel connection"
+    },
+    "quickActions": {
+      "navigate": "Quick actions",
+      "xbox": "Xbox button: press / hold",
+      "screenshot": "Screenshot",
+      "saving": "Saving screenshot",
+      "saved": "Screenshot saved. View it in your album.",
+      "captureFailed": "Screenshot failed. Wait for gameplay and try again."
     }
   },
   "login": {
@@ -2229,7 +2237,7 @@
     "album": {
       "aria": "Xbox Captures",
       "title": "Captures",
-      "subtitle": "Screenshots and clips uploaded to Xbox network",
+      "subtitle": "Gameplay captures, clips, and local media",
       "screenshot": "Screenshot",
       "clip": "Clip",
       "sourceError": "{kind}: {error}",
@@ -2268,7 +2276,21 @@
         "mute": "Mute",
         "exitFullscreen": "Exit fullscreen",
         "enterFullscreen": "Fullscreen"
-      }
+      },
+      "source": "Source",
+      "allSources": "All sources",
+      "localSource": "Local",
+      "xboxSource": "Xbox cloud",
+      "openDirectory": "Open save folder",
+      "localLoadFailed": "Unable to load the local album",
+      "localMissing": "Local media was removed. Refresh the album.",
+      "downloadSave": "Download and save",
+      "downloaded": "Downloaded to your local album",
+      "exportCopy": "Save as",
+      "share": "Share",
+      "sharing": "Preparing to share",
+      "shareOpened": "System share panel opened",
+      "shareFailed": "Sharing failed. Try again."
     },
     "console": {
       "allStorage": "All storage",
