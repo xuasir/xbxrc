@@ -522,7 +522,6 @@ private struct PrimaryNavigation: View {
                     .accessibilityHidden(true)
                 }
               }
-              .offset(y: isSelected ? -2 : 0)
           }
           .frame(maxWidth: .infinity)
           .frame(height: 48)
@@ -533,17 +532,6 @@ private struct PrimaryNavigation: View {
                   id: "primary-selection", in: selectionAnimation
                 )
                 .padding(.horizontal, 3)
-            }
-          }
-          .overlay(alignment: .bottom) {
-            if isSelected {
-              Capsule()
-                .fill(AppThemePalette.brandAccent)
-                .frame(width: 14, height: 2)
-                .padding(.bottom, 3)
-                .matchedGeometryEffect(
-                  id: "primary-indicator", in: selectionAnimation
-                )
             }
           }
           .contentShape(Rectangle())
