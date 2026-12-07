@@ -3,6 +3,7 @@ import type { DecodedFrameDelivery, DecodedFrameWorkerTiming } from './decoded-v
 import { LatencyWindow } from '../../../shared/latency-window'
 import { DecodedFrameClock, FRAME_CLOCK_QUANTIZATION_MS } from './decoded-frame-clock'
 import { FrameDeliveryBudget } from './frame-delivery-budget'
+import { FrameMediaAge } from './frame-media-age'
 import { FrameSupplyDiagnostics } from './frame-supply-diagnostics'
 
 export const DECODED_FRAME_DELIVERY_BUDGET_MS = 50
@@ -15,6 +16,10 @@ export class DecodedFrameObserver {
   readonly clock = new DecodedFrameClock()
   private readonly diagnostics = new FrameSupplyDiagnostics()
   private readonly deliveryBudget = new FrameDeliveryBudget()
+  private readonly mediaAge = new FrameMediaAge()
+  private frameTimestampUs?: number
+  private frameDurationUs?: number | null
+  private mediaAgeDropCount = 0
   private unknownClockCount = 0
   private adjustedClockCount = 0
   private framePixelFormat?: VideoPixelFormat | null
@@ -56,9 +61,14 @@ export class DecodedFrameObserver {
       adjustedClockCount: this.adjustedClockCount,
       invalidClockReasons: { ...this.invalidClockReasons },
       clock: this.clock.snapshot(epoch),
-      diagnostics: this.diagnostics.snapshot(),
+      diagnostics: this.diagnostics.snapshot(atMs),
       ackDeliveryStatus: this.workerTiming?.lastAckDeliveryStatus,
       framePixelFormat: this.framePixelFormat,
+      frameTimestampUs: this.frameTimestampUs,
+      frameDurationUs: this.frameDurationUs,
+      budgetQualification: this.deliveryBudget.snapshot(),
+      mediaAge: this.mediaAge.snapshot(),
+      mediaAgeDropCount: this.mediaAgeDropCount,
       deliveryBudgetMs: this.deliveryBudget.budgetMs,
       workerReadFrames: this.workerTiming?.readCount ?? 0,
       workerSentFrames: this.workerTiming?.sentCount ?? 0,
@@ -82,6 +92,9 @@ export class DecodedFrameObserver {
   accept(frame: VideoFrame, consume: (frame: VideoFrame, delivery: DecodedFrameDelivery) => void, workerTiming?: DecodedFrameWorkerTiming): void {
     const receivedAtMs = performance.now()
     const deliveryBudgetMs = this.deliveryBudget.observe(frame.timestamp, frame.duration)
+    this.frameTimestampUs = Number.isFinite(frame.timestamp) ? frame.timestamp : undefined
+    this.frameDurationUs = frame.duration
+    const mediaAge = this.mediaAge.observe(frame.timestamp, receivedAtMs)
     this.framePixelFormat = frame.format
     const receivedAtEpochMs = performance.timeOrigin + receivedAtMs
     const receiveIntervalMs = this.lastReceivedAtMs === undefined ? 0 : receivedAtMs - this.lastReceivedAtMs
@@ -140,9 +153,14 @@ export class DecodedFrameObserver {
       else if (clockReason) {
         this.unknownClockCount++
       }
-      if (stale)
-        this.staleFrameDropCount++
     }
+    // 相对等待只在确认追赶微突发时释放；持续晚到的新供给继续维持画面推进。
+    const mediaStale = mediaAge.state === 'relative' && mediaAge.catchup === true && (mediaAge.lowerBoundMs ?? 0) - (clockUncertaintyMs ?? FRAME_CLOCK_QUANTIZATION_MS) > deliveryBudgetMs
+    if (mediaStale)
+      this.mediaAgeDropCount++
+    stale ||= mediaStale
+    if (stale)
+      this.staleFrameDropCount++
     const consumeStartedAtMs = performance.now()
     try {
       if (stale) {
@@ -164,7 +182,9 @@ export class DecodedFrameObserver {
         const c = this.clock.snapshot(receivedAtEpochMs)
         this.diagnostics.record({ sequence: workerTiming.sequence, atMs: receivedAtMs, startup, reasons: [readWaitMs > 1000 / 30 ? 'readWait' : '', receiveIntervalMs > 1000 / 30 ? 'receiveGap' : '', transferMs > 1000 / 30 ? 'transfer' : '', finishedAtMs - consumeStartedAtMs > 1000 / 30 ? 'consume' : '', stale ? 'staleDrop' : '', clockReason ?? ''].filter(Boolean),
           // [Worker read开始/完成/send，main receive/consume结束/ACK发送，Worker同序号ACK接收]
-          times: [workerTiming.readStartedAtEpochMs, workerTiming.readFinishedAtEpochMs, workerTiming.sentAtEpochMs, receivedAtEpochMs, performance.timeOrigin + finishedAtMs, 0, 0], offsetMs: c.offsetMs, uncertaintyMs: c.uncertaintyMs })
+          times: [workerTiming.readStartedAtEpochMs, workerTiming.readFinishedAtEpochMs, workerTiming.sentAtEpochMs, receivedAtEpochMs, performance.timeOrigin + finishedAtMs, 0, 0], offsetMs: c.offsetMs, uncertaintyMs: c.uncertaintyMs,
+          // severity只使用本帧阶段；lastAck属于前序号，继续独立留证。
+          severityMs: Math.max(readWaitMs, receiveIntervalMs, transferMs, workerTiming.sentAtEpochMs - workerTiming.readFinishedAtEpochMs, finishedAtMs - consumeStartedAtMs, mediaAge.state === 'relative' ? mediaAge.lowerBoundMs ?? 0 : 0) })
       }
     }
   }

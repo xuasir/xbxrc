@@ -1,0 +1,14 @@
+{
+  "status": "PASS",
+  "rows": 1316,
+  "inputSnapshots": 176,
+  "renderSnapshots": 177,
+  "sourceFingerprintChecks": "PASS",
+  "existingFixAndConcurrentChangesPreserved": "PASS",
+  "runtimeSourceWrites": 0,
+  "temporaryPathsCreated": [],
+  "temporaryPathsRemaining": [],
+  "cleanup": "no temporary artifacts created; final facts/report/method retained",
+  "relativeLinksChecked": 11,
+  "diffCheck": "PASS"
+}

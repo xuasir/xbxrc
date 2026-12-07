@@ -1,3 +1,5 @@
+import { compactProductionInputHealth } from '../../shared/diagnostics/production-health-budget'
+
 /** 既有输入链的结果投影；sink 随串流 runtime 装配，热路径先检查准入。 */
 export type UiInputSource = 'touch' | 'mouse' | 'gamepad' | 'keyboard'
 export type FocusFailure = 'disabled' | 'inactiveAncestorScope' | 'outsideTopScope' | 'focusUnavailable'
@@ -6,7 +8,7 @@ export interface UiTraceContext { operationId: string, source: UiInputSource, in
 interface TraceSink {
   enabled: () => boolean
   write: (event: string, payload: Record<string, unknown>, essential?: boolean) => boolean
-  input: () => { owner: string, backend: string | null, activeDeviceId: string | null, exclusiveCapture: boolean, sampling?: { pollingHz?: number, publishedHz?: number, sampledAtMs: number, gap: { retained: number, p95Ms?: number, p99Ms?: number, maxMs?: number } } }
+  input: () => { owner: string, backend: string | null, activeDeviceId: string | null, exclusiveCapture: boolean, sampling?: { pollingHz?: number, publishedHz?: number, sampledAtMs: number, windowStartedAtMs?: number, firstPollSequence?: number, pollCount?: number, gap: { retained: number, p95Ms?: number, p99Ms?: number, maxMs?: number } } }
   anomaly: (reason: string) => void
 }
 const SCOPES: Record<string, string> = {
@@ -57,7 +59,12 @@ function emit(payload: Record<string, unknown>, health = false, target = sink): 
     minuteAtMs = at
     healthBytes = interactionBytes = 0
   }
-  const bytes = encoder.encode(JSON.stringify(payload)).byteLength + 512
+  let bytes = encoder.encode(JSON.stringify(payload)).byteLength + 512
+  // 每分钟60条摘要均需容纳时钟字段，先压缩再消耗本层字节额度。
+  if (health && bytes > Math.floor(57344 / 60)) {
+    payload = compactProductionInputHealth(payload)
+    bytes = encoder.encode(JSON.stringify(payload)).byteLength + 512
+  }
   const available = health ? healthBytes + bytes <= 57344 : interactionBytes + bytes <= 8192
   if (!available) {
     coalesced++
@@ -201,7 +208,7 @@ export const inputUiTrace = {
     const openMenu = [...activeScopes].reverse().find(([scope, active]) => active && scope !== 'streamPage')?.[0]
     if (openMenu || (topScope !== 'streamPage' && topScope !== 'unavailable')) {
       const sampling = input.sampling
-      emit({ scope: openMenu ?? topScope, topScope, owner: input.owner, backend: input.backend, connected: input.activeDeviceId !== null, pollingHz: sampling?.pollingHz, publishedHz: sampling?.publishedHz, sampleAgeMs: sampling ? Math.round(at - sampling.sampledAtMs) : undefined, pollGap: sampling ? { retained: sampling.gap.retained, p95Ms: sampling.gap.p95Ms, p99Ms: sampling.gap.p99Ms, maxMs: sampling.gap.maxMs } : undefined, intentCount, clickCount, successCount, failureCount, directions, focusState, scopeDepth, intervalMs: Math.round(at - lastAtMs), coalesced }, true)
+      emit({ scope: openMenu ?? topScope, topScope, owner: input.owner, backend: input.backend, connected: input.activeDeviceId !== null, pollingHz: sampling?.pollingHz, publishedHz: sampling?.publishedHz, sampleAgeMs: sampling ? Math.round(at - sampling.sampledAtMs) : undefined, pollWindow: sampling ? { startedAtMs: sampling.windowStartedAtMs, endedAtMs: sampling.sampledAtMs, firstSequence: sampling.firstPollSequence, lastSequence: sampling.pollCount } : undefined, pollGap: sampling ? { retained: sampling.gap.retained, p95Ms: sampling.gap.p95Ms, p99Ms: sampling.gap.p99Ms, maxMs: sampling.gap.maxMs } : undefined, intentCount, clickCount, successCount, failureCount, directions, focusState, scopeDepth, intervalMs: Math.round(at - lastAtMs), coalesced }, true)
     }
     lastAtMs = at
     directions = {}

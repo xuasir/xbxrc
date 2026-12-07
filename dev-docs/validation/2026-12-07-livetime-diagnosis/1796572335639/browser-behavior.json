@@ -1,0 +1,100 @@
+{
+  "trace": "/private/tmp/xbxrc-livetime-20261207-lmbq8mdv/1796572335639/runtime-trace.jsonl",
+  "browserWebRtcBehaviorGate": "FAIL",
+  "browserRuntimeStability": {
+    "gate": "FAIL",
+    "failures": [
+      {
+        "reason": "softActionDomainMissing",
+        "seq": 162
+      }
+    ],
+    "missingEvidence": [
+      "collectionEvents",
+      "freshObservationEvents",
+      "sharedSamples",
+      "resourceEvents",
+      "closedClients",
+      "frameChainSamples",
+      "actualDimensionSamples",
+      "traceBudgetSamples",
+      "actualRendererEvidence"
+    ],
+    "evidence": {
+      "softActionEvents": 1,
+      "qualifiedActionEvents": 1,
+      "sharedSamples": 0
+    },
+    "frameSupply": [],
+    "actionDomains": {
+      "unknown": 1
+    },
+    "boundaries": [
+      "资源计数覆盖当前 owner；堆/RSS 和 GPU 系统回收由实机长测验证。",
+      "drawDurationMaxMs 表达 JS/WebGL 提交耗时；实际 GPU/上屏与 glass-to-glass 需要外部测量。",
+      "五段帧链按样本/代际分列；吞吐差表达交付与处理差值，帧身份缺失时保留窗口边界误差。",
+      "frameSupply 的 windowMs/rateScope 表达采集间隔；policyWindowMs/windowFps/windowCoverageMs 独立表达策略窗与各段覆盖。",
+      "软回退与健康恢复分别验证 3s/15s 覆盖；失败试探回到已验证路径，回滚单列。",
+      "quarantinedPermissionRequests 表达已失效且等待系统结算的权限请求；晚到音轨由权限 owner 释放。"
+    ]
+  },
+  "productionPlaybackHealth": null,
+  "failures": [
+    "missing browser localOfferAfterPatch SDP observation",
+    "missing browser remoteAnswer SDP observation",
+    "missing browser remoteAnswerSet timeline event",
+    "missing browser connectionStateChanged=connected event",
+    "missing browser firstInboundPacket timeline event",
+    "missing browser firstDecoded timeline event",
+    "missing browser firstKeyframeDecoded timeline event",
+    "missing browser WebRTC getStats samples"
+  ],
+  "freshness": {
+    "mtimeSeconds": 1796605816.083,
+    "ageSeconds": 29.36,
+    "maxAgeSeconds": null,
+    "freshnessGate": "PASS"
+  },
+  "selectedRemoteAnswer": null,
+  "firstFrameLatencies": {
+    "connectedToFirstInboundPacketMs": null,
+    "connectedToFirstDecodedMs": null,
+    "connectedToFirstKeyframeDecodedMs": null,
+    "connectedToFirstPresentedMs": null,
+    "bindToRemoteAnswerSetMs": null
+  },
+  "sdp": {
+    "byStage": {},
+    "observations": [],
+    "observationCount": 0
+  },
+  "timeline": {
+    "eventCount": 0,
+    "firstByKind": {},
+    "connected": null,
+    "events": []
+  },
+  "stats": {
+    "sampleCount": 0,
+    "inboundSampleCount": 0,
+    "firstSample": null,
+    "firstInboundPacketSample": null,
+    "firstDecodedSample": null,
+    "firstKeyframeDecodedSample": null,
+    "latestSample": null,
+    "deltaTotals": {
+      "packetsReceivedDelta": 0.0,
+      "bytesReceivedDelta": 0.0,
+      "framesDecodedDelta": 0.0,
+      "keyFramesDecodedDelta": 0.0,
+      "framesDroppedDelta": 0.0,
+      "pliCountDelta": 0.0,
+      "firCountDelta": 0.0,
+      "nackCountDelta": 0.0,
+      "jitterBufferDelayDelta": 0.0,
+      "jitterBufferEmittedCountDelta": 0.0,
+      "totalDecodeTimeDelta": 0.0
+    },
+    "counterChange": {}
+  }
+}

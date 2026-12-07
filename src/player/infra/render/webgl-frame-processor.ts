@@ -173,7 +173,10 @@ abstract class BaseCanvasVideoProcessor<CaptureFrame> {
       return
     this.drawObservation.candidate(metadata)
     if (!this.framePacer.admit(performance.now())) {
-      this.drawObservation.dropRateLimitedFrame()
+      if (this.framePacer.lastDropReason === 'burst')
+        this.drawObservation.dropBurstFrame()
+      else
+        this.drawObservation.dropRateLimitedFrame()
       this.frameSource.frameHandled?.('rateLimited')
       return
     }

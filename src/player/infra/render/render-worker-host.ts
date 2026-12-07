@@ -3,6 +3,7 @@ import type { RendererResources } from './render-observation'
 import type { RenderSurfaceObservation } from './render-surface-observation'
 import type { FrameLinkScope, RenderWorkerCommand, RenderWorkerReply, RenderWorkerSnapshot } from './render-worker-protocol'
 import { DecodedFrameClock } from './decoded-frame-clock'
+import { MainThreadSupplyDiagnostics } from './main-thread-supply-diagnostics'
 import { RenderDirectReader } from './render-direct-reader'
 import { renderMetadataBytes } from './render-metadata-bytes'
 import { observeRenderSurface } from './render-surface-observation'
@@ -29,6 +30,7 @@ export class RenderWorkerHost {
   private track?: MediaStreamTrack
   private readerWorker = false
   private clock = new DecodedFrameClock()
+  private readonly mainDiagnostics = new MainThreadSupplyDiagnostics()
   private clockTimer?: ReturnType<typeof setTimeout>
   private readerTimer?: ReturnType<typeof setTimeout>
   private initializationTimer?: ReturnType<typeof setTimeout>
@@ -129,6 +131,7 @@ export class RenderWorkerHost {
     else if (wasPaused && this.config.targetFps > 0) {
       this.scope.readerGeneration = ++readerGeneration
       this.scope.linkEpoch++
+      this.mainDiagnostics.reset(performance.timeOrigin + performance.now())
       const link = new globalThis.MessageChannel()
       this.send({ type: 'bindFrames', scope: { ...this.scope }, port: link.port1 }, [link.port1])
       this.startReader(link.port2)
@@ -178,6 +181,8 @@ export class RenderWorkerHost {
   }
 
   private onMessage(message: RenderWorkerReply): void {
+    // 入口时刻先于ACK与JSON字节诊断；后续沿用该时钟。
+    const receivedAtMs = 'snapshot' in message ? performance.now() : undefined
     this.controlMessagesReceived++
     // ACK先释放Worker快照槽，字节诊断继续覆盖本条消息。
     if (message.type === 'snapshot' && !this.stopped && sameFrameScope(message.snapshot.scope, this.scope))
@@ -212,10 +217,16 @@ export class RenderWorkerHost {
       if (!sameFrameScope(message.snapshot.scope, this.scope))
         return
       const previous = sameFrameScope(this.latest?.scope, message.snapshot.scope) && this.latest?.renderEpoch === message.snapshot.renderEpoch ? this.latest.resources : undefined
+      if (this.latest && this.latest.renderEpoch !== message.snapshot.renderEpoch)
+        this.mainDiagnostics.reset(performance.timeOrigin + receivedAtMs!)
+      if (message.type === 'snapshot') {
+        const epoch = performance.timeOrigin + receivedAtMs!
+        this.mainDiagnostics.record(this.clock.convert(message.snapshot.observedAtEpochMs, epoch), epoch)
+      }
       this.latest = { ...message.snapshot, resources: { ...previous, ...message.snapshot.resources } }
-      this.latestReceivedAtMs = performance.now()
-      if (message.type === 'snapshot' && performance.now() >= this.nextExecutionTraceAtMs) {
-        this.nextExecutionTraceAtMs = performance.now() + 1000
+      this.latestReceivedAtMs = receivedAtMs
+      if (message.type === 'snapshot' && receivedAtMs! >= this.nextExecutionTraceAtMs) {
+        this.nextExecutionTraceAtMs = receivedAtMs! + 1000
         this.config.rendererExecutionNotifier?.('rendererExecutionObserved', this.snapshotResources())
       }
       if ((message.snapshot.resources.decodedFramesReceived ?? 0) > 0)
@@ -277,6 +288,7 @@ export class RenderWorkerHost {
     return {
       ...resources,
       lastDrawAtMs: convert(resources.lastDrawAtMs),
+      decodedFrameSupply: resources.decodedFrameSupply ? { ...resources.decodedFrameSupply, diagnostics: resources.decodedFrameSupply.diagnostics ? this.mainDiagnostics.decorate(resources.decodedFrameSupply.diagnostics, this.mode === 'window-read-worker-render', performance.timeOrigin + now) : undefined, mediaAge: resources.decodedFrameSupply.mediaAge ? { ...resources.decodedFrameSupply.mediaAge, observedAtMs: convert(resources.decodedFrameSupply.mediaAge.observedAtMs) ?? Number.NaN } : undefined } : undefined,
       renderFrameSource: this.mode === 'window-read-worker-render' ? 'main-thread' : resources.renderFrameSource,
       gpuTiming: resources.gpuTiming ? { ...resources.gpuTiming, sampledAtMs: convert(resources.gpuTiming.sampledAtMs), completion: resources.gpuTiming.completion ? { ...resources.gpuTiming.completion, latest: resources.gpuTiming.completion.latest && shift !== undefined ? { ...resources.gpuTiming.completion.latest, submittedAtMs: convert(resources.gpuTiming.completion.latest.submittedAtMs)!, insertedAtMs: convert(resources.gpuTiming.completion.latest.insertedAtMs), observedAtMs: convert(resources.gpuTiming.completion.latest.observedAtMs)! } : undefined } : undefined } : undefined,
       preparation: resources.preparation ? { ...resources.preparation, startedAtMs: convert(resources.preparation.startedAtMs), finishedAtMs: convert(resources.preparation.finishedAtMs), firstCandidateAtMs: convert(resources.preparation.firstCandidateAtMs), firstDrawStartedAtMs: convert(resources.preparation.firstDrawStartedAtMs), firstDrawSubmittedAtMs: convert(resources.preparation.firstDrawSubmittedAtMs) } : undefined,
@@ -366,6 +378,7 @@ export class RenderWorkerHost {
     if (this.stopped)
       return
     this.stopped = true
+    this.mainDiagnostics.dispose()
     this.state = 'stopping'
     this.stopStartedAtMs = performance.now()
     this.initReject?.(new Error('renderWorkerRetired'))
@@ -403,6 +416,7 @@ export class RenderWorkerHost {
     if (this.state === 'stopped')
       return
     clearTimeout(this.stopTimer)
+    this.mainDiagnostics.dispose()
     this.stopTimer = undefined
     this.worker?.terminate()
     this.worker = undefined

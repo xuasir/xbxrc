@@ -75,6 +75,11 @@ export function createRuntimeTraceTransport(input: {
       queueFull: 0,
       rowOversized: 0,
       writerUnavailable: 0,
+      submittedBytes: 0,
+      ackWaitMaxMs: 0,
+      constructionCpuTotalMs: 0,
+      constructionCpuMaxMs: 0,
+      batchSendCpuMaxMs: 0,
     }
   }
 
@@ -149,7 +154,10 @@ export function createRuntimeTraceTransport(input: {
         const timeout = setTimeout(() => {
           state.ipcTimedOut += entries.length
         }, budget.timeoutMs)
+        const submittedAtMs = performance.now()
+        state.submittedBytes += entries.reduce((sum, entry) => sum + entry.bytes, 0)
         const finish = (result?: RuntimeTraceRecordBatchResult) => {
+          state.ackWaitMaxMs = Math.max(state.ackWaitMaxMs, performance.now() - submittedAtMs)
           clearTimeout(timeout)
           for (let i = 0; i < entries.length; i++) {
             const entry = entries[i]!
@@ -179,6 +187,7 @@ export function createRuntimeTraceTransport(input: {
           void input.writeBatch({ records: entries.map(entry => entry.params) }).then(finish, () => finish())
         }
         catch { finish() }
+        finally { state.batchSendCpuMaxMs = Math.max(state.batchSendCpuMaxMs, performance.now() - submittedAtMs) }
       }
     }
     finally { draining = false }
@@ -199,6 +208,10 @@ export function createRuntimeTraceTransport(input: {
         source.droppedEssential += Number(essential)
       },
       noteOversized(): void { source.producerRowOversized++ },
+      noteConstruction(durationMs: number): void {
+        source.constructionCpuTotalMs += durationMs
+        source.constructionCpuMaxMs = Math.max(source.constructionCpuMaxMs, durationMs)
+      },
       enqueue(params: RuntimeTraceRecordEventParams, bytes: number, urgent = false, serialized = JSON.stringify(params)): Promise<RuntimeTraceAckResult | undefined> | undefined {
         if (bytes + 15 > budget.maxBatchBytes) {
           source.producerRowOversized++
@@ -263,6 +276,11 @@ export function createRuntimeTraceTransport(input: {
         queueFull: source.queueFull,
         rowOversized: source.rowOversized,
         writerUnavailable: source.writerUnavailable,
+        submittedBytes: source.submittedBytes,
+        ackWaitMaxMs: source.ackWaitMaxMs,
+        constructionCpuTotalMs: source.constructionCpuTotalMs,
+        constructionCpuMaxMs: source.constructionCpuMaxMs,
+        batchSendCpuMaxMs: source.batchSendCpuMaxMs,
         qualityDegraded: source.dropped > 0 || source.unknown > 0 || source.queueFull > 0 || source.rowOversized > 0 || source.writerUnavailable > 0,
       }),
     }
@@ -312,6 +330,11 @@ export function createRuntimeTraceTransport(input: {
         queueFull: sum('queueFull'),
         rowOversized: sum('rowOversized'),
         writerUnavailable: sum('writerUnavailable'),
+        submittedBytes: sources.reduce((total, state) => total + state.submittedBytes, 0),
+        constructionCpuTotalMs: sources.reduce((total, state) => total + state.constructionCpuTotalMs, 0),
+        constructionCpuMaxMs: Math.max(0, ...sources.map(state => state.constructionCpuMaxMs)),
+        batchSendCpuMaxMs: Math.max(0, ...sources.map(state => state.batchSendCpuMaxMs)),
+        ackWaitMaxMs: Math.max(0, ...sources.map(state => state.ackWaitMaxMs)),
         qualityDegraded: sources.some(state => state.dropped > 0 || state.unknown > 0 || state.queueFull > 0 || state.rowOversized > 0 || state.writerUnavailable > 0),
       }
     },

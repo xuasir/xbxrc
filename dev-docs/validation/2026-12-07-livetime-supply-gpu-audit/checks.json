@@ -1,0 +1,46 @@
+{
+  "status": "PASS",
+  "rows": 1316,
+  "tuples": 35,
+  "gpuFences": 34,
+  "uniqueTestsPassed": 41,
+  "videoFrameSourceFinalTests": 37,
+  "renderWorkerHostPassedTests": 4,
+  "retestScopeAfterHotPathCorrection": "video-frame-source.test.ts only",
+  "expectedBeforeRegressionFailures": 2,
+  "hotPathBudgetCorrection": "timing updated only for direct mode",
+  "lintFix": "PASS",
+  "typecheck": "PASS",
+  "sourceFingerprints": "PASS",
+  "previousFixFingerprints": "PASS",
+  "concurrentUiFingerprints": "PASS",
+  "longTaskArraysEmpty": 35,
+  "diffCheck": "PASS",
+  "temporaryPathsCreated": [
+    "/Users/guo.xu/Documents/code/games/xbxrc/dev-docs/validation/2026-12-07-livetime-supply-gpu-audit/watchdog-before.txt",
+    "/Users/guo.xu/Documents/code/games/xbxrc/dev-docs/validation/2026-12-07-livetime-supply-gpu-audit/tests-output.txt",
+    "/Users/guo.xu/Documents/code/games/xbxrc/dev-docs/validation/2026-12-07-livetime-supply-gpu-audit/tests-repaired.txt",
+    "/Users/guo.xu/Documents/code/games/xbxrc/dev-docs/validation/2026-12-07-livetime-supply-gpu-audit/lint-output.txt",
+    "/Users/guo.xu/Documents/code/games/xbxrc/dev-docs/validation/2026-12-07-livetime-supply-gpu-audit/typecheck-output.txt"
+  ],
+  "temporaryPathsRemoved": [
+    "/Users/guo.xu/Documents/code/games/xbxrc/dev-docs/validation/2026-12-07-livetime-supply-gpu-audit/watchdog-before.txt",
+    "/Users/guo.xu/Documents/code/games/xbxrc/dev-docs/validation/2026-12-07-livetime-supply-gpu-audit/tests-output.txt",
+    "/Users/guo.xu/Documents/code/games/xbxrc/dev-docs/validation/2026-12-07-livetime-supply-gpu-audit/tests-repaired.txt",
+    "/Users/guo.xu/Documents/code/games/xbxrc/dev-docs/validation/2026-12-07-livetime-supply-gpu-audit/lint-output.txt",
+    "/Users/guo.xu/Documents/code/games/xbxrc/dev-docs/validation/2026-12-07-livetime-supply-gpu-audit/typecheck-output.txt"
+  ],
+  "temporaryPathsRemaining": [],
+  "systemTemporaryPathsCreated": [],
+  "cleanupBytesRemoved": 3252,
+  "freeDiskBytesAfterCleanup": 41369600000,
+  "runtimeChangedFiles": {
+    "src/player/infra/render/video-frame-source.ts": "c0f020758e00f58979295255da4d99c58a1004816f552682006204bafceb3cb2",
+    "src/player/infra/render/video-frame-source.test.ts": "0baad267ef4313c57c6b3f930b580a1c4401859b52623f89d2c00b5f06eff06e"
+  },
+  "validationRepairs": [
+    "historical compact supply fields may be absent before observations become available; maximum calculations select populated values"
+  ],
+  "qualification": "local engineering PASS; dirty runtime build and physical root cause/effect remain qualified",
+  "linksChecked": 12
+}

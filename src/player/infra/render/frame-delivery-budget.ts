@@ -5,6 +5,10 @@ export class FrameDeliveryBudget {
   private intervals: number[] = []
   budgetMs = 50
 
+  snapshot(): { source: 'timestamp' | 'duration' | 'unknown', samples: number, qualified: boolean } {
+    return { source: this.source ?? 'unknown', samples: this.intervals.length, qualified: this.intervals.length >= 6 && Math.max(...this.intervals) / Math.min(...this.intervals) <= 1.15 }
+  }
+
   observe(timestampUs: number, durationUs?: number | null): number {
     const previous = this.previousTimestamp
     this.previousTimestamp = Number.isFinite(timestampUs) && timestampUs >= 0 ? timestampUs : undefined

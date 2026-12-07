@@ -518,6 +518,7 @@ export function createBrowserRuntime(options: {
           sourceFpsClock: frameObservation.renderFrameSourceFpsClock,
           nativeRecoveryGate: 'unsupported',
           gpuTiming: stats?.rendererGpuTiming?.state ?? 'unavailable',
+          videoBufferTarget: client?.snapshotVideoBufferTarget(),
           decoderImplementation: latestWebRtcSample?.inboundVideo?.decoderImplementation,
           powerEfficientDecoder: latestWebRtcSample?.inboundVideo?.powerEfficientDecoder,
           trackingSource: frameObservation.renderFrameTrackingSource ?? 'unavailable',
@@ -1082,8 +1083,10 @@ export function createBrowserRuntime(options: {
       frameObservation.renderFrameRawSourceFpsEstimate = meta.rawSourceFpsEstimate
     }
     if (meta?.sourceFpsEstimate !== undefined) {
-      if (frameObservation.lastSourceFpsAtMs !== undefined && now - frameObservation.lastSourceFpsAtMs > 1500)
+      if ((frameObservation.lastSourceFpsAtMs !== undefined && now - frameObservation.lastSourceFpsAtMs > 1500)
+        || (frameObservation.renderFrameSourceFpsClock !== undefined && meta.sourceFpsClock !== frameObservation.renderFrameSourceFpsClock)) {
         frameObservation.videoFrameSourceFpsObservationState = createFpsObservationState()
+      }
       frameObservation.lastSourceFpsAtMs = now
       frameObservation.renderFrameSourceFpsEstimate = meta.sourceFpsEstimate
       frameObservation.renderFrameSourceFpsClock = meta.sourceFpsClock
@@ -2001,6 +2004,7 @@ export function createBrowserRuntime(options: {
       rendererGpuTiming: stats.rendererGpuTiming,
       rendererLatestOverwriteCount: stats.rendererLatestOverwriteCount,
       rendererRateLimitDropCount: stats.rendererRateLimitDropCount,
+      rendererBurstDropCount: stats.rendererBurstDropCount,
       rendererSubmitFailureCount: stats.rendererSubmitFailureCount,
       rendererCaptureFramesTotal: stats.rendererCaptureFramesTotal,
       rendererGpuErrorChecks: stats.rendererGpuErrorChecks,

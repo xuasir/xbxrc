@@ -331,6 +331,7 @@ export class SessionService {
   }
 
   snapshotAudioBufferTarget() { return this.transport.snapshotAudioBufferTarget(this.audioTrack?.id) }
+  snapshotVideoBufferTarget() { return this.transport.snapshotVideoBufferTarget() }
   applyAudioBufferTarget(kind: 'reduce' | 'restore', targetMs = 40) {
     return kind === 'restore' ? this.transport.restoreAudioBufferTarget() : this.transport.setAudioBufferTarget(targetMs, this.audioTrack?.id)
   }

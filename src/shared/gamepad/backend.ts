@@ -8,6 +8,8 @@ export interface InputSamplingObservation {
   publishedCount: number
   pollingHz?: number
   publishedHz?: number
+  windowStartedAtMs?: number
+  firstPollSequence?: number
   gap: LatencySummary
   read: LatencySummary
   dispatch: LatencySummary

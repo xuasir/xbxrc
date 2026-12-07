@@ -1,0 +1,52 @@
+{
+  "feedbackActionCounts": {},
+  "keyframeOutcomeCounts": {},
+  "referenceStateCounts": {},
+  "sparseActiveP95DwellMs": null,
+  "arbiterMismatchTotal": 0,
+  "sparseMustIdrMismatchTotal": 0,
+  "referenceStatsFallbackTotal": 0,
+  "needKeyframeNonIdrFeedViolations": 0,
+  "epochIsolationViolations": 0,
+  "sameLedgerGenerationClosureFailures": 0,
+  "displayStableWithoutLedgerClosure": 0,
+  "insertSurfacePhaseActionStage": 0,
+  "insertControlProjectionMismatch": 0,
+  "sessionPictureRecoveryViolations": 0,
+  "decoderResetViolations": 0,
+  "controlKeyframeRequests": {
+    "localControlVideoKeyframeRequested": 0
+  },
+  "rates": {
+    "responseObservedRate": null,
+    "decodedRate": null,
+    "cleanAnchorRate": null,
+    "displayStableRate": null,
+    "usableIdrRate": null,
+    "chainBuildSuccessRate": null,
+    "nackEffectiveRate": null
+  },
+  "receiveFeedbackGate": "PASS",
+  "receiveFeedbackGateFailures": [],
+  "terminalRemoteNoUsableIdr": 0,
+  "terminalRemoteContinuationOnly": 0,
+  "terminalDecoderRejectedIdr": 0,
+  "terminalNoCleanAnchorAfterDecode": 0,
+  "terminalAny": 0,
+  "keyframeChain": {
+    "sent": 0,
+    "responseObserved": 0,
+    "decoded": 0,
+    "cleanAnchorCommitted": 0,
+    "displayStable": 0
+  },
+  "episodeProjectionStateCounts": {},
+  "displaySupplyStarvedBlockerCounts": {},
+  "summary": {
+    "receiveFeedbackDecisionEvents": 0,
+    "keyframeSent": 0,
+    "keyframeCoalesced": 0,
+    "keyframeThrottled": 0,
+    "referenceChainTransitions": 0
+  }
+}

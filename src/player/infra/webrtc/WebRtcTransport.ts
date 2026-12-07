@@ -4,8 +4,9 @@ import type {
   VideoSenderPolicyInput,
   VideoSenderPolicyResult,
 } from '../../domain/session'
+import type { ReceiverBufferTargetResult } from './receiver-buffer-target'
 import { TypedEventEmitter } from '../../api/events'
-import { AudioBufferTargetController } from './audio-buffer-target'
+import { ReceiverBufferTargetController } from './receiver-buffer-target'
 
 function debugLog(..._args: Array<unknown>): void {}
 
@@ -20,7 +21,10 @@ export class WebRtcTransport {
   private readonly emitter = new TypedEventEmitter<WebRtcTransportEvents>()
   private readonly channels = new Map<string, RTCDataChannel>()
   private readonly iceCandidates: Array<IceCandidateLike> = []
-  private readonly audioBufferTarget = new AudioBufferTargetController(() => this.peer?.getReceivers() ?? [])
+  private readonly audioBufferTarget = new ReceiverBufferTargetController(() => this.peer?.getReceivers() ?? [])
+  private readonly videoBufferTarget = new ReceiverBufferTargetController(() => this.peer?.getReceivers() ?? [], 'video')
+  private videoTrackId?: string
+  private videoBufferHint?: ReceiverBufferTargetResult
 
   private configuration: RTCConfiguration = {
     iceServers: [
@@ -63,6 +67,12 @@ export class WebRtcTransport {
       const stream = event.streams[0]
       if (!stream) {
         return
+      }
+      if (event.track.kind === 'video' && event.track.id && event.track.id !== this.videoTrackId) {
+        this.videoBufferTarget.restore()
+        this.videoTrackId = event.track.id
+        // 远程游戏请求最低额外缓冲；实际最小播放期限由浏览器自适应决定。
+        this.videoBufferHint = this.videoBufferTarget.set(0, event.track.id)
       }
       debugLog('[player][webrtc] remote track', {
         kind: event.track.kind,
@@ -231,9 +241,16 @@ export class WebRtcTransport {
   snapshotAudioBufferTarget(trackId?: string) { return this.audioBufferTarget.snapshot(trackId) }
   setAudioBufferTarget(targetMs: number, trackId?: string) { return this.audioBufferTarget.set(targetMs, trackId) }
   restoreAudioBufferTarget() { return this.audioBufferTarget.restore() }
+  snapshotVideoBufferTarget() {
+    const value = this.videoBufferTarget.snapshot(this.videoTrackId)
+    return { ...value, status: this.videoBufferHint?.status ?? 'unavailable', requestedTargetMs: this.videoTrackId ? 0 : undefined }
+  }
 
   close(afterInput?: Promise<void>): void {
     this.audioBufferTarget.restore()
+    this.videoBufferTarget.restore()
+    this.videoTrackId = undefined
+    this.videoBufferHint = undefined
     const peer = this.peer
     this.peer = undefined
     const channels = [...this.channels.values()]

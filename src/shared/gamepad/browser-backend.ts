@@ -273,7 +273,8 @@ export class BrowserGamepadBackend implements GamepadBackend {
     this.publishedCount++
     const elapsed = observedAt - this.statsStartedAt
     if (!this.sampling || elapsed >= 1000) {
-      this.sampling = { source: 'browserPoll', sampledAtMs: observedAt, pollCount: this.sequence, publishedCount: this.publishedCount, pollingHz: elapsed >= 1000 ? (this.sequence - this.statsPollCount) * 1000 / elapsed : undefined, publishedHz: elapsed >= 1000 ? (this.publishedCount - this.statsPublishedCount) * 1000 / elapsed : undefined, gap: this.sampleGap.snapshot(), read: this.readCost.snapshot(), dispatch: this.dispatchCost.snapshot() }
+      const gap = this.sampleGap.snapshot()
+      this.sampling = { source: 'browserPoll', sampledAtMs: observedAt, pollCount: this.sequence, publishedCount: this.publishedCount, pollingHz: elapsed >= 1000 ? (this.sequence - this.statsPollCount) * 1000 / elapsed : undefined, publishedHz: elapsed >= 1000 ? (this.publishedCount - this.statsPublishedCount) * 1000 / elapsed : undefined, windowStartedAtMs: observedAt - (gap.meanMs ?? 0) * gap.retained, firstPollSequence: this.sequence - gap.retained, gap, read: this.readCost.snapshot(), dispatch: this.dispatchCost.snapshot() }
       this.statsStartedAt = observedAt
       this.statsPollCount = this.sequence
       this.statsPublishedCount = this.publishedCount

@@ -1,5 +1,6 @@
 import type { RuntimeTraceAckResult, RuntimeTraceEventDescriptor, RuntimeTraceProducerPolicy, RuntimeTraceRecordEventParams } from '@shared/rpc/runtimeTrace'
 import type { RuntimeTraceTransport } from '../../shared/diagnostics/runtime-trace-transport'
+import { compactProductionHealth, compactProductionInputHealth, compactProductionSupply } from '../../shared/diagnostics/production-health-budget'
 import { productionTraceEvents, projectProductionTracePayload } from '../../shared/diagnostics/production-trace-contract'
 import { createRuntimeTraceTransport, TRACE_TRANSPORT_BUDGET } from '../../shared/diagnostics/runtime-trace-transport'
 
@@ -65,61 +66,76 @@ export function createBrowserRuntimeTrace(input: {
         profileFiltered++
         return false
       }
-      const context = input.context()
-      const observedAtMs = performance.now()
-      const descriptor = descriptors.get(event)
-      const key = `${event}:${context.sessionId}:${context.runtimeGeneration}:${context.clientGeneration}`
-      if (!options.intervalManaged && descriptor?.intervalMs && sampled.has(key) && observedAtMs - sampled.get(key)! < descriptor.intervalMs) {
-        coalesced++
-        return false
-      }
-      const priority = options.importance ?? descriptor?.importance ?? (observation ? 'debug' : 'essential')
-      if (!producer.canRecord() && !(priority === 'essential' && producer.makeRoomForEssential())) {
-        producer.noteDrop(priority === 'essential')
-        return false
-      }
-      let value: Record<string, unknown>
+      const startedAtMs = performance.now()
       try {
-        value = typeof payload === 'function' ? payload() : payload
-        if (profile === 'production')
-          value = projectProductionTracePayload(event, value)
+        const context = input.context()
+        const observedAtMs = performance.now()
+        const descriptor = descriptors.get(event)
+        const key = `${event}:${context.sessionId}:${context.runtimeGeneration}:${context.clientGeneration}`
+        if (!options.intervalManaged && descriptor?.intervalMs && sampled.has(key) && observedAtMs - sampled.get(key)! < descriptor.intervalMs) {
+          coalesced++
+          return false
+        }
+        const priority = options.importance ?? descriptor?.importance ?? (observation ? 'debug' : 'essential')
+        if (!producer.canRecord() && !(priority === 'essential' && producer.makeRoomForEssential())) {
+          producer.noteDrop(priority === 'essential')
+          return false
+        }
+        let value: Record<string, unknown>
+        try {
+          value = typeof payload === 'function' ? payload() : payload
+          if (profile === 'production') {
+            value = projectProductionTracePayload(event, value)
+            if (event === 'browserPlaybackHealthObserved')
+              value = compactProductionHealth(value)
+          }
+        }
+        catch {
+          payloadFailed++
+          producer.noteDrop(priority === 'essential')
+          return false
+        }
+        const params: RuntimeTraceRecordEventParams = {
+          event,
+          sessionId: options.sessionId ?? (typeof value.sessionId === 'string' ? value.sessionId : context.sessionId),
+          category: descriptor?.category,
+          importance: priority,
+          dimension: descriptor?.dimension ?? 'frontend',
+          payload: { clockDomain: 'monotonic', observedAtMs, runtimeGeneration: context.runtimeGeneration, clientGeneration: context.clientGeneration, ...value },
+        }
+        let bytes: number
+        let serialized: string
+        try {
+          serialized = JSON.stringify(params)
+          bytes = encoder.encode(serialized).byteLength
+        }
+        catch {
+          payloadFailed++
+          producer.noteDrop(priority === 'essential')
+          return false
+        }
+        if (bytes > (profile === 'production' ? descriptor?.maxRowBytes ?? 65536 : 65536) - 256) {
+          if (profile === 'production' && (event === 'browserPlaybackHealthObserved' || event === 'decodedFrameSupplyObserved' || event === 'inputUiHealthObserved')) {
+            const compact = event === 'browserPlaybackHealthObserved' ? compactProductionHealth : event === 'decodedFrameSupplyObserved' ? compactProductionSupply : compactProductionInputHealth
+            params.payload = compact(params.payload as Record<string, unknown>)
+            serialized = JSON.stringify(params)
+            bytes = encoder.encode(serialized).byteLength
+          }
+        }
+        if (bytes > (profile === 'production' ? descriptor?.maxRowBytes ?? 65536 : 65536) - 256) {
+          producer.noteOversized()
+          producer.noteDrop(priority === 'essential')
+          return false
+        }
+        if (!producer.enqueue(params, bytes, priority === 'essential', serialized))
+          return false
+        sampled.set(key, observedAtMs)
+        // 采样 slot 按事件/资源代次有界，旧 client 的 slot 随重建释放。
+        if (sampled.size > 64)
+          sampled.delete(sampled.keys().next().value!)
+        return true
       }
-      catch {
-        payloadFailed++
-        producer.noteDrop(priority === 'essential')
-        return false
-      }
-      const params: RuntimeTraceRecordEventParams = {
-        event,
-        sessionId: options.sessionId ?? (typeof value.sessionId === 'string' ? value.sessionId : context.sessionId),
-        category: descriptor?.category,
-        importance: priority,
-        dimension: descriptor?.dimension ?? 'frontend',
-        payload: { clockDomain: 'monotonic', observedAtMs, runtimeGeneration: context.runtimeGeneration, clientGeneration: context.clientGeneration, ...value },
-      }
-      let bytes: number
-      let serialized: string
-      try {
-        serialized = JSON.stringify(params)
-        bytes = encoder.encode(serialized).byteLength
-      }
-      catch {
-        payloadFailed++
-        producer.noteDrop(priority === 'essential')
-        return false
-      }
-      if (bytes > (profile === 'production' ? descriptor?.maxRowBytes ?? 65536 : 65536) - 256) {
-        producer.noteOversized()
-        producer.noteDrop(priority === 'essential')
-        return false
-      }
-      if (!producer.enqueue(params, bytes, priority === 'essential', serialized))
-        return false
-      sampled.set(key, observedAtMs)
-      // 采样 slot 按事件/资源代次有界，旧 client 的 slot 随重建释放。
-      if (sampled.size > 64)
-        sampled.delete(sampled.keys().next().value!)
-      return true
+      finally { producer.noteConstruction(performance.now() - startedAtMs) }
     },
     flush: (timeoutMs = 2000) => producer.flush(timeoutMs),
     snapshot: () => ({ profile, coalesced, profileFiltered, payloadFailed, ...producer.snapshot() }),

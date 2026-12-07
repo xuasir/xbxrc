@@ -140,7 +140,7 @@ export function buildRuntimeProfileClassification(input: {
   nowMs: number
   connectedAtMs: number | null
   warmupUntilMs: number
-  renderCause: 'decodeBackpressure' | 'frameDeliveryLimited' | 'renderStarvation' | 'renderStable' | 'unknown' | undefined
+  renderCause: 'decodeBackpressure' | 'frameDeliveryLimited' | 'renderStarvation' | 'gpuCompletionLimited' | 'renderStable' | 'unknown' | undefined
   contentFpsClass: FrontEndContentFpsClass
 }): RuntimeProfileClassification {
   const baseline = classifyFrontEndBaseline({
@@ -158,7 +158,7 @@ export function buildRuntimeProfileClassification(input: {
   else if (input.renderCause === 'decodeBackpressure') {
     dynamic = 'decoderConstrained'
   }
-  else if (input.renderCause === 'renderStarvation') {
+  else if (input.renderCause === 'renderStarvation' || input.renderCause === 'gpuCompletionLimited') {
     dynamic = 'displayConstrained'
   }
   else if (highRtt) {

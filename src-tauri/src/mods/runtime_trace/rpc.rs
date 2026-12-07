@@ -78,6 +78,7 @@ fn record_event(params: RecordEventParams, runtime_trace: &RuntimeTraceRecorderR
 struct SaveBundleParams {
     issue_id: Option<String>,
     capture_id: Option<String>,
+    session_record_id: Option<String>,
 }
 
 pub async fn save_bundle(
@@ -91,6 +92,7 @@ pub async fn save_bundle(
         runtime_trace.save_diagnostic_bundle(
             params.issue_id.as_deref(),
             params.capture_id.as_deref(),
+            params.session_record_id.as_deref(),
             configuration,
         )
     })

@@ -1,0 +1,2498 @@
+{
+  "qualification": "selected feedback windows; receiveTime to expectedDisplayTime proxy via normalizeFrameFeedback, fallback and clamps apply; processingDuration is browser metadata; physical canvas present and per-frame covariance unavailable",
+  "windows": [
+    {
+      "label": "A",
+      "id": "1796570346986",
+      "sourceSha256": "f3f4e386a9937a97883ff6a1dbc2085065f4df870c0c63cae3da853ceada20e6",
+      "rowCount": 155,
+      "feedbackRows": 22,
+      "feedbackFrames": 1046,
+      "proxyWeightedMeanMs": 40.17896749521895,
+      "processingWeightedMeanMs": 1.3968451242829827,
+      "proxySmallestWindow": {
+        "seq": 116,
+        "writtenAt": "2026-12-06T23:14:39.497+08:00",
+        "frames": 50,
+        "rawFeedbackDeltaMs": 1492.299999999348,
+        "proxyMeanMs": 29.84599999998696,
+        "processingMeanMs": 1.2160000000000002,
+        "processingSamples": 50,
+        "decodeTimingSource": null
+      },
+      "proxyLargestWindow": {
+        "seq": 71,
+        "writtenAt": "2026-12-06T23:14:35.308+08:00",
+        "frames": 45,
+        "rawFeedbackDeltaMs": 2966.100000000326,
+        "proxyMeanMs": 65.91333333334057,
+        "processingMeanMs": 3.1600000000000006,
+        "processingSamples": 45,
+        "decodeTimingSource": null
+      },
+      "decodeTimingSourceRetainedRows": 0,
+      "feedback": [
+        {
+          "seq": 1,
+          "writtenAt": "2026-12-06T23:14:22.965+08:00",
+          "frames": 51,
+          "rawFeedbackDeltaMs": 1736.3999999994412,
+          "proxyMeanMs": 34.047058823518455,
+          "processingMeanMs": 1.252941176470588,
+          "processingSamples": 51,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 3,
+          "writtenAt": "2026-12-06T23:14:23.886+08:00",
+          "frames": 45,
+          "rawFeedbackDeltaMs": 2157.200000000419,
+          "proxyMeanMs": 47.93777777778709,
+          "processingMeanMs": 1.7955555555555556,
+          "processingSamples": 45,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 4,
+          "writtenAt": "2026-12-06T23:14:24.913+08:00",
+          "frames": 50,
+          "rawFeedbackDeltaMs": 1821.7000000001865,
+          "proxyMeanMs": 36.43400000000373,
+          "processingMeanMs": 1.096,
+          "processingSamples": 50,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 6,
+          "writtenAt": "2026-12-06T23:14:25.961+08:00",
+          "frames": 49,
+          "rawFeedbackDeltaMs": 1586.8999999989755,
+          "proxyMeanMs": 32.38571428569338,
+          "processingMeanMs": 1.0020408163265304,
+          "processingSamples": 49,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 7,
+          "writtenAt": "2026-12-06T23:14:26.996+08:00",
+          "frames": 50,
+          "rawFeedbackDeltaMs": 1577.0999999996277,
+          "proxyMeanMs": 31.541999999992555,
+          "processingMeanMs": 1.1239999999999997,
+          "processingSamples": 50,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 8,
+          "writtenAt": "2026-12-06T23:14:28.050+08:00",
+          "frames": 50,
+          "rawFeedbackDeltaMs": 2034.7000000008848,
+          "proxyMeanMs": 40.694000000017695,
+          "processingMeanMs": 1.146,
+          "processingSamples": 50,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 10,
+          "writtenAt": "2026-12-06T23:14:29.073+08:00",
+          "frames": 49,
+          "rawFeedbackDeltaMs": 1578.9999999997672,
+          "proxyMeanMs": 32.22448979591361,
+          "processingMeanMs": 1.1448979591836734,
+          "processingSamples": 49,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 11,
+          "writtenAt": "2026-12-06T23:14:30.126+08:00",
+          "frames": 49,
+          "rawFeedbackDeltaMs": 1606.3000000000466,
+          "proxyMeanMs": 32.781632653062175,
+          "processingMeanMs": 0.979591836734694,
+          "processingSamples": 49,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 13,
+          "writtenAt": "2026-12-06T23:14:31.152+08:00",
+          "frames": 48,
+          "rawFeedbackDeltaMs": 1916.6000000000931,
+          "proxyMeanMs": 39.92916666666861,
+          "processingMeanMs": 1.83125,
+          "processingSamples": 48,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 14,
+          "writtenAt": "2026-12-06T23:14:32.192+08:00",
+          "frames": 43,
+          "rawFeedbackDeltaMs": 1494.3000000002794,
+          "proxyMeanMs": 34.75116279070417,
+          "processingMeanMs": 1.0581395348837208,
+          "processingSamples": 43,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 48,
+          "writtenAt": "2026-12-06T23:14:33.224+08:00",
+          "frames": 37,
+          "rawFeedbackDeltaMs": 1743.6999999997206,
+          "proxyMeanMs": 47.12702702701947,
+          "processingMeanMs": 2.2324324324324327,
+          "processingSamples": 37,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 59,
+          "writtenAt": "2026-12-06T23:14:34.269+08:00",
+          "frames": 43,
+          "rawFeedbackDeltaMs": 2040.800000000745,
+          "proxyMeanMs": 47.4604651162964,
+          "processingMeanMs": 1.6488372093023254,
+          "processingSamples": 43,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 71,
+          "writtenAt": "2026-12-06T23:14:35.308+08:00",
+          "frames": 45,
+          "rawFeedbackDeltaMs": 2966.100000000326,
+          "proxyMeanMs": 65.91333333334057,
+          "processingMeanMs": 3.1600000000000006,
+          "processingSamples": 45,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 84,
+          "writtenAt": "2026-12-06T23:14:36.341+08:00",
+          "frames": 50,
+          "rawFeedbackDeltaMs": 2685.9000000001397,
+          "proxyMeanMs": 53.718000000002796,
+          "processingMeanMs": 1.1959999999999995,
+          "processingSamples": 50,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 96,
+          "writtenAt": "2026-12-06T23:14:37.389+08:00",
+          "frames": 45,
+          "rawFeedbackDeltaMs": 2386.9999999993015,
+          "proxyMeanMs": 53.04444444442892,
+          "processingMeanMs": 1.875555555555556,
+          "processingSamples": 45,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 107,
+          "writtenAt": "2026-12-06T23:14:38.455+08:00",
+          "frames": 51,
+          "rawFeedbackDeltaMs": 2288.400000000606,
+          "proxyMeanMs": 44.870588235305995,
+          "processingMeanMs": 1.182352941176471,
+          "processingSamples": 51,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 116,
+          "writtenAt": "2026-12-06T23:14:39.497+08:00",
+          "frames": 50,
+          "rawFeedbackDeltaMs": 1492.299999999348,
+          "proxyMeanMs": 29.84599999998696,
+          "processingMeanMs": 1.2160000000000002,
+          "processingSamples": 50,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 126,
+          "writtenAt": "2026-12-06T23:14:40.548+08:00",
+          "frames": 47,
+          "rawFeedbackDeltaMs": 2063.9999999995343,
+          "proxyMeanMs": 43.914893617011366,
+          "processingMeanMs": 1.8340425531914888,
+          "processingSamples": 47,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 133,
+          "writtenAt": "2026-12-06T23:14:41.505+08:00",
+          "frames": 51,
+          "rawFeedbackDeltaMs": 1929.8000000002792,
+          "proxyMeanMs": 37.839215686279985,
+          "processingMeanMs": 1.1019607843137254,
+          "processingSamples": 51,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 142,
+          "writtenAt": "2026-12-06T23:14:42.574+08:00",
+          "frames": 49,
+          "rawFeedbackDeltaMs": 1709.3999999989755,
+          "proxyMeanMs": 34.88571428569338,
+          "processingMeanMs": 1.13469387755102,
+          "processingSamples": 49,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 147,
+          "writtenAt": "2026-12-06T23:14:43.504+08:00",
+          "frames": 46,
+          "rawFeedbackDeltaMs": 1573.800000000978,
+          "proxyMeanMs": 34.21304347828213,
+          "processingMeanMs": 1.1826086956521735,
+          "processingSamples": 46,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 152,
+          "writtenAt": "2026-12-06T23:14:44.540+08:00",
+          "frames": 48,
+          "rawFeedbackDeltaMs": 1635.799999999348,
+          "proxyMeanMs": 34.07916666665309,
+          "processingMeanMs": 1.0020833333333334,
+          "processingSamples": 48,
+          "decodeTimingSource": null
+        }
+      ],
+      "manifestRows": 20,
+      "manifestChanges": {
+        "capabilities.sourceFpsClock": 7,
+        "capabilities.observedSourceFps": 12
+      },
+      "trackingTransitions": [
+        {
+          "seq": 42,
+          "manifestObservedAt": "2026-12-06T23:14:32.567+08:00",
+          "trackingSource": "videoFrameCallback",
+          "sourceFpsClock": "rtpTimestamp",
+          "observedSourceFps": 78.59781498042916
+        }
+      ]
+    },
+    {
+      "label": "B",
+      "id": "1796571320277",
+      "sourceSha256": "cebf9bdd79ec177d8c22027e9e9988ceddb1a22e99c6be527c1b1c8267bd3c11",
+      "rowCount": 688,
+      "feedbackRows": 131,
+      "feedbackFrames": 6327,
+      "proxyWeightedMeanMs": 35.466050260786744,
+      "processingWeightedMeanMs": 1.3227912122648964,
+      "proxySmallestWindow": {
+        "seq": 495,
+        "writtenAt": "2026-12-06T23:34:40.701+08:00",
+        "frames": 46,
+        "rawFeedbackDeltaMs": 1301.699999999837,
+        "proxyMeanMs": 28.297826086952977,
+        "processingMeanMs": 1.1152173913043475,
+        "processingSamples": 46,
+        "decodeTimingSource": null
+      },
+      "proxyLargestWindow": {
+        "seq": 536,
+        "writtenAt": "2026-12-06T23:34:48.944+08:00",
+        "frames": 51,
+        "rawFeedbackDeltaMs": 2472.79999999993,
+        "proxyMeanMs": 48.48627450980255,
+        "processingMeanMs": 2.352941176470586,
+        "processingSamples": 51,
+        "decodeTimingSource": null
+      },
+      "decodeTimingSourceRetainedRows": 0,
+      "feedback": [
+        {
+          "seq": 2,
+          "writtenAt": "2026-12-06T23:33:05.939+08:00",
+          "frames": 45,
+          "rawFeedbackDeltaMs": 1537.2000000000698,
+          "proxyMeanMs": 34.16000000000155,
+          "processingMeanMs": 1.1422222222222222,
+          "processingSamples": 45,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 3,
+          "writtenAt": "2026-12-06T23:33:06.968+08:00",
+          "frames": 48,
+          "rawFeedbackDeltaMs": 1766.5,
+          "proxyMeanMs": 36.802083333333336,
+          "processingMeanMs": 2.764583333333334,
+          "processingSamples": 48,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 5,
+          "writtenAt": "2026-12-06T23:33:07.998+08:00",
+          "frames": 52,
+          "rawFeedbackDeltaMs": 2107.9999999998836,
+          "proxyMeanMs": 40.5384615384593,
+          "processingMeanMs": 1.1192307692307697,
+          "processingSamples": 52,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 7,
+          "writtenAt": "2026-12-06T23:33:09.118+08:00",
+          "frames": 54,
+          "rawFeedbackDeltaMs": 1900.0000000003492,
+          "proxyMeanMs": 35.18518518519165,
+          "processingMeanMs": 1.1277777777777778,
+          "processingSamples": 54,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 8,
+          "writtenAt": "2026-12-06T23:33:10.130+08:00",
+          "frames": 51,
+          "rawFeedbackDeltaMs": 1476.6999999997206,
+          "proxyMeanMs": 28.954901960778834,
+          "processingMeanMs": 1.0254901960784313,
+          "processingSamples": 51,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 11,
+          "writtenAt": "2026-12-06T23:33:11.157+08:00",
+          "frames": 49,
+          "rawFeedbackDeltaMs": 1624.9999999997672,
+          "proxyMeanMs": 33.163265306117694,
+          "processingMeanMs": 1.1285714285714286,
+          "processingSamples": 49,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 12,
+          "writtenAt": "2026-12-06T23:33:12.284+08:00",
+          "frames": 47,
+          "rawFeedbackDeltaMs": 1678.9000000001397,
+          "proxyMeanMs": 35.72127659574765,
+          "processingMeanMs": 1.036170212765957,
+          "processingSamples": 47,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 14,
+          "writtenAt": "2026-12-06T23:33:13.204+08:00",
+          "frames": 50,
+          "rawFeedbackDeltaMs": 1578.0000000003492,
+          "proxyMeanMs": 31.560000000006983,
+          "processingMeanMs": 1.2440000000000002,
+          "processingSamples": 50,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 16,
+          "writtenAt": "2026-12-06T23:33:14.331+08:00",
+          "frames": 51,
+          "rawFeedbackDeltaMs": 2059.1999999999534,
+          "proxyMeanMs": 40.37647058823438,
+          "processingMeanMs": 1.2862745098039214,
+          "processingSamples": 51,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 18,
+          "writtenAt": "2026-12-06T23:33:15.249+08:00",
+          "frames": 51,
+          "rawFeedbackDeltaMs": 1712.2999999999302,
+          "proxyMeanMs": 33.5745098039202,
+          "processingMeanMs": 1.0196078431372555,
+          "processingSamples": 51,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 26,
+          "writtenAt": "2026-12-06T23:33:16.263+08:00",
+          "frames": 47,
+          "rawFeedbackDeltaMs": 1384.5,
+          "proxyMeanMs": 29.45744680851064,
+          "processingMeanMs": 1.0872340425531914,
+          "processingSamples": 47,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 32,
+          "writtenAt": "2026-12-06T23:33:17.298+08:00",
+          "frames": 44,
+          "rawFeedbackDeltaMs": 1596.2000000000698,
+          "proxyMeanMs": 36.277272727274315,
+          "processingMeanMs": 1.172727272727273,
+          "processingSamples": 44,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 38,
+          "writtenAt": "2026-12-06T23:33:18.311+08:00",
+          "frames": 46,
+          "rawFeedbackDeltaMs": 1598.9999999997672,
+          "proxyMeanMs": 34.76086956521233,
+          "processingMeanMs": 1.1869565217391305,
+          "processingSamples": 46,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 45,
+          "writtenAt": "2026-12-06T23:33:19.335+08:00",
+          "frames": 48,
+          "rawFeedbackDeltaMs": 1761.6999999996042,
+          "proxyMeanMs": 36.702083333325085,
+          "processingMeanMs": 1.2249999999999996,
+          "processingSamples": 48,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 50,
+          "writtenAt": "2026-12-06T23:33:20.361+08:00",
+          "frames": 49,
+          "rawFeedbackDeltaMs": 1463.1999999999534,
+          "proxyMeanMs": 29.861224489794967,
+          "processingMeanMs": 1.2571428571428571,
+          "processingSamples": 49,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 56,
+          "writtenAt": "2026-12-06T23:33:21.474+08:00",
+          "frames": 54,
+          "rawFeedbackDeltaMs": 2141.1000000002095,
+          "proxyMeanMs": 39.65000000000388,
+          "processingMeanMs": 1.1814814814814814,
+          "processingSamples": 54,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 61,
+          "writtenAt": "2026-12-06T23:33:22.491+08:00",
+          "frames": 56,
+          "rawFeedbackDeltaMs": 2212.9000000000233,
+          "proxyMeanMs": 39.51607142857184,
+          "processingMeanMs": 1.139285714285714,
+          "processingSamples": 56,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 66,
+          "writtenAt": "2026-12-06T23:33:23.501+08:00",
+          "frames": 47,
+          "rawFeedbackDeltaMs": 1543.8999999999069,
+          "proxyMeanMs": 32.848936170210784,
+          "processingMeanMs": 1.144680851063829,
+          "processingSamples": 47,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 70,
+          "writtenAt": "2026-12-06T23:33:24.510+08:00",
+          "frames": 52,
+          "rawFeedbackDeltaMs": 1992.9000000003723,
+          "proxyMeanMs": 38.32500000000716,
+          "processingMeanMs": 1.2000000000000002,
+          "processingSamples": 52,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 75,
+          "writtenAt": "2026-12-06T23:33:25.639+08:00",
+          "frames": 48,
+          "rawFeedbackDeltaMs": 1965.4999999997672,
+          "proxyMeanMs": 40.94791666666182,
+          "processingMeanMs": 2.545833333333333,
+          "processingSamples": 48,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 80,
+          "writtenAt": "2026-12-06T23:33:26.660+08:00",
+          "frames": 48,
+          "rawFeedbackDeltaMs": 1427.599999999511,
+          "proxyMeanMs": 29.74166666665648,
+          "processingMeanMs": 1.11875,
+          "processingSamples": 48,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 84,
+          "writtenAt": "2026-12-06T23:33:27.670+08:00",
+          "frames": 48,
+          "rawFeedbackDeltaMs": 1822.199999999604,
+          "proxyMeanMs": 37.96249999999175,
+          "processingMeanMs": 1.1041666666666667,
+          "processingSamples": 48,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 88,
+          "writtenAt": "2026-12-06T23:33:28.685+08:00",
+          "frames": 49,
+          "rawFeedbackDeltaMs": 1732.8999999997905,
+          "proxyMeanMs": 35.3653061224447,
+          "processingMeanMs": 1.0448979591836731,
+          "processingSamples": 49,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 93,
+          "writtenAt": "2026-12-06T23:33:29.708+08:00",
+          "frames": 44,
+          "rawFeedbackDeltaMs": 1421.8000000006286,
+          "proxyMeanMs": 32.31363636365065,
+          "processingMeanMs": 1.1477272727272727,
+          "processingSamples": 44,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 97,
+          "writtenAt": "2026-12-06T23:33:30.728+08:00",
+          "frames": 47,
+          "rawFeedbackDeltaMs": 1867.299999999581,
+          "proxyMeanMs": 39.72978723403364,
+          "processingMeanMs": 1.8021276595744669,
+          "processingSamples": 47,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 102,
+          "writtenAt": "2026-12-06T23:33:31.748+08:00",
+          "frames": 48,
+          "rawFeedbackDeltaMs": 1520.3000000006286,
+          "proxyMeanMs": 31.672916666679765,
+          "processingMeanMs": 1.3229166666666663,
+          "processingSamples": 48,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 108,
+          "writtenAt": "2026-12-06T23:33:32.873+08:00",
+          "frames": 51,
+          "rawFeedbackDeltaMs": 1770.4999999998836,
+          "proxyMeanMs": 34.71568627450752,
+          "processingMeanMs": 1.4784313725490197,
+          "processingSamples": 51,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 113,
+          "writtenAt": "2026-12-06T23:33:33.890+08:00",
+          "frames": 52,
+          "rawFeedbackDeltaMs": 1724.5,
+          "proxyMeanMs": 33.16346153846154,
+          "processingMeanMs": 1.1538461538461535,
+          "processingSamples": 52,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 117,
+          "writtenAt": "2026-12-06T23:33:34.903+08:00",
+          "frames": 47,
+          "rawFeedbackDeltaMs": 1611.199999999837,
+          "proxyMeanMs": 34.28085106382632,
+          "processingMeanMs": 1.0127659574468089,
+          "processingSamples": 47,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 123,
+          "writtenAt": "2026-12-06T23:33:36.025+08:00",
+          "frames": 49,
+          "rawFeedbackDeltaMs": 1878.3999999993248,
+          "proxyMeanMs": 38.33469387753724,
+          "processingMeanMs": 1.308163265306122,
+          "processingSamples": 49,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 127,
+          "writtenAt": "2026-12-06T23:33:37.043+08:00",
+          "frames": 46,
+          "rawFeedbackDeltaMs": 1642.100000000326,
+          "proxyMeanMs": 35.69782608696361,
+          "processingMeanMs": 1.1413043478260871,
+          "processingSamples": 46,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 132,
+          "writtenAt": "2026-12-06T23:33:38.053+08:00",
+          "frames": 45,
+          "rawFeedbackDeltaMs": 2078.9000000000233,
+          "proxyMeanMs": 46.19777777777829,
+          "processingMeanMs": 3.528888888888889,
+          "processingSamples": 45,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 136,
+          "writtenAt": "2026-12-06T23:33:39.076+08:00",
+          "frames": 47,
+          "rawFeedbackDeltaMs": 1998.9999999996508,
+          "proxyMeanMs": 42.53191489360959,
+          "processingMeanMs": 2.778723404255317,
+          "processingSamples": 47,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 140,
+          "writtenAt": "2026-12-06T23:33:40.086+08:00",
+          "frames": 51,
+          "rawFeedbackDeltaMs": 1868.2000000005355,
+          "proxyMeanMs": 36.63137254903011,
+          "processingMeanMs": 1.0607843137254904,
+          "processingSamples": 51,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 145,
+          "writtenAt": "2026-12-06T23:33:41.102+08:00",
+          "frames": 47,
+          "rawFeedbackDeltaMs": 1473.8000000002794,
+          "proxyMeanMs": 31.35744680851658,
+          "processingMeanMs": 1.04468085106383,
+          "processingSamples": 47,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 149,
+          "writtenAt": "2026-12-06T23:33:42.114+08:00",
+          "frames": 38,
+          "rawFeedbackDeltaMs": 1171.6999999997206,
+          "proxyMeanMs": 30.834210526308436,
+          "processingMeanMs": 1.860526315789473,
+          "processingSamples": 38,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 155,
+          "writtenAt": "2026-12-06T23:33:43.138+08:00",
+          "frames": 49,
+          "rawFeedbackDeltaMs": 1762.100000000326,
+          "proxyMeanMs": 35.96122448980257,
+          "processingMeanMs": 1.220408163265306,
+          "processingSamples": 49,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 160,
+          "writtenAt": "2026-12-06T23:33:44.153+08:00",
+          "frames": 53,
+          "rawFeedbackDeltaMs": 1853.900000000489,
+          "proxyMeanMs": 34.97924528302809,
+          "processingMeanMs": 0.9962264150943392,
+          "processingSamples": 53,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 164,
+          "writtenAt": "2026-12-06T23:33:45.185+08:00",
+          "frames": 48,
+          "rawFeedbackDeltaMs": 1524.1999999999534,
+          "proxyMeanMs": 31.754166666665697,
+          "processingMeanMs": 1.1,
+          "processingSamples": 48,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 169,
+          "writtenAt": "2026-12-06T23:33:46.196+08:00",
+          "frames": 50,
+          "rawFeedbackDeltaMs": 1612.099999999744,
+          "proxyMeanMs": 32.24199999999488,
+          "processingMeanMs": 1.0920000000000003,
+          "processingSamples": 50,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 174,
+          "writtenAt": "2026-12-06T23:33:47.205+08:00",
+          "frames": 53,
+          "rawFeedbackDeltaMs": 1935.9999999995343,
+          "proxyMeanMs": 36.528301886783666,
+          "processingMeanMs": 1.1660377358490568,
+          "processingSamples": 53,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 179,
+          "writtenAt": "2026-12-06T23:33:48.223+08:00",
+          "frames": 46,
+          "rawFeedbackDeltaMs": 1380.7000000001865,
+          "proxyMeanMs": 30.0152173913084,
+          "processingMeanMs": 1.023913043478261,
+          "processingSamples": 46,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 183,
+          "writtenAt": "2026-12-06T23:33:49.234+08:00",
+          "frames": 52,
+          "rawFeedbackDeltaMs": 1664.800000000163,
+          "proxyMeanMs": 32.01538461538775,
+          "processingMeanMs": 1.1499999999999997,
+          "processingSamples": 52,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 187,
+          "writtenAt": "2026-12-06T23:33:50.250+08:00",
+          "frames": 48,
+          "rawFeedbackDeltaMs": 1620.4000000007218,
+          "proxyMeanMs": 33.75833333334837,
+          "processingMeanMs": 1.15,
+          "processingSamples": 48,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 192,
+          "writtenAt": "2026-12-06T23:33:51.269+08:00",
+          "frames": 45,
+          "rawFeedbackDeltaMs": 1490.5000000002328,
+          "proxyMeanMs": 33.12222222222739,
+          "processingMeanMs": 1.153333333333333,
+          "processingSamples": 45,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 196,
+          "writtenAt": "2026-12-06T23:33:52.293+08:00",
+          "frames": 46,
+          "rawFeedbackDeltaMs": 1649.5999999990454,
+          "proxyMeanMs": 35.86086956519664,
+          "processingMeanMs": 1.1934782608695649,
+          "processingSamples": 46,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 201,
+          "writtenAt": "2026-12-06T23:33:53.317+08:00",
+          "frames": 46,
+          "rawFeedbackDeltaMs": 1354.099999999511,
+          "proxyMeanMs": 29.4369565217285,
+          "processingMeanMs": 1.091304347826087,
+          "processingSamples": 46,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 205,
+          "writtenAt": "2026-12-06T23:33:54.328+08:00",
+          "frames": 45,
+          "rawFeedbackDeltaMs": 1542.0999999998603,
+          "proxyMeanMs": 34.26888888888578,
+          "processingMeanMs": 1.3155555555555554,
+          "processingSamples": 45,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 209,
+          "writtenAt": "2026-12-06T23:33:55.341+08:00",
+          "frames": 48,
+          "rawFeedbackDeltaMs": 1794.3000000002794,
+          "proxyMeanMs": 37.38125000000582,
+          "processingMeanMs": 1.1208333333333331,
+          "processingSamples": 48,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 214,
+          "writtenAt": "2026-12-06T23:33:56.358+08:00",
+          "frames": 49,
+          "rawFeedbackDeltaMs": 2255.899999999441,
+          "proxyMeanMs": 46.03877551019268,
+          "processingMeanMs": 1.859183673469388,
+          "processingSamples": 49,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 219,
+          "writtenAt": "2026-12-06T23:33:57.372+08:00",
+          "frames": 52,
+          "rawFeedbackDeltaMs": 1670.5999999996277,
+          "proxyMeanMs": 32.126923076915915,
+          "processingMeanMs": 1.1846153846153848,
+          "processingSamples": 52,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 225,
+          "writtenAt": "2026-12-06T23:33:58.485+08:00",
+          "frames": 50,
+          "rawFeedbackDeltaMs": 1842.7000000001865,
+          "proxyMeanMs": 36.85400000000373,
+          "processingMeanMs": 1.03,
+          "processingSamples": 50,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 230,
+          "writtenAt": "2026-12-06T23:33:59.513+08:00",
+          "frames": 54,
+          "rawFeedbackDeltaMs": 1843.0000000001164,
+          "proxyMeanMs": 34.129629629631786,
+          "processingMeanMs": 1.1592592592592592,
+          "processingSamples": 54,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 234,
+          "writtenAt": "2026-12-06T23:34:00.528+08:00",
+          "frames": 47,
+          "rawFeedbackDeltaMs": 1522.8000000000466,
+          "proxyMeanMs": 32.40000000000099,
+          "processingMeanMs": 1.114893617021277,
+          "processingSamples": 47,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 239,
+          "writtenAt": "2026-12-06T23:34:01.541+08:00",
+          "frames": 42,
+          "rawFeedbackDeltaMs": 1238.9999999995343,
+          "proxyMeanMs": 29.499999999988912,
+          "processingMeanMs": 1.1357142857142857,
+          "processingSamples": 42,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 243,
+          "writtenAt": "2026-12-06T23:34:02.562+08:00",
+          "frames": 48,
+          "rawFeedbackDeltaMs": 1763.8000000000466,
+          "proxyMeanMs": 36.7458333333343,
+          "processingMeanMs": 1.09375,
+          "processingSamples": 48,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 249,
+          "writtenAt": "2026-12-06T23:34:03.584+08:00",
+          "frames": 51,
+          "rawFeedbackDeltaMs": 2319.4000000000233,
+          "proxyMeanMs": 45.47843137254947,
+          "processingMeanMs": 2.3039215686274512,
+          "processingSamples": 51,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 254,
+          "writtenAt": "2026-12-06T23:34:04.602+08:00",
+          "frames": 54,
+          "rawFeedbackDeltaMs": 1927.7000000001865,
+          "proxyMeanMs": 35.6981481481516,
+          "processingMeanMs": 1.0629629629629629,
+          "processingSamples": 54,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 260,
+          "writtenAt": "2026-12-06T23:34:05.612+08:00",
+          "frames": 44,
+          "rawFeedbackDeltaMs": 1797.3000000003958,
+          "proxyMeanMs": 40.84772727273627,
+          "processingMeanMs": 1.4227272727272728,
+          "processingSamples": 44,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 265,
+          "writtenAt": "2026-12-06T23:34:06.719+08:00",
+          "frames": 48,
+          "rawFeedbackDeltaMs": 1654.6000000002095,
+          "proxyMeanMs": 34.4708333333377,
+          "processingMeanMs": 1.1645833333333333,
+          "processingSamples": 48,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 269,
+          "writtenAt": "2026-12-06T23:34:07.745+08:00",
+          "frames": 46,
+          "rawFeedbackDeltaMs": 1636.2999999999302,
+          "proxyMeanMs": 35.571739130433265,
+          "processingMeanMs": 1.1173913043478263,
+          "processingSamples": 46,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 273,
+          "writtenAt": "2026-12-06T23:34:08.654+08:00",
+          "frames": 45,
+          "rawFeedbackDeltaMs": 1369.800000000163,
+          "proxyMeanMs": 30.44000000000362,
+          "processingMeanMs": 1.115555555555556,
+          "processingSamples": 45,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 278,
+          "writtenAt": "2026-12-06T23:34:09.771+08:00",
+          "frames": 46,
+          "rawFeedbackDeltaMs": 1597.200000000303,
+          "proxyMeanMs": 34.72173913044137,
+          "processingMeanMs": 1.058695652173913,
+          "processingSamples": 46,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 283,
+          "writtenAt": "2026-12-06T23:34:10.776+08:00",
+          "frames": 44,
+          "rawFeedbackDeltaMs": 1477.1000000000931,
+          "proxyMeanMs": 33.57045454545666,
+          "processingMeanMs": 1.2636363636363634,
+          "processingSamples": 44,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 287,
+          "writtenAt": "2026-12-06T23:34:11.811+08:00",
+          "frames": 52,
+          "rawFeedbackDeltaMs": 1814.700000000652,
+          "proxyMeanMs": 34.89807692308946,
+          "processingMeanMs": 1.159615384615385,
+          "processingSamples": 52,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 292,
+          "writtenAt": "2026-12-06T23:34:12.840+08:00",
+          "frames": 48,
+          "rawFeedbackDeltaMs": 1449.100000000326,
+          "proxyMeanMs": 30.189583333340124,
+          "processingMeanMs": 1.0625000000000002,
+          "processingSamples": 48,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 296,
+          "writtenAt": "2026-12-06T23:34:13.860+08:00",
+          "frames": 48,
+          "rawFeedbackDeltaMs": 1739.9000000001397,
+          "proxyMeanMs": 36.247916666669575,
+          "processingMeanMs": 1.1395833333333332,
+          "processingSamples": 48,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 300,
+          "writtenAt": "2026-12-06T23:34:14.882+08:00",
+          "frames": 50,
+          "rawFeedbackDeltaMs": 1738.5000000003492,
+          "proxyMeanMs": 34.77000000000699,
+          "processingMeanMs": 1.2300000000000002,
+          "processingSamples": 50,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 308,
+          "writtenAt": "2026-12-06T23:34:15.893+08:00",
+          "frames": 49,
+          "rawFeedbackDeltaMs": 2101.1999999993714,
+          "proxyMeanMs": 42.88163265304839,
+          "processingMeanMs": 1.4,
+          "processingSamples": 49,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 313,
+          "writtenAt": "2026-12-06T23:34:16.930+08:00",
+          "frames": 45,
+          "rawFeedbackDeltaMs": 1581.3000000000466,
+          "proxyMeanMs": 35.14000000000104,
+          "processingMeanMs": 1.1888888888888889,
+          "processingSamples": 45,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 319,
+          "writtenAt": "2026-12-06T23:34:17.948+08:00",
+          "frames": 48,
+          "rawFeedbackDeltaMs": 1895.0000000004657,
+          "proxyMeanMs": 39.47916666667637,
+          "processingMeanMs": 2.3395833333333336,
+          "processingSamples": 48,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 351,
+          "writtenAt": "2026-12-06T23:34:18.972+08:00",
+          "frames": 37,
+          "rawFeedbackDeltaMs": 1593.3999999999069,
+          "proxyMeanMs": 43.06486486486235,
+          "processingMeanMs": 1.294594594594595,
+          "processingSamples": 37,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 362,
+          "writtenAt": "2026-12-06T23:34:20.006+08:00",
+          "frames": 51,
+          "rawFeedbackDeltaMs": 1869.5999999993944,
+          "proxyMeanMs": 36.65882352939989,
+          "processingMeanMs": 1.2176470588235293,
+          "processingSamples": 51,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 373,
+          "writtenAt": "2026-12-06T23:34:21.131+08:00",
+          "frames": 48,
+          "rawFeedbackDeltaMs": 1559.8999999999069,
+          "proxyMeanMs": 32.49791666666473,
+          "processingMeanMs": 1.0979166666666669,
+          "processingSamples": 48,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 383,
+          "writtenAt": "2026-12-06T23:34:22.054+08:00",
+          "frames": 48,
+          "rawFeedbackDeltaMs": 1534.9999999996508,
+          "proxyMeanMs": 31.979166666659392,
+          "processingMeanMs": 1.410416666666667,
+          "processingSamples": 48,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 392,
+          "writtenAt": "2026-12-06T23:34:23.180+08:00",
+          "frames": 49,
+          "rawFeedbackDeltaMs": 1732.5999999993946,
+          "proxyMeanMs": 35.35918367345703,
+          "processingMeanMs": 1.353061224489796,
+          "processingSamples": 49,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 402,
+          "writtenAt": "2026-12-06T23:34:24.101+08:00",
+          "frames": 49,
+          "rawFeedbackDeltaMs": 1687.799999999697,
+          "proxyMeanMs": 34.44489795917749,
+          "processingMeanMs": 1.2367346938775514,
+          "processingSamples": 49,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 410,
+          "writtenAt": "2026-12-06T23:34:25.235+08:00",
+          "frames": 48,
+          "rawFeedbackDeltaMs": 1393.2000000001865,
+          "proxyMeanMs": 29.025000000003885,
+          "processingMeanMs": 1.1250000000000002,
+          "processingSamples": 48,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 419,
+          "writtenAt": "2026-12-06T23:34:26.249+08:00",
+          "frames": 53,
+          "rawFeedbackDeltaMs": 1932.0999999999767,
+          "proxyMeanMs": 36.45471698113164,
+          "processingMeanMs": 1.0867924528301889,
+          "processingSamples": 53,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 427,
+          "writtenAt": "2026-12-06T23:34:27.258+08:00",
+          "frames": 49,
+          "rawFeedbackDeltaMs": 2108.199999999488,
+          "proxyMeanMs": 43.024489795907925,
+          "processingMeanMs": 1.326530612244898,
+          "processingSamples": 49,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 436,
+          "writtenAt": "2026-12-06T23:34:28.281+08:00",
+          "frames": 48,
+          "rawFeedbackDeltaMs": 1747.2999999994645,
+          "proxyMeanMs": 36.402083333322174,
+          "processingMeanMs": 1.1229166666666666,
+          "processingSamples": 48,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 443,
+          "writtenAt": "2026-12-06T23:34:29.294+08:00",
+          "frames": 53,
+          "rawFeedbackDeltaMs": 1740.8999999995576,
+          "proxyMeanMs": 32.847169811312405,
+          "processingMeanMs": 1.0830188679245285,
+          "processingSamples": 53,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 447,
+          "writtenAt": "2026-12-06T23:34:30.410+08:00",
+          "frames": 49,
+          "rawFeedbackDeltaMs": 1566.4999999995343,
+          "proxyMeanMs": 31.969387755092537,
+          "processingMeanMs": 1.046938775510204,
+          "processingSamples": 49,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 451,
+          "writtenAt": "2026-12-06T23:34:31.431+08:00",
+          "frames": 49,
+          "rawFeedbackDeltaMs": 1702.700000000419,
+          "proxyMeanMs": 34.748979591845284,
+          "processingMeanMs": 1.2673469387755103,
+          "processingSamples": 49,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 456,
+          "writtenAt": "2026-12-06T23:34:32.452+08:00",
+          "frames": 47,
+          "rawFeedbackDeltaMs": 1660.600000000326,
+          "proxyMeanMs": 35.33191489362396,
+          "processingMeanMs": 1.068085106382979,
+          "processingSamples": 47,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 461,
+          "writtenAt": "2026-12-06T23:34:33.471+08:00",
+          "frames": 50,
+          "rawFeedbackDeltaMs": 1939.5999999999767,
+          "proxyMeanMs": 38.79199999999953,
+          "processingMeanMs": 2.0700000000000003,
+          "processingSamples": 50,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 466,
+          "writtenAt": "2026-12-06T23:34:34.494+08:00",
+          "frames": 50,
+          "rawFeedbackDeltaMs": 1787.4999999998836,
+          "proxyMeanMs": 35.74999999999767,
+          "processingMeanMs": 1.226,
+          "processingSamples": 50,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 471,
+          "writtenAt": "2026-12-06T23:34:35.504+08:00",
+          "frames": 45,
+          "rawFeedbackDeltaMs": 1415.200000000419,
+          "proxyMeanMs": 31.448888888898203,
+          "processingMeanMs": 1.1688888888888886,
+          "processingSamples": 45,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 475,
+          "writtenAt": "2026-12-06T23:34:36.631+08:00",
+          "frames": 48,
+          "rawFeedbackDeltaMs": 1845.8999999994412,
+          "proxyMeanMs": 38.45624999998836,
+          "processingMeanMs": 1.1937500000000003,
+          "processingSamples": 48,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 480,
+          "writtenAt": "2026-12-06T23:34:37.557+08:00",
+          "frames": 50,
+          "rawFeedbackDeltaMs": 1724.400000000256,
+          "proxyMeanMs": 34.488000000005115,
+          "processingMeanMs": 1.1579999999999997,
+          "processingSamples": 50,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 484,
+          "writtenAt": "2026-12-06T23:34:38.675+08:00",
+          "frames": 44,
+          "rawFeedbackDeltaMs": 2040.9999999995343,
+          "proxyMeanMs": 46.38636363635305,
+          "processingMeanMs": 3.843181818181818,
+          "processingSamples": 44,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 490,
+          "writtenAt": "2026-12-06T23:34:39.690+08:00",
+          "frames": 46,
+          "rawFeedbackDeltaMs": 1628.8000000000466,
+          "proxyMeanMs": 35.40869565217493,
+          "processingMeanMs": 1.0847826086956522,
+          "processingSamples": 46,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 495,
+          "writtenAt": "2026-12-06T23:34:40.701+08:00",
+          "frames": 46,
+          "rawFeedbackDeltaMs": 1301.699999999837,
+          "proxyMeanMs": 28.297826086952977,
+          "processingMeanMs": 1.1152173913043475,
+          "processingSamples": 46,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 501,
+          "writtenAt": "2026-12-06T23:34:41.715+08:00",
+          "frames": 46,
+          "rawFeedbackDeltaMs": 1443.699999999255,
+          "proxyMeanMs": 31.384782608679455,
+          "processingMeanMs": 1.308695652173913,
+          "processingSamples": 46,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 506,
+          "writtenAt": "2026-12-06T23:34:42.729+08:00",
+          "frames": 44,
+          "rawFeedbackDeltaMs": 1642.199999999837,
+          "proxyMeanMs": 37.32272727272357,
+          "processingMeanMs": 1.1545454545454548,
+          "processingSamples": 44,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 511,
+          "writtenAt": "2026-12-06T23:34:43.749+08:00",
+          "frames": 56,
+          "rawFeedbackDeltaMs": 1957.4999999998836,
+          "proxyMeanMs": 34.955357142855064,
+          "processingMeanMs": 1.0553571428571429,
+          "processingSamples": 56,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 517,
+          "writtenAt": "2026-12-06T23:34:44.773+08:00",
+          "frames": 47,
+          "rawFeedbackDeltaMs": 1435.5,
+          "proxyMeanMs": 30.54255319148936,
+          "processingMeanMs": 1.1808510638297869,
+          "processingSamples": 47,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 521,
+          "writtenAt": "2026-12-06T23:34:45.786+08:00",
+          "frames": 45,
+          "rawFeedbackDeltaMs": 1797,
+          "proxyMeanMs": 39.93333333333333,
+          "processingMeanMs": 1.1511111111111108,
+          "processingSamples": 45,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 526,
+          "writtenAt": "2026-12-06T23:34:46.807+08:00",
+          "frames": 48,
+          "rawFeedbackDeltaMs": 1513.5999999998603,
+          "proxyMeanMs": 31.53333333333042,
+          "processingMeanMs": 1.2416666666666665,
+          "processingSamples": 48,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 531,
+          "writtenAt": "2026-12-06T23:34:47.814+08:00",
+          "frames": 50,
+          "rawFeedbackDeltaMs": 1917.0999999999767,
+          "proxyMeanMs": 38.34199999999954,
+          "processingMeanMs": 3.07,
+          "processingSamples": 50,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 536,
+          "writtenAt": "2026-12-06T23:34:48.944+08:00",
+          "frames": 51,
+          "rawFeedbackDeltaMs": 2472.79999999993,
+          "proxyMeanMs": 48.48627450980255,
+          "processingMeanMs": 2.352941176470586,
+          "processingSamples": 51,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 540,
+          "writtenAt": "2026-12-06T23:34:49.954+08:00",
+          "frames": 48,
+          "rawFeedbackDeltaMs": 1918.0000000004657,
+          "proxyMeanMs": 39.958333333343035,
+          "processingMeanMs": 1.6770833333333337,
+          "processingSamples": 48,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 545,
+          "writtenAt": "2026-12-06T23:34:50.972+08:00",
+          "frames": 45,
+          "rawFeedbackDeltaMs": 1576.3999999997905,
+          "proxyMeanMs": 35.031111111106455,
+          "processingMeanMs": 1.2511111111111113,
+          "processingSamples": 45,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 549,
+          "writtenAt": "2026-12-06T23:34:51.898+08:00",
+          "frames": 46,
+          "rawFeedbackDeltaMs": 1576.5,
+          "proxyMeanMs": 34.27173913043478,
+          "processingMeanMs": 1.2086956521739132,
+          "processingSamples": 46,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 553,
+          "writtenAt": "2026-12-06T23:34:52.911+08:00",
+          "frames": 49,
+          "rawFeedbackDeltaMs": 1881.6999999997208,
+          "proxyMeanMs": 38.402040816320834,
+          "processingMeanMs": 1.053061224489796,
+          "processingSamples": 49,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 558,
+          "writtenAt": "2026-12-06T23:34:53.936+08:00",
+          "frames": 46,
+          "rawFeedbackDeltaMs": 1480.399999999674,
+          "proxyMeanMs": 32.18260869564509,
+          "processingMeanMs": 1.0913043478260869,
+          "processingSamples": 46,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 562,
+          "writtenAt": "2026-12-06T23:34:54.968+08:00",
+          "frames": 47,
+          "rawFeedbackDeltaMs": 1600.499999999185,
+          "proxyMeanMs": 34.053191489344364,
+          "processingMeanMs": 1.0893617021276591,
+          "processingSamples": 47,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 567,
+          "writtenAt": "2026-12-06T23:34:56.088+08:00",
+          "frames": 48,
+          "rawFeedbackDeltaMs": 1773.3999999994412,
+          "proxyMeanMs": 36.945833333321694,
+          "processingMeanMs": 1.8520833333333335,
+          "processingSamples": 48,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 572,
+          "writtenAt": "2026-12-06T23:34:57.112+08:00",
+          "frames": 50,
+          "rawFeedbackDeltaMs": 1475.0999999999767,
+          "proxyMeanMs": 29.501999999999533,
+          "processingMeanMs": 1.1820000000000004,
+          "processingSamples": 50,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 576,
+          "writtenAt": "2026-12-06T23:34:58.125+08:00",
+          "frames": 46,
+          "rawFeedbackDeltaMs": 2041.8000000000463,
+          "proxyMeanMs": 44.38695652174014,
+          "processingMeanMs": 2.5478260869565212,
+          "processingSamples": 46,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 582,
+          "writtenAt": "2026-12-06T23:34:59.142+08:00",
+          "frames": 45,
+          "rawFeedbackDeltaMs": 1806.8000000000463,
+          "proxyMeanMs": 40.151111111112144,
+          "processingMeanMs": 1.3022222222222222,
+          "processingSamples": 45,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 586,
+          "writtenAt": "2026-12-06T23:35:00.153+08:00",
+          "frames": 46,
+          "rawFeedbackDeltaMs": 1494.9999999997672,
+          "proxyMeanMs": 32.49999999999494,
+          "processingMeanMs": 1.0282608695652176,
+          "processingSamples": 46,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 590,
+          "writtenAt": "2026-12-06T23:35:01.171+08:00",
+          "frames": 53,
+          "rawFeedbackDeltaMs": 2090.7000000001863,
+          "proxyMeanMs": 39.44716981132427,
+          "processingMeanMs": 1.1358490566037738,
+          "processingSamples": 53,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 596,
+          "writtenAt": "2026-12-06T23:35:02.292+08:00",
+          "frames": 50,
+          "rawFeedbackDeltaMs": 1723.1000000004424,
+          "proxyMeanMs": 34.46200000000885,
+          "processingMeanMs": 1.088,
+          "processingSamples": 50,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 599,
+          "writtenAt": "2026-12-06T23:35:03.214+08:00",
+          "frames": 48,
+          "rawFeedbackDeltaMs": 1362.200000000419,
+          "proxyMeanMs": 28.3791666666754,
+          "processingMeanMs": 1.2479166666666666,
+          "processingSamples": 48,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 603,
+          "writtenAt": "2026-12-06T23:35:04.234+08:00",
+          "frames": 47,
+          "rawFeedbackDeltaMs": 1563.499999999418,
+          "proxyMeanMs": 33.26595744679613,
+          "processingMeanMs": 1.051063829787234,
+          "processingSamples": 47,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 610,
+          "writtenAt": "2026-12-06T23:35:05.261+08:00",
+          "frames": 51,
+          "rawFeedbackDeltaMs": 1887.200000000419,
+          "proxyMeanMs": 37.00392156863567,
+          "processingMeanMs": 1.1470588235294117,
+          "processingSamples": 51,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 616,
+          "writtenAt": "2026-12-06T23:35:06.292+08:00",
+          "frames": 48,
+          "rawFeedbackDeltaMs": 1533.0999999993946,
+          "proxyMeanMs": 31.939583333320723,
+          "processingMeanMs": 1.10625,
+          "processingSamples": 48,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 621,
+          "writtenAt": "2026-12-06T23:35:07.330+08:00",
+          "frames": 49,
+          "rawFeedbackDeltaMs": 1718.1000000002095,
+          "proxyMeanMs": 35.06326530612672,
+          "processingMeanMs": 1.0244897959183676,
+          "processingSamples": 49,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 626,
+          "writtenAt": "2026-12-06T23:35:08.344+08:00",
+          "frames": 49,
+          "rawFeedbackDeltaMs": 2092.3000000000466,
+          "proxyMeanMs": 42.70000000000095,
+          "processingMeanMs": 2.091836734693877,
+          "processingSamples": 49,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 632,
+          "writtenAt": "2026-12-06T23:35:09.358+08:00",
+          "frames": 52,
+          "rawFeedbackDeltaMs": 1767.4000000003723,
+          "proxyMeanMs": 33.9884615384687,
+          "processingMeanMs": 1.196153846153846,
+          "processingSamples": 52,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 636,
+          "writtenAt": "2026-12-06T23:35:10.377+08:00",
+          "frames": 47,
+          "rawFeedbackDeltaMs": 1741.6000000006752,
+          "proxyMeanMs": 37.05531914895054,
+          "processingMeanMs": 1.1936170212765955,
+          "processingSamples": 47,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 641,
+          "writtenAt": "2026-12-06T23:35:11.407+08:00",
+          "frames": 49,
+          "rawFeedbackDeltaMs": 1707.8000000000466,
+          "proxyMeanMs": 34.853061224490745,
+          "processingMeanMs": 1.1326530612244905,
+          "processingSamples": 49,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 647,
+          "writtenAt": "2026-12-06T23:35:12.534+08:00",
+          "frames": 54,
+          "rawFeedbackDeltaMs": 2060.800000000745,
+          "proxyMeanMs": 38.16296296297676,
+          "processingMeanMs": 1.0685185185185186,
+          "processingSamples": 54,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 649,
+          "writtenAt": "2026-12-06T23:35:13.445+08:00",
+          "frames": 49,
+          "rawFeedbackDeltaMs": 1782.1000000002095,
+          "proxyMeanMs": 36.36938775510632,
+          "processingMeanMs": 1.1489795918367347,
+          "processingSamples": 49,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 656,
+          "writtenAt": "2026-12-06T23:35:14.459+08:00",
+          "frames": 46,
+          "rawFeedbackDeltaMs": 1452.4000000001397,
+          "proxyMeanMs": 31.573913043481298,
+          "processingMeanMs": 1.5152173913043476,
+          "processingSamples": 46,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 662,
+          "writtenAt": "2026-12-06T23:35:15.576+08:00",
+          "frames": 47,
+          "rawFeedbackDeltaMs": 1588.7000000008848,
+          "proxyMeanMs": 33.802127659593296,
+          "processingMeanMs": 1.0914893617021275,
+          "processingSamples": 47,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 666,
+          "writtenAt": "2026-12-06T23:35:16.493+08:00",
+          "frames": 51,
+          "rawFeedbackDeltaMs": 1826.3000000000463,
+          "proxyMeanMs": 35.80980392156954,
+          "processingMeanMs": 1.2098039215686271,
+          "processingSamples": 51,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 672,
+          "writtenAt": "2026-12-06T23:35:17.614+08:00",
+          "frames": 44,
+          "rawFeedbackDeltaMs": 1403.6000000004424,
+          "proxyMeanMs": 31.900000000010053,
+          "processingMeanMs": 1.2272727272727275,
+          "processingSamples": 44,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 678,
+          "writtenAt": "2026-12-06T23:35:18.557+08:00",
+          "frames": 51,
+          "rawFeedbackDeltaMs": 1465.299999999581,
+          "proxyMeanMs": 28.73137254901139,
+          "processingMeanMs": 1.358823529411765,
+          "processingSamples": 51,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 686,
+          "writtenAt": "2026-12-06T23:35:19.678+08:00",
+          "frames": 47,
+          "rawFeedbackDeltaMs": 1773.8000000000466,
+          "proxyMeanMs": 37.74042553191588,
+          "processingMeanMs": 1.0978723404255322,
+          "processingSamples": 47,
+          "decodeTimingSource": null
+        }
+      ],
+      "manifestRows": 138,
+      "manifestChanges": {
+        "capabilities.observedSourceFps": 123,
+        "capabilities.sourceFpsClock": 16,
+        "capabilities.trackingSource": 4
+      },
+      "trackingTransitions": [
+        {
+          "seq": 24,
+          "manifestObservedAt": "2026-12-06T23:33:15.997+08:00",
+          "trackingSource": "videoFrameCallback",
+          "sourceFpsClock": "mediaTime",
+          "observedSourceFps": 85.56515786733746
+        },
+        {
+          "seq": 105,
+          "manifestObservedAt": "2026-12-06T23:33:32.497+08:00",
+          "trackingSource": "animationFrame",
+          "sourceFpsClock": "mediaTime",
+          "observedSourceFps": 91.92866335682994
+        },
+        {
+          "seq": 107,
+          "manifestObservedAt": "2026-12-06T23:33:32.744+08:00",
+          "trackingSource": "videoFrameCallback",
+          "sourceFpsClock": "mediaTime",
+          "observedSourceFps": 91.92866335682994
+        },
+        {
+          "seq": 256,
+          "manifestObservedAt": "2026-12-06T23:34:04.745+08:00",
+          "trackingSource": "animationFrame",
+          "sourceFpsClock": "mediaTime",
+          "observedSourceFps": 98.77518767267222
+        },
+        {
+          "seq": 258,
+          "manifestObservedAt": "2026-12-06T23:34:04.997+08:00",
+          "trackingSource": "videoFrameCallback",
+          "sourceFpsClock": "mediaTime",
+          "observedSourceFps": 82.63779852884456
+        }
+      ]
+    },
+    {
+      "label": "C",
+      "id": "1796571464503",
+      "sourceSha256": "9a56d3bbf62e451e5b21e2e1e5b12eecd3f7bdf6e1d54a2213787162c17bd4a7",
+      "rowCount": 125,
+      "feedbackRows": 12,
+      "feedbackFrames": 631,
+      "proxyWeightedMeanMs": 35.29413629159598,
+      "processingWeightedMeanMs": 2.5721077654516638,
+      "proxySmallestWindow": {
+        "seq": 111,
+        "writtenAt": "2026-12-06T23:37:00.119+08:00",
+        "frames": 60,
+        "rawFeedbackDeltaMs": 686.7999999996973,
+        "proxyMeanMs": 11.446666666661622,
+        "processingMeanMs": 1.225,
+        "processingSamples": 60,
+        "decodeTimingSource": null
+      },
+      "proxyLargestWindow": {
+        "seq": 39,
+        "writtenAt": "2026-12-06T23:36:53.104+08:00",
+        "frames": 55,
+        "rawFeedbackDeltaMs": 3825.900000000256,
+        "proxyMeanMs": 69.56181818182284,
+        "processingMeanMs": 3.454545454545455,
+        "processingSamples": 55,
+        "decodeTimingSource": null
+      },
+      "decodeTimingSourceRetainedRows": 0,
+      "feedback": [
+        {
+          "seq": 6,
+          "writtenAt": "2026-12-06T23:36:50.019+08:00",
+          "frames": 2,
+          "rawFeedbackDeltaMs": 46.499999999883585,
+          "proxyMeanMs": 23.249999999941792,
+          "processingMeanMs": 13.2,
+          "processingSamples": 2,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 16,
+          "writtenAt": "2026-12-06T23:36:51.049+08:00",
+          "frames": 53,
+          "rawFeedbackDeltaMs": 1872.4999999995343,
+          "proxyMeanMs": 35.3301886792365,
+          "processingMeanMs": 2.837735849056604,
+          "processingSamples": 53,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 26,
+          "writtenAt": "2026-12-06T23:36:51.972+08:00",
+          "frames": 48,
+          "rawFeedbackDeltaMs": 3213.79999999993,
+          "proxyMeanMs": 66.95416666666522,
+          "processingMeanMs": 4.439583333333332,
+          "processingSamples": 48,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 39,
+          "writtenAt": "2026-12-06T23:36:53.104+08:00",
+          "frames": 55,
+          "rawFeedbackDeltaMs": 3825.900000000256,
+          "proxyMeanMs": 69.56181818182284,
+          "processingMeanMs": 3.454545454545455,
+          "processingSamples": 55,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 52,
+          "writtenAt": "2026-12-06T23:36:54.019+08:00",
+          "frames": 58,
+          "rawFeedbackDeltaMs": 3835.1999999991385,
+          "proxyMeanMs": 66.12413793101963,
+          "processingMeanMs": 1.3362068965517242,
+          "processingSamples": 58,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 63,
+          "writtenAt": "2026-12-06T23:36:55.145+08:00",
+          "frames": 60,
+          "rawFeedbackDeltaMs": 2301.20000000007,
+          "proxyMeanMs": 38.3533333333345,
+          "processingMeanMs": 3.3816666666666664,
+          "processingSamples": 60,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 74,
+          "writtenAt": "2026-12-06T23:36:56.061+08:00",
+          "frames": 57,
+          "rawFeedbackDeltaMs": 1544.799999999697,
+          "proxyMeanMs": 27.101754385959598,
+          "processingMeanMs": 3.2070175438596484,
+          "processingSamples": 57,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 83,
+          "writtenAt": "2026-12-06T23:36:57.077+08:00",
+          "frames": 60,
+          "rawFeedbackDeltaMs": 829.099999999511,
+          "proxyMeanMs": 13.818333333325183,
+          "processingMeanMs": 1.1166666666666665,
+          "processingSamples": 60,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 93,
+          "writtenAt": "2026-12-06T23:36:58.194+08:00",
+          "frames": 62,
+          "rawFeedbackDeltaMs": 983.0999999998604,
+          "proxyMeanMs": 15.856451612900974,
+          "processingMeanMs": 1.4177419354838707,
+          "processingSamples": 62,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 101,
+          "writtenAt": "2026-12-06T23:36:59.201+08:00",
+          "frames": 58,
+          "rawFeedbackDeltaMs": 1720.3000000000466,
+          "proxyMeanMs": 29.66034482758701,
+          "processingMeanMs": 3.0724137931034474,
+          "processingSamples": 58,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 111,
+          "writtenAt": "2026-12-06T23:37:00.119+08:00",
+          "frames": 60,
+          "rawFeedbackDeltaMs": 686.7999999996973,
+          "proxyMeanMs": 11.446666666661622,
+          "processingMeanMs": 1.225,
+          "processingSamples": 60,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 120,
+          "writtenAt": "2026-12-06T23:37:01.137+08:00",
+          "frames": 58,
+          "rawFeedbackDeltaMs": 1411.3999999994412,
+          "proxyMeanMs": 24.334482758611056,
+          "processingMeanMs": 2.9879310344827585,
+          "processingSamples": 58,
+          "decodeTimingSource": null
+        }
+      ],
+      "manifestRows": 18,
+      "manifestChanges": {
+        "capabilities.observedSourceFps": 11,
+        "capabilities.sourceFpsClock": 8
+      },
+      "trackingTransitions": [
+        {
+          "seq": 17,
+          "manifestObservedAt": "2026-12-06T23:36:51.230+08:00",
+          "trackingSource": "videoFrameCallback",
+          "sourceFpsClock": "mediaTime",
+          "observedSourceFps": 100.84711577248882
+        }
+      ]
+    },
+    {
+      "label": "D",
+      "id": "1796571929237",
+      "sourceSha256": "8b349ae2030458b9c92c8dac34bcfd8368b980aa596792dd111e3b612f672311",
+      "rowCount": 145,
+      "feedbackRows": 18,
+      "feedbackFrames": 1055,
+      "proxyWeightedMeanMs": 24.371563981045302,
+      "processingWeightedMeanMs": 1.9385781990521325,
+      "proxySmallestWindow": {
+        "seq": 3,
+        "writtenAt": "2026-12-06T23:37:49.183+08:00",
+        "frames": 63,
+        "rawFeedbackDeltaMs": 508.1999999990221,
+        "proxyMeanMs": 8.066666666651145,
+        "processingMeanMs": 0.9174603174603174,
+        "processingSamples": 63,
+        "decodeTimingSource": null
+      },
+      "proxyLargestWindow": {
+        "seq": 124,
+        "writtenAt": "2026-12-06T23:38:03.492+08:00",
+        "frames": 58,
+        "rawFeedbackDeltaMs": 2422.899999999907,
+        "proxyMeanMs": 41.774137931032875,
+        "processingMeanMs": 5.484482758620687,
+        "processingSamples": 58,
+        "decodeTimingSource": null
+      },
+      "decodeTimingSourceRetainedRows": 0,
+      "feedback": [
+        {
+          "seq": 1,
+          "writtenAt": "2026-12-06T23:37:48.172+08:00",
+          "frames": 62,
+          "rawFeedbackDeltaMs": 705.0000000011642,
+          "proxyMeanMs": 11.37096774195426,
+          "processingMeanMs": 1.0016129032258063,
+          "processingSamples": 62,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 3,
+          "writtenAt": "2026-12-06T23:37:49.183+08:00",
+          "frames": 63,
+          "rawFeedbackDeltaMs": 508.1999999990221,
+          "proxyMeanMs": 8.066666666651145,
+          "processingMeanMs": 0.9174603174603174,
+          "processingSamples": 63,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 5,
+          "writtenAt": "2026-12-06T23:37:50.193+08:00",
+          "frames": 54,
+          "rawFeedbackDeltaMs": 1922.699999999488,
+          "proxyMeanMs": 35.605555555546076,
+          "processingMeanMs": 3.835185185185184,
+          "processingSamples": 54,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 6,
+          "writtenAt": "2026-12-06T23:37:51.307+08:00",
+          "frames": 60,
+          "rawFeedbackDeltaMs": 1827.6999999999537,
+          "proxyMeanMs": 30.461666666665895,
+          "processingMeanMs": 3.228333333333332,
+          "processingSamples": 60,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 7,
+          "writtenAt": "2026-12-06T23:37:52.214+08:00",
+          "frames": 60,
+          "rawFeedbackDeltaMs": 1204.7000000008848,
+          "proxyMeanMs": 20.07833333334808,
+          "processingMeanMs": 0.9783333333333332,
+          "processingSamples": 60,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 9,
+          "writtenAt": "2026-12-06T23:37:53.230+08:00",
+          "frames": 60,
+          "rawFeedbackDeltaMs": 1117.9999999997672,
+          "proxyMeanMs": 18.633333333329453,
+          "processingMeanMs": 1.1166666666666667,
+          "processingSamples": 60,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 10,
+          "writtenAt": "2026-12-06T23:37:54.349+08:00",
+          "frames": 62,
+          "rawFeedbackDeltaMs": 915.4999999995345,
+          "proxyMeanMs": 14.766129032250555,
+          "processingMeanMs": 1.1209677419354835,
+          "processingSamples": 62,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 38,
+          "writtenAt": "2026-12-06T23:37:55.357+08:00",
+          "frames": 43,
+          "rawFeedbackDeltaMs": 1546.400000001537,
+          "proxyMeanMs": 35.96279069771016,
+          "processingMeanMs": 1.5116279069767442,
+          "processingSamples": 43,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 53,
+          "writtenAt": "2026-12-06T23:37:56.363+08:00",
+          "frames": 59,
+          "rawFeedbackDeltaMs": 2166.4000000003725,
+          "proxyMeanMs": 36.71864406780293,
+          "processingMeanMs": 3.816949152542373,
+          "processingSamples": 59,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 64,
+          "writtenAt": "2026-12-06T23:37:57.381+08:00",
+          "frames": 59,
+          "rawFeedbackDeltaMs": 1435.1000000007916,
+          "proxyMeanMs": 24.32372881357274,
+          "processingMeanMs": 1.0322033898305083,
+          "processingSamples": 59,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 75,
+          "writtenAt": "2026-12-06T23:37:58.398+08:00",
+          "frames": 60,
+          "rawFeedbackDeltaMs": 1345.2999999988824,
+          "proxyMeanMs": 22.42166666664804,
+          "processingMeanMs": 1.05,
+          "processingSamples": 60,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 83,
+          "writtenAt": "2026-12-06T23:37:59.418+08:00",
+          "frames": 57,
+          "rawFeedbackDeltaMs": 1818.3999999994412,
+          "proxyMeanMs": 31.90175438595511,
+          "processingMeanMs": 3.666666666666667,
+          "processingSamples": 57,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 94,
+          "writtenAt": "2026-12-06T23:38:00.429+08:00",
+          "frames": 61,
+          "rawFeedbackDeltaMs": 1145.6000000007916,
+          "proxyMeanMs": 18.780327868865438,
+          "processingMeanMs": 0.9327868852459018,
+          "processingSamples": 61,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 103,
+          "writtenAt": "2026-12-06T23:38:01.441+08:00",
+          "frames": 57,
+          "rawFeedbackDeltaMs": 1803.3999999999069,
+          "proxyMeanMs": 31.638596491226437,
+          "processingMeanMs": 1.035087719298246,
+          "processingSamples": 57,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 112,
+          "writtenAt": "2026-12-06T23:38:02.457+08:00",
+          "frames": 63,
+          "rawFeedbackDeltaMs": 853.3999999999069,
+          "proxyMeanMs": 13.546031746030268,
+          "processingMeanMs": 1.138095238095238,
+          "processingSamples": 63,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 124,
+          "writtenAt": "2026-12-06T23:38:03.492+08:00",
+          "frames": 58,
+          "rawFeedbackDeltaMs": 2422.899999999907,
+          "proxyMeanMs": 41.774137931032875,
+          "processingMeanMs": 5.484482758620687,
+          "processingSamples": 58,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 135,
+          "writtenAt": "2026-12-06T23:38:04.512+08:00",
+          "frames": 59,
+          "rawFeedbackDeltaMs": 1595.900000001071,
+          "proxyMeanMs": 27.049152542391035,
+          "processingMeanMs": 1.0542372881355933,
+          "processingSamples": 59,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 143,
+          "writtenAt": "2026-12-06T23:38:05.521+08:00",
+          "frames": 58,
+          "rawFeedbackDeltaMs": 1377.4000000003723,
+          "proxyMeanMs": 23.748275862075385,
+          "processingMeanMs": 2.384482758620689,
+          "processingSamples": 58,
+          "decodeTimingSource": null
+        }
+      ],
+      "manifestRows": 19,
+      "manifestChanges": {
+        "capabilities.sourceFpsClock": 11,
+        "capabilities.observedSourceFps": 10
+      },
+      "trackingTransitions": [
+        {
+          "seq": 39,
+          "manifestObservedAt": "2026-12-06T23:37:55.480+08:00",
+          "trackingSource": "videoFrameCallback",
+          "sourceFpsClock": "rtpTimestamp",
+          "observedSourceFps": 83.90669575426112
+        }
+      ]
+    },
+    {
+      "label": "E",
+      "id": "1796572335639",
+      "sourceSha256": "2e208f73bf28710d73a97e49456968146ba6ecfa37ba33d3e26732b936860b5a",
+      "rowCount": 203,
+      "feedbackRows": 39,
+      "feedbackFrames": 2304,
+      "proxyWeightedMeanMs": 23.053645833330343,
+      "processingWeightedMeanMs": 2.3030381944444445,
+      "proxySmallestWindow": {
+        "seq": 144,
+        "writtenAt": "2026-12-06T23:51:42.082+08:00",
+        "frames": 63,
+        "rawFeedbackDeltaMs": 730.3999999999069,
+        "proxyMeanMs": 11.593650793649315,
+        "processingMeanMs": 1.3936507936507938,
+        "processingSamples": 63,
+        "decodeTimingSource": null
+      },
+      "proxyLargestWindow": {
+        "seq": 13,
+        "writtenAt": "2026-12-06T23:51:24.722+08:00",
+        "frames": 55,
+        "rawFeedbackDeltaMs": 2659.6999999997206,
+        "proxyMeanMs": 48.35818181817674,
+        "processingMeanMs": 3.31090909090909,
+        "processingSamples": 55,
+        "decodeTimingSource": null
+      },
+      "decodeTimingSourceRetainedRows": 0,
+      "feedback": [
+        {
+          "seq": 1,
+          "writtenAt": "2026-12-06T23:51:15.582+08:00",
+          "frames": 55,
+          "rawFeedbackDeltaMs": 2272.4999999993015,
+          "proxyMeanMs": 41.318181818169116,
+          "processingMeanMs": 5.592727272727272,
+          "processingSamples": 55,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 2,
+          "writtenAt": "2026-12-06T23:51:16.598+08:00",
+          "frames": 60,
+          "rawFeedbackDeltaMs": 1032.700000000419,
+          "proxyMeanMs": 17.21166666667365,
+          "processingMeanMs": 1.0750000000000002,
+          "processingSamples": 60,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 4,
+          "writtenAt": "2026-12-06T23:51:17.615+08:00",
+          "frames": 59,
+          "rawFeedbackDeltaMs": 1166.6000000010245,
+          "proxyMeanMs": 19.77288135594957,
+          "processingMeanMs": 2.5271186440677966,
+          "processingSamples": 59,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 5,
+          "writtenAt": "2026-12-06T23:51:18.635+08:00",
+          "frames": 61,
+          "rawFeedbackDeltaMs": 1709.399999999674,
+          "proxyMeanMs": 28.022950819666786,
+          "processingMeanMs": 4.118032786885245,
+          "processingSamples": 61,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 6,
+          "writtenAt": "2026-12-06T23:51:19.644+08:00",
+          "frames": 59,
+          "rawFeedbackDeltaMs": 1829.3000000000463,
+          "proxyMeanMs": 31.005084745763497,
+          "processingMeanMs": 2.188135593220339,
+          "processingSamples": 59,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 8,
+          "writtenAt": "2026-12-06T23:51:20.660+08:00",
+          "frames": 63,
+          "rawFeedbackDeltaMs": 1019.4999999990688,
+          "proxyMeanMs": 16.1825396825249,
+          "processingMeanMs": 1.0952380952380951,
+          "processingSamples": 63,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 9,
+          "writtenAt": "2026-12-06T23:51:21.683+08:00",
+          "frames": 52,
+          "rawFeedbackDeltaMs": 2149.8999999992084,
+          "proxyMeanMs": 41.34423076921554,
+          "processingMeanMs": 8.23653846153846,
+          "processingSamples": 52,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 10,
+          "writtenAt": "2026-12-06T23:51:22.699+08:00",
+          "frames": 63,
+          "rawFeedbackDeltaMs": 1205.4999999997672,
+          "proxyMeanMs": 19.134920634916938,
+          "processingMeanMs": 1.125396825396825,
+          "processingSamples": 63,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 12,
+          "writtenAt": "2026-12-06T23:51:23.707+08:00",
+          "frames": 60,
+          "rawFeedbackDeltaMs": 736.3999999999069,
+          "proxyMeanMs": 12.273333333331781,
+          "processingMeanMs": 1.225,
+          "processingSamples": 60,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 13,
+          "writtenAt": "2026-12-06T23:51:24.722+08:00",
+          "frames": 55,
+          "rawFeedbackDeltaMs": 2659.6999999997206,
+          "proxyMeanMs": 48.35818181817674,
+          "processingMeanMs": 3.31090909090909,
+          "processingSamples": 55,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 38,
+          "writtenAt": "2026-12-06T23:51:25.737+08:00",
+          "frames": 56,
+          "rawFeedbackDeltaMs": 2435.300000000978,
+          "proxyMeanMs": 43.48750000001746,
+          "processingMeanMs": 1.1892857142857138,
+          "processingSamples": 56,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 52,
+          "writtenAt": "2026-12-06T23:51:26.748+08:00",
+          "frames": 46,
+          "rawFeedbackDeltaMs": 1888.2000000001865,
+          "proxyMeanMs": 41.047826086960576,
+          "processingMeanMs": 4.104347826086958,
+          "processingSamples": 46,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 62,
+          "writtenAt": "2026-12-06T23:51:27.764+08:00",
+          "frames": 57,
+          "rawFeedbackDeltaMs": 1672.3000000000466,
+          "proxyMeanMs": 29.338596491228888,
+          "processingMeanMs": 4.164912280701755,
+          "processingSamples": 57,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 71,
+          "writtenAt": "2026-12-06T23:51:28.783+08:00",
+          "frames": 60,
+          "rawFeedbackDeltaMs": 1619.1999999994878,
+          "proxyMeanMs": 26.98666666665813,
+          "processingMeanMs": 2.5783333333333345,
+          "processingSamples": 60,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 81,
+          "writtenAt": "2026-12-06T23:51:29.796+08:00",
+          "frames": 63,
+          "rawFeedbackDeltaMs": 799.100000000326,
+          "proxyMeanMs": 12.684126984132158,
+          "processingMeanMs": 1.3222222222222222,
+          "processingSamples": 63,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 90,
+          "writtenAt": "2026-12-06T23:51:30.827+08:00",
+          "frames": 56,
+          "rawFeedbackDeltaMs": 922.3000000005122,
+          "proxyMeanMs": 16.469642857152003,
+          "processingMeanMs": 2.6410714285714287,
+          "processingSamples": 56,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 99,
+          "writtenAt": "2026-12-06T23:51:31.849+08:00",
+          "frames": 57,
+          "rawFeedbackDeltaMs": 1839.3999999992084,
+          "proxyMeanMs": 32.270175438582605,
+          "processingMeanMs": 2.62280701754386,
+          "processingSamples": 57,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 109,
+          "writtenAt": "2026-12-06T23:51:32.857+08:00",
+          "frames": 60,
+          "rawFeedbackDeltaMs": 948.4999999995345,
+          "proxyMeanMs": 15.808333333325574,
+          "processingMeanMs": 1.258333333333333,
+          "processingSamples": 60,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 117,
+          "writtenAt": "2026-12-06T23:51:33.872+08:00",
+          "frames": 63,
+          "rawFeedbackDeltaMs": 901.7999999998136,
+          "proxyMeanMs": 14.314285714282756,
+          "processingMeanMs": 1.1650793650793656,
+          "processingSamples": 63,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 125,
+          "writtenAt": "2026-12-06T23:51:34.887+08:00",
+          "frames": 62,
+          "rawFeedbackDeltaMs": 781.3000000000466,
+          "proxyMeanMs": 12.601612903226558,
+          "processingMeanMs": 1.1580645161290326,
+          "processingSamples": 62,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 134,
+          "writtenAt": "2026-12-06T23:51:35.896+08:00",
+          "frames": 58,
+          "rawFeedbackDeltaMs": 786.4000000008382,
+          "proxyMeanMs": 13.558620689669624,
+          "processingMeanMs": 1.724137931034483,
+          "processingSamples": 58,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 137,
+          "writtenAt": "2026-12-06T23:51:37.009+08:00",
+          "frames": 63,
+          "rawFeedbackDeltaMs": 1653.4999999997672,
+          "proxyMeanMs": 26.24603174602805,
+          "processingMeanMs": 1.6746031746031744,
+          "processingSamples": 63,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 139,
+          "writtenAt": "2026-12-06T23:51:37.919+08:00",
+          "frames": 60,
+          "rawFeedbackDeltaMs": 1039.900000001071,
+          "proxyMeanMs": 17.331666666684516,
+          "processingMeanMs": 1.241666666666667,
+          "processingSamples": 60,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 140,
+          "writtenAt": "2026-12-06T23:51:39.038+08:00",
+          "frames": 62,
+          "rawFeedbackDeltaMs": 950.1999999992548,
+          "proxyMeanMs": 15.325806451600885,
+          "processingMeanMs": 1.1290322580645151,
+          "processingSamples": 62,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 141,
+          "writtenAt": "2026-12-06T23:51:40.057+08:00",
+          "frames": 60,
+          "rawFeedbackDeltaMs": 883.8000000005122,
+          "proxyMeanMs": 14.730000000008538,
+          "processingMeanMs": 1.1166666666666665,
+          "processingSamples": 60,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 143,
+          "writtenAt": "2026-12-06T23:51:40.972+08:00",
+          "frames": 60,
+          "rawFeedbackDeltaMs": 759.5,
+          "proxyMeanMs": 12.658333333333333,
+          "processingMeanMs": 1.0750000000000002,
+          "processingSamples": 60,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 144,
+          "writtenAt": "2026-12-06T23:51:42.082+08:00",
+          "frames": 63,
+          "rawFeedbackDeltaMs": 730.3999999999069,
+          "proxyMeanMs": 11.593650793649315,
+          "processingMeanMs": 1.3936507936507938,
+          "processingSamples": 63,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 146,
+          "writtenAt": "2026-12-06T23:51:43.097+08:00",
+          "frames": 53,
+          "rawFeedbackDeltaMs": 2329.399999999674,
+          "proxyMeanMs": 43.95094339622027,
+          "processingMeanMs": 6.632075471698114,
+          "processingSamples": 53,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 147,
+          "writtenAt": "2026-12-06T23:51:44.117+08:00",
+          "frames": 62,
+          "rawFeedbackDeltaMs": 1661.7000000001865,
+          "proxyMeanMs": 26.801612903228815,
+          "processingMeanMs": 1.2790322580645157,
+          "processingSamples": 62,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 149,
+          "writtenAt": "2026-12-06T23:51:45.134+08:00",
+          "frames": 56,
+          "rawFeedbackDeltaMs": 2204.1999999997206,
+          "proxyMeanMs": 39.3607142857093,
+          "processingMeanMs": 7.2125,
+          "processingSamples": 56,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 155,
+          "writtenAt": "2026-12-06T23:51:46.146+08:00",
+          "frames": 60,
+          "rawFeedbackDeltaMs": 1308.699999999022,
+          "proxyMeanMs": 21.811666666650368,
+          "processingMeanMs": 1.8949999999999996,
+          "processingSamples": 60,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 160,
+          "writtenAt": "2026-12-06T23:51:47.163+08:00",
+          "frames": 63,
+          "rawFeedbackDeltaMs": 796.0999999986961,
+          "proxyMeanMs": 12.63650793648724,
+          "processingMeanMs": 1.1682539682539683,
+          "processingSamples": 63,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 168,
+          "writtenAt": "2026-12-06T23:51:48.196+08:00",
+          "frames": 56,
+          "rawFeedbackDeltaMs": 1622.199999999022,
+          "proxyMeanMs": 28.96785714283968,
+          "processingMeanMs": 3.1374999999999997,
+          "processingSamples": 56,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 173,
+          "writtenAt": "2026-12-06T23:51:49.212+08:00",
+          "frames": 60,
+          "rawFeedbackDeltaMs": 1088.4999999981374,
+          "proxyMeanMs": 18.141666666635622,
+          "processingMeanMs": 1.11,
+          "processingSamples": 60,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 178,
+          "writtenAt": "2026-12-06T23:51:50.234+08:00",
+          "frames": 60,
+          "rawFeedbackDeltaMs": 917.6000000000932,
+          "proxyMeanMs": 15.293333333334887,
+          "processingMeanMs": 1.298333333333333,
+          "processingSamples": 60,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 182,
+          "writtenAt": "2026-12-06T23:51:51.249+08:00",
+          "frames": 63,
+          "rawFeedbackDeltaMs": 935.6999999999534,
+          "proxyMeanMs": 14.852380952380214,
+          "processingMeanMs": 1.180952380952381,
+          "processingSamples": 63,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 187,
+          "writtenAt": "2026-12-06T23:51:52.275+08:00",
+          "frames": 60,
+          "rawFeedbackDeltaMs": 884.2999999984168,
+          "proxyMeanMs": 14.738333333306946,
+          "processingMeanMs": 1.1716666666666666,
+          "processingSamples": 60,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 193,
+          "writtenAt": "2026-12-06T23:51:53.295+08:00",
+          "frames": 58,
+          "rawFeedbackDeltaMs": 1626.1000000007916,
+          "proxyMeanMs": 28.03620689656537,
+          "processingMeanMs": 2.6344827586206887,
+          "processingSamples": 58,
+          "decodeTimingSource": null
+        },
+        {
+          "seq": 198,
+          "writtenAt": "2026-12-06T23:51:54.304+08:00",
+          "frames": 60,
+          "rawFeedbackDeltaMs": 1348.4999999997672,
+          "proxyMeanMs": 22.47499999999612,
+          "processingMeanMs": 2.0499999999999994,
+          "processingSamples": 60,
+          "decodeTimingSource": null
+        }
+      ],
+      "manifestRows": 30,
+      "manifestChanges": {
+        "capabilities.sourceFpsClock": 11,
+        "capabilities.observedSourceFps": 20
+      },
+      "trackingTransitions": [
+        {
+          "seq": 39,
+          "manifestObservedAt": "2026-12-06T23:51:25.727+08:00",
+          "trackingSource": "videoFrameCallback",
+          "sourceFpsClock": "rtpTimestamp",
+          "observedSourceFps": 87.29812309069374
+        }
+      ]
+    }
+  ],
+  "sourceSha256": {
+    "src/player/app/input/frame-feedback.ts": "bace61732bfc2f9f4a4ff86d4f7e95d9793488b89da07c1d4eec3fd4d5fe65ce",
+    "src/player/app/input/InputCore.ts": "b6f79bfdfa97aa0003338911f8a5560e773bd5c2dc7209847c586a039a1763cf",
+    "src/player/app/media/PlaybackService.ts": "d505ae210711804bb34a738f0d59e19bae5cac4b5ee9085fc45642f60775c9d7",
+    "src/streaming/runtime/browser-runtime-profile.ts": "b45a2c6f601a1cc0d8d4239831996d05ed6a794e636e638066e5bb7011149bd3",
+    "src/streaming/runtime/browser-playback-trace.ts": "7cb9e94ec2962ea0e15d6171c1eae1e8285c56a714b5af479edb3dddc9522e22",
+    "src/shared/diagnostics/production-trace-contract.json": "766898064735149db2c6b3303662ddcea711a0338dc594c1e73c54400c5d35ad"
+  },
+  "temporaryPathsCreated": []
+}

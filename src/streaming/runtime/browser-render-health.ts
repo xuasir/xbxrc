@@ -1,9 +1,10 @@
 import type { StreamStats } from '../../player'
 import type { BrowserActionEvidence } from './browser-policy-evidence'
 import { BrowserPolicyEvidence } from './browser-policy-evidence'
+import { resolveBrowserRenderDeadline } from './browser-render-deadline'
 import { BROWSER_SOFT_WINDOW_MS, BROWSER_STABLE_WINDOW_MS } from './browser-runtime-profile'
 
-export type BrowserRenderCause = 'decodeBackpressure' | 'frameDeliveryLimited' | 'renderStarvation' | 'renderStable' | 'unknown'
+export type BrowserRenderCause = 'decodeBackpressure' | 'frameDeliveryLimited' | 'renderStarvation' | 'gpuCompletionLimited' | 'renderStable' | 'unknown'
 interface BrowserRenderAction { fallback: boolean, reason: string, evidence?: BrowserActionEvidence }
 
 const FRAME_RATE_COVERAGE = 0.98
@@ -32,6 +33,9 @@ export function resolveBrowserRenderCause(stats: StreamStats): BrowserRenderCaus
   const decoded = short?.decodeFpsAvg ?? stats.decodeFps
   if (received !== undefined && decoded !== undefined && received > 0 && decoded < received * 0.66)
     return 'decodeBackpressure'
+  const deadline = resolveBrowserRenderDeadline(stats)
+  if (deadline)
+    return deadline.cause
   const callbacks = short?.callbackFpsAvg ?? stats.callbackFps
   const submitted = short?.rendererSubmitFpsAvg ?? stats.rendererSubmitFps
   const budget = stats.rendererTargetFps ?? 60
@@ -101,22 +105,23 @@ export class BrowserRenderHealth {
       && (short?.decodeCoverageMs ?? 0) >= BROWSER_SOFT_WINDOW_MS - 1
       && ((stats.rendererFrameSource === 'worker' || stats.rendererFrameSource === 'main-thread') || ((short?.videoCoverageMs ?? 0) >= BROWSER_SOFT_WINDOW_MS - 1 && (short?.callbackCoverageMs ?? 0) >= BROWSER_SOFT_WINDOW_MS - 1))
     const cause = resolveBrowserRenderCause(stats)
-    const pressure = complete && stats.rendererKind !== undefined && stats.rendererKind !== 'video'
-      && (cause === 'renderStarvation' || cause === 'frameDeliveryLimited')
+    const deadline = resolveBrowserRenderDeadline(stats)
+    const pressure = complete && stats.rendererKind !== undefined && stats.rendererKind !== 'video' && (deadline !== undefined || (
+      (cause === 'renderStarvation' || cause === 'frameDeliveryLimited')
       && sufficientFps(short?.decodeFpsAvg ?? stats.decodeFps, expectedSourceFps(stats))
-      && !sufficientFps(short?.rendererSubmitFpsAvg ?? stats.rendererSubmitFps, expectedSourceFps(stats))
+      && !sufficientFps(short?.rendererSubmitFpsAvg ?? stats.rendererSubmitFps, expectedSourceFps(stats))))
     if (!pressure) {
       this.pressureSinceMs = undefined
       this.warning = undefined
       return
     }
     this.pressureSinceMs ??= nowMs
-    if (nowMs - this.pressureSinceMs < BROWSER_SOFT_WINDOW_MS)
+    if (!deadline && nowMs - this.pressureSinceMs < BROWSER_SOFT_WINDOW_MS)
       return
     this.warning = 'performance'
     if (nowMs - this.lastWarningAtMs < BROWSER_STABLE_WINDOW_MS)
       return
     this.lastWarningAtMs = nowMs
-    return { fallback: false, reason: cause === 'frameDeliveryLimited' ? 'sustainedFrameDeliveryDeficit' : 'sustainedRendererPressure', evidence: { domain: 'renderer', sampleId: stats.statsSampleId, observedAtMs: nowMs, coverageMs: short!.rendererCoverageMs ?? 0, sustainedMs: nowMs - this.pressureSinceMs } }
+    return { fallback: false, reason: deadline?.reason ?? (cause === 'frameDeliveryLimited' ? 'sustainedFrameDeliveryDeficit' : 'sustainedRendererPressure'), evidence: { domain: 'renderer', sampleId: stats.statsSampleId, observedAtMs: nowMs, coverageMs: short!.rendererCoverageMs ?? 0, sustainedMs: nowMs - this.pressureSinceMs } }
   }
 }

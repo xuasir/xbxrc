@@ -1,0 +1,87 @@
+{
+  "status": "PASS",
+  "processes": "all task command sessions completed before archival/cleanup",
+  "temporaryDirectoriesCreated": [],
+  "removedDuplicateLogs": [
+    {
+      "path": "/Users/guo.xu/Documents/code/games/xbxrc/dev-docs/validation/2026-12-07-browser-frame-deadlines/input-budget-resolved.log",
+      "bytes": 224
+    },
+    {
+      "path": "/Users/guo.xu/Documents/code/games/xbxrc/dev-docs/validation/2026-12-07-browser-frame-deadlines/input-clock-budget-final.log",
+      "bytes": 1305
+    },
+    {
+      "path": "/Users/guo.xu/Documents/code/games/xbxrc/dev-docs/validation/2026-12-07-browser-frame-deadlines/input-clock-budget.log",
+      "bytes": 1331
+    },
+    {
+      "path": "/Users/guo.xu/Documents/code/games/xbxrc/dev-docs/validation/2026-12-07-browser-frame-deadlines/lint-complete.log",
+      "bytes": 19
+    },
+    {
+      "path": "/Users/guo.xu/Documents/code/games/xbxrc/dev-docs/validation/2026-12-07-browser-frame-deadlines/lint-final.log",
+      "bytes": 19
+    },
+    {
+      "path": "/Users/guo.xu/Documents/code/games/xbxrc/dev-docs/validation/2026-12-07-browser-frame-deadlines/lint.log",
+      "bytes": 1091
+    },
+    {
+      "path": "/Users/guo.xu/Documents/code/games/xbxrc/dev-docs/validation/2026-12-07-browser-frame-deadlines/production-cost-isolated.log",
+      "bytes": 223
+    },
+    {
+      "path": "/Users/guo.xu/Documents/code/games/xbxrc/dev-docs/validation/2026-12-07-browser-frame-deadlines/python.log",
+      "bytes": 115
+    },
+    {
+      "path": "/Users/guo.xu/Documents/code/games/xbxrc/dev-docs/validation/2026-12-07-browser-frame-deadlines/replay.log",
+      "bytes": 174
+    },
+    {
+      "path": "/Users/guo.xu/Documents/code/games/xbxrc/dev-docs/validation/2026-12-07-browser-frame-deadlines/rust-contract-complete.log",
+      "bytes": 471
+    },
+    {
+      "path": "/Users/guo.xu/Documents/code/games/xbxrc/dev-docs/validation/2026-12-07-browser-frame-deadlines/rust-contract.log",
+      "bytes": 471
+    },
+    {
+      "path": "/Users/guo.xu/Documents/code/games/xbxrc/dev-docs/validation/2026-12-07-browser-frame-deadlines/typecheck-complete.log",
+      "bytes": 19
+    },
+    {
+      "path": "/Users/guo.xu/Documents/code/games/xbxrc/dev-docs/validation/2026-12-07-browser-frame-deadlines/typecheck-final.log",
+      "bytes": 19
+    },
+    {
+      "path": "/Users/guo.xu/Documents/code/games/xbxrc/dev-docs/validation/2026-12-07-browser-frame-deadlines/typecheck.log",
+      "bytes": 7453
+    },
+    {
+      "path": "/Users/guo.xu/Documents/code/games/xbxrc/dev-docs/validation/2026-12-07-browser-frame-deadlines/vitest-budget-final.log",
+      "bytes": 1309
+    },
+    {
+      "path": "/Users/guo.xu/Documents/code/games/xbxrc/dev-docs/validation/2026-12-07-browser-frame-deadlines/vitest-complete.log",
+      "bytes": 230
+    },
+    {
+      "path": "/Users/guo.xu/Documents/code/games/xbxrc/dev-docs/validation/2026-12-07-browser-frame-deadlines/vitest-final-followup.log",
+      "bytes": 228
+    },
+    {
+      "path": "/Users/guo.xu/Documents/code/games/xbxrc/dev-docs/validation/2026-12-07-browser-frame-deadlines/vitest-followup.log",
+      "bytes": 1784
+    },
+    {
+      "path": "/Users/guo.xu/Documents/code/games/xbxrc/dev-docs/validation/2026-12-07-browser-frame-deadlines/vitest.log",
+      "bytes": 2478
+    }
+  ],
+  "removedBytes": 18963,
+  "preserved": "final verification outputs, source fixtures, replay and metrics, reports/RFC, original logs, concurrent Stream changes, shared build cache",
+  "freeBytesBefore": 36700160000,
+  "freeBytesAfter": 36700160000
+}

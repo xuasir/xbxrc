@@ -68,9 +68,13 @@ fn sources(root: &Path, current: Vec<TraceSegment>, run: &str) -> Vec<Source> {
 
 fn selected(row: &Value, run: &str, from: u128, to: u128, cutoff: Option<u64>) -> bool {
     row["traceRunId"].as_str() == Some(run)
-        && row["seq"]
-            .as_u64()
-            .is_some_and(|seq| cutoff.is_none_or(|cutoff| seq <= cutoff))
+        && row[if row["sourceSequence"].is_number() {
+            "sourceSequence"
+        } else {
+            "seq"
+        }]
+        .as_u64()
+        .is_some_and(|seq| cutoff.is_none_or(|cutoff| seq <= cutoff))
         && row["tsMs"].as_u64().is_some_and(|at| {
             let at = at as u128;
             (at >= from && at <= to) || preamble(row, from)
@@ -354,14 +358,40 @@ pub(super) fn save(
                 .join(format!("diagnostic-record-{id}.jsonl"))
         });
     let mut context = context.clone();
-    let files = if let Some(file) = record_path.and_then(|path| File::open(path).ok()) {
+    let session_archive = context.3["sequenceScope"] == "stream-session";
+    let files = if session_archive {
+        let segments = context.3["segments"]
+            .as_array()
+            .ok_or_else(|| io::Error::other("stream session has no segments"))?;
+        let mut missing = 0;
+        let files = segments
+            .iter()
+            .filter_map(|segment| {
+                let name = segment["fileName"]
+                    .as_str()
+                    .filter(|name| super::session_records::valid_file_name(name));
+                let source = name.and_then(|name| {
+                    let file = File::open(root.join("stream-sessions").join(name)).ok()?;
+                    let length = file.metadata().ok()?.len();
+                    Some(Source { file, length })
+                });
+                missing += u64::from(source.is_none());
+                source
+            })
+            .collect::<Vec<_>>();
+        context.3["missingSourceSegments"] = json!(missing);
+        context.3.as_object_mut().unwrap().remove("segments");
+        files
+    } else if let Some(file) = record_path.and_then(|path| File::open(path).ok()) {
         let length = file.metadata()?.len();
         context.3["sequenceScope"] = json!("diagnostic-record");
         vec![Source { file, length }]
     } else {
         sources(root, current, &context.0)
     };
-    let limit = if profile == RuntimeTraceProfile::Dev {
+    let limit = if session_archive {
+        super::session_records::MAX_SESSION_BYTES as usize + 512 * 1024
+    } else if profile == RuntimeTraceProfile::Dev {
         80 * 1024 * 1024
     } else {
         32 * 1024 * 1024
@@ -433,12 +463,18 @@ fn save_snapshot(
             .create_new(true)
             .open(&temporary)?;
         let mut zip = zip::ZipWriter::new(file);
-        zip.start_file("runtime-trace.jsonl", SimpleFileOptions::default())?;
+        zip.start_file(
+            "runtime-trace.jsonl",
+            SimpleFileOptions::default()
+                .compression_method(zip::CompressionMethod::Deflated)
+                .compression_level(Some(1)),
+        )?;
         let mut omit = total.saturating_sub(limit);
         let mut rows = 0u64;
         let mut first = None;
         let mut last = None;
         let mut written = 0usize;
+        let mut quality = super::export_quality::ExportQuality::default();
         visit(files, |_, row| {
             if !selected(row, &context.0, context.1, to, cutoff) {
                 return Ok(());
@@ -454,6 +490,7 @@ fn save_snapshot(
             zip.write_all(line.as_bytes())?;
             zip.write_all(b"\n")?;
             written += line.len() + 1;
+            quality.observe(row);
             rows += 1;
             first.get_or_insert(row["seq"].as_u64());
             last = row["seq"].as_u64();
@@ -464,15 +501,24 @@ fn save_snapshot(
                 "diagnostic export has no available records",
             ));
         }
-        let manifest = json!({"bundleVersion":1,"schemaVersion":3,"productionContractVersion":1,
+        let session_archive = context.3["sequenceScope"] == "stream-session";
+        let evidence = quality.manifest(
+            &context.3,
+            total > limit,
+            invalid,
+            !same_run || flush == TraceFlushStatus::Flushed,
+        );
+        let manifest = json!({"bundleVersion":2,"schemaVersion":3,"productionContractVersion":1,
             "traceRunId":context.0,"fromMs":context.1,"toMs":to,"selection":context.3,"cutoffSequence":cutoff,
             "flushStatus":if same_run {json!(flush)} else {Value::Null},"rowCount":rows,"firstSequence":first.flatten(),"lastSequence":last,
-            "invalidOrMissingRows":invalid,"rangeTruncated":total>limit,"traceBytes":written,
-            "sourceFileCount":files.len(),"rotationCoverage":"retained files only; previous files may already be rotated",
+            "invalidOrMissingRows":invalid,"rangeTruncated":total>limit || context.3["session"]["rangeTruncated"]==true || context.3["missingSourceSegments"].as_u64().unwrap_or(0)>0,
+            "exportBytesTruncated":total>limit,"partialBeginning":session_archive && context.3["session"]["startObserved"]!=true,"traceBytes":written,
+            "sourceFileCount":files.len(),"rotationCoverage":if session_archive {"session archive; startup and recent tail retained within explicit budget"} else {"retained files only; previous files may already be rotated"},
+            "evidenceQuality":evidence,
             "sourceMode":source_mode,"sourceBuild":source_build,"writer":if same_run {safe_value("writer",&status["backend"],0)} else {None},
             "exporter":{"version":env!("CARGO_PKG_VERSION"),"os":std::env::consts::OS,"arch":std::env::consts::ARCH,"mode":status["diagnostics"]["effectiveMode"],"diagnostics":safe_value("diagnostics",&status["diagnostics"],0)},
             "configurationScope":"export-time configuration","privacy":"local session mapping; core projection; undefined text and identifying keys omitted",
-            "healthRetention":"sparse checkpoints with bounded detailed context; per-row window coverage is authoritative"});
+            "healthRetention":if session_archive {"continuous 1Hz streaming windows plus bounded anomaly evidence"} else {"selected diagnostic window; per-row coverage is authoritative"}});
         write_json(&mut zip, "manifest.json", &manifest)?;
         write_json(
             &mut zip,
@@ -480,7 +526,7 @@ fn save_snapshot(
             &safe_configuration(&configuration),
         )?;
         zip.start_file("summary.md", SimpleFileOptions::default())?;
-        writeln!(zip, "# XBXRC 诊断记录\n\n范围：{}–{} ms；{} 行；trace schema v3。\n\n采集与问题引用见 manifest.json；健康记录按轻量策略保留，逐条 window/coverage 表达实际证据范围。网络、恢复、media supply、steady supply、提交/呈现长尾与帧供给 delta 沿原始字段分析。\n\n截断：{}；无效或缺失记录：{}；flush：{:?}。",context.1,to,rows,total>limit,invalid,flush)?;
+        writeln!(zip, "# XBXRC 诊断记录\n\n范围：{}–{} ms；{} 行；trace schema v3。\n\n证据状态：{}；健康窗 {} 个；缺失健康序号 {} 个。\n\n会话选择、生命周期、存储裁剪与实际采集覆盖见 manifest.json。网络、恢复、media supply、steady supply、提交/呈现长尾与帧供给 delta 沿原始字段分析。\n\n导出截断：{}；无效记录：{}；flush：{:?}。",context.1,to,rows,evidence["status"],evidence["healthRows"],evidence["missingHealthSequences"],total>limit,invalid,flush)?;
         let file = zip.finish()?;
         file.sync_all()?;
         fs::rename(&temporary, path)?;

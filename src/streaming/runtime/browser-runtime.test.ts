@@ -79,6 +79,7 @@ const testState = vi.hoisted(() => {
     readonly getIceCandidates = vi.fn(() => [])
     readonly getPeer = vi.fn(() => undefined)
     readonly snapshotAudioBufferTarget = vi.fn(() => ({ supported: true, trackId: 'selected-audio', targetMs: null }))
+    readonly snapshotVideoBufferTarget = vi.fn(() => ({ supported: true, trackId: 'selected-video', status: 'applied', requestedTargetMs: 0, targetMs: 0 }))
     readonly applyAudioBufferTarget = vi.fn((_kind: 'reduce' | 'restore', _targetMs = 40) => ({ status: 'applied' as const }))
     readonly pressButton = vi.fn()
     readonly close = vi.fn()
@@ -1813,6 +1814,34 @@ describe('browser-runtime super resolution state', () => {
     finally {
       vi.useRealTimers()
     }
+  })
+
+  it('rebases source FPS on clock changes and publishes the video buffer target capability', async () => {
+    vi.useFakeTimers()
+    try {
+      testState.rpc.config.get.mockResolvedValue({ runtime_trace_mode: 'production' })
+      const runtime = createBrowserRuntime({ playerElementId: 'player', initialAudioVolume: 1 })
+      await runtime.launch(createLaunchSpec({ targetWidth: 1920, targetHeight: 1080 }))
+      const client = getClient()
+      client.statsController.snapshot.mockResolvedValue({ inboundVideoFps: 60, decodeFps: 60, rendererSubmitFps: 60 })
+      client.eventBus.emit('transport.connectionState', { state: 'connected' })
+      for (let i = 0; i < 24; i++)
+        client.eventBus.emit('media.videoFramePresented', { sourceFpsEstimate: 104, sourceFpsClock: 'mediaTime', trackingSource: 'videoFrameCallback', newFrame: true, presentedFramesDelta: 1, droppedLike: false })
+      await vi.advanceTimersByTimeAsync(1000)
+      for (let i = 0; i < 6; i++)
+        client.eventBus.emit('media.videoFramePresented', { sourceFpsEstimate: 30, sourceFpsClock: 'rtpTimestamp', trackingSource: 'videoFrameCallback', newFrame: true, presentedFramesDelta: 1, droppedLike: false })
+      await vi.advanceTimersByTimeAsync(1000)
+      const stats = await runtime.snapshotStats()
+      expect(stats).toMatchObject({ frontEndExpectedContentFps: 30 })
+      client.eventBus.emit('stats.browserObservation', {
+        sample: { sampleId: '1:2000', peerGeneration: 1, sampledAtMs: 2000, connectionState: 'connected' },
+        stats: { ...stats, statsSampleId: '1:2000', statsVideoGeneration: 1, rendererGeneration: 1 },
+      })
+      const manifests = testState.rpc.runtimeTrace.recordEvent.mock.calls.map(([entry]) => entry).filter(entry => entry.event === 'playbackObservationManifest')
+      expect(manifests.at(-1)).toMatchObject({ payload: { configuration: { expectedFps: 30 }, capabilities: { observedSourceFps: 30, sourceFpsClock: 'rtpTimestamp', videoBufferTarget: { supported: true, status: 'applied', requestedTargetMs: 0, targetMs: 0 } } } })
+      await runtime.stop()
+    }
+    finally { vi.useRealTimers() }
   })
 
   it('records production counters from the matching shared sample and leaves mismatched counters unavailable', async () => {

@@ -3,6 +3,7 @@
 | 文档 | 用途 |
 | --- | --- |
 | [rust-mod-organization.md](rust-mod-organization.md) | Tauri Rust 模块职责与命名规范 |
+| [production-logging.md](production-logging.md) | 生产日志采集、完整会话导出、预算与证据质量 |
 | [gamepad-navigation.md](gamepad-navigation.md) | 几何导航、焦点与公共输入接入 |
 | [first-frame-to-priming-scheduling.md](first-frame-to-priming-scheduling.md) | 原生视频首帧到 priming 的调度参考 |
 | [streaming-reliability-local-validation.md](streaming-reliability-local-validation.md) | 当前串流公共生命周期、恢复与实机验收 |

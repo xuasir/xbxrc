@@ -10,7 +10,7 @@ import type {
   StreamingTargetType,
   StreamingTurnServerConfig,
 } from '@shared/rpc/streaming'
-import type { BrowserPlaybackStats, VideoFrameTrackingSource } from '../player/domain/media'
+import type { BrowserPlaybackStats, VideoFrameSourceFpsUnavailableReason, VideoFrameTrackingSource } from '../player/domain/media'
 
 export type StreamingSession = StreamingSessionSnapshot
 export type StreamingSessionExecution = StreamingSessionExecutionSnapshot
@@ -218,9 +218,9 @@ export interface StreamPerformanceSnapshot extends BrowserPlaybackStats {
   renderFrameRawSourceFpsEstimate?: number
   renderFrameSourceFpsEstimate?: number
   renderFrameSourceFrameIntervalMs?: number
-  renderFrameSourceFpsUnavailableReason?: 'mediaTimeMissing' | 'noPriorMediaTime' | 'mediaTimeDeltaTooSmall' | 'mediaTimeDeltaTooLarge' | 'sourceFpsOutOfRange'
+  renderFrameSourceFpsUnavailableReason?: VideoFrameSourceFpsUnavailableReason
   renderDroppedLikeStreak?: number
-  renderCause?: 'decodeBackpressure' | 'frameDeliveryLimited' | 'renderStarvation' | 'renderStable' | 'unknown'
+  renderCause?: 'decodeBackpressure' | 'frameDeliveryLimited' | 'renderStarvation' | 'gpuCompletionLimited' | 'renderStable' | 'unknown'
   displayDegradeLevel?: 'displayL0' | 'displayL1' | 'displayL2'
   renderDecisionDigest?: string
   renderAdaptiveProfileDigest?: string
@@ -368,9 +368,9 @@ export interface StreamSessionDiagnosticsSnapshot extends BrowserPlaybackStats {
   renderFrameRawSourceFpsEstimate?: number
   renderFrameSourceFpsEstimate?: number
   renderFrameSourceFrameIntervalMs?: number
-  renderFrameSourceFpsUnavailableReason?: 'mediaTimeMissing' | 'noPriorMediaTime' | 'mediaTimeDeltaTooSmall' | 'mediaTimeDeltaTooLarge' | 'sourceFpsOutOfRange'
+  renderFrameSourceFpsUnavailableReason?: VideoFrameSourceFpsUnavailableReason
   renderDroppedLikeStreak?: number
-  renderCause?: 'decodeBackpressure' | 'frameDeliveryLimited' | 'renderStarvation' | 'renderStable' | 'unknown'
+  renderCause?: 'decodeBackpressure' | 'frameDeliveryLimited' | 'renderStarvation' | 'gpuCompletionLimited' | 'renderStable' | 'unknown'
   displayDegradeLevel?: 'displayL0' | 'displayL1' | 'displayL2'
   renderDecisionDigest?: string
   renderAdaptiveProfileDigest?: string

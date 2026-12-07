@@ -1,0 +1,123 @@
+{
+  "qualification": "历史manifest观测通过当前TS发布实现回放；最小统计样本仅提供原代次/时钟/音频采样档位，设备运行与缓冲收益待新日志验收。保留全部配置、能力、源时钟、代次和采样档位变化，仅忽略连续observedSourceFps数值。",
+  "original": 225,
+  "retained": 62,
+  "windows": [
+    {
+      "label": "A",
+      "id": "1796570346986",
+      "sourceSha256": "f3f4e386a9937a97883ff6a1dbc2085065f4df870c0c63cae3da853ceada20e6",
+      "original": 20,
+      "retained": 8,
+      "suppressed": 12,
+      "retainedSeq": [
+        42,
+        45,
+        65,
+        69,
+        80,
+        82,
+        91,
+        93
+      ]
+    },
+    {
+      "label": "B",
+      "id": "1796571320277",
+      "sourceSha256": "cebf9bdd79ec177d8c22027e9e9988ceddb1a22e99c6be527c1b1c8267bd3c11",
+      "original": 138,
+      "retained": 21,
+      "suppressed": 117,
+      "retainedSeq": [
+        24,
+        71,
+        72,
+        105,
+        107,
+        224,
+        226,
+        256,
+        258,
+        376,
+        378,
+        458,
+        460,
+        485,
+        488,
+        499,
+        500,
+        652,
+        654,
+        673,
+        676
+      ]
+    },
+    {
+      "label": "C",
+      "id": "1796571464503",
+      "sourceSha256": "9a56d3bbf62e451e5b21e2e1e5b12eecd3f7bdf6e1d54a2213787162c17bd4a7",
+      "original": 18,
+      "retained": 9,
+      "suppressed": 9,
+      "retainedSeq": [
+        17,
+        47,
+        50,
+        58,
+        64,
+        91,
+        95,
+        113,
+        115
+      ]
+    },
+    {
+      "label": "D",
+      "id": "1796571929237",
+      "sourceSha256": "8b349ae2030458b9c92c8dac34bcfd8368b980aa596792dd111e3b612f672311",
+      "original": 19,
+      "retained": 12,
+      "suppressed": 7,
+      "retainedSeq": [
+        39,
+        42,
+        47,
+        49,
+        57,
+        60,
+        90,
+        95,
+        113,
+        116,
+        119,
+        125
+      ]
+    },
+    {
+      "label": "E",
+      "id": "1796572335639",
+      "sourceSha256": "2e208f73bf28710d73a97e49456968146ba6ecfa37ba33d3e26732b936860b5a",
+      "original": 30,
+      "retained": 12,
+      "suppressed": 18,
+      "retainedSeq": [
+        39,
+        41,
+        48,
+        50,
+        60,
+        63,
+        95,
+        97,
+        166,
+        167,
+        191,
+        192
+      ]
+    }
+  ],
+  "sourceSha256": {
+    "src/streaming/runtime/browser-playback-trace.ts": "73e47d8aeb5e39f94ca2a2144ac13694d507e5974da83033e1540485c7f1eb5f",
+    "src/streaming/runtime/playback-health.ts": "ae4bd6813b2ffdb21fd6bc17b288b61e7f7ac174fc95d4ac6ba66637fc4a000d"
+  }
+}

@@ -27,6 +27,7 @@ pub(super) struct TraceSegment {
 
 #[derive(Clone, Default)]
 pub(super) struct WriterProgress {
+    pub sessions: Vec<super::session_records::SessionRecord>,
     pub written_rows: u64,
     pub written_bytes: u64,
     pub sequence: u64,

@@ -2,6 +2,17 @@ import { describe, expect, it } from 'vitest'
 import { FramePacer } from './frame-pacer'
 
 describe('framePacer', () => {
+  it('bounds recovery microbursts and immediately accepts the next normally spaced candidate', () => {
+    const pacer = new FramePacer()
+    expect(Array.from({ length: 12 }, (_, i) => pacer.admit(200 + i)).filter(Boolean)).toHaveLength(2)
+    expect(pacer.lastDropReason).toBe('burst')
+    expect(pacer.admit(228)).toBe(true)
+    expect(pacer.lastDropReason).toBeUndefined()
+    let admitted = 0
+    for (let at = 1000; at < 2000; at++)
+      admitted += Number(pacer.admit(at))
+    expect(admitted).toBeLessThanOrEqual(62)
+  })
   it.each(['floor', 'round'] as const)('preserves every 60fps source frame on a millisecond %s clock', (rounding) => {
     const pacer = new FramePacer()
     let frames = 0

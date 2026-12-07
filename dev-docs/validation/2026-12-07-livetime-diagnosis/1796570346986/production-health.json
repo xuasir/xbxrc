@@ -1,0 +1,235 @@
+{
+  "productionContractVersion": 1,
+  "gate": "INSUFFICIENT_EVIDENCE",
+  "acceptanceGate": "INSUFFICIENT_EVIDENCE",
+  "sections": {
+    "networkHealth": {
+      "status": "INSUFFICIENT_EVIDENCE",
+      "segments": 0,
+      "samples": 0,
+      "validMs": 0
+    },
+    "recoveryChainHealth": {
+      "status": "INSUFFICIENT_EVIDENCE",
+      "segments": 0,
+      "samples": 0,
+      "validMs": 0
+    },
+    "mediaSupply": {
+      "status": "INSUFFICIENT_EVIDENCE",
+      "segments": 0,
+      "samples": 0,
+      "validMs": 0
+    },
+    "steadySupply": {
+      "status": "INSUFFICIENT_EVIDENCE",
+      "segments": 0,
+      "samples": 0,
+      "validMs": 0
+    },
+    "submitPresentTail": {
+      "status": "INSUFFICIENT_EVIDENCE",
+      "segments": 0,
+      "samples": 0,
+      "validMs": 0
+    },
+    "frameSupplyDelta": {
+      "status": "INSUFFICIENT_EVIDENCE",
+      "segments": 0,
+      "samples": 0,
+      "validMs": 0
+    }
+  },
+  "steadyDurationMs": 0,
+  "thresholds": {
+    "minSteadySeconds": 60,
+    "publicationRatio": 0.95,
+    "maxPublicationGapMs": 3000,
+    "mediaValidRatio": 0.9,
+    "supplyRatio": 0.9,
+    "sustainedMs": 3000
+  },
+  "rowCount": 155,
+  "healthRecords": 0,
+  "devIntervals": 0,
+  "unsupportedContractRecords": 0,
+  "segments": [],
+  "input": {
+    "status": "UNSUPPORTED",
+    "interactionRows": 0,
+    "healthRows": 0,
+    "failures": [],
+    "expectedBlocks": [],
+    "pairedOperations": [],
+    "incompleteOperations": [],
+    "outcomes": {}
+  },
+  "traceLoss": {
+    "status": "PASS",
+    "producerMaxCounters": {
+      "dropped": 1854.0,
+      "droppedEssential": 0,
+      "ipcFailed": 0,
+      "ipcTimedOut": 0,
+      "producerRowOversized": 1854.0,
+      "payloadFailed": 0,
+      "ackMissing": 0,
+      "coalesced": 0,
+      "profileFiltered": 13022.0,
+      "queueFull": 0,
+      "rowOversized": 0,
+      "writerUnavailable": 0
+    },
+    "backendMaxCounters": {
+      "essentialDropped": 0,
+      "keyDropped": 0,
+      "debugDropped": 0,
+      "rawDropped": 0,
+      "ioDropped": 0,
+      "ioFailures": 0,
+      "oversizedDropped": 0
+    },
+    "counterScope": "maxObservedCumulativeWithinRun"
+  },
+  "export": {
+    "status": "PASS",
+    "bundles": []
+  },
+  "ending": {
+    "status": "INSUFFICIENT_EVIDENCE",
+    "partialEnding": true,
+    "sessions": [
+      {
+        "sessionId": "session-1",
+        "status": "INSUFFICIENT_EVIDENCE",
+        "summarySeq": null,
+        "cleanupSeq": null,
+        "cleanupState": null,
+        "flushed": false
+      }
+    ]
+  },
+  "anomalies": [
+    {
+      "seq": 15,
+      "episodeId": "11",
+      "phase": "start",
+      "reason": "freeze",
+      "reasons": null,
+      "durationMs": null,
+      "sampleCount": null,
+      "coverage": null
+    },
+    {
+      "seq": 16,
+      "episodeId": "11",
+      "phase": "windowStart",
+      "reason": "freeze",
+      "reasons": null,
+      "durationMs": null,
+      "sampleCount": null,
+      "coverage": null
+    },
+    {
+      "seq": 38,
+      "episodeId": "11",
+      "phase": "upgrade",
+      "reason": "callbackGap",
+      "reasons": [
+        "freeze",
+        "callbackGap"
+      ],
+      "durationMs": null,
+      "sampleCount": null,
+      "coverage": null
+    },
+    {
+      "seq": 39,
+      "episodeId": "11",
+      "phase": "upgrade",
+      "reason": "submitDelayed",
+      "reasons": [
+        "freeze",
+        "callbackGap",
+        "submitDelayed"
+      ],
+      "durationMs": null,
+      "sampleCount": null,
+      "coverage": null
+    },
+    {
+      "seq": 53,
+      "episodeId": "11",
+      "phase": "end",
+      "reason": "recovered",
+      "reasons": [
+        "freeze",
+        "callbackGap",
+        "submitDelayed"
+      ],
+      "durationMs": 1249.9,
+      "sampleCount": null,
+      "coverage": null
+    },
+    {
+      "seq": 67,
+      "episodeId": "12",
+      "phase": "start",
+      "reason": "supplyDeficit",
+      "reasons": null,
+      "durationMs": null,
+      "sampleCount": null,
+      "coverage": null
+    },
+    {
+      "seq": 79,
+      "episodeId": "12",
+      "phase": "end",
+      "reason": "recovered",
+      "reasons": [
+        "supplyDeficit"
+      ],
+      "durationMs": 1249.3,
+      "sampleCount": null,
+      "coverage": null
+    },
+    {
+      "seq": 140,
+      "episodeId": "11",
+      "phase": "windowEnd",
+      "reason": "completed",
+      "reasons": [
+        "freeze",
+        "callbackGap",
+        "submitDelayed",
+        "supplyDeficit"
+      ],
+      "durationMs": 10000.8,
+      "sampleCount": 60,
+      "coverage": {
+        "afterMs": 10000,
+        "beforeMs": 4995.2,
+        "partial": false
+      }
+    }
+  ],
+  "capabilities": {
+    "browserPhysicalScanout": "UNSUPPORTED",
+    "browserNativeReferenceChain": "UNSUPPORTED"
+  },
+  "loading": {
+    "files": [
+      {
+        "fileName": "runtime-trace.jsonl",
+        "bytes": 176789,
+        "sha256": "6991f1e9305694087f68a5f52e82ecfbfeb57125dd064f42c61983b9f3c227b9"
+      }
+    ],
+    "malformedRows": 0,
+    "duplicateRows": 0
+  },
+  "freshness": {
+    "ageSeconds": 29.25,
+    "status": "PASS"
+  }
+}

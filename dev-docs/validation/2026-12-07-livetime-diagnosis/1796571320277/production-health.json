@@ -1,0 +1,197 @@
+{
+  "productionContractVersion": 1,
+  "gate": "INSUFFICIENT_EVIDENCE",
+  "acceptanceGate": "INSUFFICIENT_EVIDENCE",
+  "sections": {
+    "networkHealth": {
+      "status": "INSUFFICIENT_EVIDENCE",
+      "segments": 0,
+      "samples": 0,
+      "validMs": 0
+    },
+    "recoveryChainHealth": {
+      "status": "INSUFFICIENT_EVIDENCE",
+      "segments": 0,
+      "samples": 0,
+      "validMs": 0
+    },
+    "mediaSupply": {
+      "status": "INSUFFICIENT_EVIDENCE",
+      "segments": 0,
+      "samples": 0,
+      "validMs": 0
+    },
+    "steadySupply": {
+      "status": "INSUFFICIENT_EVIDENCE",
+      "segments": 0,
+      "samples": 0,
+      "validMs": 0
+    },
+    "submitPresentTail": {
+      "status": "INSUFFICIENT_EVIDENCE",
+      "segments": 0,
+      "samples": 0,
+      "validMs": 0
+    },
+    "frameSupplyDelta": {
+      "status": "INSUFFICIENT_EVIDENCE",
+      "segments": 0,
+      "samples": 0,
+      "validMs": 0
+    }
+  },
+  "steadyDurationMs": 0,
+  "thresholds": {
+    "minSteadySeconds": 60,
+    "publicationRatio": 0.95,
+    "maxPublicationGapMs": 3000,
+    "mediaValidRatio": 0.9,
+    "supplyRatio": 0.9,
+    "sustainedMs": 3000
+  },
+  "rowCount": 688,
+  "healthRecords": 0,
+  "devIntervals": 0,
+  "unsupportedContractRecords": 0,
+  "segments": [],
+  "input": {
+    "status": "PASS",
+    "interactionRows": 15,
+    "healthRows": 11,
+    "failures": [],
+    "expectedBlocks": [],
+    "pairedOperations": [
+      {
+        "operationId": "5",
+        "source": "touch",
+        "action": "traceExport",
+        "startSeq": 21,
+        "resultSeq": 22,
+        "outcome": "operationCompleted",
+        "durationMs": 14.7
+      }
+    ],
+    "incompleteOperations": [],
+    "outcomes": {
+      "handlerInvoked": 5,
+      "operationStarted": 1,
+      "operationCompleted": 1,
+      "inactive": 4,
+      "active": 4
+    }
+  },
+  "traceLoss": {
+    "status": "PASS",
+    "producerMaxCounters": {
+      "dropped": 896.0,
+      "droppedEssential": 0,
+      "ipcFailed": 0,
+      "ipcTimedOut": 0,
+      "producerRowOversized": 896.0,
+      "payloadFailed": 0,
+      "ackMissing": 0,
+      "coalesced": 0,
+      "profileFiltered": 6272.0,
+      "queueFull": 0,
+      "rowOversized": 0,
+      "writerUnavailable": 0
+    },
+    "backendMaxCounters": {
+      "essentialDropped": 0,
+      "keyDropped": 0,
+      "debugDropped": 0,
+      "rawDropped": 0,
+      "ioDropped": 0,
+      "ioFailures": 0,
+      "oversizedDropped": 0
+    },
+    "counterScope": "maxObservedCumulativeWithinRun"
+  },
+  "export": {
+    "status": "PASS",
+    "bundles": []
+  },
+  "ending": {
+    "status": "INSUFFICIENT_EVIDENCE",
+    "partialEnding": true,
+    "sessions": [
+      {
+        "sessionId": "session-1",
+        "status": "INSUFFICIENT_EVIDENCE",
+        "summarySeq": null,
+        "cleanupSeq": null,
+        "cleanupState": null,
+        "flushed": false
+      }
+    ]
+  },
+  "anomalies": [
+    {
+      "seq": 322,
+      "episodeId": "4",
+      "phase": "start",
+      "reason": "callbackGap",
+      "reasons": null,
+      "durationMs": null,
+      "sampleCount": null,
+      "coverage": null
+    },
+    {
+      "seq": 323,
+      "episodeId": "4",
+      "phase": "windowStart",
+      "reason": "callbackGap",
+      "reasons": null,
+      "durationMs": null,
+      "sampleCount": null,
+      "coverage": null
+    },
+    {
+      "seq": 357,
+      "episodeId": "4",
+      "phase": "end",
+      "reason": "recovered",
+      "reasons": [
+        "callbackGap"
+      ],
+      "durationMs": 1244.4,
+      "sampleCount": null,
+      "coverage": null
+    },
+    {
+      "seq": 439,
+      "episodeId": "4",
+      "phase": "windowEnd",
+      "reason": "completed",
+      "reasons": [
+        "callbackGap"
+      ],
+      "durationMs": 10245.8,
+      "sampleCount": 61,
+      "coverage": {
+        "afterMs": 10000,
+        "beforeMs": 4999.6,
+        "partial": false
+      }
+    }
+  ],
+  "capabilities": {
+    "browserPhysicalScanout": "UNSUPPORTED",
+    "browserNativeReferenceChain": "UNSUPPORTED"
+  },
+  "loading": {
+    "files": [
+      {
+        "fileName": "runtime-trace.jsonl",
+        "bytes": 905156,
+        "sha256": "b3cd790e94ad73b8a7eabae6b405efafde8afda9a3653c02693d831f03d4a848"
+      }
+    ],
+    "malformedRows": 0,
+    "duplicateRows": 0
+  },
+  "freshness": {
+    "ageSeconds": 29.253,
+    "status": "PASS"
+  }
+}

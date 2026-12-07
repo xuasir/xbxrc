@@ -1,0 +1,76 @@
+{
+  "status": "PASS",
+  "qualification": "actual source with synthetic scheduling and command-prefix models; device root cause remains qualified",
+  "supplyBoundary": {
+    "cases": [
+      {
+        "scenario": "main-continuation-delayed",
+        "engineFrameReadyModelMs": 10,
+        "readStartedAtMs": 0,
+        "readFinishedAtMs": 200,
+        "sentAtMs": 200,
+        "readWaitMs": 200,
+        "pendingWaitMs": 0,
+        "transferMs": 1,
+        "consumeMs": 0.5
+      },
+      {
+        "scenario": "browser-frame-supply-delayed",
+        "engineFrameReadyModelMs": 200,
+        "readStartedAtMs": 0,
+        "readFinishedAtMs": 200,
+        "sentAtMs": 200,
+        "readWaitMs": 200,
+        "pendingWaitMs": 0,
+        "transferMs": 1,
+        "consumeMs": 0.5
+      }
+    ],
+    "conclusion": "Reader readWait includes both frame readiness and Main Promise continuation delay; short post-read transfer cannot distinguish the two"
+  },
+  "diagnosticSampling": {
+    "count": 2,
+    "suppressed": 1,
+    "retainedSequence": 1,
+    "retainedReadWaitMs": 35,
+    "suppressedReadWaitMs": 200,
+    "taskState": "unavailable"
+  },
+  "gpuFencePrefix": {
+    "triggeredBy": "draw-A",
+    "commandsBeforeFence": [
+      "draw-A",
+      "draw-B"
+    ],
+    "latest": {
+      "submittedAtMs": 0,
+      "insertedAtMs": 2,
+      "observedAtMs": 6,
+      "lowerBoundMs": 0,
+      "upperBoundMs": 6,
+      "polls": 1
+    },
+    "flushes": 1,
+    "waits": [
+      {
+        "flags": 0,
+        "timeout": 0
+      }
+    ],
+    "qualification": "asynchronously inserted fence covers the preceding GL command prefix; its timestamps identify the triggering submit and insertion"
+  },
+  "sourceSha256": {
+    "src/player/infra/render/decoded-video-frame-worker-source.ts": "71930468f22dcd61cd6606e38b5899915d63a60d6e2a68adb28e385853ee538a",
+    "src/player/infra/render/decoded-frame-clock.ts": "b22076b04c79ca5e91be00652dca46f247718052486fb05ab4520ff02382a1ad",
+    "src/player/infra/render/decoded-frame-observer.ts": "d19733bcf35497f081ed4fbb016e867018159f98d79ca3ca44116dc75f96b3e9",
+    "src/shared/latency-window.ts": "cd3b5e6496fc1225685c7abd6fc1de5be93747c1e70b34835b4e3ce81dde4886",
+    "src/player/infra/render/frame-delivery-budget.ts": "08c17ce1d54520c198ec4ed6dba6023c44b68cf6a38fe7bc8a90148841f97996",
+    "src/player/infra/render/frame-media-age.ts": "6f3649d1296e2224839bfe9e158974f61e74e43e21bdd6dd4afb8221179861f6",
+    "src/player/infra/render/frame-supply-diagnostics.ts": "b9487f7226dac8a63bc029ac63ab8e0f3e0eade4e75130a3f2e2bba96c9caa7a",
+    "src/player/infra/render/gpu-completion-probe.ts": "6e0e4c44fcbe79686c9b5ab20bad370311d5fe8c70132a78dfb4804648a49c24"
+  },
+  "temporaryPathsCreated": [],
+  "validationRepairs": [
+    "historical compact supply fields may be absent before observations become available; maximum calculations select populated values"
+  ]
+}

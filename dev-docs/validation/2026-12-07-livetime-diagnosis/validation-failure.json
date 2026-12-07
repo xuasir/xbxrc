@@ -1,0 +1,11 @@
+{
+  "assertion": "entire runtime source diff equals initial clean worktree",
+  "result": "FAILED",
+  "reason": "Concurrent edits appeared in Stream.vue and stream-experience-ui.test.ts; this diagnosis made zero source writes. Original source/hash/row/anchor/link/diff checks had completed before the workspace-wide boundary assertion.",
+  "externalPaths": [
+    "src/pages/Stream.vue",
+    "src/pages/stream/stream-experience-ui.test.ts",
+    "dev-docs/validation/2026-12-07-pc-stream-quick-actions-autohide/"
+  ],
+  "resolution": "Preserve concurrent edits and qualify the gate by task ownership; targeted diagnostic code paths remain unchanged."
+}

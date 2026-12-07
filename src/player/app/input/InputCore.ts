@@ -435,7 +435,7 @@ export class InputCore {
       this.feedbackTimer = undefined
       if (generation === this.generation)
         this.flush()
-    }, Math.max(0, Math.min(FEEDBACK_BATCH_MS, FEEDBACK_SEND_BUDGET_MS - oldestAge)))
+    }, Math.max(0, FEEDBACK_BATCH_MS - oldestAge))
   }
 
   snapshotFeedback() {
@@ -551,8 +551,9 @@ export class InputCore {
       this.hooks.trace('inputMetadataBackpressure', { reason: 'latest-window-retained', retained: MAX_PENDING_METADATA })
     }
 
-    // 短批次负责正常反馈；受阻时由可写事件和既有重试接续。
-    if (this.frameMetadataQueue.length > 30) {
+    // 合批期限从原始入队计时，跨线程已消耗额度的反馈直接承接；背压沿可写事件接续。
+    const oldestAge = Math.max(0, performance.now() - this.frameMetadataQueue[0]!.enqueuedAtMs)
+    if (this.frameMetadataQueue.length > 30 || (!this.feedbackBlocked && oldestAge >= FEEDBACK_BATCH_MS)) {
       this.flush()
     }
     else {

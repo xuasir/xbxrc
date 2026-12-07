@@ -1,0 +1,189 @@
+{
+  "temporaryRoot": "/private/tmp/xbxrc-livetime-20261207-lmbq8mdv",
+  "evidenceRoot": "/Users/guo.xu/Documents/code/games/xbxrc/dev-docs/validation/2026-12-07-livetime-diagnosis",
+  "originals": [
+    {
+      "source": "/Users/guo.xu/Downloads/livetime/xbxrc-diagnostics-1796570346986.zip",
+      "zipSha256": "dc609d70e8b449031cc5dd2f9461fae5e0a6da19fbd46bcfdeede68c759be705",
+      "traceSha256": "6991f1e9305694087f68a5f52e82ecfbfeb57125dd064f42c61983b9f3c227b9",
+      "traceBytes": 176789,
+      "id": "1796570346986",
+      "rowCount": 155,
+      "traceRunId": "1796568173467-6484-1",
+      "fromMs": 1796570062329,
+      "toMs": 1796570084834,
+      "events": {
+        "fileOpened": 1,
+        "resolutionFeedbackObserved": 22,
+        "decodedFrameSupplyObserved": 9,
+        "browserPlaybackAnomalyObserved": 8,
+        "browserPlaybackAnomalySample": 64,
+        "audioPlaybackStateObserved": 5,
+        "playbackObservationManifest": 20,
+        "inputExecutionObserved": 12,
+        "renderExecutionObserved": 12,
+        "renderLocalActionPlanned": 1,
+        "playbackSessionSummary": 1
+      }
+    },
+    {
+      "source": "/Users/guo.xu/Downloads/livetime/xbxrc-diagnostics-1796571320277.zip",
+      "zipSha256": "81f3faaae0a130282a686fd045f4e566233d1defc1a6adb836f2dfc81c2659e5",
+      "traceSha256": "b3cd790e94ad73b8a7eabae6b405efafde8afda9a3653c02693d831f03d4a848",
+      "traceBytes": 905156,
+      "id": "1796571320277",
+      "rowCount": 688,
+      "traceRunId": "1796570392490-8552-1",
+      "fromMs": 1796571185349,
+      "toMs": 1796571319969,
+      "events": {
+        "fileOpened": 1,
+        "decodedFrameSupplyObserved": 53,
+        "resolutionFeedbackObserved": 131,
+        "inputUiHealthObserved": 11,
+        "diagnosticCaptureStarted": 1,
+        "inputUiInteractionObserved": 15,
+        "playbackObservationManifest": 138,
+        "renderExecutionObserved": 123,
+        "inputExecutionObserved": 122,
+        "playbackSessionSummary": 5,
+        "sessionControlStateObserved": 6,
+        "browserPlaybackAnomalySample": 75,
+        "browserPlaybackAnomalyObserved": 4,
+        "audioPlaybackStateObserved": 2,
+        "diagnosticCaptureStopped": 1
+      }
+    },
+    {
+      "source": "/Users/guo.xu/Downloads/livetime/xbxrc-diagnostics-1796571350547.zip",
+      "zipSha256": "f271370f0cda08b36d78d576a6df7920a79245d238a541e2d4e6ac91c1ac464f",
+      "traceSha256": "b3cd790e94ad73b8a7eabae6b405efafde8afda9a3653c02693d831f03d4a848",
+      "traceBytes": 905156,
+      "duplicateOf": "1796571320277"
+    },
+    {
+      "source": "/Users/guo.xu/Downloads/livetime/xbxrc-diagnostics-1796571464503.zip",
+      "zipSha256": "2cb8e58de574d889810c4de1067fde69d07dc990f9b66b493be6d30c7f4c0a07",
+      "traceSha256": "05eaefd35cebfd96f2eb7e985a7a27243d792ba295decfd47b06fa0a26d633d0",
+      "traceBytes": 149927,
+      "id": "1796571464503",
+      "rowCount": 125,
+      "traceRunId": "1796570392490-8552-1",
+      "fromMs": 1796571400993,
+      "toMs": 1796571421993,
+      "events": {
+        "fileOpened": 1,
+        "browserPlaybackHealthObserved": 5,
+        "homeConfigurationObserved": 1,
+        "resolutionFeedbackObserved": 12,
+        "decodedFrameSupplyObserved": 6,
+        "browserPlaybackAnomalyObserved": 6,
+        "browserPlaybackAnomalySample": 50,
+        "playbackObservationManifest": 18,
+        "audioPlaybackStateObserved": 1,
+        "inputExecutionObserved": 11,
+        "renderExecutionObserved": 11,
+        "bandwidthStateChanged": 2,
+        "sessionControlStateObserved": 1
+      }
+    },
+    {
+      "source": "/Users/guo.xu/Downloads/livetime/xbxrc-diagnostics-1796571929237.zip",
+      "zipSha256": "5ac7defe3aa4973a911e0a67270636820c3368579bcbe0a0d885251909894068",
+      "traceSha256": "00d2963cca23ee89a83eb7b72d4dfec7bf0fa8a781fff7ea2b074f5c99918476",
+      "traceBytes": 163409,
+      "id": "1796571929237",
+      "rowCount": 145,
+      "traceRunId": "1796570392490-8552-1",
+      "fromMs": 1796571465000,
+      "toMs": 1796571485741,
+      "events": {
+        "fileOpened": 1,
+        "resolutionFeedbackObserved": 18,
+        "inputUiHealthObserved": 1,
+        "decodedFrameSupplyObserved": 6,
+        "browserPlaybackAnomalyObserved": 6,
+        "browserPlaybackAnomalySample": 68,
+        "audioPlaybackStateObserved": 2,
+        "playbackObservationManifest": 19,
+        "renderExecutionObserved": 11,
+        "inputExecutionObserved": 10,
+        "sessionControlStateObserved": 1,
+        "bandwidthStateChanged": 2
+      }
+    },
+    {
+      "source": "/Users/guo.xu/Downloads/livetime/xbxrc-diagnostics-1796572335639.zip",
+      "zipSha256": "e09daa28d6da20e4d5bc225b96f78398ed7adc7fbef8cbced840ddef879ab6d3",
+      "traceSha256": "0f1987d4e090404571abaf9850e239035d3a864357e4a44a99a010b3eeb186ad",
+      "traceBytes": 247219,
+      "id": "1796572335639",
+      "rowCount": 203,
+      "traceRunId": "1796570392490-8552-1",
+      "fromMs": 1796572275494,
+      "toMs": 1796572315238,
+      "events": {
+        "fileOpened": 1,
+        "resolutionFeedbackObserved": 39,
+        "decodedFrameSupplyObserved": 16,
+        "browserPlaybackAnomalyObserved": 7,
+        "browserPlaybackAnomalySample": 65,
+        "playbackObservationManifest": 30,
+        "inputExecutionObserved": 21,
+        "renderExecutionObserved": 20,
+        "audioPlaybackStateObserved": 1,
+        "sessionControlStateObserved": 1,
+        "renderLocalActionPlanned": 1,
+        "playbackSessionSummary": 1
+      }
+    }
+  ],
+  "initialGitHead": "491e9375b142c00cd255ce026fa2072c7bba3216",
+  "initialGitStatus": "",
+  "analysisScope": "read-only runtime diagnosis; source exports preserved",
+  "statusAfterArchiveCreation": "?? dev-docs/validation/2026-12-07-livetime-diagnosis/\n",
+  "temporaryCreatedPaths": [
+    "/private/tmp/xbxrc-livetime-20261207-lmbq8mdv"
+  ],
+  "dateBasis": "Asia/Shanghai; trace timestamps are 2026-12-06; analysis date is 2026-12-07",
+  "analysisTools": [
+    {
+      "path": ".agents/skills/analyze-runtime-logs/scripts/summarize_runtime_trace.py",
+      "sha256": "693f10bd9c2abcb949ebf5885374a201c296d1f7a62da74dc3d566b791e99cb9"
+    },
+    {
+      "path": ".agents/skills/analyze-runtime-logs/scripts/trace_production_health_report.py",
+      "sha256": "8ab544378b5e13330b322a0aaccd1d3f81b0526cfb4ecd1ae849c22c09168d9a"
+    },
+    {
+      "path": ".agents/skills/analyze-runtime-logs/scripts/trace_receive_feedback_report.py",
+      "sha256": "b2341ec3550f5235a8e9495302432b06b114f24a123f80033b2c573790b017ed"
+    },
+    {
+      "path": ".agents/skills/analyze-runtime-logs/scripts/trace_browser_webrtc_behavior_report.py",
+      "sha256": "6a72174828fc34edb594e1ebbd1b7a9228d12cbf3297ca5b569bd64df081c73a"
+    },
+    {
+      "path": "scripts/production_trace_health_report.py",
+      "sha256": "fcbece5adf7c0f01b25ab484fdb442756481d20d0c9853f88fe283abcb484d52"
+    },
+    {
+      "path": "dev-docs/validation/2026-12-07-livetime-diagnosis/analyze_livetime.py",
+      "sha256": "2af1d54c6095e4750617a0eefb0fab8315edd2394c307a9be91fa02e3ebb6517"
+    }
+  ],
+  "scriptArguments": {
+    "summarize": [
+      "--json",
+      "--sample-rows",
+      "2",
+      "--top-suspicious",
+      "8"
+    ],
+    "production-health": [],
+    "receive-feedback": [],
+    "browser-behavior": [
+      "--allow-missing-presented"
+    ]
+  }
+}

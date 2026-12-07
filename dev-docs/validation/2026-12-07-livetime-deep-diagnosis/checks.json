@@ -1,0 +1,28 @@
+{
+  "status": "PASS",
+  "verificationRuns": 1,
+  "offlineFactRuns": 1,
+  "mechanismReplayRuns": 1,
+  "totals": {
+    "rows": 1316,
+    "mediaSamples": 287,
+    "uniqueGpuFences": 34,
+    "gpuLowerBoundOver29Ms": 2,
+    "deliveryBudgetSamples": 90
+  },
+  "criticalAnchorsAndCorrections": "PASS",
+  "gzipHashes": "PASS (five reused originals)",
+  "sourceHashes": {
+    "status": "PASS",
+    "diagnosticPaths": 24,
+    "mechanismPaths": 6
+  },
+  "externalChangeHashes": "PASS (two existing source changes preserved)",
+  "documentLinksChecked": 38,
+  "methodSyntax": "PASS",
+  "gitDiffCheck": "PASS",
+  "gitHeadUnchanged": "PASS",
+  "taskSourceWrites": 0,
+  "scope": "analysis scripts, evidence, reports and task ledger; prior standard analyzer results reused",
+  "runtimeStabilityQualification": "production gates remain INSUFFICIENT_EVIDENCE; pixel cause and physical present remain pending"
+}

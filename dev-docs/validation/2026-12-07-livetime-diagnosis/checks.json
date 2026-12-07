@@ -1,0 +1,37 @@
+{
+  "status": "PASS",
+  "sourceArchives": 6,
+  "uniqueArchives": 5,
+  "scope": {
+    "uniqueRows": 1316,
+    "rawAnomalySamples": 322,
+    "timedAnomalySamples": 287,
+    "uniqueAnomalySamples": 287,
+    "supplementalSamples": 35
+  },
+  "sourceZipHashes": "PASS (all six checked)",
+  "archivedTraceHashes": "PASS (all five checked)",
+  "jsonArtifacts": "PASS",
+  "sampleAnchors": "PASS (all 287 timed samples checked)",
+  "decodedSupplyRows": 90,
+  "inputExecutionRows": 176,
+  "manifestRows": 225,
+  "criticalFacts": "PASS",
+  "healthLossEqualities": "PASS",
+  "csvRows": 287,
+  "relativeDocumentLinks": "PASS; new failure-report link exists",
+  "analysisMethodSyntax": "PASS",
+  "gitDiffCheck": "PASS",
+  "taskSourceWrites": 0,
+  "diagnosticCodePathsUnchanged": "PASS",
+  "gitHeadUnchanged": "PASS",
+  "externalChangesPreserved": [
+    "src/pages/Stream.vue",
+    "src/pages/stream/stream-experience-ui.test.ts",
+    "dev-docs/validation/2026-12-07-pc-stream-quick-actions-autohide/"
+  ],
+  "gitStatus": " M docs/project-task.md\n M src/pages/Stream.vue\n M src/pages/stream/stream-experience-ui.test.ts\n?? dev-docs/validation/2026-12-07-livetime-diagnosis/\n?? dev-docs/validation/2026-12-07-pc-stream-quick-actions-autohide/\n?? docs/reports/2026-12-07-livetime-diagnosis.md\n",
+  "validationRuns": 1,
+  "boundaryFollowupRuns": 1,
+  "scopeNote": "Initial whole-workspace boundary failed on concurrent changes. One scoped follow-up completed; diagnostic facts were not recomputed. Runtime health gates retain INSUFFICIENT_EVIDENCE / capability-qualified results."
+}

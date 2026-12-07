@@ -30,6 +30,8 @@ export function createBrowserPlaybackTrace(input: {
   let collectingAtMs = 0
   let healthSequence = 0
   let lastSupplyAnomaly = ''
+  let lastSupplyWindowEndMs = -Infinity
+  let lastSupplyIdentity = ''
   let lastDecodedSupplyAtMs = -Infinity
   let lastDecodedSupplyIdentity = ''
   let observationEpoch = 0
@@ -79,7 +81,9 @@ export function createBrowserPlaybackTrace(input: {
     const facts = input.facts()
     const profile = input.trace().profile
     const audioWindow = Boolean(latest?.stats.audioStats?.recoveryWindow)
-    const stamp = JSON.stringify([facts.configuration, facts.capabilities, profile, latest?.sample.peerGeneration, latest?.stats.statsVideoGeneration, latest?.stats.rendererGeneration, facts.visibility, audioWindow])
+    // 连续FPS估算保留在发布内容，能力身份由时钟/资格和内容目标决定。
+    const { observedSourceFps: _observedSourceFps, ...capabilities } = facts.capabilities
+    const stamp = JSON.stringify([facts.configuration, capabilities, profile, latest?.sample.peerGeneration, latest?.stats.statsVideoGeneration, latest?.stats.rendererGeneration, facts.visibility, audioWindow])
     if (stamp === lastManifest)
       return
     lastManifest = stamp
@@ -97,11 +101,11 @@ export function createBrowserPlaybackTrace(input: {
     })
   }
 
-  function publishHealth(at: number, partial = false): void {
+  function publishHealth(at: number, partial = false, ending = false): void {
     // 运输压力取窗口入口快照；本轮入队峰值和最终计数继续由运输账本留证。
     const traceState = input.trace()
     const supply = latest?.stats.rendererDecodedFrameSupply
-    const supplyIdentity = `${latest?.sample.peerGeneration}:${latest?.stats.rendererGeneration}:${latest?.stats.rendererExecution?.scope?.readerGeneration}`
+    const supplyIdentity = `${latest?.sample.peerGeneration}:${latest?.stats.rendererGeneration}:${latest?.stats.rendererExecution?.scope?.readerGeneration ?? supply?.readerGeneration}:${latest?.stats.rendererExecution?.renderEpoch}`
     // 音频完整窗加入生产健康后，Reader详情按2秒采样；1秒帧供给delta与异常证据继续推进。
     const supplyIntervalMs = traceState.profile === 'production' && latest?.stats.audioStats?.recoveryWindow ? 2000 : 1000
     if (supply && (supplyIdentity !== lastDecodedSupplyIdentity || at - lastDecodedSupplyAtMs >= supplyIntervalMs)) {
@@ -110,22 +114,50 @@ export function createBrowserPlaybackTrace(input: {
         lastDecodedSupplyIdentity = supplyIdentity
       }
     }
-    const anomaly = supply?.diagnostics?.samples.at(-1)
-    const stamp = `${latest?.stats.rendererGeneration}:${anomaly?.sequence}`
-    if (anomaly && stamp !== lastSupplyAnomaly) {
-      lastSupplyAnomaly = stamp
+    if (supplyIdentity !== lastSupplyIdentity) {
+      lastSupplyIdentity = supplyIdentity
+      lastSupplyAnomaly = ''
+      lastSupplyWindowEndMs = -Infinity
+    }
+    // 常规1Hz交付最早的闭合峰；结束时最多排空四个留存窗口。
+    for (let index = 0; index < (ending ? 4 : 1); index++) {
+      const peaks = supply?.diagnostics?.peaks
+      const peak = peaks?.find(value => (value.closed || ending) && value.windowEndMs > lastSupplyWindowEndMs)
+      const anomaly = peaks ? peak : supply?.diagnostics?.samples.at(-1)
+      const stamp = `${supplyIdentity}:${anomaly?.sequence}`
+      if (!anomaly || stamp === lastSupplyAnomaly)
+        break
+      const { mainThread, ...frame } = anomaly
+      const main = mainThread ? { ...mainThread, observedAtEpochMs: measured(mainThread.observedAtEpochMs, 1), dispatchSpanMs: measured(mainThread.dispatchSpanMs), dispatchMaxMs: measured(mainThread.dispatchMaxMs), dispatchLowerBoundMs: measured(mainThread.dispatchLowerBoundMs), uncertaintyMs: measured(mainThread.uncertaintyMs), longTaskOverlapMs: measured(mainThread.longTaskOverlapMs), longTasks: mainThread.longTasks.map(t => ({ atMs: measured(t.atMs, 1), durationMs: measured(t.durationMs) })) } : undefined
       const completion = latest?.stats.rendererGpuTiming?.completion
-      const payload = { phase: 'frameSupply', sampleId: latest?.sample.sampleId, rendererGeneration: latest?.stats.rendererGeneration, gpuTiming: { completion: completion ? { state: completion.state, insertionCpuMaxMs: measured(completion.insertionCpuMaxMs), failureReason: completion.failureReason, latest: completion.latest } : undefined }, decodedSupply: { invalidClockReasons: supply?.invalidClockReasons, supplyClock: supply?.clock, diagnostics: { count: supply?.diagnostics?.count, suppressed: supply?.diagnostics?.suppressed, taskState: supply?.diagnostics?.taskState, lastAnomaly: { ...anomaly, times: anomaly.times.map(value => measured(value, 1)), longTasks: anomaly.longTasks.slice(-2) } } } }
-      const bytes = encoder.encode(JSON.stringify(payload)).byteLength + 512
+      const payload = { phase: 'frameSupply', sampleId: latest?.sample.sampleId, rendererGeneration: latest?.stats.rendererGeneration, gpuTiming: { completion: completion ? { state: completion.state, insertionCpuMaxMs: measured(completion.insertionCpuMaxMs), failureReason: completion.failureReason, latest: completion.latest } : undefined }, decodedSupply: { invalidClockReasons: supply?.invalidClockReasons, supplyClock: supply?.clock, diagnostics: { count: supply?.diagnostics?.count, suppressed: supply?.diagnostics?.suppressed, taskState: supply?.diagnostics?.taskState, selection: peak ? 'windowPeak' : 'firstAnomaly', mainThread: main, lastAnomaly: { ...frame, atMs: measured(frame.atMs, 1), severityMs: measured(frame.severityMs), offsetMs: measured(frame.offsetMs), uncertaintyMs: measured(frame.uncertaintyMs), times: frame.times.map(value => measured(value, 1)), longTasks: frame.longTasks.slice(-2) } } } }
+      let bytes = encoder.encode(JSON.stringify(payload)).byteLength + 512
+      if (bytes > 2048) {
+        // 预算紧张时保留峰值与资格，压缩任务详情和独立健康桶已有的GPU旁证。
+        if (main)
+          main.longTasks = []
+        payload.decodedSupply.diagnostics.lastAnomaly.longTasks = []
+        payload.gpuTiming.completion = undefined
+        Object.assign(payload.decodedSupply.diagnostics, { detailsCompacted: true })
+        bytes = encoder.encode(JSON.stringify(payload)).byteLength + 512
+      }
       if (at - anomalyMinuteAtMs >= 60000) {
         anomalyMinuteAtMs = at
         anomalyBytes = 0
       }
       if (bytes <= 2048 && anomalyBytes + bytes <= 131072) {
-        if (emit('browserPlaybackAnomalySample', payload))
+        if (emit('browserPlaybackAnomalySample', payload)) {
           anomalyBytes += bytes
+          lastSupplyAnomaly = stamp
+          if (peak)
+            lastSupplyWindowEndMs = peak.windowEndMs
+        }
+        else { break }
       }
-      else { suppressed++ }
+      else {
+        suppressed++
+        break
+      }
     }
     const payload = window.payload(at, input.facts(), ++healthSequence, traceState, partial, { pending: collecting, startedAtMs: collectingAtMs })
     const coverage = payload.coverage as { validMs: number, elapsedMs: number, ratio: number }
@@ -176,6 +208,9 @@ export function createBrowserPlaybackTrace(input: {
       drawMs: measured(stats.renderDrawDurationMsAvg),
       gpuMs: measured(stats.rendererGpuTiming?.duration.p99Ms),
       submitAgeMs: measured(stats.rendererSubmitAgeMs),
+      submitAgeObservedAtMs: measured(stats.rendererSubmitAgeObservedAtMs, 1),
+      snapshotAgeMs: measured(stats.rendererExecution?.snapshotAgeMs),
+      mediaAge: stats.rendererDecodedFrameSupply?.mediaAge ? { state: stats.rendererDecodedFrameSupply.mediaAge.state, lowerBoundMs: measured(stats.rendererDecodedFrameSupply.mediaAge.lowerBoundMs), catchup: stats.rendererDecodedFrameSupply.mediaAge.catchup, observedAtMs: measured(stats.rendererDecodedFrameSupply.mediaAge.observedAtMs, 1) } : undefined,
       videoPresentAgeMs: measured(stats.videoPresentAgeMs),
       freezeCount: sample.inboundVideo?.freezeCount,
       framesDropped: sample.inboundVideo?.framesDropped,
@@ -348,6 +383,8 @@ export function createBrowserPlaybackTrace(input: {
       latest = undefined
       healthSequence = healthRecords = validRecords = validMs = totalWindowMs = maxSampleGapMs = resets = 0
       lastSupplyAnomaly = ''
+      lastSupplyIdentity = ''
+      lastSupplyWindowEndMs = -Infinity
       lastDecodedSupplyAtMs = -Infinity
       lastDecodedSupplyIdentity = ''
       ring.length = 0
@@ -377,8 +414,9 @@ export function createBrowserPlaybackTrace(input: {
       if (!active)
         return
       if (input.enabled()) {
-        if (window.sampleCount > 0 || now() - (window.startMs ?? now()) > 0)
-          publishHealth(now(), true)
+        const pendingPeak = latest?.stats.rendererDecodedFrameSupply?.diagnostics?.peaks?.some(value => value.windowEndMs > lastSupplyWindowEndMs)
+        if (window.sampleCount > 0 || now() - (window.startMs ?? now()) > 0 || pendingPeak)
+          publishHealth(now(), true, true)
         finishEpisode(reason)
         closeSymptom(reason)
         summary(true, reason)

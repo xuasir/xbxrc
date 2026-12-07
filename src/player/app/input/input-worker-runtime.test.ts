@@ -126,7 +126,7 @@ describe('worker input send ownership and deadlines', () => {
     f.batch([], { feedback: [{ frame, enqueuedAtEpochMs: f.origin - 3 }] })
     vi.advanceTimersByTime(8)
     const packet = f.packets().find(data => data.getUint16(0, true) & 1)!
-    expect([19, 23, 27, 31, 35, 39].map(offset => packet.getUint32(offset, true))).toEqual([9980, 9980, 9990, 9993, 10008, 10008])
+    expect([19, 23, 27, 31, 35, 39].map(offset => packet.getUint32(offset, true))).toEqual([9980, 9980, 9990, 9993, 10005, 10005])
     for (let i = 0; i < 10; i++) {
       vi.advanceTimersByTime(100)
       f.runtime.handle({ type: 'snapshotAck', channelGeneration: 1 })
@@ -141,6 +141,37 @@ describe('worker input send ownership and deadlines', () => {
     f.batch([], { feedback: [{ frame: { serverDataKey: 1, firstFramePacketArrivalTimeMs: 9900, frameSubmittedTimeMs: 9900, frameDecodedTimeMs: 9901, frameRenderedTimeMs: 9902 }, enqueuedAtEpochMs: f.origin - 120 }] })
     vi.advanceTimersByTime(10)
     expect(f.packets().filter(data => data.getUint16(0, true) & 1)).toHaveLength(0)
+    f.close()
+  })
+
+  it('spends only the remaining original batch age after cross-thread delivery', () => {
+    const f = fixture()
+    const frame: ProcessedVideoFrameMetadata = { serverDataKey: 1, firstFramePacketArrivalTimeMs: 9900, frameSubmittedTimeMs: 9900, frameDecodedTimeMs: 9901, frameRenderedTimeMs: 9902 }
+    f.batch([], { feedback: [{ frame, enqueuedAtEpochMs: f.origin - 7 }] })
+    expect(f.packets().filter(data => data.getUint16(0, true) & 1)).toHaveLength(0)
+    vi.advanceTimersByTime(1)
+    expect(f.packets().filter(data => data.getUint16(0, true) & 1)).toHaveLength(1)
+    f.batch([], { feedback: [{ frame, enqueuedAtEpochMs: f.origin - 14 }] })
+    expect(f.packets().filter(data => data.getUint16(0, true) & 1)).toHaveLength(2)
+    const core = Reflect.get(f.runtime, 'core')
+    expect(core.snapshotFeedback()).toMatchObject({ sentFrames: 2, deadlineMisses: 0, sendAge: { maxObservedMs: 15 } })
+    f.close()
+  })
+
+  it('keeps aged feedback behind the channel budget until the writable event', () => {
+    const f = fixture()
+    const frame: ProcessedVideoFrameMetadata = { serverDataKey: 1, firstFramePacketArrivalTimeMs: 9900, frameSubmittedTimeMs: 9900, frameDecodedTimeMs: 9901, frameRenderedTimeMs: 9902 }
+    f.channel.bufferedAmount = 16384
+    f.batch([], { feedback: [{ frame, enqueuedAtEpochMs: f.origin - 10 }] })
+    expect(f.packets().filter(data => data.getUint16(0, true) & 1)).toHaveLength(0)
+    vi.advanceTimersByTime(2)
+    f.batch([], { feedback: [{ frame, enqueuedAtEpochMs: f.origin - 8 }] })
+    expect(f.packets().filter(data => data.getUint16(0, true) & 1)).toHaveLength(0)
+    f.channel.bufferedAmount = 0
+    f.channel.dispatchEvent(new Event('bufferedamountlow'))
+    expect(f.packets().filter(data => data.getUint16(0, true) & 1)).toHaveLength(1)
+    const core = Reflect.get(f.runtime, 'core')
+    expect(core.snapshotFeedback()).toMatchObject({ pendingFrames: 0, sentFrames: 2, deadlineMisses: 0 })
     f.close()
   })
 

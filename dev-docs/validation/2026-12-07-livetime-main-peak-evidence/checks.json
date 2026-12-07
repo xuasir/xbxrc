@@ -1,0 +1,100 @@
+{
+  "status": "PASS",
+  "engineering": "complete",
+  "deviceValidation": "pending-natural-play",
+  "head": "491e9375b142c00cd255ce026fa2072c7bba3216",
+  "tests": {
+    "typescriptFiles": 7,
+    "typescriptPassed": 34,
+    "rustSharedContractPassed": 1,
+    "productionRowsTested": 60,
+    "maxProductionJsonlBytesGate": 2048,
+    "anomalyMinuteBytesGate": 131072,
+    "lint": "PASS",
+    "typecheck": "PASS",
+    "diffAndLinks": "PASS"
+  },
+  "baselineProtection": {
+    "checked": 375,
+    "unchanged": 367,
+    "changedOnly": [
+      "src/player/domain/media.ts",
+      "src/player/infra/render/decoded-frame-observer.test.ts",
+      "src/player/infra/render/decoded-frame-observer.ts",
+      "src/player/infra/render/frame-supply-diagnostics.test.ts",
+      "src/player/infra/render/frame-supply-diagnostics.ts",
+      "src/player/infra/render/render-worker-host.test.ts",
+      "src/player/infra/render/render-worker-host.ts",
+      "src/streaming/runtime/browser-playback-trace.ts"
+    ],
+    "protectedPreviousFixesAndUi": {
+      "src/pages/Stream.vue": "0439d2bfdd047c6203437b459b074f21e6da6bb15938aaf3ddbf3679822faa30",
+      "src/pages/stream/stream-experience-ui.test.ts": "a7cae33c7e0c6e0c0e0f45e83985139d4ab6e8a7467537de252410dbe6d60fa5",
+      "src/player/app/input/InputCore.ts": "b6f79bfdfa97aa0003338911f8a5560e773bd5c2dc7209847c586a039a1763cf",
+      "src/player/infra/render/video-frame-source.ts": "c0f020758e00f58979295255da4d99c58a1004816f552682006204bafceb3cb2",
+      "src/player/infra/render/video-frame-source.test.ts": "0baad267ef4313c57c6b3f930b580a1c4401859b52623f89d2c00b5f06eff06e"
+    }
+  },
+  "finalSourceSha256": {
+    "src/player/domain/media.ts": "1c2c90dfd7b953ee85c9590e98651176ebcbd7e911646fdcf570c0b05ec8733d",
+    "src/player/infra/render/decoded-frame-observer.test.ts": "64296c05c480fb64fe10eeb355759dc049596b4ebc06ef35f7fa7f4413c6b3f2",
+    "src/player/infra/render/decoded-frame-observer.ts": "ef06acfa31dc1e6a8f20d1b156df2d3f727d49830f269538455e9a144df4c63e",
+    "src/player/infra/render/frame-supply-diagnostics.test.ts": "bffeb0423ef4c4e8e790621e61513a6c3be8731e50fd9775ea4eac004cb8493d",
+    "src/player/infra/render/frame-supply-diagnostics.ts": "1601846c13e116b589d1e8e13411dc900bf9358c088885ba36b61b4008ccd14e",
+    "src/player/infra/render/main-thread-supply-diagnostics.test.ts": "4a9428b922713ce29e6c880505db35c341d0f9414946446e7f890ce8c9d8076d",
+    "src/player/infra/render/main-thread-supply-diagnostics.ts": "8ce506b8cc88fa55c2c8ea37bb339ae9aed93f581498447f211b03ecd34b99b3",
+    "src/player/infra/render/render-worker-host.test.ts": "92831c44c9bc9fb400f5cfd4b7d27e08b1394ac7319aee386e3b06562521561f",
+    "src/player/infra/render/render-worker-host.ts": "4e2ac29bf61ed83465bea9e7b8a6aac3e96944dc7620b9bf8dbb36a8773d1b1a",
+    "src/shared/diagnostics/production-trace-contract.json": "766898064735149db2c6b3303662ddcea711a0338dc594c1e73c54400c5d35ad",
+    "src/shared/diagnostics/production-trace.fixture.json": "c773506dbf442be99b967601042ab916f5bfdd83ebd6483f02f3285953c55c47",
+    "src/streaming/runtime/browser-playback-supply-evidence.test.ts": "6cd95abc6bfb32924a36aec8b8a13f4a0ba9a15fc8c79f5b249da820987bcb07",
+    "src/streaming/runtime/browser-playback-trace.ts": "7cb9e94ec2962ea0e15d6171c1eae1e8285c56a714b5af479edb3dddc9522e22"
+  },
+  "modelQualification": {
+    "synchronousMsPerSecond": 0.08517442280000184,
+    "sourceMatchesFinalExcept": [
+      "src/shared/diagnostics/production-trace-contract.json"
+    ],
+    "exceptionReason": "模型后追加detailsCompacted布尔投影字段，CPU测量使用的TS源码保持相同；最终producer预算测试覆盖该字段"
+  },
+  "repairs": [
+    "测试夹具补齐第二条任务/停止资源/GPU duration/可表示数值精度",
+    "跨VM结构断言改为JSON结构比较",
+    "压力模型完整ACK和实际长任务精度触发行预算压缩",
+    "结束与健康发布同刻时排空当前峰值"
+  ],
+  "cleanup": {
+    "processesFinished": true,
+    "temporarySystemPathsCreated": [],
+    "removedPaths": [
+      "dev-docs/validation/2026-12-07-livetime-main-peak-evidence/baseline.json",
+      "dev-docs/validation/2026-12-07-livetime-main-peak-evidence/tests.txt",
+      "dev-docs/validation/2026-12-07-livetime-main-peak-evidence/typecheck.txt",
+      "dev-docs/validation/2026-12-07-livetime-main-peak-evidence/lint.txt",
+      "dev-docs/validation/2026-12-07-livetime-main-peak-evidence/lint-final.txt",
+      "dev-docs/validation/2026-12-07-livetime-main-peak-evidence/rust-contract.txt",
+      "dev-docs/validation/2026-12-07-livetime-main-peak-evidence/tests-final.txt",
+      "dev-docs/validation/2026-12-07-livetime-main-peak-evidence/typecheck-final.txt",
+      "dev-docs/validation/2026-12-07-livetime-main-peak-evidence/replay-output.txt",
+      "dev-docs/validation/2026-12-07-livetime-main-peak-evidence/replay-final.txt",
+      "dev-docs/validation/2026-12-07-livetime-main-peak-evidence/budget-final.txt",
+      "dev-docs/validation/2026-12-07-livetime-main-peak-evidence/budget-repaired.txt",
+      "dev-docs/validation/2026-12-07-livetime-main-peak-evidence/budget-passed.txt",
+      "dev-docs/validation/2026-12-07-livetime-main-peak-evidence/typecheck-complete.txt",
+      "dev-docs/validation/2026-12-07-livetime-main-peak-evidence/lint-complete.txt",
+      "dev-docs/validation/2026-12-07-livetime-main-peak-evidence/ending-final.txt",
+      "dev-docs/validation/2026-12-07-livetime-main-peak-evidence/lint-accepted.txt",
+      "dev-docs/validation/2026-12-07-livetime-main-peak-evidence/budget-accepted.txt"
+    ],
+    "removedBytes": 53527,
+    "allRemoved": true,
+    "retained": [
+      "原ZIP与gzip",
+      "前轮诊断/修复证据",
+      "报告与一次验证摘要",
+      "复算模型",
+      "项目共享Rust构建缓存"
+    ],
+    "diskAvailableBytes": 42598400000
+  }
+}

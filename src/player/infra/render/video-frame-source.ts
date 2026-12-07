@@ -302,7 +302,8 @@ class VideoFrameSource {
           if (epoch !== this.epoch)
             return
           this.nativeHandle = undefined
-          if (this.decodedReader && this.decodedReader.mode !== 'presentation')
+          // 外部Worker和内置Reader共用回调事实，看门狗按最近实际到达计龄。
+          if (direct)
             this.lastNativeCallbackAtMs = performance.now()
           this.nativeStalled = false
           if (direct && this.animationHandle !== undefined) {

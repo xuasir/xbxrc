@@ -9,6 +9,7 @@ import json
 import math
 import sys
 import time
+import zipfile
 from collections import Counter, defaultdict
 from pathlib import Path
 from typing import Any
@@ -320,7 +321,7 @@ def ending_report(rows: list[dict[str, Any]]) -> dict[str, Any]:
             continue
         summary = matching[-1]
         cleanup = next((row for row in reversed(cleanups) if row.get("sessionId") == session and row.get("traceRunId") == summary.get("traceRunId")), None)
-        sequence = number(cleanup.get("seq")) if cleanup else None
+        sequence = (number(cleanup.get("sourceSequence")) or number(cleanup.get("seq"))) if cleanup else None
         flushed = any(row.get("traceRunId") == summary.get("traceRunId") and sequence is not None and (number(obj(row.get("payload")).get("flushedSequence")) or 0) >= sequence for row in checkpoints)
         flushed |= any(export.get("traceRunId") == summary.get("traceRunId") and export.get("flushStatus") == "flushed" and sequence is not None and (number(export.get("cutoffSequence")) or 0) >= sequence for export in exports)
         cleanup_state = obj(cleanup.get("payload")).get("cleanupState") if cleanup else None
@@ -342,14 +343,20 @@ def trace_loss_report(rows: list[dict[str, Any]]) -> dict[str, Any]:
         if row.get("event") == "traceBudgetNotice":
             for key in ("essentialDropped", "keyDropped", "ioDropped", "oversizedDropped"):
                 backend[key] = max(backend[key], number(p.get(key)) or 0)
-    return {"status": INSUFFICIENT if producer["droppedEssential"] or backend["essentialDropped"] or backend["keyDropped"] or backend["ioDropped"] else PASS,
+    critical_producer = ("droppedEssential", "ipcFailed", "ipcTimedOut", "producerRowOversized", "payloadFailed", "ackMissing", "queueFull", "rowOversized", "writerUnavailable")
+    return {"status": INSUFFICIENT if any(producer[key] for key in critical_producer) or any(backend[key] for key in ("essentialDropped", "keyDropped", "ioDropped", "ioFailures", "oversizedDropped")) else PASS,
         "producerMaxCounters": dict(producer), "backendMaxCounters": dict(backend), "counterScope": "maxObservedCumulativeWithinRun"}
 
 
 def export_report(rows: list[dict[str, Any]]) -> dict[str, Any]:
     manifests = [obj(row.get("payload")) for row in rows if row.get("event") == "traceExportManifest"]
-    return {"status": INSUFFICIENT if any((number(item.get("missingFiles")) or 0) > 0 or (number(item.get("truncatedRows")) or 0) > 0 for item in manifests) else PASS,
-        "bundles": [{key: item.get(key) for key in ("traceRunId", "cutoffSequence", "flushStatus", "partialBeginning", "missingFiles", "truncatedRows", "files")} for item in manifests]}
+    def incomplete(item):
+        quality = obj(item.get("evidenceQuality"))
+        selection = obj(item.get("selection"))
+        session = obj(selection.get("session"))
+        return any((number(item.get(key)) or 0) > 0 for key in ("missingFiles", "truncatedRows", "invalidOrMissingRows")) or item.get("rangeTruncated") is True or session.get("rangeTruncated") is True or quality.get("status") in ("degraded", "insufficient-evidence") or (number(selection.get("missingSourceSegments")) or 0) > 0
+    return {"status": INSUFFICIENT if any(incomplete(item) for item in manifests) else PASS,
+        "bundles": [{key: item.get(key) for key in ("traceRunId", "cutoffSequence", "flushStatus", "partialBeginning", "missingFiles", "truncatedRows", "files", "selection", "evidenceQuality", "rangeTruncated")} for item in manifests]}
 
 
 def build_health_report(rows: list[dict[str, Any]], *, min_steady_seconds: float = 60, session_id: str | None = None) -> dict[str, Any]:
@@ -408,11 +415,13 @@ def browser_stats_projection(rows: list[dict[str, Any]]) -> dict[str, Any]:
 
 def read_trace(paths: list[Path]) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     rows, seen, malformed, duplicate, files = [], set(), 0, 0, []
-    for path in paths:
-        data = path.read_bytes()
-        files.append({"fileName": path.name, "bytes": len(data), "sha256": hashlib.sha256(data).hexdigest()})
-        for line in data.splitlines():
+    def consume(lines):
+        nonlocal malformed, duplicate
+        for line in lines:
             if not line.strip():
+                continue
+            if len(line) > 65536:
+                malformed += 1
                 continue
             try:
                 row = json.loads(line)
@@ -422,13 +431,30 @@ def read_trace(paths: list[Path]) -> tuple[list[dict[str, Any]], dict[str, Any]]
             if not isinstance(row, dict):
                 malformed += 1
                 continue
-            key = (row.get("traceRunId"), row.get("seq"))
-            if key[1] is not None:
+            sequence = row.get("sourceSequence") or row.get("seq")
+            key = (row.get("traceRunId"), sequence, row.get("event"))
+            if sequence is not None:
                 if key in seen:
                     duplicate += 1
                     continue
                 seen.add(key)
             rows.append(row)
+    for path in paths:
+        data = path.read_bytes()
+        files.append({"fileName": path.name, "bytes": len(data), "sha256": hashlib.sha256(data).hexdigest()})
+        if path.suffix.lower() == ".zip":
+            # 直接读取固定成员，日志与清单共同分析；整个过程保持内存读取。
+            with zipfile.ZipFile(path) as archive:
+                if archive.getinfo("runtime-trace.jsonl").file_size > 129 * 1024 * 1024 or archive.getinfo("manifest.json").file_size > 512 * 1024:
+                    raise ValueError("diagnostic bundle exceeds its byte budget")
+                with archive.open("runtime-trace.jsonl") as trace:
+                    consume(trace)
+                manifest = json.loads(archive.read("manifest.json"))
+                if not isinstance(manifest, dict):
+                    raise ValueError("invalid diagnostic manifest")
+                rows.append({"traceRunId": manifest.get("traceRunId"), "seq": None, "event": "traceExportManifest", "payload": manifest})
+        else:
+            consume(data.splitlines())
     return rows, {"files": files, "malformedRows": malformed, "duplicateRows": duplicate}
 
 

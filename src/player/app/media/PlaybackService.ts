@@ -488,6 +488,7 @@ export class PlaybackService {
     let lastCallbackAt: number | undefined
     let lastPresentedFrames: number | undefined
     let lastMediaTime: number | undefined
+    let lastSourceMediaTime: number | undefined
     let lastRtpTimestamp: number | undefined
     let lastRtpPresentedFrames: number | undefined
     let frameCallbackHandle: number | null = null
@@ -513,16 +514,22 @@ export class PlaybackService {
           observation: { callbackTimeMs: now, receiveTime: metadata.receiveTime, expectedDisplayTime: metadata.expectedDisplayTime, presentationTime: metadata.presentationTime, processingDuration: metadata.processingDuration },
         })
       }
-      const hadPriorMediaTime = lastMediaTime !== undefined
+      const nativeSource = metadata.trackingSource === 'videoFrameCallback'
+      const hadPriorMediaTime = lastSourceMediaTime !== undefined
       const callbackIntervalMs = metadata.newFrame && lastCallbackAt !== undefined ? now - lastCallbackAt : undefined
       if (metadata.newFrame)
         lastCallbackAt = now
       const nextPresentedFrames = metadata.presentedFrames
-      const nativeFramesDelta = lastPresentedFrames !== undefined && nextPresentedFrames !== undefined
-        ? Math.max(0, nextPresentedFrames - lastPresentedFrames)
+      const nativeFramesDelta = nativeSource && lastPresentedFrames !== undefined && nextPresentedFrames !== undefined
+        ? nextPresentedFrames - lastPresentedFrames
         : undefined
-      if (nextPresentedFrames !== undefined)
+      const sourceMediaDeltaSec = nativeSource && lastSourceMediaTime !== undefined && metadata.mediaTime !== undefined
+        ? metadata.mediaTime - lastSourceMediaTime
+        : undefined
+      if (nativeSource) {
         lastPresentedFrames = nextPresentedFrames
+        lastSourceMediaTime = metadata.mediaTime
+      }
       const presentedFramesDelta = metadata.presentedFramesDelta
       const mediaTimeDeltaSec = lastMediaTime !== undefined && metadata.mediaTime !== undefined
         ? metadata.mediaTime - lastMediaTime
@@ -533,13 +540,14 @@ export class PlaybackService {
         ? metadata.expectedDisplayTime - now
         : undefined
       // 源节拍只从原始 metadata 对齐，轮询交付使用独立的统一帧增量。
-      const mediaFpsEstimate = mediaTimeDeltaSec !== undefined && mediaTimeDeltaSec > 0.005 && mediaTimeDeltaSec < 1
-        ? (nativeFramesDelta !== undefined && nativeFramesDelta > 0 ? nativeFramesDelta : 1) / mediaTimeDeltaSec
+      const mediaFpsEstimate = sourceMediaDeltaSec !== undefined && sourceMediaDeltaSec > 0.005 && sourceMediaDeltaSec < 1
+        && nativeFramesDelta !== undefined && nativeFramesDelta > 0
+        ? nativeFramesDelta / sourceMediaDeltaSec
         : undefined
       const rtpTimestamp = metadata.rtpTimestamp
       const validRtp = rtpTimestamp !== undefined && Number.isInteger(rtpTimestamp) && rtpTimestamp >= 0 && rtpTimestamp <= 0xFFFFFFFF
-      const rtpDelta = validRtp && lastRtpTimestamp !== undefined ? (rtpTimestamp - lastRtpTimestamp) >>> 0 : undefined
-      const rtpFramesDelta = nextPresentedFrames !== undefined && lastRtpPresentedFrames !== undefined ? nextPresentedFrames - lastRtpPresentedFrames : undefined
+      const rtpDelta = nativeSource && validRtp && lastRtpTimestamp !== undefined ? (rtpTimestamp - lastRtpTimestamp) >>> 0 : undefined
+      const rtpFramesDelta = nativeSource && nextPresentedFrames !== undefined && lastRtpPresentedFrames !== undefined ? nextPresentedFrames - lastRtpPresentedFrames : undefined
       // 补帧轮询保留原生RTP基线；原生字段缺失时同时清空时间和计数。
       if (metadata.trackingSource === 'videoFrameCallback') {
         lastRtpTimestamp = validRtp ? rtpTimestamp : undefined
@@ -550,7 +558,8 @@ export class PlaybackService {
         ? rtpFramesDelta * 90000 / rtpDelta
         : undefined
       const validFps = (fps: number | undefined) => fps !== undefined && Number.isFinite(fps) && fps >= 10 && fps <= 120
-      const sourceFpsClock = validFps(mediaFpsEstimate) ? 'mediaTime' : validFps(rtpFpsEstimate) ? 'rtpTimestamp' : undefined
+      // 原生RTP与计数同窗优先；mediaTime保留为缺RTP时的匹配后备。
+      const sourceFpsClock = validFps(rtpFpsEstimate) ? 'rtpTimestamp' : validFps(mediaFpsEstimate) ? 'mediaTime' : undefined
       const rawSourceFpsEstimate = sourceFpsClock === 'rtpTimestamp' ? rtpFpsEstimate : mediaFpsEstimate
       const sourceFpsEstimate = rawSourceFpsEstimate !== undefined
         && Number.isFinite(rawSourceFpsEstimate)
@@ -560,16 +569,22 @@ export class PlaybackService {
         : undefined
       let sourceFpsUnavailableReason: PresentedVideoFrameMetadata['sourceFpsUnavailableReason']
       if (sourceFpsEstimate === undefined) {
-        if (metadata.mediaTime === undefined) {
+        if (!nativeSource && metadata.mediaTime !== undefined) {
+          sourceFpsUnavailableReason = 'nonNativeObservation'
+        }
+        else if (metadata.mediaTime === undefined) {
           sourceFpsUnavailableReason = 'mediaTimeMissing'
+        }
+        else if (nativeFramesDelta !== undefined && nativeFramesDelta <= 0) {
+          sourceFpsUnavailableReason = nativeFramesDelta < 0 ? 'nativeCounterReset' : 'nativeCounterUnchanged'
         }
         else if (!hadPriorMediaTime) {
           sourceFpsUnavailableReason = 'noPriorMediaTime'
         }
-        else if (mediaTimeDeltaSec !== undefined && mediaTimeDeltaSec <= 0.005) {
+        else if (sourceMediaDeltaSec !== undefined && sourceMediaDeltaSec <= 0.005) {
           sourceFpsUnavailableReason = 'mediaTimeDeltaTooSmall'
         }
-        else if (mediaTimeDeltaSec !== undefined && mediaTimeDeltaSec >= 1) {
+        else if (sourceMediaDeltaSec !== undefined && sourceMediaDeltaSec >= 1) {
           sourceFpsUnavailableReason = 'mediaTimeDeltaTooLarge'
         }
         else if (rawSourceFpsEstimate !== undefined) {

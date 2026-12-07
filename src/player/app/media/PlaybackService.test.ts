@@ -539,6 +539,39 @@ describe('playback resource ownership', () => {
 })
 
 describe('owned frame observations', () => {
+  it('prefers paired RTP cadence over a distorted media clock and rejects duplicate/reset counters', () => {
+    const { service, emitter, elements, stream } = fixture()
+    const frame = vi.fn()
+    emitter.on('media.videoFramePresented', frame)
+    service.attachVideoStream(stream)
+    const video = elements[0]!
+    video.frame(1000, { mediaTime: 0, presentedFrames: 1, rtpTimestamp: 90000 })
+    video.frame(1017, { mediaTime: 1 / 104, presentedFrames: 2, rtpTimestamp: 91500 })
+    expect(frame.mock.calls[1]![0]).toMatchObject({ sourceFpsEstimate: 60, sourceFpsClock: 'rtpTimestamp' })
+    video.frame(1034, { mediaTime: 2 / 104, presentedFrames: 2, rtpTimestamp: 91500 })
+    expect(frame.mock.calls[2]![0]).toMatchObject({ sourceFpsEstimate: undefined, sourceFpsUnavailableReason: 'nativeCounterUnchanged' })
+    video.frame(1050, { mediaTime: 0, presentedFrames: 0, rtpTimestamp: 0 })
+    expect(frame.mock.calls[3]![0]).toMatchObject({ sourceFpsEstimate: undefined, sourceFpsUnavailableReason: 'nativeCounterReset' })
+    video.frame(1067, { mediaTime: 1 / 60, presentedFrames: 1, rtpTimestamp: 1500 })
+    expect(frame.mock.calls[4]![0]).toMatchObject({ sourceFpsEstimate: 60, sourceFpsClock: 'rtpTimestamp' })
+    service.destroy()
+  })
+
+  it('keeps compatibility progression observable without using it as native source cadence', () => {
+    const { service, emitter, elements, stream } = fixture(true)
+    const frame = vi.fn()
+    emitter.on('media.videoFramePresented', frame)
+    service.attachVideoStream(stream)
+    const now = vi.spyOn(performance, 'now').mockReturnValue(1000)
+    elements[0]!.currentTime = 1
+    elements[0]!.dispatchEvent(new Event('timeupdate'))
+    now.mockReturnValue(1017)
+    elements[0]!.currentTime += 1 / 60
+    elements[0]!.dispatchEvent(new Event('timeupdate'))
+    expect(frame.mock.calls[1]![0]).toMatchObject({ trackingSource: 'timeupdate', newFrame: true, sourceFpsEstimate: undefined, sourceFpsUnavailableReason: 'nonNativeObservation' })
+    service.destroy()
+  })
+
   it('shares polled frames with presentation facts while retaining original RTP metadata and source fps', () => {
     const rafs = new Map<number, FrameRequestCallback>()
     let nextId = 0

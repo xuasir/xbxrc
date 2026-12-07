@@ -314,17 +314,17 @@ describe.each(['webgl2', 'webgl2_sr'] as const)('%s new-frame scheduling', (kind
     h.renderer.destroy()
   })
 
-  it('immediately submits every fresh burst candidate and resumes with the latest frame after a stall', async () => {
+  it('bounds a fresh microburst to two submissions and resumes immediately after a stall', async () => {
     const h = await harness(kind)
     h.frame(0, 1)
     h.frame(1, 2)
     h.frame(2, 3)
     h.raf(100)
-    expect(h.renderer.snapshotResources()).toMatchObject({ realtimeDrawCount: 3, lastDrawSequence: 3, rateLimitDropCount: 0, animationCallbacks: 0 })
+    expect(h.renderer.snapshotResources()).toMatchObject({ realtimeDrawCount: 2, lastDrawSequence: 2, burstDropCount: 1, rateLimitDropCount: 0, animationCallbacks: 0 })
     h.frame(2000, 4)
-    expect(h.renderer.snapshotResources()).toMatchObject({ realtimeDrawCount: 4, lastDrawSequence: 4 })
+    expect(h.renderer.snapshotResources()).toMatchObject({ realtimeDrawCount: 3, lastDrawSequence: 4 })
     h.raf(3000)
-    expect(h.renderer.snapshotResources()?.realtimeDrawCount).toBe(4)
+    expect(h.renderer.snapshotResources()?.realtimeDrawCount).toBe(3)
     h.renderer.destroy()
   })
 

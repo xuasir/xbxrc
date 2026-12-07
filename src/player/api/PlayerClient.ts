@@ -144,6 +144,7 @@ export class PlayerClient {
   }
 
   snapshotAudioBufferTarget() { return this.sessionService.snapshotAudioBufferTarget() }
+  snapshotVideoBufferTarget() { return this.sessionService.snapshotVideoBufferTarget() }
   applyAudioBufferTarget(kind: 'reduce' | 'restore', targetMs = 40) { return this.sessionService.applyAudioBufferTarget(kind, targetMs) }
 
   async waitForIceCandidates(timeoutMs = 4000): Promise<Array<IceCandidateLike>> {

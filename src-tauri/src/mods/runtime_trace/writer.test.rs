@@ -169,6 +169,11 @@ fn failed_write_conservatively_charges_the_entire_row_to_file_budget() {
     std::fs::write(&path, "").unwrap();
     let file = File::open(&path).unwrap();
     let mut writer = TraceWriter {
+        sessions: super::super::session_records::SessionFiles::new(
+            root.clone(),
+            "io-failure-test".into(),
+        )
+        .unwrap(),
         records: super::super::diagnostic_records::RecordFiles::new(
             root.clone(),
             "io-failure-test".into(),

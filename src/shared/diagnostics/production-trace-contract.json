@@ -224,6 +224,22 @@
       "category": "event",
       "intervalMs": 0,
       "maxRowBytes": 1024
+    },
+    {
+      "event": "renderLocalActionPlanned",
+      "dimension": "presentation",
+      "importance": "key",
+      "category": "state",
+      "intervalMs": 0,
+      "maxRowBytes": 1024
+    },
+    {
+      "event": "streamLogStarted",
+      "category": "state",
+      "dimension": "lifecycle",
+      "importance": "essential",
+      "intervalMs": 0,
+      "maxRowBytes": 1024
     }
   ],
   "common": [
@@ -261,7 +277,8 @@
       "visibility",
       "expectedFps",
       "collection",
-      "audio"
+      "audio",
+      "projection"
     ],
     "playbackObservationManifest": [
       "reason",
@@ -323,7 +340,10 @@
       "freezeCount",
       "framesDropped",
       "callbackGapMs",
-      "generationReset"
+      "generationReset",
+      "submitAgeObservedAtMs",
+      "snapshotAgeMs",
+      "mediaAge"
     ],
     "inputUiHealthObserved": [
       "scope",
@@ -343,7 +363,9 @@
       "intervalMs",
       "coalesced",
       "directions",
-      "sampleAgeMs"
+      "sampleAgeMs",
+      "pollWindow",
+      "projection"
     ],
     "inputUiInteractionObserved": [
       "operationId",
@@ -474,7 +496,8 @@
       "timingScope",
       "rendererFrameSource",
       "sampleAgeMs",
-      "execution"
+      "execution",
+      "projection"
     ],
     "resolutionFeedbackObserved": [
       "mode",
@@ -598,6 +621,17 @@
       "reason",
       "channelGeneration",
       "clock"
+    ],
+    "renderLocalActionPlanned": [
+      "reason",
+      "fallback",
+      "sampleId",
+      "rendererGeneration",
+      "evidence"
+    ],
+    "streamLogStarted": [
+      "generation",
+      "targetType"
     ]
   },
   "children": {
@@ -714,7 +748,9 @@
       "duplicateDrawCount",
       "screenPresentState",
       "decodedSupply",
-      "captureReadback"
+      "captureReadback",
+      "submitAgeObservedAtMs",
+      "snapshotAgeMs"
     ],
     "timing": [
       "duration",
@@ -862,7 +898,8 @@
       "read",
       "delivered",
       "readerOverwrites",
-      "staleDrops"
+      "staleDrops",
+      "burstDrops"
     ],
     "totals": [
       "received",
@@ -888,7 +925,8 @@
       "read",
       "delivered",
       "readerOverwrites",
-      "staleDrops"
+      "staleDrops",
+      "burstDrops"
     ],
     "coverage": [
       "expectedSamples",
@@ -931,7 +969,12 @@
       "payloadFailed",
       "producerRowOversized",
       "ackMissing",
-      "backendSampleAgeMs"
+      "backendSampleAgeMs",
+      "submittedBytes",
+      "ackWaitMaxMs",
+      "constructionCpuTotalMs",
+      "constructionCpuMaxMs",
+      "batchSendCpuMaxMs"
     ],
     "backend": [
       "writtenRows",
@@ -990,7 +1033,8 @@
       "rendererExecutionMode",
       "sourceCadenceState",
       "observedSourceFps",
-      "sourceFpsClock"
+      "sourceFpsClock",
+      "videoBufferTarget"
     ],
     "cadence": [
       "collectionMs",
@@ -1311,7 +1355,12 @@
       "ackRoundTripMaxMs",
       "ackDeliveryP95Ms",
       "ackDeliveryMaxMs",
-      "workerObservationAgeMs"
+      "workerObservationAgeMs",
+      "frameTimestampUs",
+      "frameDurationUs",
+      "budgetQualification",
+      "mediaAge",
+      "mediaAgeDrops"
     ],
     "supplyClock": [
       "state",
@@ -1329,7 +1378,10 @@
       "count",
       "suppressed",
       "taskState",
-      "lastAnomaly"
+      "lastAnomaly",
+      "selection",
+      "mainThread",
+      "detailsCompacted"
     ],
     "lastAnomaly": [
       "sequence",
@@ -1339,7 +1391,11 @@
       "times",
       "offsetMs",
       "uncertaintyMs",
-      "longTasks"
+      "longTasks",
+      "severityMs",
+      "windowStartMs",
+      "windowEndMs",
+      "closed"
     ],
     "longTasks": [
       "atMs",
@@ -1499,6 +1555,49 @@
       "maxSampleGapMs",
       "concealedRatio",
       "maxConcealedRatio"
+    ],
+    "mediaAge": [
+      "state",
+      "lowerBoundMs",
+      "observedAtMs",
+      "catchup"
+    ],
+    "budgetQualification": [
+      "source",
+      "samples",
+      "qualified"
+    ],
+    "pollWindow": [
+      "startedAtMs",
+      "endedAtMs",
+      "firstSequence",
+      "lastSequence"
+    ],
+    "evidence": [
+      "domain",
+      "sampleId",
+      "observedAtMs",
+      "coverageMs",
+      "sustainedMs"
+    ],
+    "mainThread": [
+      "readerScope",
+      "observedAtEpochMs",
+      "taskState",
+      "dispatchSamples",
+      "dispatchSpanMs",
+      "dispatchMaxMs",
+      "dispatchLowerBoundMs",
+      "uncertaintyMs",
+      "longTaskCount",
+      "longTaskOverlapMs",
+      "longTasks"
+    ],
+    "videoBufferTarget": [
+      "supported",
+      "status",
+      "targetMs",
+      "requestedTargetMs"
     ]
   },
   "enums": [
@@ -1940,6 +2039,21 @@
     "retryCooldown",
     "healthyQualification",
     "bufferWithinRange",
-    "hintRequested"
+    "hintRequested",
+    "compact",
+    "relative",
+    "warming",
+    "duration",
+    "gpuCompletionLimited",
+    "rendererDeadlineExceeded",
+    "gpuCompletionDeadlineExceeded",
+    "sustainedFrameDeliveryDeficit",
+    "sustainedRendererPressure",
+    "windowPeak",
+    "firstAnomaly",
+    "expected-presentation-proxy",
+    "nonNativeObservation",
+    "nativeCounterUnchanged",
+    "nativeCounterReset"
   ]
 }

@@ -1,0 +1,55 @@
+vitest-complete.log
+
+ RUN  v4.1.4 /Users/guo.xu/Documents/code/games/xbxrc
+
+
+ Test Files  18 passed (18)
+      Tests  259 passed (259)
+   Start at  10:14:08
+   Duration  1.58s (transform 1.32s, setup 0ms, import 2.01s, tests 3.08s, environment 5ms)
+
+
+
+python.log
+................
+----------------------------------------------------------------------
+Ran 16 tests in 0.119s
+
+OK
+
+
+rust-contract-complete.log
+   Compiling xbxrc v0.1.0 (/Users/guo.xu/Documents/code/games/xbxrc/src-tauri)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 14.90s
+     Running unittests src/lib.rs (target/browser/debug/deps/xbxrc_lib-88e7688934954e23)
+
+running 1 test
+test mods::runtime_trace::trace_contract::tests::shared_fixture_and_descriptors_match_the_frontend_contract ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 205 filtered out; finished in 0.01s
+
+
+
+lint-complete.log
+$ eslint src --fix
+
+
+typecheck-complete.log
+$ vue-tsc --noEmit
+
+
+production-cost-isolated.log
+
+ RUN  v4.1.4 /Users/guo.xu/Documents/code/games/xbxrc
+
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  10:15:40
+   Duration  927ms (transform 88ms, setup 0ms, import 105ms, tests 730ms, environment 0ms)
+
+
+
+replay.log
+{"status":"PASS","cases":["burst","mediaCatchup","deadline","gpu","production","historicalQualification"],"supplyRecords":90,"maxSupplyBytes":1968,"compactHealthBytes":3871}
+

@@ -24,16 +24,18 @@ export function recordStreamTrace(producerId: 'input' | 'execution' | 'runtimeHo
     producer.noteDrop(params.importance === 'essential')
     return Promise.resolve(undefined)
   }
+  const startedAtMs = performance.now()
   try {
     const record = profile === 'production' && params.payload && typeof params.payload === 'object' && !Array.isArray(params.payload)
       ? { ...params, payload: projectProductionTracePayload(params.event, params.payload as Record<string, unknown>) }
       : params
     const serialized = JSON.stringify(record)
     const bytes = encoder.encode(serialized).byteLength
-    return producer.enqueue(record, bytes, producerId !== 'input' || params.importance === 'essential', serialized) ?? Promise.resolve(undefined)
+    return producer.enqueue(record, bytes, producerId === 'execution' || params.importance === 'essential', serialized) ?? Promise.resolve(undefined)
   }
   catch {
     producer.noteDrop(params.importance === 'essential')
     return Promise.resolve(undefined)
   }
+  finally { producer.noteConstruction(performance.now() - startedAtMs) }
 }

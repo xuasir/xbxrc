@@ -165,6 +165,8 @@ const {
   openSheet,
   closeSheet,
 } = pageActions
+// 手柄导航或按键输出期间保持快捷区可见，完成后重新开始隐藏计时。
+const shouldShowQuickActions = computed(() => shouldShowChrome.value || quickActionsActive.value)
 const showBusyOverlay = computed(() => overlayState.value === 'loading' || (!pageHasError.value && (execution.closing.value || operations.pending.exit || operations.pending.powerOff)))
 
 const diagnosticGroup = ref<StreamDiagnosticGroup | null>(null)
@@ -578,6 +580,7 @@ async function engageQuickActions(focusXbox = false): Promise<void> {
     return
   // 先接住 UI 输入，再关闭菜单，保持按键归属连续。
   quickActionsActive.value = true
+  revealChrome()
   void streamInputRouteController.captureUiInput('quickActions')
   closeSheet('menu')
   if (focusXbox) {
@@ -599,6 +602,7 @@ function releaseQuickActions(event?: Event): void {
 
 function completeQuickAction(): void {
   quickActionsActive.value = false
+  revealChrome()
   void streamInputRouteController.releaseUiInput('quickActions-close')
   void moveStreamSpatialNavFocusToPostOverlaySink()
 }
@@ -743,8 +747,7 @@ async function disconnectStream(options?: { navigateBack?: boolean, reason?: str
 async function handleFailedSheetAction(id = 'stream.failure.exit'): Promise<void> {
   revealChrome()
   if (id === 'stream.failure.exportTrace') {
-    const issueId = pageFailure.value?.error.diagnosticIssueId
-    await operations.run('traceExport', current => exportStreamRuntimeTrace(() => !pageDisposed && current(), issueId ? { issueId } : {}))
+    await operations.run('traceExport', current => exportStreamRuntimeTrace(() => !pageDisposed && current()))
     return
   }
   if (id === 'stream.failure.powerOff') {
@@ -1136,11 +1139,17 @@ async function handleDiagnosticsMenuAction(id: string): Promise<void> {
         aria-hidden="true"
       />
       <div id="stream-page-video" class="stream-page__video" />
-      <div class="stream-page__quick-actions" role="group" :aria-label="t('streamPage.quickActions.navigate')">
-        <StreamXboxButton :id="SPATIAL_NAV_NODE_IDS.streamPage.xbox" :label="t('streamPage.quickActions.xbox')" :disabled="!ability.canPressNexus.value || execution.closing.value" @engage="engageQuickActions()" @short-press="pressXbox()" @long-press="pressXbox(true)" />
-        <SpatialNavIconButton :id="SPATIAL_NAV_NODE_IDS.streamPage.screenshot" class="stream-page__chrome" :label="t(screenshotBusy ? 'streamPage.quickActions.saving' : 'streamPage.quickActions.screenshot')" :title="t('streamPage.quickActions.screenshot')" :round="true" :disabled="!isConnected || !execution.hasPresentedFrame.value || execution.closing.value" :busy="screenshotBusy" @click="saveScreenshot">
+      <div
+        class="stream-page__quick-actions"
+        :class="{ 'stream-page__quick-actions--hidden': !shouldShowQuickActions }"
+        role="group"
+        :aria-label="t('streamPage.quickActions.navigate')"
+        :aria-hidden="!shouldShowQuickActions"
+      >
+        <SpatialNavIconButton :id="SPATIAL_NAV_NODE_IDS.streamPage.screenshot" class="stream-page__chrome" :label="t(screenshotBusy ? 'streamPage.quickActions.saving' : 'streamPage.quickActions.screenshot')" :title="t('streamPage.quickActions.screenshot')" :round="true" :disabled="!shouldShowQuickActions || !isConnected || !execution.hasPresentedFrame.value || execution.closing.value" :busy="screenshotBusy" @click="saveScreenshot">
           <svg class="stream-page__capture-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h4l2-2h4l2 2h4v14H4Z" /><circle cx="12" cy="13" r="4" /></svg>
         </SpatialNavIconButton>
+        <StreamXboxButton :id="SPATIAL_NAV_NODE_IDS.streamPage.xbox" :label="t('streamPage.quickActions.xbox')" :disabled="!shouldShowQuickActions || !ability.canPressNexus.value || execution.closing.value" @engage="engageQuickActions()" @short-press="pressXbox()" @long-press="pressXbox(true)" />
       </div>
       <p v-if="screenshotMessage" class="stream-page__capture-notice" :class="{ 'is-error': screenshotError }" :role="screenshotError ? 'alert' : 'status'">
         {{ screenshotMessage }}
@@ -1343,7 +1352,38 @@ async function handleDiagnosticsMenuAction(id: string): Promise<void> {
 <style scoped src="../components/stream/stream-menu-chrome.css"></style>
 
 <style scoped>
-.stream-page__quick-actions { position:absolute; top:max(24px, env(safe-area-inset-top)); right:max(24px, env(safe-area-inset-right)); z-index:var(--z-stream-chrome); display:flex; align-items:center; gap:var(--space-12); }
+.stream-page__quick-actions {
+  position: absolute;
+  top: max(24px, env(safe-area-inset-top));
+  right: max(24px, env(safe-area-inset-right));
+  z-index: var(--z-stream-chrome);
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  transition: opacity 0.3s ease, transform 0.3s ease, visibility 0.3s;
+}
+.stream-page__quick-actions--hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateX(20px) scale(0.9);
+}
+.stream-page__quick-actions :deep(.stream-page__chrome) {
+  background: color-mix(in srgb, var(--ui-surface-overlay) 12%, transparent);
+  border-color: color-mix(in srgb, var(--ui-border-hover) 24%, transparent);
+  box-shadow: none;
+}
+.stream-page__quick-actions :deep(.stream-page__chrome:hover:not(:disabled)),
+.stream-page__quick-actions :deep(.stream-page__chrome[data-focused='true']) {
+  background: color-mix(in srgb, var(--ui-surface-overlay) 24%, transparent);
+  border-color: var(--ui-border-focus);
+}
+.stream-page__quick-actions :deep(.stream-page__chrome[data-focused='true']) {
+  box-shadow: var(--shadow-xbox-focus);
+}
+.stream-page__quick-actions--hidden :deep(.stream-page__chrome) {
+  pointer-events: none;
+}
 .stream-page__capture-icon { width:var(--ui-size-icon-lg); height:var(--ui-size-icon-lg); }
 .stream-page__capture-notice { color:var(--color-text-primary); background:var(--ui-surface-overlay); border:1px solid var(--ui-border-hover); border-radius:var(--ui-radius-md); padding:var(--space-8) var(--space-12); font-size:var(--ui-text-body-sm); }
 .stream-page__capture-notice { position:absolute; right:24px; top:132px; z-index:var(--z-stream-chrome); max-width:min(400px, calc(100vw - 48px)); }

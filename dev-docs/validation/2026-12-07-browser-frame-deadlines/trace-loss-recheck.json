@@ -1,0 +1,151 @@
+{
+  "status": "PASS",
+  "qualification": "loss gate recheck; PASS without counters is capability-limited and gives no clean-loss proof",
+  "results": [
+    {
+      "id": "1796570346986",
+      "status": "INSUFFICIENT_EVIDENCE",
+      "producerMaxCounters": {
+        "dropped": 1854.0,
+        "droppedEssential": 0,
+        "ipcFailed": 0,
+        "ipcTimedOut": 0,
+        "producerRowOversized": 1854.0,
+        "payloadFailed": 0,
+        "ackMissing": 0,
+        "coalesced": 0,
+        "profileFiltered": 13022.0,
+        "queueFull": 0,
+        "rowOversized": 0,
+        "writerUnavailable": 0
+      },
+      "backendMaxCounters": {
+        "essentialDropped": 0,
+        "keyDropped": 0,
+        "debugDropped": 0,
+        "rawDropped": 0,
+        "ioDropped": 0,
+        "ioFailures": 0,
+        "oversizedDropped": 0
+      },
+      "counterScope": "maxObservedCumulativeWithinRun",
+      "producerCounterEvidence": true
+    },
+    {
+      "id": "1796571320277",
+      "status": "INSUFFICIENT_EVIDENCE",
+      "producerMaxCounters": {
+        "dropped": 896.0,
+        "droppedEssential": 0,
+        "ipcFailed": 0,
+        "ipcTimedOut": 0,
+        "producerRowOversized": 896.0,
+        "payloadFailed": 0,
+        "ackMissing": 0,
+        "coalesced": 0,
+        "profileFiltered": 6272.0,
+        "queueFull": 0,
+        "rowOversized": 0,
+        "writerUnavailable": 0
+      },
+      "backendMaxCounters": {
+        "essentialDropped": 0,
+        "keyDropped": 0,
+        "debugDropped": 0,
+        "rawDropped": 0,
+        "ioDropped": 0,
+        "ioFailures": 0,
+        "oversizedDropped": 0
+      },
+      "counterScope": "maxObservedCumulativeWithinRun",
+      "producerCounterEvidence": true
+    },
+    {
+      "id": "1796571464503",
+      "status": "INSUFFICIENT_EVIDENCE",
+      "producerMaxCounters": {
+        "dropped": 916.0,
+        "droppedEssential": 0,
+        "ipcFailed": 0,
+        "ipcTimedOut": 0,
+        "producerRowOversized": 916.0,
+        "payloadFailed": 0,
+        "ackMissing": 0,
+        "coalesced": 0,
+        "profileFiltered": 0,
+        "queueFull": 0,
+        "rowOversized": 0,
+        "writerUnavailable": 0
+      },
+      "backendMaxCounters": {
+        "essentialDropped": 0,
+        "keyDropped": 0,
+        "debugDropped": 0,
+        "rawDropped": 0,
+        "ioDropped": 0,
+        "ioFailures": 0,
+        "oversizedDropped": 0
+      },
+      "counterScope": "maxObservedCumulativeWithinRun",
+      "producerCounterEvidence": true
+    },
+    {
+      "id": "1796571929237",
+      "status": "PASS",
+      "producerMaxCounters": {
+        "dropped": 0,
+        "droppedEssential": 0,
+        "ipcFailed": 0,
+        "ipcTimedOut": 0,
+        "producerRowOversized": 0,
+        "payloadFailed": 0,
+        "ackMissing": 0,
+        "coalesced": 0,
+        "profileFiltered": 0,
+        "queueFull": 0,
+        "rowOversized": 0,
+        "writerUnavailable": 0
+      },
+      "backendMaxCounters": {
+        "essentialDropped": 0,
+        "keyDropped": 0,
+        "debugDropped": 0,
+        "rawDropped": 0,
+        "ioDropped": 0,
+        "ioFailures": 0,
+        "oversizedDropped": 0
+      },
+      "counterScope": "maxObservedCumulativeWithinRun",
+      "producerCounterEvidence": false
+    },
+    {
+      "id": "1796572335639",
+      "status": "INSUFFICIENT_EVIDENCE",
+      "producerMaxCounters": {
+        "dropped": 1812.0,
+        "droppedEssential": 0,
+        "ipcFailed": 0,
+        "ipcTimedOut": 0,
+        "producerRowOversized": 1812.0,
+        "payloadFailed": 0,
+        "ackMissing": 0,
+        "coalesced": 0,
+        "profileFiltered": 6288.0,
+        "queueFull": 0,
+        "rowOversized": 0,
+        "writerUnavailable": 0
+      },
+      "backendMaxCounters": {
+        "essentialDropped": 0,
+        "keyDropped": 0,
+        "debugDropped": 0,
+        "rawDropped": 0,
+        "ioDropped": 0,
+        "ioFailures": 0,
+        "oversizedDropped": 0
+      },
+      "counterScope": "maxObservedCumulativeWithinRun",
+      "producerCounterEvidence": true
+    }
+  ]
+}

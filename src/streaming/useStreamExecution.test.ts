@@ -183,6 +183,7 @@ describe('stream execution resource lifecycle', () => {
     harness.mount[0]()
     await flush()
     await vm.actions.disconnectStream({ reason: 'menuActionExit' })
+    expect(harness.trace.mock.calls[0]?.[0]).toMatchObject({ event: 'streamLogStarted', sessionId: null, payload: { targetType: 'home' } })
     const finalRecord = harness.trace.mock.calls.findIndex(([params]) => (params as any).event === 'executionCleanupObserved')
     const cleanupRecords = harness.trace.mock.calls.filter(([params]) => (params as any).event === 'cleanupFinished')
     expect(cleanupRecords).toHaveLength(4)

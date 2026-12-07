@@ -1,0 +1,286 @@
+## tests.txt
+
+
+ RUN  v4.1.4 /Users/guo.xu/Documents/code/games/xbxrc
+
+ ❯ src/streaming/runtime/browser-playback-supply-evidence.test.ts (4 tests | 1 failed) 23ms
+     × retains Main task fields in actual production JSONL under sustained one-minute peak budgets 16ms
+ ❯ src/player/infra/render/render-worker-host.test.ts (5 tests | 1 failed) 12ms
+     × records calibrated snapshot entry before JSON work and isolates render epochs 7ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/streaming/runtime/browser-playback-supply-evidence.test.ts > production supply peak publication > retains Main task fields in actual production JSONL under sustained one-minute peak budgets
+AssertionError: expected { clockDomain: 'monotonic', …(10) } to match object { decodedSupply: { …(1) } }
+(18 matching properties omitted from actual)
+
+- Expected
++ Received
+
+@@ -11,10 +11,14 @@
+          "longTasks": [
+            {
+              "atMs": 1794285000001,
+              "durationMs": 95.12,
+            },
++           {
++             "atMs": 1794285000098,
++             "durationMs": 100.11,
++           },
+          ],
+          "readerScope": "main-thread",
+          "taskState": "observing",
+        },
+        "selection": "windowPeak",
+
+ ❯ src/streaming/runtime/browser-playback-supply-evidence.test.ts:110:35
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/player/infra/render/render-worker-host.test.ts > main render Worker facade > records calibrated snapshot entry before JSON work and isolates render epochs
+TypeError: Cannot read properties of undefined (reading 'diagnostics')
+ ❯ src/player/infra/render/render-worker-host.test.ts:138:39
+    136|     expect(f.host.snapshotResources().decodedFrameSupply!.diagnostics!…
+    137|     await f.close()
+    138|     expect(f.host.snapshotResources().decodedFrameSupply!.diagnostics!…
+       |                                       ^
+    139|   })
+    140|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed | 5 passed (7)
+      Tests  2 failed | 31 passed (33)
+   Start at  11:23:37
+   Duration  375ms (transform 657ms, setup 0ms, import 778ms, tests 198ms, environment 1ms)
+
+
+## typecheck.txt
+
+$ vue-tsc --noEmit
+src/player/infra/render/render-worker-host.test.ts(129,23): error TS2352: Conversion of type '{ decodedFrameSupply: { diagnostics: { count: number; suppressed: number; taskState: "unavailable"; samples: { sequence: number; atMs: number; startup: false; reasons: string[]; times: number[]; longTasks: never[]; }[]; }; }; ... 38 more ...; execution?: RenderExecutionObservation; }' to type 'RendererResources' may be a mistake because neither type sufficiently overlaps with the other. If this was intentional, convert the expression to 'unknown' first.
+  Types of property 'decodedFrameSupply' are incompatible.
+    Type '{ diagnostics: { count: number; suppressed: number; taskState: "unavailable"; samples: { sequence: number; atMs: number; startup: false; reasons: string[]; times: number[]; longTasks: never[]; }[]; }; }' is missing the following properties from type 'DecodedFrameSupplyObservation': schemaVersion, clockDomain, observedAtMs, receivedMessages, and 9 more.
+[ELIFECYCLE] Command failed with exit code 2.
+
+## lint.txt
+
+$ eslint src --fix
+
+/Users/guo.xu/Documents/code/games/xbxrc/src/streaming/runtime/browser-playback-supply-evidence.test.ts
+  37:90  error  This line has 2 statements. Maximum allowed is 1  style/max-statements-per-line
+
+✖ 1 problem (1 error, 0 warnings)
+
+[ELIFECYCLE] Command failed with exit code 1.
+
+## lint-final.txt
+
+$ eslint src --fix
+
+## rust-contract.txt
+
+   Compiling xbxrc v0.1.0 (/Users/guo.xu/Documents/code/games/xbxrc/src-tauri)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 15.55s
+     Running unittests src/lib.rs (target/browser/debug/deps/xbxrc_lib-88e7688934954e23)
+
+running 1 test
+test mods::runtime_trace::trace_contract::tests::shared_fixture_and_descriptors_match_the_frontend_contract ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 205 filtered out; finished in 0.01s
+
+
+## tests-final.txt
+
+
+ RUN  v4.1.4 /Users/guo.xu/Documents/code/games/xbxrc
+
+
+ Test Files  2 passed (2)
+      Tests  9 passed (9)
+   Start at  11:25:22
+   Duration  257ms (transform 213ms, setup 0ms, import 265ms, tests 27ms, environment 0ms)
+
+
+## typecheck-final.txt
+
+$ vue-tsc --noEmit
+
+## replay-output.txt
+
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Values have same structure but are not reference-equal:
+
+[
+  200,
+  200,
+  200,
+  200
+]
+
+    at file:///Users/guo.xu/Documents/code/games/xbxrc/dev-docs/validation/2026-12-07-livetime-main-peak-evidence/replay.mjs:93:8
+    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)
+    at async node:internal/modules/esm/loader:647:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: [ 200, 200, 200, 200 ],
+  expected: [ 200, 200, 200, 200 ],
+  operator: 'deepStrictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.21.0
+
+## replay-final.txt
+
+{"status":"PASS","bounds":{"firstSamples":4,"peakSamples":4,"mainDispatchSamples":64,"mainTasks":16},"mainCost":{"cloning":{"iterations":10000,"meanMs":0.0046829670000000535,"p95Ms":0.014624999999995225,"p99Ms":0.017917000000011285,"maxMs":1.3863330000000076},"receive":{"iterations":10000,"meanMs":0.0036748170000002176,"p95Ms":0.010458000000028278,"p99Ms":0.010916000000008808,"maxMs":0.10316599999998743},"consumption":{"iterations":10000,"meanMs":0.011342100399999925,"p95Ms":0.014583000000016,"p99Ms":0.015332999999998265,"maxMs":0.11000000000001364},"frameDiagnosticSnapshot":{"iterations":10000,"meanMs":0.003057851199999959,"p95Ms":0.0032500000000368345,"p99Ms":0.0036670000000071923,"maxMs":0.119041999999979},"synchronousMsPerSecond":0.08517442280000184}}
+
+## budget-final.txt
+
+
+ RUN  v4.1.4 /Users/guo.xu/Documents/code/games/xbxrc
+
+ ❯ src/streaming/runtime/browser-playback-supply-evidence.test.ts (5 tests | 1 failed) 22ms
+     × compacts rich task and GPU details while preserving the peak and Main qualification 6ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/streaming/runtime/browser-playback-supply-evidence.test.ts > production supply peak publication > compacts rich task and GPU details while preserving the peak and Main qualification
+TypeError: Cannot read properties of undefined (reading 'p99Ms')
+ ❯ compactSample src/streaming/runtime/browser-playback-trace.ts:207:48
+    205|       uploadMs: measured(stats.renderUploadDurationMsAvg),
+    206|       drawMs: measured(stats.renderDrawDurationMsAvg),
+    207|       gpuMs: measured(stats.rendererGpuTiming?.duration.p99Ms),
+       |                                                ^
+    208|       submitAgeMs: measured(stats.rendererSubmitAgeMs),
+    209|       submitAgeObservedAtMs: measured(stats.rendererSubmitAgeObservedA…
+ ❯ Object.observe src/streaming/runtime/browser-playback-trace.ts:309:20
+ ❯ src/streaming/runtime/browser-playback-supply-evidence.test.ts:62:13
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 4 passed (5)
+   Start at  11:27:45
+   Duration  223ms (transform 91ms, setup 0ms, import 105ms, tests 22ms, environment 0ms)
+
+
+## budget-repaired.txt
+
+
+ RUN  v4.1.4 /Users/guo.xu/Documents/code/games/xbxrc
+
+ ❯ src/streaming/runtime/browser-playback-supply-evidence.test.ts (5 tests | 1 failed) 24ms
+     × compacts rich task and GPU details while preserving the peak and Main qualification 9ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/streaming/runtime/browser-playback-supply-evidence.test.ts > production supply peak publication > compacts rich task and GPU details while preserving the peak and Main qualification
+AssertionError: expected { clockDomain: 'monotonic', …(10) } to match object { decodedSupply: { …(1) } }
+(33 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+    "decodedSupply": {
+      "diagnostics": {
+-       "detailsCompacted": true,
+        "lastAnomaly": {
+          "sequence": 110000,
+          "severityMs": 254.12,
+        },
+        "mainThread": {
+          "dispatchLowerBoundMs": 251.74,
+          "longTaskCount": 2,
+-         "longTasks": [],
++         "longTasks": [
++           {
++             "atMs": 1794285000001,
++             "durationMs": 95.12,
++           },
++           {
++             "atMs": 1794285000098,
++             "durationMs": 100.11,
++           },
++         ],
+        },
+      },
+    },
+  }
+
+ ❯ src/streaming/runtime/browser-playback-supply-evidence.test.ts:65:28
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 4 passed (5)
+   Start at  11:28:08
+   Duration  207ms (transform 81ms, setup 0ms, import 95ms, tests 24ms, environment 0ms)
+
+
+## budget-passed.txt
+
+
+ RUN  v4.1.4 /Users/guo.xu/Documents/code/games/xbxrc
+
+
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+   Start at  11:28:37
+   Duration  200ms (transform 81ms, setup 0ms, import 95ms, tests 19ms, environment 0ms)
+
+
+## typecheck-complete.txt
+
+$ vue-tsc --noEmit
+
+## lint-complete.txt
+
+$ eslint src --fix
+
+/Users/guo.xu/Documents/code/games/xbxrc/src/streaming/runtime/browser-playback-supply-evidence.test.ts
+  57:62   error  This number literal will lose precision at runtime  no-loss-of-precision
+  57:123  error  This number literal will lose precision at runtime  no-loss-of-precision
+
+✖ 2 problems (2 errors, 0 warnings)
+
+[ELIFECYCLE] Command failed with exit code 1.
+
+## ending-final.txt
+
+
+ RUN  v4.1.4 /Users/guo.xu/Documents/code/games/xbxrc
+
+
+ Test Files  2 passed (2)
+      Tests  16 passed (16)
+   Start at  11:29:25
+   Duration  301ms (transform 125ms, setup 0ms, import 159ms, tests 161ms, environment 0ms)
+
+
+## lint-accepted.txt
+
+$ eslint src --fix
+
+## budget-accepted.txt
+
+
+ RUN  v4.1.4 /Users/guo.xu/Documents/code/games/xbxrc
+
+
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+   Start at  11:30:07
+   Duration  215ms (transform 90ms, setup 0ms, import 105ms, tests 20ms, environment 0ms)
+
+

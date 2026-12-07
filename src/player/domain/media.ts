@@ -20,6 +20,28 @@ export interface FrameSupplyAnomaly {
   times: number[]
   offsetMs?: number
   uncertaintyMs?: number
+  severityMs?: number
+  mainThread?: MainThreadSupplyObservation
+}
+
+export interface MainThreadSupplyObservation {
+  readerScope: 'main-thread' | 'worker'
+  observedAtEpochMs: number
+  taskState: 'unavailable' | 'observing' | 'failed' | 'stopped'
+  dispatchSamples: number
+  dispatchSpanMs?: number
+  dispatchMaxMs?: number
+  dispatchLowerBoundMs?: number
+  uncertaintyMs?: number
+  longTaskCount: number
+  longTaskOverlapMs: number
+  longTasks: Array<{ atMs: number, durationMs: number }>
+}
+
+export interface FrameSupplyPeak extends FrameSupplyAnomaly {
+  windowStartMs: number
+  windowEndMs: number
+  closed: boolean
 }
 
 export interface FrameSupplyDiagnosticsObservation {
@@ -27,6 +49,7 @@ export interface FrameSupplyDiagnosticsObservation {
   suppressed: number
   taskState: 'unavailable' | 'observing' | 'failed' | 'stopped'
   samples: Array<FrameSupplyAnomaly & { longTasks: Array<{ atMs: number, durationMs: number }> }>
+  peaks?: Array<FrameSupplyPeak & { longTasks: Array<{ atMs: number, durationMs: number }> }>
 }
 
 export interface RendererTiming {
@@ -54,6 +77,11 @@ export interface DecodedFrameSupplyObservation {
   diagnostics?: FrameSupplyDiagnosticsObservation
   ackDeliveryStatus?: 'valid' | 'uncertaintyClamped' | 'uncalibrated' | 'invalid'
   framePixelFormat?: VideoPixelFormat | null
+  frameTimestampUs?: number
+  frameDurationUs?: number | null
+  budgetQualification?: { source: 'timestamp' | 'duration' | 'unknown', samples: number, qualified: boolean }
+  mediaAge?: { state: 'unknown' | 'warming' | 'relative', lowerBoundMs?: number, catchup?: boolean, timestampUs?: number, observedAtMs: number }
+  mediaAgeDropCount?: number
   deliveryBudgetMs: number
   workerReadFrames: number
   workerSentFrames: number
@@ -97,6 +125,9 @@ export type VideoFrameTrackingSource = 'videoFrameCallback' | 'animationFrame' |
 
 export type VideoFrameSourceFpsUnavailableReason
   = | 'mediaTimeMissing'
+    | 'nonNativeObservation'
+    | 'nativeCounterUnchanged'
+    | 'nativeCounterReset'
     | 'noPriorMediaTime'
     | 'mediaTimeDeltaTooSmall'
     | 'mediaTimeDeltaTooLarge'
@@ -406,6 +437,7 @@ export interface BrowserPlaybackStats {
   renderUploadDurationMsAvg?: number
   renderSubmitDurationMsAvg?: number
   rendererTiming?: RendererTiming
+  rendererBurstDropCount?: number
   rendererGpuTiming?: RendererGpuTiming
   renderActualOutputWidth?: number
   renderActualOutputHeight?: number
@@ -527,7 +559,7 @@ export interface StreamStats extends BrowserPlaybackStats {
   renderFrameSourceFrameIntervalMs?: number
   renderFrameSourceFpsUnavailableReason?: VideoFrameSourceFpsUnavailableReason
   renderDroppedLikeStreak?: number
-  renderCause?: 'decodeBackpressure' | 'frameDeliveryLimited' | 'renderStarvation' | 'renderStable' | 'unknown'
+  renderCause?: 'decodeBackpressure' | 'frameDeliveryLimited' | 'renderStarvation' | 'gpuCompletionLimited' | 'renderStable' | 'unknown'
   displayDegradeLevel?: 'displayL0' | 'displayL1' | 'displayL2'
   renderDecisionDigest?: string
   senderPolicyCause?: 'networkCongestion' | 'decodeBackpressure' | 'controlChannelUnhealthy' | 'none'

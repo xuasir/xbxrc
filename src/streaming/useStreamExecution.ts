@@ -488,6 +488,7 @@ export function useStreamExecution(options: UseStreamExecutionOptions) {
     playbackPreferenceScope = playPreferences.load()
     recordedPlayback = false
     const attemptId = createStartupAttemptId()
+    void recordExecutionTraceEvent('streamLogStarted', { generation, targetType: routeState.targetType.value }, null)
     const active = () => !disposed && !closing.value && generation === executionGeneration
     try {
       disableSessionHealthReporting()

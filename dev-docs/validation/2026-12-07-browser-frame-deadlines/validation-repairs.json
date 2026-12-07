@@ -1,0 +1,35 @@
+{
+  "status": "resolved",
+  "testFixtureClock": {
+    "finding": "deadline fixture omitted statsSampledAtMs",
+    "repair": "explicit sampled clock; runtime qualification retained"
+  },
+  "typeProjection": {
+    "finding": "new supply/cause/input clock types incomplete",
+    "repair": "source qualification typed; input sink and public stream cause interfaces updated"
+  },
+  "rendererBurstContract": {
+    "finding": "two legacy renderer assertions required all burst candidates",
+    "repair": "two-frame allowance and immediate normal resume verified for webgl2 and webgl2_sr"
+  },
+  "inputClockBudget": {
+    "finding": "full clock model retained 480/1800 rows; producer-only compaction retained 1711/1800",
+    "repair": "compact before row and input minute quotas; final1800/1800 with clocks and result counters"
+  },
+  "matureHealthPrecision": {
+    "finding": "historical mature compact payload3897B exceeded producer params budget3840B",
+    "repair": "retain tail summaries and full completion clocks; round millisecond values to0.01ms; ratio precision retained; final writer row3871B"
+  },
+  "isolatedCost": {
+    "concurrentP95Ms": 0.567209,
+    "isolatedP95Ms": 0.2855,
+    "gateMs": 0.5,
+    "result": "PASS"
+  },
+  "methodCorrections": [
+    "reuse prior facts bundles key",
+    "choose ready audio health as mature model base",
+    "media count follows prior sampledAtMs qualification287",
+    "D loss recheck has absent counters and capability-limited PASS"
+  ]
+}

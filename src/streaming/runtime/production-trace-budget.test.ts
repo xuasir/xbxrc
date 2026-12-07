@@ -54,6 +54,11 @@ describe('production trace full-path budgets', () => {
       clock: { state: 'calibrated' as const, samples: 360, rejected: 2, offsetMs: -100.125, uncertaintyMs: 2.5, ageMs: 4999 },
       ackDeliveryStatus: 'uncertaintyClamped' as const,
       framePixelFormat: 'NV12' as const,
+      frameTimestampUs: 1800000000,
+      frameDurationUs: 16667,
+      budgetQualification: { source: 'timestamp' as const, samples: 8, qualified: true },
+      mediaAge: { state: 'relative' as const, lowerBoundMs: 200, catchup: true, observedAtMs: 1800000 },
+      mediaAgeDropCount: 500,
       invalidClockReasons: { outsideCalibration: 1, workerOrderOrNonFinite: 1 },
       diagnostics: { count: 10000, suppressed: 8200, taskState: 'observing' as const, samples: [{ sequence: 1, atMs: 1800000, startup: false, reasons: ['readWait', 'receiveGap', 'transfer'], times: [1794285000000, 1794285000050, 1794285000051, 1794285000070, 1794285000071, 1794285000072, 1794285000073], offsetMs: -100.125, uncertaintyMs: 2.5, longTasks: [{ atMs: 1794285000000, durationMs: 55 }] }] },
       deliveryBudgetMs: 50,
@@ -74,6 +79,10 @@ describe('production trace full-path budgets', () => {
       decodedSupply.diagnostics.samples[0]!.sequence = Math.floor(at / 1000)
       const current = observation(at, { rendererTiming: timing, rendererDecodedFrameSupply: decodedSupply, rendererFrameSource: 'worker', rendererGpuTiming: { source: 'EXT_disjoint_timer_query_webgl2', state: 'ready', queryCount: 108000, disjointCount: 0, duration: distribution, completion: { source: 'webglFenceCompletionBounds', state: 'ready', fenceCount: 0, completed: 1800, timeouts: 0, insertionCpuMaxMs: 1, latest: { submittedAtMs: 1799000, insertedAtMs: 1799001, observedAtMs: 1799005, lowerBoundMs: 0, upperBoundMs: 5, polls: 1 }, upperBound: distribution } }, browserStatsWindows: { short: { sampleCount: 12, durationMs: 3000, inboundFpsAvg: 60, decodeFpsAvg: 60, videoPresentFpsAvg: 60, callbackFpsAvg: 60, rendererSubmitFpsAvg: 60, receivedCoverageMs: 3000, decodeCoverageMs: 3000, videoCoverageMs: 3000, callbackCoverageMs: 3000, rendererCoverageMs: 3000 }, long: { sampleCount: 60, durationMs: 15000, inboundFpsAvg: 60, decodeFpsAvg: 60, videoPresentFpsAvg: 60, callbackFpsAvg: 60, rendererSubmitFpsAvg: 60, receivedCoverageMs: 15000, decodeCoverageMs: 15000, videoCoverageMs: 15000, callbackCoverageMs: 15000, rendererCoverageMs: 15000 } }, maxCallbackIntervalMs: at >= 900000 ? 150 : 16.67, renderCause: 'healthy', videoPresentAgeMs: 5, rendererSubmitAgeMs: 5, renderDrawDurationMsAvg: 1, renderUploadDurationMsAvg: 0.5 })
       current.stats.audioStats = { supported: true, sampledAtMs: at, coverageMs: 250, progressObserved: true, jitterBufferMs: 170.25, jitterBufferTargetMs: 100, jitterBufferMinimumMs: 100, samplesPerSecond: 48000, concealedRatio: 0, packetsReceivedTotal: 90000, samplesReceivedTotal: 86400000, concealedSamplesTotal: 20000, insertedSamplesTotal: 500, removedSamplesTotal: 10000, insertedSamplesDelta: 0, removedSamplesDelta: 0, playoutEstimateState: 'unavailable', recoveryWindow: { coverageMs: 1008, sampleCount: 4, maxSampleGapMs: 253, concealedRatio: 0.0018, maxConcealedRatio: 0.0072 } }
+      current.stats.statsSampledAtMs = at
+      current.stats.rendererSubmitAgeObservedAtMs = at - 10
+      current.stats.rendererBurstDropCount = Math.floor(at / 1000)
+      current.stats.rendererExecution = { mode: 'worker-direct', state: 'ready', observedAtMs: at - 10, snapshotAgeMs: 10 }
       current.stats.audioPlayback = { generation: 1, observedAtMs: at, state: 'ready', route: 'direct', trackState: 'live', trackMuted: false, intentionallySilent: false, recoveryAttempts: 0 }
       const start = process.hrtime.bigint()
       trace.observe(current)
@@ -148,7 +157,7 @@ describe('production trace full-path budgets', () => {
       }),
     })
     producer.configure('production')
-    const dispose = inputUiTrace.attach({ enabled: () => true, write: (event, payload, essential) => producer.record(event, payload, { intervalManaged: true, importance: essential ? 'essential' : undefined }), input: () => ({ owner: 'ui', backend: 'browser', activeDeviceId: 'private-device', exclusiveCapture: false, sampling: { sampledAtMs: at, pollingHz: 300, publishedHz: 40, gap: { retained: 256, p95Ms: 4, p99Ms: 10, maxMs: 25 } } }), anomaly: () => {} })
+    const dispose = inputUiTrace.attach({ enabled: () => true, write: (event, payload, essential) => producer.record(event, payload, { intervalManaged: true, importance: essential ? 'essential' : undefined }), input: () => ({ owner: 'ui', backend: 'browser', activeDeviceId: 'private-device', exclusiveCapture: false, sampling: { sampledAtMs: at, windowStartedAtMs: at - 853.3, firstPollSequence: Math.floor(at * 0.3) - 256, pollCount: Math.floor(at * 0.3), pollingHz: 300, publishedHz: 40, gap: { retained: 256, p95Ms: 4, p99Ms: 10, maxMs: 25 } } }), anomaly: () => {} })
     try {
       inputUiTrace.scope('stream.diagnostics-menu-sheet', true)
       inputUiTrace.navigationState('stream.diagnostics-menu-sheet')
@@ -161,6 +170,7 @@ describe('production trace full-path budgets', () => {
       }
       const health = rows.filter(row => row.event === 'inputUiHealthObserved')
       expect(health).toHaveLength(1800)
+      expect(health.at(-1)?.payload).toMatchObject({ projection: 'compact', pollWindow: { endedAtMs: 1800000, firstSequence: 539744, lastSequence: 540000 } })
       expect(producer.snapshot().producerRowOversized).toBe(0)
       expect(health.every(row => encoder.encode(`${JSON.stringify(row)}\n`).length <= 1024)).toBe(true)
       expect(rows.reduce((sum, row) => sum + encoder.encode(`${JSON.stringify(row)}\n`).length, 0) / 30).toBeLessThanOrEqual(65536)

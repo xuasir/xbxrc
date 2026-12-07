@@ -1,0 +1,24 @@
+{
+  "status": "completed",
+  "temporaryRoot": "/private/tmp/xbxrc-livetime-20261207-lmbq8mdv",
+  "temporaryPathsRemoved": [
+    "/private/tmp/xbxrc-livetime-20261207-lmbq8mdv"
+  ],
+  "temporaryBytesRemoved": 1673292,
+  "allocatedFileBytesRemoved": 1740800,
+  "freedMiB": 1.66,
+  "availableDiskBytesBefore": 38092800000,
+  "availableDiskBytesAfter": 38092800000,
+  "availableDiskGiBAfter": 35.477,
+  "allAnalysisSubprocessesCompleted": true,
+  "processCompletionEvidence": "All 20 analyzers were awaited using subprocess.run and have terminal exit codes; custom analysis and smoke commands also returned completed results, with no yielded exec sessions.",
+  "processInventoryAvailable": false,
+  "processInventoryAttempt": "ps unavailable under sandbox (PermissionError); completion verified from synchronous subprocess results.",
+  "retained": [
+    "six original ZIPs in user Downloads/livetime",
+    "five distinct gzip traces and export manifests/configuration",
+    "structured diagnostic facts, reusable calculation method and twenty analyzer reports",
+    "report, task entry and minimal validation/failure evidence"
+  ],
+  "externalChanges": "preserved"
+}

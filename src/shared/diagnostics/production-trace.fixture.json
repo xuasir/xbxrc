@@ -600,5 +600,234 @@
       "messagesSent": 100,
       "messagesReceived": 80
     }
+  },
+  {
+    "event": "browserPlaybackAnomalySample",
+    "input": {
+      "sampleId": "1:7430",
+      "submitAgeMs": 190.3,
+      "submitAgeObservedAtMs": 1899682.4,
+      "snapshotAgeMs": 12,
+      "mediaAge": {
+        "state": "relative",
+        "lowerBoundMs": 120,
+        "observedAtMs": 1899680,
+        "catchup": true
+      }
+    },
+    "expected": {
+      "productionContractVersion": 1,
+      "sampleId": "1:7430",
+      "submitAgeMs": 190.3,
+      "submitAgeObservedAtMs": 1899682.4,
+      "snapshotAgeMs": 12,
+      "mediaAge": {
+        "state": "relative",
+        "lowerBoundMs": 120,
+        "observedAtMs": 1899680,
+        "catchup": true
+      }
+    }
+  },
+  {
+    "event": "decodedFrameSupplyObserved",
+    "input": {
+      "decodedSupply": {
+        "frameTimestampUs": 120000,
+        "frameDurationUs": 16667,
+        "budgetQualification": {
+          "source": "timestamp",
+          "samples": 8,
+          "qualified": true
+        },
+        "mediaAge": {
+          "state": "relative",
+          "lowerBoundMs": 125,
+          "observedAtMs": 1000,
+          "catchup": true
+        },
+        "mediaAgeDrops": 4
+      }
+    },
+    "expected": {
+      "productionContractVersion": 1,
+      "decodedSupply": {
+        "frameTimestampUs": 120000,
+        "frameDurationUs": 16667,
+        "budgetQualification": {
+          "source": "timestamp",
+          "samples": 8,
+          "qualified": true
+        },
+        "mediaAge": {
+          "state": "relative",
+          "lowerBoundMs": 125,
+          "observedAtMs": 1000,
+          "catchup": true
+        },
+        "mediaAgeDrops": 4
+      }
+    }
+  },
+  {
+    "event": "renderLocalActionPlanned",
+    "input": {
+      "reason": "gpuCompletionDeadlineExceeded",
+      "fallback": false,
+      "evidence": {
+        "domain": "renderer",
+        "sampleId": "1:100",
+        "observedAtMs": 1000,
+        "coverageMs": 3000,
+        "sustainedMs": 0
+      }
+    },
+    "expected": {
+      "productionContractVersion": 1,
+      "reason": "gpuCompletionDeadlineExceeded",
+      "fallback": false,
+      "evidence": {
+        "domain": "renderer",
+        "sampleId": "1:100",
+        "observedAtMs": 1000,
+        "coverageMs": 3000,
+        "sustainedMs": 0
+      }
+    }
+  },
+  {
+    "event": "inputUiHealthObserved",
+    "input": {
+      "pollWindow": {
+        "startedAtMs": 1000,
+        "endedAtMs": 1780,
+        "firstSequence": 100,
+        "lastSequence": 356
+      },
+      "projection": "compact"
+    },
+    "expected": {
+      "productionContractVersion": 1,
+      "pollWindow": {
+        "startedAtMs": 1000,
+        "endedAtMs": 1780,
+        "firstSequence": 100,
+        "lastSequence": 356
+      },
+      "projection": "compact"
+    }
+  },
+  {
+    "event": "browserPlaybackAnomalySample",
+    "input": {
+      "phase": "frameSupply",
+      "decodedSupply": {
+        "diagnostics": {
+          "selection": "windowPeak",
+          "count": 2,
+          "suppressed": 1,
+          "lastAnomaly": {
+            "sequence": 2,
+            "severityMs": 200,
+            "windowStartMs": 100,
+            "windowEndMs": 1100,
+            "closed": true
+          },
+          "mainThread": {
+            "readerScope": "main-thread",
+            "observedAtEpochMs": 1794285000200,
+            "taskState": "observing",
+            "dispatchSamples": 1,
+            "dispatchMaxMs": 180,
+            "dispatchLowerBoundMs": 178,
+            "uncertaintyMs": 2,
+            "longTaskCount": 1,
+            "longTaskOverlapMs": 180,
+            "longTasks": [
+              {
+                "atMs": 1794285000010,
+                "durationMs": 180,
+                "name": "private"
+              }
+            ],
+            "url": "https://private.example/token"
+          }
+        }
+      }
+    },
+    "expected": {
+      "productionContractVersion": 1,
+      "phase": "frameSupply",
+      "decodedSupply": {
+        "diagnostics": {
+          "selection": "windowPeak",
+          "count": 2,
+          "suppressed": 1,
+          "lastAnomaly": {
+            "sequence": 2,
+            "severityMs": 200,
+            "windowStartMs": 100,
+            "windowEndMs": 1100,
+            "closed": true
+          },
+          "mainThread": {
+            "readerScope": "main-thread",
+            "observedAtEpochMs": 1794285000200,
+            "taskState": "observing",
+            "dispatchSamples": 1,
+            "dispatchMaxMs": 180,
+            "dispatchLowerBoundMs": 178,
+            "uncertaintyMs": 2,
+            "longTaskCount": 1,
+            "longTaskOverlapMs": 180,
+            "longTasks": [
+              {
+                "atMs": 1794285000010,
+                "durationMs": 180
+              }
+            ]
+          }
+        }
+      }
+    }
+  },
+  {
+    "event": "resolutionFeedbackObserved",
+    "input": {
+      "decodeTimingSource": "expected-presentation-proxy",
+      "rawFeedbackDeltaMs": 2966.1,
+      "frameCount": 45
+    },
+    "expected": {
+      "productionContractVersion": 1,
+      "decodeTimingSource": "expected-presentation-proxy",
+      "rawFeedbackDeltaMs": 2966.1,
+      "frameCount": 45
+    }
+  },
+  {
+    "event": "playbackObservationManifest",
+    "input": {
+      "capabilities": {
+        "videoBufferTarget": {
+          "supported": true,
+          "status": "applied",
+          "requestedTargetMs": 0,
+          "targetMs": 0,
+          "trackId": "private-video"
+        }
+      }
+    },
+    "expected": {
+      "productionContractVersion": 1,
+      "capabilities": {
+        "videoBufferTarget": {
+          "supported": true,
+          "status": "applied",
+          "requestedTargetMs": 0,
+          "targetMs": 0
+        }
+      }
+    }
   }
 ]

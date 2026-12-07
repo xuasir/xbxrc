@@ -182,7 +182,7 @@
       "hideExperience": "Hide runtime metrics",
       "showBrowserDiagnostics": "Show diagnostics",
       "hideBrowserDiagnostics": "Hide diagnostics",
-      "exportRuntimeTrace": "Export runtime trace",
+      "exportRuntimeTrace": "Export this full stream log",
       "exportingRuntimeTrace": "Exporting runtime trace…"
     },
     "experience": {
@@ -2011,12 +2011,12 @@
     "saveFailed": "Export failed. Retry while the original record is available.",
     "backgroundMode": "Background capture",
     "regular": "Regular",
-    "regularHelp": "Collect in the background and save details when issues occur.",
+    "regularHelp": "Keep continuous one-second stream summaries and bounded anomaly details.",
     "lightweight": "Lightweight",
-    "lightweightHelp": "For stable operation: reduce disk writes and save details when issues occur.",
+    "lightweightHelp": "Keep one-second stream summaries and reduce other background details.",
     "records": "History",
-    "retention": "The latest 12 records remain available after restart.",
-    "emptyRecords": "Automatic issue windows and manual captures appear here.",
+    "retention": "Keep the latest 8 streams (256 MiB total, up to 128 MiB each) and 12 diagnostic records, available after restart.",
+    "emptyRecords": "Streams, issues and manual captures appear here.",
     "manualRecord": "Manual capture",
     "requestRecord": "Request issue",
     "mediaRecord": "Playback issue",
@@ -2039,7 +2039,10 @@
     "updateOperation": "Check or install updates",
     "playbackOperation": "Streaming and playback",
     "inputOperation": "Input action",
-    "dataOperation": "Load content"
+    "dataOperation": "Load content",
+    "exportSession": "Export latest stream log",
+    "sessionRecord": "Full stream session",
+    "sessionTruncated": "Retention budget reached; startup context and recent tail retained"
   },
   "xcloudUx": {
     "allCategories": "All categories",

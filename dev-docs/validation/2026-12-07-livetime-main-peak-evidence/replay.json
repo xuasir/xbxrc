@@ -1,0 +1,102 @@
+{
+  "status": "PASS",
+  "qualification": "actual source, fixed clocks/worker endpoints; Node/V8 CPU and structuredClone proxy, device scheduling/IPC/physical present remain pending",
+  "bounds": {
+    "firstSamples": 4,
+    "peakSamples": 4,
+    "mainDispatchSamples": 64,
+    "mainTasks": 16
+  },
+  "mainCost": {
+    "cloning": {
+      "iterations": 10000,
+      "meanMs": 0.0046829670000000535,
+      "p95Ms": 0.014624999999995225,
+      "p99Ms": 0.017917000000011285,
+      "maxMs": 1.3863330000000076
+    },
+    "receive": {
+      "iterations": 10000,
+      "meanMs": 0.0036748170000002176,
+      "p95Ms": 0.010458000000028278,
+      "p99Ms": 0.010916000000008808,
+      "maxMs": 0.10316599999998743
+    },
+    "consumption": {
+      "iterations": 10000,
+      "meanMs": 0.011342100399999925,
+      "p95Ms": 0.014583000000016,
+      "p99Ms": 0.015332999999998265,
+      "maxMs": 0.11000000000001364
+    },
+    "frameDiagnosticSnapshot": {
+      "iterations": 10000,
+      "meanMs": 0.003057851199999959,
+      "p95Ms": 0.0032500000000368345,
+      "p99Ms": 0.0036670000000071923,
+      "maxMs": 0.119041999999979
+    },
+    "synchronousMsPerSecond": 0.08517442280000184
+  },
+  "projectedEvidence": {
+    "decodedSupply": {
+      "diagnostics": {
+        "count": 8,
+        "suppressed": 4,
+        "lastAnomaly": {
+          "sequence": 2,
+          "atMs": 1200,
+          "startup": false,
+          "reasons": [
+            "readWait",
+            "receiveGap"
+          ],
+          "times": [
+            1796568173434.6,
+            1796568173634.6,
+            1796568173634.6,
+            1796568173635.6,
+            1796568173636.6,
+            1796568173637.6,
+            1796568173638.6
+          ],
+          "offsetMs": 0,
+          "uncertaintyMs": 2,
+          "longTasks": [],
+          "severityMs": 200,
+          "windowStartMs": 1000,
+          "windowEndMs": 2000,
+          "closed": true
+        },
+        "selection": "windowPeak",
+        "mainThread": {
+          "readerScope": "main-thread",
+          "observedAtEpochMs": 1796568178134.6,
+          "taskState": "unavailable",
+          "dispatchSamples": 0,
+          "longTaskCount": 1,
+          "longTaskOverlapMs": 0,
+          "longTasks": [
+            {
+              "atMs": 1796568173634.6,
+              "durationMs": 200
+            }
+          ]
+        }
+      }
+    },
+    "phase": "frameSupply",
+    "productionContractVersion": 1
+  },
+  "sourceSha256": {
+    "src/player/infra/render/render-worker-host.ts": "4e2ac29bf61ed83465bea9e7b8a6aac3e96944dc7620b9bf8dbb36a8773d1b1a",
+    "src/player/infra/render/decoded-frame-clock.ts": "b22076b04c79ca5e91be00652dca46f247718052486fb05ab4520ff02382a1ad",
+    "src/player/infra/render/main-thread-supply-diagnostics.ts": "8ce506b8cc88fa55c2c8ea37bb339ae9aed93f581498447f211b03ecd34b99b3",
+    "src/player/infra/render/render-metadata-bytes.ts": "95e721d6833a970b75273804cb186e9e60dc52c269571dbe1360086b7db34574",
+    "src/player/infra/render/render-worker-protocol.ts": "335a16228d7cd7ee62b87e6b2c01e81c688c540cb443a1f1c26b66a0489d5610",
+    "src/player/infra/render/frame-supply-diagnostics.ts": "1601846c13e116b589d1e8e13411dc900bf9358c088885ba36b61b4008ccd14e",
+    "src/shared/diagnostics/production-trace-contract.ts": "591e2078eb2959b29df06d2ae2b9d44858e77608f808db5cadc8f62081a2991b",
+    "src/shared/diagnostics/production-trace-contract.json": "b853f2419418e6c00a4942246e8e15b354846c8acdb4c64940d89f5bfa3f6cb6"
+  },
+  "temporaryPathsCreated": []
+}

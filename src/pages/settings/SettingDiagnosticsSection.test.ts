@@ -83,14 +83,22 @@ describe('精简诊断页面', () => {
     await settle()
     expect(calls.set).toHaveBeenCalledWith({ patch: { diagnostics_lightweight: true } })
   })
-  it('exports the active capture when a newer automatic issue is present', async () => {
+  it('exports the latest stream while a capture and a newer automatic issue are present', async () => {
     state.diagnostics.capture = capture
     state.diagnostics.records[0] = { ...state.diagnostics.records[0]!, startedAtMs: capture.startedAtMs + 1 }
     mount()
     await settle()
     f.fireClick(f.find('setting.diagnostics.export'), 'mouse')
     await settle()
-    expect(calls.saveBundle).toHaveBeenCalledWith({ captureId: capture.id })
+    expect(calls.saveBundle).toHaveBeenCalledWith({})
+  })
+  it('selects a historical full stream explicitly while default export keeps backend selection', async () => {
+    state.diagnostics.records.push({ id: 'session-record', kind: 'session', traceRunId: 'previous', startedAtMs: 10, endedAtMs: 20, state: 'completed', source: 'stream', count: 1, available: true, bytes: 2000 })
+    mount()
+    await settle()
+    f.fireClick(f.find('setting.diagnostics.record.session-record'), 'mouse')
+    await settle()
+    expect(calls.saveBundle).toHaveBeenCalledWith({ sessionRecordId: 'session-record' })
   })
   it('pauses display polling in KeepAlive while capture remains owned by Rust', async () => {
     const visible = ref(true)

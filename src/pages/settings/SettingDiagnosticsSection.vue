@@ -84,6 +84,8 @@ onUnmounted(() => {
 })
 
 function selection(record: DiagnosticRecord): DiagnosticSaveParams {
+  if (record.kind === 'session')
+    return { sessionRecordId: record.id }
   return record.kind === 'capture' ? { captureId: record.id } : { issueId: record.id }
 }
 async function primary() {
@@ -145,6 +147,8 @@ function range(record: DiagnosticRecord) {
   return `${time(record.startedAtMs)} — ${ending}`
 }
 function operation(record: DiagnosticRecord) {
+  if (record.kind === 'session')
+    return t('diagnostics.sessionRecord')
   if (record.kind === 'capture')
     return t('diagnostics.manualRecord')
   const key = record.operation === 'data.getHosts' ? 'hostsOperation' : record.operation?.startsWith('auth.') || record.operation === 'frontend.login' ? 'loginOperation' : record.operation?.startsWith('config.') || record.operation === 'frontend.settings' ? 'settingsOperation' : record.operation?.startsWith('updater.') || record.operation === 'frontend.update' ? 'updateOperation' : record.source === 'media' || record.operation?.startsWith('streaming.') || record.operation === 'frontend.stream' ? 'playbackOperation' : record.source === 'input' ? 'inputOperation' : 'dataOperation'
@@ -181,8 +185,8 @@ function operation(record: DiagnosticRecord) {
         <Focusable id="setting.diagnostics.capture" as="button" type="button" :scope-id="props.scopeId" class="setting-panel__action setting-panel__action--primary" :busy="busy || loading" :disabled="!!status && !status.diagnostics.recordingAvailable" @click="primary">
           {{ t(activeCapture ? 'diagnostics.stopExport' : status ? 'diagnostics.start' : 'diagnostics.retry') }}
         </Focusable>
-        <Focusable id="setting.diagnostics.export" as="button" type="button" :scope-id="props.scopeId" class="setting-panel__action" :busy="busy" @click="exporting.save(activeCapture && capture ? { captureId: capture.id } : records[0] ? selection(records[0]) : {})">
-          {{ t(exporting.busy.value ? 'diagnostics.exporting' : 'diagnostics.export') }}
+        <Focusable id="setting.diagnostics.export" as="button" type="button" :scope-id="props.scopeId" class="setting-panel__action" :busy="busy" @click="exporting.save()">
+          {{ t(exporting.busy.value ? 'diagnostics.exporting' : 'diagnostics.exportSession') }}
         </Focusable>
       </div>
     </div>
@@ -205,6 +209,7 @@ function operation(record: DiagnosticRecord) {
           <strong>{{ operation(record) }}<span v-if="record.count > 1"> · {{ t('diagnostics.repeated', { count: record.count }) }}</span></strong>
           <span>{{ range(record) }} · {{ t(`diagnostics.recordState.${record.state}`) }}</span>
           <span v-if="!record.available">{{ t('diagnostics.recordUnavailable') }}</span>
+          <span v-if="record.rangeTruncated">{{ t('diagnostics.sessionTruncated') }}</span>
         </div>
         <Focusable :id="`setting.diagnostics.record.${record.id}`" as="button" type="button" :scope-id="props.scopeId" class="setting-panel__action" :busy="busy" :disabled="!record.available" @click="exporting.save(selection(record))">
           {{ t(record.state === 'active' ? 'diagnostics.exportCurrent' : 'diagnostics.export') }}

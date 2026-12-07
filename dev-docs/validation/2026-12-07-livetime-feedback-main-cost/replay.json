@@ -1,0 +1,158 @@
+{
+  "status": "PASS",
+  "qualification": "actual source with modeled timing and render payloads; Node/V8 microbench, RPC stub, no device IPC/GC attribution",
+  "feedback": [
+    {
+      "before": {
+        "deliveryAgeMs": 0,
+        "timerLatenessMs": 0,
+        "immediate": false,
+        "actualSendAgeMs": 8,
+        "misses": 0
+      },
+      "after": {
+        "deliveryAgeMs": 0,
+        "timerLatenessMs": 0,
+        "immediate": false,
+        "actualSendAgeMs": 8,
+        "misses": 0
+      }
+    },
+    {
+      "before": {
+        "deliveryAgeMs": 7,
+        "timerLatenessMs": 0,
+        "immediate": false,
+        "actualSendAgeMs": 15,
+        "misses": 0
+      },
+      "after": {
+        "deliveryAgeMs": 7,
+        "timerLatenessMs": 0,
+        "immediate": false,
+        "actualSendAgeMs": 8,
+        "misses": 0
+      }
+    },
+    {
+      "before": {
+        "deliveryAgeMs": 7,
+        "timerLatenessMs": 2,
+        "immediate": false,
+        "actualSendAgeMs": 17,
+        "misses": 1
+      },
+      "after": {
+        "deliveryAgeMs": 7,
+        "timerLatenessMs": 2,
+        "immediate": false,
+        "actualSendAgeMs": 10,
+        "misses": 0
+      }
+    },
+    {
+      "before": {
+        "deliveryAgeMs": 15,
+        "timerLatenessMs": 2,
+        "immediate": false,
+        "actualSendAgeMs": 18,
+        "misses": 1
+      },
+      "after": {
+        "deliveryAgeMs": 15,
+        "timerLatenessMs": 2,
+        "immediate": true,
+        "actualSendAgeMs": 15,
+        "misses": 0
+      }
+    },
+    {
+      "before": {
+        "deliveryAgeMs": 18,
+        "timerLatenessMs": 0,
+        "immediate": false,
+        "actualSendAgeMs": 18,
+        "misses": 1
+      },
+      "after": {
+        "deliveryAgeMs": 18,
+        "timerLatenessMs": 0,
+        "immediate": true,
+        "actualSendAgeMs": 18,
+        "misses": 1
+      }
+    }
+  ],
+  "mainCost": {
+    "jsonUtf16BytesPerSecondAt10Hz": 74228,
+    "messages": [
+      9878,
+      7150,
+      7150,
+      7150,
+      7150,
+      7150,
+      7150,
+      7150,
+      7150,
+      7150
+    ],
+    "cloning": {
+      "iterations": 10000,
+      "meanMs": 0.010315446400000115,
+      "p95Ms": 0.015083000000004176,
+      "p99Ms": 0.018291000000033364,
+      "maxMs": 1.818916999999999
+    },
+    "receive": {
+      "iterations": 10000,
+      "meanMs": 0.00961814529999981,
+      "p95Ms": 0.01270800000008876,
+      "p99Ms": 0.018041999999923064,
+      "maxMs": 0.20487500000001546
+    },
+    "consumption": {
+      "iterations": 10000,
+      "meanMs": 0.0014762887000001684,
+      "p95Ms": 0.0017500000000154614,
+      "p99Ms": 0.0037499999999681677,
+      "maxMs": 0.13020799999992505
+    },
+    "jsonCaptureProxy": {
+      "iterations": 10000,
+      "meanMs": 0.005393860000000245,
+      "p95Ms": 0.006457999999952335,
+      "p99Ms": 0.011499999999955435,
+      "maxMs": 0.09550000000001546
+    },
+    "recordStreamTraceWithStubRpc": {
+      "iterations": 1000,
+      "meanMs": 0.03619393499999899,
+      "p95Ms": 0.047791999999958534,
+      "p99Ms": 0.08491600000002109,
+      "maxMs": 0.2486669999999549
+    },
+    "approximateMeasuredSynchronousMsPerSecondAt10HzAnd4HzAnd1Hz": 0.13828054279999777
+  },
+  "sourceSha256": {
+    "src/player/app/input/InputCore.ts": "b6f79bfdfa97aa0003338911f8a5560e773bd5c2dc7209847c586a039a1763cf",
+    "src/shared/gamepad/state.ts": "fe452c2020dfc4218cffec2c0f994669692f7824a3d6ce1dd58a10db40f0f9a6",
+    "src/shared/latency-window.ts": "cd3b5e6496fc1225685c7abd6fc1de5be93747c1e70b34835b4e3ce81dde4886",
+    "src/player/protocol/input/InputPacketEncoder.ts": "600c8e9a44510a892fb569b650cd77abc8357c6bda51c73362ecaf083ed0e054",
+    "src/player/app/input/frame-feedback.ts": "bace61732bfc2f9f4a4ff86d4f7e95d9793488b89da07c1d4eec3fd4d5fe65ce",
+    "src/player/app/input/input-buffer-budget.ts": "7db1aac539fb820ce56615f0fb268cc164caef13b3724a07a69646614fe74daa",
+    "src/player/infra/render/render-worker-host.ts": "22cd52dadc51173dbb6a4077d870c2345a4129fb4329ff8e097ec7f367c6e6f5",
+    "src/player/infra/render/decoded-frame-clock.ts": "b22076b04c79ca5e91be00652dca46f247718052486fb05ab4520ff02382a1ad",
+    "src/player/infra/render/render-metadata-bytes.ts": "95e721d6833a970b75273804cb186e9e60dc52c269571dbe1360086b7db34574",
+    "src/player/infra/render/render-worker-protocol.ts": "335a16228d7cd7ee62b87e6b2c01e81c688c540cb443a1f1c26b66a0489d5610",
+    "src/player/infra/render/render-observation.ts": "5054aef7bac7c67472b2b94a517f1574a6439d8e86728cf7ddcf6cd95cb51d1d",
+    "src/services/runtime-trace.ts": "8d49f09655931366b805df406854f15f1b79582c5de3347fcc6d28f4aa5154f5",
+    "src/shared/diagnostics/production-trace-contract.ts": "591e2078eb2959b29df06d2ae2b9d44858e77608f808db5cadc8f62081a2991b",
+    "src/shared/diagnostics/production-trace-contract.json": "8559ba0e13b4972c32e4fae57e77424501f6c06f09109cd3b366858303b1d416",
+    "src/shared/diagnostics/runtime-trace-transport.ts": "42b3c76653b469fed54d7bdeb0a77de8602c2f529c950881dbd92281e61c712d"
+  },
+  "temporaryPathsCreated": [],
+  "validationRepairs": [
+    "timeline: inputEpoch may advance through source barriers while channel and feedback counters remain continuous; record epoch boundaries and verify monotonic counters"
+  ]
+}

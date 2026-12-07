@@ -301,6 +301,8 @@ describe('browserGamepadBackend', () => {
     vi.advanceTimersByTime(100)
     expect(getGamepads).toHaveBeenCalledTimes(26)
     expect(snapshots.map(snapshot => snapshot.observedAt)).toEqual([0, 100])
+    vi.advanceTimersByTime(1000)
+    expect(snapshots.at(-1)?.sampling).toMatchObject({ sampledAtMs: 1000, windowStartedAtMs: 0, firstPollSequence: 1, pollCount: 251, gap: { retained: 250 } })
     await backend.stop()
     const count = getGamepads.mock.calls.length
     vi.advanceTimersByTime(100)

@@ -9,6 +9,7 @@
 | `pnpm release:check-collected` | 检查发布资产集合 |
 | `pnpm release:verify-pipeline` | 校验 beta/stable 工作流与资产合同 |
 | `pnpm skills:verify` / `skills:lock` / `skills:sync` | 本地技能哈希、锁文件与同步 |
+| [production_trace_health_report.py](production_trace_health_report.py) | JSONL/完整会话ZIP的六维健康、覆盖、导出质量与结束验收 |
 | [browser_runtime_stability_report.py](browser_runtime_stability_report.py) | 浏览器共享观测、资源上限和退出清理报告 |
 | [measure-browser-runtime.mjs](measure-browser-runtime.mjs) | 对固定基线计算 TypeScript AST 复杂度 |
 | [official-xbox-capture.mjs](official-xbox-capture.mjs) | 官方 Xbox 网页的手动对照采样；显式传入 Chromium 浏览器路径并手动登录 |

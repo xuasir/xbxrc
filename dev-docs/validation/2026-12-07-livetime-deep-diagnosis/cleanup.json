@@ -1,0 +1,15 @@
+{
+  "status": "COMPLETE",
+  "temporaryCreatedPaths": [],
+  "temporaryDeletedPaths": [],
+  "releasedBytes": 0,
+  "taskBuildOrTestProcesses": "none started; offline extraction and replay completed",
+  "retained": [
+    "original Downloads ZIPs",
+    "previous archived gzip and analyzer outputs",
+    "deep analysis evidence and reproducible methods",
+    "reports and task ledger"
+  ],
+  "diskFreeBytes": 36741120000,
+  "cleanupScope": "this task created final artifacts directly; temporary file creation count=0"
+}

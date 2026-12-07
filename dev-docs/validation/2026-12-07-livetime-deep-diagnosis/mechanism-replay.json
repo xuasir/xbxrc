@@ -1,0 +1,57 @@
+{
+  "status": "PASS",
+  "qualification": "synthetic mechanism replay against current repository sources; device causality stays in offline-facts.json",
+  "cases": {
+    "burstAdmission": {
+      "candidateTimesMs": [
+        200,
+        201,
+        202,
+        203,
+        204,
+        205,
+        206,
+        207,
+        208,
+        209,
+        210,
+        211
+      ],
+      "admitted60": 12,
+      "admitted30": 1,
+      "conclusion": "60fps admits every candidate in an 11ms burst"
+    },
+    "deliveryBudget": {
+      "uniform60Ms": 33.33333333333337,
+      "alternating14And19Ms": 50,
+      "conclusion": "cadence instability retains the 50ms fallback budget"
+    },
+    "shortWindowMask": {
+      "pauseMs": 200,
+      "threeSecondMeanAfterCatchupFps": 60,
+      "latestCandidateOutstanding": false,
+      "cause": "renderStable",
+      "recommendations": 0,
+      "fallback": false
+    },
+    "submitAgeClock": {
+      "fresh": {
+        "ageMs": 5,
+        "observedAtMs": 200
+      },
+      "stale": {
+        "ageMs": 805,
+        "observedAtMs": 1000
+      },
+      "conclusion": "fresh samples use Worker time; stale samples use Main time and require snapshot-age qualification"
+    }
+  },
+  "sourceSha256": {
+    "src/player/infra/render/frame-pacer.ts": "40366fa56683719a349acc7885be328ac8a9a6d5b2b0d880e213a3845017d013",
+    "src/player/infra/render/frame-delivery-budget.ts": "de8f680efd58d84be2c095e6622e7088ced4cf8ba49f40d8f997543089dabb43",
+    "src/player/app/stats/renderer-submit-age.ts": "90f456579ff2d87e50e7059ef064c87e44aca80eac28e1f8ec5ec831a58452d8",
+    "src/streaming/runtime/browser-render-health.ts": "cec8a78fa578e3407ae169bc50f456622b5b5602ba8cb80f5094e94f558809af",
+    "src/streaming/runtime/browser-policy-evidence.ts": "c014e57be44145b935edb5f16fefb109b2058f5b76d28dd74ab15b6426f0abae",
+    "src/streaming/runtime/browser-runtime-profile.ts": "8559bb50ab69bf51871db8a68b5f6609e9ceba14eb99e9511fbad78bafd23807"
+  }
+}

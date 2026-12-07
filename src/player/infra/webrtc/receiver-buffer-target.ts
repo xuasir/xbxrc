@@ -1,16 +1,16 @@
 type BufferedReceiver = RTCRtpReceiver & { jitterBufferTarget: number | null }
 
-export interface AudioBufferTargetResult {
+export interface ReceiverBufferTargetResult {
   status: 'applied' | 'unsupported' | 'failed'
   targetMs?: number | null
   previousTargetMs?: number | null
 }
 
 /** 标准receiver提示只修改现有接收器，原值随接收器归属保存并在退出时恢复。 */
-export class AudioBufferTargetController {
+export class ReceiverBufferTargetController {
   private readonly originals = new Map<BufferedReceiver, number | null>()
 
-  constructor(private readonly receivers: () => readonly RTCRtpReceiver[]) {}
+  constructor(private readonly receivers: () => readonly RTCRtpReceiver[], private readonly kind: 'audio' | 'video' = 'audio') {}
 
   snapshot(trackId?: string): { supported: boolean, targetMs?: number | null, trackId?: string } {
     const receiver = this.receiver(trackId)
@@ -23,7 +23,7 @@ export class AudioBufferTargetController {
     catch { return { supported: false } }
   }
 
-  set(targetMs: number, trackId?: string): AudioBufferTargetResult {
+  set(targetMs: number, trackId?: string): ReceiverBufferTargetResult {
     const receiver = this.receiver(trackId)
     if (!receiver || !this.snapshot(trackId).supported)
       return { status: 'unsupported' }
@@ -46,8 +46,8 @@ export class AudioBufferTargetController {
     return { status: 'failed' }
   }
 
-  restore(): AudioBufferTargetResult {
-    let status: AudioBufferTargetResult['status'] = 'applied'
+  restore(): ReceiverBufferTargetResult {
+    let status: ReceiverBufferTargetResult['status'] = 'applied'
     let targetMs: number | null | undefined
     let previousTargetMs: number | null | undefined
     const singleReceiver = this.originals.size === 1
@@ -56,7 +56,7 @@ export class AudioBufferTargetController {
         const previous = receiver.jitterBufferTarget
         receiver.jitterBufferTarget = original
         if (receiver.jitterBufferTarget !== original)
-          throw new Error('audioBufferTargetRestoreRejected')
+          throw new Error('receiverBufferTargetRestoreRejected')
         if (singleReceiver) {
           targetMs = receiver.jitterBufferTarget
           previousTargetMs = previous
@@ -70,7 +70,7 @@ export class AudioBufferTargetController {
 
   private receiver(trackId: string | undefined): BufferedReceiver | undefined {
     try {
-      const receiver = trackId ? this.receivers().find(receiver => receiver.track?.kind === 'audio' && receiver.track.id === trackId && receiver.track.readyState !== 'ended') : undefined
+      const receiver = trackId ? this.receivers().find(receiver => receiver.track?.kind === this.kind && receiver.track.id === trackId && receiver.track.readyState !== 'ended') : undefined
       return receiver && 'jitterBufferTarget' in receiver ? receiver as BufferedReceiver : undefined
     }
     catch { return undefined }

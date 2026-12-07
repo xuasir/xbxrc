@@ -1,0 +1,12 @@
+$ eslint src --fix
+
+ RUN  v4.1.4 /Users/guo.xu/Documents/code/games/xbxrc
+
+
+ Test Files  3 passed (3)
+      Tests  45 passed (45)
+   Start at  10:48:27
+   Duration  259ms (transform 303ms, setup 0ms, import 367ms, tests 52ms, environment 1ms)
+
+
+$ vue-tsc --noEmit

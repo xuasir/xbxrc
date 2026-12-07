@@ -77,11 +77,11 @@ export interface DiagnosticIssue {
   toMs: number
   count: number
 }
-export interface DiagnosticSaveParams { issueId?: string, captureId?: string }
+export interface DiagnosticSaveParams { issueId?: string, captureId?: string, sessionRecordId?: string }
 export interface DiagnosticSaveResult { saved: boolean, canceled: boolean }
 export interface DiagnosticRecord {
   id: string
-  kind: 'issue' | 'capture'
+  kind: 'issue' | 'capture' | 'session'
   traceRunId: string
   startedAtMs: number
   endedAtMs: number
@@ -92,6 +92,10 @@ export interface DiagnosticRecord {
   code?: string
   available: boolean
   bytes: number
+  rangeTruncated?: boolean
+  storageDroppedRows?: number
+  segmentCount?: number
+  startObserved?: boolean
 }
 export interface RuntimeTraceStatus {
   traceRunId: string
@@ -110,6 +114,8 @@ export interface RuntimeTraceStatus {
     contextDropped: number
     replayDropped: number
     healthPersistenceMs: number
+    backgroundPersistenceMs?: number
+    sessionRetention?: { maxRecords: number, maxBytes: number, maxSessionBytes: number }
   }
 }
 

@@ -39,6 +39,7 @@ export interface RendererResources {
   gpuErrorChecks?: number
   latestOverwriteCount?: number
   rateLimitDropCount?: number
+  burstDropCount?: number
   submitFailureCount?: number
   preparation?: RendererPreparationObservation
   timing?: ReturnType<RenderObservation['snapshot']>['timing']
@@ -125,6 +126,7 @@ export class RenderObservation {
   private submitDurationMaxMs = 0
   private lastDrawAtMs?: number
   private rateLimitDropCount = 0
+  private burstDropCount = 0
   private submitFailureCount = 0
   private readonly preparation: RendererPreparationObservation = {}
 
@@ -146,6 +148,8 @@ export class RenderObservation {
   dropRateLimitedFrame(): void {
     this.rateLimitDropCount++
   }
+
+  dropBurstFrame(): void { this.burstDropCount++ }
 
   fail(): void {
     this.submitFailureCount++
@@ -200,7 +204,7 @@ export class RenderObservation {
   }
 
   snapshotCounters() {
-    return { drawCount: this.drawCount, realtimeDrawCount: this.realtimeDrawCount, captureDrawCount: this.captureDrawCount, duplicateDrawCount: this.duplicateDrawCount, lastDrawSequence: this.lastDrawSequence, lastDrawAtMs: this.lastDrawAtMs, drawDurationTotalMs: this.drawDurationTotalMs, drawDurationMaxMs: this.drawDurationMaxMs, drawCostSampleCount: this.drawCostSampleCount, uploadDurationTotalMs: this.uploadDurationTotalMs, submitDurationTotalMs: this.submitDurationTotalMs, uploadDurationMaxMs: this.uploadDurationMaxMs, submitDurationMaxMs: this.submitDurationMaxMs, latestOverwriteCount: 0, rateLimitDropCount: this.rateLimitDropCount, submitFailureCount: this.submitFailureCount, preparation: { ...this.preparation } }
+    return { drawCount: this.drawCount, realtimeDrawCount: this.realtimeDrawCount, captureDrawCount: this.captureDrawCount, duplicateDrawCount: this.duplicateDrawCount, lastDrawSequence: this.lastDrawSequence, lastDrawAtMs: this.lastDrawAtMs, drawDurationTotalMs: this.drawDurationTotalMs, drawDurationMaxMs: this.drawDurationMaxMs, drawCostSampleCount: this.drawCostSampleCount, uploadDurationTotalMs: this.uploadDurationTotalMs, submitDurationTotalMs: this.submitDurationTotalMs, uploadDurationMaxMs: this.uploadDurationMaxMs, submitDurationMaxMs: this.submitDurationMaxMs, latestOverwriteCount: 0, rateLimitDropCount: this.rateLimitDropCount, burstDropCount: this.burstDropCount, submitFailureCount: this.submitFailureCount, preparation: { ...this.preparation } }
   }
 
   snapshot() {

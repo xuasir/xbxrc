@@ -1,0 +1,2153 @@
+{
+  "status": "PASS",
+  "qualification": "historical partial-window evidence; sampled tuples and rolling maxima have distinct coverage",
+  "bundles": [
+    {
+      "id": "1796570346986",
+      "rows": 155,
+      "archivedGzipSha256": "f3f4e386a9937a97883ff6a1dbc2085065f4df870c0c63cae3da853ceada20e6",
+      "tuples": [
+        {
+          "seq": 40,
+          "sampleId": "1:7430",
+          "sequence": 110300,
+          "startup": false,
+          "reasons": [
+            "readWait",
+            "receiveGap"
+          ],
+          "taskState": "unavailable",
+          "count": 527,
+          "suppressed": 235,
+          "times": [
+            1796570071881.4,
+            1796570071920.9,
+            1796570071920.9,
+            1796570071921.3,
+            1796570071921.8,
+            1796570071921.8,
+            1796570071922
+          ],
+          "offsetMs": 0.0496826171875,
+          "uncertaintyMs": 2.1500244140625,
+          "readWaitMs": 39.5,
+          "pendingWaitMs": 0.0,
+          "transferEstimateMs": 0.3504638671875,
+          "consumeMs": 0.5,
+          "readToConsumeEstimateMs": 0.8504638671875,
+          "ackDeliveryEstimateMs": 0.2496337890625,
+          "readCompletedWall": "2026-12-06T23:14:31.920+08:00",
+          "sourceObservedEpochMs": 1796570072318.8
+        },
+        {
+          "seq": 52,
+          "sampleId": "1:7434",
+          "sequence": 110363,
+          "startup": false,
+          "reasons": [
+            "readWait",
+            "receiveGap"
+          ],
+          "taskState": "unavailable",
+          "count": 534,
+          "suppressed": 241,
+          "times": [
+            1796570073037.1,
+            1796570073075.1,
+            1796570073075.1,
+            1796570073075.3,
+            1796570073075.8,
+            1796570073075.8,
+            1796570073076.7
+          ],
+          "offsetMs": 0.0496826171875,
+          "uncertaintyMs": 2.1500244140625,
+          "readWaitMs": 38.0,
+          "pendingWaitMs": 0.0,
+          "transferEstimateMs": 0.1502685546875,
+          "consumeMs": 0.5,
+          "readToConsumeEstimateMs": 0.6502685546875,
+          "ackDeliveryEstimateMs": 0.9495849609375,
+          "readCompletedWall": "2026-12-06T23:14:33.075+08:00",
+          "sourceObservedEpochMs": 1796570073321.5
+        },
+        {
+          "seq": 61,
+          "sampleId": "1:7438",
+          "sequence": 110424,
+          "startup": false,
+          "reasons": [
+            "readWait",
+            "receiveGap"
+          ],
+          "taskState": "unavailable",
+          "count": 538,
+          "suppressed": 244,
+          "times": [
+            1796570074102.1,
+            1796570074136,
+            1796570074136,
+            1796570074136.3,
+            1796570074136.6,
+            1796570074136.7,
+            1796570074136.8
+          ],
+          "offsetMs": -0.4501953125,
+          "uncertaintyMs": 2.75,
+          "readWaitMs": 33.89990234375,
+          "pendingWaitMs": 0,
+          "transferEstimateMs": 0.750244140625,
+          "consumeMs": 0.300048828125,
+          "readToConsumeEstimateMs": 1.05029296875,
+          "ackDeliveryEstimateMs": -0.35009765625,
+          "readCompletedWall": "2026-12-06T23:14:34.136+08:00",
+          "sourceObservedEpochMs": 1796570074323.8
+        },
+        {
+          "seq": 105,
+          "sampleId": "1:7454",
+          "sequence": 110591,
+          "startup": false,
+          "reasons": [
+            "readWait",
+            "receiveGap"
+          ],
+          "taskState": "unavailable",
+          "count": 542,
+          "suppressed": 247,
+          "times": [
+            1796570076924.2,
+            1796570076959.9,
+            1796570076959.9,
+            1796570076960.3,
+            1796570076960.7,
+            1796570076960.8,
+            1796570076960.8
+          ],
+          "offsetMs": -0.4501953125,
+          "uncertaintyMs": 2.75,
+          "readWaitMs": 35.699951171875,
+          "pendingWaitMs": 0.0,
+          "transferEstimateMs": 0.850341796875,
+          "consumeMs": 0.39990234375,
+          "readToConsumeEstimateMs": 1.250244140625,
+          "ackDeliveryEstimateMs": -0.4501953125,
+          "readCompletedWall": "2026-12-06T23:14:36.959+08:00",
+          "sourceObservedEpochMs": 1796570078317.9001
+        }
+      ],
+      "severeSamples": [
+        {
+          "seq": 37,
+          "sampleId": "1:7430",
+          "epochMs": 1796570072317.0,
+          "time": "2026-12-06T23:14:32.317+08:00",
+          "callbackGapMs": 217.6,
+          "submitAgeMs": 190.3,
+          "projectionSeq": 40,
+          "sameSampleProjection": true,
+          "projectionSkewMs": 1.800048828125,
+          "retainedAnomalyReadCompletedAgeMs": 396.10009765625,
+          "latestCompletedGpuObservationAgeMs": 546.7998046875,
+          "latestCompletedGpuLowerBoundMs": 0,
+          "qualification": "retained/projection facts; exact severe frame tuple and contemporaneous GPU sample remain separately qualified"
+        }
+      ],
+      "gpuFences": [
+        {
+          "seq": 40,
+          "insertedAtMs": 1899126.600097656,
+          "lowerBoundMs": 0,
+          "observedAtMs": 1899135.600097656,
+          "polls": 1,
+          "submittedAtMs": 1899126.500097656,
+          "upperBoundMs": 9.100000000093132,
+          "insertionDelayMs": 0.10000000009313226,
+          "submittedEpochMs": 1796570071761.1
+        },
+        {
+          "seq": 52,
+          "insertedAtMs": 1900135.300097656,
+          "lowerBoundMs": 5,
+          "observedAtMs": 1900149.2000976563,
+          "polls": 2,
+          "submittedAtMs": 1900135.300097656,
+          "upperBoundMs": 13.900000000139698,
+          "insertionDelayMs": 0.0,
+          "submittedEpochMs": 1796570072769.9001
+        },
+        {
+          "seq": 61,
+          "insertedAtMs": 1901141.850048828,
+          "lowerBoundMs": 5.800000000046566,
+          "observedAtMs": 1901156.350048828,
+          "polls": 2,
+          "submittedAtMs": 1901141.750048828,
+          "upperBoundMs": 14.600000000093132,
+          "insertionDelayMs": 0.09999999986030161,
+          "submittedEpochMs": 1796570073776.35
+        },
+        {
+          "seq": 105,
+          "insertedAtMs": 1904168.850048828,
+          "lowerBoundMs": 0,
+          "observedAtMs": 1904179.050048828,
+          "polls": 1,
+          "submittedAtMs": 1904168.650048828,
+          "upperBoundMs": 10.399999999906868,
+          "insertionDelayMs": 0.19999999995343387,
+          "submittedEpochMs": 1796570076803.2502
+        }
+      ],
+      "activeTupleReadWaitMaxMs": 39.5,
+      "activeTupleReadToConsumeMaxMs": 1.250244140625,
+      "retainedReadWaitMaxMs": 210.1,
+      "retainedReceiveIntervalMaxMs": 208.9,
+      "longTaskStates": [
+        "unavailable"
+      ],
+      "healthPoints": [],
+      "captureCheckpoints": [],
+      "sourceBuild": {
+        "buildFingerprint": {
+          "buildTimestampUnixMs": "1796369323575",
+          "cargoProfile": "release",
+          "edition": "browser",
+          "gitCommitShort": "491e9375",
+          "sourceFingerprintSha256": "6ced72a1b5b78124f39bbaa08a05b50906d84598b86951039af474dfe2ffc2f6",
+          "workspaceDirty": true
+        }
+      }
+    },
+    {
+      "id": "1796571320277",
+      "rows": 688,
+      "archivedGzipSha256": "cebf9bdd79ec177d8c22027e9e9988ceddb1a22e99c6be527c1b1c8267bd3c11",
+      "tuples": [
+        {
+          "seq": 153,
+          "sampleId": "1:3231",
+          "sequence": 47739,
+          "startup": false,
+          "reasons": [
+            "readWait",
+            "receiveGap"
+          ],
+          "taskState": "unavailable",
+          "count": 196,
+          "suppressed": 82,
+          "times": [
+            1796571221708.7,
+            1796571221743.5,
+            1796571221743.5,
+            1796571221743.7,
+            1796571221744.1,
+            1796571221744.1,
+            1796571221745.6
+          ],
+          "offsetMs": -0.0999755859375,
+          "uncertaintyMs": 2.0999755859375,
+          "readWaitMs": 34.800048828125,
+          "pendingWaitMs": 0.0,
+          "transferEstimateMs": 0.2999267578125,
+          "consumeMs": 0.400146484375,
+          "readToConsumeEstimateMs": 0.7000732421875,
+          "ackDeliveryEstimateMs": 1.4000244140625,
+          "readCompletedWall": "2026-12-06T23:33:41.743+08:00",
+          "sourceObservedEpochMs": 1796571222745.3
+        },
+        {
+          "seq": 216,
+          "sampleId": "1:3287",
+          "sequence": 48559,
+          "startup": false,
+          "reasons": [
+            "readWait",
+            "receiveGap"
+          ],
+          "taskState": "unavailable",
+          "count": 197,
+          "suppressed": 82,
+          "times": [
+            1796571235455.8,
+            1796571235499.4,
+            1796571235499.4,
+            1796571235499.6,
+            1796571235500.1,
+            1796571235500.2,
+            1796571235500.3
+          ],
+          "offsetMs": -0.1500244140625,
+          "uncertaintyMs": 2.1500244140625,
+          "readWaitMs": 43.599853515625,
+          "pendingWaitMs": 0.0,
+          "transferEstimateMs": 0.3502197265625,
+          "consumeMs": 0.5,
+          "readToConsumeEstimateMs": 0.8502197265625,
+          "ackDeliveryEstimateMs": -0.0499267578125,
+          "readCompletedWall": "2026-12-06T23:33:55.499+08:00",
+          "sourceObservedEpochMs": 1796571236746.2
+        },
+        {
+          "seq": 251,
+          "sampleId": "1:3315",
+          "sequence": 49004,
+          "startup": false,
+          "reasons": [
+            "receiveGap"
+          ],
+          "taskState": "unavailable",
+          "count": 198,
+          "suppressed": 82,
+          "times": [
+            1796571242911.9,
+            1796571242945.2,
+            1796571242945.2,
+            1796571242945.7,
+            1796571242946.7,
+            1796571242946.8,
+            1796571242947.2
+          ],
+          "offsetMs": -0.0499267578125,
+          "uncertaintyMs": 2.1500244140625,
+          "readWaitMs": 33.300048828125,
+          "pendingWaitMs": 0.0,
+          "transferEstimateMs": 0.5499267578125,
+          "consumeMs": 1.0,
+          "readToConsumeEstimateMs": 1.5499267578125,
+          "ackDeliveryEstimateMs": 0.3499755859375,
+          "readCompletedWall": "2026-12-06T23:34:02.945+08:00",
+          "sourceObservedEpochMs": 1796571243747.3
+        },
+        {
+          "seq": 304,
+          "sampleId": "1:3363",
+          "sequence": 49716,
+          "startup": false,
+          "reasons": [
+            "readWait",
+            "receiveGap"
+          ],
+          "taskState": "unavailable",
+          "count": 199,
+          "suppressed": 82,
+          "times": [
+            1796571254816.9,
+            1796571254854.3,
+            1796571254854.3,
+            1796571254854.6,
+            1796571254855.1,
+            1796571254855.1,
+            1796571254855.5
+          ],
+          "offsetMs": -0.0499267578125,
+          "uncertaintyMs": 2.1500244140625,
+          "readWaitMs": 37.400146484375,
+          "pendingWaitMs": 0.0,
+          "transferEstimateMs": 0.3499755859375,
+          "consumeMs": 0.5,
+          "readToConsumeEstimateMs": 0.8499755859375,
+          "ackDeliveryEstimateMs": 0.3499755859375,
+          "readCompletedWall": "2026-12-06T23:34:14.854+08:00",
+          "sourceObservedEpochMs": 1796571255745.2
+        },
+        {
+          "seq": 317,
+          "sampleId": "1:3371",
+          "sequence": 49874,
+          "startup": false,
+          "reasons": [
+            "readWait",
+            "receiveGap"
+          ],
+          "taskState": "unavailable",
+          "count": 200,
+          "suppressed": 82,
+          "times": [
+            1796571257465.8,
+            1796571257499.3,
+            1796571257499.3,
+            1796571257499.5,
+            1796571257499.9,
+            1796571257499.9,
+            1796571257500.1
+          ],
+          "offsetMs": -0.0499267578125,
+          "uncertaintyMs": 2.1500244140625,
+          "readWaitMs": 33.5,
+          "pendingWaitMs": 0.0,
+          "transferEstimateMs": 0.2498779296875,
+          "consumeMs": 0.39990234375,
+          "readToConsumeEstimateMs": 0.6497802734375,
+          "ackDeliveryEstimateMs": 0.1502685546875,
+          "readCompletedWall": "2026-12-06T23:34:17.499+08:00",
+          "sourceObservedEpochMs": 1796571257744.2
+        },
+        {
+          "seq": 347,
+          "sampleId": "1:3375",
+          "sequence": 49932,
+          "startup": false,
+          "reasons": [
+            "readWait",
+            "receiveGap"
+          ],
+          "taskState": "unavailable",
+          "count": 202,
+          "suppressed": 83,
+          "times": [
+            1796571258464.5,
+            1796571258499.9,
+            1796571258499.9,
+            1796571258500,
+            1796571258500.4,
+            1796571258500.4,
+            1796571258500.6
+          ],
+          "offsetMs": -0.05029296875,
+          "uncertaintyMs": 2.25,
+          "readWaitMs": 35.39990234375,
+          "pendingWaitMs": 0.0,
+          "transferEstimateMs": 0.150390625,
+          "consumeMs": 0.39990234375,
+          "readToConsumeEstimateMs": 0.55029296875,
+          "ackDeliveryEstimateMs": 0.14990234375,
+          "readCompletedWall": "2026-12-06T23:34:18.499+08:00",
+          "sourceObservedEpochMs": 1796571258745.7
+        },
+        {
+          "seq": 463,
+          "sampleId": "1:3435",
+          "sequence": 50792,
+          "startup": false,
+          "reasons": [
+            "readWait",
+            "receiveGap"
+          ],
+          "taskState": "unavailable",
+          "count": 203,
+          "suppressed": 83,
+          "times": [
+            1796571272847.5,
+            1796571272881.1,
+            1796571272881.1,
+            1796571272881.4,
+            1796571272881.8,
+            1796571272881.8,
+            1796571272882.1
+          ],
+          "offsetMs": -1.050048828125,
+          "uncertaintyMs": 3.050048828125,
+          "readWaitMs": 33.60009765625,
+          "pendingWaitMs": 0.0,
+          "transferEstimateMs": 1.349853515625,
+          "consumeMs": 0.400146484375,
+          "readToConsumeEstimateMs": 1.75,
+          "ackDeliveryEstimateMs": -0.75,
+          "readCompletedWall": "2026-12-06T23:34:32.881+08:00",
+          "sourceObservedEpochMs": 1796571273744.2
+        },
+        {
+          "seq": 486,
+          "sampleId": "1:3455",
+          "sequence": 51081,
+          "startup": false,
+          "reasons": [
+            "readWait",
+            "receiveGap"
+          ],
+          "taskState": "unavailable",
+          "count": 204,
+          "suppressed": 83,
+          "times": [
+            1796571277680.9,
+            1796571277720.8,
+            1796571277720.8,
+            1796571277721,
+            1796571277721.6,
+            1796571277721.6,
+            1796571277721.9
+          ],
+          "offsetMs": -1.050048828125,
+          "uncertaintyMs": 3.050048828125,
+          "readWaitMs": 39.900146484375,
+          "pendingWaitMs": 0.0,
+          "transferEstimateMs": 1.25,
+          "consumeMs": 0.60009765625,
+          "readToConsumeEstimateMs": 1.85009765625,
+          "ackDeliveryEstimateMs": -0.750244140625,
+          "readCompletedWall": "2026-12-06T23:34:37.720+08:00",
+          "sourceObservedEpochMs": 1796571278744.9
+        },
+        {
+          "seq": 507,
+          "sampleId": "1:3471",
+          "sequence": 51288,
+          "startup": false,
+          "reasons": [
+            "readWait",
+            "receiveGap"
+          ],
+          "taskState": "unavailable",
+          "count": 207,
+          "suppressed": 85,
+          "times": [
+            1796571281174.6,
+            1796571281208.1,
+            1796571281208.1,
+            1796571281208.2,
+            1796571281208.6,
+            1796571281208.6,
+            1796571281208.8
+          ],
+          "offsetMs": -0.3001708984375,
+          "uncertaintyMs": 2.4000244140625,
+          "readWaitMs": 33.5,
+          "pendingWaitMs": 0.0,
+          "transferEstimateMs": 0.4000244140625,
+          "consumeMs": 0.400146484375,
+          "readToConsumeEstimateMs": 0.8001708984375,
+          "ackDeliveryEstimateMs": -0.1002197265625,
+          "readCompletedWall": "2026-12-06T23:34:41.208+08:00",
+          "sourceObservedEpochMs": 1796571282744.9
+        },
+        {
+          "seq": 580,
+          "sampleId": "1:3535",
+          "sequence": 52248,
+          "startup": false,
+          "reasons": [
+            "readWait",
+            "receiveGap"
+          ],
+          "taskState": "unavailable",
+          "count": 208,
+          "suppressed": 85,
+          "times": [
+            1796571297261.5,
+            1796571297298.7,
+            1796571297298.7,
+            1796571297298.8,
+            1796571297299.4,
+            1796571297299.4,
+            1796571297299.6
+          ],
+          "offsetMs": -0.1500244140625,
+          "uncertaintyMs": 2.1500244140625,
+          "readWaitMs": 37.199951171875,
+          "pendingWaitMs": 0.0,
+          "transferEstimateMs": 0.2501220703125,
+          "consumeMs": 0.599853515625,
+          "readToConsumeEstimateMs": 0.8499755859375,
+          "ackDeliveryEstimateMs": 0.0501708984375,
+          "readCompletedWall": "2026-12-06T23:34:57.298+08:00",
+          "sourceObservedEpochMs": 1796571298748.3
+        },
+        {
+          "seq": 608,
+          "sampleId": "1:3559",
+          "sequence": 52624,
+          "startup": false,
+          "reasons": [
+            "readWait",
+            "receiveGap"
+          ],
+          "taskState": "unavailable",
+          "count": 209,
+          "suppressed": 85,
+          "times": [
+            1796571303582.3,
+            1796571303618.2,
+            1796571303618.2,
+            1796571303618.3,
+            1796571303620,
+            1796571303620.1,
+            1796571303620.6
+          ],
+          "offsetMs": -0.150146484375,
+          "uncertaintyMs": 2.050048828125,
+          "readWaitMs": 35.89990234375,
+          "pendingWaitMs": 0.0,
+          "transferEstimateMs": 0.250244140625,
+          "consumeMs": 1.699951171875,
+          "readToConsumeEstimateMs": 1.9501953125,
+          "ackDeliveryEstimateMs": 0.349853515625,
+          "readCompletedWall": "2026-12-06T23:35:03.618+08:00",
+          "sourceObservedEpochMs": 1796571304746.5
+        },
+        {
+          "seq": 630,
+          "sampleId": "1:3575",
+          "sequence": 52887,
+          "startup": false,
+          "reasons": [
+            "readWait",
+            "receiveGap"
+          ],
+          "taskState": "unavailable",
+          "count": 210,
+          "suppressed": 85,
+          "times": [
+            1796571307987.7,
+            1796571308033.3,
+            1796571308033.3,
+            1796571308033.6,
+            1796571308034.1,
+            1796571308034.1,
+            1796571308034.4
+          ],
+          "offsetMs": -0.2000732421875,
+          "uncertaintyMs": 2.2000732421875,
+          "readWaitMs": 45.60009765625,
+          "pendingWaitMs": 0.0,
+          "transferEstimateMs": 0.5001220703125,
+          "consumeMs": 0.5,
+          "readToConsumeEstimateMs": 1.0001220703125,
+          "ackDeliveryEstimateMs": 0.0997314453125,
+          "readCompletedWall": "2026-12-06T23:35:08.033+08:00",
+          "sourceObservedEpochMs": 1796571308745.3
+        },
+        {
+          "seq": 658,
+          "sampleId": "1:3599",
+          "sequence": 53218,
+          "startup": false,
+          "reasons": [
+            "readWait",
+            "receiveGap"
+          ],
+          "taskState": "unavailable",
+          "count": 212,
+          "suppressed": 86,
+          "times": [
+            1796571313512.2,
+            1796571313548.8,
+            1796571313548.8,
+            1796571313549,
+            1796571313549.4,
+            1796571313549.4,
+            1796571313549.6
+          ],
+          "offsetMs": -0.0501708984375,
+          "uncertaintyMs": 2.1500244140625,
+          "readWaitMs": 36.60009765625,
+          "pendingWaitMs": 0.0,
+          "transferEstimateMs": 0.2501220703125,
+          "consumeMs": 0.39990234375,
+          "readToConsumeEstimateMs": 0.6500244140625,
+          "ackDeliveryEstimateMs": 0.1500244140625,
+          "readCompletedWall": "2026-12-06T23:35:13.548+08:00",
+          "sourceObservedEpochMs": 1796571314744.6
+        },
+        {
+          "seq": 681,
+          "sampleId": "1:3615",
+          "sequence": 53495,
+          "startup": false,
+          "reasons": [
+            "readWait",
+            "receiveGap"
+          ],
+          "taskState": "unavailable",
+          "count": 213,
+          "suppressed": 86,
+          "times": [
+            1796571318162.5,
+            1796571318196.9,
+            1796571318196.9,
+            1796571318197.2,
+            1796571318197.7,
+            1796571318197.8,
+            1796571318199.7
+          ],
+          "offsetMs": -0.0501708984375,
+          "uncertaintyMs": 2.1500244140625,
+          "readWaitMs": 34.39990234375,
+          "pendingWaitMs": 0.0,
+          "transferEstimateMs": 0.3502197265625,
+          "consumeMs": 0.5,
+          "readToConsumeEstimateMs": 0.8502197265625,
+          "ackDeliveryEstimateMs": 1.8497314453125,
+          "readCompletedWall": "2026-12-06T23:35:18.196+08:00",
+          "sourceObservedEpochMs": 1796571318746.4
+        }
+      ],
+      "severeSamples": [
+        {
+          "seq": 344,
+          "sampleId": "1:3374",
+          "epochMs": 1796571258497.2,
+          "time": "2026-12-06T23:34:18.497+08:00",
+          "callbackGapMs": 135.7,
+          "submitAgeMs": 9.4,
+          "projectionSeq": 347,
+          "sameSampleProjection": false,
+          "projectionSkewMs": 248.5,
+          "retainedAnomalyReadCompletedAgeMs": -2.699951171875,
+          "latestCompletedGpuObservationAgeMs": -150.400146484375,
+          "latestCompletedGpuLowerBoundMs": 12.799999999813735,
+          "qualification": "retained/projection facts; exact severe frame tuple and contemporaneous GPU sample remain separately qualified"
+        }
+      ],
+      "gpuFences": [
+        {
+          "seq": 153,
+          "insertedAtMs": 829665.0002441406,
+          "lowerBoundMs": 0,
+          "observedAtMs": 829669.9002441405,
+          "polls": 1,
+          "submittedAtMs": 829664.8002441404,
+          "upperBoundMs": 5.100000000093132,
+          "insertionDelayMs": 0.20000000018626451,
+          "submittedEpochMs": 1796571221377.8003
+        },
+        {
+          "seq": 216,
+          "insertedAtMs": 843786.8002441404,
+          "lowerBoundMs": 13.200000000186265,
+          "observedAtMs": 843816.6002441403,
+          "polls": 3,
+          "submittedAtMs": 843786.6002441403,
+          "upperBoundMs": 30,
+          "insertionDelayMs": 0.20000000018626451,
+          "submittedEpochMs": 1796571235499.6003
+        },
+        {
+          "seq": 251,
+          "insertedAtMs": 851838.3499511718,
+          "lowerBoundMs": 5.600000000093132,
+          "observedAtMs": 851852.7499511717,
+          "polls": 2,
+          "submittedAtMs": 851838.3499511718,
+          "upperBoundMs": 14.399999999906868,
+          "insertionDelayMs": 0.0,
+          "submittedEpochMs": 1796571243551.3499
+        },
+        {
+          "seq": 304,
+          "insertedAtMs": 863875.7499511717,
+          "lowerBoundMs": 4.2000000001862645,
+          "observedAtMs": 863888.5499511715,
+          "polls": 2,
+          "submittedAtMs": 863875.6499511716,
+          "upperBoundMs": 12.899999999906868,
+          "insertionDelayMs": 0.10000000009313226,
+          "submittedEpochMs": 1796571255588.65
+        },
+        {
+          "seq": 317,
+          "insertedAtMs": 865888.1499511716,
+          "lowerBoundMs": 4.5,
+          "observedAtMs": 865901.4499511719,
+          "polls": 2,
+          "submittedAtMs": 865888.1499511716,
+          "upperBoundMs": 13.300000000279397,
+          "insertionDelayMs": 0.0,
+          "submittedEpochMs": 1796571257601.15
+        },
+        {
+          "seq": 347,
+          "insertedAtMs": 866905.6999999997,
+          "lowerBoundMs": 12.799999999813735,
+          "observedAtMs": 866934.5999999996,
+          "polls": 3,
+          "submittedAtMs": 866905.3999999999,
+          "upperBoundMs": 29.199999999720603,
+          "insertionDelayMs": 0.2999999998137355,
+          "submittedEpochMs": 1796571258618.4
+        },
+        {
+          "seq": 463,
+          "insertedAtMs": 880994.3999999999,
+          "lowerBoundMs": 14.800000000279397,
+          "observedAtMs": 881025.5,
+          "polls": 3,
+          "submittedAtMs": 880994.1999999997,
+          "upperBoundMs": 31.300000000279397,
+          "insertionDelayMs": 0.20000000018626451,
+          "submittedEpochMs": 1796571272707.2
+        },
+        {
+          "seq": 486,
+          "insertedAtMs": 886038.1999999997,
+          "lowerBoundMs": 0,
+          "observedAtMs": 886042.6999999997,
+          "polls": 1,
+          "submittedAtMs": 886038,
+          "upperBoundMs": 4.699999999720603,
+          "insertionDelayMs": 0.19999999972060323,
+          "submittedEpochMs": 1796571277751
+        },
+        {
+          "seq": 507,
+          "insertedAtMs": 890051.1997558591,
+          "lowerBoundMs": 0,
+          "observedAtMs": 890056.599755859,
+          "polls": 1,
+          "submittedAtMs": 890051.099755859,
+          "upperBoundMs": 5.5,
+          "insertionDelayMs": 0.10000000009313226,
+          "submittedEpochMs": 1796571281764.0999
+        },
+        {
+          "seq": 580,
+          "insertedAtMs": 906139.350048828,
+          "lowerBoundMs": 0,
+          "observedAtMs": 906143.7500488278,
+          "polls": 1,
+          "submittedAtMs": 906139.2500488278,
+          "upperBoundMs": 4.5,
+          "insertionDelayMs": 0.10000000020954758,
+          "submittedEpochMs": 1796571297852.25
+        },
+        {
+          "seq": 608,
+          "insertedAtMs": 912168.4502929688,
+          "lowerBoundMs": 4.5,
+          "observedAtMs": 912181.9502929688,
+          "polls": 2,
+          "submittedAtMs": 912168.3502929686,
+          "upperBoundMs": 13.600000000093132,
+          "insertionDelayMs": 0.10000000020954758,
+          "submittedEpochMs": 1796571303881.3503
+        },
+        {
+          "seq": 630,
+          "insertedAtMs": 916199.599755859,
+          "lowerBoundMs": 14.399999999906868,
+          "observedAtMs": 916231.6997558592,
+          "polls": 3,
+          "submittedAtMs": 916199.4997558594,
+          "upperBoundMs": 32.1999999997206,
+          "insertionDelayMs": 0.09999999962747097,
+          "submittedEpochMs": 1796571307912.4998
+        },
+        {
+          "seq": 658,
+          "insertedAtMs": 922223.5,
+          "lowerBoundMs": 4.2999999998137355,
+          "observedAtMs": 922236.0999999996,
+          "polls": 2,
+          "submittedAtMs": 922223.4,
+          "upperBoundMs": 12.699999999720603,
+          "insertionDelayMs": 0.09999999997671694,
+          "submittedEpochMs": 1796571313936.4
+        },
+        {
+          "seq": 681,
+          "insertedAtMs": 926238.2499511716,
+          "lowerBoundMs": 0,
+          "observedAtMs": 926243.8499511718,
+          "polls": 1,
+          "submittedAtMs": 926238.1499511716,
+          "upperBoundMs": 5.7000000001862645,
+          "insertionDelayMs": 0.09999999997671694,
+          "submittedEpochMs": 1796571317951.15
+        }
+      ],
+      "activeTupleReadWaitMaxMs": 45.60009765625,
+      "activeTupleReadToConsumeMaxMs": 1.9501953125,
+      "retainedReadWaitMaxMs": 112.4,
+      "retainedReceiveIntervalMaxMs": 112.3,
+      "longTaskStates": [
+        "unavailable"
+      ],
+      "healthPoints": [],
+      "captureCheckpoints": [],
+      "sourceBuild": {
+        "buildFingerprint": {
+          "buildTimestampUnixMs": "1796369323575",
+          "cargoProfile": "release",
+          "edition": "browser",
+          "gitCommitShort": "491e9375",
+          "sourceFingerprintSha256": "6ced72a1b5b78124f39bbaa08a05b50906d84598b86951039af474dfe2ffc2f6",
+          "workspaceDirty": true
+        }
+      }
+    },
+    {
+      "id": "1796571464503",
+      "rows": 125,
+      "archivedGzipSha256": "9a56d3bbf62e451e5b21e2e1e5b12eecd3f7bdf6e1d54a2213787162c17bd4a7",
+      "tuples": [
+        {
+          "seq": 19,
+          "sampleId": "3:24",
+          "sequence": 1,
+          "startup": true,
+          "reasons": [
+            "readWait"
+          ],
+          "taskState": "unavailable",
+          "count": 3,
+          "suppressed": 2,
+          "times": [
+            1796571407653.7,
+            1796571409897.7,
+            1796571409897.7,
+            1796571409898.3,
+            1796571409909.2,
+            1796571409909.3,
+            1796571409916.1
+          ],
+          "offsetMs": 0.0501708984375,
+          "uncertaintyMs": 2.0499267578125,
+          "readWaitMs": 2244.0,
+          "pendingWaitMs": 0.0,
+          "transferEstimateMs": 0.5499267578125,
+          "consumeMs": 10.89990234375,
+          "readToConsumeEstimateMs": 11.4498291015625,
+          "ackDeliveryEstimateMs": 6.8502197265625,
+          "readCompletedWall": "2026-12-06T23:36:49.897+08:00",
+          "sourceObservedEpochMs": 1796571411230.9
+        },
+        {
+          "seq": 32,
+          "sampleId": "3:28",
+          "sequence": 61,
+          "startup": false,
+          "reasons": [
+            "readWait",
+            "receiveGap"
+          ],
+          "taskState": "unavailable",
+          "count": 6,
+          "suppressed": 4,
+          "times": [
+            1796571410912.9,
+            1796571410958.2,
+            1796571410958.2,
+            1796571410958.6,
+            1796571410959.4,
+            1796571410959.5,
+            1796571410959.9
+          ],
+          "offsetMs": 0.0501708984375,
+          "uncertaintyMs": 2.0499267578125,
+          "readWaitMs": 45.300048828125,
+          "pendingWaitMs": 0.0,
+          "transferEstimateMs": 0.3499755859375,
+          "consumeMs": 0.7998046875,
+          "readToConsumeEstimateMs": 1.1497802734375,
+          "ackDeliveryEstimateMs": 0.4500732421875,
+          "readCompletedWall": "2026-12-06T23:36:50.958+08:00",
+          "sourceObservedEpochMs": 1796571412233
+        },
+        {
+          "seq": 42,
+          "sampleId": "3:32",
+          "sequence": 151,
+          "startup": false,
+          "reasons": [
+            "readWait",
+            "receiveGap"
+          ],
+          "taskState": "unavailable",
+          "count": 10,
+          "suppressed": 7,
+          "times": [
+            1796571412510.3,
+            1796571412553.8,
+            1796571412553.8,
+            1796571412554,
+            1796571412554.4,
+            1796571412554.4,
+            1796571412554.6
+          ],
+          "offsetMs": 0.0501708984375,
+          "uncertaintyMs": 2.0499267578125,
+          "readWaitMs": 43.5,
+          "pendingWaitMs": 0.0,
+          "transferEstimateMs": 0.1497802734375,
+          "consumeMs": 0.39990234375,
+          "readToConsumeEstimateMs": 0.5496826171875,
+          "ackDeliveryEstimateMs": 0.2503662109375,
+          "readCompletedWall": "2026-12-06T23:36:52.553+08:00",
+          "sourceObservedEpochMs": 1796571413231.8
+        },
+        {
+          "seq": 54,
+          "sampleId": "3:36",
+          "sequence": 214,
+          "startup": false,
+          "reasons": [
+            "readWait",
+            "receiveGap"
+          ],
+          "taskState": "unavailable",
+          "count": 12,
+          "suppressed": 8,
+          "times": [
+            1796571413587,
+            1796571413661.5,
+            1796571413661.5,
+            1796571413661.8,
+            1796571413662.4,
+            1796571413662.4,
+            1796571413662.5
+          ],
+          "offsetMs": -0.0999755859375,
+          "uncertaintyMs": 2.2000732421875,
+          "readWaitMs": 74.5,
+          "pendingWaitMs": 0.0,
+          "transferEstimateMs": 0.4000244140625,
+          "consumeMs": 0.599853515625,
+          "readToConsumeEstimateMs": 0.9998779296875,
+          "ackDeliveryEstimateMs": 0.0001220703125,
+          "readCompletedWall": "2026-12-06T23:36:53.661+08:00",
+          "sourceObservedEpochMs": 1796571414229.8
+        },
+        {
+          "seq": 76,
+          "sampleId": "3:44",
+          "sequence": 283,
+          "startup": false,
+          "reasons": [
+            "readWait",
+            "receiveGap"
+          ],
+          "taskState": "unavailable",
+          "count": 18,
+          "suppressed": 13,
+          "times": [
+            1796571414782.2,
+            1796571414827,
+            1796571414827,
+            1796571414827.4,
+            1796571414827.9,
+            1796571414827.9,
+            1796571414828.2
+          ],
+          "offsetMs": -0.0999755859375,
+          "uncertaintyMs": 2.2000732421875,
+          "readWaitMs": 44.800048828125,
+          "pendingWaitMs": 0,
+          "transferEstimateMs": 0.4998779296875,
+          "consumeMs": 0.5,
+          "readToConsumeEstimateMs": 0.9998779296875,
+          "ackDeliveryEstimateMs": 0.2000732421875,
+          "readCompletedWall": "2026-12-06T23:36:54.827+08:00",
+          "sourceObservedEpochMs": 1796571416230.9
+        },
+        {
+          "seq": 104,
+          "sampleId": "3:56",
+          "sequence": 470,
+          "startup": false,
+          "reasons": [
+            "readWait",
+            "receiveGap"
+          ],
+          "taskState": "unavailable",
+          "count": 19,
+          "suppressed": 13,
+          "times": [
+            1796571417957.2,
+            1796571417992.7,
+            1796571417992.7,
+            1796571417992.9,
+            1796571417994.5,
+            1796571417994.5,
+            1796571417994.6
+          ],
+          "offsetMs": 0.0501708984375,
+          "uncertaintyMs": 2.1500244140625,
+          "readWaitMs": 35.5,
+          "pendingWaitMs": 0.0,
+          "transferEstimateMs": 0.1497802734375,
+          "consumeMs": 1.60009765625,
+          "readToConsumeEstimateMs": 1.7498779296875,
+          "ackDeliveryEstimateMs": 0.1502685546875,
+          "readCompletedWall": "2026-12-06T23:36:57.992+08:00",
+          "sourceObservedEpochMs": 1796571419229.7
+        }
+      ],
+      "severeSamples": [
+        {
+          "seq": 15,
+          "sampleId": "3:23",
+          "epochMs": 1796571410980.3,
+          "time": "2026-12-06T23:36:50.980+08:00",
+          "callbackGapMs": 108.7,
+          "submitAgeMs": 6.7,
+          "projectionSeq": 19,
+          "sameSampleProjection": false,
+          "projectionSkewMs": 250.599853515625,
+          "retainedAnomalyReadCompletedAgeMs": 1082.60009765625,
+          "latestCompletedGpuObservationAgeMs": null,
+          "latestCompletedGpuLowerBoundMs": null,
+          "qualification": "retained/projection facts; exact severe frame tuple and contemporaneous GPU sample remain separately qualified"
+        },
+        {
+          "seq": 27,
+          "sampleId": "3:27",
+          "epochMs": 1796571411981.2,
+          "time": "2026-12-06T23:36:51.981+08:00",
+          "callbackGapMs": 175.3,
+          "submitAgeMs": 149.2,
+          "projectionSeq": 32,
+          "sameSampleProjection": false,
+          "projectionSkewMs": 251.800048828125,
+          "retainedAnomalyReadCompletedAgeMs": 1023.0,
+          "latestCompletedGpuObservationAgeMs": 1034.949951171875,
+          "latestCompletedGpuLowerBoundMs": 14.299999999813735,
+          "qualification": "retained/projection facts; exact severe frame tuple and contemporaneous GPU sample remain separately qualified"
+        }
+      ],
+      "gpuFences": [
+        {
+          "seq": 32,
+          "insertedAtMs": 1019202.449902344,
+          "lowerBoundMs": 14.299999999813735,
+          "observedAtMs": 1019233.2499023438,
+          "polls": 3,
+          "submittedAtMs": 1019202.049902344,
+          "upperBoundMs": 31.199999999720603,
+          "insertionDelayMs": 0.40000000002328306,
+          "submittedEpochMs": 1796571410915.0498
+        },
+        {
+          "seq": 42,
+          "insertedAtMs": 1020212.2000976563,
+          "lowerBoundMs": 0,
+          "observedAtMs": 1020218.7000976563,
+          "polls": 1,
+          "submittedAtMs": 1020212.0000976566,
+          "upperBoundMs": 6.699999999720603,
+          "insertionDelayMs": 0.19999999972060323,
+          "submittedEpochMs": 1796571411925.0
+        },
+        {
+          "seq": 54,
+          "insertedAtMs": 1021237.7000976563,
+          "lowerBoundMs": 5.2000000001862645,
+          "observedAtMs": 1021251.8000976564,
+          "polls": 2,
+          "submittedAtMs": 1021237.6000976562,
+          "upperBoundMs": 14.200000000186265,
+          "insertionDelayMs": 0.10000000009313226,
+          "submittedEpochMs": 1796571412950.6
+        },
+        {
+          "seq": 76,
+          "insertedAtMs": 1023242.7000976563,
+          "lowerBoundMs": 30.299999999813735,
+          "observedAtMs": 1023305.0000976566,
+          "polls": 4,
+          "submittedAtMs": 1023242.5000976566,
+          "upperBoundMs": 62.5,
+          "insertionDelayMs": 0.19999999972060323,
+          "submittedEpochMs": 1796571414955.5
+        },
+        {
+          "seq": 104,
+          "insertedAtMs": 1026282.550048828,
+          "lowerBoundMs": 13.599999999627473,
+          "observedAtMs": 1026312.550048828,
+          "polls": 3,
+          "submittedAtMs": 1026282.4500488284,
+          "upperBoundMs": 30.09999999962747,
+          "insertionDelayMs": 0.09999999962747097,
+          "submittedEpochMs": 1796571417995.45
+        }
+      ],
+      "activeTupleReadWaitMaxMs": 74.5,
+      "activeTupleReadToConsumeMaxMs": 1.7498779296875,
+      "retainedReadWaitMaxMs": 2244,
+      "retainedReceiveIntervalMaxMs": 171,
+      "longTaskStates": [
+        "unavailable"
+      ],
+      "healthPoints": [
+        {
+          "seq": 1,
+          "sampleId": "3:5",
+          "epochMs": 1796571406227.8,
+          "jitterBufferMs": null,
+          "decodeMs": null
+        },
+        {
+          "seq": 2,
+          "sampleId": "3:8",
+          "epochMs": 1796571406979.2,
+          "jitterBufferMs": null,
+          "decodeMs": null
+        },
+        {
+          "seq": 3,
+          "sampleId": "3:12",
+          "epochMs": 1796571408228,
+          "jitterBufferMs": null,
+          "decodeMs": null
+        },
+        {
+          "seq": 5,
+          "sampleId": "3:16",
+          "epochMs": 1796571409227.6,
+          "jitterBufferMs": null,
+          "decodeMs": null
+        },
+        {
+          "seq": 8,
+          "sampleId": "3:20",
+          "epochMs": 1796571410228.9,
+          "jitterBufferMs": 2.15,
+          "decodeMs": 1.26
+        }
+      ],
+      "captureCheckpoints": [],
+      "sourceBuild": {
+        "buildFingerprint": {
+          "buildTimestampUnixMs": "1796369323575",
+          "cargoProfile": "release",
+          "edition": "browser",
+          "gitCommitShort": "491e9375",
+          "sourceFingerprintSha256": "6ced72a1b5b78124f39bbaa08a05b50906d84598b86951039af474dfe2ffc2f6",
+          "workspaceDirty": true
+        }
+      }
+    },
+    {
+      "id": "1796571929237",
+      "rows": 145,
+      "archivedGzipSha256": "8b349ae2030458b9c92c8dac34bcfd8368b980aa596792dd111e3b612f672311",
+      "tuples": [
+        {
+          "seq": 51,
+          "sampleId": "3:284",
+          "sequence": 3798,
+          "startup": false,
+          "reasons": [
+            "readWait",
+            "receiveGap"
+          ],
+          "taskState": "unavailable",
+          "count": 45,
+          "suppressed": 25,
+          "times": [
+            1796571474318.7,
+            1796571474390.9,
+            1796571474390.9,
+            1796571474391.4,
+            1796571474392,
+            1796571474392,
+            1796571474392.3
+          ],
+          "offsetMs": -0.2999267578125,
+          "uncertaintyMs": 2.5999755859375,
+          "readWaitMs": 72.199951171875,
+          "pendingWaitMs": 0.0,
+          "transferEstimateMs": 0.7999267578125,
+          "consumeMs": 0.60009765625,
+          "readToConsumeEstimateMs": 1.4000244140625,
+          "ackDeliveryEstimateMs": 0.0001220703125,
+          "readCompletedWall": "2026-12-06T23:37:54.390+08:00",
+          "sourceObservedEpochMs": 1796571476229.7
+        },
+        {
+          "seq": 63,
+          "sampleId": "3:288",
+          "sequence": 3846,
+          "startup": false,
+          "reasons": [
+            "readWait",
+            "receiveGap"
+          ],
+          "taskState": "unavailable",
+          "count": 46,
+          "suppressed": 25,
+          "times": [
+            1796571475398.1,
+            1796571475436.5,
+            1796571475436.5,
+            1796571475436.6,
+            1796571475437,
+            1796571475437,
+            1796571475437.1
+          ],
+          "offsetMs": -0.2999267578125,
+          "uncertaintyMs": 2.5999755859375,
+          "readWaitMs": 38.39990234375,
+          "pendingWaitMs": 0.0,
+          "transferEstimateMs": 0.4000244140625,
+          "consumeMs": 0.39990234375,
+          "readToConsumeEstimateMs": 0.7999267578125,
+          "ackDeliveryEstimateMs": -0.1998291015625,
+          "readCompletedWall": "2026-12-06T23:37:55.436+08:00",
+          "sourceObservedEpochMs": 1796571477229
+        },
+        {
+          "seq": 74,
+          "sampleId": "3:292",
+          "sequence": 3909,
+          "startup": false,
+          "reasons": [
+            "readWait",
+            "receiveGap"
+          ],
+          "taskState": "unavailable",
+          "count": 48,
+          "suppressed": 26,
+          "times": [
+            1796571476500.1,
+            1796571476533.9,
+            1796571476534,
+            1796571476534.3,
+            1796571476534.9,
+            1796571476534.9,
+            1796571476535.1
+          ],
+          "offsetMs": -0.2999267578125,
+          "uncertaintyMs": 2.5999755859375,
+          "readWaitMs": 33.7998046875,
+          "pendingWaitMs": 0.10009765625,
+          "transferEstimateMs": 0.5999755859375,
+          "consumeMs": 0.599853515625,
+          "readToConsumeEstimateMs": 1.2999267578125,
+          "ackDeliveryEstimateMs": -0.0997314453125,
+          "readCompletedWall": "2026-12-06T23:37:56.533+08:00",
+          "sourceObservedEpochMs": 1796571478230.6
+        },
+        {
+          "seq": 92,
+          "sampleId": "3:300",
+          "sequence": 4032,
+          "startup": false,
+          "reasons": [
+            "readWait",
+            "receiveGap"
+          ],
+          "taskState": "unavailable",
+          "count": 50,
+          "suppressed": 27,
+          "times": [
+            1796571478575.4,
+            1796571478624.7,
+            1796571478624.7,
+            1796571478624.9,
+            1796571478625.3,
+            1796571478625.4,
+            1796571478625.5
+          ],
+          "offsetMs": -0.0498046875,
+          "uncertaintyMs": 2.25,
+          "readWaitMs": 49.300048828125,
+          "pendingWaitMs": 0.0,
+          "transferEstimateMs": 0.249755859375,
+          "consumeMs": 0.400146484375,
+          "readToConsumeEstimateMs": 0.64990234375,
+          "ackDeliveryEstimateMs": 0.05029296875,
+          "readCompletedWall": "2026-12-06T23:37:58.624+08:00",
+          "sourceObservedEpochMs": 1796571480229.2
+        },
+        {
+          "seq": 111,
+          "sampleId": "3:308",
+          "sequence": 4156,
+          "startup": false,
+          "reasons": [
+            "readWait",
+            "receiveGap"
+          ],
+          "taskState": "unavailable",
+          "count": 51,
+          "suppressed": 27,
+          "times": [
+            1796571480671.8,
+            1796571480732.7,
+            1796571480732.7,
+            1796571480733,
+            1796571480733.5,
+            1796571480733.6,
+            1796571480737
+          ],
+          "offsetMs": -0.0498046875,
+          "uncertaintyMs": 2.25,
+          "readWaitMs": 60.89990234375,
+          "pendingWaitMs": 0.0,
+          "transferEstimateMs": 0.349853515625,
+          "consumeMs": 0.5,
+          "readToConsumeEstimateMs": 0.849853515625,
+          "ackDeliveryEstimateMs": 3.35009765625,
+          "readCompletedWall": "2026-12-06T23:38:00.732+08:00",
+          "sourceObservedEpochMs": 1796571482228.4
+        },
+        {
+          "seq": 132,
+          "sampleId": "3:316",
+          "sequence": 4271,
+          "startup": false,
+          "reasons": [
+            "readWait",
+            "receiveGap"
+          ],
+          "taskState": "unavailable",
+          "count": 53,
+          "suppressed": 28,
+          "times": [
+            1796571482621.6,
+            1796571482656.5,
+            1796571482656.5,
+            1796571482656.8,
+            1796571482657.1,
+            1796571482657.1,
+            1796571482657.3
+          ],
+          "offsetMs": -0.0498046875,
+          "uncertaintyMs": 2.25,
+          "readWaitMs": 34.89990234375,
+          "pendingWaitMs": 0.0,
+          "transferEstimateMs": 0.349853515625,
+          "consumeMs": 0.300048828125,
+          "readToConsumeEstimateMs": 0.64990234375,
+          "ackDeliveryEstimateMs": 0.150146484375,
+          "readCompletedWall": "2026-12-06T23:38:02.656+08:00",
+          "sourceObservedEpochMs": 1796571484228.9
+        },
+        {
+          "seq": 141,
+          "sampleId": "3:320",
+          "sequence": 4362,
+          "startup": false,
+          "reasons": [
+            "readWait",
+            "receiveGap"
+          ],
+          "taskState": "unavailable",
+          "count": 54,
+          "suppressed": 28,
+          "times": [
+            1796571484183,
+            1796571484251.9,
+            1796571484252,
+            1796571484252.5,
+            1796571484253.1,
+            1796571484253.1,
+            1796571484253.3
+          ],
+          "offsetMs": -0.749755859375,
+          "uncertaintyMs": 2.949951171875,
+          "readWaitMs": 68.89990234375,
+          "pendingWaitMs": 0.10009765625,
+          "transferEstimateMs": 1.249755859375,
+          "consumeMs": 0.60009765625,
+          "readToConsumeEstimateMs": 1.949951171875,
+          "ackDeliveryEstimateMs": -0.5498046875,
+          "readCompletedWall": "2026-12-06T23:38:04.251+08:00",
+          "sourceObservedEpochMs": 1796571485228.8
+        }
+      ],
+      "severeSamples": [
+        {
+          "seq": 33,
+          "sampleId": "3:279",
+          "epochMs": 1796571474982.7,
+          "time": "2026-12-06T23:37:54.982+08:00",
+          "callbackGapMs": 225.4,
+          "submitAgeMs": 4.5,
+          "projectionSeq": 51,
+          "sameSampleProjection": false,
+          "projectionSkewMs": 1247.0,
+          "retainedAnomalyReadCompletedAgeMs": 591.800048828125,
+          "latestCompletedGpuObservationAgeMs": -359.60009765625,
+          "latestCompletedGpuLowerBoundMs": 4.5,
+          "qualification": "retained/projection facts; exact severe frame tuple and contemporaneous GPU sample remain separately qualified"
+        },
+        {
+          "seq": 35,
+          "sampleId": "3:280",
+          "epochMs": 1796571475228.4,
+          "time": "2026-12-06T23:37:55.228+08:00",
+          "callbackGapMs": 108.7,
+          "submitAgeMs": 6.2,
+          "projectionSeq": 51,
+          "sameSampleProjection": false,
+          "projectionSkewMs": 1001.300048828125,
+          "retainedAnomalyReadCompletedAgeMs": 837.5,
+          "latestCompletedGpuObservationAgeMs": -113.900146484375,
+          "latestCompletedGpuLowerBoundMs": 4.5,
+          "qualification": "retained/projection facts; exact severe frame tuple and contemporaneous GPU sample remain separately qualified"
+        }
+      ],
+      "gpuFences": [
+        {
+          "seq": 51,
+          "insertedAtMs": 1083616.6000976562,
+          "lowerBoundMs": 4.5,
+          "observedAtMs": 1083629.3000976564,
+          "polls": 2,
+          "submittedAtMs": 1083616.5000976566,
+          "upperBoundMs": 12.799999999813735,
+          "insertionDelayMs": 0.09999999962747097,
+          "submittedEpochMs": 1796571475329.5
+        },
+        {
+          "seq": 63,
+          "insertedAtMs": 1084634.0000976566,
+          "lowerBoundMs": 0,
+          "observedAtMs": 1084638.8000976564,
+          "polls": 1,
+          "submittedAtMs": 1084633.8000976564,
+          "upperBoundMs": 5,
+          "insertionDelayMs": 0.20000000018626451,
+          "submittedEpochMs": 1796571476346.8
+        },
+        {
+          "seq": 74,
+          "insertedAtMs": 1085646.950146485,
+          "lowerBoundMs": 0,
+          "observedAtMs": 1085651.1501464844,
+          "polls": 1,
+          "submittedAtMs": 1085646.8501464846,
+          "upperBoundMs": 4.2999999998137355,
+          "insertionDelayMs": 0.1000000003259629,
+          "submittedEpochMs": 1796571477359.85
+        },
+        {
+          "seq": 92,
+          "insertedAtMs": 1087665.849902344,
+          "lowerBoundMs": 0,
+          "observedAtMs": 1087670.2499023438,
+          "polls": 1,
+          "submittedAtMs": 1087665.6499023438,
+          "upperBoundMs": 4.600000000093132,
+          "insertionDelayMs": 0.20000000018626451,
+          "submittedEpochMs": 1796571479378.65
+        },
+        {
+          "seq": 111,
+          "insertedAtMs": 1089677.1501464844,
+          "lowerBoundMs": 0,
+          "observedAtMs": 1089681.8501464846,
+          "polls": 1,
+          "submittedAtMs": 1089676.950146485,
+          "upperBoundMs": 4.899999999906868,
+          "insertionDelayMs": 0.19999999948777258,
+          "submittedEpochMs": 1796571481389.9502
+        },
+        {
+          "seq": 132,
+          "insertedAtMs": 1091691.4000976563,
+          "lowerBoundMs": 14,
+          "observedAtMs": 1091722.8000976564,
+          "polls": 3,
+          "submittedAtMs": 1091691.3000976564,
+          "upperBoundMs": 31.5,
+          "insertionDelayMs": 0.09999999986030161,
+          "submittedEpochMs": 1796571483404.3
+        },
+        {
+          "seq": 141,
+          "insertedAtMs": 1092706.2998535158,
+          "lowerBoundMs": 0,
+          "observedAtMs": 1092711.499853516,
+          "polls": 1,
+          "submittedAtMs": 1092706.0998535156,
+          "upperBoundMs": 5.400000000372529,
+          "insertionDelayMs": 0.20000000018626451,
+          "submittedEpochMs": 1796571484419.0999
+        }
+      ],
+      "activeTupleReadWaitMaxMs": 72.199951171875,
+      "activeTupleReadToConsumeMaxMs": 1.949951171875,
+      "retainedReadWaitMaxMs": 254.3,
+      "retainedReceiveIntervalMaxMs": 254,
+      "longTaskStates": [
+        "unavailable"
+      ],
+      "healthPoints": [],
+      "captureCheckpoints": [],
+      "sourceBuild": {
+        "buildFingerprint": {
+          "buildTimestampUnixMs": "1796369323575",
+          "cargoProfile": "release",
+          "edition": "browser",
+          "gitCommitShort": "491e9375",
+          "sourceFingerprintSha256": "6ced72a1b5b78124f39bbaa08a05b50906d84598b86951039af474dfe2ffc2f6",
+          "workspaceDirty": true
+        }
+      }
+    },
+    {
+      "id": "1796572335639",
+      "rows": 203,
+      "archivedGzipSha256": "2e208f73bf28710d73a97e49456968146ba6ecfa37ba33d3e26732b936860b5a",
+      "tuples": [
+        {
+          "seq": 46,
+          "sampleId": "3:3524",
+          "sequence": 51565,
+          "startup": false,
+          "reasons": [
+            "readWait",
+            "receiveGap"
+          ],
+          "taskState": "unavailable",
+          "count": 551,
+          "suppressed": 297,
+          "times": [
+            1796572285832.3,
+            1796572285904.2,
+            1796572285904.2,
+            1796572285904.6,
+            1796572285904.9,
+            1796572285904.9,
+            1796572285905.2
+          ],
+          "offsetMs": -0.0499267578125,
+          "uncertaintyMs": 2.1500244140625,
+          "readWaitMs": 71.89990234375,
+          "pendingWaitMs": 0.0,
+          "transferEstimateMs": 0.4500732421875,
+          "consumeMs": 0.2998046875,
+          "readToConsumeEstimateMs": 0.7498779296875,
+          "ackDeliveryEstimateMs": 0.2501220703125,
+          "readCompletedWall": "2026-12-06T23:51:25.904+08:00",
+          "sourceObservedEpochMs": 1796572286234
+        },
+        {
+          "seq": 75,
+          "sampleId": "3:3536",
+          "sequence": 51670,
+          "startup": false,
+          "reasons": [
+            "readWait",
+            "receiveGap"
+          ],
+          "taskState": "unavailable",
+          "count": 553,
+          "suppressed": 298,
+          "times": [
+            1796572287662.2,
+            1796572287701.2,
+            1796572287701.2,
+            1796572287701.4,
+            1796572287701.9,
+            1796572287701.9,
+            1796572287702
+          ],
+          "offsetMs": -0.0499267578125,
+          "uncertaintyMs": 2.1500244140625,
+          "readWaitMs": 39.0,
+          "pendingWaitMs": 0.0,
+          "transferEstimateMs": 0.2498779296875,
+          "consumeMs": 0.5,
+          "readToConsumeEstimateMs": 0.7498779296875,
+          "ackDeliveryEstimateMs": 0.0501708984375,
+          "readCompletedWall": "2026-12-06T23:51:27.701+08:00",
+          "sourceObservedEpochMs": 1796572289228.5
+        },
+        {
+          "seq": 151,
+          "sampleId": "3:3600",
+          "sequence": 52650,
+          "startup": false,
+          "reasons": [
+            "readWait",
+            "receiveGap"
+          ],
+          "taskState": "unavailable",
+          "count": 556,
+          "suppressed": 299,
+          "times": [
+            1796572304221.7,
+            1796572304260.8,
+            1796572304260.8,
+            1796572304261,
+            1796572304261.6,
+            1796572304261.6,
+            1796572304261.7
+          ],
+          "offsetMs": -0.249755859375,
+          "uncertaintyMs": 2.449951171875,
+          "readWaitMs": 39.10009765625,
+          "pendingWaitMs": 0.0,
+          "transferEstimateMs": 0.44970703125,
+          "consumeMs": 0.60009765625,
+          "readToConsumeEstimateMs": 1.0498046875,
+          "ackDeliveryEstimateMs": -0.14990234375,
+          "readCompletedWall": "2026-12-06T23:51:44.260+08:00",
+          "sourceObservedEpochMs": 1796572305230.2
+        },
+        {
+          "seq": 202,
+          "sampleId": "3:3640",
+          "sequence": 53217,
+          "startup": false,
+          "reasons": [
+            "readWait",
+            "receiveGap"
+          ],
+          "taskState": "unavailable",
+          "count": 562,
+          "suppressed": 304,
+          "times": [
+            1796572313880.6,
+            1796572313914,
+            1796572313914,
+            1796572313914.3,
+            1796572313915,
+            1796572313915.1,
+            1796572313915.5
+          ],
+          "offsetMs": -0.14990234375,
+          "uncertaintyMs": 2.25,
+          "readWaitMs": 33.39990234375,
+          "pendingWaitMs": 0,
+          "transferEstimateMs": 0.449951171875,
+          "consumeMs": 0.699951171875,
+          "readToConsumeEstimateMs": 1.14990234375,
+          "ackDeliveryEstimateMs": 0.25,
+          "readCompletedWall": "2026-12-06T23:51:53.914+08:00",
+          "sourceObservedEpochMs": 1796572315231.4
+        }
+      ],
+      "severeSamples": [
+        {
+          "seq": 44,
+          "sampleId": "3:3524",
+          "epochMs": 1796572286232,
+          "time": "2026-12-06T23:51:26.232+08:00",
+          "callbackGapMs": 108.5,
+          "submitAgeMs": 5.4,
+          "projectionSeq": 46,
+          "sameSampleProjection": true,
+          "projectionSkewMs": 2,
+          "retainedAnomalyReadCompletedAgeMs": 327.800048828125,
+          "latestCompletedGpuObservationAgeMs": 222.699951171875,
+          "latestCompletedGpuLowerBoundMs": 4.199999999254942,
+          "qualification": "retained/projection facts; exact severe frame tuple and contemporaneous GPU sample remain separately qualified"
+        }
+      ],
+      "gpuFences": [
+        {
+          "seq": 46,
+          "insertedAtMs": 1894282.8,
+          "lowerBoundMs": 4.199999999254942,
+          "observedAtMs": 1894296.3,
+          "polls": 2,
+          "submittedAtMs": 1894282.6000000008,
+          "upperBoundMs": 13.699999999254942,
+          "insertionDelayMs": 0.19999999925494194,
+          "submittedEpochMs": 1796572285995.6
+        },
+        {
+          "seq": 75,
+          "insertedAtMs": 1896305.199951172,
+          "lowerBoundMs": 0,
+          "observedAtMs": 1896310.9999511717,
+          "polls": 1,
+          "submittedAtMs": 1896305.099951172,
+          "upperBoundMs": 5.8999999994412065,
+          "insertionDelayMs": 0.10000000009313226,
+          "submittedEpochMs": 1796572288018.0999
+        },
+        {
+          "seq": 151,
+          "insertedAtMs": 1912403.8000976564,
+          "lowerBoundMs": 29.899999999441206,
+          "observedAtMs": 1912466.3000976564,
+          "polls": 4,
+          "submittedAtMs": 1912403.7000976568,
+          "upperBoundMs": 62.59999999962747,
+          "insertionDelayMs": 0.09999999962747097,
+          "submittedEpochMs": 1796572304116.7002
+        },
+        {
+          "seq": 202,
+          "insertedAtMs": 1922471.7000976568,
+          "lowerBoundMs": 0,
+          "observedAtMs": 1922476.900097656,
+          "polls": 1,
+          "submittedAtMs": 1922471.5000976569,
+          "upperBoundMs": 5.3999999994412065,
+          "insertionDelayMs": 0.19999999995343387,
+          "submittedEpochMs": 1796572314184.5
+        }
+      ],
+      "activeTupleReadWaitMaxMs": 71.89990234375,
+      "activeTupleReadToConsumeMaxMs": 1.14990234375,
+      "retainedReadWaitMaxMs": 131.1,
+      "retainedReceiveIntervalMaxMs": 131.1,
+      "longTaskStates": [
+        "unavailable"
+      ],
+      "healthPoints": [],
+      "captureCheckpoints": [
+        {
+          "seq": 47,
+          "observedEpochMs": 1796572286320.5,
+          "observedWall": "2026-12-06T23:51:26.320+08:00",
+          "allocatedBytes": 0,
+          "completed": 1,
+          "cpuReadbackMaxMs": 22.700000000186265,
+          "failures": 0,
+          "gpuObjects": 0,
+          "mode": "pbo",
+          "pending": 0,
+          "requests": 1,
+          "timeouts": 0,
+          "waitMaxMs": 51.3000000002794
+        },
+        {
+          "seq": 57,
+          "observedEpochMs": 1796572287331.6,
+          "observedWall": "2026-12-06T23:51:27.331+08:00",
+          "allocatedBytes": 0,
+          "completed": 1,
+          "cpuReadbackMaxMs": 22.700000000186265,
+          "failures": 0,
+          "gpuObjects": 0,
+          "mode": "pbo",
+          "pending": 0,
+          "requests": 1,
+          "timeouts": 0,
+          "waitMaxMs": 51.3000000002794
+        },
+        {
+          "seq": 67,
+          "observedEpochMs": 1796572288345,
+          "observedWall": "2026-12-06T23:51:28.345+08:00",
+          "allocatedBytes": 0,
+          "completed": 1,
+          "cpuReadbackMaxMs": 22.700000000186265,
+          "failures": 0,
+          "gpuObjects": 0,
+          "mode": "pbo",
+          "pending": 0,
+          "requests": 1,
+          "timeouts": 0,
+          "waitMaxMs": 51.3000000002794
+        },
+        {
+          "seq": 77,
+          "observedEpochMs": 1796572289354.5,
+          "observedWall": "2026-12-06T23:51:29.354+08:00",
+          "allocatedBytes": 0,
+          "completed": 1,
+          "cpuReadbackMaxMs": 22.700000000186265,
+          "failures": 0,
+          "gpuObjects": 0,
+          "mode": "pbo",
+          "pending": 0,
+          "requests": 1,
+          "timeouts": 0,
+          "waitMaxMs": 51.3000000002794
+        },
+        {
+          "seq": 86,
+          "observedEpochMs": 1796572290361,
+          "observedWall": "2026-12-06T23:51:30.361+08:00",
+          "allocatedBytes": 0,
+          "completed": 1,
+          "cpuReadbackMaxMs": 22.700000000186265,
+          "failures": 0,
+          "gpuObjects": 0,
+          "mode": "pbo",
+          "pending": 0,
+          "requests": 1,
+          "timeouts": 0,
+          "waitMaxMs": 51.3000000002794
+        },
+        {
+          "seq": 94,
+          "observedEpochMs": 1796572291371.2,
+          "observedWall": "2026-12-06T23:51:31.371+08:00",
+          "allocatedBytes": 0,
+          "completed": 1,
+          "cpuReadbackMaxMs": 22.700000000186265,
+          "failures": 0,
+          "gpuObjects": 0,
+          "mode": "pbo",
+          "pending": 0,
+          "requests": 1,
+          "timeouts": 0,
+          "waitMaxMs": 51.3000000002794
+        },
+        {
+          "seq": 105,
+          "observedEpochMs": 1796572292381.2,
+          "observedWall": "2026-12-06T23:51:32.381+08:00",
+          "allocatedBytes": 0,
+          "completed": 1,
+          "cpuReadbackMaxMs": 22.700000000186265,
+          "failures": 0,
+          "gpuObjects": 0,
+          "mode": "pbo",
+          "pending": 0,
+          "requests": 1,
+          "timeouts": 0,
+          "waitMaxMs": 51.3000000002794
+        },
+        {
+          "seq": 113,
+          "observedEpochMs": 1796572293391.9502,
+          "observedWall": "2026-12-06T23:51:33.391+08:00",
+          "allocatedBytes": 0,
+          "completed": 1,
+          "cpuReadbackMaxMs": 22.700000000186265,
+          "failures": 0,
+          "gpuObjects": 0,
+          "mode": "pbo",
+          "pending": 0,
+          "requests": 1,
+          "timeouts": 0,
+          "waitMaxMs": 51.3000000002794
+        },
+        {
+          "seq": 121,
+          "observedEpochMs": 1796572294403.75,
+          "observedWall": "2026-12-06T23:51:34.403+08:00",
+          "allocatedBytes": 0,
+          "completed": 1,
+          "cpuReadbackMaxMs": 22.700000000186265,
+          "failures": 0,
+          "gpuObjects": 0,
+          "mode": "pbo",
+          "pending": 0,
+          "requests": 1,
+          "timeouts": 0,
+          "waitMaxMs": 51.3000000002794
+        },
+        {
+          "seq": 130,
+          "observedEpochMs": 1796572295413.9502,
+          "observedWall": "2026-12-06T23:51:35.413+08:00",
+          "allocatedBytes": 0,
+          "completed": 1,
+          "cpuReadbackMaxMs": 22.700000000186265,
+          "failures": 0,
+          "gpuObjects": 0,
+          "mode": "pbo",
+          "pending": 0,
+          "requests": 1,
+          "timeouts": 0,
+          "waitMaxMs": 51.3000000002794
+        },
+        {
+          "seq": 154,
+          "observedEpochMs": 1796572305521.7002,
+          "observedWall": "2026-12-06T23:51:45.521+08:00",
+          "allocatedBytes": 0,
+          "completed": 1,
+          "cpuReadbackMaxMs": 22.700000000186265,
+          "failures": 0,
+          "gpuObjects": 0,
+          "mode": "pbo",
+          "pending": 0,
+          "requests": 1,
+          "timeouts": 0,
+          "waitMaxMs": 51.3000000002794
+        },
+        {
+          "seq": 159,
+          "observedEpochMs": 1796572306536.2998,
+          "observedWall": "2026-12-06T23:51:46.536+08:00",
+          "allocatedBytes": 0,
+          "completed": 1,
+          "cpuReadbackMaxMs": 22.700000000186265,
+          "failures": 0,
+          "gpuObjects": 0,
+          "mode": "pbo",
+          "pending": 0,
+          "requests": 1,
+          "timeouts": 0,
+          "waitMaxMs": 51.3000000002794
+        },
+        {
+          "seq": 165,
+          "observedEpochMs": 1796572307545,
+          "observedWall": "2026-12-06T23:51:47.545+08:00",
+          "allocatedBytes": 0,
+          "completed": 1,
+          "cpuReadbackMaxMs": 22.700000000186265,
+          "failures": 0,
+          "gpuObjects": 0,
+          "mode": "pbo",
+          "pending": 0,
+          "requests": 1,
+          "timeouts": 0,
+          "waitMaxMs": 51.3000000002794
+        },
+        {
+          "seq": 172,
+          "observedEpochMs": 1796572308554.1504,
+          "observedWall": "2026-12-06T23:51:48.554+08:00",
+          "allocatedBytes": 0,
+          "completed": 1,
+          "cpuReadbackMaxMs": 22.700000000186265,
+          "failures": 0,
+          "gpuObjects": 0,
+          "mode": "pbo",
+          "pending": 0,
+          "requests": 1,
+          "timeouts": 0,
+          "waitMaxMs": 51.3000000002794
+        },
+        {
+          "seq": 176,
+          "observedEpochMs": 1796572309563.4502,
+          "observedWall": "2026-12-06T23:51:49.563+08:00",
+          "allocatedBytes": 0,
+          "completed": 1,
+          "cpuReadbackMaxMs": 22.700000000186265,
+          "failures": 0,
+          "gpuObjects": 0,
+          "mode": "pbo",
+          "pending": 0,
+          "requests": 1,
+          "timeouts": 0,
+          "waitMaxMs": 51.3000000002794
+        },
+        {
+          "seq": 181,
+          "observedEpochMs": 1796572310576.75,
+          "observedWall": "2026-12-06T23:51:50.576+08:00",
+          "allocatedBytes": 0,
+          "completed": 1,
+          "cpuReadbackMaxMs": 22.700000000186265,
+          "failures": 0,
+          "gpuObjects": 0,
+          "mode": "pbo",
+          "pending": 0,
+          "requests": 1,
+          "timeouts": 0,
+          "waitMaxMs": 51.3000000002794
+        },
+        {
+          "seq": 185,
+          "observedEpochMs": 1796572311587.35,
+          "observedWall": "2026-12-06T23:51:51.587+08:00",
+          "allocatedBytes": 0,
+          "completed": 1,
+          "cpuReadbackMaxMs": 22.700000000186265,
+          "failures": 0,
+          "gpuObjects": 0,
+          "mode": "pbo",
+          "pending": 0,
+          "requests": 1,
+          "timeouts": 0,
+          "waitMaxMs": 51.3000000002794
+        },
+        {
+          "seq": 190,
+          "observedEpochMs": 1796572312595.9502,
+          "observedWall": "2026-12-06T23:51:52.595+08:00",
+          "allocatedBytes": 0,
+          "completed": 1,
+          "cpuReadbackMaxMs": 22.700000000186265,
+          "failures": 0,
+          "gpuObjects": 0,
+          "mode": "pbo",
+          "pending": 0,
+          "requests": 1,
+          "timeouts": 0,
+          "waitMaxMs": 51.3000000002794
+        },
+        {
+          "seq": 196,
+          "observedEpochMs": 1796572313606.9,
+          "observedWall": "2026-12-06T23:51:53.606+08:00",
+          "allocatedBytes": 0,
+          "completed": 1,
+          "cpuReadbackMaxMs": 22.700000000186265,
+          "failures": 0,
+          "gpuObjects": 0,
+          "mode": "pbo",
+          "pending": 0,
+          "requests": 1,
+          "timeouts": 0,
+          "waitMaxMs": 51.3000000002794
+        },
+        {
+          "seq": 201,
+          "observedEpochMs": 1796572314617.1,
+          "observedWall": "2026-12-06T23:51:54.617+08:00",
+          "allocatedBytes": 0,
+          "completed": 1,
+          "cpuReadbackMaxMs": 22.700000000186265,
+          "failures": 0,
+          "gpuObjects": 0,
+          "mode": "pbo",
+          "pending": 0,
+          "requests": 1,
+          "timeouts": 0,
+          "waitMaxMs": 51.3000000002794
+        }
+      ],
+      "sourceBuild": {
+        "buildFingerprint": {
+          "buildTimestampUnixMs": "1796369323575",
+          "cargoProfile": "release",
+          "edition": "browser",
+          "gitCommitShort": "491e9375",
+          "sourceFingerprintSha256": "6ced72a1b5b78124f39bbaa08a05b50906d84598b86951039af474dfe2ffc2f6",
+          "workspaceDirty": true
+        }
+      }
+    }
+  ],
+  "zipInventory": [
+    {
+      "file": "xbxrc-diagnostics-1796570346986.zip",
+      "sha256": "dc609d70e8b449031cc5dd2f9461fae5e0a6da19fbd46bcfdeede68c759be705",
+      "members": [
+        "runtime-trace.jsonl",
+        "manifest.json",
+        "config-snapshot.json",
+        "summary.md"
+      ]
+    },
+    {
+      "file": "xbxrc-diagnostics-1796571320277.zip",
+      "sha256": "81f3faaae0a130282a686fd045f4e566233d1defc1a6adb836f2dfc81c2659e5",
+      "members": [
+        "runtime-trace.jsonl",
+        "manifest.json",
+        "config-snapshot.json",
+        "summary.md"
+      ]
+    },
+    {
+      "file": "xbxrc-diagnostics-1796571350547.zip",
+      "sha256": "f271370f0cda08b36d78d576a6df7920a79245d238a541e2d4e6ac91c1ac464f",
+      "members": [
+        "runtime-trace.jsonl",
+        "manifest.json",
+        "config-snapshot.json",
+        "summary.md"
+      ]
+    },
+    {
+      "file": "xbxrc-diagnostics-1796571464503.zip",
+      "sha256": "2cb8e58de574d889810c4de1067fde69d07dc990f9b66b493be6d30c7f4c0a07",
+      "members": [
+        "runtime-trace.jsonl",
+        "manifest.json",
+        "config-snapshot.json",
+        "summary.md"
+      ]
+    },
+    {
+      "file": "xbxrc-diagnostics-1796571929237.zip",
+      "sha256": "5ac7defe3aa4973a911e0a67270636820c3368579bcbe0a0d885251909894068",
+      "members": [
+        "runtime-trace.jsonl",
+        "manifest.json",
+        "config-snapshot.json",
+        "summary.md"
+      ]
+    },
+    {
+      "file": "xbxrc-diagnostics-1796572335639.zip",
+      "sha256": "e09daa28d6da20e4d5bc225b96f78398ed7adc7fbef8cbced840ddef879ab6d3",
+      "members": [
+        "runtime-trace.jsonl",
+        "manifest.json",
+        "config-snapshot.json",
+        "summary.md"
+      ]
+    }
+  ],
+  "temporaryPathsCreated": []
+}

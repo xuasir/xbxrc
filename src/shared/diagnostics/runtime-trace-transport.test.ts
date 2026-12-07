@@ -10,6 +10,25 @@ afterEach(() => {
 })
 
 describe('shared trace transport', () => {
+  it('accounts for JSON record volume, synchronous submission and delayed ACK separately', async () => {
+    vi.useFakeTimers()
+    let at = 10
+    vi.spyOn(performance, 'now').mockImplementation(() => at)
+    const transport = createRuntimeTraceTransport({ batchDelayMs: 0, writeBatch: ({ records }) => {
+      at += 1
+      return new Promise(resolve => setTimeout(() => {
+        at += 24
+        resolve({ results: records.map(() => enqueued) })
+      }, 25))
+    } })
+    const producer = transport.producer('browser', TRACE_TRANSPORT_BUDGET.producers.browser)
+    const params = { event: 'health', payload: { observedAtMs: 10 } }
+    producer.noteConstruction(2)
+    const ack = producer.enqueue(params, bytes(params))
+    await vi.advanceTimersByTimeAsync(25)
+    await ack
+    expect(producer.snapshot()).toMatchObject({ submittedBytes: bytes(params), ackWaitMaxMs: 25, constructionCpuTotalMs: 2, constructionCpuMaxMs: 2, batchSendCpuMaxMs: 1 })
+  })
   it('retains all 64 input burst / 32 browser rows, source times, scopes and ordering through delayed IPC and flush', async () => {
     vi.useFakeTimers()
     const records: RuntimeTraceRecordEventParams[] = []

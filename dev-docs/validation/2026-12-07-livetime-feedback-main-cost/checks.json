@@ -1,0 +1,31 @@
+{
+  "status": "PASS",
+  "testFiles": 3,
+  "testsPassed": 45,
+  "lintFix": "PASS",
+  "typecheck": "PASS",
+  "diffCheck": "PASS",
+  "historicalRows": 1316,
+  "sourceFingerprintChecks": "PASS",
+  "previousFrameFixFingerprints": "PASS",
+  "concurrentUiFingerprints": {
+    "src/pages/Stream.vue": "0439d2bfdd047c6203437b459b074f21e6da6bb15938aaf3ddbf3679822faa30",
+    "src/pages/stream/stream-experience-ui.test.ts": "a7cae33c7e0c6e0c0e0f45e83985139d4ab6e8a7467537de252410dbe6d60fa5"
+  },
+  "temporaryPathsCreated": [
+    "/Users/guo.xu/Documents/code/games/xbxrc/dev-docs/validation/2026-12-07-livetime-feedback-main-cost/typecheck-output.txt"
+  ],
+  "temporaryPathsRemoved": [
+    "/Users/guo.xu/Documents/code/games/xbxrc/dev-docs/validation/2026-12-07-livetime-feedback-main-cost/typecheck-output.txt"
+  ],
+  "temporaryPathsRemaining": [],
+  "systemTemporaryPathsCreated": [],
+  "cleanup": "typecheck output merged into verification-outputs.txt and removed; all command sessions completed",
+  "freeDiskBytesAfterCleanup": 38256640000,
+  "validationRepairs": [
+    "timeline: inputEpoch may advance through source barriers while channel and feedback counters remain continuous; record epoch boundaries and verify monotonic counters",
+    "checks.json self-link verified after result file creation"
+  ],
+  "qualification": "engineering smoke complete; no new physical run; modeled Main costs retain Node/RPC-stub boundary",
+  "linksChecked": 16
+}

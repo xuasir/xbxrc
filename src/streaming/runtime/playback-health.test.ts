@@ -8,6 +8,32 @@ function payload(window: PlaybackHealthWindow, at = 1000) {
 }
 
 describe('production playback buckets', () => {
+  it('publishes capability manifests for source clocks and content changes while numeric FPS noise stays local', () => {
+    let fps = 60
+    let clock = 'rtpTimestamp'
+    let expected = 60
+    const rows: Array<Record<string, unknown>> = []
+    const trace = createBrowserPlaybackTrace({ enabled: () => true, now: () => 0, facts: () => ({ ...facts, configuration: { ...facts.configuration, expectedFps: expected }, capabilities: { ...facts.capabilities, sourceCadenceState: 'known', observedSourceFps: fps, sourceFpsClock: clock } }), trace: () => ({}), write: (event, row) => {
+      if (event === 'playbackObservationManifest')
+        rows.push(row)
+      return true
+    } })
+    trace.begin()
+    for (const value of [60.00001, 59.9999, 61, 104]) {
+      fps = value
+      trace.manifest('capabilityChanged')
+    }
+    expect(rows).toHaveLength(1)
+    clock = 'mediaTime'
+    trace.manifest('capabilityChanged')
+    expect(rows).toHaveLength(2)
+    expected = fps = 30
+    trace.manifest('capabilityChanged')
+    expect(rows).toHaveLength(3)
+    expect(rows[2]).toMatchObject({ configuration: { expectedFps: 30 }, capabilities: { observedSourceFps: 30 } })
+    trace.end()
+  })
+
   it('keeps decoded read/drop deltas within one reader generation', () => {
     const window = new PlaybackHealthWindow()
     const sample = (at: number, reader: number, read: number) => observation(at, {

@@ -1,0 +1,208 @@
+{
+  "date": "2026-12-07",
+  "engineeringAcceptance": "PASS",
+  "realDeviceValidation": "PENDING",
+  "verification": {
+    "vitest": {
+      "command": "pnpm exec vitest run <8 targeted files>",
+      "files": [
+        "src/player/infra/webrtc/receiver-buffer-target.test.ts",
+        "src/player/infra/webrtc/WebRtcTransport.test.ts",
+        "src/player/app/media/PlaybackService.test.ts",
+        "src/player/app/session/SessionService.test.ts",
+        "src/streaming/runtime/playback-health.test.ts",
+        "src/streaming/runtime/browser-runtime.test.ts",
+        "src/shared/diagnostics/production-trace-contract.test.ts",
+        "src/streaming/runtime/production-trace-budget.test.ts"
+      ],
+      "result": "PASS",
+      "tests": 112,
+      "phases": [
+        {
+          "scope": "6 unaffected files",
+          "tests": 38,
+          "result": "PASS",
+          "run": "initial targeted run"
+        },
+        {
+          "scope": "PlaybackService.test.ts",
+          "tests": 28,
+          "result": "PASS",
+          "run": "affected two-file rerun"
+        },
+        {
+          "scope": "browser-runtime.test.ts",
+          "tests": 46,
+          "result": "PASS",
+          "run": "final runtime-only rerun"
+        }
+      ]
+    },
+    "rust": {
+      "command": "cargo test -p xbxrc --lib shared_fixture_and_descriptors_match_the_frontend_contract",
+      "exitCode": 0,
+      "tests": 1,
+      "targetDir": "target/browser"
+    },
+    "lint": {
+      "command": "pnpm lint:fix",
+      "exitCode": 0
+    },
+    "typecheck": {
+      "command": "pnpm typecheck",
+      "exitCode": 0
+    },
+    "diffCheck": {
+      "command": "git diff --check",
+      "exitCode": 0
+    },
+    "manifestReplay": {
+      "command": "node dev-docs/validation/2026-12-07-livetime-receive-cadence-fixes/replay-manifests.mjs",
+      "exitCode": 0,
+      "original": 225,
+      "retained": 62,
+      "suppressed": 163,
+      "allSubstantiveTransitionsPreserved": true
+    },
+    "documentLinks": "PASS"
+  },
+  "repairedInitialVerificationFailures": [
+    "新测试三处多语句行经格式修正后lint通过。",
+    "manifest使用当前client变量，共享源FPS未知原因通过统一domain类型传播；类型检查和运行时通过。",
+    "缺mediaTime的既有诊断优先级保留；重复/回退计数在具备mediaTime时分别留证。",
+    "源时钟换代测试补齐stats.browserObservation发布事件，最终46项运行时测试通过。"
+  ],
+  "scopeProtection": {
+    "baselineHead": "491e9375b142c00cd255ce026fa2072c7bba3216",
+    "protectedUnchangedSources": 363,
+    "streamPageAndTestPreserved": true,
+    "sourceChanges": {
+      "src/streaming/types.ts": {
+        "beforeSha256": "fc626994d442b5b1cb50eafec7186f1a751471928cc82434f6fcde1223b88ad3",
+        "afterSha256": "dced639f2025edcdd8f387774b56306b08441cf51d26ff14154fd693e5c1e6f5"
+      },
+      "src/player/api/PlayerClient.ts": {
+        "beforeSha256": "5e4fb8bb4c65cdc610b6796798106bb117e40ef1a90265445eb417e2f7511d0a",
+        "afterSha256": "7d2897dbcb481534fccf6c4d36fe56bb1ecb5c38d3343be17dfce36c0942c325"
+      },
+      "src/player/domain/media.ts": {
+        "beforeSha256": "1c2c90dfd7b953ee85c9590e98651176ebcbd7e911646fdcf570c0b05ec8733d",
+        "afterSha256": "d562f798682a31005cc74ff5fb0cc2e0a805f3f2d5ae80ca1bb78267f0361b35"
+      },
+      "src/player/app/media/PlaybackService.ts": {
+        "beforeSha256": "d505ae210711804bb34a738f0d59e19bae5cac4b5ee9085fc45642f60775c9d7",
+        "afterSha256": "a20fc384a0bb827ecd39470866fc232c0a8fd6ff7e1c8586c78d1971a05047fe"
+      },
+      "src/player/app/media/PlaybackService.test.ts": {
+        "beforeSha256": "d6ce15421d41caa9eb124ce98e192ebbe36437a1ce8a37be0e7758c3fdbeae0d",
+        "afterSha256": "e0e6a9680055404dd837730b67bd54f53a1b3b0d697741fb3edc122eb303e30a"
+      },
+      "src/player/app/session/SessionService.ts": {
+        "beforeSha256": "73fce2bfdc0ff8dfb70578d0f84b39fabb51a5d3fe3188b32148ee2d0d0288ac",
+        "afterSha256": "21f2fd1442a5b6a3253040270a54c6234ee5db4bb58d939b33e6be11a607cf79"
+      },
+      "src/player/infra/webrtc/audio-buffer-target.test.ts": {
+        "beforeSha256": "11090c7fe36f9a2e0c3ea85ec2d9240446c95bdf84060f2e5ba1ec142b955a6c",
+        "afterSha256": null
+      },
+      "src/player/infra/webrtc/WebRtcTransport.test.ts": {
+        "beforeSha256": "7193c0ff10ac5b134b55123f765fd1113bfa33065698f53fa63f3b80da0ee056",
+        "afterSha256": "509ea310e98b9ab4224922b0a7780f316704c7ee118354673d0a98c1ee4d74dc"
+      },
+      "src/player/infra/webrtc/WebRtcTransport.ts": {
+        "beforeSha256": "93cd37d407e96b9e43db51c207783f445ba59bdecdda8e40afd10294da8c03b2",
+        "afterSha256": "d99c277891a778761005f895c96dfabf5cb9bc7d1a058e042d14ef876e23da50"
+      },
+      "src/player/infra/webrtc/audio-buffer-target.ts": {
+        "beforeSha256": "33813cc94d0aa0f837b3d8f43c550f44d10f5331e3b03d1862e9785b94133f18",
+        "afterSha256": null
+      },
+      "src/streaming/runtime/browser-playback-trace.ts": {
+        "beforeSha256": "7cb9e94ec2962ea0e15d6171c1eae1e8285c56a714b5af479edb3dddc9522e22",
+        "afterSha256": "73e47d8aeb5e39f94ca2a2144ac13694d507e5974da83033e1540485c7f1eb5f"
+      },
+      "src/streaming/runtime/playback-health.test.ts": {
+        "beforeSha256": "f448e91ecc33e94c360801910184564acbb7ef8f66bf53d45d0664a9e65c71e5",
+        "afterSha256": "ee64137679e5dca87b5fed1696fc6c0f758787ed885b6bfd315338583afb2c0c"
+      },
+      "src/streaming/runtime/browser-runtime.ts": {
+        "beforeSha256": "6636e58e1316b440d2e1de97674b1f5d6efec6763b312c85a8418e6a670392fc",
+        "afterSha256": "a6def369a65b574443276e631fe0fc8c67bde581ab0ae2ea9d06bfd558178828"
+      },
+      "src/streaming/runtime/browser-runtime.test.ts": {
+        "beforeSha256": "8055145aa4702da2cb6f1b2f93f0bad8f587dedbd1c25993e9e23d45ea43c318",
+        "afterSha256": "32aad6661212e1eefaf674ec2b1d49ebebe1406fb916c81f5f2dfbf4e5537b90"
+      },
+      "src/shared/diagnostics/production-trace-contract.test.ts": {
+        "beforeSha256": "1bfae094b17953b8b621f3a9674e7b13051b47b066d380e188b32ab7b96e827d",
+        "afterSha256": "98294abf9801716ecf01613d2465898a5a5ea5b27ddfc3a7f282ead8cb3cd16e"
+      },
+      "src/shared/diagnostics/production-trace-contract.json": {
+        "beforeSha256": "766898064735149db2c6b3303662ddcea711a0338dc594c1e73c54400c5d35ad",
+        "afterSha256": "5b83a21e6545afe760b18dbc441e5b6b8ddb824f397bc8f02bc5604ca4d65045"
+      },
+      "src/shared/diagnostics/production-trace.fixture.json": {
+        "beforeSha256": "c773506dbf442be99b967601042ab916f5bfdd83ebd6483f02f3285953c55c47",
+        "afterSha256": "ecf38e0697d883e42f6b4d6e0b08055fa312fcb4f5f17c4a66e36d0b8be90d3b"
+      },
+      "src/player/infra/webrtc/receiver-buffer-target.ts": {
+        "beforeSha256": null,
+        "afterSha256": "fd0dd8586344a138c2b22189c4f95420c91bcaef90b624ce7d06475667018575"
+      },
+      "src/player/infra/webrtc/receiver-buffer-target.test.ts": {
+        "beforeSha256": null,
+        "afterSha256": "6bf5503c2db6fd6079147102a8d7f6fe69ec8364eb4e2bc36f10d5d2c83ceed8"
+      }
+    }
+  },
+  "cleanup": {
+    "trackedBuildTestAndExportSessionsFinished": true,
+    "completedSessions": [
+      43447,
+      41464,
+      6463,
+      56250,
+      26838,
+      78169,
+      6871,
+      3520
+    ],
+    "systemTemporaryPathsCreated": [],
+    "derivedDataCreated": [],
+    "xcresultCreated": [],
+    "removed": [
+      {
+        "path": "/Users/guo.xu/Documents/code/games/xbxrc/dev-docs/validation/2026-12-07-livetime-receive-cadence-fixes/baseline.json",
+        "bytes": 44234
+      },
+      {
+        "path": "/Users/guo.xu/Documents/code/games/xbxrc/dev-docs/validation/2026-12-07-livetime-receive-cadence-fixes/lint.txt",
+        "bytes": 483
+      },
+      {
+        "path": "/Users/guo.xu/Documents/code/games/xbxrc/dev-docs/validation/2026-12-07-livetime-receive-cadence-fixes/tests.txt",
+        "bytes": 52542
+      },
+      {
+        "path": "/Users/guo.xu/Documents/code/games/xbxrc/dev-docs/validation/2026-12-07-livetime-receive-cadence-fixes/tests-final.txt",
+        "bytes": 1344
+      },
+      {
+        "path": "/Users/guo.xu/Documents/code/games/xbxrc/dev-docs/validation/2026-12-07-livetime-receive-cadence-fixes/typecheck.txt",
+        "bytes": 6166
+      }
+    ],
+    "removedBytes": 104769,
+    "freeBytesBefore": 39444480000,
+    "retained": [
+      "final validation outputs",
+      "checks.json",
+      "README.md",
+      "replay-manifests.mjs",
+      "manifest-replay.json",
+      "original Downloads exports and archived gzip bundles"
+    ],
+    "freeBytesAfter": 39444480000,
+    "pathsVerifiedAbsent": true
+  }
+}

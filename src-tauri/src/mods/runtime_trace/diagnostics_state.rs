@@ -295,11 +295,7 @@ fn trim_history(index: &mut DiagnosticIndex) {
 pub(super) fn periodic(event: &str) -> bool {
     matches!(
         event,
-        "browserPlaybackHealthObserved"
-            | "decodedFrameSupplyObserved"
-            | "inputUiHealthObserved"
-            | "resolutionFeedbackObserved"
-            | "homeConfigurationObserved"
+        "resolutionFeedbackObserved" | "homeConfigurationObserved"
     )
 }
 

@@ -4,6 +4,7 @@ import json
 import sys
 import tempfile
 import unittest
+import zipfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
@@ -41,6 +42,11 @@ def health_rows(rows):
 
 
 class ProductionTraceFixtures(unittest.TestCase):
+    def test_producer_oversized_rows_degrade_trace_quality(self):
+        rows = healthy()
+        health_rows(rows)[-1]["payload"]["trace"]["producerRowOversized"] = 1854
+        self.assertEqual(build_health_report(rows)["traceLoss"]["status"], "INSUFFICIENT_EVIDENCE")
+
     def classifications(self, report):
         return {item["classification"] for segment in report["segments"] for item in segment["diagnoses"]}
 
@@ -198,6 +204,35 @@ class ProductionTraceFixtures(unittest.TestCase):
         self.assertTrue(report["export"]["bundles"][0]["partialBeginning"])
         rows[0]["payload"]["missingFiles"] = 1
         self.assertEqual(build_health_report(rows)["gate"], "INSUFFICIENT_EVIDENCE")
+
+    def test_session_zip_uses_source_cutoff_and_manifest_quality_without_extraction(self):
+        rows = healthy()
+        for index, row in enumerate(rows, 1):
+            row["sourceSequence"] = index + 1000
+        # 会话seq与写线程sourceSequence采用各自作用域，flush确认写线程序号。
+        rows[-1]["payload"]["flushedSequence"] = rows[-2]["sourceSequence"]
+        manifest = {"traceRunId":"fixture","cutoffSequence":2000,"flushStatus":"flushed","rangeTruncated":False,
+            "selection":{"sequenceScope":"stream-session","session":{"state":"completed","rangeTruncated":False}},
+            "evidenceQuality":{"status":"available","healthRows":90,"missingHealthSequences":0}}
+        with tempfile.TemporaryDirectory() as directory:
+            path=Path(directory)/"stream.zip"
+            def save():
+                with zipfile.ZipFile(path,"w",compression=zipfile.ZIP_DEFLATED) as archive:
+                    archive.writestr("runtime-trace.jsonl","\n".join(json.dumps(row) for row in rows))
+                    archive.writestr("manifest.json",json.dumps(manifest))
+            save()
+            parsed, loading=read_trace([path])
+            report=build_health_report(parsed)
+            self.assertEqual(report["acceptanceGate"],"PASS")
+            self.assertEqual(loading["malformedRows"],0)
+            self.assertEqual(list(Path(directory).iterdir()),[path])
+            manifest["selection"]["session"]["rangeTruncated"]=True
+            save()
+            self.assertEqual(build_health_report(read_trace([path])[0])["gate"],"INSUFFICIENT_EVIDENCE")
+            manifest["selection"]["session"]["rangeTruncated"]=False
+            manifest["evidenceQuality"]["status"]="degraded"
+            save()
+            self.assertEqual(build_health_report(read_trace([path])[0])["gate"],"INSUFFICIENT_EVIDENCE")
 
     def test_existing_behavior_report_accepts_production_contract_with_handshake(self):
         path = Path(__file__).resolve().parents[2] / ".agents/skills/analyze-runtime-logs/scripts/trace_browser_webrtc_behavior_report.py"

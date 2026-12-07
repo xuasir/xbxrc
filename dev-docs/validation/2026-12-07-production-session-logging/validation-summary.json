@@ -1,0 +1,62 @@
+{
+  "task": "2026-12-07-production-session-logging",
+  "date": "2026-12-07",
+  "mode": "single-window",
+  "validation": {
+    "rust_runtime_trace": {
+      "command": "cargo test -p xbxrc runtime_trace --lib --offline",
+      "passed": 55,
+      "failed": 0
+    },
+    "frontend_scoped": {
+      "command": "pnpm exec vitest run runtime-trace-transport production-trace-contract runtime-trace trace-export useStreamExecution SettingDiagnosticsSection browser-runtime-trace livetime-production-budget",
+      "uniquePassed": 54,
+      "failed": 0,
+      "initial8FilesPassed": 53,
+      "affected2FilesFinalPassed": 11
+    },
+    "production_budget": {
+      "command": "PRODUCTION_TRACE_METRICS_PATH=<task-temp>/production-metrics.json pnpm test:trace-production",
+      "passed": 2,
+      "failed": 0,
+      "durationModelMinutes": 30
+    },
+    "python_zip_analysis": {
+      "command": "python3 -B -m unittest discover -s tests/runtime-trace -p test_production_trace_health_report.py",
+      "passed": 17,
+      "failed": 0
+    },
+    "cargo_fmt": "PASS",
+    "pnpm_lint_fix": "PASS",
+    "pnpm_typecheck": "PASS",
+    "git_diff_check": "PASS",
+    "rust_final_affected": {
+      "export_quality": 1,
+      "session_records": 4,
+      "passed": true,
+      "scope": "专项窗口序号起点与结束时间冻结/重启恢复"
+    }
+  },
+  "failureRepaired": "首次Rust编译暴露writer.test.rs直接构造器缺少sessions字段，补齐夹具后55项通过。",
+  "limits": [
+    "Node成本测试属于受控构造编码范围；实际WebView/GC/复制与游玩手感接续新构建。",
+    "活动会话可以导出当前完整证据；预算裁剪、异常退出与外部清理分别声明。"
+  ],
+  "temporaryPaths": [
+    "/private/tmp/xbxrc-production-session-logging-20261207.so52j8"
+  ],
+  "retained": [
+    "production-metrics.json",
+    "validation-summary.json",
+    "README.md"
+  ],
+  "cleanup": {
+    "status": "complete",
+    "temporaryPathRemoved": "/private/tmp/xbxrc-production-session-logging-20261207.so52j8",
+    "releasedFileBytes": 1927,
+    "releasedFileBlockBytes": 4096,
+    "availableDiskBytes": 39567360000,
+    "testTempDirs": "tempfile and explicit test cleanup completed",
+    "sharedBuildCache": "retained"
+  }
+}

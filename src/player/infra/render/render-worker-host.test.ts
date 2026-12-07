@@ -112,6 +112,33 @@ async function fixture() {
 }
 
 describe('main render Worker facade', () => {
+  it('records calibrated snapshot entry before JSON work and isolates render epochs', async () => {
+    const f = await fixture()
+    const base = performance.now()
+    let at = base + 200
+    vi.spyOn(performance, 'now').mockImplementation(() => at)
+    const stringify = JSON.stringify
+    vi.spyOn(JSON, 'stringify').mockImplementation(((value: any, ...args: any[]) => {
+      if (value?.type === 'snapshot')
+        at += 50
+      return stringify(value, ...args)
+    }) as typeof JSON.stringify)
+    // 以Window Reader模式构造同范围资源，验证Host装饰与入口时钟的接线。
+    ;(f.host as unknown as { mode: string }).mode = 'window-read-worker-render'
+    const epoch = performance.timeOrigin
+    const resources = { ...f.render.snapshot!.resources, decodedFrameSupply: { diagnostics: { count: 1, suppressed: 0, taskState: 'unavailable', samples: [{ sequence: 1, atMs: base + 200, startup: false, reasons: ['readWait'], times: [epoch + base, epoch + base + 200], longTasks: [] }] } } } as unknown as RenderWorkerSnapshot['resources']
+    const snapshot = { ...f.render.snapshot!, observedAtEpochMs: epoch + base + 20, resources }
+    f.render.emit({ type: 'snapshot', snapshot })
+    await flush()
+    expect(f.host.snapshotResources()).toMatchObject({ execution: { snapshotReceivedAtMs: base + 200 }, decodedFrameSupply: { diagnostics: { samples: [{ mainThread: { dispatchSamples: 1, dispatchMaxMs: expect.closeTo(180, 1), dispatchLowerBoundMs: expect.closeTo(178, 1) } }] } } })
+    f.render.emit({ type: 'frameReady', snapshot: { ...snapshot, renderEpoch: 2 } })
+    await flush()
+    expect(f.host.snapshotResources().decodedFrameSupply!.diagnostics!.samples[0]!.mainThread!.dispatchSamples).toBe(0)
+    f.render.snapshot = { ...snapshot, renderEpoch: 2 }
+    await f.close()
+    expect(f.host.snapshotResources().decodedFrameSupply!.diagnostics!.samples[0]!.mainThread!.taskState).toBe('stopped')
+  })
+
   it('uses two workers with a direct transferable port and accepts frame readiness in its own scope', async () => {
     const f = await fixture()
     expect(f.readers()).toHaveLength(1)

@@ -182,7 +182,7 @@
       "hideExperience": "隐藏运行指标",
       "showBrowserDiagnostics": "显示诊断指标",
       "hideBrowserDiagnostics": "隐藏诊断指标",
-      "exportRuntimeTrace": "导出运行日志",
+      "exportRuntimeTrace": "导出本次完整日志",
       "exportingRuntimeTrace": "正在导出运行日志…"
     },
     "experience": {
@@ -2011,12 +2011,12 @@
     "saveFailed": "导出失败，请重试；历史记录可用时会保留原日志。",
     "backgroundMode": "后台采集",
     "regular": "常规",
-    "regularHelp": "后台低频采集，出现问题自动保存详情。",
+    "regularHelp": "持续保留每秒串流摘要，自动补充异常详情。",
     "lightweight": "轻量",
-    "lightweightHelp": "适合稳定运行，减少写盘，出现问题自动保存详情。",
+    "lightweightHelp": "串流每秒摘要持续保留，减少其他后台详情。",
     "records": "历史记录",
-    "retention": "自动保留最近 12 条，重启后仍可导出。",
-    "emptyRecords": "异常发生或主动采集后，记录会出现在这里。",
+    "retention": "保留最近 8 次串流（共 256 MiB，每次最多 128 MiB）与 12 条专项记录，重启后仍可导出。",
+    "emptyRecords": "串流结束、异常发生或主动采集后，记录会出现在这里。",
     "manualRecord": "手动采集",
     "requestRecord": "请求异常",
     "mediaRecord": "播放异常",
@@ -2039,7 +2039,10 @@
     "updateOperation": "检查或安装更新",
     "playbackOperation": "串流与播放",
     "inputOperation": "输入操作",
-    "dataOperation": "加载内容"
+    "dataOperation": "加载内容",
+    "exportSession": "导出最近串流日志",
+    "sessionRecord": "完整串流会话",
+    "sessionTruncated": "已达保留预算，启动上下文与最近尾段已保留"
   },
   "xcloudUx": {
     "allCategories": "全部分类",

@@ -1,0 +1,101 @@
+{
+  "status": "PASS",
+  "scope": "single final hash/count/link/diff smoke; physical playback Validation Pending",
+  "tests": {
+    "vitestFiles": 18,
+    "vitestTests": 259,
+    "pythonTests": 16,
+    "rustContractTests": 1,
+    "lint": "PASS",
+    "typecheck": "PASS",
+    "isolatedCostGate": "PASS"
+  },
+  "productionModel": {
+    "healthRecords": 1801,
+    "decodedSupplyRecords": 900,
+    "inputHealthRecords": 1800,
+    "lossAndOversized": 0,
+    "isolatedEncodingP95Ms": 0.2855
+  },
+  "replay": {
+    "status": "PASS",
+    "historicalRows": 1316,
+    "mediaSamples": 287,
+    "supplyRecords": 90,
+    "uniqueGpuFences": 34,
+    "exactSubmitAgeClocksInHistoricalMedia": 0,
+    "maxSupplyWriterRowBytes": 1968,
+    "matureHealthWriterRowBytes": 3871
+  },
+  "sourceSha256": {
+    "src/player/infra/render/frame-pacer.ts": "e45e58ef482997b86f01faed8fae8befa755f923a7cccdcccc2489040a4867ca",
+    "src/player/infra/render/decoded-frame-observer.ts": "d19733bcf35497f081ed4fbb016e867018159f98d79ca3ca44116dc75f96b3e9",
+    "src/shared/latency-window.ts": "cd3b5e6496fc1225685c7abd6fc1de5be93747c1e70b34835b4e3ce81dde4886",
+    "src/player/infra/render/decoded-frame-clock.ts": "b22076b04c79ca5e91be00652dca46f247718052486fb05ab4520ff02382a1ad",
+    "src/player/infra/render/frame-delivery-budget.ts": "08c17ce1d54520c198ec4ed6dba6023c44b68cf6a38fe7bc8a90148841f97996",
+    "src/player/infra/render/frame-media-age.ts": "6f3649d1296e2224839bfe9e158974f61e74e43e21bdd6dd4afb8221179861f6",
+    "src/player/infra/render/frame-supply-diagnostics.ts": "b9487f7226dac8a63bc029ac63ab8e0f3e0eade4e75130a3f2e2bba96c9caa7a",
+    "src/streaming/runtime/browser-render-health.ts": "d80cc59bffb3883e4ff2d940cad8c4c475818d299554b008dc00b0756452d302",
+    "src/streaming/runtime/browser-policy-evidence.ts": "c014e57be44145b935edb5f16fefb109b2058f5b76d28dd74ab15b6426f0abae",
+    "src/streaming/runtime/browser-render-deadline.ts": "f8a0541b23b15f0fae7c3c078b0eef4d07c7a568a04e1808ba37467a97270658",
+    "src/streaming/runtime/browser-runtime-profile.ts": "b45a2c6f601a1cc0d8d4239831996d05ed6a794e636e638066e5bb7011149bd3",
+    "src/streaming/runtime/browser-runtime-trace.ts": "ebf501d582e5c4d366814e4eff1e481ee6c1db7760f9a95e6eb12eb1a7acd076",
+    "src/shared/diagnostics/production-health-budget.ts": "8e32a7e71f3096330bee44b380ae3b9b99958d9f3f06ebbdd6712e77d53529c0",
+    "src/shared/diagnostics/production-trace-contract.ts": "591e2078eb2959b29df06d2ae2b9d44858e77608f808db5cadc8f62081a2991b",
+    "src/shared/diagnostics/production-trace-contract.json": "8559ba0e13b4972c32e4fae57e77424501f6c06f09109cd3b366858303b1d416",
+    "src/shared/diagnostics/runtime-trace-transport.ts": "42b3c76653b469fed54d7bdeb0a77de8602c2f529c950881dbd92281e61c712d"
+  },
+  "unchangedPipelineSha256": {
+    "src/player/infra/render/gpu-completion-probe.ts": "6e0e4c44fcbe79686c9b5ab20bad370311d5fe8c70132a78dfb4804648a49c24",
+    "src/player/infra/render/gpu-frame-timer.ts": "b273cc1e93ca116b7bf408ddf8d6f1caf5fa9cd2b1ca8252d63abd99e04bdfd2",
+    "src/player/infra/render/render-worker-frame-source.ts": "03ceefaf1176331f26624623bfb2c87ab37717796d16d39bcf24b4f341baaed9",
+    "src/player/infra/render/decoded-video-frame-worker-source.ts": "71930468f22dcd61cd6606e38b5899915d63a60d6e2a68adb28e385853ee538a"
+  },
+  "preservedConcurrentSha256": {
+    "src/pages/Stream.vue": "0439d2bfdd047c6203437b459b074f21e6da6bb15938aaf3ddbf3679822faa30",
+    "src/pages/stream/stream-experience-ui.test.ts": "a7cae33c7e0c6e0c0e0f45e83985139d4ab6e8a7467537de252410dbe6d60fa5"
+  },
+  "originalZipChecks": [
+    {
+      "path": "/Users/guo.xu/Downloads/livetime/xbxrc-diagnostics-1796570346986.zip",
+      "sha256": "dc609d70e8b449031cc5dd2f9461fae5e0a6da19fbd46bcfdeede68c759be705"
+    },
+    {
+      "path": "/Users/guo.xu/Downloads/livetime/xbxrc-diagnostics-1796571320277.zip",
+      "sha256": "81f3faaae0a130282a686fd045f4e566233d1defc1a6adb836f2dfc81c2659e5"
+    },
+    {
+      "path": "/Users/guo.xu/Downloads/livetime/xbxrc-diagnostics-1796571350547.zip",
+      "sha256": "f271370f0cda08b36d78d576a6df7920a79245d238a541e2d4e6ac91c1ac464f"
+    },
+    {
+      "path": "/Users/guo.xu/Downloads/livetime/xbxrc-diagnostics-1796571464503.zip",
+      "sha256": "2cb8e58de574d889810c4de1067fde69d07dc990f9b66b493be6d30c7f4c0a07"
+    },
+    {
+      "path": "/Users/guo.xu/Downloads/livetime/xbxrc-diagnostics-1796571929237.zip",
+      "sha256": "5ac7defe3aa4973a911e0a67270636820c3368579bcbe0a0d885251909894068"
+    },
+    {
+      "path": "/Users/guo.xu/Downloads/livetime/xbxrc-diagnostics-1796572335639.zip",
+      "sha256": "e09daa28d6da20e4d5bc225b96f78398ed7adc7fbef8cbced840ddef879ab6d3"
+    }
+  ],
+  "temporaryDirectoriesCreated": [],
+  "cleanup": "PASS",
+  "relativeLinksChecked": 31,
+  "diffCheck": "PASS",
+  "evidenceFiles": [
+    "README.md",
+    "budget-diagnostic.json",
+    "checks.json",
+    "cleanup.json",
+    "production-cost-isolated.json",
+    "production-metrics.json",
+    "replay.json",
+    "replay.mjs",
+    "trace-loss-recheck.json",
+    "validation-repairs.json",
+    "verification-outputs.txt"
+  ]
+}

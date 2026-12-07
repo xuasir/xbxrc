@@ -1,0 +1,868 @@
+{
+  "status": "PASS",
+  "qualification": "historical partial-window evidence; no new physical run",
+  "bundles": [
+    {
+      "id": "1796570346986",
+      "archivedGzipSha256": "f3f4e386a9937a97883ff6a1dbc2085065f4df870c0c63cae3da853ceada20e6",
+      "rows": 155,
+      "feedback": {
+        "firstSeq": 44,
+        "lastSeq": 151,
+        "sent": 86292,
+        "deadlineMisses": 2651,
+        "cumulativeMissRatio": 0.030721271960320772,
+        "sentDelta": 530,
+        "missesDelta": 16,
+        "intervalMissRatio": 0.03018867924528302,
+        "retainedP95RangeMs": [
+          15.250048828311265,
+          16.000146484468132
+        ],
+        "historicalMaxMs": 21.85004882817157,
+        "expiredFrames": 0,
+        "overflowFrames": 0,
+        "qualification": "processed-video-feedback enqueue to send; controller sample timing is separate"
+      },
+      "input": {
+        "samples": 12,
+        "maxHandoffLastAgeMs": 0.350341796875,
+        "maxPendingInputs": 0,
+        "maxBufferedAmountBytes": 43,
+        "channelStates": [
+          "open"
+        ],
+        "uiSamples": 0,
+        "uiMaxFailureCount": 0
+      },
+      "renderObservation": {
+        "firstSeq": 49,
+        "lastSeq": 154,
+        "samples": 12,
+        "elapsedSeconds": 11.336149902343518,
+        "snapshotsHz": 9.703470838653937,
+        "aggregateHz": 0.9703470838653937,
+        "collectCpuMsPerSecond": 1.7730887623851488,
+        "metadataBytesPerSecond": 50037.976287058016,
+        "qualification": "same-scope counter differences; collect time excludes postMessage and Main processing"
+      },
+      "resources": {
+        "gpuObjects": [
+          2
+        ],
+        "heldFrames": [
+          1
+        ],
+        "frameRequests": [
+          1
+        ],
+        "rejectedFrameMaximum": 0,
+        "captureReadback": []
+      },
+      "control": {
+        "samples": 0,
+        "pollFailuresMaximum": 0,
+        "playerStates": [],
+        "phases": [],
+        "remoteStates": [],
+        "qualification": "available control-plane observations; durationMs is cumulative polling wall time"
+      },
+      "configuration": {
+        "samples": 20,
+        "distinctConfigurations": 1,
+        "configuration": {
+          "bitrateCapKbps": 100000,
+          "brightness": 100,
+          "contrast": 100,
+          "displayRefreshHz": 80,
+          "displayRefreshSource": "rafEstimate",
+          "expectedFps": 60,
+          "outputHeight": 1440,
+          "outputWidth": 2560,
+          "pipelineType": "webgl2",
+          "preventResolutionDrops": false,
+          "processingMode": "quality",
+          "rendererExecutionMode": "window-read-worker-render",
+          "rendererKind": "webgl2",
+          "rendererTargetFps": 60,
+          "requestedFps": 60,
+          "requestedHeight": 1440,
+          "requestedWidth": 2560,
+          "resolutionFeedbackState": "disabled",
+          "saturation": 100,
+          "sharpness": 0,
+          "sourceHeight": 1440,
+          "sourceWidth": 2560,
+          "superResolution": false
+        },
+        "sourceFpsEstimateRange": [
+          62.5,
+          97.78038525484966
+        ],
+        "qualification": "runtime configuration; source FPS and refresh are estimators"
+      },
+      "audio": [
+        {
+          "seq": 41,
+          "audioGeneration": 1,
+          "audioStats": {
+            "recoveryWindow": {
+              "concealedRatio": 0.124,
+              "coverageMs": 1247,
+              "maxConcealedRatio": 0.6457,
+              "maxSampleGapMs": 252.80000000004657,
+              "sampleCount": 5
+            }
+          },
+          "bufferAttemptCount": 0,
+          "bufferCooldownRemainingMs": 0,
+          "bufferHintSupported": true,
+          "bufferRecoveryEffect": "degraded",
+          "bufferRecoveryPhase": "stable",
+          "bufferRecoveryReason": "healthyQualification",
+          "bufferRetryArmed": true,
+          "clientGeneration": 1,
+          "clockDomain": "monotonic",
+          "observedAtMs": 1899684.8,
+          "productionContractVersion": 1,
+          "runtimeGeneration": 1,
+          "state": "ready"
+        },
+        {
+          "seq": 95,
+          "audioGeneration": 1,
+          "bufferAction": "reduce",
+          "bufferActionId": 3,
+          "bufferActionResult": "applied",
+          "bufferAttemptCount": 1,
+          "bufferCooldownRemainingMs": 0,
+          "bufferHintPreviousTargetMs": null,
+          "bufferHintSupported": true,
+          "bufferHintTargetMs": 40,
+          "bufferRecoveryEffect": null,
+          "bufferRecoveryPhase": "catchingUp",
+          "bufferRecoveryReason": "hintRequested",
+          "bufferRetryArmed": false,
+          "clientGeneration": 1,
+          "clockDomain": "monotonic",
+          "observedAtMs": 1904685.2,
+          "productionContractVersion": 1,
+          "runtimeGeneration": 1,
+          "state": "ready"
+        },
+        {
+          "seq": 106,
+          "audioGeneration": 1,
+          "audioStats": {
+            "recoveryWindow": {
+              "concealedRatio": 0,
+              "coverageMs": 1243.5,
+              "maxConcealedRatio": 0,
+              "maxSampleGapMs": 256,
+              "sampleCount": 5
+            }
+          },
+          "bufferAttemptCount": 1,
+          "bufferCooldownRemainingMs": 0,
+          "bufferHintSupported": true,
+          "bufferRecoveryEffect": null,
+          "bufferRecoveryPhase": "catchingUp",
+          "bufferRecoveryReason": "hintActive",
+          "bufferRetryArmed": false,
+          "clientGeneration": 1,
+          "clockDomain": "monotonic",
+          "observedAtMs": 1905685,
+          "productionContractVersion": 1,
+          "runtimeGeneration": 1,
+          "state": "ready"
+        },
+        {
+          "seq": 146,
+          "audioGeneration": 1,
+          "audioStats": {
+            "recoveryWindow": {
+              "concealedRatio": 0,
+              "coverageMs": 1252,
+              "maxConcealedRatio": 0,
+              "maxSampleGapMs": 252.9000000001397,
+              "sampleCount": 5
+            }
+          },
+          "bufferAttemptCount": 1,
+          "bufferCooldownRemainingMs": 0,
+          "bufferHintSupported": true,
+          "bufferRecoveryEffect": "improved",
+          "bufferRecoveryPhase": "stable",
+          "bufferRecoveryReason": "hintImproved",
+          "bufferRetryArmed": false,
+          "clientGeneration": 1,
+          "clockDomain": "monotonic",
+          "observedAtMs": 1910687,
+          "productionContractVersion": 1,
+          "runtimeGeneration": 1,
+          "state": "ready"
+        },
+        {
+          "seq": 150,
+          "audioGeneration": 1,
+          "audioStats": {
+            "recoveryWindow": {
+              "concealedRatio": 0,
+              "coverageMs": 1001.5,
+              "maxConcealedRatio": 0,
+              "maxSampleGapMs": 255.19999999995343,
+              "sampleCount": 4
+            }
+          },
+          "bufferAttemptCount": 1,
+          "bufferCooldownRemainingMs": 0,
+          "bufferHintSupported": true,
+          "bufferRecoveryEffect": "improved",
+          "bufferRecoveryPhase": "stable",
+          "bufferRecoveryReason": "hintActive",
+          "bufferRetryArmed": false,
+          "clientGeneration": 1,
+          "clockDomain": "monotonic",
+          "observedAtMs": 1911684.5,
+          "productionContractVersion": 1,
+          "runtimeGeneration": 1,
+          "state": "ready"
+        }
+      ],
+      "capture": []
+    },
+    {
+      "id": "1796571320277",
+      "archivedGzipSha256": "cebf9bdd79ec177d8c22027e9e9988ceddb1a22e99c6be527c1b1c8267bd3c11",
+      "rows": 688,
+      "feedback": {
+        "firstSeq": 27,
+        "lastSeq": 685,
+        "sent": 41921,
+        "deadlineMisses": 0,
+        "cumulativeMissRatio": 0.0,
+        "sentDelta": 5782,
+        "missesDelta": 0,
+        "intervalMissRatio": 0.0,
+        "retainedP95RangeMs": [
+          9.549707030877473,
+          10.650195312220603
+        ],
+        "historicalMaxMs": 14.850195312406868,
+        "expiredFrames": 0,
+        "overflowFrames": 0,
+        "qualification": "processed-video-feedback enqueue to send; controller sample timing is separate"
+      },
+      "input": {
+        "samples": 122,
+        "maxHandoffLastAgeMs": 0.60009765625,
+        "maxPendingInputs": 1,
+        "maxBufferedAmountBytes": 67,
+        "channelStates": [
+          "open"
+        ],
+        "uiSamples": 11,
+        "uiMaxFailureCount": 0
+      },
+      "renderObservation": {
+        "firstSeq": 25,
+        "lastSeq": 684,
+        "samples": 123,
+        "elapsedSeconds": 123.3207001953125,
+        "snapshotsHz": 9.892905230571932,
+        "aggregateHz": 0.9892905230571931,
+        "collectCpuMsPerSecond": 1.742610929559678,
+        "metadataBytesPerSecond": 51042.071525955056,
+        "qualification": "same-scope counter differences; collect time excludes postMessage and Main processing"
+      },
+      "resources": {
+        "gpuObjects": [
+          2
+        ],
+        "heldFrames": [
+          1
+        ],
+        "frameRequests": [
+          1
+        ],
+        "rejectedFrameMaximum": 0,
+        "captureReadback": []
+      },
+      "control": {
+        "samples": 6,
+        "pollFailuresMaximum": 0,
+        "playerStates": [
+          "started"
+        ],
+        "phases": [
+          "sessionReady"
+        ],
+        "remoteStates": [
+          "Provisioning"
+        ],
+        "qualification": "available control-plane observations; durationMs is cumulative polling wall time"
+      },
+      "configuration": {
+        "samples": 138,
+        "distinctConfigurations": 1,
+        "configuration": {
+          "bitrateCapKbps": 100000,
+          "brightness": 100,
+          "contrast": 100,
+          "displayRefreshHz": 60,
+          "displayRefreshSource": "rafEstimate",
+          "expectedFps": 60,
+          "outputHeight": 1440,
+          "outputWidth": 2560,
+          "pipelineType": "webgl2",
+          "preventResolutionDrops": false,
+          "processingMode": "quality",
+          "rendererExecutionMode": "window-read-worker-render",
+          "rendererKind": "webgl2",
+          "rendererTargetFps": 60,
+          "requestedFps": 60,
+          "requestedHeight": 1440,
+          "requestedWidth": 2560,
+          "resolutionFeedbackState": "disabled",
+          "saturation": 100,
+          "sharpness": 0,
+          "sourceHeight": 1440,
+          "sourceWidth": 2560,
+          "superResolution": false
+        },
+        "sourceFpsEstimateRange": [
+          59.87306909348832,
+          104.1449697982562
+        ],
+        "qualification": "runtime configuration; source FPS and refresh are estimators"
+      },
+      "audio": [
+        {
+          "seq": 349,
+          "audioGeneration": 1,
+          "audioStats": {
+            "recoveryWindow": {
+              "concealedRatio": 0.0625,
+              "coverageMs": 1001.1000000000932,
+              "maxConcealedRatio": 0.25,
+              "maxSampleGapMs": 253.1999999997206,
+              "sampleCount": 4
+            }
+          },
+          "bufferAttemptCount": 0,
+          "bufferCooldownRemainingMs": 0,
+          "bufferHintSupported": true,
+          "bufferRecoveryEffect": null,
+          "bufferRecoveryPhase": "catchingUp",
+          "bufferRecoveryReason": "healthyQualification",
+          "bufferRetryArmed": true,
+          "clientGeneration": 1,
+          "clockDomain": "monotonic",
+          "observedAtMs": 867033.5,
+          "productionContractVersion": 1,
+          "runtimeGeneration": 1,
+          "state": "ready"
+        },
+        {
+          "seq": 388,
+          "audioGeneration": 1,
+          "audioStats": {
+            "recoveryWindow": {
+              "concealedRatio": 0,
+              "coverageMs": 1001.1000000000932,
+              "maxConcealedRatio": 0,
+              "maxSampleGapMs": 254.5,
+              "sampleCount": 4
+            }
+          },
+          "bufferAttemptCount": 0,
+          "bufferCooldownRemainingMs": 0,
+          "bufferHintSupported": true,
+          "bufferRecoveryEffect": null,
+          "bufferRecoveryPhase": "stable",
+          "bufferRecoveryReason": "bufferWithinRange",
+          "bufferRetryArmed": true,
+          "clientGeneration": 1,
+          "clockDomain": "monotonic",
+          "observedAtMs": 871033,
+          "productionContractVersion": 1,
+          "runtimeGeneration": 1,
+          "state": "ready"
+        }
+      ],
+      "capture": [
+        {
+          "seq": 19,
+          "event": "diagnosticCaptureStarted",
+          "endedAtMs": null,
+          "expiresAtMs": 1796571795349,
+          "id": "1796571195349-5",
+          "startedAtMs": 1796571195349,
+          "state": "active"
+        },
+        {
+          "seq": 687,
+          "event": "diagnosticCaptureStopped",
+          "endedAtMs": 1796571319969,
+          "expiresAtMs": 1796571795349,
+          "id": "1796571195349-5",
+          "startedAtMs": 1796571195349,
+          "state": "completed"
+        }
+      ]
+    },
+    {
+      "id": "1796571464503",
+      "archivedGzipSha256": "9a56d3bbf62e451e5b21e2e1e5b12eecd3f7bdf6e1d54a2213787162c17bd4a7",
+      "rows": 125,
+      "feedback": {
+        "firstSeq": 23,
+        "lastSeq": 123,
+        "sent": 669,
+        "deadlineMisses": 1,
+        "cumulativeMissRatio": 0.0014947683109118087,
+        "sentDelta": 574,
+        "missesDelta": 0,
+        "intervalMissRatio": 0.0,
+        "retainedP95RangeMs": [
+          10.25,
+          11.249951171688735
+        ],
+        "historicalMaxMs": 16.200097656343132,
+        "expiredFrames": 0,
+        "overflowFrames": 0,
+        "qualification": "processed-video-feedback enqueue to send; controller sample timing is separate"
+      },
+      "input": {
+        "samples": 11,
+        "maxHandoffLastAgeMs": 1.250244140625,
+        "maxPendingInputs": 0,
+        "maxBufferedAmountBytes": 67,
+        "channelStates": [
+          "open"
+        ],
+        "uiSamples": 0,
+        "uiMaxFailureCount": 0
+      },
+      "renderObservation": {
+        "firstSeq": 25,
+        "lastSeq": 124,
+        "samples": 11,
+        "elapsedSeconds": 10.108000244140392,
+        "snapshotsHz": 9.893153698524097,
+        "aggregateHz": 0.9893153698524098,
+        "collectCpuMsPerSecond": 1.95884443210507,
+        "metadataBytesPerSecond": 49828.84723335632,
+        "qualification": "same-scope counter differences; collect time excludes postMessage and Main processing"
+      },
+      "resources": {
+        "gpuObjects": [
+          2
+        ],
+        "heldFrames": [
+          1
+        ],
+        "frameRequests": [
+          1
+        ],
+        "rejectedFrameMaximum": 0,
+        "captureReadback": []
+      },
+      "control": {
+        "samples": 1,
+        "pollFailuresMaximum": 0,
+        "playerStates": [
+          "started"
+        ],
+        "phases": [
+          "sessionReady"
+        ],
+        "remoteStates": [
+          "Provisioning"
+        ],
+        "qualification": "available control-plane observations; durationMs is cumulative polling wall time"
+      },
+      "configuration": {
+        "samples": 18,
+        "distinctConfigurations": 1,
+        "configuration": {
+          "bitrateCapKbps": 100000,
+          "brightness": 100,
+          "contrast": 100,
+          "displayRefreshHz": 120,
+          "displayRefreshSource": "rafEstimate",
+          "expectedFps": 60,
+          "outputHeight": 1440,
+          "outputWidth": 2560,
+          "pipelineType": "webgl2",
+          "preventResolutionDrops": false,
+          "processingMode": "quality",
+          "rendererExecutionMode": "window-read-worker-render",
+          "rendererKind": "webgl2",
+          "rendererTargetFps": 60,
+          "requestedFps": 60,
+          "requestedHeight": 1440,
+          "requestedWidth": 2560,
+          "resolutionFeedbackState": "disabled",
+          "saturation": 100,
+          "sharpness": 0,
+          "sourceHeight": 1440,
+          "sourceWidth": 2560,
+          "superResolution": false
+        },
+        "sourceFpsEstimateRange": [
+          71.51029748283868,
+          100.84711577248882
+        ],
+        "qualification": "runtime configuration; source FPS and refresh are estimators"
+      },
+      "audio": [
+        {
+          "seq": 20,
+          "audioGeneration": 1,
+          "audioStats": {
+            "recoveryWindow": {
+              "concealedRatio": 0.0421,
+              "coverageMs": 1000.3999999999068,
+              "maxConcealedRatio": 0.1683,
+              "maxSampleGapMs": 252,
+              "sampleCount": 4
+            }
+          },
+          "bufferAttemptCount": 0,
+          "bufferCooldownRemainingMs": 0,
+          "bufferHintSupported": true,
+          "bufferRecoveryEffect": null,
+          "bufferRecoveryPhase": "stable",
+          "bufferRecoveryReason": "healthyQualification",
+          "bufferRetryArmed": true,
+          "clientGeneration": 1,
+          "clockDomain": "monotonic",
+          "observedAtMs": 1019528.5,
+          "productionContractVersion": 1,
+          "runtimeGeneration": 1,
+          "state": "ready"
+        }
+      ],
+      "capture": []
+    },
+    {
+      "id": "1796571929237",
+      "archivedGzipSha256": "8b349ae2030458b9c92c8dac34bcfd8368b980aa596792dd111e3b612f672311",
+      "rows": 145,
+      "feedback": {
+        "firstSeq": 45,
+        "lastSeq": 138,
+        "sent": 4343,
+        "deadlineMisses": 1,
+        "cumulativeMissRatio": 0.00023025558369790466,
+        "sentDelta": 530,
+        "missesDelta": 0,
+        "intervalMissRatio": 0.0,
+        "retainedP95RangeMs": [
+          10.350048827938735,
+          11.050048828125
+        ],
+        "historicalMaxMs": 16.200097656343132,
+        "expiredFrames": 0,
+        "overflowFrames": 0,
+        "qualification": "processed-video-feedback enqueue to send; controller sample timing is separate"
+      },
+      "input": {
+        "samples": 10,
+        "maxHandoffLastAgeMs": 1.149658203125,
+        "maxPendingInputs": 0,
+        "maxBufferedAmountBytes": 43,
+        "channelStates": [
+          "open"
+        ],
+        "uiSamples": 1,
+        "uiMaxFailureCount": 0
+      },
+      "renderObservation": {
+        "firstSeq": 41,
+        "lastSeq": 144,
+        "samples": 11,
+        "elapsedSeconds": 10.109300048828125,
+        "snapshotsHz": 9.891881684884014,
+        "aggregateHz": 0.9891881684884014,
+        "collectCpuMsPerSecond": 1.6321604780979877,
+        "metadataBytesPerSecond": 50501.22140347205,
+        "qualification": "same-scope counter differences; collect time excludes postMessage and Main processing"
+      },
+      "resources": {
+        "gpuObjects": [
+          2
+        ],
+        "heldFrames": [
+          1
+        ],
+        "frameRequests": [
+          1
+        ],
+        "rejectedFrameMaximum": 0,
+        "captureReadback": []
+      },
+      "control": {
+        "samples": 1,
+        "pollFailuresMaximum": 0,
+        "playerStates": [
+          "started"
+        ],
+        "phases": [
+          "sessionReady"
+        ],
+        "remoteStates": [
+          "Provisioning"
+        ],
+        "qualification": "available control-plane observations; durationMs is cumulative polling wall time"
+      },
+      "configuration": {
+        "samples": 19,
+        "distinctConfigurations": 1,
+        "configuration": {
+          "bitrateCapKbps": 100000,
+          "brightness": 100,
+          "contrast": 100,
+          "displayRefreshHz": 120,
+          "displayRefreshSource": "rafEstimate",
+          "expectedFps": 60,
+          "outputHeight": 1440,
+          "outputWidth": 2560,
+          "pipelineType": "webgl2",
+          "preventResolutionDrops": false,
+          "processingMode": "quality",
+          "rendererExecutionMode": "window-read-worker-render",
+          "rendererKind": "webgl2",
+          "rendererTargetFps": 60,
+          "requestedFps": 60,
+          "requestedHeight": 1440,
+          "requestedWidth": 2560,
+          "resolutionFeedbackState": "disabled",
+          "saturation": 100,
+          "sharpness": 0,
+          "sourceHeight": 1440,
+          "sourceWidth": 2560,
+          "superResolution": false
+        },
+        "sourceFpsEstimateRange": [
+          62.5,
+          102.38558410979374
+        ],
+        "qualification": "runtime configuration; source FPS and refresh are estimators"
+      },
+      "audio": [
+        {
+          "seq": 37,
+          "audioGeneration": 1,
+          "audioStats": {
+            "recoveryWindow": {
+              "concealedRatio": 0.215,
+              "coverageMs": 1000.3000000002794,
+              "maxConcealedRatio": 0.7308,
+              "maxSampleGapMs": 254.70000000018624,
+              "sampleCount": 4
+            }
+          },
+          "bufferAttemptCount": 0,
+          "bufferCooldownRemainingMs": 0,
+          "bufferHintSupported": true,
+          "bufferRecoveryEffect": null,
+          "bufferRecoveryPhase": "catchingUp",
+          "bufferRecoveryReason": "healthyQualification",
+          "bufferRetryArmed": true,
+          "clientGeneration": 1,
+          "clockDomain": "monotonic",
+          "observedAtMs": 1083518.9,
+          "productionContractVersion": 1,
+          "runtimeGeneration": 1,
+          "state": "ready"
+        },
+        {
+          "seq": 123,
+          "audioGeneration": 1,
+          "audioStats": {
+            "recoveryWindow": {
+              "concealedRatio": 0,
+              "coverageMs": 1001.1000000000932,
+              "maxConcealedRatio": 0,
+              "maxSampleGapMs": 254.5,
+              "sampleCount": 4
+            }
+          },
+          "bufferAttemptCount": 0,
+          "bufferCooldownRemainingMs": 0,
+          "bufferHintSupported": true,
+          "bufferRecoveryEffect": null,
+          "bufferRecoveryPhase": "catchingUp",
+          "bufferRecoveryReason": "bufferWithinRange",
+          "bufferRetryArmed": true,
+          "clientGeneration": 1,
+          "clockDomain": "monotonic",
+          "observedAtMs": 1091517.7999999998,
+          "productionContractVersion": 1,
+          "runtimeGeneration": 1,
+          "state": "ready"
+        }
+      ],
+      "capture": []
+    },
+    {
+      "id": "1796572335639",
+      "archivedGzipSha256": "2e208f73bf28710d73a97e49456968146ba6ecfa37ba33d3e26732b936860b5a",
+      "rows": 203,
+      "feedback": {
+        "firstSeq": 43,
+        "lastSeq": 200,
+        "sent": 52709,
+        "deadlineMisses": 2,
+        "cumulativeMissRatio": 3.7944184105181276e-05,
+        "sentDelta": 1662,
+        "missesDelta": 0,
+        "intervalMissRatio": 0.0,
+        "retainedP95RangeMs": [
+          9.799951171502473,
+          10.549951171502473
+        ],
+        "historicalMaxMs": 16.900048828218132,
+        "expiredFrames": 0,
+        "overflowFrames": 0,
+        "qualification": "processed-video-feedback enqueue to send; controller sample timing is separate"
+      },
+      "input": {
+        "samples": 21,
+        "maxHandoffLastAgeMs": 0.5498046875,
+        "maxPendingInputs": 1,
+        "maxBufferedAmountBytes": 43,
+        "channelStates": [
+          "open"
+        ],
+        "uiSamples": 0,
+        "uiMaxFailureCount": 0
+      },
+      "renderObservation": {
+        "firstSeq": 47,
+        "lastSeq": 201,
+        "samples": 20,
+        "elapsedSeconds": 28.296600097656018,
+        "snapshotsHz": 9.895181719135017,
+        "aggregateHz": 0.9895181719135018,
+        "collectCpuMsPerSecond": 1.8482785854877406,
+        "metadataBytesPerSecond": 55265.155340324454,
+        "qualification": "same-scope counter differences; collect time excludes postMessage and Main processing"
+      },
+      "resources": {
+        "gpuObjects": [
+          2
+        ],
+        "heldFrames": [
+          1
+        ],
+        "frameRequests": [
+          1
+        ],
+        "rejectedFrameMaximum": 0,
+        "captureReadback": [
+          {
+            "seq": 47,
+            "allocatedBytes": 0,
+            "completed": 1,
+            "cpuReadbackMaxMs": 22.700000000186265,
+            "failures": 0,
+            "gpuObjects": 0,
+            "mode": "pbo",
+            "pending": 0,
+            "requests": 1,
+            "timeouts": 0,
+            "waitMaxMs": 51.3000000002794
+          }
+        ]
+      },
+      "control": {
+        "samples": 1,
+        "pollFailuresMaximum": 0,
+        "playerStates": [
+          "started"
+        ],
+        "phases": [
+          "sessionReady"
+        ],
+        "remoteStates": [
+          "Provisioning"
+        ],
+        "qualification": "available control-plane observations; durationMs is cumulative polling wall time"
+      },
+      "configuration": {
+        "samples": 30,
+        "distinctConfigurations": 1,
+        "configuration": {
+          "bitrateCapKbps": 100000,
+          "brightness": 100,
+          "contrast": 100,
+          "displayRefreshHz": 120,
+          "displayRefreshSource": "rafEstimate",
+          "expectedFps": 60,
+          "outputHeight": 1440,
+          "outputWidth": 2560,
+          "pipelineType": "webgl2",
+          "preventResolutionDrops": false,
+          "processingMode": "quality",
+          "rendererExecutionMode": "window-read-worker-render",
+          "rendererKind": "webgl2",
+          "rendererTargetFps": 60,
+          "requestedFps": 60,
+          "requestedHeight": 1440,
+          "requestedWidth": 2560,
+          "resolutionFeedbackState": "disabled",
+          "saturation": 100,
+          "sharpness": 0,
+          "sourceHeight": 1440,
+          "sourceWidth": 2560,
+          "superResolution": false
+        },
+        "sourceFpsEstimateRange": [
+          62.5,
+          97.65624999936024
+        ],
+        "qualification": "runtime configuration; source FPS and refresh are estimators"
+      },
+      "audio": [
+        {
+          "seq": 104,
+          "audioGeneration": 1,
+          "audioStats": {
+            "recoveryWindow": {
+              "concealedRatio": 0,
+              "coverageMs": 1000.5999999996276,
+              "maxConcealedRatio": 0,
+              "maxSampleGapMs": 251.70000000018624,
+              "sampleCount": 4
+            }
+          },
+          "bufferAttemptCount": 0,
+          "bufferCooldownRemainingMs": 0,
+          "bufferHintSupported": true,
+          "bufferRecoveryEffect": null,
+          "bufferRecoveryPhase": "stable",
+          "bufferRecoveryReason": "bufferWithinRange",
+          "bufferRetryArmed": true,
+          "clientGeneration": 1,
+          "clockDomain": "monotonic",
+          "observedAtMs": 1900518.0999999996,
+          "productionContractVersion": 1,
+          "runtimeGeneration": 1,
+          "state": "ready"
+        }
+      ],
+      "capture": []
+    }
+  ],
+  "sourceSha256": {
+    "src/player/app/input/InputCore.ts": "4982ab2bb786be96d93cb125a9120b3be1429a387b1a06faf6b2b0c7330fe280",
+    "src/player/app/input/input-worker-runtime.ts": "823c4be9c6b09d01fe15113d54d8c32715d9662e80a5126aeb6c4ad0ef6a1eb8",
+    "src/player/infra/render/render-worker-runtime.ts": "26d131883c1b53419de054635b6ebee3f71e37f719ab2f52f9ea2760989f35a8",
+    "src-tauri/src/mods/streaming/runtime_state.rs": "edf385ad7bffbcf1d87d1f0d734a3ca7dcb41d45b5b3f24911003eb36ac92283",
+    "crates/xbox-streaming/src/session/flow.rs": "b7042a9ed2024b56f596f5e3c0b64aad6009e40f937450e7b9edf69d3606e82a"
+  },
+  "temporaryPathsCreated": []
+}

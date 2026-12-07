@@ -1,0 +1,5767 @@
+{
+  "status": "PASS",
+  "qualification": "partial historical windows; cumulative intervals locate observations, per-feedback causal ordering remains unobserved",
+  "bundles": [
+    {
+      "id": "1796570346986",
+      "archivedGzipSha256": "f3f4e386a9937a97883ff6a1dbc2085065f4df870c0c63cae3da853ceada20e6",
+      "rows": 155,
+      "mediaSampleCount": 60,
+      "inputCount": 12,
+      "intervals": [
+        {
+          "firstSeq": 44,
+          "lastSeq": 57,
+          "inputEpochs": [
+            5,
+            5
+          ],
+          "startEpochMs": 1796570072789.2505,
+          "endEpochMs": 1796570073844.85,
+          "start": "2026-12-06T23:14:32.789+08:00",
+          "end": "2026-12-06T23:14:33.844+08:00",
+          "elapsedMs": 1055.599609375,
+          "clockUncertaintyMs": 2.1500244140625,
+          "sentDelta": 44,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [
+            46,
+            47,
+            50,
+            55,
+            56
+          ],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 96.5,
+          "maxSubmitAgeMs": 14.3,
+          "maxVideoPresentAgeMs": 15.1
+        },
+        {
+          "firstSeq": 57,
+          "lastSeq": 68,
+          "inputEpochs": [
+            5,
+            5
+          ],
+          "startEpochMs": 1796570073844.85,
+          "endEpochMs": 1796570074872.7505,
+          "start": "2026-12-06T23:14:33.844+08:00",
+          "end": "2026-12-06T23:14:34.872+08:00",
+          "elapsedMs": 1027.900390625,
+          "clockUncertaintyMs": 2.1500244140625,
+          "sentDelta": 40,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [
+            58,
+            60,
+            64,
+            66
+          ],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 68.6,
+          "maxSubmitAgeMs": 63.4,
+          "maxVideoPresentAgeMs": 20.3
+        },
+        {
+          "firstSeq": 68,
+          "lastSeq": 78,
+          "inputEpochs": [
+            5,
+            5
+          ],
+          "startEpochMs": 1796570074872.7505,
+          "endEpochMs": 1796570075914.5503,
+          "start": "2026-12-06T23:14:34.872+08:00",
+          "end": "2026-12-06T23:14:35.914+08:00",
+          "elapsedMs": 1041.7998046875,
+          "clockUncertaintyMs": 2.1500244140625,
+          "sentDelta": 52,
+          "missDelta": 1,
+          "missRatio": 0.019230769230769232,
+          "mediaSeqs": [
+            70,
+            72,
+            76,
+            77
+          ],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 48.4,
+          "maxSubmitAgeMs": 12.1,
+          "maxVideoPresentAgeMs": 23.6
+        },
+        {
+          "firstSeq": 78,
+          "lastSeq": 90,
+          "inputEpochs": [
+            5,
+            5
+          ],
+          "startEpochMs": 1796570075914.5503,
+          "endEpochMs": 1796570076954.7002,
+          "start": "2026-12-06T23:14:35.914+08:00",
+          "end": "2026-12-06T23:14:36.954+08:00",
+          "elapsedMs": 1040.14990234375,
+          "clockUncertaintyMs": 2.199951171875,
+          "sentDelta": 46,
+          "missDelta": 1,
+          "missRatio": 0.021739130434782608,
+          "mediaSeqs": [
+            81,
+            83,
+            88,
+            89
+          ],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 71.7,
+          "maxSubmitAgeMs": 14.3,
+          "maxVideoPresentAgeMs": 41
+        },
+        {
+          "firstSeq": 90,
+          "lastSeq": 101,
+          "inputEpochs": [
+            5,
+            5
+          ],
+          "startEpochMs": 1796570076954.7002,
+          "endEpochMs": 1796570078014.6003,
+          "start": "2026-12-06T23:14:36.954+08:00",
+          "end": "2026-12-06T23:14:38.014+08:00",
+          "elapsedMs": 1059.900146484375,
+          "clockUncertaintyMs": 2.199951171875,
+          "sentDelta": 50,
+          "missDelta": 5,
+          "missRatio": 0.1,
+          "mediaSeqs": [
+            92,
+            94,
+            99,
+            100
+          ],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 58.2,
+          "maxSubmitAgeMs": 14.4,
+          "maxVideoPresentAgeMs": 19.2
+        },
+        {
+          "firstSeq": 101,
+          "lastSeq": 113,
+          "inputEpochs": [
+            5,
+            5
+          ],
+          "startEpochMs": 1796570078014.6003,
+          "endEpochMs": 1796570079074.3003,
+          "start": "2026-12-06T23:14:38.014+08:00",
+          "end": "2026-12-06T23:14:39.074+08:00",
+          "elapsedMs": 1059.699951171875,
+          "clockUncertaintyMs": 2.199951171875,
+          "sentDelta": 50,
+          "missDelta": 1,
+          "missRatio": 0.02,
+          "mediaSeqs": [
+            102,
+            103,
+            110,
+            111,
+            112
+          ],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 56.1,
+          "maxSubmitAgeMs": 18.9,
+          "maxVideoPresentAgeMs": 20.6
+        },
+        {
+          "firstSeq": 113,
+          "lastSeq": 121,
+          "inputEpochs": [
+            5,
+            5
+          ],
+          "startEpochMs": 1796570079074.3003,
+          "endEpochMs": 1796570080114.3003,
+          "start": "2026-12-06T23:14:39.074+08:00",
+          "end": "2026-12-06T23:14:40.114+08:00",
+          "elapsedMs": 1040.0,
+          "clockUncertaintyMs": 2.199951171875,
+          "sentDelta": 46,
+          "missDelta": 1,
+          "missRatio": 0.021739130434782608,
+          "mediaSeqs": [
+            114,
+            118,
+            119,
+            120
+          ],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 53.5,
+          "maxSubmitAgeMs": 16.2,
+          "maxVideoPresentAgeMs": 28.3
+        },
+        {
+          "firstSeq": 121,
+          "lastSeq": 131,
+          "inputEpochs": [
+            5,
+            5
+          ],
+          "startEpochMs": 1796570080114.3003,
+          "endEpochMs": 1796570081172.2002,
+          "start": "2026-12-06T23:14:40.114+08:00",
+          "end": "2026-12-06T23:14:41.172+08:00",
+          "elapsedMs": 1057.89990234375,
+          "clockUncertaintyMs": 2.199951171875,
+          "sentDelta": 52,
+          "missDelta": 1,
+          "missRatio": 0.019230769230769232,
+          "mediaSeqs": [
+            122,
+            128,
+            129,
+            130
+          ],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 51.8,
+          "maxSubmitAgeMs": 25,
+          "maxVideoPresentAgeMs": 28.5
+        },
+        {
+          "firstSeq": 131,
+          "lastSeq": 139,
+          "inputEpochs": [
+            5,
+            5
+          ],
+          "startEpochMs": 1796570081172.2002,
+          "endEpochMs": 1796570082238.65,
+          "start": "2026-12-06T23:14:41.172+08:00",
+          "end": "2026-12-06T23:14:42.238+08:00",
+          "elapsedMs": 1066.44970703125,
+          "clockUncertaintyMs": 2.199951171875,
+          "sentDelta": 54,
+          "missDelta": 3,
+          "missRatio": 0.05555555555555555,
+          "mediaSeqs": [
+            132,
+            136,
+            137,
+            138
+          ],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 38.4,
+          "maxSubmitAgeMs": 11.9,
+          "maxVideoPresentAgeMs": 21.5
+        },
+        {
+          "firstSeq": 139,
+          "lastSeq": 145,
+          "inputEpochs": [
+            5,
+            5
+          ],
+          "startEpochMs": 1796570082238.65,
+          "endEpochMs": 1796570083286.35,
+          "start": "2026-12-06T23:14:42.238+08:00",
+          "end": "2026-12-06T23:14:43.286+08:00",
+          "elapsedMs": 1047.7001953125,
+          "clockUncertaintyMs": 2.1500244140625,
+          "sentDelta": 48,
+          "missDelta": 2,
+          "missRatio": 0.041666666666666664,
+          "mediaSeqs": [],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 0,
+          "maxSubmitAgeMs": 0,
+          "maxVideoPresentAgeMs": 0
+        },
+        {
+          "firstSeq": 145,
+          "lastSeq": 151,
+          "inputEpochs": [
+            5,
+            5
+          ],
+          "startEpochMs": 1796570083286.35,
+          "endEpochMs": 1796570084317.65,
+          "start": "2026-12-06T23:14:43.286+08:00",
+          "end": "2026-12-06T23:14:44.317+08:00",
+          "elapsedMs": 1031.2998046875,
+          "clockUncertaintyMs": 2.1500244140625,
+          "sentDelta": 48,
+          "missDelta": 1,
+          "missRatio": 0.020833333333333332,
+          "mediaSeqs": [],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 0,
+          "maxSubmitAgeMs": 0,
+          "maxVideoPresentAgeMs": 0
+        }
+      ],
+      "severeMedia": [
+        {
+          "seq": 37,
+          "sampleId": "1:7430",
+          "epochMs": 1796570072317.0,
+          "time": "2026-12-06T23:14:32.317+08:00",
+          "callbackGapMs": 217.6,
+          "submitAgeMs": 190.3,
+          "rttMs": 6,
+          "lossRatio": 0,
+          "relation": "before-first-feedback-observation"
+        }
+      ],
+      "inputClockOffsetsMs": [
+        -0.19970703125,
+        -0.0499267578125,
+        -0.0496826171875
+      ],
+      "collectIntervals": [
+        {
+          "firstSeq": 49,
+          "lastSeq": 62,
+          "elapsedMs": 1040.349609375,
+          "snapshots": 10,
+          "collectTotalMs": 1.4000000001396984,
+          "collectMeanMs": 0.14000000001396984,
+          "metadataBytes": 51728
+        },
+        {
+          "firstSeq": 62,
+          "lastSeq": 74,
+          "elapsedMs": 1030.1000976564828,
+          "snapshots": 10,
+          "collectTotalMs": 2.7999999998137355,
+          "collectMeanMs": 0.27999999998137354,
+          "metadataBytes": 51592
+        },
+        {
+          "firstSeq": 74,
+          "lastSeq": 86,
+          "elapsedMs": 1028.7998046872672,
+          "snapshots": 10,
+          "collectTotalMs": 1.1000000000931323,
+          "collectMeanMs": 0.11000000000931323,
+          "metadataBytes": 51546
+        },
+        {
+          "firstSeq": 86,
+          "lastSeq": 97,
+          "elapsedMs": 1033.60009765625,
+          "snapshots": 10,
+          "collectTotalMs": 1.9000000001396984,
+          "collectMeanMs": 0.19000000001396983,
+          "metadataBytes": 51444
+        },
+        {
+          "firstSeq": 97,
+          "lastSeq": 108,
+          "elapsedMs": 1024.39990234375,
+          "snapshots": 10,
+          "collectTotalMs": 1.6999999994877726,
+          "collectMeanMs": 0.16999999994877726,
+          "metadataBytes": 51450
+        },
+        {
+          "firstSeq": 108,
+          "lastSeq": 115,
+          "elapsedMs": 1030.2001953127328,
+          "snapshots": 10,
+          "collectTotalMs": 3.0,
+          "collectMeanMs": 0.3,
+          "metadataBytes": 51734
+        },
+        {
+          "firstSeq": 115,
+          "lastSeq": 125,
+          "elapsedMs": 1031.5,
+          "snapshots": 10,
+          "collectTotalMs": 1.5,
+          "collectMeanMs": 0.15,
+          "metadataBytes": 51424
+        },
+        {
+          "firstSeq": 125,
+          "lastSeq": 134,
+          "elapsedMs": 1040.1999511716422,
+          "snapshots": 10,
+          "collectTotalMs": 1.7000000001862645,
+          "collectMeanMs": 0.17000000001862645,
+          "metadataBytes": 51482
+        },
+        {
+          "firstSeq": 134,
+          "lastSeq": 143,
+          "elapsedMs": 1026.8000488283578,
+          "snapshots": 10,
+          "collectTotalMs": 1.7000000004190952,
+          "collectMeanMs": 0.17000000004190952,
+          "metadataBytes": 51492
+        },
+        {
+          "firstSeq": 143,
+          "lastSeq": 149,
+          "elapsedMs": 1018.800048828125,
+          "snapshots": 10,
+          "collectTotalMs": 1.6000000000931323,
+          "collectMeanMs": 0.16000000000931322,
+          "metadataBytes": 51528
+        },
+        {
+          "firstSeq": 149,
+          "lastSeq": 154,
+          "elapsedMs": 1031.4001464839093,
+          "snapshots": 10,
+          "collectTotalMs": 1.7000000001862645,
+          "collectMeanMs": 0.17000000001862645,
+          "metadataBytes": 51818
+        }
+      ],
+      "snapshotAgeMaxMs": 1.350048828171566
+    },
+    {
+      "id": "1796571320277",
+      "archivedGzipSha256": "cebf9bdd79ec177d8c22027e9e9988ceddb1a22e99c6be527c1b1c8267bd3c11",
+      "rows": 688,
+      "mediaSampleCount": 61,
+      "inputCount": 122,
+      "intervals": [
+        {
+          "firstSeq": 27,
+          "lastSeq": 33,
+          "inputEpochs": [
+            134,
+            145
+          ],
+          "startEpochMs": 1796571196249.8,
+          "endEpochMs": 1796571197283.7,
+          "start": "2026-12-06T23:33:16.249+08:00",
+          "end": "2026-12-06T23:33:17.283+08:00",
+          "elapsedMs": 1033.89990234375,
+          "clockUncertaintyMs": 2.199951171875,
+          "sentDelta": 45,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 0,
+          "maxSubmitAgeMs": 0,
+          "maxVideoPresentAgeMs": 0
+        },
+        {
+          "firstSeq": 33,
+          "lastSeq": 39,
+          "inputEpochs": [
+            145,
+            148
+          ],
+          "startEpochMs": 1796571197283.7,
+          "endEpochMs": 1796571198298.5,
+          "start": "2026-12-06T23:33:17.283+08:00",
+          "end": "2026-12-06T23:33:18.298+08:00",
+          "elapsedMs": 1014.800048828125,
+          "clockUncertaintyMs": 2.199951171875,
+          "sentDelta": 45,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 0,
+          "maxSubmitAgeMs": 0,
+          "maxVideoPresentAgeMs": 0
+        },
+        {
+          "firstSeq": 39,
+          "lastSeq": 46,
+          "inputEpochs": [
+            148,
+            153
+          ],
+          "startEpochMs": 1796571198298.5,
+          "endEpochMs": 1796571199321.9,
+          "start": "2026-12-06T23:33:18.298+08:00",
+          "end": "2026-12-06T23:33:19.321+08:00",
+          "elapsedMs": 1023.39990234375,
+          "clockUncertaintyMs": 2.199951171875,
+          "sentDelta": 50,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 0,
+          "maxSubmitAgeMs": 0,
+          "maxVideoPresentAgeMs": 0
+        },
+        {
+          "firstSeq": 46,
+          "lastSeq": 51,
+          "inputEpochs": [
+            153,
+            156
+          ],
+          "startEpochMs": 1796571199321.9,
+          "endEpochMs": 1796571200348.3,
+          "start": "2026-12-06T23:33:19.321+08:00",
+          "end": "2026-12-06T23:33:20.348+08:00",
+          "elapsedMs": 1026.400146484375,
+          "clockUncertaintyMs": 2.199951171875,
+          "sentDelta": 48,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 0,
+          "maxSubmitAgeMs": 0,
+          "maxVideoPresentAgeMs": 0
+        },
+        {
+          "firstSeq": 51,
+          "lastSeq": 55,
+          "inputEpochs": [
+            156,
+            156
+          ],
+          "startEpochMs": 1796571200348.3,
+          "endEpochMs": 1796571201361.8003,
+          "start": "2026-12-06T23:33:20.348+08:00",
+          "end": "2026-12-06T23:33:21.361+08:00",
+          "elapsedMs": 1013.500244140625,
+          "clockUncertaintyMs": 2.199951171875,
+          "sentDelta": 53,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 0,
+          "maxSubmitAgeMs": 0,
+          "maxVideoPresentAgeMs": 0
+        },
+        {
+          "firstSeq": 55,
+          "lastSeq": 60,
+          "inputEpochs": [
+            156,
+            156
+          ],
+          "startEpochMs": 1796571201361.8003,
+          "endEpochMs": 1796571202375.4,
+          "start": "2026-12-06T23:33:21.361+08:00",
+          "end": "2026-12-06T23:33:22.375+08:00",
+          "elapsedMs": 1013.599609375,
+          "clockUncertaintyMs": 2.0999755859375,
+          "sentDelta": 53,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 0,
+          "maxSubmitAgeMs": 0,
+          "maxVideoPresentAgeMs": 0
+        },
+        {
+          "firstSeq": 60,
+          "lastSeq": 65,
+          "inputEpochs": [
+            156,
+            156
+          ],
+          "startEpochMs": 1796571202375.4,
+          "endEpochMs": 1796571203386.8003,
+          "start": "2026-12-06T23:33:22.375+08:00",
+          "end": "2026-12-06T23:33:23.386+08:00",
+          "elapsedMs": 1011.400390625,
+          "clockUncertaintyMs": 2.0999755859375,
+          "sentDelta": 47,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 0,
+          "maxSubmitAgeMs": 0,
+          "maxVideoPresentAgeMs": 0
+        },
+        {
+          "firstSeq": 65,
+          "lastSeq": 69,
+          "inputEpochs": [
+            156,
+            156
+          ],
+          "startEpochMs": 1796571203386.8003,
+          "endEpochMs": 1796571204398.4,
+          "start": "2026-12-06T23:33:23.386+08:00",
+          "end": "2026-12-06T23:33:24.398+08:00",
+          "elapsedMs": 1011.599609375,
+          "clockUncertaintyMs": 2.0999755859375,
+          "sentDelta": 50,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 0,
+          "maxSubmitAgeMs": 0,
+          "maxVideoPresentAgeMs": 0
+        },
+        {
+          "firstSeq": 69,
+          "lastSeq": 74,
+          "inputEpochs": [
+            156,
+            156
+          ],
+          "startEpochMs": 1796571204398.4,
+          "endEpochMs": 1796571205416.7002,
+          "start": "2026-12-06T23:33:24.398+08:00",
+          "end": "2026-12-06T23:33:25.416+08:00",
+          "elapsedMs": 1018.30029296875,
+          "clockUncertaintyMs": 2.0999755859375,
+          "sentDelta": 49,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 0,
+          "maxSubmitAgeMs": 0,
+          "maxVideoPresentAgeMs": 0
+        },
+        {
+          "firstSeq": 74,
+          "lastSeq": 79,
+          "inputEpochs": [
+            156,
+            156
+          ],
+          "startEpochMs": 1796571205416.7002,
+          "endEpochMs": 1796571206446.3499,
+          "start": "2026-12-06T23:33:25.416+08:00",
+          "end": "2026-12-06T23:33:26.446+08:00",
+          "elapsedMs": 1029.649658203125,
+          "clockUncertaintyMs": 2.25,
+          "sentDelta": 48,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 0,
+          "maxSubmitAgeMs": 0,
+          "maxVideoPresentAgeMs": 0
+        },
+        {
+          "firstSeq": 79,
+          "lastSeq": 83,
+          "inputEpochs": [
+            156,
+            156
+          ],
+          "startEpochMs": 1796571206446.3499,
+          "endEpochMs": 1796571207457.75,
+          "start": "2026-12-06T23:33:26.446+08:00",
+          "end": "2026-12-06T23:33:27.457+08:00",
+          "elapsedMs": 1011.400146484375,
+          "clockUncertaintyMs": 2.25,
+          "sentDelta": 45,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 0,
+          "maxSubmitAgeMs": 0,
+          "maxVideoPresentAgeMs": 0
+        },
+        {
+          "firstSeq": 83,
+          "lastSeq": 87,
+          "inputEpochs": [
+            156,
+            156
+          ],
+          "startEpochMs": 1796571207457.75,
+          "endEpochMs": 1796571208468.25,
+          "start": "2026-12-06T23:33:27.457+08:00",
+          "end": "2026-12-06T23:33:28.468+08:00",
+          "elapsedMs": 1010.5,
+          "clockUncertaintyMs": 2.25,
+          "sentDelta": 49,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 0,
+          "maxSubmitAgeMs": 0,
+          "maxVideoPresentAgeMs": 0
+        },
+        {
+          "firstSeq": 87,
+          "lastSeq": 92,
+          "inputEpochs": [
+            156,
+            156
+          ],
+          "startEpochMs": 1796571208468.25,
+          "endEpochMs": 1796571209494.75,
+          "start": "2026-12-06T23:33:28.468+08:00",
+          "end": "2026-12-06T23:33:29.494+08:00",
+          "elapsedMs": 1026.5,
+          "clockUncertaintyMs": 2.25,
+          "sentDelta": 45,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 0,
+          "maxSubmitAgeMs": 0,
+          "maxVideoPresentAgeMs": 0
+        },
+        {
+          "firstSeq": 92,
+          "lastSeq": 96,
+          "inputEpochs": [
+            156,
+            156
+          ],
+          "startEpochMs": 1796571209494.75,
+          "endEpochMs": 1796571210514.75,
+          "start": "2026-12-06T23:33:29.494+08:00",
+          "end": "2026-12-06T23:33:30.514+08:00",
+          "elapsedMs": 1020.0,
+          "clockUncertaintyMs": 2.25,
+          "sentDelta": 46,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 0,
+          "maxSubmitAgeMs": 0,
+          "maxVideoPresentAgeMs": 0
+        },
+        {
+          "firstSeq": 96,
+          "lastSeq": 101,
+          "inputEpochs": [
+            156,
+            156
+          ],
+          "startEpochMs": 1796571210514.75,
+          "endEpochMs": 1796571211533.4,
+          "start": "2026-12-06T23:33:30.514+08:00",
+          "end": "2026-12-06T23:33:31.533+08:00",
+          "elapsedMs": 1018.64990234375,
+          "clockUncertaintyMs": 2.25,
+          "sentDelta": 46,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 0,
+          "maxSubmitAgeMs": 0,
+          "maxVideoPresentAgeMs": 0
+        },
+        {
+          "firstSeq": 101,
+          "lastSeq": 106,
+          "inputEpochs": [
+            156,
+            156
+          ],
+          "startEpochMs": 1796571211533.4,
+          "endEpochMs": 1796571212546.2,
+          "start": "2026-12-06T23:33:31.533+08:00",
+          "end": "2026-12-06T23:33:32.546+08:00",
+          "elapsedMs": 1012.800048828125,
+          "clockUncertaintyMs": 2.10009765625,
+          "sentDelta": 49,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 0,
+          "maxSubmitAgeMs": 0,
+          "maxVideoPresentAgeMs": 0
+        },
+        {
+          "firstSeq": 106,
+          "lastSeq": 111,
+          "inputEpochs": [
+            156,
+            156
+          ],
+          "startEpochMs": 1796571212546.2,
+          "endEpochMs": 1796571213574.2,
+          "start": "2026-12-06T23:33:32.546+08:00",
+          "end": "2026-12-06T23:33:33.574+08:00",
+          "elapsedMs": 1028.0,
+          "clockUncertaintyMs": 2.10009765625,
+          "sentDelta": 50,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 0,
+          "maxSubmitAgeMs": 0,
+          "maxVideoPresentAgeMs": 0
+        },
+        {
+          "firstSeq": 111,
+          "lastSeq": 116,
+          "inputEpochs": [
+            156,
+            156
+          ],
+          "startEpochMs": 1796571213574.2,
+          "endEpochMs": 1796571214582.1,
+          "start": "2026-12-06T23:33:33.574+08:00",
+          "end": "2026-12-06T23:33:34.582+08:00",
+          "elapsedMs": 1007.900146484375,
+          "clockUncertaintyMs": 2.10009765625,
+          "sentDelta": 46,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 0,
+          "maxSubmitAgeMs": 0,
+          "maxVideoPresentAgeMs": 0
+        },
+        {
+          "firstSeq": 116,
+          "lastSeq": 120,
+          "inputEpochs": [
+            156,
+            156
+          ],
+          "startEpochMs": 1796571214582.1,
+          "endEpochMs": 1796571215607.2,
+          "start": "2026-12-06T23:33:34.582+08:00",
+          "end": "2026-12-06T23:33:35.607+08:00",
+          "elapsedMs": 1025.099853515625,
+          "clockUncertaintyMs": 2.10009765625,
+          "sentDelta": 47,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 0,
+          "maxSubmitAgeMs": 0,
+          "maxVideoPresentAgeMs": 0
+        },
+        {
+          "firstSeq": 120,
+          "lastSeq": 125,
+          "inputEpochs": [
+            156,
+            156
+          ],
+          "startEpochMs": 1796571215607.2,
+          "endEpochMs": 1796571216626.25,
+          "start": "2026-12-06T23:33:35.607+08:00",
+          "end": "2026-12-06T23:33:36.626+08:00",
+          "elapsedMs": 1019.050048828125,
+          "clockUncertaintyMs": 2.1500244140625,
+          "sentDelta": 46,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 0,
+          "maxSubmitAgeMs": 0,
+          "maxVideoPresentAgeMs": 0
+        },
+        {
+          "firstSeq": 125,
+          "lastSeq": 129,
+          "inputEpochs": [
+            156,
+            156
+          ],
+          "startEpochMs": 1796571216626.25,
+          "endEpochMs": 1796571217638.65,
+          "start": "2026-12-06T23:33:36.626+08:00",
+          "end": "2026-12-06T23:33:37.638+08:00",
+          "elapsedMs": 1012.39990234375,
+          "clockUncertaintyMs": 2.1500244140625,
+          "sentDelta": 45,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 0,
+          "maxSubmitAgeMs": 0,
+          "maxVideoPresentAgeMs": 0
+        },
+        {
+          "firstSeq": 129,
+          "lastSeq": 134,
+          "inputEpochs": [
+            156,
+            156
+          ],
+          "startEpochMs": 1796571217638.65,
+          "endEpochMs": 1796571218655.75,
+          "start": "2026-12-06T23:33:37.638+08:00",
+          "end": "2026-12-06T23:33:38.655+08:00",
+          "elapsedMs": 1017.10009765625,
+          "clockUncertaintyMs": 2.1500244140625,
+          "sentDelta": 46,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 0,
+          "maxSubmitAgeMs": 0,
+          "maxVideoPresentAgeMs": 0
+        },
+        {
+          "firstSeq": 134,
+          "lastSeq": 138,
+          "inputEpochs": [
+            156,
+            156
+          ],
+          "startEpochMs": 1796571218655.75,
+          "endEpochMs": 1796571219668.5498,
+          "start": "2026-12-06T23:33:38.655+08:00",
+          "end": "2026-12-06T23:33:39.668+08:00",
+          "elapsedMs": 1012.7998046875,
+          "clockUncertaintyMs": 2.1500244140625,
+          "sentDelta": 51,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 0,
+          "maxSubmitAgeMs": 0,
+          "maxVideoPresentAgeMs": 0
+        },
+        {
+          "firstSeq": 138,
+          "lastSeq": 142,
+          "inputEpochs": [
+            156,
+            156
+          ],
+          "startEpochMs": 1796571219668.5498,
+          "endEpochMs": 1796571220682.75,
+          "start": "2026-12-06T23:33:39.668+08:00",
+          "end": "2026-12-06T23:33:40.682+08:00",
+          "elapsedMs": 1014.2001953125,
+          "clockUncertaintyMs": 2.1500244140625,
+          "sentDelta": 48,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 0,
+          "maxSubmitAgeMs": 0,
+          "maxVideoPresentAgeMs": 0
+        },
+        {
+          "firstSeq": 142,
+          "lastSeq": 147,
+          "inputEpochs": [
+            156,
+            156
+          ],
+          "startEpochMs": 1796571220682.75,
+          "endEpochMs": 1796571221695.35,
+          "start": "2026-12-06T23:33:40.682+08:00",
+          "end": "2026-12-06T23:33:41.695+08:00",
+          "elapsedMs": 1012.60009765625,
+          "clockUncertaintyMs": 2.1500244140625,
+          "sentDelta": 38,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 0,
+          "maxSubmitAgeMs": 0,
+          "maxVideoPresentAgeMs": 0
+        },
+        {
+          "firstSeq": 147,
+          "lastSeq": 152,
+          "inputEpochs": [
+            156,
+            156
+          ],
+          "startEpochMs": 1796571221695.35,
+          "endEpochMs": 1796571222713.85,
+          "start": "2026-12-06T23:33:41.695+08:00",
+          "end": "2026-12-06T23:33:42.713+08:00",
+          "elapsedMs": 1018.5,
+          "clockUncertaintyMs": 2.1500244140625,
+          "sentDelta": 46,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 0,
+          "maxSubmitAgeMs": 0,
+          "maxVideoPresentAgeMs": 0
+        },
+        {
+          "firstSeq": 152,
+          "lastSeq": 158,
+          "inputEpochs": [
+            156,
+            156
+          ],
+          "startEpochMs": 1796571222713.85,
+          "endEpochMs": 1796571223736.0503,
+          "start": "2026-12-06T23:33:42.713+08:00",
+          "end": "2026-12-06T23:33:43.736+08:00",
+          "elapsedMs": 1022.2001953125,
+          "clockUncertaintyMs": 2.1500244140625,
+          "sentDelta": 52,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 0,
+          "maxSubmitAgeMs": 0,
+          "maxVideoPresentAgeMs": 0
+        },
+        {
+          "firstSeq": 158,
+          "lastSeq": 162,
+          "inputEpochs": [
+            156,
+            156
+          ],
+          "startEpochMs": 1796571223736.0503,
+          "endEpochMs": 1796571224756.75,
+          "start": "2026-12-06T23:33:43.736+08:00",
+          "end": "2026-12-06T23:33:44.756+08:00",
+          "elapsedMs": 1020.69970703125,
+          "clockUncertaintyMs": 2.1500244140625,
+          "sentDelta": 53,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 0,
+          "maxSubmitAgeMs": 0,
+          "maxVideoPresentAgeMs": 0
+        },
+        {
+          "firstSeq": 162,
+          "lastSeq": 167,
+          "inputEpochs": [
+            156,
+            156
+          ],
+          "startEpochMs": 1796571224756.75,
+          "endEpochMs": 1796571225776.75,
+          "start": "2026-12-06T23:33:44.756+08:00",
+          "end": "2026-12-06T23:33:45.776+08:00",
+          "elapsedMs": 1020.0,
+          "clockUncertaintyMs": 2.1500244140625,
+          "sentDelta": 46,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 0,
+          "maxSubmitAgeMs": 0,
+          "maxVideoPresentAgeMs": 0
+        },
+        {
+          "firstSeq": 167,
+          "lastSeq": 172,
+          "inputEpochs": [
+            156,
+            156
+          ],
+          "startEpochMs": 1796571225776.75,
+          "endEpochMs": 1796571226790.0,
+          "start": "2026-12-06T23:33:45.776+08:00",
+          "end": "2026-12-06T23:33:46.790+08:00",
+          "elapsedMs": 1013.25,
+          "clockUncertaintyMs": 2.1500244140625,
+          "sentDelta": 51,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 0,
+          "maxSubmitAgeMs": 0,
+          "maxVideoPresentAgeMs": 0
+        },
+        {
+          "firstSeq": 172,
+          "lastSeq": 177,
+          "inputEpochs": [
+            156,
+            156
+          ],
+          "startEpochMs": 1796571226790.0,
+          "endEpochMs": 1796571227800.6997,
+          "start": "2026-12-06T23:33:46.790+08:00",
+          "end": "2026-12-06T23:33:47.800+08:00",
+          "elapsedMs": 1010.69970703125,
+          "clockUncertaintyMs": 2.0999755859375,
+          "sentDelta": 50,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 0,
+          "maxSubmitAgeMs": 0,
+          "maxVideoPresentAgeMs": 0
+        },
+        {
+          "firstSeq": 177,
+          "lastSeq": 181,
+          "inputEpochs": [
+            156,
+            156
+          ],
+          "startEpochMs": 1796571227800.6997,
+          "endEpochMs": 1796571228821.0,
+          "start": "2026-12-06T23:33:47.800+08:00",
+          "end": "2026-12-06T23:33:48.821+08:00",
+          "elapsedMs": 1020.30029296875,
+          "clockUncertaintyMs": 2.0999755859375,
+          "sentDelta": 51,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 0,
+          "maxSubmitAgeMs": 0,
+          "maxVideoPresentAgeMs": 0
+        },
+        {
+          "firstSeq": 181,
+          "lastSeq": 185,
+          "inputEpochs": [
+            156,
+            156
+          ],
+          "startEpochMs": 1796571228821.0,
+          "endEpochMs": 1796571229826.6,
+          "start": "2026-12-06T23:33:48.821+08:00",
+          "end": "2026-12-06T23:33:49.826+08:00",
+          "elapsedMs": 1005.60009765625,
+          "clockUncertaintyMs": 2.0999755859375,
+          "sentDelta": 47,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 0,
+          "maxSubmitAgeMs": 0,
+          "maxVideoPresentAgeMs": 0
+        },
+        {
+          "firstSeq": 185,
+          "lastSeq": 190,
+          "inputEpochs": [
+            156,
+            156
+          ],
+          "startEpochMs": 1796571229826.6,
+          "endEpochMs": 1796571230848.1997,
+          "start": "2026-12-06T23:33:49.826+08:00",
+          "end": "2026-12-06T23:33:50.848+08:00",
+          "elapsedMs": 1021.599609375,
+          "clockUncertaintyMs": 2.0999755859375,
+          "sentDelta": 48,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 0,
+          "maxSubmitAgeMs": 0,
+          "maxVideoPresentAgeMs": 0
+        },
+        {
+          "firstSeq": 190,
+          "lastSeq": 194,
+          "inputEpochs": [
+            156,
+            156
+          ],
+          "startEpochMs": 1796571230848.1997,
+          "endEpochMs": 1796571231865.8496,
+          "start": "2026-12-06T23:33:50.848+08:00",
+          "end": "2026-12-06T23:33:51.865+08:00",
+          "elapsedMs": 1017.64990234375,
+          "clockUncertaintyMs": 2.1500244140625,
+          "sentDelta": 46,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 0,
+          "maxSubmitAgeMs": 0,
+          "maxVideoPresentAgeMs": 0
+        },
+        {
+          "firstSeq": 194,
+          "lastSeq": 199,
+          "inputEpochs": [
+            156,
+            156
+          ],
+          "startEpochMs": 1796571231865.8496,
+          "endEpochMs": 1796571232896.25,
+          "start": "2026-12-06T23:33:51.865+08:00",
+          "end": "2026-12-06T23:33:52.896+08:00",
+          "elapsedMs": 1030.400390625,
+          "clockUncertaintyMs": 2.1500244140625,
+          "sentDelta": 46,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 0,
+          "maxSubmitAgeMs": 0,
+          "maxVideoPresentAgeMs": 0
+        },
+        {
+          "firstSeq": 199,
+          "lastSeq": 203,
+          "inputEpochs": [
+            156,
+            156
+          ],
+          "startEpochMs": 1796571232896.25,
+          "endEpochMs": 1796571233910.5498,
+          "start": "2026-12-06T23:33:52.896+08:00",
+          "end": "2026-12-06T23:33:53.910+08:00",
+          "elapsedMs": 1014.2998046875,
+          "clockUncertaintyMs": 2.1500244140625,
+          "sentDelta": 46,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 0,
+          "maxSubmitAgeMs": 0,
+          "maxVideoPresentAgeMs": 0
+        },
+        {
+          "firstSeq": 203,
+          "lastSeq": 207,
+          "inputEpochs": [
+            156,
+            156
+          ],
+          "startEpochMs": 1796571233910.5498,
+          "endEpochMs": 1796571234922.25,
+          "start": "2026-12-06T23:33:53.910+08:00",
+          "end": "2026-12-06T23:33:54.922+08:00",
+          "elapsedMs": 1011.7001953125,
+          "clockUncertaintyMs": 2.1500244140625,
+          "sentDelta": 46,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 0,
+          "maxSubmitAgeMs": 0,
+          "maxVideoPresentAgeMs": 0
+        },
+        {
+          "firstSeq": 207,
+          "lastSeq": 212,
+          "inputEpochs": [
+            156,
+            156
+          ],
+          "startEpochMs": 1796571234922.25,
+          "endEpochMs": 1796571235933.5498,
+          "start": "2026-12-06T23:33:54.922+08:00",
+          "end": "2026-12-06T23:33:55.933+08:00",
+          "elapsedMs": 1011.2998046875,
+          "clockUncertaintyMs": 2.1500244140625,
+          "sentDelta": 50,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 0,
+          "maxSubmitAgeMs": 0,
+          "maxVideoPresentAgeMs": 0
+        },
+        {
+          "firstSeq": 212,
+          "lastSeq": 217,
+          "inputEpochs": [
+            156,
+            156
+          ],
+          "startEpochMs": 1796571235933.5498,
+          "endEpochMs": 1796571236957.5498,
+          "start": "2026-12-06T23:33:55.933+08:00",
+          "end": "2026-12-06T23:33:56.957+08:00",
+          "elapsedMs": 1024.0,
+          "clockUncertaintyMs": 2.1500244140625,
+          "sentDelta": 50,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 0,
+          "maxSubmitAgeMs": 0,
+          "maxVideoPresentAgeMs": 0
+        },
+        {
+          "firstSeq": 217,
+          "lastSeq": 222,
+          "inputEpochs": [
+            156,
+            156
+          ],
+          "startEpochMs": 1796571236957.5498,
+          "endEpochMs": 1796571237965.9497,
+          "start": "2026-12-06T23:33:56.957+08:00",
+          "end": "2026-12-06T23:33:57.965+08:00",
+          "elapsedMs": 1008.39990234375,
+          "clockUncertaintyMs": 2.1500244140625,
+          "sentDelta": 46,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 0,
+          "maxSubmitAgeMs": 0,
+          "maxVideoPresentAgeMs": 0
+        },
+        {
+          "firstSeq": 222,
+          "lastSeq": 228,
+          "inputEpochs": [
+            156,
+            156
+          ],
+          "startEpochMs": 1796571237965.9497,
+          "endEpochMs": 1796571238984.5498,
+          "start": "2026-12-06T23:33:57.965+08:00",
+          "end": "2026-12-06T23:33:58.984+08:00",
+          "elapsedMs": 1018.60009765625,
+          "clockUncertaintyMs": 2.1500244140625,
+          "sentDelta": 53,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 0,
+          "maxSubmitAgeMs": 0,
+          "maxVideoPresentAgeMs": 0
+        },
+        {
+          "firstSeq": 228,
+          "lastSeq": 233,
+          "inputEpochs": [
+            156,
+            156
+          ],
+          "startEpochMs": 1796571238984.5498,
+          "endEpochMs": 1796571240008.75,
+          "start": "2026-12-06T23:33:58.984+08:00",
+          "end": "2026-12-06T23:34:00.008+08:00",
+          "elapsedMs": 1024.2001953125,
+          "clockUncertaintyMs": 2.1500244140625,
+          "sentDelta": 49,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 0,
+          "maxSubmitAgeMs": 0,
+          "maxVideoPresentAgeMs": 0
+        },
+        {
+          "firstSeq": 233,
+          "lastSeq": 238,
+          "inputEpochs": [
+            156,
+            156
+          ],
+          "startEpochMs": 1796571240008.75,
+          "endEpochMs": 1796571241019.1,
+          "start": "2026-12-06T23:34:00.008+08:00",
+          "end": "2026-12-06T23:34:01.019+08:00",
+          "elapsedMs": 1010.35009765625,
+          "clockUncertaintyMs": 2.1500244140625,
+          "sentDelta": 42,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 0,
+          "maxSubmitAgeMs": 0,
+          "maxVideoPresentAgeMs": 0
+        },
+        {
+          "firstSeq": 238,
+          "lastSeq": 242,
+          "inputEpochs": [
+            156,
+            156
+          ],
+          "startEpochMs": 1796571241019.1,
+          "endEpochMs": 1796571242039.7002,
+          "start": "2026-12-06T23:34:01.019+08:00",
+          "end": "2026-12-06T23:34:02.039+08:00",
+          "elapsedMs": 1020.60009765625,
+          "clockUncertaintyMs": 2.0999755859375,
+          "sentDelta": 46,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 0,
+          "maxSubmitAgeMs": 0,
+          "maxVideoPresentAgeMs": 0
+        },
+        {
+          "firstSeq": 242,
+          "lastSeq": 247,
+          "inputEpochs": [
+            156,
+            156
+          ],
+          "startEpochMs": 1796571242039.7002,
+          "endEpochMs": 1796571243059.5,
+          "start": "2026-12-06T23:34:02.039+08:00",
+          "end": "2026-12-06T23:34:03.059+08:00",
+          "elapsedMs": 1019.7998046875,
+          "clockUncertaintyMs": 2.0999755859375,
+          "sentDelta": 47,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 0,
+          "maxSubmitAgeMs": 0,
+          "maxVideoPresentAgeMs": 0
+        },
+        {
+          "firstSeq": 247,
+          "lastSeq": 253,
+          "inputEpochs": [
+            156,
+            156
+          ],
+          "startEpochMs": 1796571243059.5,
+          "endEpochMs": 1796571244081.5,
+          "start": "2026-12-06T23:34:03.059+08:00",
+          "end": "2026-12-06T23:34:04.081+08:00",
+          "elapsedMs": 1022.0,
+          "clockUncertaintyMs": 2.0999755859375,
+          "sentDelta": 54,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 0,
+          "maxSubmitAgeMs": 0,
+          "maxVideoPresentAgeMs": 0
+        },
+        {
+          "firstSeq": 253,
+          "lastSeq": 259,
+          "inputEpochs": [
+            156,
+            156
+          ],
+          "startEpochMs": 1796571244081.5,
+          "endEpochMs": 1796571245095.3003,
+          "start": "2026-12-06T23:34:04.081+08:00",
+          "end": "2026-12-06T23:34:05.095+08:00",
+          "elapsedMs": 1013.80029296875,
+          "clockUncertaintyMs": 2.0999755859375,
+          "sentDelta": 49,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 0,
+          "maxSubmitAgeMs": 0,
+          "maxVideoPresentAgeMs": 0
+        },
+        {
+          "firstSeq": 259,
+          "lastSeq": 263,
+          "inputEpochs": [
+            156,
+            156
+          ],
+          "startEpochMs": 1796571245095.3003,
+          "endEpochMs": 1796571246108.2002,
+          "start": "2026-12-06T23:34:05.095+08:00",
+          "end": "2026-12-06T23:34:06.108+08:00",
+          "elapsedMs": 1012.89990234375,
+          "clockUncertaintyMs": 2.0999755859375,
+          "sentDelta": 45,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 0,
+          "maxSubmitAgeMs": 0,
+          "maxVideoPresentAgeMs": 0
+        },
+        {
+          "firstSeq": 263,
+          "lastSeq": 267,
+          "inputEpochs": [
+            156,
+            156
+          ],
+          "startEpochMs": 1796571246108.2002,
+          "endEpochMs": 1796571247126.6,
+          "start": "2026-12-06T23:34:06.108+08:00",
+          "end": "2026-12-06T23:34:07.126+08:00",
+          "elapsedMs": 1018.39990234375,
+          "clockUncertaintyMs": 2.0999755859375,
+          "sentDelta": 48,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 0,
+          "maxSubmitAgeMs": 0,
+          "maxVideoPresentAgeMs": 0
+        },
+        {
+          "firstSeq": 267,
+          "lastSeq": 272,
+          "inputEpochs": [
+            156,
+            156
+          ],
+          "startEpochMs": 1796571247126.6,
+          "endEpochMs": 1796571248137.2002,
+          "start": "2026-12-06T23:34:07.126+08:00",
+          "end": "2026-12-06T23:34:08.137+08:00",
+          "elapsedMs": 1010.60009765625,
+          "clockUncertaintyMs": 2.0999755859375,
+          "sentDelta": 43,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 0,
+          "maxSubmitAgeMs": 0,
+          "maxVideoPresentAgeMs": 0
+        },
+        {
+          "firstSeq": 272,
+          "lastSeq": 276,
+          "inputEpochs": [
+            156,
+            156
+          ],
+          "startEpochMs": 1796571248137.2002,
+          "endEpochMs": 1796571249153.2002,
+          "start": "2026-12-06T23:34:08.137+08:00",
+          "end": "2026-12-06T23:34:09.153+08:00",
+          "elapsedMs": 1016.0,
+          "clockUncertaintyMs": 2.0999755859375,
+          "sentDelta": 47,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 0,
+          "maxSubmitAgeMs": 0,
+          "maxVideoPresentAgeMs": 0
+        },
+        {
+          "firstSeq": 276,
+          "lastSeq": 280,
+          "inputEpochs": [
+            156,
+            156
+          ],
+          "startEpochMs": 1796571249153.2002,
+          "endEpochMs": 1796571250162.0,
+          "start": "2026-12-06T23:34:09.153+08:00",
+          "end": "2026-12-06T23:34:10.162+08:00",
+          "elapsedMs": 1008.7998046875,
+          "clockUncertaintyMs": 2.0999755859375,
+          "sentDelta": 44,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 0,
+          "maxSubmitAgeMs": 0,
+          "maxVideoPresentAgeMs": 0
+        },
+        {
+          "firstSeq": 280,
+          "lastSeq": 285,
+          "inputEpochs": [
+            156,
+            156
+          ],
+          "startEpochMs": 1796571250162.0,
+          "endEpochMs": 1796571251181.75,
+          "start": "2026-12-06T23:34:10.162+08:00",
+          "end": "2026-12-06T23:34:11.181+08:00",
+          "elapsedMs": 1019.75,
+          "clockUncertaintyMs": 2.1500244140625,
+          "sentDelta": 48,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 0,
+          "maxSubmitAgeMs": 0,
+          "maxVideoPresentAgeMs": 0
+        },
+        {
+          "firstSeq": 285,
+          "lastSeq": 289,
+          "inputEpochs": [
+            156,
+            156
+          ],
+          "startEpochMs": 1796571251181.75,
+          "endEpochMs": 1796571252209.5503,
+          "start": "2026-12-06T23:34:11.181+08:00",
+          "end": "2026-12-06T23:34:12.209+08:00",
+          "elapsedMs": 1027.80029296875,
+          "clockUncertaintyMs": 2.1500244140625,
+          "sentDelta": 47,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 0,
+          "maxSubmitAgeMs": 0,
+          "maxVideoPresentAgeMs": 0
+        },
+        {
+          "firstSeq": 289,
+          "lastSeq": 294,
+          "inputEpochs": [
+            156,
+            156
+          ],
+          "startEpochMs": 1796571252209.5503,
+          "endEpochMs": 1796571253238.5503,
+          "start": "2026-12-06T23:34:12.209+08:00",
+          "end": "2026-12-06T23:34:13.238+08:00",
+          "elapsedMs": 1029.0,
+          "clockUncertaintyMs": 2.1500244140625,
+          "sentDelta": 52,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 0,
+          "maxSubmitAgeMs": 0,
+          "maxVideoPresentAgeMs": 0
+        },
+        {
+          "firstSeq": 294,
+          "lastSeq": 298,
+          "inputEpochs": [
+            156,
+            156
+          ],
+          "startEpochMs": 1796571253238.5503,
+          "endEpochMs": 1796571254252.85,
+          "start": "2026-12-06T23:34:13.238+08:00",
+          "end": "2026-12-06T23:34:14.252+08:00",
+          "elapsedMs": 1014.2998046875,
+          "clockUncertaintyMs": 2.1500244140625,
+          "sentDelta": 47,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [
+            324,
+            325,
+            326,
+            327
+          ],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 43.2,
+          "maxSubmitAgeMs": 19.2,
+          "maxVideoPresentAgeMs": 20
+        },
+        {
+          "firstSeq": 298,
+          "lastSeq": 302,
+          "inputEpochs": [
+            156,
+            156
+          ],
+          "startEpochMs": 1796571254252.85,
+          "endEpochMs": 1796571255273.5503,
+          "start": "2026-12-06T23:34:14.252+08:00",
+          "end": "2026-12-06T23:34:15.273+08:00",
+          "elapsedMs": 1020.7001953125,
+          "clockUncertaintyMs": 2.1500244140625,
+          "sentDelta": 48,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [
+            328,
+            329,
+            330,
+            331
+          ],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 58.4,
+          "maxSubmitAgeMs": 5,
+          "maxVideoPresentAgeMs": 20.7
+        },
+        {
+          "firstSeq": 302,
+          "lastSeq": 310,
+          "inputEpochs": [
+            156,
+            160
+          ],
+          "startEpochMs": 1796571255273.5503,
+          "endEpochMs": 1796571256301.2,
+          "start": "2026-12-06T23:34:15.273+08:00",
+          "end": "2026-12-06T23:34:16.301+08:00",
+          "elapsedMs": 1027.649658203125,
+          "clockUncertaintyMs": 2.1500244140625,
+          "sentDelta": 49,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [
+            332,
+            333,
+            334,
+            335
+          ],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 48.7,
+          "maxSubmitAgeMs": 11.9,
+          "maxVideoPresentAgeMs": 20
+        },
+        {
+          "firstSeq": 310,
+          "lastSeq": 316,
+          "inputEpochs": [
+            160,
+            169
+          ],
+          "startEpochMs": 1796571256301.2,
+          "endEpochMs": 1796571257326.7,
+          "start": "2026-12-06T23:34:16.301+08:00",
+          "end": "2026-12-06T23:34:17.326+08:00",
+          "elapsedMs": 1025.5,
+          "clockUncertaintyMs": 2.10009765625,
+          "sentDelta": 45,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [
+            336,
+            337,
+            338,
+            339
+          ],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 55.1,
+          "maxSubmitAgeMs": 15.7,
+          "maxVideoPresentAgeMs": 10.5
+        },
+        {
+          "firstSeq": 316,
+          "lastSeq": 321,
+          "inputEpochs": [
+            169,
+            178
+          ],
+          "startEpochMs": 1796571257326.7,
+          "endEpochMs": 1796571258337.3,
+          "start": "2026-12-06T23:34:17.326+08:00",
+          "end": "2026-12-06T23:34:18.337+08:00",
+          "elapsedMs": 1010.60009765625,
+          "clockUncertaintyMs": 2.10009765625,
+          "sentDelta": 40,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [
+            340,
+            341,
+            342,
+            343
+          ],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 49.3,
+          "maxSubmitAgeMs": 16.2,
+          "maxVideoPresentAgeMs": 42.3
+        },
+        {
+          "firstSeq": 321,
+          "lastSeq": 355,
+          "inputEpochs": [
+            178,
+            188
+          ],
+          "startEpochMs": 1796571258337.3,
+          "endEpochMs": 1796571259376.4,
+          "start": "2026-12-06T23:34:18.337+08:00",
+          "end": "2026-12-06T23:34:19.376+08:00",
+          "elapsedMs": 1039.099853515625,
+          "clockUncertaintyMs": 2.10009765625,
+          "sentDelta": 48,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [
+            344,
+            345,
+            353,
+            354
+          ],
+          "severeSeqs": [
+            344
+          ],
+          "maxCallbackGapMs": 135.7,
+          "maxSubmitAgeMs": 9.4,
+          "maxVideoPresentAgeMs": 23.7
+        },
+        {
+          "firstSeq": 355,
+          "lastSeq": 366,
+          "inputEpochs": [
+            188,
+            195
+          ],
+          "startEpochMs": 1796571259376.4,
+          "endEpochMs": 1796571260400.6,
+          "start": "2026-12-06T23:34:19.376+08:00",
+          "end": "2026-12-06T23:34:20.400+08:00",
+          "elapsedMs": 1024.2001953125,
+          "clockUncertaintyMs": 2.10009765625,
+          "sentDelta": 49,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [
+            356,
+            358,
+            364,
+            365
+          ],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 47.2,
+          "maxSubmitAgeMs": 15.8,
+          "maxVideoPresentAgeMs": 9.8
+        },
+        {
+          "firstSeq": 366,
+          "lastSeq": 375,
+          "inputEpochs": [
+            195,
+            195
+          ],
+          "startEpochMs": 1796571260400.6,
+          "endEpochMs": 1796571261429.4497,
+          "start": "2026-12-06T23:34:20.400+08:00",
+          "end": "2026-12-06T23:34:21.429+08:00",
+          "elapsedMs": 1028.849609375,
+          "clockUncertaintyMs": 2.1500244140625,
+          "sentDelta": 46,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [
+            367,
+            368,
+            372,
+            374
+          ],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 53.5,
+          "maxSubmitAgeMs": 13.6,
+          "maxVideoPresentAgeMs": 43
+        },
+        {
+          "firstSeq": 375,
+          "lastSeq": 385,
+          "inputEpochs": [
+            195,
+            195
+          ],
+          "startEpochMs": 1796571261429.4497,
+          "endEpochMs": 1796571262451.0498,
+          "start": "2026-12-06T23:34:21.429+08:00",
+          "end": "2026-12-06T23:34:22.451+08:00",
+          "elapsedMs": 1021.60009765625,
+          "clockUncertaintyMs": 2.1500244140625,
+          "sentDelta": 50,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [
+            377,
+            379,
+            382,
+            384
+          ],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 36.3,
+          "maxSubmitAgeMs": 11.9,
+          "maxVideoPresentAgeMs": 20.6
+        },
+        {
+          "firstSeq": 385,
+          "lastSeq": 394,
+          "inputEpochs": [
+            195,
+            195
+          ],
+          "startEpochMs": 1796571262451.0498,
+          "endEpochMs": 1796571263469.15,
+          "start": "2026-12-06T23:34:22.451+08:00",
+          "end": "2026-12-06T23:34:23.469+08:00",
+          "elapsedMs": 1018.10009765625,
+          "clockUncertaintyMs": 2.1500244140625,
+          "sentDelta": 47,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [
+            386,
+            387,
+            391,
+            393
+          ],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 54.3,
+          "maxSubmitAgeMs": 8.2,
+          "maxVideoPresentAgeMs": 37.9
+        },
+        {
+          "firstSeq": 394,
+          "lastSeq": 404,
+          "inputEpochs": [
+            195,
+            195
+          ],
+          "startEpochMs": 1796571263469.15,
+          "endEpochMs": 1796571264499.65,
+          "start": "2026-12-06T23:34:23.469+08:00",
+          "end": "2026-12-06T23:34:24.499+08:00",
+          "elapsedMs": 1030.5,
+          "clockUncertaintyMs": 2.1500244140625,
+          "sentDelta": 48,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [
+            395,
+            397,
+            401,
+            403,
+            405
+          ],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 49.7,
+          "maxSubmitAgeMs": 19.2,
+          "maxVideoPresentAgeMs": 24.2
+        },
+        {
+          "firstSeq": 404,
+          "lastSeq": 413,
+          "inputEpochs": [
+            195,
+            195
+          ],
+          "startEpochMs": 1796571264499.65,
+          "endEpochMs": 1796571265532.0498,
+          "start": "2026-12-06T23:34:24.499+08:00",
+          "end": "2026-12-06T23:34:25.532+08:00",
+          "elapsedMs": 1032.39990234375,
+          "clockUncertaintyMs": 2.1500244140625,
+          "sentDelta": 47,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [
+            406,
+            409,
+            411,
+            412
+          ],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 50.4,
+          "maxSubmitAgeMs": 23.4,
+          "maxVideoPresentAgeMs": 26.6
+        },
+        {
+          "firstSeq": 413,
+          "lastSeq": 421,
+          "inputEpochs": [
+            195,
+            195
+          ],
+          "startEpochMs": 1796571265532.0498,
+          "endEpochMs": 1796571266541.8,
+          "start": "2026-12-06T23:34:25.532+08:00",
+          "end": "2026-12-06T23:34:26.541+08:00",
+          "elapsedMs": 1009.750244140625,
+          "clockUncertaintyMs": 2.5,
+          "sentDelta": 55,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [
+            414,
+            417,
+            418,
+            420
+          ],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 67.2,
+          "maxSubmitAgeMs": 9,
+          "maxVideoPresentAgeMs": 14.7
+        },
+        {
+          "firstSeq": 421,
+          "lastSeq": 430,
+          "inputEpochs": [
+            195,
+            195
+          ],
+          "startEpochMs": 1796571266541.8,
+          "endEpochMs": 1796571267554.5,
+          "start": "2026-12-06T23:34:26.541+08:00",
+          "end": "2026-12-06T23:34:27.554+08:00",
+          "elapsedMs": 1012.699951171875,
+          "clockUncertaintyMs": 2.5,
+          "sentDelta": 49,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [
+            422,
+            426,
+            428,
+            429
+          ],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 63.7,
+          "maxSubmitAgeMs": 11.5,
+          "maxVideoPresentAgeMs": 23.1
+        },
+        {
+          "firstSeq": 430,
+          "lastSeq": 438,
+          "inputEpochs": [
+            195,
+            195
+          ],
+          "startEpochMs": 1796571267554.5,
+          "endEpochMs": 1796571268574.7,
+          "start": "2026-12-06T23:34:27.554+08:00",
+          "end": "2026-12-06T23:34:28.574+08:00",
+          "elapsedMs": 1020.199951171875,
+          "clockUncertaintyMs": 2.5,
+          "sentDelta": 46,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [
+            431,
+            434,
+            435,
+            437
+          ],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 53.7,
+          "maxSubmitAgeMs": 13.1,
+          "maxVideoPresentAgeMs": 25
+        },
+        {
+          "firstSeq": 438,
+          "lastSeq": 444,
+          "inputEpochs": [
+            195,
+            195
+          ],
+          "startEpochMs": 1796571268574.7,
+          "endEpochMs": 1796571269586.2,
+          "start": "2026-12-06T23:34:28.574+08:00",
+          "end": "2026-12-06T23:34:29.586+08:00",
+          "elapsedMs": 1011.5,
+          "clockUncertaintyMs": 2.5,
+          "sentDelta": 49,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 0,
+          "maxSubmitAgeMs": 0,
+          "maxVideoPresentAgeMs": 0
+        },
+        {
+          "firstSeq": 444,
+          "lastSeq": 448,
+          "inputEpochs": [
+            195,
+            195
+          ],
+          "startEpochMs": 1796571269586.2,
+          "endEpochMs": 1796571270602.5,
+          "start": "2026-12-06T23:34:29.586+08:00",
+          "end": "2026-12-06T23:34:30.602+08:00",
+          "elapsedMs": 1016.300048828125,
+          "clockUncertaintyMs": 2.5,
+          "sentDelta": 49,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 0,
+          "maxSubmitAgeMs": 0,
+          "maxVideoPresentAgeMs": 0
+        },
+        {
+          "firstSeq": 448,
+          "lastSeq": 452,
+          "inputEpochs": [
+            195,
+            195
+          ],
+          "startEpochMs": 1796571270602.5,
+          "endEpochMs": 1796571271626.2002,
+          "start": "2026-12-06T23:34:30.602+08:00",
+          "end": "2026-12-06T23:34:31.626+08:00",
+          "elapsedMs": 1023.7001953125,
+          "clockUncertaintyMs": 2.5,
+          "sentDelta": 47,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 0,
+          "maxSubmitAgeMs": 0,
+          "maxVideoPresentAgeMs": 0
+        },
+        {
+          "firstSeq": 452,
+          "lastSeq": 457,
+          "inputEpochs": [
+            195,
+            195
+          ],
+          "startEpochMs": 1796571271626.2002,
+          "endEpochMs": 1796571272642.1,
+          "start": "2026-12-06T23:34:31.626+08:00",
+          "end": "2026-12-06T23:34:32.642+08:00",
+          "elapsedMs": 1015.89990234375,
+          "clockUncertaintyMs": 2.0999755859375,
+          "sentDelta": 48,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 0,
+          "maxSubmitAgeMs": 0,
+          "maxVideoPresentAgeMs": 0
+        },
+        {
+          "firstSeq": 457,
+          "lastSeq": 462,
+          "inputEpochs": [
+            195,
+            195
+          ],
+          "startEpochMs": 1796571272642.1,
+          "endEpochMs": 1796571273660.4,
+          "start": "2026-12-06T23:34:32.642+08:00",
+          "end": "2026-12-06T23:34:33.660+08:00",
+          "elapsedMs": 1018.2998046875,
+          "clockUncertaintyMs": 2.0999755859375,
+          "sentDelta": 50,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 0,
+          "maxSubmitAgeMs": 0,
+          "maxVideoPresentAgeMs": 0
+        },
+        {
+          "firstSeq": 462,
+          "lastSeq": 467,
+          "inputEpochs": [
+            195,
+            195
+          ],
+          "startEpochMs": 1796571273660.4,
+          "endEpochMs": 1796571274682.9,
+          "start": "2026-12-06T23:34:33.660+08:00",
+          "end": "2026-12-06T23:34:34.682+08:00",
+          "elapsedMs": 1022.5,
+          "clockUncertaintyMs": 2.0999755859375,
+          "sentDelta": 48,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 0,
+          "maxSubmitAgeMs": 0,
+          "maxVideoPresentAgeMs": 0
+        },
+        {
+          "firstSeq": 467,
+          "lastSeq": 472,
+          "inputEpochs": [
+            195,
+            195
+          ],
+          "startEpochMs": 1796571274682.9,
+          "endEpochMs": 1796571275696.2002,
+          "start": "2026-12-06T23:34:34.682+08:00",
+          "end": "2026-12-06T23:34:35.696+08:00",
+          "elapsedMs": 1013.30029296875,
+          "clockUncertaintyMs": 2.0999755859375,
+          "sentDelta": 46,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 0,
+          "maxSubmitAgeMs": 0,
+          "maxVideoPresentAgeMs": 0
+        },
+        {
+          "firstSeq": 472,
+          "lastSeq": 476,
+          "inputEpochs": [
+            195,
+            195
+          ],
+          "startEpochMs": 1796571275696.2002,
+          "endEpochMs": 1796571276725.7998,
+          "start": "2026-12-06T23:34:35.696+08:00",
+          "end": "2026-12-06T23:34:36.725+08:00",
+          "elapsedMs": 1029.599609375,
+          "clockUncertaintyMs": 2.0999755859375,
+          "sentDelta": 47,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 0,
+          "maxSubmitAgeMs": 0,
+          "maxVideoPresentAgeMs": 0
+        },
+        {
+          "firstSeq": 476,
+          "lastSeq": 481,
+          "inputEpochs": [
+            195,
+            195
+          ],
+          "startEpochMs": 1796571276725.7998,
+          "endEpochMs": 1796571277746.7998,
+          "start": "2026-12-06T23:34:36.725+08:00",
+          "end": "2026-12-06T23:34:37.746+08:00",
+          "elapsedMs": 1021.0,
+          "clockUncertaintyMs": 2.0999755859375,
+          "sentDelta": 48,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 0,
+          "maxSubmitAgeMs": 0,
+          "maxVideoPresentAgeMs": 0
+        },
+        {
+          "firstSeq": 481,
+          "lastSeq": 487,
+          "inputEpochs": [
+            195,
+            195
+          ],
+          "startEpochMs": 1796571277746.7998,
+          "endEpochMs": 1796571278766.1997,
+          "start": "2026-12-06T23:34:37.746+08:00",
+          "end": "2026-12-06T23:34:38.766+08:00",
+          "elapsedMs": 1019.39990234375,
+          "clockUncertaintyMs": 2.0999755859375,
+          "sentDelta": 43,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 0,
+          "maxSubmitAgeMs": 0,
+          "maxVideoPresentAgeMs": 0
+        },
+        {
+          "firstSeq": 487,
+          "lastSeq": 492,
+          "inputEpochs": [
+            195,
+            195
+          ],
+          "startEpochMs": 1796571278766.1997,
+          "endEpochMs": 1796571279776.9,
+          "start": "2026-12-06T23:34:38.766+08:00",
+          "end": "2026-12-06T23:34:39.776+08:00",
+          "elapsedMs": 1010.7001953125,
+          "clockUncertaintyMs": 2.0999755859375,
+          "sentDelta": 46,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 0,
+          "maxSubmitAgeMs": 0,
+          "maxVideoPresentAgeMs": 0
+        },
+        {
+          "firstSeq": 492,
+          "lastSeq": 496,
+          "inputEpochs": [
+            195,
+            195
+          ],
+          "startEpochMs": 1796571279776.9,
+          "endEpochMs": 1796571280791.0,
+          "start": "2026-12-06T23:34:39.776+08:00",
+          "end": "2026-12-06T23:34:40.791+08:00",
+          "elapsedMs": 1014.10009765625,
+          "clockUncertaintyMs": 2.0999755859375,
+          "sentDelta": 46,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 0,
+          "maxSubmitAgeMs": 0,
+          "maxVideoPresentAgeMs": 0
+        },
+        {
+          "firstSeq": 496,
+          "lastSeq": 503,
+          "inputEpochs": [
+            195,
+            195
+          ],
+          "startEpochMs": 1796571280791.0,
+          "endEpochMs": 1796571281804.7998,
+          "start": "2026-12-06T23:34:40.791+08:00",
+          "end": "2026-12-06T23:34:41.804+08:00",
+          "elapsedMs": 1013.7998046875,
+          "clockUncertaintyMs": 2.199951171875,
+          "sentDelta": 46,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 0,
+          "maxSubmitAgeMs": 0,
+          "maxVideoPresentAgeMs": 0
+        },
+        {
+          "firstSeq": 503,
+          "lastSeq": 508,
+          "inputEpochs": [
+            195,
+            195
+          ],
+          "startEpochMs": 1796571281804.7998,
+          "endEpochMs": 1796571282823.4,
+          "start": "2026-12-06T23:34:41.804+08:00",
+          "end": "2026-12-06T23:34:42.823+08:00",
+          "elapsedMs": 1018.60009765625,
+          "clockUncertaintyMs": 2.199951171875,
+          "sentDelta": 49,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 0,
+          "maxSubmitAgeMs": 0,
+          "maxVideoPresentAgeMs": 0
+        },
+        {
+          "firstSeq": 508,
+          "lastSeq": 512,
+          "inputEpochs": [
+            195,
+            195
+          ],
+          "startEpochMs": 1796571282823.4,
+          "endEpochMs": 1796571283838.2998,
+          "start": "2026-12-06T23:34:42.823+08:00",
+          "end": "2026-12-06T23:34:43.838+08:00",
+          "elapsedMs": 1014.89990234375,
+          "clockUncertaintyMs": 2.199951171875,
+          "sentDelta": 50,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 0,
+          "maxSubmitAgeMs": 0,
+          "maxVideoPresentAgeMs": 0
+        },
+        {
+          "firstSeq": 512,
+          "lastSeq": 518,
+          "inputEpochs": [
+            195,
+            195
+          ],
+          "startEpochMs": 1796571283838.2998,
+          "endEpochMs": 1796571284860.7,
+          "start": "2026-12-06T23:34:43.838+08:00",
+          "end": "2026-12-06T23:34:44.860+08:00",
+          "elapsedMs": 1022.400146484375,
+          "clockUncertaintyMs": 2.199951171875,
+          "sentDelta": 46,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 0,
+          "maxSubmitAgeMs": 0,
+          "maxVideoPresentAgeMs": 0
+        },
+        {
+          "firstSeq": 518,
+          "lastSeq": 522,
+          "inputEpochs": [
+            195,
+            195
+          ],
+          "startEpochMs": 1796571284860.7,
+          "endEpochMs": 1796571285875.7,
+          "start": "2026-12-06T23:34:44.860+08:00",
+          "end": "2026-12-06T23:34:45.875+08:00",
+          "elapsedMs": 1015.0,
+          "clockUncertaintyMs": 2.199951171875,
+          "sentDelta": 46,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 0,
+          "maxSubmitAgeMs": 0,
+          "maxVideoPresentAgeMs": 0
+        },
+        {
+          "firstSeq": 522,
+          "lastSeq": 527,
+          "inputEpochs": [
+            195,
+            195
+          ],
+          "startEpochMs": 1796571285875.7,
+          "endEpochMs": 1796571286895.05,
+          "start": "2026-12-06T23:34:45.875+08:00",
+          "end": "2026-12-06T23:34:46.895+08:00",
+          "elapsedMs": 1019.35009765625,
+          "clockUncertaintyMs": 2.199951171875,
+          "sentDelta": 48,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 0,
+          "maxSubmitAgeMs": 0,
+          "maxVideoPresentAgeMs": 0
+        },
+        {
+          "firstSeq": 527,
+          "lastSeq": 532,
+          "inputEpochs": [
+            195,
+            195
+          ],
+          "startEpochMs": 1796571286895.05,
+          "endEpochMs": 1796571287911.95,
+          "start": "2026-12-06T23:34:46.895+08:00",
+          "end": "2026-12-06T23:34:47.911+08:00",
+          "elapsedMs": 1016.89990234375,
+          "clockUncertaintyMs": 2.14990234375,
+          "sentDelta": 50,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 0,
+          "maxSubmitAgeMs": 0,
+          "maxVideoPresentAgeMs": 0
+        },
+        {
+          "firstSeq": 532,
+          "lastSeq": 537,
+          "inputEpochs": [
+            195,
+            195
+          ],
+          "startEpochMs": 1796571287911.95,
+          "endEpochMs": 1796571288930.65,
+          "start": "2026-12-06T23:34:47.911+08:00",
+          "end": "2026-12-06T23:34:48.930+08:00",
+          "elapsedMs": 1018.699951171875,
+          "clockUncertaintyMs": 2.14990234375,
+          "sentDelta": 50,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 0,
+          "maxSubmitAgeMs": 0,
+          "maxVideoPresentAgeMs": 0
+        },
+        {
+          "firstSeq": 537,
+          "lastSeq": 541,
+          "inputEpochs": [
+            195,
+            195
+          ],
+          "startEpochMs": 1796571288930.65,
+          "endEpochMs": 1796571289942.15,
+          "start": "2026-12-06T23:34:48.930+08:00",
+          "end": "2026-12-06T23:34:49.942+08:00",
+          "elapsedMs": 1011.5,
+          "clockUncertaintyMs": 2.14990234375,
+          "sentDelta": 46,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 0,
+          "maxSubmitAgeMs": 0,
+          "maxVideoPresentAgeMs": 0
+        },
+        {
+          "firstSeq": 541,
+          "lastSeq": 546,
+          "inputEpochs": [
+            195,
+            195
+          ],
+          "startEpochMs": 1796571289942.15,
+          "endEpochMs": 1796571290958.45,
+          "start": "2026-12-06T23:34:49.942+08:00",
+          "end": "2026-12-06T23:34:50.958+08:00",
+          "elapsedMs": 1016.300048828125,
+          "clockUncertaintyMs": 2.14990234375,
+          "sentDelta": 46,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 0,
+          "maxSubmitAgeMs": 0,
+          "maxVideoPresentAgeMs": 0
+        },
+        {
+          "firstSeq": 546,
+          "lastSeq": 550,
+          "inputEpochs": [
+            195,
+            195
+          ],
+          "startEpochMs": 1796571290958.45,
+          "endEpochMs": 1796571291984.4502,
+          "start": "2026-12-06T23:34:50.958+08:00",
+          "end": "2026-12-06T23:34:51.984+08:00",
+          "elapsedMs": 1026.000244140625,
+          "clockUncertaintyMs": 2.1500244140625,
+          "sentDelta": 48,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 0,
+          "maxSubmitAgeMs": 0,
+          "maxVideoPresentAgeMs": 0
+        },
+        {
+          "firstSeq": 550,
+          "lastSeq": 555,
+          "inputEpochs": [
+            195,
+            195
+          ],
+          "startEpochMs": 1796571291984.4502,
+          "endEpochMs": 1796571292995.35,
+          "start": "2026-12-06T23:34:51.984+08:00",
+          "end": "2026-12-06T23:34:52.995+08:00",
+          "elapsedMs": 1010.89990234375,
+          "clockUncertaintyMs": 2.1500244140625,
+          "sentDelta": 48,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 0,
+          "maxSubmitAgeMs": 0,
+          "maxVideoPresentAgeMs": 0
+        },
+        {
+          "firstSeq": 555,
+          "lastSeq": 560,
+          "inputEpochs": [
+            195,
+            195
+          ],
+          "startEpochMs": 1796571292995.35,
+          "endEpochMs": 1796571294028.75,
+          "start": "2026-12-06T23:34:52.995+08:00",
+          "end": "2026-12-06T23:34:54.028+08:00",
+          "elapsedMs": 1033.39990234375,
+          "clockUncertaintyMs": 2.1500244140625,
+          "sentDelta": 47,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 0,
+          "maxSubmitAgeMs": 0,
+          "maxVideoPresentAgeMs": 0
+        },
+        {
+          "firstSeq": 560,
+          "lastSeq": 564,
+          "inputEpochs": [
+            195,
+            195
+          ],
+          "startEpochMs": 1796571294028.75,
+          "endEpochMs": 1796571295057.4502,
+          "start": "2026-12-06T23:34:54.028+08:00",
+          "end": "2026-12-06T23:34:55.057+08:00",
+          "elapsedMs": 1028.7001953125,
+          "clockUncertaintyMs": 2.1500244140625,
+          "sentDelta": 47,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 0,
+          "maxSubmitAgeMs": 0,
+          "maxVideoPresentAgeMs": 0
+        },
+        {
+          "firstSeq": 564,
+          "lastSeq": 568,
+          "inputEpochs": [
+            195,
+            195
+          ],
+          "startEpochMs": 1796571295057.4502,
+          "endEpochMs": 1796571296075.4,
+          "start": "2026-12-06T23:34:55.057+08:00",
+          "end": "2026-12-06T23:34:56.075+08:00",
+          "elapsedMs": 1017.94970703125,
+          "clockUncertaintyMs": 2.2000732421875,
+          "sentDelta": 46,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 0,
+          "maxSubmitAgeMs": 0,
+          "maxVideoPresentAgeMs": 0
+        },
+        {
+          "firstSeq": 568,
+          "lastSeq": 573,
+          "inputEpochs": [
+            195,
+            195
+          ],
+          "startEpochMs": 1796571296075.4,
+          "endEpochMs": 1796571297096.3003,
+          "start": "2026-12-06T23:34:56.075+08:00",
+          "end": "2026-12-06T23:34:57.096+08:00",
+          "elapsedMs": 1020.900390625,
+          "clockUncertaintyMs": 2.2000732421875,
+          "sentDelta": 47,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 0,
+          "maxSubmitAgeMs": 0,
+          "maxVideoPresentAgeMs": 0
+        },
+        {
+          "firstSeq": 573,
+          "lastSeq": 577,
+          "inputEpochs": [
+            195,
+            195
+          ],
+          "startEpochMs": 1796571297096.3003,
+          "endEpochMs": 1796571298112.5,
+          "start": "2026-12-06T23:34:57.096+08:00",
+          "end": "2026-12-06T23:34:58.112+08:00",
+          "elapsedMs": 1016.19970703125,
+          "clockUncertaintyMs": 2.2000732421875,
+          "sentDelta": 46,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 0,
+          "maxSubmitAgeMs": 0,
+          "maxVideoPresentAgeMs": 0
+        },
+        {
+          "firstSeq": 577,
+          "lastSeq": 583,
+          "inputEpochs": [
+            195,
+            195
+          ],
+          "startEpochMs": 1796571298112.5,
+          "endEpochMs": 1796571299129.7002,
+          "start": "2026-12-06T23:34:58.112+08:00",
+          "end": "2026-12-06T23:34:59.129+08:00",
+          "elapsedMs": 1017.2001953125,
+          "clockUncertaintyMs": 2.2000732421875,
+          "sentDelta": 47,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 0,
+          "maxSubmitAgeMs": 0,
+          "maxVideoPresentAgeMs": 0
+        },
+        {
+          "firstSeq": 583,
+          "lastSeq": 587,
+          "inputEpochs": [
+            195,
+            195
+          ],
+          "startEpochMs": 1796571299129.7002,
+          "endEpochMs": 1796571300140.5,
+          "start": "2026-12-06T23:34:59.129+08:00",
+          "end": "2026-12-06T23:35:00.140+08:00",
+          "elapsedMs": 1010.7998046875,
+          "clockUncertaintyMs": 2.2000732421875,
+          "sentDelta": 46,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 0,
+          "maxSubmitAgeMs": 0,
+          "maxVideoPresentAgeMs": 0
+        },
+        {
+          "firstSeq": 587,
+          "lastSeq": 591,
+          "inputEpochs": [
+            195,
+            195
+          ],
+          "startEpochMs": 1796571300140.5,
+          "endEpochMs": 1796571301159.25,
+          "start": "2026-12-06T23:35:00.140+08:00",
+          "end": "2026-12-06T23:35:01.159+08:00",
+          "elapsedMs": 1018.75,
+          "clockUncertaintyMs": 2.2000732421875,
+          "sentDelta": 51,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 0,
+          "maxSubmitAgeMs": 0,
+          "maxVideoPresentAgeMs": 0
+        },
+        {
+          "firstSeq": 591,
+          "lastSeq": 595,
+          "inputEpochs": [
+            195,
+            195
+          ],
+          "startEpochMs": 1796571301159.25,
+          "endEpochMs": 1796571302170.05,
+          "start": "2026-12-06T23:35:01.159+08:00",
+          "end": "2026-12-06T23:35:02.170+08:00",
+          "elapsedMs": 1010.800048828125,
+          "clockUncertaintyMs": 2.14990234375,
+          "sentDelta": 49,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 0,
+          "maxSubmitAgeMs": 0,
+          "maxVideoPresentAgeMs": 0
+        },
+        {
+          "firstSeq": 595,
+          "lastSeq": 600,
+          "inputEpochs": [
+            195,
+            195
+          ],
+          "startEpochMs": 1796571302170.05,
+          "endEpochMs": 1796571303199.25,
+          "start": "2026-12-06T23:35:02.170+08:00",
+          "end": "2026-12-06T23:35:03.199+08:00",
+          "elapsedMs": 1029.199951171875,
+          "clockUncertaintyMs": 2.14990234375,
+          "sentDelta": 49,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 0,
+          "maxSubmitAgeMs": 0,
+          "maxVideoPresentAgeMs": 0
+        },
+        {
+          "firstSeq": 600,
+          "lastSeq": 604,
+          "inputEpochs": [
+            195,
+            195
+          ],
+          "startEpochMs": 1796571303199.25,
+          "endEpochMs": 1796571304221.25,
+          "start": "2026-12-06T23:35:03.199+08:00",
+          "end": "2026-12-06T23:35:04.221+08:00",
+          "elapsedMs": 1022.0,
+          "clockUncertaintyMs": 2.14990234375,
+          "sentDelta": 48,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 0,
+          "maxSubmitAgeMs": 0,
+          "maxVideoPresentAgeMs": 0
+        },
+        {
+          "firstSeq": 604,
+          "lastSeq": 611,
+          "inputEpochs": [
+            195,
+            195
+          ],
+          "startEpochMs": 1796571304221.25,
+          "endEpochMs": 1796571305249.9502,
+          "start": "2026-12-06T23:35:04.221+08:00",
+          "end": "2026-12-06T23:35:05.249+08:00",
+          "elapsedMs": 1028.7001953125,
+          "clockUncertaintyMs": 2.14990234375,
+          "sentDelta": 50,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 0,
+          "maxSubmitAgeMs": 0,
+          "maxVideoPresentAgeMs": 0
+        },
+        {
+          "firstSeq": 611,
+          "lastSeq": 617,
+          "inputEpochs": [
+            195,
+            196
+          ],
+          "startEpochMs": 1796571305249.9502,
+          "endEpochMs": 1796571306279.6,
+          "start": "2026-12-06T23:35:05.249+08:00",
+          "end": "2026-12-06T23:35:06.279+08:00",
+          "elapsedMs": 1029.64990234375,
+          "clockUncertaintyMs": 2.14990234375,
+          "sentDelta": 47,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 0,
+          "maxSubmitAgeMs": 0,
+          "maxVideoPresentAgeMs": 0
+        },
+        {
+          "firstSeq": 617,
+          "lastSeq": 622,
+          "inputEpochs": [
+            196,
+            205
+          ],
+          "startEpochMs": 1796571306279.6,
+          "endEpochMs": 1796571307316.2998,
+          "start": "2026-12-06T23:35:06.279+08:00",
+          "end": "2026-12-06T23:35:07.316+08:00",
+          "elapsedMs": 1036.69970703125,
+          "clockUncertaintyMs": 2.0999755859375,
+          "sentDelta": 51,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 0,
+          "maxSubmitAgeMs": 0,
+          "maxVideoPresentAgeMs": 0
+        },
+        {
+          "firstSeq": 622,
+          "lastSeq": 627,
+          "inputEpochs": [
+            205,
+            215
+          ],
+          "startEpochMs": 1796571307316.2998,
+          "endEpochMs": 1796571308331.6,
+          "start": "2026-12-06T23:35:07.316+08:00",
+          "end": "2026-12-06T23:35:08.331+08:00",
+          "elapsedMs": 1015.30029296875,
+          "clockUncertaintyMs": 2.0999755859375,
+          "sentDelta": 49,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 0,
+          "maxSubmitAgeMs": 0,
+          "maxVideoPresentAgeMs": 0
+        },
+        {
+          "firstSeq": 627,
+          "lastSeq": 633,
+          "inputEpochs": [
+            215,
+            217
+          ],
+          "startEpochMs": 1796571308331.6,
+          "endEpochMs": 1796571309346.2998,
+          "start": "2026-12-06T23:35:08.331+08:00",
+          "end": "2026-12-06T23:35:09.346+08:00",
+          "elapsedMs": 1014.69970703125,
+          "clockUncertaintyMs": 2.0999755859375,
+          "sentDelta": 51,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 0,
+          "maxSubmitAgeMs": 0,
+          "maxVideoPresentAgeMs": 0
+        },
+        {
+          "firstSeq": 633,
+          "lastSeq": 637,
+          "inputEpochs": [
+            217,
+            217
+          ],
+          "startEpochMs": 1796571309346.2998,
+          "endEpochMs": 1796571310363.6,
+          "start": "2026-12-06T23:35:09.346+08:00",
+          "end": "2026-12-06T23:35:10.363+08:00",
+          "elapsedMs": 1017.30029296875,
+          "clockUncertaintyMs": 2.0999755859375,
+          "sentDelta": 48,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 0,
+          "maxSubmitAgeMs": 0,
+          "maxVideoPresentAgeMs": 0
+        },
+        {
+          "firstSeq": 637,
+          "lastSeq": 642,
+          "inputEpochs": [
+            217,
+            217
+          ],
+          "startEpochMs": 1796571310363.6,
+          "endEpochMs": 1796571311394.5503,
+          "start": "2026-12-06T23:35:10.363+08:00",
+          "end": "2026-12-06T23:35:11.394+08:00",
+          "elapsedMs": 1030.9501953125,
+          "clockUncertaintyMs": 2.1500244140625,
+          "sentDelta": 47,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 0,
+          "maxSubmitAgeMs": 0,
+          "maxVideoPresentAgeMs": 0
+        },
+        {
+          "firstSeq": 642,
+          "lastSeq": 645,
+          "inputEpochs": [
+            217,
+            217
+          ],
+          "startEpochMs": 1796571311394.5503,
+          "endEpochMs": 1796571312419.65,
+          "start": "2026-12-06T23:35:11.394+08:00",
+          "end": "2026-12-06T23:35:12.419+08:00",
+          "elapsedMs": 1025.099609375,
+          "clockUncertaintyMs": 2.1500244140625,
+          "sentDelta": 54,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 0,
+          "maxSubmitAgeMs": 0,
+          "maxVideoPresentAgeMs": 0
+        },
+        {
+          "firstSeq": 645,
+          "lastSeq": 650,
+          "inputEpochs": [
+            217,
+            217
+          ],
+          "startEpochMs": 1796571312419.65,
+          "endEpochMs": 1796571313432.5503,
+          "start": "2026-12-06T23:35:12.419+08:00",
+          "end": "2026-12-06T23:35:13.432+08:00",
+          "elapsedMs": 1012.900390625,
+          "clockUncertaintyMs": 2.1500244140625,
+          "sentDelta": 49,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 0,
+          "maxSubmitAgeMs": 0,
+          "maxVideoPresentAgeMs": 0
+        },
+        {
+          "firstSeq": 650,
+          "lastSeq": 657,
+          "inputEpochs": [
+            217,
+            217
+          ],
+          "startEpochMs": 1796571313432.5503,
+          "endEpochMs": 1796571314447.35,
+          "start": "2026-12-06T23:35:13.432+08:00",
+          "end": "2026-12-06T23:35:14.447+08:00",
+          "elapsedMs": 1014.7998046875,
+          "clockUncertaintyMs": 2.1500244140625,
+          "sentDelta": 46,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 0,
+          "maxSubmitAgeMs": 0,
+          "maxVideoPresentAgeMs": 0
+        },
+        {
+          "firstSeq": 657,
+          "lastSeq": 660,
+          "inputEpochs": [
+            217,
+            217
+          ],
+          "startEpochMs": 1796571314447.35,
+          "endEpochMs": 1796571315460.25,
+          "start": "2026-12-06T23:35:14.447+08:00",
+          "end": "2026-12-06T23:35:15.460+08:00",
+          "elapsedMs": 1012.89990234375,
+          "clockUncertaintyMs": 2.1500244140625,
+          "sentDelta": 46,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 0,
+          "maxSubmitAgeMs": 0,
+          "maxVideoPresentAgeMs": 0
+        },
+        {
+          "firstSeq": 660,
+          "lastSeq": 667,
+          "inputEpochs": [
+            217,
+            217
+          ],
+          "startEpochMs": 1796571315460.25,
+          "endEpochMs": 1796571316485.5,
+          "start": "2026-12-06T23:35:15.460+08:00",
+          "end": "2026-12-06T23:35:16.485+08:00",
+          "elapsedMs": 1025.25,
+          "clockUncertaintyMs": 2.1500244140625,
+          "sentDelta": 52,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 0,
+          "maxSubmitAgeMs": 0,
+          "maxVideoPresentAgeMs": 0
+        },
+        {
+          "firstSeq": 667,
+          "lastSeq": 671,
+          "inputEpochs": [
+            217,
+            217
+          ],
+          "startEpochMs": 1796571316485.5,
+          "endEpochMs": 1796571317499.2,
+          "start": "2026-12-06T23:35:16.485+08:00",
+          "end": "2026-12-06T23:35:17.499+08:00",
+          "elapsedMs": 1013.699951171875,
+          "clockUncertaintyMs": 2.10009765625,
+          "sentDelta": 43,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 0,
+          "maxSubmitAgeMs": 0,
+          "maxVideoPresentAgeMs": 0
+        },
+        {
+          "firstSeq": 671,
+          "lastSeq": 679,
+          "inputEpochs": [
+            217,
+            221
+          ],
+          "startEpochMs": 1796571317499.2,
+          "endEpochMs": 1796571318545.0999,
+          "start": "2026-12-06T23:35:17.499+08:00",
+          "end": "2026-12-06T23:35:18.545+08:00",
+          "elapsedMs": 1045.89990234375,
+          "clockUncertaintyMs": 2.10009765625,
+          "sentDelta": 53,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 0,
+          "maxSubmitAgeMs": 0,
+          "maxVideoPresentAgeMs": 0
+        },
+        {
+          "firstSeq": 679,
+          "lastSeq": 685,
+          "inputEpochs": [
+            221,
+            230
+          ],
+          "startEpochMs": 1796571318545.0999,
+          "endEpochMs": 1796571319563.0,
+          "start": "2026-12-06T23:35:18.545+08:00",
+          "end": "2026-12-06T23:35:19.563+08:00",
+          "elapsedMs": 1017.900146484375,
+          "clockUncertaintyMs": 2.10009765625,
+          "sentDelta": 46,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 0,
+          "maxSubmitAgeMs": 0,
+          "maxVideoPresentAgeMs": 0
+        }
+      ],
+      "severeMedia": [
+        {
+          "seq": 344,
+          "sampleId": "1:3374",
+          "epochMs": 1796571258497.2,
+          "time": "2026-12-06T23:34:18.497+08:00",
+          "callbackGapMs": 135.7,
+          "submitAgeMs": 9.4,
+          "rttMs": 21,
+          "lossRatio": 0,
+          "relation": "within-or-after-feedback-observations"
+        }
+      ],
+      "inputClockOffsetsMs": [
+        -0.1500244140625,
+        -0.14990234375,
+        -0.10009765625,
+        -0.0501708984375,
+        -0.050048828125,
+        -0.0499267578125,
+        -0.0001220703125,
+        0,
+        0.0001220703125,
+        0.0499267578125,
+        0.0501708984375,
+        0.300048828125
+      ],
+      "collectIntervals": [
+        {
+          "firstSeq": 25,
+          "lastSeq": 31,
+          "elapsedMs": 1009.30029296875,
+          "snapshots": 10,
+          "collectTotalMs": 1.9999999995343387,
+          "collectMeanMs": 0.19999999995343387,
+          "metadataBytes": 51670
+        },
+        {
+          "firstSeq": 31,
+          "lastSeq": 37,
+          "elapsedMs": 1012.14990234375,
+          "snapshots": 10,
+          "collectTotalMs": 1.6000000000931323,
+          "collectMeanMs": 0.16000000000931322,
+          "metadataBytes": 51800
+        },
+        {
+          "firstSeq": 37,
+          "lastSeq": 44,
+          "elapsedMs": 1011.099853515625,
+          "snapshots": 10,
+          "collectTotalMs": 1.599999999627471,
+          "collectMeanMs": 0.1599999999627471,
+          "metadataBytes": 51686
+        },
+        {
+          "firstSeq": 44,
+          "lastSeq": 49,
+          "elapsedMs": 1011.699951171875,
+          "snapshots": 10,
+          "collectTotalMs": 2.2000000001862645,
+          "collectMeanMs": 0.22000000001862646,
+          "metadataBytes": 51784
+        },
+        {
+          "firstSeq": 49,
+          "lastSeq": 54,
+          "elapsedMs": 1007.400146484375,
+          "snapshots": 10,
+          "collectTotalMs": 2.2999999998137355,
+          "collectMeanMs": 0.22999999998137355,
+          "metadataBytes": 51666
+        },
+        {
+          "firstSeq": 54,
+          "lastSeq": 59,
+          "elapsedMs": 1012.0,
+          "snapshots": 10,
+          "collectTotalMs": 1.3999999999068677,
+          "collectMeanMs": 0.13999999999068677,
+          "metadataBytes": 51592
+        },
+        {
+          "firstSeq": 59,
+          "lastSeq": 64,
+          "elapsedMs": 1008.599853515625,
+          "snapshots": 10,
+          "collectTotalMs": 1.7000000001860371,
+          "collectMeanMs": 0.17000000001860371,
+          "metadataBytes": 51862
+        },
+        {
+          "firstSeq": 64,
+          "lastSeq": 68,
+          "elapsedMs": 1011.400390625,
+          "snapshots": 10,
+          "collectTotalMs": 1.6999999997208306,
+          "collectMeanMs": 0.16999999997208307,
+          "metadataBytes": 51460
+        },
+        {
+          "firstSeq": 68,
+          "lastSeq": 73,
+          "elapsedMs": 1009.599609375,
+          "snapshots": 10,
+          "collectTotalMs": 1.5000000004656613,
+          "collectMeanMs": 0.15000000004656613,
+          "metadataBytes": 51602
+        },
+        {
+          "firstSeq": 73,
+          "lastSeq": 78,
+          "elapsedMs": 1007.400390625,
+          "snapshots": 10,
+          "collectTotalMs": 1.8999999994412065,
+          "collectMeanMs": 0.18999999994412065,
+          "metadataBytes": 51636
+        },
+        {
+          "firstSeq": 78,
+          "lastSeq": 82,
+          "elapsedMs": 1009.7998046875,
+          "snapshots": 10,
+          "collectTotalMs": 1.6000000000931323,
+          "collectMeanMs": 0.16000000000931322,
+          "metadataBytes": 51650
+        },
+        {
+          "firstSeq": 82,
+          "lastSeq": 86,
+          "elapsedMs": 1007.7998046875,
+          "snapshots": 10,
+          "collectTotalMs": 1.7000000001862645,
+          "collectMeanMs": 0.17000000001862645,
+          "metadataBytes": 51732
+        },
+        {
+          "firstSeq": 86,
+          "lastSeq": 91,
+          "elapsedMs": 1009.5,
+          "snapshots": 10,
+          "collectTotalMs": 1.8000000002793968,
+          "collectMeanMs": 0.18000000002793967,
+          "metadataBytes": 51728
+        },
+        {
+          "firstSeq": 91,
+          "lastSeq": 95,
+          "elapsedMs": 1011.7001953125,
+          "snapshots": 10,
+          "collectTotalMs": 1.9999999995343387,
+          "collectMeanMs": 0.19999999995343387,
+          "metadataBytes": 51588
+        },
+        {
+          "firstSeq": 95,
+          "lastSeq": 100,
+          "elapsedMs": 1010.2998046875,
+          "snapshots": 10,
+          "collectTotalMs": 1.999999999534566,
+          "collectMeanMs": 0.1999999999534566,
+          "metadataBytes": 51560
+        },
+        {
+          "firstSeq": 100,
+          "lastSeq": 104,
+          "elapsedMs": 1012.7998046875,
+          "snapshots": 10,
+          "collectTotalMs": 1.500000000465434,
+          "collectMeanMs": 0.1500000000465434,
+          "metadataBytes": 51614
+        },
+        {
+          "firstSeq": 104,
+          "lastSeq": 110,
+          "elapsedMs": 1008.950439453125,
+          "snapshots": 10,
+          "collectTotalMs": 1.599999999627471,
+          "collectMeanMs": 0.1599999999627471,
+          "metadataBytes": 51684
+        },
+        {
+          "firstSeq": 110,
+          "lastSeq": 115,
+          "elapsedMs": 1013.099853515625,
+          "snapshots": 10,
+          "collectTotalMs": 1.6000000000929049,
+          "collectMeanMs": 0.1600000000092905,
+          "metadataBytes": 51448
+        },
+        {
+          "firstSeq": 115,
+          "lastSeq": 119,
+          "elapsedMs": 1010.60009765625,
+          "snapshots": 10,
+          "collectTotalMs": 1.8999999999070951,
+          "collectMeanMs": 0.18999999999070952,
+          "metadataBytes": 51310
+        },
+        {
+          "firstSeq": 119,
+          "lastSeq": 124,
+          "elapsedMs": 1009.099853515625,
+          "snapshots": 10,
+          "collectTotalMs": 1.699999999254942,
+          "collectMeanMs": 0.1699999999254942,
+          "metadataBytes": 51628
+        },
+        {
+          "firstSeq": 124,
+          "lastSeq": 128,
+          "elapsedMs": 1007.900146484375,
+          "snapshots": 10,
+          "collectTotalMs": 1.5000000004656613,
+          "collectMeanMs": 0.15000000004656613,
+          "metadataBytes": 51514
+        },
+        {
+          "firstSeq": 128,
+          "lastSeq": 133,
+          "elapsedMs": 1015.0498046875,
+          "snapshots": 10,
+          "collectTotalMs": 1.6000000000931323,
+          "collectMeanMs": 0.16000000000931322,
+          "metadataBytes": 51730
+        },
+        {
+          "firstSeq": 133,
+          "lastSeq": 137,
+          "elapsedMs": 1012.10009765625,
+          "snapshots": 10,
+          "collectTotalMs": 2.2999999998137355,
+          "collectMeanMs": 0.22999999998137355,
+          "metadataBytes": 51602
+        },
+        {
+          "firstSeq": 137,
+          "lastSeq": 141,
+          "elapsedMs": 1011.39990234375,
+          "snapshots": 10,
+          "collectTotalMs": 2.000000000465434,
+          "collectMeanMs": 0.2000000000465434,
+          "metadataBytes": 51554
+        },
+        {
+          "firstSeq": 141,
+          "lastSeq": 146,
+          "elapsedMs": 1008.400390625,
+          "snapshots": 10,
+          "collectTotalMs": 1.7000000001864919,
+          "collectMeanMs": 0.17000000001864918,
+          "metadataBytes": 51590
+        },
+        {
+          "firstSeq": 146,
+          "lastSeq": 150,
+          "elapsedMs": 1010.5,
+          "snapshots": 10,
+          "collectTotalMs": 2.0,
+          "collectMeanMs": 0.2,
+          "metadataBytes": 51538
+        },
+        {
+          "firstSeq": 150,
+          "lastSeq": 156,
+          "elapsedMs": 1011.5498046875,
+          "snapshots": 10,
+          "collectTotalMs": 1.5000000004656613,
+          "collectMeanMs": 0.15000000004656613,
+          "metadataBytes": 51598
+        },
+        {
+          "firstSeq": 156,
+          "lastSeq": 161,
+          "elapsedMs": 1008.5,
+          "snapshots": 10,
+          "collectTotalMs": 1.6999999997206032,
+          "collectMeanMs": 0.16999999997206033,
+          "metadataBytes": 51494
+        },
+        {
+          "firstSeq": 161,
+          "lastSeq": 165,
+          "elapsedMs": 1010.5,
+          "snapshots": 10,
+          "collectTotalMs": 1.5,
+          "collectMeanMs": 0.15,
+          "metadataBytes": 51466
+        },
+        {
+          "firstSeq": 165,
+          "lastSeq": 170,
+          "elapsedMs": 1009.39990234375,
+          "snapshots": 10,
+          "collectTotalMs": 1.8000000002793968,
+          "collectMeanMs": 0.18000000002793967,
+          "metadataBytes": 51478
+        },
+        {
+          "firstSeq": 170,
+          "lastSeq": 175,
+          "elapsedMs": 1009.39990234375,
+          "snapshots": 10,
+          "collectTotalMs": 1.7000000006519258,
+          "collectMeanMs": 0.17000000006519259,
+          "metadataBytes": 51520
+        },
+        {
+          "firstSeq": 175,
+          "lastSeq": 180,
+          "elapsedMs": 1011.2001953125,
+          "snapshots": 10,
+          "collectTotalMs": 2.0000000004656613,
+          "collectMeanMs": 0.20000000004656612,
+          "metadataBytes": 51730
+        },
+        {
+          "firstSeq": 180,
+          "lastSeq": 184,
+          "elapsedMs": 1007.89990234375,
+          "snapshots": 10,
+          "collectTotalMs": 1.6999999987890533,
+          "collectMeanMs": 0.16999999987890532,
+          "metadataBytes": 51564
+        },
+        {
+          "firstSeq": 184,
+          "lastSeq": 188,
+          "elapsedMs": 1012.69970703125,
+          "snapshots": 10,
+          "collectTotalMs": 1.5,
+          "collectMeanMs": 0.15,
+          "metadataBytes": 51632
+        },
+        {
+          "firstSeq": 188,
+          "lastSeq": 193,
+          "elapsedMs": 1009.0,
+          "snapshots": 10,
+          "collectTotalMs": 1.3000000002796241,
+          "collectMeanMs": 0.13000000002796241,
+          "metadataBytes": 51638
+        },
+        {
+          "firstSeq": 193,
+          "lastSeq": 197,
+          "elapsedMs": 1009.0,
+          "snapshots": 10,
+          "collectTotalMs": 2.5,
+          "collectMeanMs": 0.25,
+          "metadataBytes": 51546
+        },
+        {
+          "firstSeq": 197,
+          "lastSeq": 202,
+          "elapsedMs": 1010.3505859375,
+          "snapshots": 10,
+          "collectTotalMs": 3.4000000008381903,
+          "collectMeanMs": 0.34000000008381903,
+          "metadataBytes": 51752
+        },
+        {
+          "firstSeq": 202,
+          "lastSeq": 206,
+          "elapsedMs": 1010.2998046875,
+          "snapshots": 10,
+          "collectTotalMs": 1.5,
+          "collectMeanMs": 0.15,
+          "metadataBytes": 51590
+        },
+        {
+          "firstSeq": 206,
+          "lastSeq": 210,
+          "elapsedMs": 1009.60009765625,
+          "snapshots": 10,
+          "collectTotalMs": 1.6000000005585662,
+          "collectMeanMs": 0.16000000005585663,
+          "metadataBytes": 51562
+        },
+        {
+          "firstSeq": 210,
+          "lastSeq": 215,
+          "elapsedMs": 1011.39990234375,
+          "snapshots": 10,
+          "collectTotalMs": 1.4000000003729838,
+          "collectMeanMs": 0.14000000003729837,
+          "metadataBytes": 51540
+        },
+        {
+          "firstSeq": 215,
+          "lastSeq": 220,
+          "elapsedMs": 1010.60009765625,
+          "snapshots": 10,
+          "collectTotalMs": 1.5999999991615823,
+          "collectMeanMs": 0.15999999991615824,
+          "metadataBytes": 51534
+        },
+        {
+          "firstSeq": 220,
+          "lastSeq": 227,
+          "elapsedMs": 1012.2998046875,
+          "snapshots": 10,
+          "collectTotalMs": 1.3999999994412065,
+          "collectMeanMs": 0.13999999994412066,
+          "metadataBytes": 51572
+        },
+        {
+          "firstSeq": 227,
+          "lastSeq": 231,
+          "elapsedMs": 1010.60009765625,
+          "snapshots": 10,
+          "collectTotalMs": 1.3999999994412065,
+          "collectMeanMs": 0.13999999994412066,
+          "metadataBytes": 51530
+        },
+        {
+          "firstSeq": 231,
+          "lastSeq": 235,
+          "elapsedMs": 1009.2998046875,
+          "snapshots": 10,
+          "collectTotalMs": 1.3000000002796241,
+          "collectMeanMs": 0.13000000002796241,
+          "metadataBytes": 51666
+        },
+        {
+          "firstSeq": 235,
+          "lastSeq": 240,
+          "elapsedMs": 1012.10009765625,
+          "snapshots": 10,
+          "collectTotalMs": 1.4999999995341113,
+          "collectMeanMs": 0.14999999995341112,
+          "metadataBytes": 51600
+        },
+        {
+          "firstSeq": 240,
+          "lastSeq": 244,
+          "elapsedMs": 1014.2998046875,
+          "snapshots": 10,
+          "collectTotalMs": 2.0,
+          "collectMeanMs": 0.2,
+          "metadataBytes": 51582
+        },
+        {
+          "firstSeq": 244,
+          "lastSeq": 250,
+          "elapsedMs": 1012.35009765625,
+          "snapshots": 10,
+          "collectTotalMs": 2.0,
+          "collectMeanMs": 0.2,
+          "metadataBytes": 51810
+        },
+        {
+          "firstSeq": 250,
+          "lastSeq": 255,
+          "elapsedMs": 1009.0,
+          "snapshots": 10,
+          "collectTotalMs": 2.4999999995341113,
+          "collectMeanMs": 0.24999999995341113,
+          "metadataBytes": 51496
+        },
+        {
+          "firstSeq": 255,
+          "lastSeq": 261,
+          "elapsedMs": 1007.60009765625,
+          "snapshots": 10,
+          "collectTotalMs": 1.6000000000933596,
+          "collectMeanMs": 0.16000000000933595,
+          "metadataBytes": 51474
+        },
+        {
+          "firstSeq": 261,
+          "lastSeq": 264,
+          "elapsedMs": 1009.099853515625,
+          "snapshots": 10,
+          "collectTotalMs": 1.599999999627471,
+          "collectMeanMs": 0.1599999999627471,
+          "metadataBytes": 51574
+        },
+        {
+          "firstSeq": 264,
+          "lastSeq": 268,
+          "elapsedMs": 1011.400146484375,
+          "snapshots": 10,
+          "collectTotalMs": 1.400000000372529,
+          "collectMeanMs": 0.1400000000372529,
+          "metadataBytes": 51638
+        },
+        {
+          "firstSeq": 268,
+          "lastSeq": 274,
+          "elapsedMs": 1008.5498046875,
+          "snapshots": 10,
+          "collectTotalMs": 1.599999999627471,
+          "collectMeanMs": 0.1599999999627471,
+          "metadataBytes": 51792
+        },
+        {
+          "firstSeq": 274,
+          "lastSeq": 277,
+          "elapsedMs": 1007.89990234375,
+          "snapshots": 10,
+          "collectTotalMs": 1.2999999993480742,
+          "collectMeanMs": 0.12999999993480743,
+          "metadataBytes": 51676
+        },
+        {
+          "firstSeq": 277,
+          "lastSeq": 281,
+          "elapsedMs": 1009.900390625,
+          "snapshots": 10,
+          "collectTotalMs": 1.8000000007452854,
+          "collectMeanMs": 0.18000000007452854,
+          "metadataBytes": 51628
+        },
+        {
+          "firstSeq": 281,
+          "lastSeq": 286,
+          "elapsedMs": 1008.2998046875,
+          "snapshots": 10,
+          "collectTotalMs": 1.7000000001858098,
+          "collectMeanMs": 0.17000000001858098,
+          "metadataBytes": 51500
+        },
+        {
+          "firstSeq": 286,
+          "lastSeq": 291,
+          "elapsedMs": 1009.39990234375,
+          "snapshots": 10,
+          "collectTotalMs": 1.9000000003727564,
+          "collectMeanMs": 0.19000000003727563,
+          "metadataBytes": 51432
+        },
+        {
+          "firstSeq": 291,
+          "lastSeq": 295,
+          "elapsedMs": 1011.9501953125,
+          "snapshots": 10,
+          "collectTotalMs": 1.600000000559021,
+          "collectMeanMs": 0.1600000000559021,
+          "metadataBytes": 51640
+        },
+        {
+          "firstSeq": 295,
+          "lastSeq": 299,
+          "elapsedMs": 1008.89990234375,
+          "snapshots": 10,
+          "collectTotalMs": 1.6000000005587935,
+          "collectMeanMs": 0.16000000005587936,
+          "metadataBytes": 51532
+        },
+        {
+          "firstSeq": 299,
+          "lastSeq": 305,
+          "elapsedMs": 1010.300048828125,
+          "snapshots": 10,
+          "collectTotalMs": 1.1999999997203759,
+          "collectMeanMs": 0.11999999997203759,
+          "metadataBytes": 51636
+        },
+        {
+          "firstSeq": 305,
+          "lastSeq": 312,
+          "elapsedMs": 1015.199951171875,
+          "snapshots": 10,
+          "collectTotalMs": 1.6000000005587935,
+          "collectMeanMs": 0.16000000005587936,
+          "metadataBytes": 51556
+        },
+        {
+          "firstSeq": 312,
+          "lastSeq": 318,
+          "elapsedMs": 1013.10009765625,
+          "snapshots": 10,
+          "collectTotalMs": 1.6000000000931323,
+          "collectMeanMs": 0.16000000000931322,
+          "metadataBytes": 51484
+        },
+        {
+          "firstSeq": 318,
+          "lastSeq": 350,
+          "elapsedMs": 1015.64990234375,
+          "snapshots": 10,
+          "collectTotalMs": 1.4000000003723017,
+          "collectMeanMs": 0.14000000003723018,
+          "metadataBytes": 51706
+        },
+        {
+          "firstSeq": 350,
+          "lastSeq": 360,
+          "elapsedMs": 1011.10009765625,
+          "snapshots": 10,
+          "collectTotalMs": 2.1000000005587935,
+          "collectMeanMs": 0.21000000005587935,
+          "metadataBytes": 51454
+        },
+        {
+          "firstSeq": 360,
+          "lastSeq": 370,
+          "elapsedMs": 1009.5,
+          "snapshots": 10,
+          "collectTotalMs": 2.0999999996276983,
+          "collectMeanMs": 0.20999999996276983,
+          "metadataBytes": 51500
+        },
+        {
+          "firstSeq": 370,
+          "lastSeq": 380,
+          "elapsedMs": 1020.5,
+          "snapshots": 10,
+          "collectTotalMs": 2.299999999813508,
+          "collectMeanMs": 0.22999999998135082,
+          "metadataBytes": 51710
+        },
+        {
+          "firstSeq": 380,
+          "lastSeq": 389,
+          "elapsedMs": 1013.0,
+          "snapshots": 10,
+          "collectTotalMs": 1.1999999997208306,
+          "collectMeanMs": 0.11999999997208306,
+          "metadataBytes": 51662
+        },
+        {
+          "firstSeq": 389,
+          "lastSeq": 399,
+          "elapsedMs": 1009.800048828125,
+          "snapshots": 10,
+          "collectTotalMs": 1.7999999998137355,
+          "collectMeanMs": 0.17999999998137356,
+          "metadataBytes": 51758
+        },
+        {
+          "firstSeq": 399,
+          "lastSeq": 407,
+          "elapsedMs": 1011.099853515625,
+          "snapshots": 10,
+          "collectTotalMs": 1.7000000006519258,
+          "collectMeanMs": 0.17000000006519259,
+          "metadataBytes": 51424
+        },
+        {
+          "firstSeq": 407,
+          "lastSeq": 415,
+          "elapsedMs": 1010.7001953125,
+          "snapshots": 10,
+          "collectTotalMs": 1.2999999998135081,
+          "collectMeanMs": 0.1299999999813508,
+          "metadataBytes": 51594
+        },
+        {
+          "firstSeq": 415,
+          "lastSeq": 424,
+          "elapsedMs": 1008.699951171875,
+          "snapshots": 10,
+          "collectTotalMs": 1.9000000003729838,
+          "collectMeanMs": 0.1900000000372984,
+          "metadataBytes": 51424
+        },
+        {
+          "firstSeq": 424,
+          "lastSeq": 432,
+          "elapsedMs": 1012.699951171875,
+          "snapshots": 10,
+          "collectTotalMs": 1.8999999989753178,
+          "collectMeanMs": 0.18999999989753177,
+          "metadataBytes": 51292
+        },
+        {
+          "firstSeq": 432,
+          "lastSeq": 441,
+          "elapsedMs": 1008.9501953125,
+          "snapshots": 10,
+          "collectTotalMs": 1.7000000001862645,
+          "collectMeanMs": 0.17000000001862645,
+          "metadataBytes": 51488
+        },
+        {
+          "firstSeq": 441,
+          "lastSeq": 445,
+          "elapsedMs": 1011.89990234375,
+          "snapshots": 10,
+          "collectTotalMs": 1.599999999627471,
+          "collectMeanMs": 0.1599999999627471,
+          "metadataBytes": 51328
+        },
+        {
+          "firstSeq": 445,
+          "lastSeq": 449,
+          "elapsedMs": 1013.2001953125,
+          "snapshots": 10,
+          "collectTotalMs": 1.8000000002793968,
+          "collectMeanMs": 0.18000000002793967,
+          "metadataBytes": 51472
+        },
+        {
+          "firstSeq": 449,
+          "lastSeq": 454,
+          "elapsedMs": 1008.39990234375,
+          "snapshots": 10,
+          "collectTotalMs": 2.099999999627471,
+          "collectMeanMs": 0.2099999999627471,
+          "metadataBytes": 51586
+        },
+        {
+          "firstSeq": 454,
+          "lastSeq": 459,
+          "elapsedMs": 1009.89990234375,
+          "snapshots": 10,
+          "collectTotalMs": 2.5999999996276983,
+          "collectMeanMs": 0.25999999996276985,
+          "metadataBytes": 51682
+        },
+        {
+          "firstSeq": 459,
+          "lastSeq": 465,
+          "elapsedMs": 1009.14990234375,
+          "snapshots": 10,
+          "collectTotalMs": 1.8999999999066404,
+          "collectMeanMs": 0.18999999999066403,
+          "metadataBytes": 51800
+        },
+        {
+          "firstSeq": 465,
+          "lastSeq": 470,
+          "elapsedMs": 1010,
+          "snapshots": 10,
+          "collectTotalMs": 1.6000000000933596,
+          "collectMeanMs": 0.16000000000933595,
+          "metadataBytes": 51566
+        },
+        {
+          "firstSeq": 470,
+          "lastSeq": 474,
+          "elapsedMs": 1011.10009765625,
+          "snapshots": 10,
+          "collectTotalMs": 1.5,
+          "collectMeanMs": 0.15,
+          "metadataBytes": 51502
+        },
+        {
+          "firstSeq": 474,
+          "lastSeq": 479,
+          "elapsedMs": 1013.5,
+          "snapshots": 10,
+          "collectTotalMs": 1.4000000003723017,
+          "collectMeanMs": 0.14000000003723018,
+          "metadataBytes": 51490
+        },
+        {
+          "firstSeq": 479,
+          "lastSeq": 483,
+          "elapsedMs": 1007.7998046875,
+          "snapshots": 10,
+          "collectTotalMs": 2.1000000005587935,
+          "collectMeanMs": 0.21000000005587935,
+          "metadataBytes": 51522
+        },
+        {
+          "firstSeq": 483,
+          "lastSeq": 489,
+          "elapsedMs": 1009.39990234375,
+          "snapshots": 10,
+          "collectTotalMs": 1.8000000002793968,
+          "collectMeanMs": 0.18000000002793967,
+          "metadataBytes": 51818
+        },
+        {
+          "firstSeq": 489,
+          "lastSeq": 494,
+          "elapsedMs": 1015.30029296875,
+          "snapshots": 10,
+          "collectTotalMs": 1.8999999994412065,
+          "collectMeanMs": 0.18999999994412065,
+          "metadataBytes": 51446
+        },
+        {
+          "firstSeq": 494,
+          "lastSeq": 498,
+          "elapsedMs": 1010.0,
+          "snapshots": 10,
+          "collectTotalMs": 1.9999999995341113,
+          "collectMeanMs": 0.19999999995341114,
+          "metadataBytes": 51506
+        },
+        {
+          "firstSeq": 498,
+          "lastSeq": 505,
+          "elapsedMs": 1010.89990234375,
+          "snapshots": 10,
+          "collectTotalMs": 1.9000000003729838,
+          "collectMeanMs": 0.1900000000372984,
+          "metadataBytes": 51562
+        },
+        {
+          "firstSeq": 505,
+          "lastSeq": 510,
+          "elapsedMs": 1008.2998046875,
+          "snapshots": 10,
+          "collectTotalMs": 1.6000000000929049,
+          "collectMeanMs": 0.1600000000092905,
+          "metadataBytes": 51364
+        },
+        {
+          "firstSeq": 510,
+          "lastSeq": 515,
+          "elapsedMs": 1010.10009765625,
+          "snapshots": 10,
+          "collectTotalMs": 1.6000000000931323,
+          "collectMeanMs": 0.16000000000931322,
+          "metadataBytes": 51694
+        },
+        {
+          "firstSeq": 515,
+          "lastSeq": 520,
+          "elapsedMs": 1010.39990234375,
+          "snapshots": 10,
+          "collectTotalMs": 1.6000000000931323,
+          "collectMeanMs": 0.16000000000931322,
+          "metadataBytes": 51494
+        },
+        {
+          "firstSeq": 520,
+          "lastSeq": 524,
+          "elapsedMs": 1008.699951171875,
+          "snapshots": 10,
+          "collectTotalMs": 1.6000000005587935,
+          "collectMeanMs": 0.16000000005587936,
+          "metadataBytes": 51620
+        },
+        {
+          "firstSeq": 524,
+          "lastSeq": 530,
+          "elapsedMs": 1008.60009765625,
+          "snapshots": 10,
+          "collectTotalMs": 1.7000000001862645,
+          "collectMeanMs": 0.17000000001862645,
+          "metadataBytes": 51542
+        },
+        {
+          "firstSeq": 530,
+          "lastSeq": 534,
+          "elapsedMs": 1018.300048828125,
+          "snapshots": 10,
+          "collectTotalMs": 2.3000000002791694,
+          "collectMeanMs": 0.23000000002791693,
+          "metadataBytes": 51506
+        },
+        {
+          "firstSeq": 534,
+          "lastSeq": 539,
+          "elapsedMs": 1011.7001953125,
+          "snapshots": 10,
+          "collectTotalMs": 3.1000000000933596,
+          "collectMeanMs": 0.310000000009336,
+          "metadataBytes": 51366
+        },
+        {
+          "firstSeq": 539,
+          "lastSeq": 543,
+          "elapsedMs": 1007.39990234375,
+          "snapshots": 10,
+          "collectTotalMs": 1.3000000002793968,
+          "collectMeanMs": 0.13000000002793968,
+          "metadataBytes": 51556
+        },
+        {
+          "firstSeq": 543,
+          "lastSeq": 548,
+          "elapsedMs": 1009.0,
+          "snapshots": 10,
+          "collectTotalMs": 1.2000000001862645,
+          "collectMeanMs": 0.12000000001862646,
+          "metadataBytes": 51474
+        },
+        {
+          "firstSeq": 548,
+          "lastSeq": 552,
+          "elapsedMs": 1009.699951171875,
+          "snapshots": 10,
+          "collectTotalMs": 1.6000000000931323,
+          "collectMeanMs": 0.16000000000931322,
+          "metadataBytes": 51718
+        },
+        {
+          "firstSeq": 552,
+          "lastSeq": 556,
+          "elapsedMs": 1012.5000000001164,
+          "snapshots": 10,
+          "collectTotalMs": 1.8000000002793968,
+          "collectMeanMs": 0.18000000002793967,
+          "metadataBytes": 51712
+        },
+        {
+          "firstSeq": 556,
+          "lastSeq": 561,
+          "elapsedMs": 1012.1999511717586,
+          "snapshots": 10,
+          "collectTotalMs": 1.3999999989755452,
+          "collectMeanMs": 0.13999999989755452,
+          "metadataBytes": 51570
+        },
+        {
+          "firstSeq": 561,
+          "lastSeq": 565,
+          "elapsedMs": 1015.10009765625,
+          "snapshots": 10,
+          "collectTotalMs": 1.8000000002793968,
+          "collectMeanMs": 0.18000000002793967,
+          "metadataBytes": 51470
+        },
+        {
+          "firstSeq": 565,
+          "lastSeq": 569,
+          "elapsedMs": 1012.1999511719914,
+          "snapshots": 10,
+          "collectTotalMs": 2.400000000372529,
+          "collectMeanMs": 0.24000000003725291,
+          "metadataBytes": 51524
+        },
+        {
+          "firstSeq": 569,
+          "lastSeq": 574,
+          "elapsedMs": 1016.5,
+          "snapshots": 10,
+          "collectTotalMs": 2.5000000009313226,
+          "collectMeanMs": 0.2500000000931323,
+          "metadataBytes": 51536
+        },
+        {
+          "firstSeq": 574,
+          "lastSeq": 578,
+          "elapsedMs": 1009.6501464842586,
+          "snapshots": 10,
+          "collectTotalMs": 1.6000000000931323,
+          "collectMeanMs": 0.16000000000931322,
+          "metadataBytes": 51718
+        },
+        {
+          "firstSeq": 578,
+          "lastSeq": 584,
+          "elapsedMs": 1014.5998535157414,
+          "snapshots": 10,
+          "collectTotalMs": 1.3999999994412065,
+          "collectMeanMs": 0.13999999994412066,
+          "metadataBytes": 51620
+        },
+        {
+          "firstSeq": 584,
+          "lastSeq": 588,
+          "elapsedMs": 1010.3000488280086,
+          "snapshots": 10,
+          "collectTotalMs": 1.5999999991618097,
+          "collectMeanMs": 0.15999999991618097,
+          "metadataBytes": 51524
+        },
+        {
+          "firstSeq": 588,
+          "lastSeq": 592,
+          "elapsedMs": 1012.0,
+          "snapshots": 10,
+          "collectTotalMs": 1.2999999998135081,
+          "collectMeanMs": 0.1299999999813508,
+          "metadataBytes": 51578
+        },
+        {
+          "firstSeq": 592,
+          "lastSeq": 597,
+          "elapsedMs": 1011.900146484375,
+          "snapshots": 10,
+          "collectTotalMs": 1.6000000000933596,
+          "collectMeanMs": 0.16000000000933595,
+          "metadataBytes": 51522
+        },
+        {
+          "firstSeq": 597,
+          "lastSeq": 601,
+          "elapsedMs": 1011.900146484375,
+          "snapshots": 10,
+          "collectTotalMs": 2.099999999627471,
+          "collectMeanMs": 0.2099999999627471,
+          "metadataBytes": 51814
+        },
+        {
+          "firstSeq": 601,
+          "lastSeq": 605,
+          "elapsedMs": 1010.7998046875,
+          "snapshots": 10,
+          "collectTotalMs": 2.1000000000933596,
+          "collectMeanMs": 0.21000000000933597,
+          "metadataBytes": 51502
+        },
+        {
+          "firstSeq": 605,
+          "lastSeq": 612,
+          "elapsedMs": 1007.2001953125,
+          "snapshots": 10,
+          "collectTotalMs": 1.6999999997203759,
+          "collectMeanMs": 0.16999999997203757,
+          "metadataBytes": 51502
+        },
+        {
+          "firstSeq": 612,
+          "lastSeq": 618,
+          "elapsedMs": 1009.8999023436336,
+          "snapshots": 10,
+          "collectTotalMs": 1.4999999990686774,
+          "collectMeanMs": 0.14999999990686774,
+          "metadataBytes": 51584
+        },
+        {
+          "firstSeq": 618,
+          "lastSeq": 623,
+          "elapsedMs": 1009.3999023438664,
+          "snapshots": 10,
+          "collectTotalMs": 1.5,
+          "collectMeanMs": 0.15,
+          "metadataBytes": 51572
+        },
+        {
+          "firstSeq": 623,
+          "lastSeq": 629,
+          "elapsedMs": 1013.9497070313664,
+          "snapshots": 10,
+          "collectTotalMs": 2.399999998975545,
+          "collectMeanMs": 0.23999999989755452,
+          "metadataBytes": 51732
+        },
+        {
+          "firstSeq": 629,
+          "lastSeq": 634,
+          "elapsedMs": 1010.2001953123836,
+          "snapshots": 10,
+          "collectTotalMs": 1.3999999999068677,
+          "collectMeanMs": 0.13999999999068677,
+          "metadataBytes": 51608
+        },
+        {
+          "firstSeq": 634,
+          "lastSeq": 638,
+          "elapsedMs": 1010.89990234375,
+          "snapshots": 10,
+          "collectTotalMs": 1.6000000005587935,
+          "collectMeanMs": 0.16000000005587936,
+          "metadataBytes": 51720
+        },
+        {
+          "firstSeq": 638,
+          "lastSeq": 643,
+          "elapsedMs": 1011.2001953125,
+          "snapshots": 10,
+          "collectTotalMs": 1.7999999998137355,
+          "collectMeanMs": 0.17999999998137356,
+          "metadataBytes": 51784
+        },
+        {
+          "firstSeq": 643,
+          "lastSeq": 646,
+          "elapsedMs": 1012.39990234375,
+          "snapshots": 10,
+          "collectTotalMs": 2.6000000000931323,
+          "collectMeanMs": 0.2600000000093132,
+          "metadataBytes": 51734
+        },
+        {
+          "firstSeq": 646,
+          "lastSeq": 651,
+          "elapsedMs": 1012.6999511719914,
+          "snapshots": 10,
+          "collectTotalMs": 1.6000000005587935,
+          "collectMeanMs": 0.16000000005587936,
+          "metadataBytes": 51916
+        },
+        {
+          "firstSeq": 651,
+          "lastSeq": 655,
+          "elapsedMs": 1013.9001464842586,
+          "snapshots": 10,
+          "collectTotalMs": 1.2999999993480742,
+          "collectMeanMs": 0.12999999993480743,
+          "metadataBytes": 51656
+        },
+        {
+          "firstSeq": 655,
+          "lastSeq": 661,
+          "elapsedMs": 1010.0998535157414,
+          "snapshots": 10,
+          "collectTotalMs": 1.7000000006519258,
+          "collectMeanMs": 0.17000000006519259,
+          "metadataBytes": 51594
+        },
+        {
+          "firstSeq": 661,
+          "lastSeq": 665,
+          "elapsedMs": 1009.8000488280086,
+          "snapshots": 10,
+          "collectTotalMs": 1.8000000002793968,
+          "collectMeanMs": 0.18000000002793967,
+          "metadataBytes": 51588
+        },
+        {
+          "firstSeq": 665,
+          "lastSeq": 670,
+          "elapsedMs": 1010.60009765625,
+          "snapshots": 10,
+          "collectTotalMs": 2.2000000006516984,
+          "collectMeanMs": 0.22000000006516984,
+          "metadataBytes": 51722
+        },
+        {
+          "firstSeq": 670,
+          "lastSeq": 677,
+          "elapsedMs": 1012.0498046875,
+          "snapshots": 10,
+          "collectTotalMs": 1.499999999534566,
+          "collectMeanMs": 0.14999999995345661,
+          "metadataBytes": 51710
+        },
+        {
+          "firstSeq": 677,
+          "lastSeq": 684,
+          "elapsedMs": 1009.7001953125,
+          "snapshots": 10,
+          "collectTotalMs": 1.800000000745058,
+          "collectMeanMs": 0.1800000000745058,
+          "metadataBytes": 51716
+        }
+      ],
+      "snapshotAgeMaxMs": 4.2001953125
+    },
+    {
+      "id": "1796571464503",
+      "archivedGzipSha256": "9a56d3bbf62e451e5b21e2e1e5b12eecd3f7bdf6e1d54a2213787162c17bd4a7",
+      "rows": 125,
+      "mediaSampleCount": 44,
+      "inputCount": 11,
+      "intervals": [
+        {
+          "firstSeq": 23,
+          "lastSeq": 35,
+          "inputEpochs": [
+            3,
+            3
+          ],
+          "startEpochMs": 1796571411652.95,
+          "endEpochMs": 1796571412672.65,
+          "start": "2026-12-06T23:36:51.652+08:00",
+          "end": "2026-12-06T23:36:52.672+08:00",
+          "elapsedMs": 1019.699951171875,
+          "clockUncertaintyMs": 2.449951171875,
+          "sentDelta": 46,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [
+            24,
+            27,
+            30,
+            34
+          ],
+          "severeSeqs": [
+            27
+          ],
+          "maxCallbackGapMs": 175.3,
+          "maxSubmitAgeMs": 149.2,
+          "maxVideoPresentAgeMs": 12.9
+        },
+        {
+          "firstSeq": 35,
+          "lastSeq": 46,
+          "inputEpochs": [
+            3,
+            3
+          ],
+          "startEpochMs": 1796571412672.65,
+          "endEpochMs": 1796571413702.55,
+          "start": "2026-12-06T23:36:52.672+08:00",
+          "end": "2026-12-06T23:36:53.702+08:00",
+          "elapsedMs": 1029.900146484375,
+          "clockUncertaintyMs": 2.449951171875,
+          "sentDelta": 57,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [
+            36,
+            38,
+            41,
+            45
+          ],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 75.2,
+          "maxSubmitAgeMs": 7.2,
+          "maxVideoPresentAgeMs": 18.7
+        },
+        {
+          "firstSeq": 46,
+          "lastSeq": 60,
+          "inputEpochs": [
+            3,
+            3
+          ],
+          "startEpochMs": 1796571413702.55,
+          "endEpochMs": 1796571414730.45,
+          "start": "2026-12-06T23:36:53.702+08:00",
+          "end": "2026-12-06T23:36:54.730+08:00",
+          "elapsedMs": 1027.89990234375,
+          "clockUncertaintyMs": 2.449951171875,
+          "sentDelta": 60,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [
+            48,
+            51,
+            53,
+            57,
+            59
+          ],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 41.3,
+          "maxSubmitAgeMs": 27.9,
+          "maxVideoPresentAgeMs": 15
+        },
+        {
+          "firstSeq": 60,
+          "lastSeq": 71,
+          "inputEpochs": [
+            3,
+            3
+          ],
+          "startEpochMs": 1796571414730.45,
+          "endEpochMs": 1796571415747.5498,
+          "start": "2026-12-06T23:36:54.730+08:00",
+          "end": "2026-12-06T23:36:55.747+08:00",
+          "elapsedMs": 1017.099853515625,
+          "clockUncertaintyMs": 3.0499267578125,
+          "sentDelta": 57,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [
+            62,
+            65,
+            69,
+            70
+          ],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 49.8,
+          "maxSubmitAgeMs": 19.4,
+          "maxVideoPresentAgeMs": 36.1
+        },
+        {
+          "firstSeq": 71,
+          "lastSeq": 80,
+          "inputEpochs": [
+            3,
+            3
+          ],
+          "startEpochMs": 1796571415747.5498,
+          "endEpochMs": 1796571416760.35,
+          "start": "2026-12-06T23:36:55.747+08:00",
+          "end": "2026-12-06T23:36:56.760+08:00",
+          "elapsedMs": 1012.80029296875,
+          "clockUncertaintyMs": 3.0499267578125,
+          "sentDelta": 61,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [
+            73,
+            75,
+            78,
+            79
+          ],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 24.8,
+          "maxSubmitAgeMs": 7.8,
+          "maxVideoPresentAgeMs": 12.9
+        },
+        {
+          "firstSeq": 80,
+          "lastSeq": 89,
+          "inputEpochs": [
+            3,
+            3
+          ],
+          "startEpochMs": 1796571416760.35,
+          "endEpochMs": 1796571417779.9497,
+          "start": "2026-12-06T23:36:56.760+08:00",
+          "end": "2026-12-06T23:36:57.779+08:00",
+          "elapsedMs": 1019.599609375,
+          "clockUncertaintyMs": 3.0499267578125,
+          "sentDelta": 61,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [
+            82,
+            84,
+            87,
+            88
+          ],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 17.3,
+          "maxSubmitAgeMs": 11.2,
+          "maxVideoPresentAgeMs": 11.2
+        },
+        {
+          "firstSeq": 89,
+          "lastSeq": 98,
+          "inputEpochs": [
+            3,
+            3
+          ],
+          "startEpochMs": 1796571417779.9497,
+          "endEpochMs": 1796571418787.75,
+          "start": "2026-12-06T23:36:57.779+08:00",
+          "end": "2026-12-06T23:36:58.787+08:00",
+          "elapsedMs": 1007.80029296875,
+          "clockUncertaintyMs": 3.0499267578125,
+          "sentDelta": 57,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [
+            92,
+            94,
+            96,
+            97
+          ],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 50,
+          "maxSubmitAgeMs": 13.6,
+          "maxVideoPresentAgeMs": 15.6
+        },
+        {
+          "firstSeq": 98,
+          "lastSeq": 108,
+          "inputEpochs": [
+            3,
+            3
+          ],
+          "startEpochMs": 1796571418787.75,
+          "endEpochMs": 1796571419803.15,
+          "start": "2026-12-06T23:36:58.787+08:00",
+          "end": "2026-12-06T23:36:59.803+08:00",
+          "elapsedMs": 1015.39990234375,
+          "clockUncertaintyMs": 3.0499267578125,
+          "sentDelta": 61,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [
+            100,
+            102,
+            106,
+            107
+          ],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 25.5,
+          "maxSubmitAgeMs": 17.2,
+          "maxVideoPresentAgeMs": 7.5
+        },
+        {
+          "firstSeq": 108,
+          "lastSeq": 117,
+          "inputEpochs": [
+            3,
+            3
+          ],
+          "startEpochMs": 1796571419803.15,
+          "endEpochMs": 1796571420821.6997,
+          "start": "2026-12-06T23:36:59.803+08:00",
+          "end": "2026-12-06T23:37:00.821+08:00",
+          "elapsedMs": 1018.5498046875,
+          "clockUncertaintyMs": 3.0499267578125,
+          "sentDelta": 59,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [
+            110,
+            112,
+            114,
+            116
+          ],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 50.3,
+          "maxSubmitAgeMs": 25.5,
+          "maxVideoPresentAgeMs": 19.7
+        },
+        {
+          "firstSeq": 117,
+          "lastSeq": 123,
+          "inputEpochs": [
+            3,
+            3
+          ],
+          "startEpochMs": 1796571420821.6997,
+          "endEpochMs": 1796571421835.1997,
+          "start": "2026-12-06T23:37:00.821+08:00",
+          "end": "2026-12-06T23:37:01.835+08:00",
+          "elapsedMs": 1013.5,
+          "clockUncertaintyMs": 2.0999755859375,
+          "sentDelta": 55,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 0,
+          "maxSubmitAgeMs": 0,
+          "maxVideoPresentAgeMs": 0
+        }
+      ],
+      "severeMedia": [
+        {
+          "seq": 15,
+          "sampleId": "3:23",
+          "epochMs": 1796571410980.3,
+          "time": "2026-12-06T23:36:50.980+08:00",
+          "callbackGapMs": 108.7,
+          "submitAgeMs": 6.7,
+          "rttMs": 6,
+          "lossRatio": 0,
+          "relation": "before-first-feedback-observation"
+        },
+        {
+          "seq": 27,
+          "sampleId": "3:27",
+          "epochMs": 1796571411981.2,
+          "time": "2026-12-06T23:36:51.981+08:00",
+          "callbackGapMs": 175.3,
+          "submitAgeMs": 149.2,
+          "rttMs": 6,
+          "lossRatio": 0.0489,
+          "relation": "within-or-after-feedback-observations"
+        }
+      ],
+      "inputClockOffsetsMs": [
+        -0.050048828125,
+        -0.0001220703125,
+        1.0499267578125
+      ],
+      "collectIntervals": [
+        {
+          "firstSeq": 25,
+          "lastSeq": 37,
+          "elapsedMs": 1007.2502441403922,
+          "snapshots": 10,
+          "collectTotalMs": 1.3999999989755434,
+          "collectMeanMs": 0.13999999989755435,
+          "metadataBytes": 50214
+        },
+        {
+          "firstSeq": 37,
+          "lastSeq": 49,
+          "elapsedMs": 1010.0,
+          "snapshots": 10,
+          "collectTotalMs": 1.8000000002793985,
+          "collectMeanMs": 0.18000000002793987,
+          "metadataBytes": 50686
+        },
+        {
+          "firstSeq": 49,
+          "lastSeq": 61,
+          "elapsedMs": 1012.6000976563664,
+          "snapshots": 10,
+          "collectTotalMs": 2.499999999068679,
+          "collectMeanMs": 0.24999999990686791,
+          "metadataBytes": 50594
+        },
+        {
+          "firstSeq": 61,
+          "lastSeq": 72,
+          "elapsedMs": 1012.0,
+          "snapshots": 10,
+          "collectTotalMs": 2.499999999534337,
+          "collectMeanMs": 0.2499999999534337,
+          "metadataBytes": 50280
+        },
+        {
+          "firstSeq": 72,
+          "lastSeq": 81,
+          "elapsedMs": 1011.099853515625,
+          "snapshots": 10,
+          "collectTotalMs": 1.6999999997206032,
+          "collectMeanMs": 0.16999999997206033,
+          "metadataBytes": 50262
+        },
+        {
+          "firstSeq": 81,
+          "lastSeq": 90,
+          "elapsedMs": 1012.35009765625,
+          "snapshots": 10,
+          "collectTotalMs": 1.5000000004656613,
+          "collectMeanMs": 0.15000000004656613,
+          "metadataBytes": 50364
+        },
+        {
+          "firstSeq": 90,
+          "lastSeq": 99,
+          "elapsedMs": 1010.1999511717586,
+          "snapshots": 10,
+          "collectTotalMs": 1.799999999813732,
+          "collectMeanMs": 0.1799999999813732,
+          "metadataBytes": 50246
+        },
+        {
+          "firstSeq": 99,
+          "lastSeq": 109,
+          "elapsedMs": 1012.0,
+          "snapshots": 10,
+          "collectTotalMs": 2.0,
+          "collectMeanMs": 0.2,
+          "metadataBytes": 50376
+        },
+        {
+          "firstSeq": 109,
+          "lastSeq": 118,
+          "elapsedMs": 1008.6999511719914,
+          "snapshots": 10,
+          "collectTotalMs": 2.0,
+          "collectMeanMs": 0.2,
+          "metadataBytes": 50294
+        },
+        {
+          "firstSeq": 118,
+          "lastSeq": 124,
+          "elapsedMs": 1011.8000488280086,
+          "snapshots": 10,
+          "collectTotalMs": 2.6000000000931394,
+          "collectMeanMs": 0.26000000000931395,
+          "metadataBytes": 50354
+        }
+      ],
+      "snapshotAgeMaxMs": 0.9998535155318676
+    },
+    {
+      "id": "1796571929237",
+      "archivedGzipSha256": "8b349ae2030458b9c92c8dac34bcfd8368b980aa596792dd111e3b612f672311",
+      "rows": 145,
+      "mediaSampleCount": 61,
+      "inputCount": 10,
+      "intervals": [
+        {
+          "firstSeq": 45,
+          "lastSeq": 59,
+          "inputEpochs": [
+            56,
+            56
+          ],
+          "startEpochMs": 1796571475747.65,
+          "endEpochMs": 1796571476756.85,
+          "start": "2026-12-06T23:37:55.747+08:00",
+          "end": "2026-12-06T23:37:56.756+08:00",
+          "elapsedMs": 1009.2001953125,
+          "clockUncertaintyMs": 2.8499755859375,
+          "sentDelta": 58,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [
+            48,
+            50,
+            55,
+            58
+          ],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 33.6,
+          "maxSubmitAgeMs": 13.2,
+          "maxVideoPresentAgeMs": 8.4
+        },
+        {
+          "firstSeq": 59,
+          "lastSeq": 69,
+          "inputEpochs": [
+            56,
+            56
+          ],
+          "startEpochMs": 1796571476756.85,
+          "endEpochMs": 1796571477774.4497,
+          "start": "2026-12-06T23:37:56.756+08:00",
+          "end": "2026-12-06T23:37:57.774+08:00",
+          "elapsedMs": 1017.599609375,
+          "clockUncertaintyMs": 2.8499755859375,
+          "sentDelta": 61,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [
+            61,
+            62,
+            66,
+            68
+          ],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 25.3,
+          "maxSubmitAgeMs": 8.7,
+          "maxVideoPresentAgeMs": 5.6
+        },
+        {
+          "firstSeq": 69,
+          "lastSeq": 80,
+          "inputEpochs": [
+            56,
+            56
+          ],
+          "startEpochMs": 1796571477774.4497,
+          "endEpochMs": 1796571478791.65,
+          "start": "2026-12-06T23:37:57.774+08:00",
+          "end": "2026-12-06T23:37:58.791+08:00",
+          "elapsedMs": 1017.2001953125,
+          "clockUncertaintyMs": 2.8499755859375,
+          "sentDelta": 58,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [
+            70,
+            72,
+            77,
+            79
+          ],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 49.9,
+          "maxSubmitAgeMs": 16.6,
+          "maxVideoPresentAgeMs": 8.7
+        },
+        {
+          "firstSeq": 80,
+          "lastSeq": 88,
+          "inputEpochs": [
+            56,
+            56
+          ],
+          "startEpochMs": 1796571478791.65,
+          "endEpochMs": 1796571479811.15,
+          "start": "2026-12-06T23:37:58.791+08:00",
+          "end": "2026-12-06T23:37:59.811+08:00",
+          "elapsedMs": 1019.5,
+          "clockUncertaintyMs": 2.8499755859375,
+          "sentDelta": 60,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [
+            81,
+            82,
+            85,
+            87
+          ],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 41.3,
+          "maxSubmitAgeMs": 10.9,
+          "maxVideoPresentAgeMs": 16.7
+        },
+        {
+          "firstSeq": 88,
+          "lastSeq": 99,
+          "inputEpochs": [
+            56,
+            56
+          ],
+          "startEpochMs": 1796571479811.15,
+          "endEpochMs": 1796571480825.75,
+          "start": "2026-12-06T23:37:59.811+08:00",
+          "end": "2026-12-06T23:38:00.825+08:00",
+          "elapsedMs": 1014.60009765625,
+          "clockUncertaintyMs": 2.8499755859375,
+          "sentDelta": 58,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [
+            89,
+            91,
+            96,
+            98
+          ],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 17.7,
+          "maxSubmitAgeMs": 16.6,
+          "maxVideoPresentAgeMs": 46.9
+        },
+        {
+          "firstSeq": 99,
+          "lastSeq": 108,
+          "inputEpochs": [
+            56,
+            56
+          ],
+          "startEpochMs": 1796571480825.75,
+          "endEpochMs": 1796571481831.4497,
+          "start": "2026-12-06T23:38:00.825+08:00",
+          "end": "2026-12-06T23:38:01.831+08:00",
+          "elapsedMs": 1005.69970703125,
+          "clockUncertaintyMs": 2.1500244140625,
+          "sentDelta": 60,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [
+            100,
+            101,
+            105,
+            107
+          ],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 75.3,
+          "maxSubmitAgeMs": 6.8,
+          "maxVideoPresentAgeMs": 15.6
+        },
+        {
+          "firstSeq": 108,
+          "lastSeq": 118,
+          "inputEpochs": [
+            56,
+            56
+          ],
+          "startEpochMs": 1796571481831.4497,
+          "endEpochMs": 1796571482862.5498,
+          "start": "2026-12-06T23:38:01.831+08:00",
+          "end": "2026-12-06T23:38:02.862+08:00",
+          "elapsedMs": 1031.10009765625,
+          "clockUncertaintyMs": 2.1500244140625,
+          "sentDelta": 59,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [
+            109,
+            110,
+            114,
+            117
+          ],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 50.8,
+          "maxSubmitAgeMs": 22.8,
+          "maxVideoPresentAgeMs": 12.8
+        },
+        {
+          "firstSeq": 118,
+          "lastSeq": 129,
+          "inputEpochs": [
+            56,
+            56
+          ],
+          "startEpochMs": 1796571482862.5498,
+          "endEpochMs": 1796571483885.15,
+          "start": "2026-12-06T23:38:02.862+08:00",
+          "end": "2026-12-06T23:38:03.885+08:00",
+          "elapsedMs": 1022.60009765625,
+          "clockUncertaintyMs": 2.1500244140625,
+          "sentDelta": 58,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [
+            120,
+            121,
+            126,
+            128
+          ],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 49.9,
+          "maxSubmitAgeMs": 12.1,
+          "maxVideoPresentAgeMs": 10.3
+        },
+        {
+          "firstSeq": 129,
+          "lastSeq": 138,
+          "inputEpochs": [
+            56,
+            56
+          ],
+          "startEpochMs": 1796571483885.15,
+          "endEpochMs": 1796571484902.75,
+          "start": "2026-12-06T23:38:03.885+08:00",
+          "end": "2026-12-06T23:38:04.902+08:00",
+          "elapsedMs": 1017.60009765625,
+          "clockUncertaintyMs": 2.1500244140625,
+          "sentDelta": 58,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [
+            130,
+            131,
+            134,
+            137
+          ],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 75.3,
+          "maxSubmitAgeMs": 18.2,
+          "maxVideoPresentAgeMs": 40.3
+        }
+      ],
+      "severeMedia": [
+        {
+          "seq": 33,
+          "sampleId": "3:279",
+          "epochMs": 1796571474982.7,
+          "time": "2026-12-06T23:37:54.982+08:00",
+          "callbackGapMs": 225.4,
+          "submitAgeMs": 4.5,
+          "rttMs": 162,
+          "lossRatio": 0,
+          "relation": "before-first-feedback-observation"
+        },
+        {
+          "seq": 35,
+          "sampleId": "3:280",
+          "epochMs": 1796571475228.4,
+          "time": "2026-12-06T23:37:55.228+08:00",
+          "callbackGapMs": 108.7,
+          "submitAgeMs": 6.2,
+          "rttMs": 162,
+          "lossRatio": 0,
+          "relation": "before-first-feedback-observation"
+        }
+      ],
+      "inputClockOffsetsMs": [
+        0.0499267578125,
+        0.7498779296875
+      ],
+      "collectIntervals": [
+        {
+          "firstSeq": 41,
+          "lastSeq": 56,
+          "elapsedMs": 1009.699951171875,
+          "snapshots": 10,
+          "collectTotalMs": 1.6999999997206032,
+          "collectMeanMs": 0.16999999997206033,
+          "metadataBytes": 51070
+        },
+        {
+          "firstSeq": 56,
+          "lastSeq": 67,
+          "elapsedMs": 1007.60009765625,
+          "snapshots": 10,
+          "collectTotalMs": 1.400000000372529,
+          "collectMeanMs": 0.1400000000372529,
+          "metadataBytes": 51168
+        },
+        {
+          "firstSeq": 67,
+          "lastSeq": 78,
+          "elapsedMs": 1010.75,
+          "snapshots": 10,
+          "collectTotalMs": 1.3000000002793968,
+          "collectMeanMs": 0.13000000002793968,
+          "metadataBytes": 51158
+        },
+        {
+          "firstSeq": 78,
+          "lastSeq": 86,
+          "elapsedMs": 1007.7998046875,
+          "snapshots": 10,
+          "collectTotalMs": 1.3999999999068393,
+          "collectMeanMs": 0.13999999999068394,
+          "metadataBytes": 51072
+        },
+        {
+          "firstSeq": 86,
+          "lastSeq": 97,
+          "elapsedMs": 1012.0,
+          "snapshots": 10,
+          "collectTotalMs": 2.0,
+          "collectMeanMs": 0.2,
+          "metadataBytes": 51134
+        },
+        {
+          "firstSeq": 97,
+          "lastSeq": 106,
+          "elapsedMs": 1009.7998046875,
+          "snapshots": 10,
+          "collectTotalMs": 1.3000000002794252,
+          "collectMeanMs": 0.1300000000279425,
+          "metadataBytes": 50900
+        },
+        {
+          "firstSeq": 106,
+          "lastSeq": 115,
+          "elapsedMs": 1012.400390625,
+          "snapshots": 10,
+          "collectTotalMs": 1.7999999998137355,
+          "collectMeanMs": 0.17999999998137356,
+          "metadataBytes": 50900
+        },
+        {
+          "firstSeq": 115,
+          "lastSeq": 127,
+          "elapsedMs": 1011.75,
+          "snapshots": 10,
+          "collectTotalMs": 1.8000000002793968,
+          "collectMeanMs": 0.18000000002793967,
+          "metadataBytes": 51158
+        },
+        {
+          "firstSeq": 127,
+          "lastSeq": 136,
+          "elapsedMs": 1010.39990234375,
+          "snapshots": 10,
+          "collectTotalMs": 2.5,
+          "collectMeanMs": 0.25,
+          "metadataBytes": 50968
+        },
+        {
+          "firstSeq": 136,
+          "lastSeq": 144,
+          "elapsedMs": 1017.10009765625,
+          "snapshots": 10,
+          "collectTotalMs": 1.3000000002793968,
+          "collectMeanMs": 0.13000000002793968,
+          "metadataBytes": 51004
+        }
+      ],
+      "snapshotAgeMaxMs": 0.6999023435637355
+    },
+    {
+      "id": "1796572335639",
+      "archivedGzipSha256": "2e208f73bf28710d73a97e49456968146ba6ecfa37ba33d3e26732b936860b5a",
+      "rows": 203,
+      "mediaSampleCount": 61,
+      "inputCount": 21,
+      "intervals": [
+        {
+          "firstSeq": 43,
+          "lastSeq": 54,
+          "inputEpochs": [
+            104,
+            104
+          ],
+          "startEpochMs": 1796572286032.25,
+          "endEpochMs": 1796572287044.75,
+          "start": "2026-12-06T23:51:26.032+08:00",
+          "end": "2026-12-06T23:51:27.044+08:00",
+          "elapsedMs": 1012.5,
+          "clockUncertaintyMs": 2.1500244140625,
+          "sentDelta": 54,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [
+            44,
+            49,
+            51,
+            53
+          ],
+          "severeSeqs": [
+            44
+          ],
+          "maxCallbackGapMs": 108.5,
+          "maxSubmitAgeMs": 24.9,
+          "maxVideoPresentAgeMs": 17.2
+        },
+        {
+          "firstSeq": 54,
+          "lastSeq": 65,
+          "inputEpochs": [
+            104,
+            104
+          ],
+          "startEpochMs": 1796572287044.75,
+          "endEpochMs": 1796572288054.75,
+          "start": "2026-12-06T23:51:27.044+08:00",
+          "end": "2026-12-06T23:51:28.054+08:00",
+          "elapsedMs": 1010.0,
+          "clockUncertaintyMs": 2.1500244140625,
+          "sentDelta": 57,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [
+            55,
+            59,
+            61,
+            64
+          ],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 41.9,
+          "maxSubmitAgeMs": 12,
+          "maxVideoPresentAgeMs": 12.8
+        },
+        {
+          "firstSeq": 65,
+          "lastSeq": 73,
+          "inputEpochs": [
+            104,
+            104
+          ],
+          "startEpochMs": 1796572288054.75,
+          "endEpochMs": 1796572289073.4502,
+          "start": "2026-12-06T23:51:28.054+08:00",
+          "end": "2026-12-06T23:51:29.073+08:00",
+          "elapsedMs": 1018.7001953125,
+          "clockUncertaintyMs": 2.1500244140625,
+          "sentDelta": 61,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [
+            66,
+            69,
+            70,
+            72
+          ],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 24.7,
+          "maxSubmitAgeMs": 16.5,
+          "maxVideoPresentAgeMs": 15.8
+        },
+        {
+          "firstSeq": 73,
+          "lastSeq": 83,
+          "inputEpochs": [
+            104,
+            104
+          ],
+          "startEpochMs": 1796572289073.4502,
+          "endEpochMs": 1796572290094.5503,
+          "start": "2026-12-06T23:51:29.073+08:00",
+          "end": "2026-12-06T23:51:30.094+08:00",
+          "elapsedMs": 1021.10009765625,
+          "clockUncertaintyMs": 2.1500244140625,
+          "sentDelta": 61,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [
+            74,
+            79,
+            80,
+            82
+          ],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 24.6,
+          "maxSubmitAgeMs": 18.4,
+          "maxVideoPresentAgeMs": 16.4
+        },
+        {
+          "firstSeq": 83,
+          "lastSeq": 92,
+          "inputEpochs": [
+            104,
+            104
+          ],
+          "startEpochMs": 1796572290094.5503,
+          "endEpochMs": 1796572291116.9,
+          "start": "2026-12-06T23:51:30.094+08:00",
+          "end": "2026-12-06T23:51:31.116+08:00",
+          "elapsedMs": 1022.349609375,
+          "clockUncertaintyMs": 2.1500244140625,
+          "sentDelta": 56,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [
+            84,
+            88,
+            89,
+            91
+          ],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 50.3,
+          "maxSubmitAgeMs": 25.5,
+          "maxVideoPresentAgeMs": 15.7
+        },
+        {
+          "firstSeq": 92,
+          "lastSeq": 101,
+          "inputEpochs": [
+            104,
+            104
+          ],
+          "startEpochMs": 1796572291116.9,
+          "endEpochMs": 1796572292139.1,
+          "start": "2026-12-06T23:51:31.116+08:00",
+          "end": "2026-12-06T23:51:32.139+08:00",
+          "elapsedMs": 1022.2001953125,
+          "clockUncertaintyMs": 2.0999755859375,
+          "sentDelta": 60,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [
+            93,
+            96,
+            98,
+            100
+          ],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 41.5,
+          "maxSubmitAgeMs": 11.1,
+          "maxVideoPresentAgeMs": 12.2
+        },
+        {
+          "firstSeq": 101,
+          "lastSeq": 111,
+          "inputEpochs": [
+            104,
+            104
+          ],
+          "startEpochMs": 1796572292139.1,
+          "endEpochMs": 1796572293155.6997,
+          "start": "2026-12-06T23:51:32.139+08:00",
+          "end": "2026-12-06T23:51:33.155+08:00",
+          "elapsedMs": 1016.599609375,
+          "clockUncertaintyMs": 2.0999755859375,
+          "sentDelta": 61,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [
+            102,
+            107,
+            108,
+            110
+          ],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 17.6,
+          "maxSubmitAgeMs": 8.5,
+          "maxVideoPresentAgeMs": 5.8
+        },
+        {
+          "firstSeq": 111,
+          "lastSeq": 119,
+          "inputEpochs": [
+            104,
+            104
+          ],
+          "startEpochMs": 1796572293155.6997,
+          "endEpochMs": 1796572294164.0,
+          "start": "2026-12-06T23:51:33.155+08:00",
+          "end": "2026-12-06T23:51:34.164+08:00",
+          "elapsedMs": 1008.30029296875,
+          "clockUncertaintyMs": 2.0999755859375,
+          "sentDelta": 60,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [
+            112,
+            115,
+            116,
+            118
+          ],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 17.7,
+          "maxSubmitAgeMs": 12.6,
+          "maxVideoPresentAgeMs": 16.8
+        },
+        {
+          "firstSeq": 119,
+          "lastSeq": 127,
+          "inputEpochs": [
+            104,
+            104
+          ],
+          "startEpochMs": 1796572294164.0,
+          "endEpochMs": 1796572295177.1997,
+          "start": "2026-12-06T23:51:34.164+08:00",
+          "end": "2026-12-06T23:51:35.177+08:00",
+          "elapsedMs": 1013.19970703125,
+          "clockUncertaintyMs": 2.0999755859375,
+          "sentDelta": 61,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [
+            120,
+            123,
+            124,
+            126
+          ],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 24.7,
+          "maxSubmitAgeMs": 20.6,
+          "maxVideoPresentAgeMs": 21.1
+        },
+        {
+          "firstSeq": 127,
+          "lastSeq": 136,
+          "inputEpochs": [
+            104,
+            104
+          ],
+          "startEpochMs": 1796572295177.1997,
+          "endEpochMs": 1796572296186.7002,
+          "start": "2026-12-06T23:51:35.177+08:00",
+          "end": "2026-12-06T23:51:36.186+08:00",
+          "elapsedMs": 1009.50048828125,
+          "clockUncertaintyMs": 2.0999755859375,
+          "sentDelta": 58,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [
+            128,
+            132
+          ],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 17.8,
+          "maxSubmitAgeMs": 3.9,
+          "maxVideoPresentAgeMs": 14.4
+        },
+        {
+          "firstSeq": 136,
+          "lastSeq": 152,
+          "inputEpochs": [
+            104,
+            104
+          ],
+          "startEpochMs": 1796572296186.7002,
+          "endEpochMs": 1796572305328.55,
+          "start": "2026-12-06T23:51:36.186+08:00",
+          "end": "2026-12-06T23:51:45.328+08:00",
+          "elapsedMs": 9141.849853515625,
+          "clockUncertaintyMs": 2.0999755859375,
+          "sentDelta": 533,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 0,
+          "maxSubmitAgeMs": 0,
+          "maxVideoPresentAgeMs": 0
+        },
+        {
+          "firstSeq": 152,
+          "lastSeq": 156,
+          "inputEpochs": [
+            104,
+            104
+          ],
+          "startEpochMs": 1796572305328.55,
+          "endEpochMs": 1796572306336.0498,
+          "start": "2026-12-06T23:51:45.328+08:00",
+          "end": "2026-12-06T23:51:46.336+08:00",
+          "elapsedMs": 1007.499755859375,
+          "clockUncertaintyMs": 2.1500244140625,
+          "sentDelta": 60,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 0,
+          "maxSubmitAgeMs": 0,
+          "maxVideoPresentAgeMs": 0
+        },
+        {
+          "firstSeq": 156,
+          "lastSeq": 163,
+          "inputEpochs": [
+            104,
+            104
+          ],
+          "startEpochMs": 1796572306336.0498,
+          "endEpochMs": 1796572307351.85,
+          "start": "2026-12-06T23:51:46.336+08:00",
+          "end": "2026-12-06T23:51:47.351+08:00",
+          "elapsedMs": 1015.80029296875,
+          "clockUncertaintyMs": 2.1500244140625,
+          "sentDelta": 61,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 0,
+          "maxSubmitAgeMs": 0,
+          "maxVideoPresentAgeMs": 0
+        },
+        {
+          "firstSeq": 163,
+          "lastSeq": 170,
+          "inputEpochs": [
+            104,
+            104
+          ],
+          "startEpochMs": 1796572307351.85,
+          "endEpochMs": 1796572308391.9497,
+          "start": "2026-12-06T23:51:47.351+08:00",
+          "end": "2026-12-06T23:51:48.391+08:00",
+          "elapsedMs": 1040.099609375,
+          "clockUncertaintyMs": 2.1500244140625,
+          "sentDelta": 59,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 0,
+          "maxSubmitAgeMs": 0,
+          "maxVideoPresentAgeMs": 0
+        },
+        {
+          "firstSeq": 170,
+          "lastSeq": 174,
+          "inputEpochs": [
+            104,
+            104
+          ],
+          "startEpochMs": 1796572308391.9497,
+          "endEpochMs": 1796572309402.0498,
+          "start": "2026-12-06T23:51:48.391+08:00",
+          "end": "2026-12-06T23:51:49.402+08:00",
+          "elapsedMs": 1010.10009765625,
+          "clockUncertaintyMs": 2.1500244140625,
+          "sentDelta": 60,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 0,
+          "maxSubmitAgeMs": 0,
+          "maxVideoPresentAgeMs": 0
+        },
+        {
+          "firstSeq": 174,
+          "lastSeq": 179,
+          "inputEpochs": [
+            104,
+            104
+          ],
+          "startEpochMs": 1796572309402.0498,
+          "endEpochMs": 1796572310428.25,
+          "start": "2026-12-06T23:51:49.402+08:00",
+          "end": "2026-12-06T23:51:50.428+08:00",
+          "elapsedMs": 1026.2001953125,
+          "clockUncertaintyMs": 2.1500244140625,
+          "sentDelta": 62,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 0,
+          "maxSubmitAgeMs": 0,
+          "maxVideoPresentAgeMs": 0
+        },
+        {
+          "firstSeq": 179,
+          "lastSeq": 183,
+          "inputEpochs": [
+            104,
+            104
+          ],
+          "startEpochMs": 1796572310428.25,
+          "endEpochMs": 1796572311447.0,
+          "start": "2026-12-06T23:51:50.428+08:00",
+          "end": "2026-12-06T23:51:51.447+08:00",
+          "elapsedMs": 1018.75,
+          "clockUncertaintyMs": 2.1500244140625,
+          "sentDelta": 61,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 0,
+          "maxSubmitAgeMs": 0,
+          "maxVideoPresentAgeMs": 0
+        },
+        {
+          "firstSeq": 183,
+          "lastSeq": 188,
+          "inputEpochs": [
+            104,
+            104
+          ],
+          "startEpochMs": 1796572311447.0,
+          "endEpochMs": 1796572312465.6997,
+          "start": "2026-12-06T23:51:51.447+08:00",
+          "end": "2026-12-06T23:51:52.465+08:00",
+          "elapsedMs": 1018.69970703125,
+          "clockUncertaintyMs": 2.0999755859375,
+          "sentDelta": 61,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 0,
+          "maxSubmitAgeMs": 0,
+          "maxVideoPresentAgeMs": 0
+        },
+        {
+          "firstSeq": 188,
+          "lastSeq": 194,
+          "inputEpochs": [
+            104,
+            104
+          ],
+          "startEpochMs": 1796572312465.6997,
+          "endEpochMs": 1796572313484.6,
+          "start": "2026-12-06T23:51:52.465+08:00",
+          "end": "2026-12-06T23:51:53.484+08:00",
+          "elapsedMs": 1018.900390625,
+          "clockUncertaintyMs": 2.0999755859375,
+          "sentDelta": 59,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 0,
+          "maxSubmitAgeMs": 0,
+          "maxVideoPresentAgeMs": 0
+        },
+        {
+          "firstSeq": 194,
+          "lastSeq": 200,
+          "inputEpochs": [
+            104,
+            104
+          ],
+          "startEpochMs": 1796572313484.6,
+          "endEpochMs": 1796572314494.0,
+          "start": "2026-12-06T23:51:53.484+08:00",
+          "end": "2026-12-06T23:51:54.494+08:00",
+          "elapsedMs": 1009.39990234375,
+          "clockUncertaintyMs": 2.0999755859375,
+          "sentDelta": 57,
+          "missDelta": 0,
+          "missRatio": 0.0,
+          "mediaSeqs": [],
+          "severeSeqs": [],
+          "maxCallbackGapMs": 0,
+          "maxSubmitAgeMs": 0,
+          "maxVideoPresentAgeMs": 0
+        }
+      ],
+      "severeMedia": [
+        {
+          "seq": 44,
+          "sampleId": "3:3524",
+          "epochMs": 1796572286232,
+          "time": "2026-12-06T23:51:26.232+08:00",
+          "callbackGapMs": 108.5,
+          "submitAgeMs": 5.4,
+          "rttMs": 4,
+          "lossRatio": 0,
+          "relation": "within-or-after-feedback-observations"
+        }
+      ],
+      "inputClockOffsetsMs": [
+        -0.050048828125,
+        -0.0499267578125,
+        -0.0001220703125,
+        0.0001220703125,
+        0.0499267578125
+      ],
+      "collectIntervals": [
+        {
+          "firstSeq": 47,
+          "lastSeq": 57,
+          "elapsedMs": 1011.1000976560172,
+          "snapshots": 10,
+          "collectTotalMs": 2.1999999992553967,
+          "collectMeanMs": 0.21999999992553967,
+          "metadataBytes": 55776
+        },
+        {
+          "firstSeq": 57,
+          "lastSeq": 67,
+          "elapsedMs": 1013.3999023439828,
+          "snapshots": 10,
+          "collectTotalMs": 1.8999999994412065,
+          "collectMeanMs": 0.18999999994412065,
+          "metadataBytes": 56026
+        },
+        {
+          "firstSeq": 67,
+          "lastSeq": 77,
+          "elapsedMs": 1009.5,
+          "snapshots": 10,
+          "collectTotalMs": 1.6000000005587935,
+          "collectMeanMs": 0.16000000005587936,
+          "metadataBytes": 55738
+        },
+        {
+          "firstSeq": 77,
+          "lastSeq": 86,
+          "elapsedMs": 1006.5,
+          "snapshots": 10,
+          "collectTotalMs": 1.5,
+          "collectMeanMs": 0.15,
+          "metadataBytes": 55738
+        },
+        {
+          "firstSeq": 86,
+          "lastSeq": 94,
+          "elapsedMs": 1010.1999511721078,
+          "snapshots": 10,
+          "collectTotalMs": 1.7000000001858098,
+          "collectMeanMs": 0.17000000001858098,
+          "metadataBytes": 55714
+        },
+        {
+          "firstSeq": 94,
+          "lastSeq": 105,
+          "elapsedMs": 1010.0,
+          "snapshots": 10,
+          "collectTotalMs": 1.5,
+          "collectMeanMs": 0.15,
+          "metadataBytes": 55808
+        },
+        {
+          "firstSeq": 105,
+          "lastSeq": 113,
+          "elapsedMs": 1010.7502441403922,
+          "snapshots": 10,
+          "collectTotalMs": 1.7999999988826403,
+          "collectMeanMs": 0.17999999988826404,
+          "metadataBytes": 55936
+        },
+        {
+          "firstSeq": 113,
+          "lastSeq": 121,
+          "elapsedMs": 1011.7998046875,
+          "snapshots": 10,
+          "collectTotalMs": 2.1999999983236194,
+          "collectMeanMs": 0.21999999983236193,
+          "metadataBytes": 55864
+        },
+        {
+          "firstSeq": 121,
+          "lastSeq": 130,
+          "elapsedMs": 1010.2001953125,
+          "snapshots": 10,
+          "collectTotalMs": 1.9999999990686774,
+          "collectMeanMs": 0.19999999990686773,
+          "metadataBytes": 55782
+        },
+        {
+          "firstSeq": 130,
+          "lastSeq": 154,
+          "elapsedMs": 10107.75,
+          "snapshots": 100,
+          "collectTotalMs": 19.000000001862645,
+          "collectMeanMs": 0.19000000001862646,
+          "metadataBytes": 558212
+        },
+        {
+          "firstSeq": 154,
+          "lastSeq": 159,
+          "elapsedMs": 1014.599609375,
+          "snapshots": 10,
+          "collectTotalMs": 1.800000000745058,
+          "collectMeanMs": 0.1800000000745058,
+          "metadataBytes": 55920
+        },
+        {
+          "firstSeq": 159,
+          "lastSeq": 165,
+          "elapsedMs": 1008.7001953125,
+          "snapshots": 10,
+          "collectTotalMs": 1.3999999985098839,
+          "collectMeanMs": 0.13999999985098838,
+          "metadataBytes": 55946
+        },
+        {
+          "firstSeq": 165,
+          "lastSeq": 172,
+          "elapsedMs": 1009.150390625,
+          "snapshots": 10,
+          "collectTotalMs": 1.7000000020486823,
+          "collectMeanMs": 0.17000000020486822,
+          "metadataBytes": 55922
+        },
+        {
+          "firstSeq": 172,
+          "lastSeq": 176,
+          "elapsedMs": 1009.2998046875,
+          "snapshots": 10,
+          "collectTotalMs": 1.7999999998141902,
+          "collectMeanMs": 0.17999999998141902,
+          "metadataBytes": 55802
+        },
+        {
+          "firstSeq": 176,
+          "lastSeq": 181,
+          "elapsedMs": 1013.2998046875,
+          "snapshots": 10,
+          "collectTotalMs": 2.1000000005587935,
+          "collectMeanMs": 0.21000000005587935,
+          "metadataBytes": 55852
+        },
+        {
+          "firstSeq": 181,
+          "lastSeq": 185,
+          "elapsedMs": 1010.6000976560172,
+          "snapshots": 10,
+          "collectTotalMs": 1.6000000014898887,
+          "collectMeanMs": 0.16000000014898888,
+          "metadataBytes": 55774
+        },
+        {
+          "firstSeq": 185,
+          "lastSeq": 190,
+          "elapsedMs": 1008.6000976564828,
+          "snapshots": 10,
+          "collectTotalMs": 2.200000001117587,
+          "collectMeanMs": 0.22000000011175871,
+          "metadataBytes": 55950
+        },
+        {
+          "firstSeq": 190,
+          "lastSeq": 196,
+          "elapsedMs": 1010.9497070314828,
+          "snapshots": 10,
+          "collectTotalMs": 2.300000000745058,
+          "collectMeanMs": 0.2300000000745058,
+          "metadataBytes": 56174
+        },
+        {
+          "firstSeq": 196,
+          "lastSeq": 201,
+          "elapsedMs": 1010.2001953120343,
+          "snapshots": 10,
+          "collectTotalMs": 2.0,
+          "collectMeanMs": 0.2,
+          "metadataBytes": 55882
+        }
+      ],
+      "snapshotAgeMaxMs": 1.2999999998137357
+    }
+  ],
+  "temporaryPathsCreated": []
+}

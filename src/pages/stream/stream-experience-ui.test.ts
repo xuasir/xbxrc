@@ -109,6 +109,68 @@ afterEach(async () => {
   vi.unstubAllGlobals()
 })
 
+describe('串流右上快捷按钮自动隐藏', () => {
+  it.each(['mousemove', 'touchstart', 'keydown'])('闲置2秒后共同隐藏，%s 唤回并重新计时', async (eventName) => {
+    vi.useFakeTimers()
+    const { fixture } = mount(true)
+    await settle()
+    const xbox = fixture.find(SPATIAL_NAV_NODE_IDS.streamPage.xbox)
+    const screenshot = fixture.find(SPATIAL_NAV_NODE_IDS.streamPage.screenshot)
+    const group = xbox.parentElement!
+    expect(group.querySelectorAll('button').map(button => button.id)).toEqual([screenshot.id, xbox.id])
+    expect([screenshot.disabled, xbox.disabled]).toEqual([false, false])
+
+    await vi.advanceTimersByTimeAsync(2000)
+    await settle()
+    expect(group.getAttribute('aria-hidden')).toBe('true')
+    expect([screenshot.disabled, xbox.disabled]).toEqual([true, true])
+    expect(group.querySelectorAll('[data-focusable="true"]')).toHaveLength(0)
+    fixture.fireClick(xbox, 'mouse')
+    fixture.fireClick(screenshot, 'touch')
+    expect(harness.shortPress).toHaveBeenCalledTimes(0)
+    expect(harness.capture).toHaveBeenCalledTimes(0)
+
+    window.dispatchEvent(new Event(eventName))
+    await settle()
+    expect(group.getAttribute('aria-hidden')).toBeNull()
+    expect([screenshot.disabled, xbox.disabled]).toEqual([false, false])
+    await vi.advanceTimersByTimeAsync(1000)
+    window.dispatchEvent(new Event(eventName))
+    await vi.advanceTimersByTimeAsync(1999)
+    expect([screenshot.disabled, xbox.disabled]).toEqual([false, false])
+    await vi.advanceTimersByTimeAsync(1)
+    await settle()
+    expect([screenshot.disabled, xbox.disabled]).toEqual([true, true])
+  })
+
+  it('手柄快捷导航期间保持可见，退出后归还输入并延迟隐藏', async () => {
+    vi.useFakeTimers()
+    const { fixture } = mount(true)
+    await settle()
+    fixture.fireClick(fixture.find(SPATIAL_NAV_NODE_IDS.streamPage.menu), 'mouse')
+    await settle()
+    fixture.fireClick(fixture.find('quickActions'), 'mouse')
+    await settle()
+    const xbox = fixture.find(SPATIAL_NAV_NODE_IDS.streamPage.xbox)
+    const screenshot = fixture.find(SPATIAL_NAV_NODE_IDS.streamPage.screenshot)
+    await vi.advanceTimersByTimeAsync(3000)
+    await settle()
+    expect([screenshot.disabled, xbox.disabled]).toEqual([false, false])
+    expect(fixture.active()?.id).toBe(xbox.id)
+    expect(inputController.getSnapshot().owner).toBe('ui')
+
+    fixture.fire(xbox, 'keydown', { key: 'Escape' })
+    await settle()
+    expect(inputController.getSnapshot().owner).toBe('stream')
+    expect(fixture.active()?.id).toBe(SPATIAL_NAV_NODE_IDS.streamPage.focusSink)
+    await vi.advanceTimersByTimeAsync(1999)
+    expect([screenshot.disabled, xbox.disabled]).toEqual([false, false])
+    await vi.advanceTimersByTimeAsync(1)
+    await settle()
+    expect([screenshot.disabled, xbox.disabled]).toEqual([true, true])
+  })
+})
+
 describe('串流快捷操作完成后的输入交接', () => {
   function expectGameplayFocus(f: ReturnType<typeof vueFocusFixture>) {
     expect(inputController.getSnapshot()).toMatchObject({ owner: 'stream', uiCapturing: false })

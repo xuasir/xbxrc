@@ -448,6 +448,7 @@ export class StatsService {
         rendererDuplicateDrawCount: renderer?.resources.duplicateDrawCount,
         rendererGpuErrorChecks: renderer?.resources.gpuErrorChecks,
         rendererTiming: renderer?.resources.timing,
+        rendererBurstDropCount: renderer?.resources.burstDropCount,
         rendererGpuTiming: renderer?.resources.gpuTiming,
         renderActualOutputWidth: renderer?.resources.outputWidth,
         renderActualOutputHeight: renderer?.resources.outputHeight,

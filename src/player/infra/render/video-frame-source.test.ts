@@ -69,6 +69,52 @@ function counterHarness(initialFrames = 0) {
 }
 
 describe('shared video frame callback', () => {
+  it('renews the external Render Worker watchdog from each native callback', () => {
+    vi.useFakeTimers()
+    vi.setSystemTime(0)
+    vi.spyOn(performance, 'now').mockImplementation(() => Date.now())
+    const h = counterHarness()
+    const release = h.source.retainExternalDecodedRenderer()
+    let fallbackRequests = 0
+    for (let frame = 1; frame <= 60; frame++) {
+      vi.advanceTimersByTime(16)
+      fallbackRequests += h.rafs.size
+      h.supply(frame)
+      h.native(Date.now(), frame)
+    }
+    expect(fallbackRequests).toBe(0)
+    expect(h.source.snapshotResources()).toMatchObject({ nativeCallbackCount: 60, polledFrameCount: 0, animationCallbacks: 0 })
+    release()
+    h.cancel()
+    expect(vi.getTimerCount()).toBe(0)
+  })
+
+  it('polls after a real external native callback stall and stops polling on recovery', () => {
+    vi.useFakeTimers()
+    vi.setSystemTime(0)
+    vi.spyOn(performance, 'now').mockImplementation(() => Date.now())
+    const h = counterHarness()
+    const release = h.source.retainExternalDecodedRenderer()
+    for (let frame = 1; frame <= 10; frame++) {
+      vi.advanceTimersByTime(20)
+      h.supply(frame)
+      h.native(Date.now(), frame)
+    }
+    vi.advanceTimersByTime(249)
+    expect(h.rafs.size).toBe(0)
+    vi.advanceTimersByTime(51)
+    expect(h.rafs.size).toBe(1)
+    h.supply(11)
+    h.poll(Date.now())
+    expect(h.observed.at(-1)).toMatchObject({ trackingSource: 'animationFrame', newFrame: true })
+    h.native(Date.now(), 11)
+    expect(h.rafs.size).toBe(0)
+    expect(h.observed.at(-1)).toMatchObject({ trackingSource: 'videoFrameCallback', newFrame: false })
+    release()
+    h.cancel()
+    expect(vi.getTimerCount()).toBe(0)
+  })
+
   it('keeps routine diagnostics on frame metadata and collects pixels only after an explicit request', async () => {
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
     const h = counterHarness(1)

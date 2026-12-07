@@ -1,0 +1,22 @@
+{
+  "status": "PASS",
+  "originalRows": 1316,
+  "feedbackRows": 222,
+  "feedbackFrames": 11363,
+  "manifestRows": 225,
+  "sourceFpsClockChanges": 53,
+  "fallbackObservations": 2,
+  "formulaAndHashes": "PASS",
+  "sourceEdits": 0,
+  "existingAnalyzerResults": "reused",
+  "temporaryPathsCreated": [],
+  "cleanup": {
+    "processesFinished": true,
+    "temporaryPathsRemoved": [],
+    "retained": [
+      "original ZIP/gzip",
+      "report/facts/recompute method"
+    ],
+    "diskAvailableBytes": 42598400000
+  }
+}

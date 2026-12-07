@@ -1,0 +1,890 @@
+{
+  "status": "PASS",
+  "qualification": "historical bytes through actual producer; per-frame timing and added clocks are explicit mechanism models; physical playback remains pending",
+  "originals": [
+    {
+      "id": "1796570346986",
+      "archivedGzipSha256": "f3f4e386a9937a97883ff6a1dbc2085065f4df870c0c63cae3da853ceada20e6",
+      "rows": 155
+    },
+    {
+      "id": "1796571320277",
+      "archivedGzipSha256": "cebf9bdd79ec177d8c22027e9e9988ceddb1a22e99c6be527c1b1c8267bd3c11",
+      "rows": 688
+    },
+    {
+      "id": "1796571464503",
+      "archivedGzipSha256": "9a56d3bbf62e451e5b21e2e1e5b12eecd3f7bdf6e1d54a2213787162c17bd4a7",
+      "rows": 125
+    },
+    {
+      "id": "1796571929237",
+      "archivedGzipSha256": "8b349ae2030458b9c92c8dac34bcfd8368b980aa596792dd111e3b612f672311",
+      "rows": 145
+    },
+    {
+      "id": "1796572335639",
+      "archivedGzipSha256": "2e208f73bf28710d73a97e49456968146ba6ecfa37ba33d3e26732b936860b5a",
+      "rows": 203
+    }
+  ],
+  "cases": {
+    "burst": {
+      "candidates": 12,
+      "oldAdmitted": 12,
+      "admitted": 2,
+      "resumedImmediately": true,
+      "ordinaryRates": {
+        "53": 530,
+        "60": 600,
+        "90": 900,
+        "144": 1440,
+        "165": 1650
+      }
+    },
+    "mediaCatchup": {
+      "supplied": 26,
+      "submitted": 15,
+      "mediaStaleDrops": 10,
+      "burstDrops": 1,
+      "ordinaryLateFramesAccepted": 60,
+      "qualification": "relative delay released only during qualified catchup"
+    },
+    "deadline": {
+      "ageMs": 200,
+      "averageFps": 60,
+      "oldCause": "renderStable",
+      "cause": "frameDeliveryLimited",
+      "actionReason": "rendererDeadlineExceeded",
+      "fallback": false,
+      "recovered": true,
+      "staleWorkerQualified": false
+    },
+    "gpu": {
+      "uniqueSamples": 34,
+      "thresholdCrossings": 2,
+      "samples": [
+        {
+          "id": "1796570346986",
+          "seq": 40,
+          "lowerBoundMs": 0,
+          "upperBoundMs": 9.100000000093132,
+          "result": "withinBudget"
+        },
+        {
+          "id": "1796570346986",
+          "seq": 52,
+          "lowerBoundMs": 5,
+          "upperBoundMs": 13.900000000139698,
+          "result": "withinBudget"
+        },
+        {
+          "id": "1796570346986",
+          "seq": 61,
+          "lowerBoundMs": 5.800000000046566,
+          "upperBoundMs": 14.600000000093132,
+          "result": "withinBudget"
+        },
+        {
+          "id": "1796570346986",
+          "seq": 105,
+          "lowerBoundMs": 0,
+          "upperBoundMs": 10.399999999906868,
+          "result": "withinBudget"
+        },
+        {
+          "id": "1796571320277",
+          "seq": 153,
+          "lowerBoundMs": 0,
+          "upperBoundMs": 5.100000000093132,
+          "result": "withinBudget"
+        },
+        {
+          "id": "1796571320277",
+          "seq": 216,
+          "lowerBoundMs": 13.200000000186265,
+          "upperBoundMs": 30,
+          "result": "withinBudget"
+        },
+        {
+          "id": "1796571320277",
+          "seq": 251,
+          "lowerBoundMs": 5.600000000093132,
+          "upperBoundMs": 14.399999999906868,
+          "result": "withinBudget"
+        },
+        {
+          "id": "1796571320277",
+          "seq": 304,
+          "lowerBoundMs": 4.2000000001862645,
+          "upperBoundMs": 12.899999999906868,
+          "result": "withinBudget"
+        },
+        {
+          "id": "1796571320277",
+          "seq": 317,
+          "lowerBoundMs": 4.5,
+          "upperBoundMs": 13.300000000279397,
+          "result": "withinBudget"
+        },
+        {
+          "id": "1796571320277",
+          "seq": 347,
+          "lowerBoundMs": 12.799999999813735,
+          "upperBoundMs": 29.199999999720603,
+          "result": "withinBudget"
+        },
+        {
+          "id": "1796571320277",
+          "seq": 463,
+          "lowerBoundMs": 14.800000000279397,
+          "upperBoundMs": 31.300000000279397,
+          "result": "withinBudget"
+        },
+        {
+          "id": "1796571320277",
+          "seq": 486,
+          "lowerBoundMs": 0,
+          "upperBoundMs": 4.699999999720603,
+          "result": "withinBudget"
+        },
+        {
+          "id": "1796571320277",
+          "seq": 507,
+          "lowerBoundMs": 0,
+          "upperBoundMs": 5.5,
+          "result": "withinBudget"
+        },
+        {
+          "id": "1796571320277",
+          "seq": 580,
+          "lowerBoundMs": 0,
+          "upperBoundMs": 4.5,
+          "result": "withinBudget"
+        },
+        {
+          "id": "1796571320277",
+          "seq": 608,
+          "lowerBoundMs": 4.5,
+          "upperBoundMs": 13.600000000093132,
+          "result": "withinBudget"
+        },
+        {
+          "id": "1796571320277",
+          "seq": 630,
+          "lowerBoundMs": 14.399999999906868,
+          "upperBoundMs": 32.1999999997206,
+          "result": "withinBudget"
+        },
+        {
+          "id": "1796571320277",
+          "seq": 658,
+          "lowerBoundMs": 4.2999999998137355,
+          "upperBoundMs": 12.699999999720603,
+          "result": "withinBudget"
+        },
+        {
+          "id": "1796571320277",
+          "seq": 681,
+          "lowerBoundMs": 0,
+          "upperBoundMs": 5.7000000001862645,
+          "result": "withinBudget"
+        },
+        {
+          "id": "1796571464503",
+          "seq": 32,
+          "lowerBoundMs": 14.299999999813735,
+          "upperBoundMs": 31.199999999720603,
+          "result": "withinBudget"
+        },
+        {
+          "id": "1796571464503",
+          "seq": 42,
+          "lowerBoundMs": 0,
+          "upperBoundMs": 6.699999999720603,
+          "result": "withinBudget"
+        },
+        {
+          "id": "1796571464503",
+          "seq": 54,
+          "lowerBoundMs": 5.2000000001862645,
+          "upperBoundMs": 14.200000000186265,
+          "result": "withinBudget"
+        },
+        {
+          "id": "1796571464503",
+          "seq": 76,
+          "lowerBoundMs": 30.299999999813735,
+          "upperBoundMs": 62.5,
+          "result": "gpuCompletionLimited"
+        },
+        {
+          "id": "1796571464503",
+          "seq": 104,
+          "lowerBoundMs": 13.599999999627473,
+          "upperBoundMs": 30.09999999962747,
+          "result": "withinBudget"
+        },
+        {
+          "id": "1796571929237",
+          "seq": 51,
+          "lowerBoundMs": 4.5,
+          "upperBoundMs": 12.799999999813735,
+          "result": "withinBudget"
+        },
+        {
+          "id": "1796571929237",
+          "seq": 63,
+          "lowerBoundMs": 0,
+          "upperBoundMs": 5,
+          "result": "withinBudget"
+        },
+        {
+          "id": "1796571929237",
+          "seq": 74,
+          "lowerBoundMs": 0,
+          "upperBoundMs": 4.2999999998137355,
+          "result": "withinBudget"
+        },
+        {
+          "id": "1796571929237",
+          "seq": 92,
+          "lowerBoundMs": 0,
+          "upperBoundMs": 4.600000000093132,
+          "result": "withinBudget"
+        },
+        {
+          "id": "1796571929237",
+          "seq": 111,
+          "lowerBoundMs": 0,
+          "upperBoundMs": 4.899999999906868,
+          "result": "withinBudget"
+        },
+        {
+          "id": "1796571929237",
+          "seq": 132,
+          "lowerBoundMs": 14,
+          "upperBoundMs": 31.5,
+          "result": "withinBudget"
+        },
+        {
+          "id": "1796571929237",
+          "seq": 141,
+          "lowerBoundMs": 0,
+          "upperBoundMs": 5.400000000372529,
+          "result": "withinBudget"
+        },
+        {
+          "id": "1796572335639",
+          "seq": 46,
+          "lowerBoundMs": 4.199999999254942,
+          "upperBoundMs": 13.699999999254942,
+          "result": "withinBudget"
+        },
+        {
+          "id": "1796572335639",
+          "seq": 75,
+          "lowerBoundMs": 0,
+          "upperBoundMs": 5.8999999994412065,
+          "result": "withinBudget"
+        },
+        {
+          "id": "1796572335639",
+          "seq": 151,
+          "lowerBoundMs": 29.899999999441206,
+          "upperBoundMs": 62.59999999962747,
+          "result": "gpuCompletionLimited"
+        },
+        {
+          "id": "1796572335639",
+          "seq": 202,
+          "lowerBoundMs": 0,
+          "upperBoundMs": 5.3999999994412065,
+          "result": "withinBudget"
+        }
+      ],
+      "qualification": "completed historical fences evaluated with fresh synthetic stats clocks; alert counterfactual"
+    },
+    "production": {
+      "historicalSupplyRecords": 90,
+      "maxSupplyWriterRowBytes": 1968,
+      "compactSupplyRecords": 51,
+      "supplyRows": [
+        {
+          "id": "1796570346986",
+          "seq": 2,
+          "bytes": 1953,
+          "projection": "full"
+        },
+        {
+          "id": "1796570346986",
+          "seq": 5,
+          "bytes": 1948,
+          "projection": "full"
+        },
+        {
+          "id": "1796570346986",
+          "seq": 9,
+          "bytes": 1950,
+          "projection": "full"
+        },
+        {
+          "id": "1796570346986",
+          "seq": 12,
+          "bytes": 1957,
+          "projection": "full"
+        },
+        {
+          "id": "1796570346986",
+          "seq": 51,
+          "bytes": 1776,
+          "projection": "compact"
+        },
+        {
+          "id": "1796570346986",
+          "seq": 73,
+          "bytes": 1790,
+          "projection": "compact"
+        },
+        {
+          "id": "1796570346986",
+          "seq": 104,
+          "bytes": 1789,
+          "projection": "compact"
+        },
+        {
+          "id": "1796570346986",
+          "seq": 123,
+          "bytes": 1963,
+          "projection": "full"
+        },
+        {
+          "id": "1796570346986",
+          "seq": 141,
+          "bytes": 1961,
+          "projection": "full"
+        },
+        {
+          "id": "1796571320277",
+          "seq": 1,
+          "bytes": 1792,
+          "projection": "compact"
+        },
+        {
+          "id": "1796571320277",
+          "seq": 4,
+          "bytes": 1794,
+          "projection": "compact"
+        },
+        {
+          "id": "1796571320277",
+          "seq": 9,
+          "bytes": 1795,
+          "projection": "compact"
+        },
+        {
+          "id": "1796571320277",
+          "seq": 15,
+          "bytes": 1794,
+          "projection": "compact"
+        },
+        {
+          "id": "1796571320277",
+          "seq": 23,
+          "bytes": 1795,
+          "projection": "compact"
+        },
+        {
+          "id": "1796571320277",
+          "seq": 35,
+          "bytes": 1808,
+          "projection": "compact"
+        },
+        {
+          "id": "1796571320277",
+          "seq": 52,
+          "bytes": 1793,
+          "projection": "compact"
+        },
+        {
+          "id": "1796571320277",
+          "seq": 62,
+          "bytes": 1781,
+          "projection": "compact"
+        },
+        {
+          "id": "1796571320277",
+          "seq": 76,
+          "bytes": 1788,
+          "projection": "compact"
+        },
+        {
+          "id": "1796571320277",
+          "seq": 89,
+          "bytes": 1787,
+          "projection": "compact"
+        },
+        {
+          "id": "1796571320277",
+          "seq": 98,
+          "bytes": 1787,
+          "projection": "compact"
+        },
+        {
+          "id": "1796571320277",
+          "seq": 112,
+          "bytes": 1953,
+          "projection": "full"
+        },
+        {
+          "id": "1796571320277",
+          "seq": 121,
+          "bytes": 1794,
+          "projection": "compact"
+        },
+        {
+          "id": "1796571320277",
+          "seq": 130,
+          "bytes": 1794,
+          "projection": "compact"
+        },
+        {
+          "id": "1796571320277",
+          "seq": 143,
+          "bytes": 1967,
+          "projection": "full"
+        },
+        {
+          "id": "1796571320277",
+          "seq": 157,
+          "bytes": 1960,
+          "projection": "full"
+        },
+        {
+          "id": "1796571320277",
+          "seq": 166,
+          "bytes": 1956,
+          "projection": "full"
+        },
+        {
+          "id": "1796571320277",
+          "seq": 176,
+          "bytes": 1939,
+          "projection": "full"
+        },
+        {
+          "id": "1796571320277",
+          "seq": 189,
+          "bytes": 1956,
+          "projection": "full"
+        },
+        {
+          "id": "1796571320277",
+          "seq": 198,
+          "bytes": 1943,
+          "projection": "full"
+        },
+        {
+          "id": "1796571320277",
+          "seq": 211,
+          "bytes": 1781,
+          "projection": "compact"
+        },
+        {
+          "id": "1796571320277",
+          "seq": 221,
+          "bytes": 1793,
+          "projection": "compact"
+        },
+        {
+          "id": "1796571320277",
+          "seq": 236,
+          "bytes": 1796,
+          "projection": "compact"
+        },
+        {
+          "id": "1796571320277",
+          "seq": 245,
+          "bytes": 1963,
+          "projection": "full"
+        },
+        {
+          "id": "1796571320277",
+          "seq": 257,
+          "bytes": 1787,
+          "projection": "compact"
+        },
+        {
+          "id": "1796571320277",
+          "seq": 270,
+          "bytes": 1793,
+          "projection": "compact"
+        },
+        {
+          "id": "1796571320277",
+          "seq": 282,
+          "bytes": 1803,
+          "projection": "compact"
+        },
+        {
+          "id": "1796571320277",
+          "seq": 290,
+          "bytes": 1784,
+          "projection": "compact"
+        },
+        {
+          "id": "1796571320277",
+          "seq": 303,
+          "bytes": 1792,
+          "projection": "compact"
+        },
+        {
+          "id": "1796571320277",
+          "seq": 346,
+          "bytes": 1790,
+          "projection": "compact"
+        },
+        {
+          "id": "1796571320277",
+          "seq": 369,
+          "bytes": 1795,
+          "projection": "compact"
+        },
+        {
+          "id": "1796571320277",
+          "seq": 398,
+          "bytes": 1789,
+          "projection": "compact"
+        },
+        {
+          "id": "1796571320277",
+          "seq": 423,
+          "bytes": 1788,
+          "projection": "compact"
+        },
+        {
+          "id": "1796571320277",
+          "seq": 440,
+          "bytes": 1782,
+          "projection": "compact"
+        },
+        {
+          "id": "1796571320277",
+          "seq": 453,
+          "bytes": 1791,
+          "projection": "compact"
+        },
+        {
+          "id": "1796571320277",
+          "seq": 468,
+          "bytes": 1784,
+          "projection": "compact"
+        },
+        {
+          "id": "1796571320277",
+          "seq": 477,
+          "bytes": 1795,
+          "projection": "compact"
+        },
+        {
+          "id": "1796571320277",
+          "seq": 491,
+          "bytes": 1791,
+          "projection": "compact"
+        },
+        {
+          "id": "1796571320277",
+          "seq": 502,
+          "bytes": 1790,
+          "projection": "compact"
+        },
+        {
+          "id": "1796571320277",
+          "seq": 516,
+          "bytes": 1955,
+          "projection": "full"
+        },
+        {
+          "id": "1796571320277",
+          "seq": 525,
+          "bytes": 1968,
+          "projection": "full"
+        },
+        {
+          "id": "1796571320277",
+          "seq": 535,
+          "bytes": 1793,
+          "projection": "compact"
+        },
+        {
+          "id": "1796571320277",
+          "seq": 544,
+          "bytes": 1786,
+          "projection": "compact"
+        },
+        {
+          "id": "1796571320277",
+          "seq": 557,
+          "bytes": 1788,
+          "projection": "compact"
+        },
+        {
+          "id": "1796571320277",
+          "seq": 570,
+          "bytes": 1960,
+          "projection": "full"
+        },
+        {
+          "id": "1796571320277",
+          "seq": 579,
+          "bytes": 1957,
+          "projection": "full"
+        },
+        {
+          "id": "1796571320277",
+          "seq": 593,
+          "bytes": 1790,
+          "projection": "compact"
+        },
+        {
+          "id": "1796571320277",
+          "seq": 607,
+          "bytes": 1965,
+          "projection": "full"
+        },
+        {
+          "id": "1796571320277",
+          "seq": 624,
+          "bytes": 1781,
+          "projection": "compact"
+        },
+        {
+          "id": "1796571320277",
+          "seq": 639,
+          "bytes": 1787,
+          "projection": "compact"
+        },
+        {
+          "id": "1796571320277",
+          "seq": 653,
+          "bytes": 1785,
+          "projection": "compact"
+        },
+        {
+          "id": "1796571320277",
+          "seq": 663,
+          "bytes": 1787,
+          "projection": "compact"
+        },
+        {
+          "id": "1796571320277",
+          "seq": 680,
+          "bytes": 1786,
+          "projection": "compact"
+        },
+        {
+          "id": "1796571464503",
+          "seq": 7,
+          "bytes": 1436,
+          "projection": "full"
+        },
+        {
+          "id": "1796571464503",
+          "seq": 31,
+          "bytes": 1955,
+          "projection": "full"
+        },
+        {
+          "id": "1796571464503",
+          "seq": 66,
+          "bytes": 1943,
+          "projection": "full"
+        },
+        {
+          "id": "1796571464503",
+          "seq": 85,
+          "bytes": 1951,
+          "projection": "full"
+        },
+        {
+          "id": "1796571464503",
+          "seq": 103,
+          "bytes": 1934,
+          "projection": "full"
+        },
+        {
+          "id": "1796571464503",
+          "seq": 121,
+          "bytes": 1948,
+          "projection": "full"
+        },
+        {
+          "id": "1796571929237",
+          "seq": 4,
+          "bytes": 1801,
+          "projection": "compact"
+        },
+        {
+          "id": "1796571929237",
+          "seq": 8,
+          "bytes": 1789,
+          "projection": "compact"
+        },
+        {
+          "id": "1796571929237",
+          "seq": 36,
+          "bytes": 1953,
+          "projection": "full"
+        },
+        {
+          "id": "1796571929237",
+          "seq": 73,
+          "bytes": 1953,
+          "projection": "full"
+        },
+        {
+          "id": "1796571929237",
+          "seq": 102,
+          "bytes": 1791,
+          "projection": "compact"
+        },
+        {
+          "id": "1796571929237",
+          "seq": 122,
+          "bytes": 1962,
+          "projection": "full"
+        },
+        {
+          "id": "1796572335639",
+          "seq": 3,
+          "bytes": 1952,
+          "projection": "full"
+        },
+        {
+          "id": "1796572335639",
+          "seq": 7,
+          "bytes": 1947,
+          "projection": "full"
+        },
+        {
+          "id": "1796572335639",
+          "seq": 11,
+          "bytes": 1952,
+          "projection": "full"
+        },
+        {
+          "id": "1796572335639",
+          "seq": 14,
+          "bytes": 1790,
+          "projection": "compact"
+        },
+        {
+          "id": "1796572335639",
+          "seq": 56,
+          "bytes": 1951,
+          "projection": "full"
+        },
+        {
+          "id": "1796572335639",
+          "seq": 85,
+          "bytes": 1949,
+          "projection": "full"
+        },
+        {
+          "id": "1796572335639",
+          "seq": 103,
+          "bytes": 1951,
+          "projection": "full"
+        },
+        {
+          "id": "1796572335639",
+          "seq": 129,
+          "bytes": 1963,
+          "projection": "full"
+        },
+        {
+          "id": "1796572335639",
+          "seq": 138,
+          "bytes": 1787,
+          "projection": "compact"
+        },
+        {
+          "id": "1796572335639",
+          "seq": 142,
+          "bytes": 1959,
+          "projection": "full"
+        },
+        {
+          "id": "1796572335639",
+          "seq": 145,
+          "bytes": 1783,
+          "projection": "compact"
+        },
+        {
+          "id": "1796572335639",
+          "seq": 148,
+          "bytes": 1787,
+          "projection": "compact"
+        },
+        {
+          "id": "1796572335639",
+          "seq": 161,
+          "bytes": 1801,
+          "projection": "compact"
+        },
+        {
+          "id": "1796572335639",
+          "seq": 177,
+          "bytes": 1956,
+          "projection": "full"
+        },
+        {
+          "id": "1796572335639",
+          "seq": 186,
+          "bytes": 1963,
+          "projection": "full"
+        },
+        {
+          "id": "1796572335639",
+          "seq": 197,
+          "bytes": 1966,
+          "projection": "full"
+        }
+      ],
+      "fullMatureHealthPayloadBytes": 5665,
+      "compactMatureHealthWriterRowBytes": 3871,
+      "sectionsRetained": [
+        "network",
+        "recovery",
+        "frameSupply",
+        "renderer",
+        "audio",
+        "coverage",
+        "trace"
+      ]
+    },
+    "historicalQualification": {
+      "mediaSamples": 287,
+      "exactSubmitAgeClocks": 0,
+      "deviceDeadlineRetroactiveVerdict": "INSUFFICIENT_EVIDENCE"
+    }
+  },
+  "sourceSha256": {
+    "src/player/infra/render/frame-pacer.ts": "e45e58ef482997b86f01faed8fae8befa755f923a7cccdcccc2489040a4867ca",
+    "src/player/infra/render/decoded-frame-observer.ts": "d19733bcf35497f081ed4fbb016e867018159f98d79ca3ca44116dc75f96b3e9",
+    "src/shared/latency-window.ts": "cd3b5e6496fc1225685c7abd6fc1de5be93747c1e70b34835b4e3ce81dde4886",
+    "src/player/infra/render/decoded-frame-clock.ts": "b22076b04c79ca5e91be00652dca46f247718052486fb05ab4520ff02382a1ad",
+    "src/player/infra/render/frame-delivery-budget.ts": "08c17ce1d54520c198ec4ed6dba6023c44b68cf6a38fe7bc8a90148841f97996",
+    "src/player/infra/render/frame-media-age.ts": "6f3649d1296e2224839bfe9e158974f61e74e43e21bdd6dd4afb8221179861f6",
+    "src/player/infra/render/frame-supply-diagnostics.ts": "b9487f7226dac8a63bc029ac63ab8e0f3e0eade4e75130a3f2e2bba96c9caa7a",
+    "src/streaming/runtime/browser-render-health.ts": "d80cc59bffb3883e4ff2d940cad8c4c475818d299554b008dc00b0756452d302",
+    "src/streaming/runtime/browser-policy-evidence.ts": "c014e57be44145b935edb5f16fefb109b2058f5b76d28dd74ab15b6426f0abae",
+    "src/streaming/runtime/browser-render-deadline.ts": "f8a0541b23b15f0fae7c3c078b0eef4d07c7a568a04e1808ba37467a97270658",
+    "src/streaming/runtime/browser-runtime-profile.ts": "b45a2c6f601a1cc0d8d4239831996d05ed6a794e636e638066e5bb7011149bd3",
+    "src/streaming/runtime/browser-runtime-trace.ts": "ebf501d582e5c4d366814e4eff1e481ee6c1db7760f9a95e6eb12eb1a7acd076",
+    "src/shared/diagnostics/production-health-budget.ts": "8e32a7e71f3096330bee44b380ae3b9b99958d9f3f06ebbdd6712e77d53529c0",
+    "src/shared/diagnostics/production-trace-contract.ts": "591e2078eb2959b29df06d2ae2b9d44858e77608f808db5cadc8f62081a2991b",
+    "src/shared/diagnostics/production-trace-contract.json": "8559ba0e13b4972c32e4fae57e77424501f6c06f09109cd3b366858303b1d416",
+    "src/shared/diagnostics/runtime-trace-transport.ts": "42b3c76653b469fed54d7bdeb0a77de8602c2f529c950881dbd92281e61c712d"
+  }
+}

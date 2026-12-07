@@ -122,6 +122,10 @@ impl WriterHandle {
         let path = Arc::new(Mutex::new(None));
         let progress = Arc::new(Mutex::new(WriterProgress::default()));
         let mut writer = TraceWriter {
+            sessions: super::session_records::SessionFiles::new(
+                root.clone(),
+                trace_run_id.clone(),
+            )?,
             records: super::diagnostic_records::RecordFiles::new(
                 root.clone(),
                 trace_run_id.clone(),
@@ -261,6 +265,13 @@ impl WriterHandle {
         self.path.lock().ok().and_then(|path| path.clone())
     }
 
+    pub fn session_records(&self) -> Vec<super::session_records::SessionRecord> {
+        self.progress
+            .lock()
+            .map(|value| value.sessions.clone())
+            .unwrap_or_default()
+    }
+
     #[cfg(test)]
     pub fn usage(&self) -> super::runtime_state::QueueUsage {
         self.queue.snapshot()
@@ -279,6 +290,7 @@ impl Drop for WriterHandle {
 }
 
 struct TraceWriter {
+    sessions: super::session_records::SessionFiles,
     records: super::diagnostic_records::RecordFiles,
     root: PathBuf,
     trace_run_id: String,
@@ -403,15 +415,18 @@ impl TraceWriter {
             }
             WriterCommand::Sync(evidence, done) => {
                 self.emit_notice(true);
-                let _ = done.send(if evidence {
+                let result = if evidence {
                     self.flush_checkpoint("sync")
                 } else {
                     self.flush()
-                });
+                }
+                .and_then(|_| self.sessions.flush(true));
+                let _ = done.send(result);
             }
             WriterCommand::Shutdown => {
                 self.emit_notice(true);
                 let _ = self.flush_checkpoint("shutdown");
+                let _ = self.sessions.interrupt();
                 return false;
             }
         }
@@ -421,6 +436,7 @@ impl TraceWriter {
     fn configure(&mut self, config: OutputConfig, reason: &str) -> io::Result<()> {
         if config.profile == RuntimeTraceProfile::Off {
             self.flush_checkpoint("traceConfigChanged")?;
+            self.sessions.interrupt()?;
             self.file = None;
             self.config = Some(config);
             self.bytes_written = 0;
@@ -552,6 +568,12 @@ impl TraceWriter {
         if self.records.append(bytes, self.sequence).is_err() {
             self.drops.note(TraceImportance::Essential, DropReason::Io);
         }
+        if self.sessions.append(bytes, self.sequence).is_err() {
+            self.drops.note(TraceImportance::Essential, DropReason::Io);
+            if let Ok(mut progress) = self.progress.lock() {
+                progress.io_failures += 1;
+            }
+        }
         Ok(())
     }
 
@@ -572,8 +594,10 @@ impl TraceWriter {
             .file
             .as_mut()
             .map_or(Ok(()), |file| file.flush())
-            .and_then(|_| self.records.flush());
+            .and_then(|_| self.records.flush())
+            .and_then(|_| self.sessions.flush(false));
         if let Ok(mut progress) = self.progress.lock() {
+            progress.sessions = self.sessions.records();
             if result.is_ok() {
                 progress.flushed_sequence = self.sequence;
             } else {
