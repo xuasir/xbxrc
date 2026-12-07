@@ -1,0 +1,16 @@
+{
+  "temporaryRoot": "/private/tmp/xbxrc-windows-ci-20261207-q_po8rg1",
+  "removedPaths": [
+    "/private/tmp/xbxrc-windows-ci-20261207-q_po8rg1",
+    "/private/tmp/xbxrc-windows-ci-root-20261207.txt"
+  ],
+  "removedFileCount": 465,
+  "releasedAllocatedBytes": 40497152,
+  "remainingAvailableBytes": 26173440000,
+  "cleanupVerified": true,
+  "retained": [
+    "dev-docs/validation/2026-12-07-windows-ci-zip-backend",
+    "target/browser shared development cache"
+  ],
+  "processStatus": "all task download/build/test command sessions completed before cleanup"
+}

@@ -1,0 +1,6 @@
+zlib-rs v0.6.9
+└── flate2 v1.1.9
+    └── zip v4.6.1
+        ├── tauri-plugin-updater v2.10.1
+        │   └── xbxrc v0.1.0 (/Users/guo.xu/Documents/code/games/xbxrc/src-tauri)
+        └── xbxrc v0.1.0 (/Users/guo.xu/Documents/code/games/xbxrc/src-tauri)

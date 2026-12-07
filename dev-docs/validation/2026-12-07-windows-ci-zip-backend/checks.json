@@ -1,0 +1,58 @@
+{
+  "checks": [
+    {
+      "name": "isolated original ZIP feature reproduction",
+      "result": "expected-failure",
+      "exitCode": 101,
+      "error": "No compression backend selected"
+    },
+    {
+      "name": "Windows MSVC isolated compression dependency compile",
+      "command": "cargo check --locked --offline --target x86_64-pc-windows-msvc --manifest-path <temporary>/compression-smoke/Cargo.toml",
+      "result": "pass",
+      "exitCode": 0
+    },
+    {
+      "name": "isolated ZIP Deflate level-1 compression and decompression",
+      "command": "cargo run --offline --manifest-path <temporary>/compression-smoke/Cargo.toml",
+      "result": "pass",
+      "exitCode": 0,
+      "sourceBytes": 4200,
+      "byteEquality": true
+    },
+    {
+      "name": "existing application diagnostic export tests",
+      "command": "cargo test -p xbxrc --lib --locked --offline diagnostic_export",
+      "result": "pass",
+      "exitCode": 0,
+      "passed": 6,
+      "failed": 0
+    },
+    {
+      "name": "both runtime dependency trees",
+      "command": "cargo tree --locked --offline -p xbxrc --target <platform> -e normal -i zlib-rs",
+      "targets": [
+        "x86_64-pc-windows-msvc",
+        "aarch64-apple-darwin"
+      ],
+      "result": "pass",
+      "exitCode": 0
+    },
+    {
+      "name": "Rust format",
+      "command": "cargo fmt --all",
+      "result": "pass",
+      "exitCode": 0
+    },
+    {
+      "name": "final whitespace diff check",
+      "command": "git diff --check",
+      "result": "pass",
+      "exitCode": 0
+    }
+  ],
+  "zipVersion": "4.6.1",
+  "flate2Version": "1.1.9",
+  "explicitBackend": "zlib-rs 0.6.9",
+  "remoteWindowsFullBuild": "pending release/test CI"
+}

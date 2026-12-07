@@ -1,0 +1,96 @@
+{
+  "run": {
+    "id": 47774474967,
+    "run_number": 53,
+    "head_branch": "release/test",
+    "head_sha": "7a12e7d7b92174efee532dfa603539a8d86c9739",
+    "created_at": "2026-12-07T07:45:48Z",
+    "html_url": "https://github.com/xuasir/xbxrc/actions/runs/47774474967",
+    "conclusion": "failure"
+  },
+  "createdAtShanghai": "2026-12-07T15:45:48+08:00",
+  "jobs": [
+    {
+      "id": 146478346054,
+      "name": "build / browser-windows-x86_64",
+      "conclusion": "failure",
+      "html_url": "https://github.com/xuasir/xbxrc/actions/runs/47774474967/job/146478346054",
+      "steps": [
+        {
+          "number": 12,
+          "name": "Validate frontend and release contracts",
+          "conclusion": "success"
+        },
+        {
+          "number": 14,
+          "name": "Validate lifecycle and Rust contracts",
+          "conclusion": "failure"
+        },
+        {
+          "number": 16,
+          "name": "Build signed release artifacts",
+          "conclusion": "skipped"
+        },
+        {
+          "number": 17,
+          "name": "Verify package identity and dependency closure",
+          "conclusion": "skipped"
+        },
+        {
+          "number": 19,
+          "name": "Upload release assets",
+          "conclusion": "skipped"
+        }
+      ]
+    },
+    {
+      "id": 146478346319,
+      "name": "build / browser-macos-aarch64",
+      "conclusion": "success",
+      "html_url": "https://github.com/xuasir/xbxrc/actions/runs/47774474967/job/146478346319",
+      "steps": [
+        {
+          "number": 12,
+          "name": "Validate frontend and release contracts",
+          "conclusion": "success"
+        },
+        {
+          "number": 14,
+          "name": "Validate lifecycle and Rust contracts",
+          "conclusion": "success"
+        },
+        {
+          "number": 16,
+          "name": "Build signed release artifacts",
+          "conclusion": "success"
+        },
+        {
+          "number": 17,
+          "name": "Verify package identity and dependency closure",
+          "conclusion": "success"
+        },
+        {
+          "number": 19,
+          "name": "Upload release assets",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "id": 146482622168,
+      "name": "publish",
+      "conclusion": "skipped",
+      "html_url": "https://github.com/xuasir/xbxrc/actions/runs/47774474967/job/146482622168",
+      "steps": []
+    }
+  ],
+  "firstError": "flate2 v1.1.9: No compression backend selected",
+  "baselineReproduction": {
+    "command": "cargo check --offline --manifest-path <temporary>/compression-smoke/Cargo.toml",
+    "exitCode": 101,
+    "zipFeatures": [
+      "deflate-flate2"
+    ],
+    "firstError": "No compression backend selected"
+  }
+}

@@ -1,0 +1,13 @@
+2026-12-07T07:50:48.1549835Z error: No compression backend selected; enable one of `zlib`, `zlib-ng`, `zlib-rs`, or the default `rust_backend` feature.
+2026-12-07T07:50:48.1582710Z   --> C:\Users\runneradmin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\flate2-1.1.9\src\ffi\mod.rs:82:1
+2026-12-07T07:50:48.1598431Z    |
+2026-12-07T07:50:48.1600307Z 82 | compile_error!("No compression backend selected; enable one of `zlib`, `zlib-ng`, `zlib-rs`, or the default `rust_backend` feature.");
+2026-12-07T07:50:48.1648364Z    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-07T07:50:48.1685640Z 
+2026-12-07T07:50:48.1765483Z error[E0432]: unresolved import `crc32fast`
+2026-12-07T07:50:48.1770275Z   --> C:\Users\runneradmin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\flate2-1.1.9\src\crc.rs:14:9
+2026-12-07T07:50:48.1772015Z    |
+2026-12-07T07:50:48.1774006Z 14 |     use crc32fast::Hasher;
+2026-12-07T07:50:48.1829416Z    |         ^^^^^^^^^ use of unresolved module or unlinked crate `crc32fast`
+2026-12-07T07:50:48.1830915Z    |
+2026-12-07T07:50:48.1832061Z    = help: if you wanted to use a crate named `crc32fast`, use `cargo add crc32fast` to add it to your `Cargo.toml`

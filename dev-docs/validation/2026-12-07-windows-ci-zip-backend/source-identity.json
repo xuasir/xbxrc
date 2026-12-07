@@ -1,0 +1,7 @@
+{
+  "baseCommit": "7a12e7d7b92174efee532dfa603539a8d86c9739",
+  "sha256": {
+    "src-tauri/Cargo.toml": "e5d0ad68406453eeb085ce4aa8b90284c7460407ebc51f4c972d7ce9518caf51",
+    "Cargo.lock": "25d2bc5d3dd97dca9946afa3e8bd5add2deb821070bf0852e65d59f3e91f3f24"
+  }
+}

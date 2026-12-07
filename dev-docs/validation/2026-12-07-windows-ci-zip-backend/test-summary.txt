@@ -1,0 +1,10 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3m 55s
+test mods::runtime_trace::diagnostic_export::tests::configuration_projects_only_numeric_and_boolean_product_values ... ok
+test mods::runtime_trace::diagnostic_export::tests::bulk_export_preserves_existing_destination_when_all_sources_are_missing ... ok
+test mods::runtime_trace::diagnostic_export::tests::export_projection_removes_raw_text_identities_and_paths ... ok
+test mods::runtime_trace::diagnostic_export::tests::bulk_export_keeps_previous_run_records_with_their_own_cutoff_and_identity ... ok
+test mods::runtime_trace::diagnostic_export::tests::rotated_snapshot_retains_order_range_cutoff_and_source_identity ... ok
+test mods::runtime_trace::diagnostic_export::tests::truncated_bundle_keeps_recent_ordered_rows_and_empty_selection_fails ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 210 filtered out; finished in 0.03s
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 16.61s
+Deflate level-1 ZIP round-trip passed (4200 source bytes)
