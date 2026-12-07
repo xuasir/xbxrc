@@ -1,0 +1,8 @@
+{
+  "src/player/infra/render/webgl-frame-processor.ts": "2be221b4cfe9595596a226be69771f66de19c7ff6b7ed213a20864ba1f327827",
+  "src/player/infra/render/webgl-runtime-guard.ts": "6e1f33d7ffd9d0180659c3a57d95d86c2353727dae31e5020909efd495e81384",
+  "src/player/infra/render/gpu-frame-timer.ts": "b273cc1e93ca116b7bf408ddf8d6f1caf5fa9cd2b1ca8252d63abd99e04bdfd2",
+  "src/player/infra/render/render-observation.ts": "5054aef7bac7c67472b2b94a517f1574a6439d8e86728cf7ddcf6cd95cb51d1d",
+  "src/player/infra/render/render-worker-runtime.ts": "26d131883c1b53419de054635b6ebee3f71e37f719ab2f52f9ea2760989f35a8",
+  "src/player/infra/render/render-worker-frame-source.ts": "03ceefaf1176331f26624623bfb2c87ab37717796d16d39bcf24b4f341baaed9"
+}

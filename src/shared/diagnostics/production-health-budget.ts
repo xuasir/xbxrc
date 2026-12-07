@@ -15,6 +15,18 @@ function measuredPrecision(value: unknown, key = ''): unknown {
 
 /** 成熟健康桶保留六段核心事实；重复详情由独立供给/异常/summary记录承担。 */
 export function compactProductionHealth(payload: Record<string, unknown>): Record<string, unknown> {
+  const network = { ...(payload.network as Record<string, unknown> | undefined) }
+  const arrival = network.receiveArrival as Record<string, unknown> | undefined
+  if (arrival && !Array.isArray(arrival.packetDeltas)) {
+    // 固定顺序保留未知位置null；紧凑生产桶复用v1合同，完整/异常样本保留命名字段。
+    network.receiveArrival = {
+      ...pick(arrival, ['state', 'transportSource', 'coverageMs', 'counterMs', 'resetReasons']),
+      packetDeltas: [arrival.videoPacketsDelta ?? null, arrival.audioPacketsDelta ?? null, arrival.inboundPacketsDelta ?? null],
+      byteDeltas: [arrival.inboundBytesDelta ?? null, arrival.outboundBytesDelta ?? null],
+      packetAgeMaxMs: [arrival.maxVideoPacketAgeMs ?? null, arrival.maxAudioPacketAgeMs ?? null, arrival.maxPairPacketAgeMs ?? null],
+      idleMaxMs: [arrival.maxVideoIdleMs ?? null, arrival.maxAudioIdleMs ?? null, arrival.maxInboundIdleMs ?? null],
+    }
+  }
   const frameSupply = { ...(payload.frameSupply as Record<string, unknown> | undefined) }
   delete frameSupply.windows
   delete frameSupply.totals
@@ -31,6 +43,7 @@ export function compactProductionHealth(payload: Record<string, unknown>): Recor
     ...payload,
     projection: 'compact',
     window: pick(payload.window, ['startMs', 'endMs', 'elapsedMs', 'sampleCount', 'validSampleCount', 'partial', 'resetReasons']),
+    network,
     frameSupply,
     renderer,
     trace,

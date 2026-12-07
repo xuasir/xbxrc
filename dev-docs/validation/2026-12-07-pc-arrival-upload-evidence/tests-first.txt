@@ -1,0 +1,39 @@
+
+ RUN  v4.1.4 /Users/guo.xu/Documents/code/games/xbxrc
+
+ ❯ src/player/app/stats/browser-arrival.test.ts (9 tests | 1 failed) 8ms
+     × keeps absent counters unknown, uses candidate-pair fallback and clears a counter rollback 4ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/player/app/stats/browser-arrival.test.ts > browser receive arrival evidence > keeps absent counters unknown, uses candidate-pair fallback and clears a counter rollback
+AssertionError: expected { state: 'transport-idle', …(13) } to match object { …(5) }
+(10 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+    "audioIdleMs": undefined,
+-   "audioPacketsDelta": undefined,
+    "state": "transport-idle",
+    "transportSource": "candidate-pair",
+    "videoIdleMs": 250,
+  }
+
+ ❯ src/player/app/stats/browser-arrival.test.ts:56:35
+     54|     delete b.transport
+     55|     delete b.inboundAudio!.packetsReceived
+     56|     expect(projection.observe(b)).toMatchObject({ transportSource: 'ca…
+       |                                   ^
+     57|     const c = { ...b, sampledAtMs: 1500, selectedCandidatePair: { ...b…
+     58|     expect(projection.observe(c)).toMatchObject({ state: 'unknown', re…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 6 passed (7)
+      Tests  1 failed | 169 passed (170)
+   Start at  15:09:42
+   Duration  1.35s (transform 1.11s, setup 0ms, import 1.34s, tests 1.15s, environment 2ms)
+

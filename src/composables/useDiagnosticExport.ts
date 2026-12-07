@@ -14,7 +14,11 @@ export function useDiagnosticExport() {
     failed.value = false
     try {
       const result = await saveDiagnosticBundle(params)
-      feedback.value = t(result.canceled ? 'diagnostics.saveCanceled' : 'diagnostics.saved')
+      feedback.value = result.canceled
+        ? t('diagnostics.saveCanceled')
+        : result.exportedRecords !== undefined
+          ? t(result.unavailableRecords ? 'diagnostics.savedPartial' : 'diagnostics.savedAll', { count: result.exportedRecords, unavailable: result.unavailableRecords })
+          : t('diagnostics.saved')
       return result.saved
     }
     catch {

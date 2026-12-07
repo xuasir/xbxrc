@@ -2,6 +2,7 @@ import type { RuntimeTraceRecordEventParams } from '@shared/rpc/runtimeTrace'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { inputUiTrace } from '../../navigation/core/input-trace'
+import { BrowserReceiveArrivalProjection } from '../../player/app/stats/browser-arrival'
 import { productionTraceEvents } from '../../shared/diagnostics/production-trace-contract'
 import { createRuntimeTraceTransport } from '../../shared/diagnostics/runtime-trace-transport'
 import { LatencyWindow } from '../../shared/latency-window'
@@ -75,6 +76,7 @@ describe('production trace full-path budgets', () => {
     const audioFacts = { ...facts, audioBufferRecovery: { phase: 'catchingUp', generation: 1, effect: 'degraded', reason: 'hintActive', attemptCount: 3, retryArmed: false, cooldownRemainingMs: 0 } }
     const trace = createBrowserPlaybackTrace({ enabled: () => true, now: () => at, facts: () => audioFacts, trace: () => ({ ...producer.snapshot(), backend, backendSampleAgeMs: 29000 }), write: (event, payload, options) => producer.record(event, payload, options) })
     trace.begin()
+    const arrival = new BrowserReceiveArrivalProjection()
     for (at = 0; at <= 1800000; at += 250) {
       decodedSupply.diagnostics.samples[0]!.sequence = Math.floor(at / 1000)
       const current = observation(at, { rendererTiming: timing, rendererDecodedFrameSupply: decodedSupply, rendererFrameSource: 'worker', rendererGpuTiming: { source: 'EXT_disjoint_timer_query_webgl2', state: 'ready', queryCount: 108000, disjointCount: 0, duration: distribution, completion: { source: 'webglFenceCompletionBounds', state: 'ready', fenceCount: 0, completed: 1800, timeouts: 0, insertionCpuMaxMs: 1, latest: { submittedAtMs: 1799000, insertedAtMs: 1799001, observedAtMs: 1799005, lowerBoundMs: 0, upperBoundMs: 5, polls: 1 }, upperBound: distribution } }, browserStatsWindows: { short: { sampleCount: 12, durationMs: 3000, inboundFpsAvg: 60, decodeFpsAvg: 60, videoPresentFpsAvg: 60, callbackFpsAvg: 60, rendererSubmitFpsAvg: 60, receivedCoverageMs: 3000, decodeCoverageMs: 3000, videoCoverageMs: 3000, callbackCoverageMs: 3000, rendererCoverageMs: 3000 }, long: { sampleCount: 60, durationMs: 15000, inboundFpsAvg: 60, decodeFpsAvg: 60, videoPresentFpsAvg: 60, callbackFpsAvg: 60, rendererSubmitFpsAvg: 60, receivedCoverageMs: 15000, decodeCoverageMs: 15000, videoCoverageMs: 15000, callbackCoverageMs: 15000, rendererCoverageMs: 15000 } }, maxCallbackIntervalMs: at >= 900000 ? 150 : 16.67, renderCause: 'healthy', videoPresentAgeMs: 5, rendererSubmitAgeMs: 5, renderDrawDurationMsAvg: 1, renderUploadDurationMsAvg: 0.5 })
@@ -84,6 +86,12 @@ describe('production trace full-path budgets', () => {
       current.stats.rendererBurstDropCount = Math.floor(at / 1000)
       current.stats.rendererExecution = { mode: 'worker-direct', state: 'ready', observedAtMs: at - 10, snapshotAgeMs: 10 }
       current.stats.audioPlayback = { generation: 1, observedAtMs: at, state: 'ready', route: 'direct', trackState: 'live', trackMuted: false, intentionallySilent: false, recoveryAttempts: 0 }
+      current.sample.inboundAudio = { id: 'audio', packetsReceived: Math.round(at / 20), lastPacketReceivedTimestamp: performance.timeOrigin + Math.max(0, at - 10) }
+      current.sample.inboundVideo!.lastPacketReceivedTimestamp = performance.timeOrigin + Math.max(0, at - 5)
+      current.sample.transport = { id: 'transport', selectedCandidatePairId: 'pair', packetsReceived: current.sample.inboundVideo!.packetsReceived! + Math.round(at / 20), bytesReceived: current.sample.inboundVideo!.bytesReceived! + at * 4, bytesSent: at + 10000 }
+      current.sample.selectedCandidatePair = { id: 'pair', lastPacketReceivedTimestamp: performance.timeOrigin + Math.max(0, at - 5) }
+      current.sample.receiveArrival = arrival.observe(current.sample)
+      current.stats.rendererFirstUpload = { contextEpoch: 1, sequence: 1, startedAtMs: 0, state: 'completed', texImageMs: 200, errorCheckMs: 206 }
       const start = process.hrtime.bigint()
       trace.observe(current)
       trace.tick()
@@ -108,6 +116,9 @@ describe('production trace full-path budgets', () => {
     expect(audioRows.find(row => (row.payload as any).bufferAction)?.payload).toMatchObject({ bufferAction: 'restore', bufferHintTargetMs: 4000.25, bufferHintPreviousTargetMs: 40, bufferRecoveryReason: 'audioObservationUnavailable', bufferAttemptCount: 3 })
     expect(audioRows.find(row => !(row.payload as any).bufferAction)?.payload).toMatchObject({ audioStats: { recoveryWindow: { coverageMs: 1008, sampleCount: 4, maxSampleGapMs: 253, concealedRatio: 0.0018, maxConcealedRatio: 0.0072 } } })
     expect(health.length, JSON.stringify(producer.snapshot())).toBeGreaterThanOrEqual(1800)
+    expect(rows.filter(row => row.event === 'rendererFirstUploadObserved')).toHaveLength(1)
+    expect(health.find(row => (row.payload as any).network.receiveArrival?.coverageMs === 1000)?.payload).toMatchObject({ network: { receiveArrival: { coverageMs: 1000, packetDeltas: [3000, 50, 3050], byteDeltas: [2404000, 1000], packetAgeMaxMs: [5, 10, 5] } } })
+    expect(rows.some(row => row.event === 'browserPlaybackAnomalySample' && (row.payload as any).receiveArrival)).toBe(true)
     expect(health.find(row => (row.payload as any).window.elapsedMs >= 1000)?.payload).toMatchObject({ audio: { state: 'ready', audioStats: { samplesReceivedTotal: 86400000, concealedSamplesTotal: 20000, recoveryWindow: { coverageMs: 1008, maxConcealedRatio: 0.0072 } } }, frameSupply: { rateScope: 'bucket', receivedFps: 60, decodeFps: 60, rendererSubmitFps: 60 }, renderer: { timing: { duration: { p95Ms: expect.any(Number) }, interval: { p99Ms: expect.any(Number) } } } })
     for (const row of rows) {
       const descriptor = productionTraceEvents.find(item => item.event === row.event)!

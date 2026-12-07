@@ -1,0 +1,32 @@
+{
+  "head": "bd2dda9fb52b5a276fee2843576291cee7073d96",
+  "files": {
+    "src/player/app/stats/StatsService.ts": "e2a05bbd71d7dabec1c0c240a2048ce5b3d4996d26f4301759241894564bfa8c",
+    "src/player/app/stats/browser-arrival.ts": "d6fcc2648d7b8d107bcee6c174a08ef105236d25d7031fea3c8dc761276a1080",
+    "src/player/domain/stats.ts": "d2175a110eda5f89ed131a5012e85784839abffede9b07e0e415decc1f9447a6",
+    "src/player/domain/media.ts": "1a76c84071d9acdd37fecff2d4d94a3a50c25ad3363eded3401018e107b4e078",
+    "src/player/infra/render/render-observation.ts": "45d809e3c2f66ec521ff71d85eba4617dae8b2543a5f9e0fde01ce8f93404036",
+    "src/player/infra/render/webgl-frame-processor.ts": "404397cd507244b2aa54d554d21d02493ecea421c7b339a8d3e5ea46e64597b6",
+    "src/player/infra/render/render-worker-host.ts": "40db6026a2861d99ca84694d18d851d743712f84ccaf4b4067e7f825ac915d8f",
+    "src/player/infra/render/render-worker-protocol.ts": "b79f6e50a6c047c00300e9c307de8cd8de1e6b929c67053d6758f338de700162",
+    "src/player/infra/render/render-worker-runtime.ts": "9471dd07859b8a676d3ce7c87440eee4003781c0f92b560607b7493be1b5ba8d",
+    "src/streaming/runtime/browser-playback-trace.ts": "612022bb88263a29f8e2f48409ae1c69d8797c33ccca100e8593464e23e97ccd",
+    "src/streaming/runtime/playback-health.ts": "8c12ea1f328b56bc8b7aaf45b05490feec3c0983a9c404f90ebd52012c58c7d9",
+    "src/streaming/runtime/browser-runtime.ts": "2c55e256f499e06a6f20fd2965276c4dc853da67d89cf6c1bd3c92efa2ee9e92",
+    "src/shared/diagnostics/production-health-budget.ts": "3bbf9d8baa96a928ea5df90d0a1994165acac4ca2c87029a0ab1af85091f7474",
+    "src/shared/diagnostics/production-trace-contract.json": "dfdd6b61049756d96cc3b3155c516601f6015c99173fda0879e1c607693e561c",
+    "src/shared/diagnostics/production-trace.fixture.json": "5285fecceeacd151706b308f5683354954daa8f2450773cabca140779d8d499d",
+    "src/player/app/stats/browser-arrival.test.ts": "f421e8c38a29da00154db4bb269121265647b11f564322f47395ee19a8e65a53",
+    "src/player/app/stats/StatsService.test.ts": "de7b5487b3810470d74c92be34ade9b463465347f0294af50efcdfcb3334245d",
+    "src/player/infra/render/renderer-scheduling.test.ts": "879ad6a73eb20dc13c09eac71c41d67d8731e6054d26fde10afce5ec249420f5",
+    "src/player/infra/render/render-worker-host.test.ts": "c20bef5415b0a37d84474e8c256113fb6715603ba7ababa5d381133e4e093540",
+    "src/player/infra/render/render-worker-runtime.test.ts": "98d1025d58deabac93dcd0b15ff1036f69285e07f300baf4e864f6c1c0f03c2b",
+    "src/streaming/runtime/playback-health.test.ts": "4195c1cf5fb007f5035c6b3688677a363ae629f6bda0c2dad2f68c75d1e11f25",
+    "src/streaming/runtime/browser-runtime.test.ts": "9e38c23f2859570208d234d83b5101982d95a8619312f09d93932927e0b32b74",
+    "src/streaming/runtime/production-trace-budget.test.ts": "b2681f973c8be9c6c1cf87a7cf3399ff3e07258c78e2857f73c37a018ec1035b",
+    "src/shared/diagnostics/production-trace-contract.test.ts": "98294abf9801716ecf01613d2465898a5a5ea5b27ddfc3a7f282ead8cb3cd16e",
+    "src-tauri/src/mods/runtime_trace/trace_contract.rs": "9940bb8198ab3490eaec476800d62581daf4592756edb264d17381c02853e273",
+    "src-tauri/src/mods/runtime_trace/trace_contract.test.rs": "63ba190070e6d5a2f9c6b8b0760cd06afe4a130af73a8ac9f494b5b7f9cb63ab"
+  },
+  "rawTraceSha256": "cc3b6c6a22414716c8003bf08d356d78499a5775c5a9512239b7ee30824e7c40"
+}

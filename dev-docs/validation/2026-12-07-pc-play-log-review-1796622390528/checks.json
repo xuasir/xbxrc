@@ -1,0 +1,40 @@
+{
+  "status": "PASS",
+  "validation": "JSON解析、导出逐行保真、健康序号连续、64.068秒段级门、冻结锚点、退出排空及资源归零一次最小核对",
+  "files": {
+    "README.md": {
+      "bytes": 7293,
+      "sha256": "bf6c4f2b66e004a0c39baaf02349dec54f3e5aee6f1784664dd5e4d067832dbb"
+    },
+    "production-health.json": {
+      "bytes": 44513,
+      "sha256": "0083bf7260fd273157e674d2de358c111955676d0ada98ffda311aa34ec47325"
+    },
+    "facts.json": {
+      "bytes": 57410,
+      "sha256": "c562df64d3941491494b60b9a466776c423c3b17611a42f9e7bf2c412097b3cc"
+    },
+    "export-health.json": {
+      "bytes": 44506,
+      "sha256": "47b044c0a7d5e4df7330e2aac3a636c482d667c4b014a1aeb33a9fd59e428f76"
+    },
+    "trace-summary.json": {
+      "bytes": 7506,
+      "sha256": "5549cc3a4a50099c398dda8c4bda2fe059e0e17e921f962a57a6661de5c45cd9"
+    },
+    "export.jsonl.gz": {
+      "bytes": 716060,
+      "sha256": "b1dd18975ef31fdd9422bb70562e9c043cc07e61773ec72192e31a6aefe834c0"
+    }
+  },
+  "globalHealthGate": "INSUFFICIENT_EVIDENCE",
+  "qualifiedSteadySegmentGate": "PASS",
+  "cleanup": {
+    "temporaryPathsCreated": [],
+    "temporaryFilesRemaining": 0,
+    "temporaryProcessesCreated": 0,
+    "releasedBytes": 0,
+    "retained": "本目录最终分析证据；原运行日志及会话导出",
+    "diskFreeBytes": 40960000000
+  }
+}

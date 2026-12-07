@@ -1,0 +1,108 @@
+{
+  "source": "runtime-logs/runtime-trace-1796622390528-1.jsonl",
+  "sha256": "cc3b6c6a22414716c8003bf08d356d78499a5775c5a9512239b7ee30824e7c40",
+  "timeOriginMs": 1796622391044,
+  "results": [
+    {
+      "sourceSequence": 693,
+      "sampleId": "1:57",
+      "sampledAtMs": 313058,
+      "receiveArrival": {
+        "state": "receiving",
+        "transportSource": "transport",
+        "videoPacketAgeMs": 10.0888671875,
+        "pairPacketAgeMs": 9,
+        "elapsedMs": 252,
+        "videoPacketsDelta": 511,
+        "audioPacketsDelta": 12,
+        "inboundPacketsDelta": 545,
+        "inboundBytesDelta": 586007,
+        "outboundBytesDelta": 2542,
+        "videoIdleMs": 0,
+        "audioIdleMs": 0,
+        "inboundIdleMs": 0
+      }
+    },
+    {
+      "sourceSequence": 720,
+      "sampleId": "1:58",
+      "sampledAtMs": 313310,
+      "receiveArrival": {
+        "state": "receiving",
+        "transportSource": "transport",
+        "videoPacketAgeMs": 128.385986328125,
+        "pairPacketAgeMs": 10,
+        "elapsedMs": 252,
+        "videoPacketsDelta": 8,
+        "audioPacketsDelta": 13,
+        "inboundPacketsDelta": 43,
+        "inboundBytesDelta": 7438,
+        "outboundBytesDelta": 1326,
+        "videoIdleMs": 0,
+        "audioIdleMs": 0,
+        "inboundIdleMs": 0
+      }
+    },
+    {
+      "sourceSequence": 725,
+      "sampleId": "1:59",
+      "sampledAtMs": 313561,
+      "receiveArrival": {
+        "state": "video-idle",
+        "transportSource": "transport",
+        "videoPacketAgeMs": 379.385986328125,
+        "pairPacketAgeMs": 188,
+        "elapsedMs": 251,
+        "videoPacketsDelta": 0,
+        "audioPacketsDelta": 3,
+        "inboundPacketsDelta": 7,
+        "inboundBytesDelta": 693,
+        "outboundBytesDelta": 403,
+        "videoIdleMs": 251,
+        "audioIdleMs": 0,
+        "inboundIdleMs": 0
+      }
+    },
+    {
+      "sourceSequence": 732,
+      "sampleId": "1:60",
+      "sampledAtMs": 313814,
+      "receiveArrival": {
+        "state": "transport-idle",
+        "transportSource": "transport",
+        "videoPacketAgeMs": 632.385986328125,
+        "pairPacketAgeMs": 441,
+        "elapsedMs": 253,
+        "videoPacketsDelta": 0,
+        "audioPacketsDelta": 0,
+        "inboundPacketsDelta": 0,
+        "inboundBytesDelta": 0,
+        "outboundBytesDelta": 391,
+        "videoIdleMs": 504,
+        "audioIdleMs": 253,
+        "inboundIdleMs": 253
+      }
+    },
+    {
+      "sourceSequence": 745,
+      "sampleId": "1:61",
+      "sampledAtMs": 314066,
+      "receiveArrival": {
+        "state": "receiving",
+        "transportSource": "transport",
+        "videoPacketAgeMs": 0.451904296875,
+        "pairPacketAgeMs": 0,
+        "elapsedMs": 252,
+        "videoPacketsDelta": 530,
+        "audioPacketsDelta": 34,
+        "inboundPacketsDelta": 595,
+        "inboundBytesDelta": 618251,
+        "outboundBytesDelta": 2207,
+        "videoIdleMs": 0,
+        "audioIdleMs": 0,
+        "inboundIdleMs": 0
+      }
+    }
+  ],
+  "audioLastPacketClock": "unavailable in original capture"
+}

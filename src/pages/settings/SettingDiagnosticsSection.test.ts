@@ -86,19 +86,61 @@ describe('精简诊断页面', () => {
   it('exports the latest stream while a capture and a newer automatic issue are present', async () => {
     state.diagnostics.capture = capture
     state.diagnostics.records[0] = { ...state.diagnostics.records[0]!, startedAtMs: capture.startedAtMs + 1 }
+    state.diagnostics.records.push({ id: 'latest-session', kind: 'session', traceRunId: 'run', startedAtMs: 100, endedAtMs: 200, state: 'completed', source: 'stream', count: 1, available: true, bytes: 2000 })
     mount()
     await settle()
     f.fireClick(f.find('setting.diagnostics.export'), 'mouse')
     await settle()
-    expect(calls.saveBundle).toHaveBeenCalledWith({})
+    expect(calls.saveBundle).toHaveBeenCalledWith({ sessionRecordId: 'latest-session' })
   })
-  it('selects a historical full stream explicitly while default export keeps backend selection', async () => {
+  it('selects a historical full stream explicitly', async () => {
     state.diagnostics.records.push({ id: 'session-record', kind: 'session', traceRunId: 'previous', startedAtMs: 10, endedAtMs: 20, state: 'completed', source: 'stream', count: 1, available: true, bytes: 2000 })
     mount()
     await settle()
     f.fireClick(f.find('setting.diagnostics.record.session-record'), 'mouse')
     await settle()
     expect(calls.saveBundle).toHaveBeenCalledWith({ sessionRecordId: 'session-record' })
+  })
+  it('matches the recent export to the active capture, latest issue, or current app run', async () => {
+    state.diagnostics.capture = capture
+    mount()
+    await settle()
+    f.fireClick(f.find('setting.diagnostics.export'), 'mouse')
+    await settle()
+    expect(calls.saveBundle).toHaveBeenLastCalledWith({ captureId: capture.id })
+    state.diagnostics.capture = { ...capture, state: 'completed' }
+    await vi.advanceTimersByTimeAsync(2000)
+    await settle()
+    f.fireClick(f.find('setting.diagnostics.export'), 'mouse')
+    await settle()
+    expect(calls.saveBundle).toHaveBeenLastCalledWith({ issueId: 'old-1' })
+    state.diagnostics.records = []
+    await vi.advanceTimersByTimeAsync(2000)
+    await settle()
+    f.fireClick(f.find('setting.diagnostics.export'), 'mouse')
+    await settle()
+    expect(calls.saveBundle).toHaveBeenLastCalledWith({})
+  })
+  it('exports all records once through gamepad navigation and handles a partial bundle', async () => {
+    calls.saveBundle.mockResolvedValue({ saved: true, canceled: false, exportedRecords: 2, unavailableRecords: 1 })
+    mount()
+    await settle()
+    f.mutation()
+    await settle()
+    f.focus(f.find('setting.diagnostics.exportAll'))
+    inputDispatcher.dispatch(NavigationIntent.Action)
+    await settle()
+    expect(calls.saveBundle).toHaveBeenCalledExactlyOnceWith({ allRecords: true })
+    expect(diagnosticExportBusy.value).toBe(false)
+  })
+  it('disables bulk export when all retained files are unavailable', async () => {
+    state.diagnostics.records[0]!.available = false
+    mount()
+    await settle()
+    expect(f.find('setting.diagnostics.exportAll').disabled).toBe(true)
+    f.fireClick(f.find('setting.diagnostics.exportAll'), 'mouse')
+    await settle()
+    expect(calls.saveBundle).not.toHaveBeenCalled()
   })
   it('pauses display polling in KeepAlive while capture remains owned by Rust', async () => {
     const visible = ref(true)

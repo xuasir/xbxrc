@@ -284,6 +284,7 @@ export function resolveShaderPreset(
 export class WebGLFrameProcessor<CaptureFrame> extends BaseCanvasVideoProcessor<CaptureFrame> {
   private gl: WebGL2RenderingContext | null = null
   private contextEpoch = 0
+  private observedUploadEpoch = 0
   private guard?: WebglRuntimeGuard
   private srEnabled = false
   private reconstruction?: Fsr1ReconstructionPass
@@ -858,9 +859,29 @@ void main() {
       return
     }
     // 实机基线中 texImage2D 的 VideoFrame 导入更快，新帧沿该入口更新已有纹理。
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, frame)
-    if (!this.textureAllocated)
-      this.guard?.check(performance.now(), true)
+    if (this.observedUploadEpoch !== this.contextEpoch) {
+      // 每个context仅首个导入分段；后续帧保持既有上传和检查成本。
+      this.observedUploadEpoch = this.contextEpoch
+      const startedAtMs = performance.now()
+      let importedAtMs: number | undefined
+      let state: 'completed' | 'importFailed' | 'checkFailed' = 'importFailed'
+      try {
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, frame)
+        importedAtMs = performance.now()
+        state = 'checkFailed'
+        this.guard?.check(importedAtMs, true)
+        state = 'completed'
+      }
+      finally {
+        const finishedAtMs = performance.now()
+        this.drawObservation.recordFirstUpload({ contextEpoch: this.contextEpoch, videoGeneration: metadata?.videoGeneration, sequence: metadata?.localSequence, startedAtMs, texImageMs: (importedAtMs ?? finishedAtMs) - startedAtMs, errorCheckMs: importedAtMs === undefined ? undefined : finishedAtMs - importedAtMs, state })
+      }
+    }
+    else {
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, frame)
+      if (!this.textureAllocated)
+        this.guard?.check(performance.now(), true)
+    }
     this.videoTextureFullUploads++
     this.textureAllocated = true
     this.uploadedVideoGeneration = metadata?.videoGeneration

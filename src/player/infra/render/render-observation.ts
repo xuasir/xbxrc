@@ -69,6 +69,16 @@ export interface RenderExecutionObservation {
   stop?: { acknowledged: boolean, elapsedMs: number, heldFrames?: number, gpuObjects?: number }
 }
 
+export interface RendererFirstUploadObservation {
+  contextEpoch: number
+  videoGeneration?: number
+  sequence?: number
+  startedAtMs?: number
+  texImageMs: number
+  errorCheckMs?: number
+  state: 'completed' | 'importFailed' | 'checkFailed'
+}
+
 interface RendererPreparationObservation {
   startedAtMs?: number
   finishedAtMs?: number
@@ -76,6 +86,7 @@ interface RendererPreparationObservation {
   firstCandidateSequence?: number
   firstDrawStartedAtMs?: number
   firstDrawSubmittedAtMs?: number
+  firstUpload?: RendererFirstUploadObservation
 }
 
 export interface RendererLifecycleObservation {
@@ -136,6 +147,10 @@ export class RenderObservation {
 
   endPreparation(): void {
     this.preparation.finishedAtMs ??= performance.now()
+  }
+
+  recordFirstUpload(upload: RendererFirstUploadObservation): void {
+    this.preparation.firstUpload = upload
   }
 
   candidate(frame: ObservedVideoFrameMetadata | undefined): void {
@@ -204,7 +219,7 @@ export class RenderObservation {
   }
 
   snapshotCounters() {
-    return { drawCount: this.drawCount, realtimeDrawCount: this.realtimeDrawCount, captureDrawCount: this.captureDrawCount, duplicateDrawCount: this.duplicateDrawCount, lastDrawSequence: this.lastDrawSequence, lastDrawAtMs: this.lastDrawAtMs, drawDurationTotalMs: this.drawDurationTotalMs, drawDurationMaxMs: this.drawDurationMaxMs, drawCostSampleCount: this.drawCostSampleCount, uploadDurationTotalMs: this.uploadDurationTotalMs, submitDurationTotalMs: this.submitDurationTotalMs, uploadDurationMaxMs: this.uploadDurationMaxMs, submitDurationMaxMs: this.submitDurationMaxMs, latestOverwriteCount: 0, rateLimitDropCount: this.rateLimitDropCount, burstDropCount: this.burstDropCount, submitFailureCount: this.submitFailureCount, preparation: { ...this.preparation } }
+    return { drawCount: this.drawCount, realtimeDrawCount: this.realtimeDrawCount, captureDrawCount: this.captureDrawCount, duplicateDrawCount: this.duplicateDrawCount, lastDrawSequence: this.lastDrawSequence, lastDrawAtMs: this.lastDrawAtMs, drawDurationTotalMs: this.drawDurationTotalMs, drawDurationMaxMs: this.drawDurationMaxMs, drawCostSampleCount: this.drawCostSampleCount, uploadDurationTotalMs: this.uploadDurationTotalMs, submitDurationTotalMs: this.submitDurationTotalMs, uploadDurationMaxMs: this.uploadDurationMaxMs, submitDurationMaxMs: this.submitDurationMaxMs, latestOverwriteCount: 0, rateLimitDropCount: this.rateLimitDropCount, burstDropCount: this.burstDropCount, submitFailureCount: this.submitFailureCount, preparation: { ...this.preparation, firstUpload: this.preparation.firstUpload ? { ...this.preparation.firstUpload } : undefined } }
   }
 
   snapshot() {

@@ -1,0 +1,18 @@
+{
+  "allTaskBuildAndTestProcessesCompleted": true,
+  "removedPaths": [
+    "/private/tmp/xbxrc-arrival-upload-20261207.ArEiJg",
+    "/Users/guo.xu/Documents/code/games/xbxrc/src/streaming/runtime/arrival-budget-probe.test.ts"
+  ],
+  "temporaryPathsRemaining": 0,
+  "removedBuildFiles": 75,
+  "removedLogicalBytes": 5236229,
+  "availableDiskBytesBefore": 38789120000,
+  "availableDiskBytesAfter": 38789120000,
+  "retained": [
+    "original runtime trace",
+    "final evidence and reproducible replay",
+    "shared target/browser build cache",
+    "concurrent diagnostic export edits and evidence"
+  ]
+}

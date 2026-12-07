@@ -1,0 +1,39 @@
+{
+  "status": "PASS",
+  "qualification": "实际TS renderFrame/uploadVideoFrame和RuntimeGuard.check；准备阶段设为完成，受控GL调用耗时，首帧之后一帧验证。",
+  "results": [
+    {
+      "injectedTexImageMs": 406,
+      "injectedPostImportGetErrorMs": 0,
+      "reportedColdUploadMs": 406,
+      "reportedColdDrawMs": 406,
+      "reportedColdSubmitMs": 0,
+      "reportedWarmUploadMs": 1,
+      "uploads": 2,
+      "queriesWithinDraw": 1,
+      "firstReady": 1
+    },
+    {
+      "injectedTexImageMs": 0,
+      "injectedPostImportGetErrorMs": 406,
+      "reportedColdUploadMs": 406,
+      "reportedColdDrawMs": 406,
+      "reportedColdSubmitMs": 0,
+      "reportedWarmUploadMs": 1,
+      "uploads": 2,
+      "queriesWithinDraw": 1,
+      "firstReady": 1
+    },
+    {
+      "injectedTexImageMs": 200,
+      "injectedPostImportGetErrorMs": 206,
+      "reportedColdUploadMs": 406,
+      "reportedColdDrawMs": 406,
+      "reportedColdSubmitMs": 0,
+      "reportedWarmUploadMs": 1,
+      "uploads": 2,
+      "queriesWithinDraw": 1,
+      "firstReady": 1
+    }
+  ]
+}

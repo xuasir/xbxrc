@@ -1,0 +1,9 @@
+
+ RUN  v4.1.4 /Users/guo.xu/Documents/code/games/xbxrc
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 46 skipped (47)
+   Start at  15:28:15
+   Duration  971ms (transform 691ms, setup 0ms, import 813ms, tests 11ms, environment 0ms)
+

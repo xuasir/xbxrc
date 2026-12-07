@@ -1,0 +1,24 @@
+   Compiling xbxrc v0.1.0 (/Users/guo.xu/Documents/code/games/xbxrc/src-tauri)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 17.76s
+     Running unittests src/lib.rs (target/browser/debug/deps/xbxrc_lib-050786c5a8b4a4da)
+
+running 1 test
+test mods::runtime_trace::trace_contract::tests::shared_fixture_and_descriptors_match_the_frontend_contract ... FAILED
+
+failures:
+
+---- mods::runtime_trace::trace_contract::tests::shared_fixture_and_descriptors_match_the_frontend_contract stdout ----
+
+thread 'mods::runtime_trace::trace_contract::tests::shared_fixture_and_descriptors_match_the_frontend_contract' (12164047) panicked at src-tauri/src/mods/runtime_trace/trace_contract.test.rs:13:9:
+assertion `left == right` failed
+  left: Object {"network": Object {"receiveArrival": Object {"byteDeltas": Array [Number(500), Number(4)], "coverageMs": Number(1000), "idleMaxMs": Array [Number(0), Null, Number(0)], "packetAgeMaxMs": Array [Number(10), Null, Number(3)], "packetDeltas": Array [Number(12), Null, Number(14)]}}, "productionContractVersion": Number(1)}
+ right: Object {"network": Object {"receiveArrival": Object {"byteDeltas": Array [Number(500), Number(4)], "coverageMs": Number(1000), "idleMaxMs": Array [Number(0), Null, Number(0)], "packetAgeMaxMs": Array [Number(10), Null, Number(3)], "packetDeltas": Array [Number(12), Null, Number(14)], "state": String("receiving")}}, "productionContractVersion": Number(1)}
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    mods::runtime_trace::trace_contract::tests::shared_fixture_and_descriptors_match_the_frontend_contract
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 215 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `-p xbxrc --lib`

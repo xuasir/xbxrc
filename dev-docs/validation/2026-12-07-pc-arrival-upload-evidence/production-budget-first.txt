@@ -1,0 +1,31 @@
+$ node scripts/validate-production-trace.mjs
+
+ RUN  v4.1.4 /Users/guo.xu/Documents/code/games/xbxrc
+
+ ❯ src/streaming/runtime/production-trace-budget.test.ts (2 tests | 2 failed) 741ms
+     × publishes complete 30min health and sustained anomaly payloads within JSONL and cost budgets 640ms
+     × keeps menu health at 1Hz through the actual producer under continuous navigation and confirmations 100ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/streaming/runtime/production-trace-budget.test.ts > production trace full-path budgets > publishes complete 30min health and sustained anomaly payloads within JSONL and cost budgets
+AssertionError: {"profile":"production","coalesced":0,"profileFiltered":0,"payloadFailed":0,"pending":0,"pendingBytes":0,"peakPendingBytes":28847,"inFlight":0,"inFlightRows":0,"inFlightBytes":0,"dropped":1800,"droppedEssential":0,"producerRowOversized":1800,"ipcFailed":0,"ipcTimedOut":0,"ackMissing":0,"unknown":0,"enqueued":3929,"buffered":0,"filtered":0,"queueFull":0,"rowOversized":0,"writerUnavailable":0,"submittedBytes":4820916,"ackWaitMaxMs":0,"constructionCpuTotalMs":0,"constructionCpuMaxMs":0,"batchSendCpuMaxMs":0,"qualityDegraded":true}: expected 1 to be greater than or equal to 1800
+ ❯ src/streaming/runtime/production-trace-budget.test.ts:118:64
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/streaming/runtime/production-trace-budget.test.ts > production trace full-path budgets > keeps menu health at 1Hz through the actual producer under continuous navigation and confirmations
+Error: ENOENT: no such file or directory, open 'dev-docs/validation/2026-12-07-pc-arrival-upload-evidence/production-metrics.json'
+ ❯ src/streaming/runtime/production-trace-budget.test.ts:192:36
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed (2)
+   Start at  15:18:30
+   Duration  947ms (transform 98ms, setup 0ms, import 113ms, tests 741ms, environment 0ms)
+
+[ELIFECYCLE] Command failed with exit code 1.

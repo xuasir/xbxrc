@@ -1,0 +1,7 @@
+PASS: 26 final source fingerprints unchanged after validation
+PASS: original trace hash and actual arrival replay
+PASS: production health rows, bytes/minute, CPU cost and zero producer loss
+PASS: task RFC/report/evidence local links
+PASS: final lint, typecheck, Worker build and Rust shared contract outputs
+PASS: temporary build/probe paths removed; disk space recorded
+PASS: git diff --check

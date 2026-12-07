@@ -1,0 +1,74 @@
+   Compiling xbxrc v0.1.0 (/Users/guo.xu/Documents/code/games/xbxrc/src-tauri)
+warning: output of `xcrun` while finding MacOSX.sdk
+  |
+  = note: 2026-12-07 14:13:11.861 xcodebuild[91876:12017304]  DVTFilePathFSEvents: Failed to start fs event stream.
+          2026-12-07 14:13:12.318 xcodebuild[91876:12017303] [MT] DVTDeveloperPaths: Failed to get length of DARWIN_USER_CACHE_DIR from confstr(3), error = Error Domain=NSPOSIXErrorDomain Code=5 "Input/output error". Using NSCachesDirectory instead.
+          2026-12-07 14:13:13.349 xcodebuild[91877:12017371]  DVTFilePathFSEvents: Failed to start fs event stream.
+          2026-12-07 14:13:13.758 xcodebuild[91877:12017363] [MT] DVTDeveloperPaths: Failed to get length of DARWIN_USER_CACHE_DIR from confstr(3), error = Error Domain=NSPOSIXErrorDomain Code=5 "Input/output error". Using NSCachesDirectory instead.
+
+warning: `xbxrc` (lib test) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 39.41s
+     Running unittests src/lib.rs (target/browser/debug/deps/xbxrc_lib-050786c5a8b4a4da)
+
+running 58 tests
+test mods::runtime_trace::diagnostics_state::tests::duplicate_issues_merge_and_context_is_bounded ... ok
+test mods::runtime_trace::diagnostics_state::tests::capture_is_idempotent_expires_and_previous_run_is_interrupted ... ok
+test mods::runtime_trace::diagnostic_export::tests::configuration_projects_only_numeric_and_boolean_product_values ... ok
+test mods::runtime_trace::diagnostics_state::tests::history_keeps_twelve_records_and_protects_active_capture ... ok
+test mods::runtime_trace::diagnostics_state::tests::automatic_windows_are_bounded_and_capture_overrides_sparse_retention ... ok
+test mods::runtime_trace::policy::tests::legacy_modes_normalize_to_profiles ... ok
+test mods::runtime_trace::policy::tests::production_records_key_but_drops_debug_rows ... ok
+test mods::runtime_trace::policy::tests::dev_dimension_expression_supports_add_and_remove ... ok
+test mods::runtime_trace::policy::tests::production_uses_fixed_dimensions ... ok
+test mods::runtime_trace::export_quality::tests::counts_persisted_gaps_and_sample_coverage_independently ... ok
+test mods::runtime_trace::rpc::tests::diagnostic_bundle_scope_validates_bulk_and_single_record_selection ... ok
+test mods::runtime_trace::diagnostic_export::tests::bulk_export_preserves_existing_destination_when_all_sources_are_missing ... ok
+test mods::runtime_trace::diagnostic_export::tests::export_projection_removes_raw_text_identities_and_paths ... ok
+test mods::runtime_trace::policy::tests::error_log_is_essential_even_when_engine_log_dimension_is_disabled ... ok
+test mods::runtime_trace::runtime_state::tests::concurrent_producers_share_one_atomic_row_and_byte_budget ... ok
+test mods::runtime_trace::runtime_state::tests::concurrent_drop_snapshots_keep_importance_and_reason_counts_paired ... ok
+test mods::runtime_trace::runtime_state::tests::enforces_byte_reserve_and_serialized_row_limit ... ok
+test mods::runtime_trace::diagnostic_export::tests::rotated_snapshot_retains_order_range_cutoff_and_source_identity ... ok
+test mods::runtime_trace::rpc::tests::rpc_reports_oversized_rows_and_rejects_invalid_arguments ... ok
+test mods::runtime_trace::rpc::tests::batch_preserves_each_source_fact_and_returns_individual_admission ... ok
+test mods::runtime_trace::runtime_state::tests::reserves_priority_rows_and_releases_inflight_budget ... ok
+test mods::runtime_trace::diagnostic_export::tests::bulk_export_keeps_previous_run_records_with_their_own_cutoff_and_identity ... ok
+test mods::runtime_trace::rpc::tests::batch_validates_all_arguments_before_recording_and_reports_partial_admission ... ok
+test mods::runtime_trace::sdp_summary::tests::sdp_summary_retains_feedback_and_profile_without_addresses_or_identity ... ok
+test mods::runtime_trace::runtime_state::tests::uneven_serialization_chunks_keep_allocated_capacity_inside_row_budget ... ok
+test mods::runtime_trace::rpc::tests::rpc_returns_real_admission_flush_and_export_results ... ok
+test mods::runtime_trace::service::tests::failed_configuration_restores_publisher_profile_dimensions_and_generation ... ok
+test mods::runtime_trace::diagnostic_export::tests::truncated_bundle_keeps_recent_ordered_rows_and_empty_selection_fails ... ok
+test mods::runtime_trace::service::tests::apply_trace_mode_rotates_output_file ... ok
+test mods::runtime_trace::service::tests::off_mode_disables_disk_output ... ok
+test mods::runtime_trace::service::tests::production_profile_filters_debug_rows ... ok
+test mods::runtime_trace::service::tests::independent_recorders_preserve_live_output_and_clean_up_their_own_directory ... ok
+test mods::runtime_trace::service::tests::file_budget_rotates_output_file ... ok
+test mods::runtime_trace::service::tests::continuous_stream_health_and_explicit_request_windows_have_independent_retention ... ok
+test mods::runtime_trace::service::tests::records_lines_via_background_writer ... ok
+test mods::runtime_trace::service::tests::oversized_rows_leave_essential_drop_evidence ... ok
+test mods::runtime_trace::trace_contract::tests::production_projection_retains_numeric_evidence_and_filters_private_fields ... ok
+test mods::runtime_trace::session_records::tests::flushed_segments_survive_missing_index_and_stale_sequence_metadata ... ok
+test mods::runtime_trace::diagnostic_records::tests::windows_expire_without_ui_and_capacity_and_storage_are_bounded ... ok
+test mods::runtime_trace::trace_contract::tests::terminal_and_failed_results_keep_essential_priority ... ok
+test mods::runtime_trace::trace_path_policy::tests::debug_trace_root_keeps_checkout_when_app_log_directory_is_available ... ok
+test mods::runtime_trace::trace_contract::tests::shared_fixture_and_descriptors_match_the_frontend_contract ... ok
+test mods::runtime_trace::trace_path_policy::tests::debug_trace_root_uses_current_checkout ... ok
+test mods::runtime_trace::session_records::tests::missing_segments_are_reported_and_fallback_start_is_partial ... ok
+test mods::runtime_trace::writer::tests::closed_writer_returns_unavailable_and_releases_reservation ... ok
+test mods::runtime_trace::trace_contract::tests::recorder_returns_actual_profile_filter_and_enqueue_results ... ok
+test mods::runtime_trace::writer::tests::failed_write_conservatively_charges_the_entire_row_to_file_budget ... ok
+test mods::runtime_trace::service::tests::manual_windows_survive_rotation_and_previous_captures_remain_selectable ... ok
+test mods::runtime_trace::session_records::tests::session_keeps_continuous_health_inline_anomalies_cleanup_and_restart_identity ... ok
+test mods::runtime_trace::service::tests::bulk_export_collects_stream_capture_and_missing_issue_in_one_archive ... ok
+test mods::runtime_trace::writer::tests::prune_retains_active_file_and_ignores_unrelated_files ... ok
+test mods::runtime_trace::writer::tests::stalled_writer_admission_preserves_priority_reserves_and_never_exceeds_hard_budget ... ok
+test mods::runtime_trace::writer::tests::failed_configuration_keeps_old_output_and_reports_mismatched_generation ... ok
+test mods::runtime_trace::writer::tests::rotation_export_keeps_order_cutoff_and_checkpoint_evidence ... ok
+test mods::runtime_trace::service::tests::concurrent_publication_preserves_all_rows_across_configuration_generations ... ok
+test mods::runtime_trace::service::tests::default_full_session_export_survives_app_rotation_and_ignores_unrelated_capture ... ok
+test mods::runtime_trace::writer::tests::concurrent_rows_rotate_in_writer_order_and_shutdown_flushes_every_accepted_row ... ok
+test mods::runtime_trace::session_records::tests::bounded_segments_keep_startup_and_recent_tail_and_evict_whole_old_sessions ... ok
+
+test result: ok. 58 passed; 0 failed; 0 ignored; 0 measured; 158 filtered out; finished in 0.06s
+

@@ -1444,6 +1444,12 @@ export function createBrowserRuntime(options: {
           emit({ type: 'renderStateChanged', state })
         }
         recordRuntimeTraceEvent('browserMediaResourcesObserved', () => ({ ...payload }))
+        if (payload.reason === 'rendererFailed') {
+          const preparation = payload.resources.failedPreparation as { firstUpload?: unknown } | undefined
+          const renderer = payload.resources.failedRenderer as { generation?: number } | undefined
+          if (preparation?.firstUpload)
+            recordRuntimeTraceEvent('rendererFirstUploadObserved', () => ({ rendererGeneration: renderer?.generation, firstUpload: preparation.firstUpload }))
+        }
       }),
       eventBus.on('transport.connectionState', ({ state }) => {
         handleTransportStateChanged(state)

@@ -1,0 +1,10 @@
+$ node scripts/validate-production-trace.mjs
+
+ RUN  v4.1.4 /Users/guo.xu/Documents/code/games/xbxrc
+
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  15:32:37
+   Duration  1.22s (transform 127ms, setup 0ms, import 147ms, tests 984ms, environment 0ms)
+

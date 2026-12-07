@@ -1,0 +1,9 @@
+$ eslint src --fix
+
+/Users/guo.xu/Documents/code/games/xbxrc/src/player/infra/render/renderer-scheduling.test.ts
+  466:46  error  This line has 3 statements. Maximum allowed is 1  style/max-statements-per-line
+  487:46  error  This line has 3 statements. Maximum allowed is 1  style/max-statements-per-line
+
+✖ 2 problems (2 errors, 0 warnings)
+
+[ELIFECYCLE] Command failed with exit code 1.

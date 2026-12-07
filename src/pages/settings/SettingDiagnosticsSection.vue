@@ -18,6 +18,15 @@ const busy = computed(() => mutating.value || exporting.busy.value)
 const capture = computed(() => status.value?.diagnostics.capture)
 const activeCapture = computed(() => capture.value?.state === 'active')
 const records = computed(() => status.value?.diagnostics.records ?? [])
+const latestSession = computed(() => records.value.find(record => record.kind === 'session'))
+const latestIssue = computed(() => records.value.find(record => record.kind === 'issue'))
+const recentExportLabel = computed(() => latestSession.value ? 'exportSession' : activeCapture.value ? 'exportCapture' : latestIssue.value ? 'exportIssue' : 'exportApp')
+const recentExportSelection = computed<DiagnosticSaveParams>(() => latestSession.value
+  ? { sessionRecordId: latestSession.value.id }
+  : activeCapture.value && capture.value
+    ? { captureId: capture.value.id }
+    : latestIssue.value ? { issueId: latestIssue.value.id } : {})
+const canExportAll = computed(() => records.value.some(record => record.available))
 const now = ref(Date.now())
 const remaining = computed(() => {
   const seconds = Math.max(0, Math.ceil(((capture.value?.expiresAtMs ?? now.value) - now.value) / 1000))
@@ -185,8 +194,8 @@ function operation(record: DiagnosticRecord) {
         <Focusable id="setting.diagnostics.capture" as="button" type="button" :scope-id="props.scopeId" class="setting-panel__action setting-panel__action--primary" :busy="busy || loading" :disabled="!!status && !status.diagnostics.recordingAvailable" @click="primary">
           {{ t(activeCapture ? 'diagnostics.stopExport' : status ? 'diagnostics.start' : 'diagnostics.retry') }}
         </Focusable>
-        <Focusable id="setting.diagnostics.export" as="button" type="button" :scope-id="props.scopeId" class="setting-panel__action" :busy="busy" @click="exporting.save()">
-          {{ t(exporting.busy.value ? 'diagnostics.exporting' : 'diagnostics.exportSession') }}
+        <Focusable id="setting.diagnostics.export" as="button" type="button" :scope-id="props.scopeId" class="setting-panel__action" :busy="busy" :disabled="!status" @click="exporting.save(recentExportSelection)">
+          {{ t(exporting.busy.value ? 'diagnostics.exporting' : `diagnostics.${recentExportLabel}`) }}
         </Focusable>
       </div>
     </div>
@@ -196,7 +205,12 @@ function operation(record: DiagnosticRecord) {
     <div class="diagnostic-panel__history">
       <div class="diagnostic-panel__heading">
         <h3>{{ t('diagnostics.records') }}</h3>
-        <span class="diagnostic-panel__copy">{{ records.length }}</span>
+        <div class="diagnostic-panel__history-actions">
+          <span class="diagnostic-panel__copy">{{ records.length }}</span>
+          <Focusable id="setting.diagnostics.exportAll" as="button" type="button" :scope-id="props.scopeId" class="setting-panel__action" :busy="busy" :disabled="!canExportAll" @click="exporting.save({ allRecords: true })">
+            {{ t(exporting.busy.value ? 'diagnostics.exporting' : 'diagnostics.exportAll') }}
+          </Focusable>
+        </div>
       </div>
       <p class="diagnostic-panel__copy">
         {{ t('diagnostics.retention') }}
@@ -250,6 +264,7 @@ function operation(record: DiagnosticRecord) {
 .diagnostic-panel__choice[aria-checked='true'] { color: var(--color-text-primary); border-color: var(--ui-border-subtle); background: var(--ui-material-selected); }
 .diagnostic-panel__choice[data-focused='true'] { box-shadow: var(--shadow-xbox-focus); }
 .diagnostic-panel__history { display: grid; gap: var(--ui-space-sm); padding-top: var(--ui-space-lg); border-top: 1px solid var(--ui-border-subtle); min-width: 0; }
+.diagnostic-panel__history-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-space-md); }
 .diagnostic-panel__record { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--ui-space-md); padding-block: var(--ui-space-sm); }
 .diagnostic-panel__record-copy { display: grid; flex: 1 1 160px; gap: var(--ui-space-xs); min-width: 0; }
 .diagnostic-panel__record-copy strong { color: var(--color-text-primary); font-size: var(--ui-settings-row-description-size); }

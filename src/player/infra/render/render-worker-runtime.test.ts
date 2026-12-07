@@ -1,17 +1,20 @@
+import type { RendererFirstUploadObservation } from './render-observation'
 import type { RenderCapturePixels, RenderWorkerReply } from './render-worker-protocol'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { RenderWorkerRuntime } from './render-worker-runtime'
 
-const processors = vi.hoisted(() => [] as Array<{ captures: number, snapshots: boolean[], finish?: (frame: RenderCapturePixels | null) => void, destroyed: boolean }>)
+const processors = vi.hoisted(() => [] as Array<{ captures: number, snapshots: boolean[], finish?: (frame: RenderCapturePixels | null) => void, destroyed: boolean, fail?: (reason: string) => void, firstUpload?: RendererFirstUploadObservation }>)
 vi.mock('./webgl-frame-processor', () => ({
   WebGLFrameProcessor: class {
     renderEpoch = 1
     captures = 0
     snapshots: boolean[] = []
     destroyed = false
+    fail?: (reason: string) => void
+    firstUpload?: RendererFirstUploadObservation
     finish?: (frame: RenderCapturePixels | null) => void
     constructor() { processors.push(this) }
-    configure() {}
+    configure(config: { rendererRuntimeFailureNotifier?: (reason: string) => void }) { this.fail = config.rendererRuntimeFailureNotifier }
     async init() {}
     captureRenderedFrame(signal: AbortSignal) {
       this.captures++
@@ -23,7 +26,7 @@ vi.mock('./webgl-frame-processor', () => ({
 
     snapshotResources(aggregate: boolean) {
       this.snapshots.push(aggregate)
-      return { gpuObjects: this.destroyed ? 0 : 5, frameRequests: Number(!this.destroyed), animationCallbacks: 0, captureWaiters: 0, domNodes: 0 }
+      return { gpuObjects: this.destroyed ? 0 : 5, frameRequests: Number(!this.destroyed), animationCallbacks: 0, captureWaiters: 0, domNodes: 0, preparation: { firstUpload: this.firstUpload } }
     }
 
     snapshotContext() { return { contextLost: false, contextAttributes: null } }
@@ -68,6 +71,14 @@ async function fixture() {
 }
 
 describe('render execution lifecycle and batched readback', () => {
+  it('publishes the final import stages in the existing terminal failure reply', async () => {
+    const f = await fixture()
+    f.processor.firstUpload = { contextEpoch: 1, sequence: 7, state: 'checkFailed', texImageMs: 200, errorCheckMs: 206 }
+    f.processor.fail?.('gpuRuntimeError:1')
+    expect(f.replies.find(reply => reply.type === 'failed')).toMatchObject({ type: 'failed', reason: 'gpuRuntimeError:1', snapshot: { resources: { preparation: { firstUpload: f.processor.firstUpload } } } })
+    await f.close()
+  })
+
   it('settles a paused capture and allows a new request to use the retained texture', async () => {
     const f = await fixture()
     f.runtime.handle({ type: 'capture', scope: f.scope, requestId: 1 })

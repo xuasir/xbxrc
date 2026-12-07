@@ -1,0 +1,4 @@
+$ vue-tsc --noEmit
+src/player/infra/render/render-worker-host.ts(245,37): error TS2339: Property 'scope' does not exist on type '{ type: "snapshot" | "ready" | "stopped" | "frameReady"; snapshot: RenderWorkerSnapshot; } | { type: "configured"; scope: FrameLinkScope; revision: number; } | { ...; } | { ...; } | { ...; }'.
+  Property 'scope' does not exist on type '{ type: "snapshot" | "ready" | "stopped" | "frameReady"; snapshot: RenderWorkerSnapshot; }'.
+[ELIFECYCLE] Command failed with exit code 2.

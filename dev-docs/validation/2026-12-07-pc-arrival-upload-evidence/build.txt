@@ -1,0 +1,84 @@
+vite v7.3.1 building client environment for production...
+transforming...
+✓ 475 modules transformed.
+rendering chunks...
+computing gzip size...
+../../../../../../private/tmp/xbxrc-arrival-upload-20261207.ArEiJg/dist/index.html                                                                   0.61 kB │ gzip:   0.38 kB
+../../../../../../private/tmp/xbxrc-arrival-upload-20261207.ArEiJg/dist/assets/decoded-video-frame-worker-ElARvcmR.js                                3.82 kB
+../../../../../../private/tmp/xbxrc-arrival-upload-20261207.ArEiJg/dist/assets/input-worker-aoVdHx9t.js                                             28.63 kB
+../../../../../../private/tmp/xbxrc-arrival-upload-20261207.ArEiJg/dist/assets/render-worker-CIb6F0MX.js                                            77.29 kB
+../../../../../../private/tmp/xbxrc-arrival-upload-20261207.ArEiJg/dist/assets/series-ctrl-transparent-DYIGnVj_.png                              1,036.42 kB
+../../../../../../private/tmp/xbxrc-arrival-upload-20261207.ArEiJg/dist/assets/series-s-transparent-CfenpugY.png                                 1,118.25 kB
+../../../../../../private/tmp/xbxrc-arrival-upload-20261207.ArEiJg/dist/assets/series-x-transparent-DR6Ofyxs.png                                 1,388.04 kB
+../../../../../../private/tmp/xbxrc-arrival-upload-20261207.ArEiJg/dist/assets/RefreshIcon-CHOiqTqj.css                                              0.33 kB │ gzip:   0.20 kB
+../../../../../../private/tmp/xbxrc-arrival-upload-20261207.ArEiJg/dist/assets/GameDetail-BzlCm2hQ.css                                               0.41 kB │ gzip:   0.24 kB
+../../../../../../private/tmp/xbxrc-arrival-upload-20261207.ArEiJg/dist/assets/RemoteImage-DBL1hwmN.css                                              0.61 kB │ gzip:   0.32 kB
+../../../../../../private/tmp/xbxrc-arrival-upload-20261207.ArEiJg/dist/assets/LibrarySelectControl-BJ4f1sFL.css                                     0.78 kB │ gzip:   0.37 kB
+../../../../../../private/tmp/xbxrc-arrival-upload-20261207.ArEiJg/dist/assets/LibraryBack-CP6xHDsv.css                                              0.81 kB │ gzip:   0.37 kB
+../../../../../../private/tmp/xbxrc-arrival-upload-20261207.ArEiJg/dist/assets/use-cloud-wait-GoysDimc.css                                           1.78 kB │ gzip:   0.59 kB
+../../../../../../private/tmp/xbxrc-arrival-upload-20261207.ArEiJg/dist/assets/GamepadToolPage-Cc6DaGMy.css                                          1.92 kB │ gzip:   0.60 kB
+../../../../../../private/tmp/xbxrc-arrival-upload-20261207.ArEiJg/dist/assets/SettingInlineSingleSelect-BJkn9NAy.css                                2.01 kB │ gzip:   0.57 kB
+../../../../../../private/tmp/xbxrc-arrival-upload-20261207.ArEiJg/dist/assets/SettingSidebar-D7wXoDeO.css                                           2.57 kB │ gzip:   0.73 kB
+../../../../../../private/tmp/xbxrc-arrival-upload-20261207.ArEiJg/dist/assets/SettingRow-DkHJQaS8.css                                               2.72 kB │ gzip:   0.77 kB
+../../../../../../private/tmp/xbxrc-arrival-upload-20261207.ArEiJg/dist/assets/Login-CPx6fJp-.css                                                    2.80 kB │ gzip:   0.84 kB
+../../../../../../private/tmp/xbxrc-arrival-upload-20261207.ArEiJg/dist/assets/AlbumPanel-mNZmtk1U.css                                               2.89 kB │ gzip:   0.96 kB
+../../../../../../private/tmp/xbxrc-arrival-upload-20261207.ArEiJg/dist/assets/GameCard-lZ5AxMdW.css                                                 4.16 kB │ gzip:   1.09 kB
+../../../../../../private/tmp/xbxrc-arrival-upload-20261207.ArEiJg/dist/assets/SettingToggleRow-DlRfOA5K.css                                         4.33 kB │ gzip:   0.99 kB
+../../../../../../private/tmp/xbxrc-arrival-upload-20261207.ArEiJg/dist/assets/BrandedLoading-BHMoDf1L.css                                           5.83 kB │ gzip:   1.69 kB
+../../../../../../private/tmp/xbxrc-arrival-upload-20261207.ArEiJg/dist/assets/SettingDisplayOptionsSheet-Dxt_hUjX.css                               5.86 kB │ gzip:   1.23 kB
+../../../../../../private/tmp/xbxrc-arrival-upload-20261207.ArEiJg/dist/assets/SettingInputControl-BSKnW865.css                                      6.09 kB │ gzip:   1.31 kB
+../../../../../../private/tmp/xbxrc-arrival-upload-20261207.ArEiJg/dist/assets/SettingSingleSelectPopupSheet-BXwxqnFI.css                            6.33 kB │ gzip:   1.25 kB
+../../../../../../private/tmp/xbxrc-arrival-upload-20261207.ArEiJg/dist/assets/SettingStreamShortcutsEditor-DR_wevFQ.css                             7.89 kB │ gzip:   1.77 kB
+../../../../../../private/tmp/xbxrc-arrival-upload-20261207.ArEiJg/dist/assets/Controller-k-IX0MNI.css                                               9.33 kB │ gzip:   1.90 kB
+../../../../../../private/tmp/xbxrc-arrival-upload-20261207.ArEiJg/dist/assets/XCloud-BUOTkj3b.css                                                   9.76 kB │ gzip:   1.97 kB
+../../../../../../private/tmp/xbxrc-arrival-upload-20261207.ArEiJg/dist/assets/library-DVds1ND3.css                                                 10.59 kB │ gzip:   2.12 kB
+../../../../../../private/tmp/xbxrc-arrival-upload-20261207.ArEiJg/dist/assets/Home-Bnvi0U4k.css                                                    10.90 kB │ gzip:   2.13 kB
+../../../../../../private/tmp/xbxrc-arrival-upload-20261207.ArEiJg/dist/assets/CloudGameDetail-TCAGgJls.css                                         12.57 kB │ gzip:   2.45 kB
+../../../../../../private/tmp/xbxrc-arrival-upload-20261207.ArEiJg/dist/assets/ControllerToolPage-Dc6ogckF.css                                      19.63 kB │ gzip:   3.57 kB
+../../../../../../private/tmp/xbxrc-arrival-upload-20261207.ArEiJg/dist/assets/Stream-HmlTj9sI.css                                                  31.00 kB │ gzip:   4.79 kB
+../../../../../../private/tmp/xbxrc-arrival-upload-20261207.ArEiJg/dist/assets/Setting-DwVHdT_c.css                                                 37.72 kB │ gzip:   3.17 kB
+../../../../../../private/tmp/xbxrc-arrival-upload-20261207.ArEiJg/dist/assets/index-DpWdHyOX.css                                                   65.38 kB │ gzip:  12.44 kB
+../../../../../../private/tmp/xbxrc-arrival-upload-20261207.ArEiJg/dist/assets/series-ctrl-transparent-B3MZSTV9.js                                   0.07 kB │ gzip:   0.09 kB
+../../../../../../private/tmp/xbxrc-arrival-upload-20261207.ArEiJg/dist/assets/detail-view-state-BxgPyreb.js                                         0.22 kB │ gzip:   0.17 kB
+../../../../../../private/tmp/xbxrc-arrival-upload-20261207.ArEiJg/dist/assets/RefreshIcon-CQ96598o.js                                               0.57 kB │ gzip:   0.40 kB
+../../../../../../private/tmp/xbxrc-arrival-upload-20261207.ArEiJg/dist/assets/stream-diagnostics-Bg9oGb7r.js                                        0.59 kB │ gzip:   0.33 kB
+../../../../../../private/tmp/xbxrc-arrival-upload-20261207.ArEiJg/dist/assets/LibraryBack-BIox-4Oy.js                                               0.69 kB │ gzip:   0.48 kB
+../../../../../../private/tmp/xbxrc-arrival-upload-20261207.ArEiJg/dist/assets/BrandedLoading-BQNUvJ3p.js                                            0.79 kB │ gzip:   0.41 kB
+../../../../../../private/tmp/xbxrc-arrival-upload-20261207.ArEiJg/dist/assets/SettingSidebar-JQKfrYiC.js                                            1.16 kB │ gzip:   0.62 kB
+../../../../../../private/tmp/xbxrc-arrival-upload-20261207.ArEiJg/dist/assets/use-console-DFfLSOfS.js                                               1.41 kB │ gzip:   0.75 kB
+../../../../../../private/tmp/xbxrc-arrival-upload-20261207.ArEiJg/dist/assets/SettingRow-Dw-audcT.js                                                1.44 kB │ gzip:   0.69 kB
+../../../../../../private/tmp/xbxrc-arrival-upload-20261207.ArEiJg/dist/assets/SettingInlineSingleSelect-AHY3yCeq.js                                 1.47 kB │ gzip:   0.74 kB
+../../../../../../private/tmp/xbxrc-arrival-upload-20261207.ArEiJg/dist/assets/SettingToggleRow-CECiZLH-.js                                          1.55 kB │ gzip:   0.71 kB
+../../../../../../private/tmp/xbxrc-arrival-upload-20261207.ArEiJg/dist/assets/use-library-query-pxMTKvgP.js                                         2.35 kB │ gzip:   1.16 kB
+../../../../../../private/tmp/xbxrc-arrival-upload-20261207.ArEiJg/dist/assets/LibrarySelectControl-B5TRz3VI.js                                      2.51 kB │ gzip:   1.20 kB
+../../../../../../private/tmp/xbxrc-arrival-upload-20261207.ArEiJg/dist/assets/SettingSingleSelectPopupSheet-CWpFYEY_.js                             2.52 kB │ gzip:   1.11 kB
+../../../../../../private/tmp/xbxrc-arrival-upload-20261207.ArEiJg/dist/assets/RemoteImage-CK03MoTV.js                                               2.59 kB │ gzip:   1.37 kB
+../../../../../../private/tmp/xbxrc-arrival-upload-20261207.ArEiJg/dist/assets/GameCard-CNbag8tq.js                                                  2.82 kB │ gzip:   1.12 kB
+../../../../../../private/tmp/xbxrc-arrival-upload-20261207.ArEiJg/dist/assets/GamepadToolPage-DCnRZ41m.js                                           3.09 kB │ gzip:   1.36 kB
+../../../../../../private/tmp/xbxrc-arrival-upload-20261207.ArEiJg/dist/assets/library-view-WxtfenRb.js                                              3.48 kB │ gzip:   1.65 kB
+../../../../../../private/tmp/xbxrc-arrival-upload-20261207.ArEiJg/dist/assets/FriendDetail-nbjHi5qc.js                                              4.26 kB │ gzip:   1.88 kB
+../../../../../../private/tmp/xbxrc-arrival-upload-20261207.ArEiJg/dist/assets/use-cloud-catalog-Df9sQ1Sr.js                                         4.30 kB │ gzip:   1.48 kB
+../../../../../../private/tmp/xbxrc-arrival-upload-20261207.ArEiJg/dist/assets/use-cloud-wait-CYhTtGbw.js                                            5.31 kB │ gzip:   2.32 kB
+../../../../../../private/tmp/xbxrc-arrival-upload-20261207.ArEiJg/dist/assets/SettingStreamShortcutsEditor-D86nLk8n.js                              6.19 kB │ gzip:   2.46 kB
+../../../../../../private/tmp/xbxrc-arrival-upload-20261207.ArEiJg/dist/assets/Login-CGmVZ2YL.js                                                     6.53 kB │ gzip:   2.26 kB
+../../../../../../private/tmp/xbxrc-arrival-upload-20261207.ArEiJg/dist/assets/SettingInputControl-DqOI4sog.js                                       6.60 kB │ gzip:   2.36 kB
+../../../../../../private/tmp/xbxrc-arrival-upload-20261207.ArEiJg/dist/assets/ConsoleLibrary-B2xoAmJV.js                                            7.67 kB │ gzip:   2.82 kB
+../../../../../../private/tmp/xbxrc-arrival-upload-20261207.ArEiJg/dist/assets/My-CFpoqo3o.js                                                        7.74 kB │ gzip:   2.84 kB
+../../../../../../private/tmp/xbxrc-arrival-upload-20261207.ArEiJg/dist/assets/SettingDisplayOptionsSheet-C0QTiHUT.js                                9.62 kB │ gzip:   2.76 kB
+../../../../../../private/tmp/xbxrc-arrival-upload-20261207.ArEiJg/dist/assets/Controller-DWLQWrHt.js                                               10.55 kB │ gzip:   3.53 kB
+../../../../../../private/tmp/xbxrc-arrival-upload-20261207.ArEiJg/dist/assets/GameHistoryPanel.vue_vue_type_script_setup_true_lang-BxfE0YUa.js     10.58 kB │ gzip:   3.66 kB
+../../../../../../private/tmp/xbxrc-arrival-upload-20261207.ArEiJg/dist/assets/Home-D3pKrVSf.js                                                     15.87 kB │ gzip:   4.98 kB
+../../../../../../private/tmp/xbxrc-arrival-upload-20261207.ArEiJg/dist/assets/GameDetail-DQbQVY-w.js                                               16.41 kB │ gzip:   4.81 kB
+../../../../../../private/tmp/xbxrc-arrival-upload-20261207.ArEiJg/dist/assets/AlbumPanel-CT-t5b0h.js                                               19.02 kB │ gzip:   6.22 kB
+../../../../../../private/tmp/xbxrc-arrival-upload-20261207.ArEiJg/dist/assets/CloudGameDetail-B2CY-A9b.js                                          21.03 kB │ gzip:   6.39 kB
+../../../../../../private/tmp/xbxrc-arrival-upload-20261207.ArEiJg/dist/assets/XCloud-C-FeHAjI.js                                                   31.89 kB │ gzip:  10.93 kB
+../../../../../../private/tmp/xbxrc-arrival-upload-20261207.ArEiJg/dist/assets/ControllerToolPage-_-xmXQ_6.js                                       37.57 kB │ gzip:  12.40 kB
+../../../../../../private/tmp/xbxrc-arrival-upload-20261207.ArEiJg/dist/assets/Setting-DfyBFzJn.js                                                  59.37 kB │ gzip:  16.61 kB
+../../../../../../private/tmp/xbxrc-arrival-upload-20261207.ArEiJg/dist/assets/index-DnZWxN9i.js                                                   484.58 kB │ gzip: 165.06 kB
+../../../../../../private/tmp/xbxrc-arrival-upload-20261207.ArEiJg/dist/assets/Stream-CPLdLSGN.js                                                  517.66 kB │ gzip: 141.62 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 2.30s

@@ -114,6 +114,7 @@ export interface BrowserWebRtcInboundAudioSample {
   audioLevel?: number
   totalAudioEnergy?: number
   estimatedPlayoutTimestamp?: number
+  lastPacketReceivedTimestamp?: number
 }
 
 export interface BrowserAudioStatsDelta {
@@ -252,6 +253,24 @@ export interface BrowserWebRtcStatsDelta {
   qpSumDelta?: number
 }
 
+export interface BrowserReceiveArrivalObservation {
+  state: 'unknown' | 'receiving' | 'video-idle' | 'media-idle' | 'transport-idle'
+  resetReason?: 'initial' | 'generationReset' | 'counterReset' | 'samplingGap' | 'missingIdentity'
+  transportSource?: 'transport' | 'candidate-pair'
+  elapsedMs?: number
+  videoPacketsDelta?: number
+  audioPacketsDelta?: number
+  inboundPacketsDelta?: number
+  inboundBytesDelta?: number
+  outboundBytesDelta?: number
+  videoPacketAgeMs?: number
+  audioPacketAgeMs?: number
+  pairPacketAgeMs?: number
+  videoIdleMs?: number
+  audioIdleMs?: number
+  inboundIdleMs?: number
+}
+
 export interface BrowserWebRtcStatsSample {
   sampleId?: string
   peerGeneration?: number
@@ -269,6 +288,7 @@ export interface BrowserWebRtcStatsSample {
   selectedCandidatePair?: BrowserWebRtcCandidatePairSample
   transport?: BrowserWebRtcTransportSample
   delta?: BrowserWebRtcStatsDelta
+  receiveArrival?: BrowserReceiveArrivalObservation
 }
 
 export interface BrowserStatsWindowSummary {

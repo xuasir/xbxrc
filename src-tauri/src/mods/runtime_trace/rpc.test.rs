@@ -2,6 +2,33 @@ use super::*;
 use crate::mods::runtime_trace::RuntimeTraceRecorder;
 use std::sync::Arc;
 
+#[test]
+fn diagnostic_bundle_scope_validates_bulk_and_single_record_selection() {
+    for params in [
+        json!({}),
+        json!({"allRecords":true}),
+        json!({"issueId":"123-1"}),
+        json!({"allRecords":false,"captureId":"123-2"}),
+    ] {
+        serde_json::from_value::<SaveBundleParams>(params)
+            .unwrap()
+            .validate()
+            .unwrap();
+    }
+    for params in [
+        json!({"allRecords":true,"issueId":"123-1"}),
+        json!({"allRecords":true,"captureId":"123-2"}),
+        json!({"allRecords":true,"sessionRecordId":"123-3"}),
+        json!({"issueId":"123-1","captureId":"123-2"}),
+    ] {
+        assert!(serde_json::from_value::<SaveBundleParams>(params)
+            .unwrap()
+            .validate()
+            .is_err());
+    }
+    assert!(serde_json::from_value::<SaveBundleParams>(json!({"allRecords":"true"})).is_err());
+}
+
 #[tokio::test]
 async fn rpc_returns_real_admission_flush_and_export_results() {
     let recorder = Arc::new(RuntimeTraceRecorder::new_with_mode("production").unwrap());

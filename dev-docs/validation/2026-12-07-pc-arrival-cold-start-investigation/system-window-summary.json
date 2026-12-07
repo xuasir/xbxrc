@@ -1,0 +1,228 @@
+{
+  "command": [
+    "/usr/bin/log",
+    "show",
+    "--style",
+    "json",
+    "--info",
+    "--debug",
+    "--start",
+    "2026-12-07 13:51:32",
+    "--end",
+    "2026-12-07 13:51:46",
+    "--predicate",
+    "(processID == 82175 OR processID == 82407 OR processID == 82415 OR subsystem CONTAINS[c] \"wifi\") AND (messageType == error OR messageType == fault OR category == \"WebRTC\" OR category CONTAINS[c] \"WebGL\" OR eventMessage CONTAINS[c] \"texImage\" OR eventMessage CONTAINS[c] \"getError\" OR eventMessage CONTAINS[c] \"roam\" OR eventMessage CONTAINS[c] \"disassoc\" OR eventMessage CONTAINS[c] \"scan\")"
+  ],
+  "exitCode": 0,
+  "selectedRows": 1299,
+  "processCounts": {
+    "82415": 11,
+    "82407": 1113,
+    "82175": 168,
+    "686": 7
+  },
+  "categoryCounts": {
+    "WebRTC": 164,
+    "default": 8,
+    "DisplayLink": 1,
+    "": 11,
+    "logging-persist": 2,
+    "assertion": 3,
+    "ProcessSuspension": 2,
+    "cfprefsd": 10,
+    "Services": 1,
+    "connection": 4,
+    "Process": 1092,
+    "AMCP": 1
+  },
+  "errorCount": 1138,
+  "errorCountsBySecond": {
+    "13:51:32": 22,
+    "13:51:34": 7,
+    "13:51:35": 11,
+    "13:51:36": 112,
+    "13:51:37": 120,
+    "13:51:38": 122,
+    "13:51:39": 121,
+    "13:51:40": 122,
+    "13:51:41": 120,
+    "13:51:42": 119,
+    "13:51:43": 120,
+    "13:51:44": 42,
+    "13:51:45": 100
+  },
+  "errorFormatCounts": {
+    "getDefaultIPAddress connect failed, useIPv4=%d": 7,
+    "Invalid display 0x%08x": 8,
+    "RemoteLayerTreeDisplayLinkClient %p: pending main thread dispatch stuck for %.2fs, forcing dispatch": 1,
+    "%s:%d:%s background replacement pixel buffer size invalid or not available": 1,
+    "%s:%d:%s Error: %ld, failed": 1,
+    "%s": 2,
+    "Error acquiring assertion: <%{public}@>": 3,
+    "%p - ProcessAssertion::acquireSync Failed to acquire RBS assertion '%{public}s' for process with PID=%d, error: %{public}@": 2,
+    "%25s:%-5d  HALC_ShellObject::GetPropertyData: call to the proxy failed, Error: %ld (%s)": 2,
+    "WebContent[%d] %{public}s": 5,
+    "%s XPC failed: %@": 1,
+    "%{public}s [C%{public}s %{public}s%{public}s %{public}s %{public}s (%{public}@)] already failing, returning": 4,
+    "[corewifi] Unhandled request type (%{public}@)": 3,
+    "IPC::Signal::signal Could not send mach message, error %x": 1092,
+    "Couldn't %{public}s %{private}s due to %{public}s": 5,
+    "%32s:%-5d Failed to acquire the %s RBSAssertion for pid: %d with code: %ld - %s": 1
+  },
+  "errorFirst": [
+    {
+      "timestamp": "2026-12-07 13:51:32.028452+0800",
+      "processID": 82415,
+      "subsystem": "com.apple.WebKit",
+      "category": "WebRTC",
+      "messageType": "Error",
+      "formatString": "getDefaultIPAddress connect failed, useIPv4=%d",
+      "message": "getDefaultIPAddress connect failed, useIPv4=0"
+    },
+    {
+      "timestamp": "2026-12-07 13:51:32.030266+0800",
+      "processID": 82407,
+      "subsystem": "com.apple.SkyLight",
+      "category": "default",
+      "messageType": "Error",
+      "formatString": "Invalid display 0x%08x",
+      "message": "Invalid display 0x00000000"
+    },
+    {
+      "timestamp": "2026-12-07 13:51:32.433389+0800",
+      "processID": 82175,
+      "subsystem": "com.apple.WebKit",
+      "category": "DisplayLink",
+      "messageType": "Error",
+      "formatString": "RemoteLayerTreeDisplayLinkClient %p: pending main thread dispatch stuck for %.2fs, forcing dispatch",
+      "message": "RemoteLayerTreeDisplayLinkClient 0x12d0a0120: pending main thread dispatch stuck for 0.52s, forcing dispatch"
+    }
+  ],
+  "errorLast": [
+    {
+      "timestamp": "2026-12-07 13:51:45.811549+0800",
+      "processID": 82407,
+      "subsystem": "com.apple.WebKit",
+      "category": "Process",
+      "messageType": "Error",
+      "formatString": "IPC::Signal::signal Could not send mach message, error %x",
+      "message": "IPC::Signal::signal Could not send mach message, error 10000003"
+    },
+    {
+      "timestamp": "2026-12-07 13:51:45.922912+0800",
+      "processID": 82407,
+      "subsystem": "com.apple.WebKit",
+      "category": "Process",
+      "messageType": "Error",
+      "formatString": "IPC::Signal::signal Could not send mach message, error %x",
+      "message": "IPC::Signal::signal Could not send mach message, error 10000003"
+    },
+    {
+      "timestamp": "2026-12-07 13:51:45.926675+0800",
+      "processID": 82407,
+      "subsystem": "com.apple.WebKit",
+      "category": "Process",
+      "messageType": "Error",
+      "formatString": "IPC::Signal::signal Could not send mach message, error %x",
+      "message": "IPC::Signal::signal Could not send mach message, error 10000003"
+    }
+  ],
+  "wifiCount": 7,
+  "wifi": [
+    {
+      "timestamp": "2026-12-07 13:51:34.699330+0800",
+      "processID": 686,
+      "subsystem": "com.apple.WiFiManager",
+      "category": "",
+      "messageType": "Error",
+      "formatString": "[corewifi] Unhandled request type (%{public}@)",
+      "message": "[corewifi] Unhandled request type (GET WIFI ASSIST OVERRIDE REASONS)"
+    },
+    {
+      "timestamp": "2026-12-07 13:51:39.709541+0800",
+      "processID": 686,
+      "subsystem": "com.apple.WiFiManager",
+      "category": "",
+      "messageType": "Error",
+      "formatString": "[corewifi] Unhandled request type (%{public}@)",
+      "message": "[corewifi] Unhandled request type (GET WIFI ASSIST OVERRIDE REASONS)"
+    },
+    {
+      "timestamp": "2026-12-07 13:51:40.372573+0800",
+      "processID": 686,
+      "subsystem": "com.apple.WiFiManager",
+      "category": "",
+      "messageType": "Default",
+      "formatString": "[corewifi] BEGIN %{public}@ [%{public}@] (pid=%d proc=%{public}@ bundleID=%{public}@ codesignID=%{public}@ service=%{public}@ qos=%d intf=%{public}@ uuid=%{public}@ info=%{public}@)",
+      "message": "[corewifi] BEGIN REQ [GET CURR SCAN RESULT] (pid=1005 proc=WiFiAgent bundleID=com.apple.wifi.WiFiAgent codesignID=com.apple.wifi.WiFiAgent service=com.apple.corewlan-xpc qos=21 intf=en0 uuid=88CC1 info=(null))"
+    },
+    {
+      "timestamp": "2026-12-07 13:51:40.376369+0800",
+      "processID": 686,
+      "subsystem": "com.apple.WiFiManager",
+      "category": "",
+      "messageType": "Default",
+      "formatString": "[corewifi] END %{public}@ [%{public}@] took %0.9fs (pid=%d proc=%{public}@ bundleID=%{public}@ codesignID=%{public}@ service=%{public}@ qos=%d intf=%{public}@ uuid=%{public}@ err=%ld reply=%{public}@",
+      "message": "[corewifi] END REQ [GET CURR SCAN RESULT] took 0.003383958s (pid=1005 proc=WiFiAgent bundleID=com.apple.wifi.WiFiAgent codesignID=com.apple.wifi.WiFiAgent service=com.apple.corewlan-xpc qos=21 intf=en0 uuid=88CC1 err=0 reply=<redacted>"
+    },
+    {
+      "timestamp": "2026-12-07 13:51:44.720981+0800",
+      "processID": 686,
+      "subsystem": "com.apple.WiFiManager",
+      "category": "",
+      "messageType": "Error",
+      "formatString": "[corewifi] Unhandled request type (%{public}@)",
+      "message": "[corewifi] Unhandled request type (GET WIFI ASSIST OVERRIDE REASONS)"
+    },
+    {
+      "timestamp": "2026-12-07 13:51:45.392516+0800",
+      "processID": 686,
+      "subsystem": "com.apple.WiFiManager",
+      "category": "",
+      "messageType": "Default",
+      "formatString": "[corewifi] BEGIN %{public}@ [%{public}@] (pid=%d proc=%{public}@ bundleID=%{public}@ codesignID=%{public}@ service=%{public}@ qos=%d intf=%{public}@ uuid=%{public}@ info=%{public}@)",
+      "message": "[corewifi] BEGIN REQ [GET CURR SCAN RESULT] (pid=1005 proc=WiFiAgent bundleID=com.apple.wifi.WiFiAgent codesignID=com.apple.wifi.WiFiAgent service=com.apple.corewlan-xpc qos=21 intf=en0 uuid=6D3FE info=(null))"
+    },
+    {
+      "timestamp": "2026-12-07 13:51:45.396510+0800",
+      "processID": 686,
+      "subsystem": "com.apple.WiFiManager",
+      "category": "",
+      "messageType": "Default",
+      "formatString": "[corewifi] END %{public}@ [%{public}@] took %0.9fs (pid=%d proc=%{public}@ bundleID=%{public}@ codesignID=%{public}@ service=%{public}@ qos=%d intf=%{public}@ uuid=%{public}@ err=%ld reply=%{public}@",
+      "message": "[corewifi] END REQ [GET CURR SCAN RESULT] took 0.003678542s (pid=1005 proc=WiFiAgent bundleID=com.apple.wifi.WiFiAgent codesignID=com.apple.wifi.WiFiAgent service=com.apple.corewlan-xpc qos=21 intf=en0 uuid=6D3FE err=0 reply=<redacted>"
+    }
+  ],
+  "enqueueCount": 4,
+  "longEnqueue": [
+    {
+      "timestamp": "2026-12-07 13:51:44.912759+0800",
+      "processID": 82407,
+      "subsystem": "com.apple.WebKit",
+      "category": "WebRTC",
+      "messageType": "Default",
+      "formatString": "LocalSampleBufferDisplayLayer::enqueueVideoFrame (%llu) at %f, previous frame was at %f, observed frame rate is %f, delay since last frame is %f ms, frame count is %lu",
+      "message": "LocalSampleBufferDisplayLayer::enqueueVideoFrame (16153244457821569094) at 652292.051999, previous frame was at 652291.358137, observed frame rate is 60.405797, delay since last frame is 693.861333 ms, frame count is 518"
+    },
+    {
+      "timestamp": "2026-12-07 13:51:45.646744+0800",
+      "processID": 82407,
+      "subsystem": "com.apple.WebKit",
+      "category": "WebRTC",
+      "messageType": "Default",
+      "formatString": "LocalSampleBufferDisplayLayer::enqueueVideoFrame (%llu) at %f, previous frame was at %f, observed frame rate is %f, delay since last frame is %f ms, frame count is %lu",
+      "message": "LocalSampleBufferDisplayLayer::enqueueVideoFrame (16153244457821569094) at 652292.785963, previous frame was at 652292.632948, observed frame rate is 40.338645, delay since last frame is 153.014500 ms, frame count is 554"
+    },
+    {
+      "timestamp": "2026-12-07 13:51:45.921628+0800",
+      "processID": 82407,
+      "subsystem": "com.apple.WebKit",
+      "category": "WebRTC",
+      "messageType": "Default",
+      "formatString": "LocalSampleBufferDisplayLayer::enqueueVideoFrame (%llu) at %f, previous frame was at %f, observed frame rate is %f, delay since last frame is %f ms, frame count is %lu",
+      "message": "LocalSampleBufferDisplayLayer::enqueueVideoFrame (16153244457821569094) at 652293.060895, previous frame was at 652292.947675, observed frame rate is 40.855439, delay since last frame is 113.220417 ms, frame count is 573"
+    }
+  ],
+  "glCount": 0,
+  "glFirst": []
+}

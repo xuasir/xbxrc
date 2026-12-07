@@ -1,0 +1,10 @@
+$ vitest run src/pages/settings/SettingDiagnosticsSection.test.ts src/streaming/trace-export.test.ts
+
+ RUN  v4.1.4 /Users/guo.xu/Documents/code/games/xbxrc
+
+
+ Test Files  2 passed (2)
+      Tests  13 passed (13)
+   Start at  14:12:37
+   Duration  2.89s (transform 1.69s, setup 0ms, import 2.73s, tests 500ms, environment 1ms)
+

@@ -460,6 +460,48 @@ describe.each(['webgl2', 'webgl2_sr'] as const)('%s new-frame scheduling', (kind
     expect(getVideoFrameSource(h.video as unknown as HTMLVideoElement).snapshotResources()).toMatchObject({ frameRequests: 0, pixelProbeCanvases: 0, pixelProbeGpuReads: 0, pixelProbeTimers: 0 })
   })
 
+  it.each([[406, 0], [0, 406], [200, 206]])('splits the first import %ims and error check %ims while preserving total upload', async (importMs, checkMs) => {
+    const h = await harness(kind)
+    h.gl.texImage2D.mockImplementation(() => h.gl.spend(importMs))
+    h.gl.getError.mockImplementation(() => {
+      h.gl.spend(checkMs)
+      return 0
+    })
+    h.frame(100, 1)
+    expect(h.renderer.snapshotResources()).toMatchObject({ preparation: { firstUpload: { contextEpoch: 1, sequence: 1, texImageMs: importMs, errorCheckMs: checkMs, state: 'completed' } }, uploadDurationTotalMs: 406, drawDurationTotalMs: 406, submitDurationTotalMs: 0 })
+    const calls = h.gl.getError.mock.calls.length
+    h.gl.texImage2D.mockImplementation(() => h.gl.spend(1))
+    h.frame(600, 2)
+    expect(h.gl.getError).toHaveBeenCalledTimes(calls)
+    expect(h.renderer.snapshotResources()?.uploadDurationTotalMs).toBe(407)
+    const snapshot = h.renderer.snapshotResources()!
+    snapshot.preparation!.firstUpload!.texImageMs = -1
+    expect(h.renderer.snapshotResources()?.preparation?.firstUpload?.texImageMs).toBe(importMs)
+    h.renderer.destroy()
+  })
+
+  it.each(['importFailed', 'checkFailed'] as const)('retains first-upload %s stages before failure and measures a restored context', async (state) => {
+    const h = await harness(kind)
+    h.gl.texImage2D.mockImplementation(() => {
+      h.gl.spend(200)
+      if (state === 'importFailed')
+        throw new Error('import failure')
+    })
+    h.gl.getError.mockImplementation(() => {
+      h.gl.spend(206)
+      return 1
+    })
+    h.frame(100, 1)
+    expect(h.renderer.snapshotResources()?.preparation?.firstUpload).toMatchObject({ state, texImageMs: 200, errorCheckMs: state === 'checkFailed' ? 206 : undefined })
+    expect(h.failure).toHaveBeenCalled()
+    h.gl.getError.mockImplementation(() => 0)
+    h.gl.texImage2D.mockImplementation(() => h.gl.spend(1))
+    h.canvases[0]!.dispatchEvent(new Event('webglcontextrestored'))
+    h.frame(600, 2)
+    expect(h.renderer.snapshotResources()?.preparation?.firstUpload).toMatchObject({ contextEpoch: 2, sequence: 2, state: 'completed', texImageMs: 1, errorCheckMs: 0 })
+    h.renderer.destroy()
+  })
+
   it('preserves 60fps candidates with a millisecond callback clock', async () => {
     const h = await harness(kind)
     for (let frame = 0; frame < 600; frame++) {

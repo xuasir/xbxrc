@@ -13,6 +13,14 @@ struct Source {
     file: File,
     length: u64,
 }
+
+pub(super) type ExportContext = (String, u128, Option<u128>, Value);
+
+struct Snapshot {
+    files: Vec<Source>,
+    context: ExportContext,
+    limit: usize,
+}
 fn sources(root: &Path, current: Vec<TraceSegment>, run: &str) -> Vec<Source> {
     let mut files: Vec<(u64, PathBuf)> = fs::read_dir(root)
         .into_iter()
@@ -348,6 +356,26 @@ pub(super) fn save(
     configuration: Value,
     profile: RuntimeTraceProfile,
 ) -> io::Result<()> {
+    let snapshot = snapshot(root, current, context, profile, false)?;
+    save_snapshot(
+        path,
+        &snapshot.files,
+        &snapshot.context,
+        cutoff,
+        flush,
+        status,
+        configuration,
+        snapshot.limit,
+    )
+}
+
+fn snapshot(
+    root: &Path,
+    current: Vec<TraceSegment>,
+    context: &ExportContext,
+    profile: RuntimeTraceProfile,
+    require_record: bool,
+) -> io::Result<Snapshot> {
     let record_id = context.3["issue"]["id"]
         .as_str()
         .or_else(|| context.3["capture"]["id"].as_str());
@@ -386,6 +414,8 @@ pub(super) fn save(
         let length = file.metadata()?.len();
         context.3["sequenceScope"] = json!("diagnostic-record");
         vec![Source { file, length }]
+    } else if require_record {
+        Vec::new()
     } else {
         sources(root, current, &context.0)
     };
@@ -396,16 +426,11 @@ pub(super) fn save(
     } else {
         32 * 1024 * 1024
     };
-    save_snapshot(
-        path,
-        &files,
-        &context,
-        cutoff,
-        flush,
-        status,
-        configuration,
+    Ok(Snapshot {
+        files,
+        context,
         limit,
-    )
+    })
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -419,6 +444,131 @@ fn save_snapshot(
     configuration: Value,
     limit: usize,
 ) -> io::Result<()> {
+    save_archive(path, |zip| {
+        write_snapshot(
+            zip,
+            "",
+            files,
+            context,
+            cutoff,
+            flush,
+            &status,
+            &configuration,
+            limit,
+        )?
+        .ok_or_else(|| io::Error::other("diagnostic records are no longer available"))?;
+        Ok(())
+    })
+}
+
+// 全部来源先固定句柄和长度，再按同一截止点写入一个 ZIP，期间继续允许后台采集。
+#[allow(clippy::too_many_arguments)]
+pub(super) fn save_all(
+    path: &Path,
+    root: &Path,
+    contexts: Vec<ExportContext>,
+    cutoff: u64,
+    flush: TraceFlushStatus,
+    status: Value,
+    configuration: Value,
+    profile: RuntimeTraceProfile,
+) -> io::Result<(usize, usize)> {
+    let at = super::service::now_ms();
+    let snapshots = contexts
+        .into_iter()
+        .map(|mut context| {
+            context.2 = Some(context.2.unwrap_or(at).min(at));
+            snapshot(root, Vec::new(), &context, profile, true)
+        })
+        .collect::<io::Result<Vec<_>>>()?;
+    save_archive(path, |zip| {
+        let mut records = Vec::new();
+        let mut exported = 0;
+        for (index, snapshot) in snapshots.iter().enumerate() {
+            let (kind, selection) = if snapshot.context.3["session"].is_object() {
+                ("session", &snapshot.context.3["session"])
+            } else if snapshot.context.3["capture"].is_object() {
+                ("capture", &snapshot.context.3["capture"])
+            } else {
+                ("issue", &snapshot.context.3["issue"])
+            };
+            let directory = format!("records/{:02}-{kind}", index + 1);
+            let manifest = write_snapshot(
+                zip,
+                &format!("{directory}/"),
+                &snapshot.files,
+                &snapshot.context,
+                cutoff,
+                flush,
+                &status,
+                &configuration,
+                snapshot.limit,
+            )?;
+            exported += usize::from(manifest.is_some());
+            records.push(json!({"kind":kind,"id":selection["id"],"traceRunId":snapshot.context.0,
+                "fromMs":snapshot.context.1,"toMs":snapshot.context.2,"available":manifest.is_some(),
+                "directory":if manifest.is_some() {Some(&directory)} else {None},
+                "rowCount":manifest.as_ref().map(|value|&value["rowCount"]),
+                "rangeTruncated":manifest.as_ref().map(|value|&value["rangeTruncated"]),
+                "evidenceStatus":manifest.as_ref().map(|value|&value["evidenceQuality"]["status"])}));
+        }
+        if exported == 0 {
+            return Err(io::Error::other(
+                "diagnostic records are no longer available",
+            ));
+        }
+        let unavailable = records.len() - exported;
+        write_json(
+            zip,
+            "manifest.json",
+            &json!({"bundleVersion":1,"bundleKind":"diagnostic-history",
+            "schemaVersion":3,"exportedAtMs":at,"recordCount":records.len(),
+            "exportedRecords":exported,"unavailableRecords":unavailable,"records":records}),
+        )?;
+        zip.start_file("summary.md", SimpleFileOptions::default())?;
+        writeln!(zip, "# XBXRC 全部诊断记录\n\n已导出 {exported} 条记录，{unavailable} 条记录的文件已清理或暂不可读。\n\n每条记录位于 records/ 下的独立目录，包含 runtime-trace.jsonl、manifest.json、config-snapshot.json 和 summary.md。总清单列出记录类型、时间范围、目录与可用状态；逐条清单保留采集覆盖、截断与证据质量。")?;
+        Ok((exported, unavailable))
+    })
+}
+
+fn save_archive<T>(
+    path: &Path,
+    write: impl FnOnce(&mut zip::ZipWriter<File>) -> io::Result<T>,
+) -> io::Result<T> {
+    let temporary = path.with_file_name(format!(
+        ".xbxrc-diagnostics-{}.partial",
+        super::service::now_ms()
+    ));
+    let file = File::options()
+        .write(true)
+        .create_new(true)
+        .open(&temporary)?;
+    let result = (|| {
+        let mut zip = zip::ZipWriter::new(file);
+        let result = write(&mut zip)?;
+        let file = zip.finish()?;
+        file.sync_all()?;
+        fs::rename(&temporary, path)?;
+        Ok(result)
+    })();
+    if result.is_err() {
+        let _ = fs::remove_file(temporary);
+    }
+    result
+}
+
+#[allow(clippy::too_many_arguments)]
+fn write_snapshot<W: Write + Seek>(
+    zip: &mut zip::ZipWriter<W>,
+    prefix: &str,
+    files: &[Source],
+    context: &ExportContext,
+    cutoff: u64,
+    flush: TraceFlushStatus,
+    status: &Value,
+    configuration: &Value,
+    limit: usize,
+) -> io::Result<Option<Value>> {
     let to = context.2.unwrap_or_else(super::service::now_ms);
     let same_run = status["traceRunId"].as_str() == Some(&context.0);
     let cutoff = (same_run && context.3["sequenceScope"] != "diagnostic-record").then_some(cutoff);
@@ -449,66 +599,54 @@ fn save_snapshot(
         Ok(())
     })?;
     if total == 0 {
+        return Ok(None);
+    }
+    zip.start_file(
+        format!("{prefix}runtime-trace.jsonl"),
+        SimpleFileOptions::default()
+            .compression_method(zip::CompressionMethod::Deflated)
+            .compression_level(Some(1)),
+    )?;
+    let mut omit = total.saturating_sub(limit);
+    let mut rows = 0u64;
+    let mut first = None;
+    let mut last = None;
+    let mut written = 0usize;
+    let mut quality = super::export_quality::ExportQuality::default();
+    visit(files, |_, row| {
+        if !selected(row, &context.0, context.1, to, cutoff) {
+            return Ok(());
+        }
+        let line = serde_json::to_string(&project(row, &mut sessions))?;
+        if omit > 0 && !(context_bytes <= limit / 4 && preamble(row, context.1)) {
+            omit = omit.saturating_sub(line.len() + 1);
+            return Ok(());
+        }
+        if written + line.len() + 1 > limit {
+            return Ok(());
+        }
+        zip.write_all(line.as_bytes())?;
+        zip.write_all(b"\n")?;
+        written += line.len() + 1;
+        quality.observe(row);
+        rows += 1;
+        first.get_or_insert(row["seq"].as_u64());
+        last = row["seq"].as_u64();
+        Ok(())
+    })?;
+    if rows == 0 {
         return Err(io::Error::other(
-            "diagnostic records are no longer available",
+            "diagnostic export has no available records",
         ));
     }
-    let temporary = path.with_file_name(format!(
-        ".xbxrc-diagnostics-{}.partial",
-        super::service::now_ms()
-    ));
-    let result = (|| -> io::Result<()> {
-        let file = File::options()
-            .write(true)
-            .create_new(true)
-            .open(&temporary)?;
-        let mut zip = zip::ZipWriter::new(file);
-        zip.start_file(
-            "runtime-trace.jsonl",
-            SimpleFileOptions::default()
-                .compression_method(zip::CompressionMethod::Deflated)
-                .compression_level(Some(1)),
-        )?;
-        let mut omit = total.saturating_sub(limit);
-        let mut rows = 0u64;
-        let mut first = None;
-        let mut last = None;
-        let mut written = 0usize;
-        let mut quality = super::export_quality::ExportQuality::default();
-        visit(files, |_, row| {
-            if !selected(row, &context.0, context.1, to, cutoff) {
-                return Ok(());
-            }
-            let line = serde_json::to_string(&project(row, &mut sessions))?;
-            if omit > 0 && !(context_bytes <= limit / 4 && preamble(row, context.1)) {
-                omit = omit.saturating_sub(line.len() + 1);
-                return Ok(());
-            }
-            if written + line.len() + 1 > limit {
-                return Ok(());
-            }
-            zip.write_all(line.as_bytes())?;
-            zip.write_all(b"\n")?;
-            written += line.len() + 1;
-            quality.observe(row);
-            rows += 1;
-            first.get_or_insert(row["seq"].as_u64());
-            last = row["seq"].as_u64();
-            Ok(())
-        })?;
-        if rows == 0 {
-            return Err(io::Error::other(
-                "diagnostic export has no available records",
-            ));
-        }
-        let session_archive = context.3["sequenceScope"] == "stream-session";
-        let evidence = quality.manifest(
-            &context.3,
-            total > limit,
-            invalid,
-            !same_run || flush == TraceFlushStatus::Flushed,
-        );
-        let manifest = json!({"bundleVersion":2,"schemaVersion":3,"productionContractVersion":1,
+    let session_archive = context.3["sequenceScope"] == "stream-session";
+    let evidence = quality.manifest(
+        &context.3,
+        total > limit,
+        invalid,
+        !same_run || flush == TraceFlushStatus::Flushed,
+    );
+    let manifest = json!({"bundleVersion":2,"schemaVersion":3,"productionContractVersion":1,
             "traceRunId":context.0,"fromMs":context.1,"toMs":to,"selection":context.3,"cutoffSequence":cutoff,
             "flushStatus":if same_run {json!(flush)} else {Value::Null},"rowCount":rows,"firstSequence":first.flatten(),"lastSequence":last,
             "invalidOrMissingRows":invalid,"rangeTruncated":total>limit || context.3["session"]["rangeTruncated"]==true || context.3["missingSourceSegments"].as_u64().unwrap_or(0)>0,
@@ -519,28 +657,91 @@ fn save_snapshot(
             "exporter":{"version":env!("CARGO_PKG_VERSION"),"os":std::env::consts::OS,"arch":std::env::consts::ARCH,"mode":status["diagnostics"]["effectiveMode"],"diagnostics":safe_value("diagnostics",&status["diagnostics"],0)},
             "configurationScope":"export-time configuration","privacy":"local session mapping; core projection; undefined text and identifying keys omitted",
             "healthRetention":if session_archive {"continuous 1Hz streaming windows plus bounded anomaly evidence"} else {"selected diagnostic window; per-row coverage is authoritative"}});
-        write_json(&mut zip, "manifest.json", &manifest)?;
-        write_json(
-            &mut zip,
-            "config-snapshot.json",
-            &safe_configuration(&configuration),
-        )?;
-        zip.start_file("summary.md", SimpleFileOptions::default())?;
-        writeln!(zip, "# XBXRC 诊断记录\n\n范围：{}–{} ms；{} 行；trace schema v3。\n\n证据状态：{}；健康窗 {} 个；缺失健康序号 {} 个。\n\n会话选择、生命周期、存储裁剪与实际采集覆盖见 manifest.json。网络、恢复、media supply、steady supply、提交/呈现长尾与帧供给 delta 沿原始字段分析。\n\n导出截断：{}；无效记录：{}；flush：{:?}。",context.1,to,rows,evidence["status"],evidence["healthRows"],evidence["missingHealthSequences"],total>limit,invalid,flush)?;
-        let file = zip.finish()?;
-        file.sync_all()?;
-        fs::rename(&temporary, path)?;
-        Ok(())
-    })();
-    if result.is_err() {
-        let _ = fs::remove_file(temporary);
-    }
-    result
+    write_json(zip, &format!("{prefix}manifest.json"), &manifest)?;
+    write_json(
+        zip,
+        &format!("{prefix}config-snapshot.json"),
+        &safe_configuration(configuration),
+    )?;
+    zip.start_file(format!("{prefix}summary.md"), SimpleFileOptions::default())?;
+    writeln!(zip, "# XBXRC 诊断记录\n\n范围：{}–{} ms；{} 行；trace schema v3。\n\n证据状态：{}；健康窗 {} 个；缺失健康序号 {} 个。\n\n会话选择、生命周期、存储裁剪与实际采集覆盖见 manifest.json。网络、恢复、media supply、steady supply、提交/呈现长尾与帧供给 delta 沿原始字段分析。\n\n导出截断：{}；无效记录：{}；flush：{:?}。",context.1,to,rows,evidence["status"],evidence["healthRows"],evidence["missingHealthSequences"],total>limit,invalid,flush)?;
+    Ok(Some(manifest))
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn bulk_export_preserves_existing_destination_when_all_sources_are_missing() {
+        let root = tempfile::tempdir().unwrap();
+        let out = root.path().join("all.zip");
+        fs::write(&out, b"existing destination").unwrap();
+        assert!(save_all(
+            &out,
+            root.path(),
+            vec![(
+                "old-run".into(),
+                0,
+                Some(100),
+                json!({"issue":{"id":"123-1"}})
+            )],
+            10,
+            TraceFlushStatus::Flushed,
+            json!({"traceRunId":"new-run"}),
+            json!({}),
+            RuntimeTraceProfile::Production
+        )
+        .is_err());
+        assert_eq!(fs::read(&out).unwrap(), b"existing destination");
+        assert_eq!(fs::read_dir(root.path()).unwrap().count(), 1);
+    }
+
+    #[test]
+    fn bulk_export_keeps_previous_run_records_with_their_own_cutoff_and_identity() {
+        let root = tempfile::tempdir().unwrap();
+        let directory = root.path().join("diagnostic-records");
+        fs::create_dir(&directory).unwrap();
+        fs::write(directory.join("diagnostic-record-123-1.jsonl"),
+            format!("{}\n", json!({"traceRunId":"old-run","seq":20,"sourceSequence":200,"tsMs":50,
+                "event":"diagnosticRequestFailed","payload":{"durationMs":42,"token":"bulk-private"}}))).unwrap();
+        let out = root.path().join("all.zip");
+        assert_eq!(
+            save_all(
+                &out,
+                root.path(),
+                vec![(
+                    "old-run".into(),
+                    0,
+                    Some(100),
+                    json!({"issue":{"id":"123-1"}})
+                )],
+                1,
+                TraceFlushStatus::Flushed,
+                json!({"traceRunId":"new-run"}),
+                json!({}),
+                RuntimeTraceProfile::Production
+            )
+            .unwrap(),
+            (1, 0)
+        );
+        let mut zip = zip::ZipArchive::new(File::open(out).unwrap()).unwrap();
+        let mut manifest = String::new();
+        zip.by_name("records/01-issue/manifest.json")
+            .unwrap()
+            .read_to_string(&mut manifest)
+            .unwrap();
+        let manifest: Value = serde_json::from_str(&manifest).unwrap();
+        assert_eq!(manifest["traceRunId"], "old-run");
+        assert!(manifest["cutoffSequence"].is_null());
+        let mut trace = String::new();
+        zip.by_name("records/01-issue/runtime-trace.jsonl")
+            .unwrap()
+            .read_to_string(&mut trace)
+            .unwrap();
+        assert!(trace.contains("200"));
+        assert!(!trace.contains("bulk-private"));
+    }
+
     #[test]
     fn configuration_projects_only_numeric_and_boolean_product_values() {
         let safe = safe_configuration(

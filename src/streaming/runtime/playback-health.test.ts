@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { BrowserReceiveArrivalProjection } from '../../player/app/stats/browser-arrival'
 import { facts, observation } from './__fixtures__/playback'
 import { createBrowserPlaybackTrace } from './browser-playback-trace'
 import { PlaybackHealthWindow } from './playback-health'
@@ -8,6 +9,51 @@ function payload(window: PlaybackHealthWindow, at = 1000) {
 }
 
 describe('production playback buckets', () => {
+  it('retains a receive hole after the final sample recovers and keeps source coverage qualified', () => {
+    const window = new PlaybackHealthWindow()
+    const projection = new BrowserReceiveArrivalProjection()
+    for (const at of [0, 250, 500, 750, 1000]) {
+      const receiving = at === 1000 ? 100 : 0
+      const current = observation(at, {}, {
+        inboundVideo: { id: 'video', packetsReceived: receiving, lastPacketReceivedTimestamp: performance.timeOrigin },
+        inboundAudio: { id: 'audio', packetsReceived: receiving, lastPacketReceivedTimestamp: performance.timeOrigin },
+        transport: { id: 'transport', selectedCandidatePairId: 'pair', packetsReceived: receiving, bytesReceived: receiving * 100, bytesSent: at },
+        selectedCandidatePair: { id: 'pair', lastPacketReceivedTimestamp: performance.timeOrigin },
+      })
+      current.sample.receiveArrival = projection.observe(current.sample)
+      window.observe(current)
+    }
+    expect(payload(window).network.receiveArrival).toMatchObject({ state: 'transport-idle', coverageMs: 1000, videoPacketsDelta: 100, audioPacketsDelta: 100, inboundPacketsDelta: 100, inboundBytesDelta: 10000, outboundBytesDelta: 1000, maxVideoIdleMs: 750, maxAudioIdleMs: 750, maxInboundIdleMs: 750, maxPairPacketAgeMs: 1000 })
+    window.advance(1000)
+    const next = observation(1250)
+    next.sample.receiveArrival = { state: 'unknown', resetReason: 'generationReset' }
+    window.observe(next)
+    expect(payload(window, 1250).network.receiveArrival).toMatchObject({ state: 'unknown', coverageMs: 0, resetReasons: ['generationReset'] })
+    expect(payload(window, 1250).network.receiveArrival.maxVideoIdleMs).toBeUndefined()
+  })
+
+  it('automatically captures arrival gaps and emits the first import once per context with retry', () => {
+    let at = 0
+    let failHealth = true
+    const rows: Array<{ event: string, payload: any }> = []
+    const trace = createBrowserPlaybackTrace({ enabled: () => true, now: () => at, facts: () => facts, trace: () => ({}), write: (event, payload) => {
+      if (event === 'rendererFirstUploadObserved' && failHealth)
+        return false
+      rows.push({ event, payload })
+      return true
+    } })
+    trace.begin()
+    for (at = 0; at <= 3000; at += 250) {
+      failHealth = at < 1250
+      trace.observe(observation(at, { rendererFirstUpload: { contextEpoch: at < 2500 ? 1 : 2, state: 'completed', texImageMs: 200, errorCheckMs: 206 } }, { receiveArrival: { state: at === 500 ? 'transport-idle' : 'receiving', elapsedMs: 250, videoIdleMs: at === 500 ? 250 : 0, inboundIdleMs: at === 500 ? 250 : 0 } }))
+    }
+    trace.end()
+    expect(rows.filter(row => row.event === 'rendererFirstUploadObserved')).toHaveLength(2)
+    expect(rows.find(row => row.event === 'browserPlaybackAnomalyObserved')?.payload.reason).toBe('arrivalGap')
+    expect(rows.find(row => row.event === 'browserPlaybackAnomalySample' && row.payload.receiveArrival?.state === 'transport-idle')).toBeDefined()
+    expect(trace.snapshot().anomalyBytes).toBeLessThanOrEqual(131072)
+  })
+
   it('publishes capability manifests for source clocks and content changes while numeric FPS noise stays local', () => {
     let fps = 60
     let clock = 'rtpTimestamp'

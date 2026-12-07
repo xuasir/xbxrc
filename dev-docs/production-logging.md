@@ -8,9 +8,11 @@
 
 ## 导出
 
-串流菜单的「导出本次完整日志」和设置的「导出最近串流日志」默认选择最近会话，从启动到点击导出后的写入确认点。设置历史记录可选择更早的串流；专项记录和手动采集各自按引用导出。后台导出固定来源句柄、长度和确认序号，ZIP流式压缩，源记录继续保留。
+串流菜单的「导出本次完整日志」和设置的「导出最近一次串流日志」选择最近会话，从启动到点击导出后的写入确认点。设置按钮按当前可用范围显示「导出最近一次串流日志」「导出本次采集日志」「导出最近一次异常日志」或「导出本次运行日志」，有记录引用时固定导出该条记录。设置历史记录可选择更早的串流；专项记录和手动采集各自按引用导出。后台导出固定来源句柄、长度和确认序号，ZIP流式压缩，源记录继续保留。
 
 ZIP包含 `runtime-trace.jsonl`、`manifest.json`、`config-snapshot.json`、`summary.md`。账户、token、地址、路径、输入内容与动态文本沿生产白名单脱敏，sessionId在每份导出中映射为局部编号。config-snapshot属于导出时设置，播放manifest记录实际应用配置。
+
+历史记录的「全部打包导出」一次保存当前保留的串流、手动采集和异常记录。ZIP 根目录的 `manifest.json` 与 `summary.md` 列出导出数量、时间范围、记录目录及文件可用状态；每条可导出记录位于 `records/` 下的独立目录，沿用上述四个文件和单条证据质量合同。已清理或暂不可读的记录列入总清单；正在采集的记录导出当前快照。批量包解压后，按每条目录中的 `runtime-trace.jsonl` 与 `manifest.json` 分析对应时间线。
 
 ## 保留预算
 
@@ -39,3 +41,10 @@ python3 -B scripts/production_trace_health_report.py /absolute/path/stream.zip -
 ```
 
 分析器同时读取清单、原写线程序号和六维健康。存储/导出裁剪、健康缺口及异常证据状态进入`INSUFFICIENT_EVIDENCE`。网络、恢复、media supply、steady supply、submit/present长尾和帧供给delta分别依据真实字段判断。
+
+
+### 音视频空洞与首帧导入（2026-12-07）
+
+`rendererFirstUploadObserved.firstUpload` 按 renderer/context 首次导入记录 `texImageMs`、`errorCheckMs` 和结果；失败回退也沿该合同。原 upload 总口径保持。`browserWebRtcStatsObserved.receiveArrival` 和异常样本保留250ms命名接收事实，`browserPlaybackHealthObserved.network.receiveArrival` 保留同窗覆盖、最强空洞和最大包年龄。生产健康的 `packetDeltas` 顺序为视频/音频/总入站包，`byteDeltas` 为入站/出站字节，`packetAgeMaxMs` 为视频/音频/候选对，`idleMaxMs` 为视频/音频/总入站；`null` 表示未知。字段缺失或切代时查看 `counterMs` 与 `resetReasons`。视频或总入站连续零到达达到200ms触发现有有界异常窗口。
+
+实现范围、测量边界与预算见[取证 RFC](../docs/rfcs/2026-12-07-pc-arrival-upload-evidence.md)。

@@ -437,6 +437,7 @@ export interface BrowserPlaybackStats {
   renderUploadDurationMsAvg?: number
   renderSubmitDurationMsAvg?: number
   rendererTiming?: RendererTiming
+  rendererFirstUpload?: import('../infra/render/render-observation').RendererFirstUploadObservation
   rendererBurstDropCount?: number
   rendererGpuTiming?: RendererGpuTiming
   renderActualOutputWidth?: number

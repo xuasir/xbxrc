@@ -62,7 +62,7 @@ export type RenderWorkerReply
     | { type: 'ready' | 'frameReady' | 'snapshot' | 'stopped', snapshot: RenderWorkerSnapshot }
     | { type: 'configured', scope: FrameLinkScope, revision: number }
     | { type: 'style', scope: FrameLinkScope, style: RenderSurfaceStyle }
-    | { type: 'failed', scope: FrameLinkScope, renderEpoch: number, reason: string }
+    | { type: 'failed', scope: FrameLinkScope, renderEpoch: number, reason: string, snapshot?: RenderWorkerSnapshot }
     | { type: 'captureResult', scope: FrameLinkScope, requestId: number, requestIds?: number[], renderEpoch: number, frameSequence?: number, image?: ImageBitmap, rgba?: RenderCapturePixels }
 
 /** 成本只计算应用元数据；VideoFrame 的引擎/驱动引用独立由宿主实现管理。 */

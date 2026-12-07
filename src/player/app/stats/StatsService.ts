@@ -14,6 +14,7 @@ import type {
 } from '../../domain/stats'
 import type { RendererObservationSnapshot } from '../../infra/render/render-observation'
 import { AudioRecoveryWindow, buildAudioStatsDelta, summarizeAudioStats } from './audio-stats'
+import { BrowserReceiveArrivalProjection } from './browser-arrival'
 import { BrowserStatsProjection } from './browser-stats'
 import { rendererSubmitAge } from './renderer-submit-age'
 
@@ -179,6 +180,7 @@ export class StatsService {
   private lastSample: BrowserWebRtcStatsSample | null = null
   private latest = emptyStats()
   private projection = new BrowserStatsProjection()
+  private arrivalProjection = new BrowserReceiveArrivalProjection()
   private readonly audioRecoveryWindow = new AudioRecoveryWindow()
   private connectedAtMs?: number
   private milestones = new Set<BrowserWebRtcTimelineEvent['kind']>()
@@ -252,6 +254,7 @@ export class StatsService {
     this.lastSample = null
     this.latest = emptyStats()
     this.projection = new BrowserStatsProjection()
+    this.arrivalProjection = new BrowserReceiveArrivalProjection()
     this.audioRecoveryWindow.reset()
     this.connectedAtMs = undefined
     this.milestones.clear()
@@ -363,6 +366,7 @@ export class StatsService {
       sample.deltaResetReason = resolveDeltaResetReason(this.lastSample, sample)
       if (!sample.deltaResetReason)
         sample.delta = buildBrowserWebRtcStatsDelta(this.lastSample, sample)
+      sample.receiveArrival = this.arrivalProjection.observe(sample)
       const p = this.presentation
       const elapsed = p.sampledAtMs === undefined ? 0 : sample.sampledAtMs - p.sampledAtMs
       const renderer = this.getRendererObservation?.()
@@ -448,6 +452,7 @@ export class StatsService {
         rendererDuplicateDrawCount: renderer?.resources.duplicateDrawCount,
         rendererGpuErrorChecks: renderer?.resources.gpuErrorChecks,
         rendererTiming: renderer?.resources.timing,
+        rendererFirstUpload: renderer?.resources.preparation?.firstUpload,
         rendererBurstDropCount: renderer?.resources.burstDropCount,
         rendererGpuTiming: renderer?.resources.gpuTiming,
         renderActualOutputWidth: renderer?.resources.outputWidth,
@@ -643,6 +648,7 @@ function buildBrowserWebRtcStatsSample(
         'audioLevel',
         'totalAudioEnergy',
         'estimatedPlayoutTimestamp',
+        'lastPacketReceivedTimestamp',
       ])
     : undefined
   const selectedCandidatePair = resolveSelectedCandidatePairSample(stats, transport?.selectedCandidatePairId)

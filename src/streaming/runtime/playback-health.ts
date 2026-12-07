@@ -1,5 +1,6 @@
 import type { PlayerEvents } from '../../player/api/events'
 import type { BrowserPlaybackStats } from '../../player/domain/media'
+import type { BrowserReceiveArrivalObservation } from '../../player/domain/stats'
 
 export type PlaybackObservation = PlayerEvents['stats.browserObservation']
 
@@ -239,6 +240,63 @@ function healthTrace(trace: Record<string, unknown>): Record<string, unknown> {
   return { ...Object.fromEntries(keys.filter(key => trace[key] !== undefined).map(key => [key, trace[key]])), backend: backend ? Object.fromEntries(['flushedSequence', 'ioFailures', 'essentialDropped', 'keyDropped', 'oversizedDropped', 'ioDropped'].filter(key => backend[key] !== undefined).map(key => [key, backend[key]])) : undefined }
 }
 
+export function compactReceiveArrival(arrival: BrowserReceiveArrivalObservation | undefined): Record<string, unknown> | undefined {
+  return arrival ? Object.fromEntries(Object.entries(arrival).flatMap(([key, value]) => value === undefined ? [] : [[key, typeof value === 'number' ? measured(value) : value]])) : undefined
+}
+
+const ARRIVAL_COUNTERS = ['videoPacketsDelta', 'audioPacketsDelta', 'inboundPacketsDelta', 'inboundBytesDelta', 'outboundBytesDelta'] as const
+const ARRIVAL_MAXIMA = ['videoPacketAgeMs', 'audioPacketAgeMs', 'pairPacketAgeMs', 'videoIdleMs', 'audioIdleMs', 'inboundIdleMs'] as const
+const ARRIVAL_STATES = ['unknown', 'receiving', 'video-idle', 'media-idle', 'transport-idle'] as const
+
+/** 接收空洞的250ms事实按同窗覆盖累计；末样本恢复后保留窗口最强空洞。 */
+class ArrivalWindow {
+  private observed = false
+  private state: BrowserReceiveArrivalObservation['state'] = 'unknown'
+  private source?: BrowserReceiveArrivalObservation['transportSource']
+  private counters: Partial<Record<typeof ARRIVAL_COUNTERS[number], number>> = {}
+  private coverage: Partial<Record<typeof ARRIVAL_COUNTERS[number], number>> = {}
+  private maxima: Partial<Record<typeof ARRIVAL_MAXIMA[number], number>> = {}
+  private resets = new Set<string>()
+
+  observe(arrival: BrowserReceiveArrivalObservation, intervalQualified: boolean): void {
+    this.observed = true
+    this.source = arrival.transportSource
+    if (arrival.resetReason)
+      this.resets.add(arrival.resetReason)
+    for (const key of ARRIVAL_MAXIMA) {
+      const value = arrival[key]
+      if (value !== undefined && Number.isFinite(value) && value >= 0)
+        this.maxima[key] = Math.max(this.maxima[key] ?? 0, value)
+    }
+    if (!intervalQualified || arrival.resetReason || !arrival.elapsedMs)
+      return
+    if (ARRIVAL_STATES.indexOf(arrival.state) > ARRIVAL_STATES.indexOf(this.state))
+      this.state = arrival.state
+    for (const key of ARRIVAL_COUNTERS) {
+      const value = arrival[key]
+      if (value !== undefined && Number.isFinite(value) && value >= 0) {
+        this.counters[key] = (this.counters[key] ?? 0) + value
+        this.coverage[key] = (this.coverage[key] ?? 0) + arrival.elapsedMs
+      }
+    }
+  }
+
+  payload(): Record<string, unknown> | undefined {
+    if (!this.observed)
+      return undefined
+    const coverageValues = ARRIVAL_COUNTERS.map(key => this.coverage[key] ?? 0)
+    const common = coverageValues.every(value => value === coverageValues[0])
+    return {
+      state: this.state,
+      transportSource: this.source,
+      ...(common ? { coverageMs: coverageValues[0] } : { counterMs: Object.fromEntries(ARRIVAL_COUNTERS.map((key, index) => [key.slice(0, -5), measured(coverageValues[index])])) }),
+      ...this.counters,
+      ...Object.fromEntries(Object.entries(this.maxima).map(([key, value]) => [`max${key[0]!.toUpperCase()}${key.slice(1)}`, measured(value)])),
+      resetReasons: this.resets.size ? [...this.resets] : undefined,
+    }
+  }
+}
+
 /** 每个已提交区间只累计一次；公布时使用实际采集边界。 */
 export class PlaybackHealthWindow {
   latest?: PlaybackObservation
@@ -258,6 +316,7 @@ export class PlaybackHealthWindow {
   private previousCounters: Counters = {}
   private counterMs: Counters = {}
   private resets = new Set<string>()
+  private arrival = new ArrivalWindow()
 
   observe(observation: PlaybackObservation): void {
     if (observation.sample.sampleId !== undefined && observation.sample.sampleId === this.latest?.sample.sampleId)
@@ -279,6 +338,10 @@ export class PlaybackHealthWindow {
       this.resets.add('counterReset')
     if (previous && observationIdentity(previous) !== observationIdentity(observation))
       this.resets.add('generationReset')
+    if (observation.sample.receiveArrival && observation.stats.statsObservationState === 'fresh'
+      && observation.sample.sampleId !== undefined && observation.sample.sampleId === observation.stats.statsSampleId) {
+      this.arrival.observe(observation.sample.receiveArrival, previous !== undefined && previous.sample.sampledAtMs >= this.startMs && elapsed === observation.sample.receiveArrival.elapsedMs)
+    }
     if (valid) {
       this.validSampleCount++
       this.validMs += elapsed
@@ -341,7 +404,7 @@ export class PlaybackHealthWindow {
       expectedFps: measured(facts.expectedFps),
       window: { startMs: measured(startMs, 1), endMs: measured(endMs, 1), elapsedMs: measured(elapsedMs, 1), sampleCount: this.sampleCount, validSampleCount: this.validSampleCount, firstSampleId: this.firstSampleId, lastSampleId: sample?.sampleId, partial, resetReasons: [...this.resets] },
       coverage: { elapsedMs: measured(elapsedMs, 1), validMs: measured(this.validMs, 1), ratio: elapsedMs > 0 ? measured(this.validMs / elapsedMs, 4) : 0, maxSampleGapMs: measured(Math.max(this.maxSampleGapMs, stale && sample ? now - sample.sampledAtMs : 0), 1), counterMs: Object.fromEntries(['received', 'decoded', 'videoPresent', 'callbacks', 'rendererSubmit'].map(key => [key, this.counterMs[key as Counter] ?? 0])), partial },
-      network: { state: facts.networkState, rttMs: measured(stats?.networkRttMs), jitterMs: measured(stats?.networkJitterMs), packetLossRatio: this.validMs > 0 && this.delta.packetsReceived !== undefined ? measured(Math.max(0, this.packetsLostDelta) / Math.max(1, this.delta.packetsReceived + this.packetsLostDelta), 4) : undefined, bitrateKbps: this.delta.bytesReceived !== undefined && elapsedMs > 0 ? measured(this.delta.bytesReceived * 8 / elapsedMs) : undefined, jitterBufferMs: measured(stats?.jitterBufferMs), packetAgeMs: measured(stats?.packetAgeMs), packetsLostDelta: this.validMs > 0 ? this.packetsLostDelta : undefined, transportPath: sample?.selectedCandidatePair?.localCandidate?.candidateType },
+      network: { state: facts.networkState, rttMs: measured(stats?.networkRttMs), jitterMs: measured(stats?.networkJitterMs), packetLossRatio: this.validMs > 0 && this.delta.packetsReceived !== undefined ? measured(Math.max(0, this.packetsLostDelta) / Math.max(1, this.delta.packetsReceived + this.packetsLostDelta), 4) : undefined, bitrateKbps: this.delta.bytesReceived !== undefined && elapsedMs > 0 ? measured(this.delta.bytesReceived * 8 / elapsedMs) : undefined, jitterBufferMs: measured(stats?.jitterBufferMs), packetAgeMs: measured(stats?.packetAgeMs), packetsLostDelta: this.validMs > 0 ? this.packetsLostDelta : undefined, transportPath: sample?.selectedCandidatePair?.localCandidate?.candidateType, receiveArrival: this.arrival.payload() },
       // 健康桶保留连续事实；动作效果由状态事件记录，局部差分由累计值重建。
       audio: stats?.audioStats?.supported ? { ...compactAudio(stats, false), bufferRecoveryPhase: stats.audioStats.recoveryWindow ? undefined : facts.audioBufferRecovery?.phase, bufferRecoveryEffect: stats.audioStats.recoveryWindow ? undefined : facts.audioBufferRecovery?.effect } : compactAudio(stats, false),
       recovery: { cause: facts.recoveryCause, firstFrameStage: facts.firstFrameStage, presentationMilestone: facts.presentationMilestone, controlChannelState: facts.controlChannelState, controlChannelSendFailBurst: facts.controlChannelSendFailBurst, actionPending: facts.actionPending, totalFreezesDuration: measured(video?.totalFreezesDuration), decodeMs: this.delta.decoded ? measured(this.decodeTimeMs / this.delta.decoded) : undefined, nativeRecoveryGate: 'unsupported' },
@@ -359,6 +422,7 @@ export class PlaybackHealthWindow {
     this.delta = {}
     this.counterMs = {}
     this.resets.clear()
+    this.arrival = new ArrivalWindow()
     this.firstSampleId = this.latest?.sample.sampleId
   }
 }

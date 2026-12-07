@@ -829,5 +829,234 @@
         }
       }
     }
+  },
+  {
+    "event": "browserPlaybackHealthObserved",
+    "input": {
+      "network": {
+        "receiveArrival": {
+          "state": "transport-idle",
+          "transportSource": "transport",
+          "coverageMs": 1000,
+          "videoPacketsDelta": 8,
+          "audioPacketsDelta": 16,
+          "inboundPacketsDelta": 43,
+          "inboundBytesDelta": 7438,
+          "outboundBytesDelta": 391,
+          "maxVideoIdleMs": 504,
+          "maxAudioIdleMs": 253,
+          "maxInboundIdleMs": 253,
+          "maxVideoPacketAgeMs": 646,
+          "maxPairPacketAgeMs": 455,
+          "resetReasons": [
+            "generationReset"
+          ],
+          "candidatePairId": "private-pair",
+          "token": "secret"
+        }
+      },
+      "renderer": {
+        "firstUpload": {
+          "contextEpoch": 1,
+          "videoGeneration": 2,
+          "sequence": 1,
+          "startedAtMs": 304622,
+          "texImageMs": 200,
+          "errorCheckMs": 206,
+          "state": "completed",
+          "account": "secret"
+        }
+      }
+    },
+    "expected": {
+      "network": {
+        "receiveArrival": {
+          "state": "transport-idle",
+          "transportSource": "transport",
+          "coverageMs": 1000,
+          "videoPacketsDelta": 8,
+          "audioPacketsDelta": 16,
+          "inboundPacketsDelta": 43,
+          "inboundBytesDelta": 7438,
+          "outboundBytesDelta": 391,
+          "maxVideoIdleMs": 504,
+          "maxAudioIdleMs": 253,
+          "maxInboundIdleMs": 253,
+          "maxVideoPacketAgeMs": 646,
+          "maxPairPacketAgeMs": 455,
+          "resetReasons": [
+            "generationReset"
+          ]
+        }
+      },
+      "renderer": {
+        "firstUpload": {
+          "contextEpoch": 1,
+          "videoGeneration": 2,
+          "sequence": 1,
+          "startedAtMs": 304622,
+          "texImageMs": 200,
+          "errorCheckMs": 206,
+          "state": "completed"
+        }
+      },
+      "productionContractVersion": 1
+    }
+  },
+  {
+    "event": "browserPlaybackAnomalySample",
+    "input": {
+      "sampleId": "1:725",
+      "phase": "after",
+      "receiveArrival": {
+        "state": "video-idle",
+        "transportSource": "candidate-pair",
+        "elapsedMs": 251,
+        "videoPacketsDelta": 0,
+        "audioPacketsDelta": 3,
+        "inboundPacketsDelta": 7,
+        "inboundBytesDelta": 693,
+        "outboundBytesDelta": 403,
+        "videoIdleMs": 251,
+        "videoPacketAgeMs": 395,
+        "audioPacketAgeMs": 200,
+        "pairPacketAgeMs": 204,
+        "url": "https://private.invalid",
+        "ssrc": 9988
+      }
+    },
+    "expected": {
+      "sampleId": "1:725",
+      "phase": "after",
+      "receiveArrival": {
+        "state": "video-idle",
+        "transportSource": "candidate-pair",
+        "elapsedMs": 251,
+        "videoPacketsDelta": 0,
+        "audioPacketsDelta": 3,
+        "inboundPacketsDelta": 7,
+        "inboundBytesDelta": 693,
+        "outboundBytesDelta": 403,
+        "videoIdleMs": 251,
+        "videoPacketAgeMs": 395,
+        "audioPacketAgeMs": 200,
+        "pairPacketAgeMs": 204
+      },
+      "productionContractVersion": 1
+    }
+  },
+  {
+    "event": "browserPlaybackAnomalyObserved",
+    "input": {
+      "phase": "firstUpload",
+      "rendererGeneration": 1,
+      "firstUpload": {
+        "contextEpoch": 1,
+        "videoGeneration": 2,
+        "sequence": 1,
+        "startedAtMs": 304622,
+        "texImageMs": 200,
+        "errorCheckMs": 206,
+        "state": "checkFailed",
+        "handle": "private"
+      }
+    },
+    "expected": {
+      "phase": "firstUpload",
+      "rendererGeneration": 1,
+      "firstUpload": {
+        "contextEpoch": 1,
+        "videoGeneration": 2,
+        "sequence": 1,
+        "startedAtMs": 304622,
+        "texImageMs": 200,
+        "errorCheckMs": 206,
+        "state": "checkFailed"
+      },
+      "productionContractVersion": 1
+    }
+  },
+  {
+    "event": "rendererFirstUploadObserved",
+    "input": {
+      "rendererGeneration": 1,
+      "firstUpload": {
+        "contextEpoch": 1,
+        "sequence": 1,
+        "state": "completed",
+        "texImageMs": 200,
+        "errorCheckMs": 206,
+        "token": "private"
+      }
+    },
+    "expected": {
+      "rendererGeneration": 1,
+      "firstUpload": {
+        "contextEpoch": 1,
+        "sequence": 1,
+        "state": "completed",
+        "texImageMs": 200,
+        "errorCheckMs": 206
+      },
+      "productionContractVersion": 1
+    }
+  },
+  {
+    "event": "browserPlaybackHealthObserved",
+    "input": {
+      "network": {
+        "receiveArrival": {
+          "state": "receiving",
+          "coverageMs": 1000,
+          "packetDeltas": [
+            12,
+            null,
+            14
+          ],
+          "byteDeltas": [
+            500,
+            4
+          ],
+          "packetAgeMaxMs": [
+            10,
+            null,
+            3
+          ],
+          "idleMaxMs": [
+            0,
+            null,
+            0
+          ]
+        }
+      }
+    },
+    "expected": {
+      "network": {
+        "receiveArrival": {
+          "state": "receiving",
+          "coverageMs": 1000,
+          "packetDeltas": [
+            12,
+            null,
+            14
+          ],
+          "byteDeltas": [
+            500,
+            4
+          ],
+          "packetAgeMaxMs": [
+            10,
+            null,
+            3
+          ],
+          "idleMaxMs": [
+            0,
+            null,
+            0
+          ]
+        }
+      },
+      "productionContractVersion": 1
+    }
   }
 ]

@@ -1,0 +1,14 @@
+{
+  "temporaryDirectory": "/private/tmp/xbxrc-diagnostics-bulk-export-20261207-8c541d6a",
+  "removed": true,
+  "temporaryFilesRemoved": 6,
+  "bytesRemoved": 10723,
+  "availableBytes": 38051840000,
+  "retained": [
+    "checks/*.txt",
+    "existing target/browser cache",
+    "existing node_modules cache",
+    "user image attachment"
+  ],
+  "generatedTemporaryCache": "xcrun_db"
+}

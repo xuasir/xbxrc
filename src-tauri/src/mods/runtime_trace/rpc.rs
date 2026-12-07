@@ -79,6 +79,23 @@ struct SaveBundleParams {
     issue_id: Option<String>,
     capture_id: Option<String>,
     session_record_id: Option<String>,
+    #[serde(default)]
+    all_records: bool,
+}
+
+impl SaveBundleParams {
+    fn validate(&self) -> AppResult<()> {
+        let references = [&self.issue_id, &self.capture_id, &self.session_record_id]
+            .iter()
+            .filter(|id| id.is_some())
+            .count();
+        if references + usize::from(self.all_records) > 1 {
+            return Err(AppError::InvalidParams(
+                "Choose one diagnostic export scope".into(),
+            ));
+        }
+        Ok(())
+    }
 }
 
 pub async fn save_bundle(
@@ -88,11 +105,13 @@ pub async fn save_bundle(
 ) -> AppResult<Value> {
     let params: SaveBundleParams = serde_json::from_value(params.unwrap_or_else(|| json!({})))
         .map_err(|error| AppError::InvalidParams(error.to_string()))?;
+    params.validate()?;
     tokio::task::spawn_blocking(move || {
         runtime_trace.save_diagnostic_bundle(
             params.issue_id.as_deref(),
             params.capture_id.as_deref(),
             params.session_record_id.as_deref(),
+            params.all_records,
             configuration,
         )
     })

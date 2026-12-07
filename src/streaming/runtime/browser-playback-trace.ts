@@ -1,6 +1,6 @@
 import type { BrowserTraceRecordOptions } from './browser-runtime-trace'
 import type { Counter, Counters, PlaybackObservation, PlaybackTraceFacts } from './playback-health'
-import { compactDecodedSupply, counterIdentity, COUNTERS, measured, observationIdentity, PlaybackHealthWindow, readCounters } from './playback-health'
+import { compactDecodedSupply, compactReceiveArrival, counterIdentity, COUNTERS, measured, observationIdentity, PlaybackHealthWindow, readCounters } from './playback-health'
 
 interface Episode {
   id: string
@@ -34,6 +34,7 @@ export function createBrowserPlaybackTrace(input: {
   let lastSupplyIdentity = ''
   let lastDecodedSupplyAtMs = -Infinity
   let lastDecodedSupplyIdentity = ''
+  let lastFirstUploadIdentity = ''
   let observationEpoch = 0
   let healthRecords = 0
   let validRecords = 0
@@ -160,6 +161,12 @@ export function createBrowserPlaybackTrace(input: {
       }
     }
     const payload = window.payload(at, input.facts(), ++healthSequence, traceState, partial, { pending: collecting, startedAtMs: collectingAtMs })
+    const firstUpload = latest?.stats.rendererFirstUpload
+    const firstUploadIdentity = firstUpload ? `${latest?.sample.peerGeneration}:${latest?.stats.rendererGeneration}:${firstUpload.contextEpoch}` : ''
+    if (firstUpload && firstUploadIdentity !== lastFirstUploadIdentity
+      && emit('rendererFirstUploadObserved', { rendererGeneration: latest?.stats.rendererGeneration, firstUpload: Object.fromEntries(Object.entries(firstUpload).map(([key, value]) => [key, typeof value === 'number' ? measured(value) : value])) })) {
+      lastFirstUploadIdentity = firstUploadIdentity
+    }
     const coverage = payload.coverage as { validMs: number, elapsedMs: number, ratio: number }
     if (emit('browserPlaybackHealthObserved', payload)) {
       healthRecords++
@@ -215,6 +222,7 @@ export function createBrowserPlaybackTrace(input: {
       freezeCount: sample.inboundVideo?.freezeCount,
       framesDropped: sample.inboundVideo?.framesDropped,
       callbackGapMs: measured(stats.maxCallbackIntervalMs),
+      receiveArrival: compactReceiveArrival(sample.receiveArrival),
     }
   }
 
@@ -309,7 +317,8 @@ export function createBrowserPlaybackTrace(input: {
     window.observe(observation)
     manifest('capabilityChanged')
     const sample = compactSample(observation)
-    if (encoder.encode(JSON.stringify(sample)).byteLength <= 1024) {
+    // 保留60份前后样本，接收事实扩展后的单样本预算为1400B，连同运输余量仍在2048B内。
+    if (encoder.encode(JSON.stringify(sample)).byteLength <= 1400) {
       ring.push(sample)
       if (ring.length > 60)
         ring.shift()
@@ -322,6 +331,9 @@ export function createBrowserPlaybackTrace(input: {
     const short = observation.stats.browserStatsWindows?.short
     const facts = input.facts()
     const sourceKnown = facts.capabilities.sourceCadenceState === 'known'
+    const arrival = observation.sample.receiveArrival
+    if (observation.sample.connectionState === 'connected' && ((arrival?.videoIdleMs ?? 0) >= 200 || (arrival?.inboundIdleMs ?? 0) >= 200))
+      trigger('arrivalGap')
     const target = Math.min(facts.expectedFps, observation.stats.rendererTargetFps ?? Infinity)
     if (sourceKnown && (short?.durationMs ?? 0) >= 2700 && (short?.receivedCoverageMs ?? 0) >= 2700
       && (short?.inboundFpsAvg ?? Infinity) < target * 0.9) {
@@ -387,6 +399,7 @@ export function createBrowserPlaybackTrace(input: {
       lastSupplyWindowEndMs = -Infinity
       lastDecodedSupplyAtMs = -Infinity
       lastDecodedSupplyIdentity = ''
+      lastFirstUploadIdentity = ''
       ring.length = 0
       lastCounters.clear()
       COUNTERS.forEach(counter => delete totals[counter])

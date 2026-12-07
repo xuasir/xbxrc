@@ -112,6 +112,17 @@ async function fixture() {
 }
 
 describe('main render Worker facade', () => {
+  it('converts first-upload clocks and retains the final failure snapshot before notifying its owner', async () => {
+    const f = await fixture()
+    const start = performance.now()
+    const snapshot = { ...f.render.snapshot!, renderEpoch: 2, resources: { ...f.render.snapshot!.resources, preparation: { firstUpload: { contextEpoch: 2, sequence: 1, startedAtMs: start, state: 'checkFailed' as const, texImageMs: 200, errorCheckMs: 206 } } } }
+    f.render.emit({ type: 'failed', scope: snapshot.scope, renderEpoch: 2, reason: 'gpuRuntimeError:1', snapshot })
+    await flush()
+    expect(f.host.snapshotResources()).toMatchObject({ preparation: { firstUpload: { contextEpoch: 2, startedAtMs: expect.closeTo(start, 1), state: 'checkFailed', texImageMs: 200, errorCheckMs: 206 } }, execution: { state: 'failed', renderEpoch: 2 } })
+    expect(f.failed).toHaveBeenCalledWith('renderWorker:gpuRuntimeError:1')
+    await f.close()
+  })
+
   it('records calibrated snapshot entry before JSON work and isolates render epochs', async () => {
     const f = await fixture()
     const base = performance.now()

@@ -240,6 +240,14 @@
       "importance": "essential",
       "intervalMs": 0,
       "maxRowBytes": 1024
+    },
+    {
+      "event": "rendererFirstUploadObserved",
+      "dimension": "presentation",
+      "importance": "key",
+      "category": "state",
+      "intervalMs": 0,
+      "maxRowBytes": 1024
     }
   ],
   "common": [
@@ -313,7 +321,8 @@
       "afterMs",
       "sampleCount",
       "suppressedCount",
-      "expectedFps"
+      "expectedFps",
+      "firstUpload"
     ],
     "browserPlaybackAnomalySample": [
       "rendererGeneration",
@@ -343,7 +352,8 @@
       "generationReset",
       "submitAgeObservedAtMs",
       "snapshotAgeMs",
-      "mediaAge"
+      "mediaAge",
+      "receiveArrival"
     ],
     "inputUiHealthObserved": [
       "scope",
@@ -632,6 +642,10 @@
     "streamLogStarted": [
       "generation",
       "targetType"
+    ],
+    "rendererFirstUploadObserved": [
+      "rendererGeneration",
+      "firstUpload"
     ]
   },
   "children": {
@@ -662,7 +676,8 @@
       "packetsReceivedDelta",
       "packetsLostDelta",
       "bytesReceivedDelta",
-      "transportPath"
+      "transportPath",
+      "receiveArrival"
     ],
     "recovery": [
       "cause",
@@ -750,7 +765,8 @@
       "decodedSupply",
       "captureReadback",
       "submitAgeObservedAtMs",
-      "snapshotAgeMs"
+      "snapshotAgeMs",
+      "firstUpload"
     ],
     "timing": [
       "duration",
@@ -1260,7 +1276,12 @@
       "decoded",
       "videoPresent",
       "callbacks",
-      "rendererSubmit"
+      "rendererSubmit",
+      "videoPackets",
+      "audioPackets",
+      "inboundPackets",
+      "inboundBytes",
+      "outboundBytes"
     ],
     "directions": [
       "up",
@@ -1598,6 +1619,45 @@
       "status",
       "targetMs",
       "requestedTargetMs"
+    ],
+    "firstUpload": [
+      "contextEpoch",
+      "videoGeneration",
+      "sequence",
+      "startedAtMs",
+      "texImageMs",
+      "errorCheckMs",
+      "state"
+    ],
+    "receiveArrival": [
+      "state",
+      "resetReason",
+      "resetReasons",
+      "transportSource",
+      "elapsedMs",
+      "coverageMs",
+      "counterMs",
+      "videoPacketsDelta",
+      "audioPacketsDelta",
+      "inboundPacketsDelta",
+      "inboundBytesDelta",
+      "outboundBytesDelta",
+      "videoPacketAgeMs",
+      "audioPacketAgeMs",
+      "pairPacketAgeMs",
+      "videoIdleMs",
+      "audioIdleMs",
+      "inboundIdleMs",
+      "maxVideoPacketAgeMs",
+      "maxAudioPacketAgeMs",
+      "maxPairPacketAgeMs",
+      "maxVideoIdleMs",
+      "maxAudioIdleMs",
+      "maxInboundIdleMs",
+      "packetDeltas",
+      "byteDeltas",
+      "packetAgeMaxMs",
+      "idleMaxMs"
     ]
   },
   "enums": [
@@ -2054,6 +2114,18 @@
     "expected-presentation-proxy",
     "nonNativeObservation",
     "nativeCounterUnchanged",
-    "nativeCounterReset"
+    "nativeCounterReset",
+    "transport",
+    "candidate-pair",
+    "video-idle",
+    "media-idle",
+    "transport-idle",
+    "importFailed",
+    "checkFailed",
+    "firstUpload",
+    "arrivalGap",
+    "samplingGap",
+    "missingIdentity",
+    "receiving"
   ]
 }

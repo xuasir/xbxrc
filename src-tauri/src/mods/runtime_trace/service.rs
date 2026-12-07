@@ -6,6 +6,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 use serde::Serialize;
 use serde_json::{json, Value};
 
+use super::diagnostic_export::ExportContext;
 use super::diagnostics_state::{
     BufferedRow, DiagnosticCapture, DiagnosticIndex, DiagnosticIssue, DiagnosticState, MAX_RECORDS,
     MAX_RECORD_BYTES,
@@ -753,22 +754,75 @@ impl RuntimeTraceRecorder {
         self.writer.sync()
     }
 
+    pub(super) fn diagnostic_export_contexts(&self) -> std::io::Result<Vec<ExportContext>> {
+        let at = now_ms();
+        let mut contexts = self.writer.session_records().into_iter().map(|record| {
+            (record.trace_run_id.clone(), record.started_at_ms.saturating_sub(10_000),
+                if record.state == "active" {None} else {Some(record.ended_at_ms)},
+                json!({"session":record.public(),"segments":record.segments,"sequenceScope":"stream-session"}))
+        }).collect::<Vec<_>>();
+        let mut state = self
+            .diagnostics
+            .lock()
+            .map_err(|error| std::io::Error::other(error.to_string()))?;
+        if state.expire(at) {
+            self.persist_index(&state);
+        }
+        contexts.extend(state.index.issues.iter().map(|issue| {
+            (
+                issue.trace_run_id.clone(),
+                issue.from_ms,
+                Some(issue.to_ms.min(at)),
+                json!({"issue":issue}),
+            )
+        }));
+        contexts.extend(state.index.captures.iter().map(|capture| {
+            (
+                capture.trace_run_id.clone(),
+                capture.started_at_ms.saturating_sub(10_000),
+                Some(capture.ended_at_ms.unwrap_or(at.min(capture.expires_at_ms))),
+                json!({"capture":capture}),
+            )
+        }));
+        contexts.sort_by_key(|context| std::cmp::Reverse(context.1));
+        Ok(contexts)
+    }
+
     pub fn save_diagnostic_bundle(
         &self,
         issue_id: Option<&str>,
         capture_id: Option<&str>,
         session_record_id: Option<&str>,
+        all_records: bool,
         configuration: Value,
     ) -> std::io::Result<Value> {
+        if all_records
+            && [issue_id, capture_id, session_record_id]
+                .iter()
+                .any(|id| id.is_some())
+        {
+            return Err(std::io::Error::other("choose one diagnostic export scope"));
+        }
         let _guard = self
             .export_guard
             .try_lock()
             .map_err(|_| std::io::Error::other("diagnostic export is already running"))?;
         self.writer.sync_quiet();
-        let mut context =
-            self.diagnostic_export_context_with_session(issue_id, capture_id, session_record_id)?;
+        let context = if all_records {
+            None
+        } else {
+            Some(self.diagnostic_export_context_with_session(
+                issue_id,
+                capture_id,
+                session_record_id,
+            )?)
+        };
         let Some(path) = rfd::FileDialog::new()
-            .set_file_name(&format!("xbxrc-diagnostics-{}.zip", now_ms()))
+            .set_file_name(&format!(
+                "xbxrc-diagnostics-{}{}.zip",
+                if all_records { "all-" } else { "" },
+                now_ms()
+            ))
             .add_filter("Diagnostics", &["zip"])
             .save_file()
         else {
@@ -781,12 +835,29 @@ impl RuntimeTraceRecorder {
             .take_context(now_ms());
         self.replay_context(rows);
         let status = self.writer.sync();
-        if let Some(id) = context.3["session"]["id"].as_str() {
-            context = self.diagnostic_export_context_with_session(None, None, Some(id))?;
-        }
         let cutoff = self.writer.snapshot()["flushedSequence"]
             .as_u64()
             .unwrap_or(0);
+        if all_records {
+            let (exported, unavailable) = super::diagnostic_export::save_all(
+                &path,
+                &self.root,
+                self.diagnostic_export_contexts()?,
+                cutoff,
+                status,
+                self.status(),
+                configuration,
+                self.trace_profile(),
+            )?;
+            return Ok(
+                json!({"saved":true,"canceled":false,"path":path.display().to_string(),
+                "exportedRecords":exported,"unavailableRecords":unavailable}),
+            );
+        }
+        let mut context = context.expect("single export scope");
+        if let Some(id) = context.3["session"]["id"].as_str() {
+            context = self.diagnostic_export_context_with_session(None, None, Some(id))?;
+        }
         super::diagnostic_export::save(
             &path,
             &self.root,
@@ -1328,6 +1399,112 @@ mod tests {
         )
         .unwrap();
         assert!(output.exists());
+    }
+
+    #[test]
+    fn bulk_export_collects_stream_capture_and_missing_issue_in_one_archive() {
+        use std::io::Read;
+        let recorder = RuntimeTraceRecorder::new_with_mode("production").unwrap();
+        recorder.record_event(
+            "streaming-runtime-host",
+            "streamLogStarted",
+            None,
+            json!({"targetType":"home"}),
+        );
+        recorder.record_event(
+            "streaming-runtime-host",
+            "browserPlaybackHealthObserved",
+            Some("session"),
+            json!({"healthSequence":1,"coverage":{"elapsedMs":1000,"validMs":1000}}),
+        );
+        recorder.record_event(
+            "streaming-runtime-host",
+            "executionCleanupObserved",
+            Some("session"),
+            json!({"cleanupState":"completed"}),
+        );
+        let capture = recorder.start_capture().unwrap();
+        recorder.record_event(
+            "diagnostics",
+            "bulkExportFixture",
+            None,
+            json!({"durationMs":42,"token":"bulk-private"}),
+        );
+        recorder.stop_capture(&capture.id).unwrap();
+        let issue =
+            recorder.record_request_failure("data.getHosts", "DATA_ERROR", now_ms(), 1, json!({}));
+        recorder.writer.close_diagnostic_window(&issue);
+        let flush = recorder.flush();
+        std::fs::remove_file(
+            recorder
+                .root
+                .join("diagnostic-records")
+                .join(format!("diagnostic-record-{issue}.jsonl")),
+        )
+        .unwrap();
+        let contexts = recorder.diagnostic_export_contexts().unwrap();
+        assert_eq!(contexts.len(), 3);
+        let output = recorder.root.join("all-records.zip");
+        let cutoff = recorder.writer.snapshot()["flushedSequence"]
+            .as_u64()
+            .unwrap();
+        assert_eq!(
+            super::super::diagnostic_export::save_all(
+                &output,
+                &recorder.root,
+                contexts,
+                cutoff,
+                flush,
+                recorder.status(),
+                json!({"resolution":1080,"token":"bulk-private"}),
+                RuntimeTraceProfile::Production
+            )
+            .unwrap(),
+            (2, 1)
+        );
+        let mut zip = zip::ZipArchive::new(std::fs::File::open(output).unwrap()).unwrap();
+        assert_eq!(zip.len(), 10);
+        let mut manifest = String::new();
+        zip.by_name("manifest.json")
+            .unwrap()
+            .read_to_string(&mut manifest)
+            .unwrap();
+        let manifest: Value = serde_json::from_str(&manifest).unwrap();
+        assert_eq!(manifest["exportedRecords"], 2);
+        assert_eq!(manifest["unavailableRecords"], 1);
+        let records = manifest["records"].as_array().unwrap();
+        assert_eq!(
+            records
+                .iter()
+                .find(|record| record["kind"] == "issue")
+                .unwrap()["available"],
+            false
+        );
+        for record in records.iter().filter(|record| record["available"] == true) {
+            let directory = record["directory"].as_str().unwrap();
+            let mut trace = String::new();
+            zip.by_name(&format!("{directory}/runtime-trace.jsonl"))
+                .unwrap()
+                .read_to_string(&mut trace)
+                .unwrap();
+            assert!(!trace.contains("bulk-private"));
+            if record["kind"] == "session" {
+                assert!(trace.contains("streamLogStarted"));
+                assert!(trace.contains("browserPlaybackHealthObserved"));
+                assert!(trace.contains("executionCleanupObserved"));
+            } else {
+                assert!(trace.contains("bulkExportFixture"));
+            }
+            let mut configuration = String::new();
+            zip.by_name(&format!("{directory}/config-snapshot.json"))
+                .unwrap()
+                .read_to_string(&mut configuration)
+                .unwrap();
+            assert_eq!(
+                serde_json::from_str::<Value>(&configuration).unwrap(),
+                json!({"resolution":1080})
+            );
+        }
     }
 
     #[test]

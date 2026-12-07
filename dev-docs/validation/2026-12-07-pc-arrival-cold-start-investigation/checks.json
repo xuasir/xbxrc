@@ -1,0 +1,136 @@
+{
+  "status": "PASS",
+  "checks": [
+    "1920行归档与10个到达窗口",
+    "seq732全接收归零和出站391B",
+    "首帧6ms准备/406ms共同调用段",
+    "实际TS三组模型及后一帧1ms",
+    "1299条系统记录与693.861333ms锚点",
+    "原构建和当前六文件SHA256匹配（前轮检查已完成）",
+    "文档链接及最终检查文件存在"
+  ],
+  "sourceChecks": {
+    "src/player/infra/render/webgl-frame-processor.ts": {
+      "currentUnchanged": true,
+      "builtCommitMatches": true
+    },
+    "src/player/infra/render/webgl-runtime-guard.ts": {
+      "currentUnchanged": true,
+      "builtCommitMatches": true
+    },
+    "src/player/infra/render/gpu-frame-timer.ts": {
+      "currentUnchanged": true,
+      "builtCommitMatches": true
+    },
+    "src/player/infra/render/render-observation.ts": {
+      "currentUnchanged": true,
+      "builtCommitMatches": true
+    },
+    "src/player/infra/render/render-worker-runtime.ts": {
+      "currentUnchanged": true,
+      "builtCommitMatches": true
+    },
+    "src/player/infra/render/render-worker-frame-source.ts": {
+      "currentUnchanged": true,
+      "builtCommitMatches": true
+    }
+  },
+  "links": [
+    {
+      "target": "../../../docs/reports/2026-12-07-pc-arrival-cold-start-investigation.md",
+      "exists": true
+    },
+    {
+      "target": "facts.json",
+      "exists": true
+    },
+    {
+      "target": "probe-upload-measurement.cjs",
+      "exists": true
+    },
+    {
+      "target": "probe-result.json",
+      "exists": true
+    },
+    {
+      "target": "read-system-window.py",
+      "exists": true
+    },
+    {
+      "target": "system-window-summary.json",
+      "exists": true
+    },
+    {
+      "target": "system-window.jsonl.gz",
+      "exists": true
+    },
+    {
+      "target": "source-manifest.json",
+      "exists": true
+    },
+    {
+      "target": "../../dev-docs/validation/2026-12-07-pc-arrival-cold-start-investigation/README.md",
+      "exists": true
+    },
+    {
+      "target": "../../src/player/infra/render/webgl-frame-processor.ts:817",
+      "exists": true
+    },
+    {
+      "target": "../../src/player/infra/render/webgl-runtime-guard.ts:39",
+      "exists": true
+    },
+    {
+      "target": "../../dev-docs/validation/2026-11-26-pc-upload-historical-comparison/README.md",
+      "exists": true
+    },
+    {
+      "target": "../../dev-docs/validation/2026-12-07-pc-play-log-review-1796622390528/README.md",
+      "exists": true
+    }
+  ],
+  "files": {
+    "probe-upload-measurement.cjs": {
+      "bytes": 4504,
+      "sha256": "f69193da7cd617b34fc7ba332a41339fa209bbdbac6f6fc2241bcff2e891d519"
+    },
+    "source-manifest.json": {
+      "bytes": 729,
+      "sha256": "f0844c26fe4928a2320856255364763deee518af6d4e82ea25672b7cfa188fe9"
+    },
+    "probe-result.json": {
+      "bytes": 1084,
+      "sha256": "d84393aa4b4e46734d4b370c358add05a22a36429ef9ddebbcb85dc8a84b836a"
+    },
+    "read-system-window.py": {
+      "bytes": 3212,
+      "sha256": "87b4454e54896511380e5672e59036162781a83441933d8bba8a1cf804d09069"
+    },
+    "system-window.jsonl.gz": {
+      "bytes": 13736,
+      "sha256": "62e16edac2eb117b950546f2a6010ec727533d9f724f296c69106d0bb2653fb6"
+    },
+    "README.md": {
+      "bytes": 1556,
+      "sha256": "3a07a395c2f3eea7eb894cc2635b53e69b9789f341b142e2a94ee32498ff2c25"
+    },
+    "system-window-summary.json": {
+      "bytes": 10244,
+      "sha256": "0636ea61b13aa52ed020c31c4b7b3caffc97cddae237dd4757f01a119b76cc81"
+    },
+    "facts.json": {
+      "bytes": 40138,
+      "sha256": "a19ff7afadf20b145c7cb2411a1dca91bd3c26e5c6002afc9e6aad92ab301c20"
+    }
+  },
+  "verificationRepair": "第一次最终检查包含尚未创建的checks.json自引用；调整为写入后检查该路径。其前序事实和构建指纹断言已通过。",
+  "cleanup": {
+    "temporaryPathsCreated": [],
+    "temporaryFilesRemaining": 0,
+    "releasedBytes": 0,
+    "ownedReadProcessesEnded": true,
+    "retained": "复算脚本、必要脱敏系统记录、事实、报告与源码指纹；会话原件复用前轮",
+    "toolBroadSystemBufferReleased": true,
+    "diskFreeBytes": 40017920000
+  }
+}

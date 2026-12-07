@@ -928,6 +928,20 @@ describe('browser-runtime super resolution state', () => {
     await runtime.stop()
   })
 
+  it('records first-upload failure stages through production renderer fallback', async () => {
+    vi.useFakeTimers()
+    try {
+      testState.rpc.config.get.mockResolvedValue({ runtime_trace_mode: 'production' })
+      const runtime = createBrowserRuntime({ playerElementId: 'player', initialAudioVolume: 1 })
+      await runtime.launch(createLaunchSpec())
+      getClient().eventBus.emit('media.resourcesObserved', { reason: 'rendererFailed', resources: { failedRenderer: { generation: 3 }, failedPreparation: { firstUpload: { contextEpoch: 1, sequence: 1, startedAtMs: 100, state: 'checkFailed', texImageMs: 200, errorCheckMs: 206, account: 'private' } } } })
+      await vi.advanceTimersByTimeAsync(10)
+      expect(testState.rpc.runtimeTrace.recordEvent.mock.calls.map(([entry]) => entry).find(entry => entry.event === 'rendererFirstUploadObserved')).toMatchObject({ payload: { rendererGeneration: 3, firstUpload: { state: 'checkFailed', texImageMs: 200, errorCheckMs: 206 } } })
+      await runtime.stop()
+    }
+    finally { vi.useRealTimers() }
+  })
+
   it('projects fullscreen display context into renderer attach and snapshot', async () => {
     vi.useFakeTimers()
     try {
@@ -1867,10 +1881,12 @@ describe('browser-runtime super resolution state', () => {
         .filter(entry => entry.event === 'browserPlaybackHealthObserved')
       expect(samples().at(-1)).toMatchObject({
         payload: {
+          projection: 'compact',
           counterObservationState: 'matched',
-          frameSupply: { receivedFps: 60, decodeFps: 60, rendererSubmitFps: 40, totals: { received: 120, decoded: 118, framesDropped: 2, keyframes: 1, freezeCount: 1, nack: 3 } },
+          frameSupply: { receivedFps: 60, decodeFps: 60, rendererSubmitFps: 40, delta: { received: 60, decoded: 60, rendererSubmit: 40, framesDropped: 0, keyframes: 0, freezeCount: 0, nack: 0 } },
         },
       })
+      expect((samples().at(-1)?.payload as any).frameSupply.totals).toBeUndefined()
       expect(JSON.stringify(samples())).not.toContain('trace-private')
       client.statsController.snapshot.mockResolvedValue({ ...facts, statsSampleId: 'next-sample' })
       await vi.advanceTimersByTimeAsync(1000)

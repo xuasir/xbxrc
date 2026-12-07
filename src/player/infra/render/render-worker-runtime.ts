@@ -278,7 +278,8 @@ export class RenderWorkerRuntime {
       return
     this.failed = true
     this.cancelCaptures()
-    this.endpoint.postMessage({ type: 'failed', scope: this.scope, renderEpoch: this.renderEpoch, reason })
+    const snapshot = this.collect()
+    this.endpoint.postMessage({ type: 'failed', scope: this.scope, renderEpoch: snapshot.renderEpoch, reason, snapshot })
   }
 
   private stop(): void {

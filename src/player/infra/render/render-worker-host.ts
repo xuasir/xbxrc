@@ -213,7 +213,7 @@ export class RenderWorkerHost {
       if (message.id === this.scope.surfaceGeneration)
         this.probeResolve?.(message)
     }
-    else if ('snapshot' in message) {
+    else if ('snapshot' in message && message.snapshot) {
       if (!sameFrameScope(message.snapshot.scope, this.scope))
         return
       const previous = sameFrameScope(this.latest?.scope, message.snapshot.scope) && this.latest?.renderEpoch === message.snapshot.renderEpoch ? this.latest.resources : undefined
@@ -235,12 +235,14 @@ export class RenderWorkerHost {
         this.initResolve?.()
       if (message.type === 'frameReady')
         this.config.rendererFrameReadyNotifier?.()
+      if (message.type === 'failed')
+        this.fail(message.reason)
     }
     else if (message.type === 'configured' && message.scope.surfaceGeneration === this.scope.surfaceGeneration && message.revision === this.configurationInFlight) {
       this.configurationInFlight = undefined
       this.flushConfiguration()
     }
-    else if (sameFrameScope(message.scope, this.scope)) {
+    else if ('scope' in message && sameFrameScope(message.scope, this.scope)) {
       if (message.type === 'style' && this.canvas) {
         Object.assign(this.canvas.style, message.style)
       }
@@ -291,7 +293,7 @@ export class RenderWorkerHost {
       decodedFrameSupply: resources.decodedFrameSupply ? { ...resources.decodedFrameSupply, diagnostics: resources.decodedFrameSupply.diagnostics ? this.mainDiagnostics.decorate(resources.decodedFrameSupply.diagnostics, this.mode === 'window-read-worker-render', performance.timeOrigin + now) : undefined, mediaAge: resources.decodedFrameSupply.mediaAge ? { ...resources.decodedFrameSupply.mediaAge, observedAtMs: convert(resources.decodedFrameSupply.mediaAge.observedAtMs) ?? Number.NaN } : undefined } : undefined,
       renderFrameSource: this.mode === 'window-read-worker-render' ? 'main-thread' : resources.renderFrameSource,
       gpuTiming: resources.gpuTiming ? { ...resources.gpuTiming, sampledAtMs: convert(resources.gpuTiming.sampledAtMs), completion: resources.gpuTiming.completion ? { ...resources.gpuTiming.completion, latest: resources.gpuTiming.completion.latest && shift !== undefined ? { ...resources.gpuTiming.completion.latest, submittedAtMs: convert(resources.gpuTiming.completion.latest.submittedAtMs)!, insertedAtMs: convert(resources.gpuTiming.completion.latest.insertedAtMs), observedAtMs: convert(resources.gpuTiming.completion.latest.observedAtMs)! } : undefined } : undefined } : undefined,
-      preparation: resources.preparation ? { ...resources.preparation, startedAtMs: convert(resources.preparation.startedAtMs), finishedAtMs: convert(resources.preparation.finishedAtMs), firstCandidateAtMs: convert(resources.preparation.firstCandidateAtMs), firstDrawStartedAtMs: convert(resources.preparation.firstDrawStartedAtMs), firstDrawSubmittedAtMs: convert(resources.preparation.firstDrawSubmittedAtMs) } : undefined,
+      preparation: resources.preparation ? { ...resources.preparation, startedAtMs: convert(resources.preparation.startedAtMs), finishedAtMs: convert(resources.preparation.finishedAtMs), firstCandidateAtMs: convert(resources.preparation.firstCandidateAtMs), firstDrawStartedAtMs: convert(resources.preparation.firstDrawStartedAtMs), firstDrawSubmittedAtMs: convert(resources.preparation.firstDrawSubmittedAtMs), firstUpload: resources.preparation.firstUpload ? { ...resources.preparation.firstUpload, startedAtMs: convert(resources.preparation.firstUpload.startedAtMs) } : undefined } : undefined,
       domNodes: Number(this.canvas?.isConnected),
       execution: { mode: this.mode, state: this.state, scope: { ...this.scope }, renderEpoch: raw?.renderEpoch ?? 1, observedAtMs, snapshotReceivedAtMs: this.latestReceivedAtMs, snapshotAgeMs: observedAtMs === undefined ? undefined : Math.max(0, now - observedAtMs), clock: this.clock.snapshot(performance.timeOrigin + now), sourceWidth: raw?.sourceWidth, sourceHeight: raw?.sourceHeight, latestSequence: raw?.latestSequence, link: raw?.link, observation: raw?.observation, controlMessagesSent: this.controlMessagesSent, controlMessagesReceived: this.controlMessagesReceived, controlBytesSent: this.controlBytesSent, controlBytesReceived: this.controlBytesReceived, stop: this.lastStop },
     }

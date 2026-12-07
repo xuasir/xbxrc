@@ -77,8 +77,8 @@ export interface DiagnosticIssue {
   toMs: number
   count: number
 }
-export interface DiagnosticSaveParams { issueId?: string, captureId?: string, sessionRecordId?: string }
-export interface DiagnosticSaveResult { saved: boolean, canceled: boolean }
+export interface DiagnosticSaveParams { issueId?: string, captureId?: string, sessionRecordId?: string, allRecords?: boolean }
+export interface DiagnosticSaveResult { saved: boolean, canceled: boolean, exportedRecords?: number, unavailableRecords?: number }
 export interface DiagnosticRecord {
   id: string
   kind: 'issue' | 'capture' | 'session'
