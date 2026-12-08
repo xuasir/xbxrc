@@ -1005,6 +1005,8 @@
       "selected": "所选：{mode}",
       "sr": "SR（实验性）",
       "srHint": "提升低分辨率画面的细节，可与锐化和风格同时使用。",
+      "debanding": "去色带",
+      "debandingHint": "减轻暗部与渐变中的色阶条带。",
       "sharpening": "锐化",
       "sharpeningHint": "柔和轻度增强轮廓，清晰增强更多细节；可与 SR 和风格同时使用。",
       "choices": {

@@ -386,6 +386,7 @@ fn apply_streaming_preferences_maps_runtime_and_negotiation_fields() {
             saturation: 110,
             contrast: 90,
             brightness: 105,
+            debanding: true,
         },
         super_resolution_experimental: true,
         render_compatibility_mode: false,
@@ -414,6 +415,7 @@ fn apply_streaming_preferences_maps_runtime_and_negotiation_fields() {
     assert!(config.render.enable_audio_control);
     assert_eq!(config.render.video_format.as_deref(), Some("Zoom"));
     assert_eq!(config.render.display_options.sharpness, 5);
+    assert!(config.render.display_options.debanding);
     assert_eq!(
         config.render.super_resolution_preference,
         SuperResolutionRenderPreference::Fsr1Experimental
@@ -434,6 +436,7 @@ fn apply_streaming_preferences_maps_runtime_and_negotiation_fields() {
         SuperResolutionRenderPreference::Fsr1Experimental
     );
     assert_eq!(config.render.display_options.sharpness, 5);
+    assert!(config.render.display_options.debanding);
     let mut sharpen_snapshot = snapshot.clone();
     sharpen_snapshot.super_resolution_experimental = false;
     apply_streaming_preferences(&mut config, &sharpen_snapshot);

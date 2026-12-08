@@ -77,7 +77,7 @@ describe('deterministic renderer plan', () => {
         expect(resolveBrowserRendererPlan(diagnostics)).toEqual(baseline)
       }
     }
-    expect(baseline.display).toEqual({ format: 'Zoom', brightness: 105, contrast: 110, saturation: 95 })
+    expect(baseline.display).toEqual({ format: 'Zoom', brightness: 105, contrast: 110, saturation: 95, debanding: false })
     expect(baseline.sr?.rcasStops).toBe(0.88)
   })
 
@@ -101,6 +101,20 @@ describe('deterministic renderer plan', () => {
     expect(sr.kind).toBe('webgl2_sr')
     expect(planToRendererAttachSpec(sr).sr).toEqual({ outputWidth: sr.sr?.outputWidth, outputHeight: sr.sr?.outputHeight, rcasStops: 0.88 })
     expect(planToRendererUpdatePatch({ plan: sr, srAttachFailed: false })).toMatchObject({ superResolutionEnabled: true, superResolutionInactiveAfterFailure: false })
+  })
+
+  it('enables debanding on both WebGL plans and bypasses it in compatibility mode', () => {
+    const input = baseInput()
+    input.displayOptions.debanding = true
+    for (const superResolutionUserIntent of [false, true]) {
+      const plan = resolveBrowserRendererPlan({ ...input, superResolutionUserIntent })
+      expect(planToRendererUpdatePatch({ plan, srAttachFailed: false }).debanding).toBe(true)
+    }
+    for (const overrides of [{ pipelineOverride: 'video' }, { localFallback: true }, { webgl2Supported: false }] as const) {
+      const plan = resolveBrowserRendererPlan({ ...input, ...overrides })
+      expect(planToRendererUpdatePatch({ plan, srAttachFailed: false }).debanding).toBe(false)
+    }
+    expect(input.displayOptions.debanding).toBe(true)
   })
 
   it('preserves both source dimensions across viewport, DPR, fit, target and fallback combinations', () => {

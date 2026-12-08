@@ -18,6 +18,8 @@ export class DecodedFrameObserver {
   private readonly deliveryBudget = new FrameDeliveryBudget()
   private readonly mediaAge = new FrameMediaAge()
   private frameTimestampUs?: number
+  private previousTimestampUs?: number
+  private readonly timestampOrder: NonNullable<DecodedFrameSupplyObservation['timestampOrder']> = { checked: 0, duplicates: 0, regressions: 0 }
   private frameDurationUs?: number | null
   private mediaAgeDropCount = 0
   private unknownClockCount = 0
@@ -48,6 +50,7 @@ export class DecodedFrameObserver {
     const epoch = performance.timeOrigin + atMs
     const sent = this.workerTiming ? this.clock.convert(this.workerTiming.sentAtEpochMs, epoch) : undefined
     const workerAgeMs = sent ? epoch - sent.atMs : Number.NaN
+    const { lastRegression, ...timestampOrder } = this.timestampOrder
     return {
       schemaVersion: 1,
       readerGeneration: this.generation,
@@ -65,6 +68,7 @@ export class DecodedFrameObserver {
       ackDeliveryStatus: this.workerTiming?.lastAckDeliveryStatus,
       framePixelFormat: this.framePixelFormat,
       frameTimestampUs: this.frameTimestampUs,
+      timestampOrder: { ...timestampOrder, lastRegression: lastRegression && [...lastRegression] },
       frameDurationUs: this.frameDurationUs,
       budgetQualification: this.deliveryBudget.snapshot(),
       mediaAge: this.mediaAge.snapshot(),
@@ -93,6 +97,7 @@ export class DecodedFrameObserver {
     const receivedAtMs = performance.now()
     const deliveryBudgetMs = this.deliveryBudget.observe(frame.timestamp, frame.duration)
     this.frameTimestampUs = Number.isFinite(frame.timestamp) ? frame.timestamp : undefined
+    this.observeTimestampOrder(this.frameTimestampUs, workerTiming?.sequence ?? this.receivedMessages + 1)
     this.frameDurationUs = frame.duration
     const mediaAge = this.mediaAge.observe(frame.timestamp, receivedAtMs)
     this.framePixelFormat = frame.format
@@ -191,6 +196,24 @@ export class DecodedFrameObserver {
 
   ackSent(sequence: number, atEpochMs: number): void {
     this.diagnostics.ackSent(sequence, atEpochMs)
+  }
+
+  private observeTimestampOrder(timestampUs: number | undefined, sequence: number): void {
+    if (timestampUs !== undefined) {
+      this.timestampOrder.checked++
+      if (this.previousTimestampUs !== undefined) {
+        const delta = timestampUs - this.previousTimestampUs
+        if (delta === 0)
+          this.timestampOrder.duplicates++
+        if (delta < 0) {
+          this.timestampOrder.regressions++
+          this.timestampOrder.maxRegressionUs = Math.max(this.timestampOrder.maxRegressionUs ?? 0, -delta)
+          // [读取序号、前帧媒体时间戳、当前媒体时间戳]；记录输入事实，保留现有供帧策略。
+          this.timestampOrder.lastRegression = [sequence, this.previousTimestampUs, timestampUs]
+        }
+      }
+    }
+    this.previousTimestampUs = timestampUs
   }
 
   dispose(): void {

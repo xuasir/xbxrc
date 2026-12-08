@@ -1,5 +1,6 @@
 /** 用户显示意图、真实源与设备能力编译为唯一 renderer 计划。 */
 import type {
+  StreamingDisplayOptionsValue,
   StreamingPipelineRenderPreference,
   StreamingSuperResolutionRenderPreference,
 } from '@shared/rpc/streaming'
@@ -35,7 +36,7 @@ export type BrowserShaderPreset = 'clarityL0' | 'clarityL1' | 'clarityL2' | 'cla
 
 /** 本地计划输入保持在显示域；网络与吞吐事实由各自监督消费。 */
 export interface BrowserRendererPolicyInput {
-  displayOptions: { sharpness: number, brightness: number, contrast: number, saturation: number }
+  displayOptions: StreamingDisplayOptionsValue
   format: VideoFit
   processing: 'usm' | 'cas'
   pipelineOverride: 'auto' | 'video' | 'webgl2'
@@ -66,7 +67,7 @@ export interface BrowserRendererPlan {
   source: BrowserRendererPolicySource
   targetFps: number
   sharpness: number
-  display: { format: VideoFit, brightness: number, contrast: number, saturation: number }
+  display: { format: VideoFit, brightness: number, contrast: number, saturation: number, debanding: boolean }
   sharpening: {
     mode: 'none' | 'usm' | 'cas'
     preset?: BrowserShaderPreset
@@ -147,6 +148,7 @@ export function resolveBrowserRendererPlan(input: BrowserRendererPolicyInput): B
       brightness: webgl ? input.displayOptions.brightness : 100,
       contrast: webgl ? input.displayOptions.contrast : 100,
       saturation: webgl ? input.displayOptions.saturation : 100,
+      debanding: webgl && input.displayOptions.debanding === true,
     },
     sharpening: {
       mode: webgl && sharpness > 0 ? input.processing : 'none',
@@ -233,6 +235,7 @@ export function planToRendererRuntimeConfigPatch(plan: BrowserRendererPlan): Par
     brightness: plan.display.brightness,
     contrast: plan.display.contrast,
     saturation: plan.display.saturation,
+    debanding: plan.display.debanding,
     renderOutputWidth: plan.presentTarget?.outputWidth,
     renderOutputHeight: plan.presentTarget?.outputHeight,
     renderViewportWidth: plan.presentTarget?.viewportWidthCss,

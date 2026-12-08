@@ -10,6 +10,7 @@ export const DEFAULT_DISPLAY_OPTIONS: DisplayOptionsValue = {
   saturation: 100,
   contrast: 100,
   brightness: 100,
+  debanding: false,
 }
 
 export function isRecord(value: unknown): value is Record<string, unknown> {
@@ -61,6 +62,7 @@ export function normalizeDisplayOptions(value: unknown): DisplayOptionsValue {
     saturation: toFiniteNumber(value.saturation, DEFAULT_DISPLAY_OPTIONS.saturation),
     contrast: toFiniteNumber(value.contrast, DEFAULT_DISPLAY_OPTIONS.contrast),
     brightness: toFiniteNumber(value.brightness, DEFAULT_DISPLAY_OPTIONS.brightness),
+    debanding: value.debanding === true,
   }
 }
 

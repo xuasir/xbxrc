@@ -159,6 +159,8 @@
 		7ADD4A25A5DA74A826E4FF09 /* StreamingRenderResourceCache.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B487142DEB33AB12A7D6A22 /* StreamingRenderResourceCache.swift */; };
 		67692C8F00CABE54EC45E759 /* ImportedFrameResources.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2DFA5C95EE9D1B0447643956 /* ImportedFrameResources.swift */; };
 		41F88BA2C53A8EF3786AF4E8 /* StreamingRenderWorker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9AA6FFDBB52A689F37BDF2DB /* StreamingRenderWorker.swift */; };
+		578A318A9E32463B91D83EAC /* StreamingFrameInterpolator.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE4E27BFA8974B2E90AE4152 /* StreamingFrameInterpolator.swift */; };
+		62931D5182CD4716A058DEA0 /* StreamingFrameInterpolationTrace.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F4F3CD2B9D84F93ACA1B70F /* StreamingFrameInterpolationTrace.swift */; };
 		15B5841CE11C84392C72FD62 /* StreamingMetalVideoSurfaceView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFFBAD78678608696BC522E8 /* StreamingMetalVideoSurfaceView.swift */; };
 		45C23B0F1447E1FDCB8BA416 /* Streaming.metal in Sources */ = {isa = PBXBuildFile; fileRef = A0243539C81EFD8C6CACA322 /* Streaming.metal */; };
 		2B0DD79690D96DD6B43A1479 /* StreamingDisplayObservation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 53D2DCD507D608E8324E258F /* StreamingDisplayObservation.swift */; };
@@ -334,6 +336,8 @@
 		3B487142DEB33AB12A7D6A22 /* StreamingRenderResourceCache.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = StreamingRenderResourceCache.swift; path = "StreamingRenderResourceCache.swift"; sourceTree = "<group>"; };
 		2DFA5C95EE9D1B0447643956 /* ImportedFrameResources.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ImportedFrameResources.swift; path = "ImportedFrameResources.swift"; sourceTree = "<group>"; };
 		9AA6FFDBB52A689F37BDF2DB /* StreamingRenderWorker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = StreamingRenderWorker.swift; path = "StreamingRenderWorker.swift"; sourceTree = "<group>"; };
+		EE4E27BFA8974B2E90AE4152 /* StreamingFrameInterpolator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StreamingFrameInterpolator.swift; sourceTree = "<group>"; };
+		9F4F3CD2B9D84F93ACA1B70F /* StreamingFrameInterpolationTrace.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StreamingFrameInterpolationTrace.swift; sourceTree = "<group>"; };
 		CFFBAD78678608696BC522E8 /* StreamingMetalVideoSurfaceView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = StreamingMetalVideoSurfaceView.swift; path = "StreamingMetalVideoSurfaceView.swift"; sourceTree = "<group>"; };
 		A0243539C81EFD8C6CACA322 /* Streaming.metal */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.metal; name = Streaming.metal; path = "../../Shaders/Streaming.metal"; sourceTree = "<group>"; };
 		53D2DCD507D608E8324E258F /* StreamingDisplayObservation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StreamingDisplayObservation.swift; sourceTree = "<group>"; };
@@ -530,6 +534,8 @@
 				A0243539C81EFD8C6CACA322 /* Streaming.metal */,
 				CFFBAD78678608696BC522E8 /* StreamingMetalVideoSurfaceView.swift */,
 				9AA6FFDBB52A689F37BDF2DB /* StreamingRenderWorker.swift */,
+				EE4E27BFA8974B2E90AE4152 /* StreamingFrameInterpolator.swift */,
+				9F4F3CD2B9D84F93ACA1B70F /* StreamingFrameInterpolationTrace.swift */,
 				2DFA5C95EE9D1B0447643956 /* ImportedFrameResources.swift */,
 				3B487142DEB33AB12A7D6A22 /* StreamingRenderResourceCache.swift */,
 				C5D3BBF138FD0A8174189835 /* StreamingDiagnosticsActor.swift */,
@@ -883,6 +889,8 @@
 				45C23B0F1447E1FDCB8BA416 /* Streaming.metal in Sources */,
 				15B5841CE11C84392C72FD62 /* StreamingMetalVideoSurfaceView.swift in Sources */,
 				41F88BA2C53A8EF3786AF4E8 /* StreamingRenderWorker.swift in Sources */,
+				578A318A9E32463B91D83EAC /* StreamingFrameInterpolator.swift in Sources */,
+				62931D5182CD4716A058DEA0 /* StreamingFrameInterpolationTrace.swift in Sources */,
 				67692C8F00CABE54EC45E759 /* ImportedFrameResources.swift in Sources */,
 				7ADD4A25A5DA74A826E4FF09 /* StreamingRenderResourceCache.swift in Sources */,
 				41E79592BF317D3D1AEFDE6E /* StreamingDiagnosticsActor.swift in Sources */,

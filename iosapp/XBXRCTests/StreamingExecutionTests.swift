@@ -43,6 +43,107 @@ private final class InputWireRecorder: Sendable {
 
 @MainActor
 final class StreamingExecutionTests: XCTestCase {
+    func testFrameInterpolationRequiresStableSourceCadenceAcrossRTPWrap() {
+        var cadence = StreamingFrameInterpolationCadence()
+        var timestamp = UInt32.max - 1_500
+        func advance(_ ticks: UInt32, arrivalMs: Double) -> Bool {
+            let previous = timestamp
+            timestamp &+= ticks
+            return cadence.observe(previous: previous, current: timestamp, arrivalIntervalMs: arrivalMs)
+        }
+        XCTAssertFalse(advance(3_000, arrivalMs: 33))
+        XCTAssertFalse(advance(3_000, arrivalMs: 32))
+        XCTAssertTrue(advance(3_000, arrivalMs: 34))
+        XCTAssertFalse(advance(1_500, arrivalMs: 17))
+        XCTAssertFalse(advance(3_000, arrivalMs: 33))
+        XCTAssertFalse(advance(3_000, arrivalMs: 57))
+        XCTAssertFalse(advance(3_000, arrivalMs: 33))
+    }
+
+    func testGeneratedPresentationLeavesOriginalFrameEvidenceUntouched() throws {
+        let telemetry = StreamingDisplayTelemetry()
+        let scope = StreamExecutionScope(renderEpoch: 1, surfaceRevision: 2)
+        telemetry.setPresentationScope(epoch: 1, surfaceRevision: 2, active: true, surfaceReady: true)
+        _ = telemetry.recordSubmit(identifier: 3, timestampMilliseconds: 50)
+        _ = telemetry.recordDrawablePresent(submittedAt: 50, presentedAt: 64, frameID: 3)
+        for _ in 0..<4 { telemetry.recordFrameInterpolation(.attempted, scope: scope) }
+        telemetry.recordFrameInterpolation(.discarded(.deadline), scope: scope)
+        telemetry.recordFrameInterpolation(.discarded(.newerOriginal), scope: scope)
+        for _ in 0..<2 {
+            telemetry.recordFrameInterpolation(.ready(8), scope: scope)
+            telemetry.recordFrameInterpolation(.submitted, scope: scope)
+        }
+        telemetry.recordFrameInterpolation(.presented(.init(
+            sourceFrameID: 4, targetAtMs: 80, submittedAtMs: 74, presentedAtMs: 80.5)), scope: scope)
+        telemetry.recordFrameInterpolation(.presented(.init(
+            sourceFrameID: 7, targetAtMs: 109, submittedAtMs: 104, presentedAtMs: 112)), scope: scope)
+        for index in 0..<130 {
+            telemetry.recordFrameInterpolation(.timing(.vtProcessing, Double(index) / 10), scope: scope)
+        }
+
+        let snapshot = telemetry.snapshot(at: 1_000)
+        XCTAssertEqual(snapshot.generatedDrawablePresentCount, 2)
+        XCTAssertEqual(snapshot.submitCount, 1)
+        XCTAssertEqual(snapshot.drawablePresentCount, 1)
+        XCTAssertEqual(snapshot.lastDisplayedFrameID, 3)
+
+        let interpolation = try XCTUnwrap(snapshot.frameInterpolation)
+        XCTAssertEqual(interpolation.attemptedCount, 4)
+        XCTAssertEqual(interpolation.discarded, [.deadline: 1, .newerOriginal: 1])
+        XCTAssertEqual(interpolation.submittedCount, 2)
+        XCTAssertEqual(interpolation.presentedCount, 2)
+        XCTAssertEqual(interpolation.onTimePresentCount, 1)
+        XCTAssertEqual(interpolation.lastPresentation?.targetAtMs, 109)
+        XCTAssertEqual(interpolation.lastPresentation?.presentedAtMs, 112)
+        XCTAssertEqual(interpolation.timings[.vtProcessing]?.sampleCount, 120)
+        XCTAssertEqual(interpolation.timings[.vtProcessing]?.p99Ms, 12.8)
+        XCTAssertEqual(interpolation.tracePayload()["onTimeOfAttemptRatio"], .double(0.25))
+        XCTAssertEqual(snapshot.tracePayload()["frameInterpolation"], .object(interpolation.tracePayload()))
+
+        telemetry.setPresentationScope(epoch: 1, surfaceRevision: 3, active: true, surfaceReady: true)
+        telemetry.recordFrameInterpolation(.presented(.init(
+            sourceFrameID: 8, targetAtMs: 128, submittedAtMs: 122, presentedAtMs: 128)), scope: scope)
+        XCTAssertNil(telemetry.currentSnapshot().frameInterpolation)
+        XCTAssertEqual(telemetry.currentSnapshot().generatedDrawablePresentCount, 2)
+    }
+
+    func testFrameInterpolationRejectsNewerCandidatesAndExpiredWork() {
+        let deadline = StreamingFrameInterpolationDeadline(sourceID: 5, arrivalMs: 100)
+        XCTAssertTrue(deadline.allows(5, nowMs: 113))
+        XCTAssertFalse(deadline.allows(6, nowMs: 113))
+        XCTAssertFalse(deadline.allows(nil, nowMs: 113))
+        XCTAssertFalse(deadline.allows(5, nowMs: 114))
+    }
+
+    func testFrameInterpolationPreparationKeepsSourceAndFailureBeforeAnyAttempt() throws {
+        let telemetry = StreamingDisplayTelemetry()
+        let scope = StreamExecutionScope(renderEpoch: 1, surfaceRevision: 2)
+        telemetry.setPresentationScope(epoch: 1, surfaceRevision: 2, active: true, surfaceReady: true)
+        let initial = StreamingFrameInterpolationTrace.Preparation(
+            width: 2560, height: 1440, pixelFormat: 0x34323076)
+        telemetry.recordFrameInterpolation(.prepared(initial), scope: scope)
+        XCTAssertNil(initial.tracePayload()["statusCode"])
+
+        var failure = initial
+        failure.stage = .startSession
+        failure.supportedPixelFormats = [0x34323076, 0x34323066]
+        failure.statusCode = -12_910
+        failure.errorDomain = NSOSStatusErrorDomain
+        telemetry.recordFrameInterpolation(.prepared(failure), scope: scope)
+        let trace = try XCTUnwrap(telemetry.currentSnapshot().frameInterpolation)
+        let payload = failure.tracePayload()
+        XCTAssertEqual(trace.preparationCount, 2)
+        XCTAssertEqual(trace.attemptedCount, 0)
+        XCTAssertEqual(trace.tracePayload()["lastPreparation"], .object(payload))
+        XCTAssertEqual(payload["stage"], .string("startSession"))
+        XCTAssertEqual(payload["sourceWidth"], .integer(2560))
+        XCTAssertEqual(payload["sourceHeight"], .integer(1440))
+        XCTAssertEqual(payload["sourceFourCC"], .string("420v"))
+        XCTAssertEqual(payload["supportedSourceFourCCs"], .array([.string("420v"), .string("420f")]))
+        XCTAssertEqual(payload["statusCode"], .integer(-12_910))
+        XCTAssertEqual(payload["errorDomain"], .string(NSOSStatusErrorDomain))
+    }
+
     private func core() -> StreamInputCore {
         var core = StreamInputCore()
         core.configure(

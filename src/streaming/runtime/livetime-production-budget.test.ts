@@ -1,19 +1,57 @@
 import type { RuntimeTraceRecordEventParams } from '../../shared/rpc/runtimeTrace'
 import { describe, expect, it, vi } from 'vitest'
+import { BACKEND_ZERO_COUNTER_FIELDS, compactProductionHealth, TRACE_ZERO_COUNTER_FIELDS } from '../../shared/diagnostics/production-health-budget'
 import { projectProductionTracePayload } from '../../shared/diagnostics/production-trace-contract'
 import contract from '../../shared/diagnostics/production-trace-contract.json'
 import supply from './__fixtures__/livetime-supply.json'
+import windowsHealth from './__fixtures__/windows-render-health.json'
 import { createBrowserRuntimeTrace } from './browser-runtime-trace'
 
+type CounterSnapshot = Partial<Record<typeof TRACE_ZERO_COUNTER_FIELDS[number] | typeof BACKEND_ZERO_COUNTER_FIELDS[number] | 'zeroCounterMask', number>>
+
 describe('livetime mature production records', () => {
+  it('retains a real Windows health row with GPU failure through the actual producer and preserves zero-counter evidence', async () => {
+    for (const failureReason of [undefined, 'driver', 'overBudget', 'gpuCompletionDeadlineExceeded']) {
+      const payload = structuredClone(windowsHealth)
+      const completion: typeof payload.renderer.gpuTiming.completion & { failureReason?: string } = payload.renderer.gpuTiming.completion
+      if (failureReason)
+        completion.failureReason = failureReason
+      const write = vi.fn(async (_params: RuntimeTraceRecordEventParams) => ({ accepted: true, disposition: 'enqueued' }))
+      const trace = createBrowserRuntimeTrace({ write, context: () => ({ sessionId: '12345678-1234-1234-1234-123456789012', runtimeGeneration: 1, clientGeneration: 1 }) })
+      trace.configure('production')
+      expect(trace.record('browserPlaybackHealthObserved', payload), String(failureReason)).toBe(true)
+      await trace.flush()
+      const record = write.mock.calls[0]![0]
+      const stored = record.payload as { trace: CounterSnapshot & { backend: CounterSnapshot } }
+      expect(new TextEncoder().encode(JSON.stringify(record)).byteLength).toBeLessThanOrEqual(3840)
+      expect(record.payload).toMatchObject({ network: payload.network, recovery: payload.recovery, frameSupply: payload.frameSupply, audio: payload.audio, coverage: payload.coverage, renderer: payload.renderer })
+      if (failureReason === 'gpuCompletionDeadlineExceeded')
+        expect(stored.trace.zeroCounterMask).toEqual(expect.any(Number))
+      const counters: Array<[CounterSnapshot, CounterSnapshot, readonly (keyof CounterSnapshot)[]]> = [
+        [stored.trace, payload.trace, TRACE_ZERO_COUNTER_FIELDS],
+        [stored.trace.backend, payload.trace.backend, BACKEND_ZERO_COUNTER_FIELDS],
+      ]
+      for (const [actual, expected, fields] of counters) {
+        for (const [index, field] of fields.entries())
+          expect(actual[field] ?? ((actual.zeroCounterMask ?? 0) & (1 << index) ? 0 : undefined)).toEqual(expected[field])
+      }
+      expect(trace.snapshot().producerRowOversized).toBe(0)
+    }
+    const once = compactProductionHealth(windowsHealth, true)
+    expect(compactProductionHealth(once, true)).toEqual(once)
+    expect(projectProductionTracePayload('browserPlaybackHealthObserved', once).trace).toEqual(once.trace)
+  })
+
   it('retains real supply clocks and core stage maxima inside the existing row budget', async () => {
     const write = vi.fn(async (_params: RuntimeTraceRecordEventParams) => ({ accepted: true, disposition: 'enqueued' }))
     const trace = createBrowserRuntimeTrace({ write, context: () => ({ sessionId: '12345678-1234-1234-1234-123456789012', runtimeGeneration: 1, clientGeneration: 1 }) })
     trace.configure('production')
-    expect(trace.record('decodedFrameSupplyObserved', supply)).toBe(true)
+    const timestampOrder = { checked: 123456, duplicates: 1, regressions: 1, maxRegressionUs: 16667, lastRegression: [123450, 1800016667, 1800000000] }
+    const payload = { ...supply, decodedSupply: { ...supply.decodedSupply, readerGeneration: 4, timestampOrder } }
+    expect(trace.record('decodedFrameSupplyObserved', payload)).toBe(true)
     await trace.flush()
     const record = write.mock.calls[0]![0] as any
-    expect(record.payload.decodedSupply).toMatchObject({ readWaitMaxMs: supply.decodedSupply.readWaitMaxMs, transferMaxMs: supply.decodedSupply.transferMaxMs, budgetQualification: { source: 'timestamp' }, mediaAge: { state: 'relative' } })
+    expect(record.payload.decodedSupply).toMatchObject({ readWaitMaxMs: supply.decodedSupply.readWaitMaxMs, transferMaxMs: supply.decodedSupply.transferMaxMs, budgetQualification: { source: 'timestamp' }, mediaAge: { state: 'relative' }, readerGeneration: 4, timestampOrder })
     expect(new TextEncoder().encode(JSON.stringify(record)).byteLength).toBeLessThanOrEqual(2048 - 256)
     expect(trace.snapshot().producerRowOversized).toBe(0)
   })

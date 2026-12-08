@@ -116,8 +116,9 @@ export function createBrowserRuntimeTrace(input: {
         }
         if (bytes > (profile === 'production' ? descriptor?.maxRowBytes ?? 65536 : 65536) - 256) {
           if (profile === 'production' && (event === 'browserPlaybackHealthObserved' || event === 'decodedFrameSupplyObserved' || event === 'inputUiHealthObserved')) {
-            const compact = event === 'browserPlaybackHealthObserved' ? compactProductionHealth : event === 'decodedFrameSupplyObserved' ? compactProductionSupply : compactProductionInputHealth
-            params.payload = compact(params.payload as Record<string, unknown>)
+            params.payload = event === 'browserPlaybackHealthObserved'
+              ? compactProductionHealth(params.payload as Record<string, unknown>, true)
+              : (event === 'decodedFrameSupplyObserved' ? compactProductionSupply : compactProductionInputHealth)(params.payload as Record<string, unknown>)
             serialized = JSON.stringify(params)
             bytes = encoder.encode(serialized).byteLength
           }

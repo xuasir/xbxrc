@@ -1,0 +1,42 @@
+{
+  "environment": {
+    "browser": "Chrome 158 on macOS",
+    "source": "RGBA VideoFrame constructor",
+    "scope": "current actual WebGLFrameProcessor and RenderWorkerRuntime; synchronous capture/redraw samples; local GPU behavior; Windows shared decoder textures and physical scanout qualified separately"
+  },
+  "cases": [
+    {
+      "mode": "main",
+      "sharpness": 0,
+      "frames": 32,
+      "badFrames": 0,
+      "maxError": 0,
+      "desynchronizedAccepted": false
+    },
+    {
+      "mode": "main",
+      "sharpness": 3,
+      "frames": 32,
+      "badFrames": 0,
+      "maxError": 0,
+      "desynchronizedAccepted": false
+    },
+    {
+      "mode": "worker",
+      "sharpness": 0,
+      "frames": 32,
+      "badFrames": 0,
+      "maxError": 0,
+      "desynchronizedAccepted": false
+    },
+    {
+      "mode": "worker",
+      "sharpness": 3,
+      "frames": 32,
+      "badFrames": 0,
+      "maxError": 0,
+      "desynchronizedAccepted": false
+    }
+  ],
+  "status": "PASS"
+}

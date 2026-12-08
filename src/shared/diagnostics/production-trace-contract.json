@@ -964,6 +964,7 @@
       "counterMs"
     ],
     "trace": [
+      "zeroCounterMask",
       "profile",
       "inFlight",
       "pending",
@@ -993,6 +994,7 @@
       "batchSendCpuMaxMs"
     ],
     "backend": [
+      "zeroCounterMask",
       "writtenRows",
       "writtenBytes",
       "flushedSequence",
@@ -1344,6 +1346,8 @@
       "endedAtMs"
     ],
     "decodedSupply": [
+      "readerGeneration",
+      "timestampOrder",
       "pixelFormat",
       "unknownClocks",
       "adjustedClocks",
@@ -1382,6 +1386,13 @@
       "budgetQualification",
       "mediaAge",
       "mediaAgeDrops"
+    ],
+    "timestampOrder": [
+      "checked",
+      "duplicates",
+      "regressions",
+      "maxRegressionUs",
+      "lastRegression"
     ],
     "supplyClock": [
       "state",

@@ -1,0 +1,43 @@
+{
+  "lintFix": {
+    "command": "pnpm lint:fix",
+    "exitCode": 0
+  },
+  "regressions": {
+    "command": "pnpm exec vitest run src/player/infra/render/renderer-scheduling.test.ts src/player/infra/render/render-worker-runtime.test.ts",
+    "exitCode": 0,
+    "files": 2,
+    "passed": 123,
+    "durationSeconds": 1.2
+  },
+  "actualGpuSmoke": {
+    "status": "PASS",
+    "result": "nv12-fixed-browser-result.json",
+    "scope": "macOS Chrome 158 synthetic NV12 import and PBO capture; Windows scanout remains pending"
+  },
+  "browserRecovery": {
+    "initialTabSelection": "timeout",
+    "freshTab": "PASS",
+    "freshTabClosed": true,
+    "oldUnmarkedTab": "automatic turn cleanup"
+  },
+  "windowsAcceptance": "pending manual device run",
+  "temporaryPaths": [
+    "/private/tmp/xbxrc-flicker-root-round1-jg59xcge"
+  ],
+  "serverSession": 23768,
+  "cleanup": {
+    "serverStopped": true,
+    "listenerActive": false,
+    "removedPath": "/private/tmp/xbxrc-flicker-root-round1-jg59xcge",
+    "removedFiles": 27,
+    "releasedBytes": 1545252,
+    "pathAbsent": true,
+    "freeDiskBytes": 32808960000,
+    "retained": "original ZIP, first analysis archive, reusable probe pages, small experiment results and public source excerpts"
+  },
+  "localLinks": {
+    "status": "PASS",
+    "files": 3
+  }
+}

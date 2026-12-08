@@ -1,0 +1,80 @@
+{
+  "status": "PASS",
+  "environment": {
+    "platform": "macOS",
+    "browser": "Chromium 158",
+    "source": "Synthetic WebCodecs H264",
+    "hardwareAccelerationPreference": "prefer-hardware",
+    "size": [
+      2560,
+      1440
+    ]
+  },
+  "decode": {
+    "frames": 64,
+    "format": "NV12",
+    "directAcknowledgements": 52,
+    "directCaptureCount": 7,
+    "directCaptureBadPoints": 0
+  },
+  "reference": {
+    "nativeTimestampUs": 1066688,
+    "directSequence": 64,
+    "referenceSequence": 65,
+    "directAckOutcome": "rateLimited",
+    "referenceAckOutcome": "submitted",
+    "directCaptureKind": "capture redraw",
+    "copyDurationMs": 4.5,
+    "copyBytes": 5529600,
+    "copyLayout": [
+      {
+        "offset": 0,
+        "stride": 2560
+      },
+      {
+        "offset": 3686400,
+        "stride": 2560
+      }
+    ],
+    "colorSpace": {
+      "fullRange": false,
+      "matrix": "bt709",
+      "primaries": "bt709",
+      "transfer": "iec61966-2-1"
+    },
+    "samplePoints": 48,
+    "maxPairChannelDelta": 0,
+    "maxDirectExpectedError": 4,
+    "maxReferenceExpectedError": 4
+  },
+  "cleanupResources": {
+    "heldFrames": 0,
+    "gpuObjects": 0,
+    "pboPending": 0,
+    "pboAllocatedBytes": 0,
+    "pboCompleted": 8,
+    "pboFailures": 0,
+    "pendingCaptures": 0
+  },
+  "evidenceBoundaries": [
+    "A synthetic comparison of intact decoded pixels using the same Render Worker and framebuffer readback",
+    "The original checkpoint frame was rate-limited and redrawn for capture",
+    "The held decoder reference and copy may change lifetime and timing",
+    "No Windows WebView2 or physical scanout reproduction"
+  ],
+  "validation": {
+    "browser": "PASS",
+    "lint": "PASS",
+    "localLinks": "PASS",
+    "diffCheck": "PASS"
+  },
+  "temporaryCleanup": {
+    "browserTabClosed": true,
+    "loopbackServerStopped": true,
+    "removedPath": "/private/tmp/xbxrc-webview2-diagnostics.854Zwz",
+    "removedFiles": 8,
+    "releasedBytes": 2185117,
+    "pathAbsent": true,
+    "freeDiskBytes": 29859840000
+  }
+}

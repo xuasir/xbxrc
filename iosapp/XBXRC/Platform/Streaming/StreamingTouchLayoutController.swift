@@ -3,22 +3,26 @@ import Foundation
 
 enum TouchLayoutSelection: Equatable, Sendable {
   case preferences
-  case standard
+  case preset(TouchLayoutBase)
   case template(String)
   case saved(String)
   case gameBundle(String)
   case gameLayout(bundleID: String, layoutID: String)
 
+  static let standard = Self.preset(.standard)
+
   var persistentID: String? {
     switch self {
+    case .preset(let base): base == .standard ? nil : base.id
     case .template(let id): "template:" + id
     case .saved(let id): id
-    case .standard, .preferences, .gameBundle, .gameLayout: nil
+    case .preferences, .gameBundle, .gameLayout: nil
     }
   }
 
   static func fromPersistentID(_ id: String?) -> Self? {
     guard let id, id.count <= 200 else { return nil }
+    if let base = TouchLayoutBase(id: id), base != .standard { return .preset(base) }
     if id.hasPrefix("template:"), let uuid = UUID(uuidString: String(id.dropFirst(9))) {
       return .template(uuid.uuidString)
     }
@@ -29,7 +33,7 @@ enum TouchLayoutSelection: Equatable, Sendable {
   var source: String {
     switch self {
     case .preferences: "preferences"
-    case .standard: "standard"
+    case .preset(let base): base.rawValue
     case .template: "template"
     case .saved(let id): id.hasPrefix("community:") ? "community" : "official"
     case .gameBundle(let id), .gameLayout(let id, _):
@@ -142,8 +146,13 @@ final class StreamingTouchLayoutController: ObservableObject {
     cloudGame = nil
     resetCloudResources()
     savedRevision = nil
-    if let standard {
-      commit(standard, assets: .empty, selection: target == .cloud ? .standard : .preferences)
+    do {
+      let prepared = try presetSnapshot(target == .home ? preferences.selectedTouchBase : .standard)
+      commit(prepared.layout, assets: prepared.assets,
+             selection: target == .cloud ? .standard : .preferences)
+    } catch {
+      if let standard { commit(standard, assets: .empty, selection: .standard) }
+      loadError = error.localizedDescription
     }
     if target == .home { rememberCustomSelection(effectiveSelection(preferences: preferences)) }
   }
@@ -286,11 +295,13 @@ final class StreamingTouchLayoutController: ObservableObject {
 
   func displayName(
     for choice: TouchLayoutSelection, preferences: MobilePreferences,
-    library: SavedTouchLayoutsStore
+    library: SavedTouchLayoutsStore, locale: Locale = .current
   ) -> String {
     switch choice {
-    case .preferences: return preferences.selectedTouchLayoutName
-    case .standard: return "通用 Xbox"
+    case .preferences:
+      return preferences.selectedTouchTemplate?.name
+        ?? appLocalizedString(preferences.selectedTouchBase.title, locale: locale)
+    case .preset(let base): return appLocalizedString(base.title, locale: locale)
     case .template(let id):
       return preferences.touchLayoutTemplates.first { $0.id == id }?.name ?? "个人布局"
     case .saved(let id): return library.layouts.first { $0.id == id }?.layoutName ?? "游戏布局"
@@ -302,7 +313,8 @@ final class StreamingTouchLayoutController: ObservableObject {
 
   func effectiveSelection(preferences: MobilePreferences) -> TouchLayoutSelection {
     if selection == .preferences {
-      return preferences.selectedTouchTemplate.map { .template($0.id) } ?? .standard
+      return preferences.selectedTouchTemplate.map { .template($0.id) }
+        ?? .preset(preferences.selectedTouchBase)
     }
     return selection
   }
@@ -331,6 +343,7 @@ final class StreamingTouchLayoutController: ObservableObject {
       return .saved(saved.id)
     }
     return preferences.selectedTouchTemplate.map { .template($0.id) }
+      ?? TouchLayoutSelection.fromPersistentID(preferences.selectedTouchBase.id)
   }
 
   func nextQuickSelection(
@@ -348,6 +361,7 @@ final class StreamingTouchLayoutController: ObservableObject {
   ) -> Bool {
     switch choice {
     case .template(let id): preferences.touchLayoutTemplates.contains { $0.id == id }
+    case .preset: true
     case .saved(let id):
       library.isAvailable(id)
         && (streamTarget == .home
@@ -360,7 +374,7 @@ final class StreamingTouchLayoutController: ObservableObject {
           $0.bundleID == bundleID && $0.choice.id == layoutID
         }
     case .gameBundle: false
-    case .standard, .preferences: false
+    case .preferences: false
     }
   }
 
@@ -373,7 +387,7 @@ final class StreamingTouchLayoutController: ObservableObject {
     {
       return .init(
         identity: id, positions: template.positions(for: orientation),
-        scale: template.appearance.scale)
+        scale: template.appearance.scale, base: template.base)
     }
     let appearance: TouchLayoutAppearance
     if case .saved(let id) = selection {
@@ -381,7 +395,8 @@ final class StreamingTouchLayoutController: ObservableObject {
     } else {
       appearance = .init(opacity: preferences.touchOpacity, scale: preferences.touchScale)
     }
-    return .init(identity: savedRevision ?? TouchLayoutTemplate.standardID, scale: appearance.scale)
+    let base = input.layout?.base ?? .standard
+    return .init(identity: savedRevision ?? base.id, scale: appearance.scale, base: base)
   }
 
   func opacity(preferences: MobilePreferences) -> Double {
@@ -402,8 +417,8 @@ final class StreamingTouchLayoutController: ObservableObject {
   ) async -> Bool {
     guard
       streamTarget == .cloud
-        ? (next == .standard || next.isGameSelection
-          || isAvailable(next, preferences: preferences, library: library)) : !next.isGameSelection
+        ? (next.isGameSelection || isAvailable(next, preferences: preferences, library: library))
+        : !next.isGameSelection
     else {
       loadError = "请选择当前会话的布局"
       return false
@@ -447,12 +462,14 @@ final class StreamingTouchLayoutController: ObservableObject {
           prepared = try applyingState(to: prepared, bundleID: saved.localBundleID)
         }
       case .template(let id):
-        guard preferences.touchLayoutTemplates.contains(where: { $0.id == id }) else {
+        guard let template = preferences.touchLayoutTemplates.first(where: { $0.id == id }) else {
           throw TouchLayoutError.invalid("自定义模板已删除")
         }
-        prepared = try standardSnapshot()
-      case .standard, .preferences:
-        prepared = try standardSnapshot()
+        prepared = try presetSnapshot(template.base)
+      case .preset(let base):
+        prepared = try presetSnapshot(base)
+      case .preferences:
+        prepared = try presetSnapshot(preferences.selectedTouchBase)
       case .gameBundle(let bundleID), .gameLayout(let bundleID, _):
         let bundle = try await loadCloudBundle(
           bundleID, request: request, generation: generation, catalogRevision: catalogRevision)
@@ -586,13 +603,18 @@ final class StreamingTouchLayoutController: ObservableObject {
     case .saved(let id): library.hasLoadedLayouts && !library.isAvailable(id, revision: revision)
     case .template(let id): !preferences.touchLayoutTemplates.contains { $0.id == id }
     case .gameBundle, .gameLayout: streamTarget != .cloud
-    case .standard, .preferences: false
+    case .preset, .preferences: false
     }
   }
 
   private func standardSnapshot() throws -> PreparedTouchLayout {
     guard let standard else { throw TouchLayoutError.invalid("通用布局资源暂缺") }
     return PreparedTouchLayout(layout: standard, assets: .empty)
+  }
+
+  private func presetSnapshot(_ base: TouchLayoutBase) throws -> PreparedTouchLayout {
+    if base == .standard { return try standardSnapshot() }
+    return PreparedTouchLayout(layout: try TouchLayoutCatalog.preset(base), assets: .empty)
   }
 
   private func rememberCustomSelection(_ choice: TouchLayoutSelection) {
@@ -604,8 +626,10 @@ final class StreamingTouchLayoutController: ObservableObject {
   private func commit(
     _ layout: TouchLayout, assets: TouchLayoutAssets, selection: TouchLayoutSelection
   ) {
-    if selection == .standard || selection == .preferences { activeCloudBundleID = nil }
-
+    switch selection {
+    case .saved, .gameBundle, .gameLayout: break
+    default: activeCloudBundleID = nil
+    }
     // 资源已准备完成；旧触点、sticky、toggle 和 layer 经同一输出出口释放。
     input.cancelAll(reason: "touchLayoutReplaced")
     session?.releaseTouchesForLayoutChange()
@@ -700,11 +724,12 @@ final class StreamingTouchLayoutController: ObservableObject {
         guard let layout = input.layout, let source = layout.runtimeDocument, let patch else {
           return
         }
-        let updated = try TouchLayoutNormalizer.decode(
+        var updated = try TouchLayoutNormalizer.decode(
           Data(source.utf8), defaultID: layout.id,
           availableAssets: layout.availableAssets, patchJSON: patch
         ).first!
         guard updated.report.isRunnable else { throw TouchLayoutError.invalid("状态更新后的布局能力等待适配") }
+        updated.base = layout.base
         input.updateLayout(updated)
         rememberState(updated)
       case "showlayout", "showlayoutv2", "showtitledefault":

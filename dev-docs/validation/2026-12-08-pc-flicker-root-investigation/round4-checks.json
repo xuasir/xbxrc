@@ -1,0 +1,66 @@
+{
+  "scope": "Continuation integration checks; no new business-source changes",
+  "branch": "release/test",
+  "head": "14f8ad3a323f577fb4df5864b2fcfd1ba088276b",
+  "workingTree": "dirty; existing changes retained",
+  "baselinePreservedFilesBeforeDocumentation": 49,
+  "validation": {
+    "frontendBuild": {
+      "command": "pnpm exec vite build --outDir $PI_SCRATCH_DIR/flicker-continuation/build --emptyOutDir",
+      "status": "PASS",
+      "modules": 476,
+      "durationSeconds": 2.29,
+      "workers": [
+        {
+          "name": "decoded-video-frame-worker-ElARvcmR.js",
+          "bytes": 3822,
+          "sha256": "133bc39db655610053e2eccec60316e32532bf6250cf88a11d88de44c5ed870b"
+        },
+        {
+          "name": "input-worker-aoVdHx9t.js",
+          "bytes": 28628,
+          "sha256": "1d5e9e98f6b54c6287795924fd4b1d187b4770f13b3f333e7affd5ed5a5487ca"
+        },
+        {
+          "name": "render-worker-xkFJ5u9Y.js",
+          "bytes": 77952,
+          "sha256": "1bcc7f4442a10bfa77061f76c53ac27a35688b22fb06d6d472d285f499337482"
+        }
+      ],
+      "nonBlockingWarning": "Some minified chunks exceed 500 kB; no chunk-splitting changes made"
+    },
+    "navigationCoverage": {
+      "command": "pnpm test:navigation-coverage",
+      "status": "PASS",
+      "vueFiles": 79,
+      "interactiveSites": 237,
+      "supportedSites": 237,
+      "violations": 0
+    },
+    "productionTrace": {
+      "command": "pnpm test:trace-production",
+      "status": "PASS",
+      "passed": 2,
+      "isolatedCostCheck": true,
+      "qualification": "Synthetic 30-minute health and sustained-anomaly payload admission, JSONL and cost assertions; not Windows runtime performance"
+    },
+    "diffCheckBeforeDocumentation": "PASS"
+  },
+  "remainingValidation": "Windows AMD Z2 Extreme same-game auto versus main-thread WebGL comparison, visible flicker and latency qualification",
+  "temporaryCleanup": {
+    "path": "/Users/guo.xu/.pi-desktop/scratch/6d0eaf2c-acd8-4dde-add3-8e67c2093a6c/flicker-continuation",
+    "status": "complete",
+    "files": 79,
+    "logicalBytes": 5262831,
+    "pathAbsent": true,
+    "freeDiskBytesBefore": 32643837952,
+    "freeDiskBytesAfter": 32649302016
+  },
+  "finalVerification": {
+    "unrelatedExistingFilesPreserved": 46,
+    "onlyIntentionalDocumentationChanges": true,
+    "localLinksChecked": 29,
+    "localLinks": "PASS",
+    "diffCheck": "PASS"
+  }
+}

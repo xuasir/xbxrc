@@ -36,6 +36,7 @@ struct TouchPressFeedback {
 
 struct TouchLayoutSurface: UIViewRepresentable {
   @Environment(\.locale) private var locale
+  @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
   let input: TouchInputAccumulator
   let opacity: Double
   var assets: TouchLayoutAssets = .empty
@@ -53,6 +54,7 @@ struct TouchLayoutSurface: UIViewRepresentable {
   func updateUIView(_ view: TouchLayoutSurfaceView, context: Context) {
     view.locale = locale
     view.controlOpacity = Float(opacity)
+    view.reduceTransparency = reduceTransparency
     view.assets = assets
     view.capturesEmptySpace = capturesEmptySpace
     if (view.onMoveControl != nil) != (onMoveControl != nil) {
@@ -78,6 +80,7 @@ final class TouchLayoutSurfaceView: UIView {
   let input: TouchInputAccumulator
   var locale = Locale.current
   var controlOpacity: Float = 0.65
+  var reduceTransparency = false
   var assets: TouchLayoutAssets = .empty
   var capturesEmptySpace = true
   var onMoveControl: ((String, CGPoint, CGSize, TouchSurfaceInsets) -> Void)?
@@ -190,7 +193,7 @@ final class TouchLayoutSurfaceView: UIView {
     guard super.point(inside: point, with: event) else { return false }
     return capturesEmptySpace
       || input.sockets.contains {
-        $0.control.enabled && $0.contains(point)
+        $0.control.enabled && $0.contains(point, includeRegion: onMoveControl == nil)
       }
   }
 
@@ -231,7 +234,8 @@ final class TouchLayoutSurfaceView: UIView {
           socket: socket, runtime: input.runtimes[socket.id],
           opacity: controlOpacity, traits: traitCollection,
           assets: assets,
-          highlighted: highlighted)
+          highlighted: highlighted, fusion: input.isFusion, editing: onMoveControl != nil,
+          reduceTransparency: reduceTransparency)
       }
       let arcade = socket.control.kind == .arcadeButtons
       if needsFullRefresh || accessibilityGeometry[socket.id] == nil {
@@ -256,10 +260,7 @@ final class TouchLayoutSurfaceView: UIView {
           onMoveControl != nil
             ? (selectedControlID == socket.id ? "已选中，可拖动" : "可拖动")
             : (active ? "按下" : "释放"), locale: locale)
-        element.accessibilityFrameInContainerSpace = CGRect(
-          x: accessible.center.x - accessible.collisionRadius,
-          y: accessible.center.y - accessible.collisionRadius,
-          width: accessible.collisionRadius * 2, height: accessible.collisionRadius * 2)
+        element.accessibilityFrameInContainerSpace = accessible.hitFrame
         elements.append(element)
       }
     }
@@ -345,7 +346,7 @@ final class TouchLayoutSurfaceView: UIView {
       let pointer = ObjectIdentifier(touch)
       let point = touch.location(in: self)
       if phase == .began, draggedControl == nil,
-        let socket = TouchLayoutGeometry.hitTest(point, sockets: input.sockets)
+        let socket = TouchLayoutGeometry.hitTest(point, sockets: input.sockets, includeRegions: false)
       {
         selectedControlID = socket.id
         onSelectControl?(socket.id)
@@ -442,9 +443,19 @@ private final class TouchControlDrawing {
 
   func update(
     socket: TouchControlSocket, runtime: TouchControlRuntime?, opacity: Float,
-    traits: UITraitCollection, assets: TouchLayoutAssets, highlighted: Bool
+    traits: UITraitCollection, assets: TouchLayoutAssets, highlighted: Bool,
+    fusion: Bool = false, editing: Bool = false, reduceTransparency: Bool = false
   ) {
     highContrast = traits.accessibilityContrast == .high
+    root.isHidden = false
+    root.zPosition = 0
+    let opaqueFusion = fusion && (highContrast || reduceTransparency)
+    if socket.inputRegion != nil {
+      updateRegion(
+        socket: socket, runtime: runtime, opacity: opacity, highlighted: highlighted,
+        editing: editing, opaque: opaqueFusion, displayScale: traits.displayScale)
+      return
+    }
     if socket.control.kind == .arcadeButtons {
       updateArcade(
         socket: socket, runtime: runtime, opacity: opacity, traits: traits,
@@ -461,7 +472,8 @@ private final class TouchControlDrawing {
     let pressed = socket.control.enabled && (active || highlighted)
     root.bounds = bounds
     root.position = socket.center
-    root.transform = CATransform3DMakeScale(pressed ? 0.94 : 1, pressed ? 0.94 : 1, 1)
+    let pressScale = pressed && !fusion ? 0.94 : 1.0
+    root.transform = CATransform3DMakeScale(pressScale, pressScale, 1)
     let foreground = color("colors/system_contentPrimary") ?? .white
     let accent = color("colors/system_accentPrimary") ?? .systemGreen
     let style = socket.control.visualStyle(runtime: runtime)
@@ -496,7 +508,20 @@ private final class TouchControlDrawing {
       color(outlineStroke?["color"]?.string)?.cgColor
       ?? ((pressed ? feedbackColor : foreground)
         .withAlphaComponent(pressed ? 0.95 : 0.35).cgColor)
-    outline.lineWidth = pressed ? 2.4 : 1.3
+    outline.lineWidth = fusion ? (pressed ? 1.3 : 0.7) : (pressed ? 2.4 : 1.3)
+    if fusion {
+      if opaqueFusion {
+        root.opacity = 1
+        outline.lineWidth = 1.3
+        outline.strokeColor = foreground.cgColor
+        outline.fillColor = (pressed ? UIColor(white: 0.23, alpha: 1) : .black).cgColor
+      } else {
+        outline.strokeColor = (pressed ? feedbackColor : foreground)
+          .withAlphaComponent(pressed ? 0.85 : 0.28).cgColor
+        outline.fillColor = (pressed ? feedbackColor : foreground)
+          .withAlphaComponent(pressed ? 0.14 : 0.012).cgColor
+      }
+    }
     outline.opacity = styleOpacity(style["outline"]) * styleOpacity(outlineStroke)
     gradient.isHidden = true
     axisUpStroke.isHidden = true
@@ -658,7 +683,7 @@ private final class TouchControlDrawing {
       x: 0, y: diameter / 2 - min(20, diameter * 0.38) * 0.62,
       width: diameter, height: diameter * 0.6)
     text.fontSize = min(20, diameter * 0.38)
-    text.foregroundColor = (pressed ? foreground : feedbackColor).cgColor
+    text.foregroundColor = (pressed || opaqueFusion ? foreground : feedbackColor).cgColor
     text.string = socket.control.action?.title ?? ""
     if faceImage?["label"]?["type"]?.string == "action", hasArtwork {
       text.frame = CGRect(x: 0, y: diameter * 0.72, width: diameter, height: diameter * 0.24)
@@ -677,6 +702,35 @@ private final class TouchControlDrawing {
     }
     updatePullIndicators(
       socket: socket, runtime: runtime, style: style, traits: traits, assets: assets)
+  }
+  /// 视觉跟手不改变运行时的固定落指原点；松手后不延长轴反馈。
+  private func updateRegion(
+    socket: TouchControlSocket, runtime: TouchControlRuntime?, opacity: Float,
+    highlighted: Bool, editing: Bool, opaque: Bool, displayScale: CGFloat
+  ) {
+    let position = editing ? nil : runtime?.feedbackPosition
+    let active = position != nil
+    let isLeft = socket.control.kind == .joystick
+    root.isHidden = !active && !editing && !opaque && !isLeft
+    for child in root.sublayers ?? [] { child.isHidden = true }
+    root.bounds = CGRect(x: 0, y: 0, width: 36, height: 36)
+    root.position = position ?? socket.center
+    root.transform = CATransform3DIdentity
+    root.opacity = opaque ? 1 : (active || (editing && highlighted) ? max(opacity, 0.85) : opacity)
+    root.zPosition = active ? 4 : 0
+    outline.isHidden = false
+    outline.frame = root.bounds
+    outline.path = UIBezierPath(ovalIn: root.bounds.insetBy(dx: 0.5, dy: 0.5)).cgPath
+    outline.lineWidth = opaque ? 1.3 : 0.7
+    outline.opacity = 1
+    outline.strokeColor = UIColor.white.withAlphaComponent(opaque ? 1 : (active ? 0.6 : (editing ? 0.5 : 0.18))).cgColor
+    outline.fillColor = (opaque ? UIColor.black : UIColor.white.withAlphaComponent(active ? 0.16 : 0.015)).cgColor
+    text.isHidden = active
+    text.frame = CGRect(x: 0, y: 9, width: 36, height: 22)
+    text.fontSize = 13
+    text.contentsScale = displayScale
+    text.foregroundColor = UIColor.white.withAlphaComponent(opaque ? 1 : (editing ? 0.65 : 0.25)).cgColor
+    text.string = isLeft ? "L" : "R"
   }
 
   private func updateArtwork(

@@ -1,0 +1,39 @@
+{
+  "reviewScope": [
+    "history",
+    "actual producer admission",
+    "frame identity and ACK",
+    "texture upload cache",
+    "single and dual pass texture/framebuffer binding",
+    "capture cancellation and PBO",
+    "GPU completion qualification",
+    "frame admission policy"
+  ],
+  "regressions": {
+    "files": 6,
+    "passed": 41,
+    "durationMs": 227
+  },
+  "producerProbeExtraction": {
+    "files": 1,
+    "passed": 1,
+    "durationMs": 153,
+    "reason": "save actual admission outcomes to evidence"
+  },
+  "businessSourceChangesThisRound": 0,
+  "temporaryCleanup": {
+    "removed": "src/streaming/runtime/.flicker-review-round2.test.ts",
+    "releasedBytes": 1367,
+    "pathAbsent": true
+  },
+  "retained": [
+    "round2-history.json",
+    "round2-producer-audit.json",
+    "round2-checks.json"
+  ],
+  "windowsCauseConfirmation": "pending",
+  "newBrowserActivity": false,
+  "localLinks": "PASS",
+  "diffCheck": "PASS",
+  "freeDiskBytes": 32849920000
+}

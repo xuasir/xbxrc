@@ -1,0 +1,23 @@
+{
+  "qualification": "Published rows reserialized with real-length session UUID; optional completion failure reason is a controlled branch injection. Lost original payloads are unavailable.",
+  "producerLimitBytes": 3840,
+  "largestPublishedReconstructed": [
+    {
+      "seq": 385,
+      "bytes": 3840
+    },
+    {
+      "seq": 499,
+      "bytes": 3840
+    },
+    {
+      "seq": 506,
+      "bytes": 3840
+    }
+  ],
+  "withCompletionFailureReason": {
+    "seq": 385,
+    "bytes": 3888
+  },
+  "compactIsIdempotent": true
+}

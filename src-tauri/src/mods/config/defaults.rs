@@ -92,7 +92,8 @@ pub fn default_config_map() -> Map<String, Value> {
             "sharpness": 0,
             "saturation": 100,
             "contrast": 100,
-            "brightness": 100
+            "brightness": 100,
+            "debanding": false
         },
         "super_resolution_experimental": false,
         "render_compatibility_mode": false,

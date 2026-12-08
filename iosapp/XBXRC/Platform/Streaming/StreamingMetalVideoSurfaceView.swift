@@ -18,6 +18,11 @@ private final class StreamingVideoFrameIngress: NSObject, RTCVideoRenderer, Send
 /// MainActor 只配置图层与租约；drawable 与 GPU 工作由唯一 RenderQueue 执行。
 @MainActor
 final class StreamingMetalVideoSurfaceView: UIView {
+    private final class RefreshRateTarget: NSObject {
+        // DisplayLink 向系统提交本地刷新率偏好，RenderQueue 按新帧提交。
+        @objc func tick(_: CADisplayLink) {}
+    }
+
     override class var layerClass: AnyClass { CAMetalLayer.self }
     var presentationEventSink: (@MainActor (StreamingPresentationLifecycleEvent) -> Void)? {
         didSet {
@@ -40,6 +45,9 @@ final class StreamingMetalVideoSurfaceView: UIView {
     private var outputColor: StreamingVideoColorConfiguration?
     private var memoryObserver: NSObjectProtocol?
     private var closed = false
+    private var hasPresentedVideo = false
+    private weak var refreshRateScene: UIWindowScene?
+    private var refreshRateLink: CADisplayLink?
     private var visibilityRevision: UInt64 = 0
     private var deliveredPipeline: (context: StreamingPresentationTraceContext, revision: UInt64)?
     private lazy var worker = StreamingRenderWorker(cache: cache) {
@@ -57,6 +65,9 @@ final class StreamingMetalVideoSurfaceView: UIView {
                     return
                 }
                 self.deliveredPipeline = (context, visibility)
+            } else if case .firstFramePresented = event {
+                self.hasPresentedVideo = true
+                self.updateRefreshRatePreference()
             }
             sink(event)
         }
@@ -81,6 +92,7 @@ final class StreamingMetalVideoSurfaceView: UIView {
         ingressLease.invalidate()
         ingressLease = StreamingVideoIngressLease()
         ingress = nil
+        hasPresentedVideo = false
     }
     #if targetEnvironment(simulator)
         let rendererName = "metalSimulatorI420Compatibility"
@@ -123,6 +135,7 @@ final class StreamingMetalVideoSurfaceView: UIView {
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
 
     isolated deinit {
+        refreshRateLink?.invalidate()
         if let memoryObserver { NotificationCenter.default.removeObserver(memoryObserver) }
     }
 
@@ -198,6 +211,7 @@ final class StreamingMetalVideoSurfaceView: UIView {
     func shutdown() {
         guard !closed else { return }
         closed = true
+        stopRefreshRatePreference()
         ingressLease.invalidate()
         surfaceFence.advance()
         configurationTask?.cancel()
@@ -216,8 +230,50 @@ final class StreamingMetalVideoSurfaceView: UIView {
             height: max(1, (bounds.height * scale).rounded()))
     }
 
+    private func updateRefreshRatePreference() {
+        let scene = window?.windowScene
+        let maximum = Float(scene?.screen.maximumFramesPerSecond ?? 60)
+        guard presentationActive, hasPresentedVideo, let scene, maximum > 60 else {
+            stopRefreshRatePreference()
+            return
+        }
+        let range = CAFrameRateRange(minimum: 60, maximum: maximum, preferred: maximum)
+        if refreshRateScene === scene, let refreshRateLink {
+            if refreshRateLink.preferredFrameRateRange.maximum != maximum {
+                refreshRateLink.preferredFrameRateRange = range
+            }
+            return
+        }
+        stopRefreshRatePreference()
+
+        let target = RefreshRateTarget()
+        let selector = #selector(RefreshRateTarget.tick(_:))
+        let link: CADisplayLink?
+        #if compiler(>=6.4)
+            if #available(iOS 27, *) {
+                link = scene.displayLink(target: target, selector: selector)
+            } else {
+                link = scene.screen.displayLink(withTarget: target, selector: selector)
+            }
+        #else
+            link = scene.screen.displayLink(withTarget: target, selector: selector)
+        #endif
+        guard let link else { return }
+        link.preferredFrameRateRange = range
+        link.add(to: .main, forMode: .common)
+        refreshRateLink = link
+        refreshRateScene = scene
+    }
+
+    private func stopRefreshRatePreference() {
+        refreshRateLink?.invalidate()
+        refreshRateLink = nil
+        refreshRateScene = nil
+    }
+
     private func requestConfiguration() {
         guard !closed else { return }
+        updateRefreshRatePreference()
         configurationRevision &+= 1
         surfaceFence.advance()
         presentation.setSurfaceReady(false)
@@ -234,7 +290,9 @@ final class StreamingMetalVideoSurfaceView: UIView {
             let lease = PresentationSurfaceLease(
                 layer: layer, revision: revision, pixelSize: size,
                 fence: self.surfaceFence, fenceRevision: self.surfaceFence.current,
-                attachedToWindow: self.window != nil)
+                attachedToWindow: self.window != nil,
+                maximumFramesPerSecond: self.window?.windowScene?.screen.maximumFramesPerSecond
+                    ?? 60)
             self.worker.configure(
                 surface: lease, picture: self.picture, mode: self.contentModePreference,
                 active: self.presentationActive)

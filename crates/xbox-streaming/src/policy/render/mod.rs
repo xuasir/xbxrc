@@ -74,6 +74,8 @@ pub struct DisplayOptions {
     pub saturation: i16,
     pub contrast: i16,
     pub brightness: i16,
+    #[serde(default)]
+    pub debanding: bool,
 }
 
 impl Default for DisplayOptions {
@@ -83,6 +85,7 @@ impl Default for DisplayOptions {
             saturation: 100,
             contrast: 100,
             brightness: 100,
+            debanding: false,
         }
     }
 }
@@ -107,6 +110,8 @@ pub struct RenderDisplayOptions {
     pub saturation: i16,
     pub contrast: i16,
     pub brightness: i16,
+    #[serde(default)]
+    pub debanding: bool,
 }
 
 impl Default for RenderDisplayOptions {
@@ -116,6 +121,7 @@ impl Default for RenderDisplayOptions {
             saturation: 100,
             contrast: 100,
             brightness: 100,
+            debanding: false,
         }
     }
 }

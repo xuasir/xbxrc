@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="zh"><meta charset="utf-8"><title>解码帧纹理承接验证</title>
+<style>body{font:15px system-ui;background:#111;color:#ddd;padding:24px}canvas{width:640px;height:360px;border:1px solid #777}pre{white-space:pre-wrap}button{padding:10px}</style>
+<h1>H264 解码帧连续导入与承接验证</h1><button id="start">运行解码帧检查</button><div id="surfaces"></div><pre id="result">等待运行</pre>
+<script type="module">
+const W=2560,H=1440,N=64,scope={surfaceGeneration:1,videoGeneration:1,readerGeneration:1,linkEpoch:1}
+const report={environment:{userAgent:navigator.userAgent,videoEncoder:typeof VideoEncoder,videoDecoder:typeof VideoDecoder},formats:{},captures:[],decoded:0,overwrites:0,errors:[]}
+const output=document.querySelector('#result')
+function publish(){output.textContent=JSON.stringify(report,null,2)}
+function pattern(sequence,x,y){return[(sequence*29+Math.floor(x/320)*53)%256,(sequence*47+Math.floor(y/240)*71)%256,(sequence*83)%256]}
+function input(sequence){const pixels=new Uint8Array(W*H*4);for(let y=0;y<H;y++){for(let block=0;block<8;block++){const rgb=pattern(sequence,block*320,y);for(let x=block*320;x<(block+1)*320;x++){const i=(y*W+x)*4;pixels[i]=rgb[0];pixels[i+1]=rgb[1];pixels[i+2]=rgb[2];pixels[i+3]=255}}}return new VideoFrame(pixels,{format:'RGBA',codedWidth:W,codedHeight:H,timestamp:sequence*16667,colorSpace:{primaries:'bt709',transfer:'iec61966-2-1',matrix:'rgb',fullRange:true}})}
+function verify(image,sequence){
+  let bad=0,maxError=0
+  const points=[],samples=[]
+  for(let y=120;y<H;y+=240)for(let x=160;x<W;x+=320){
+    const expected=pattern(sequence,x,y),i=(y*W+x)*4
+    const actual=[image.pixels[i],image.pixels[i+1],image.pixels[i+2]]
+    samples.push(...actual)
+    const error=Math.max(...actual.map((v,c)=>Math.abs(v-expected[c])))
+    maxError=Math.max(maxError,error)
+    if(error>16){
+      bad++
+      if(points.length<4)points.push({x,y,actual,expected})
+    }
+  }
+  return { result:{sequence,bad,maxError,points}, samples }
+}
+async function buildNv12Reference(frame){
+  const rect=frame.visibleRect
+  if(frame.format!=='NV12'||!rect)throw Error('nativeNv12Unavailable')
+  // 省略 format，沿原生 Y/UV 平面读回，避免引入另一套 RGB 转换。
+  const options={rect}
+  const pixels=new Uint8Array(frame.allocationSize(options))
+  const startedAt=performance.now()
+  const layout=await withDeadline(frame.copyTo(pixels,options),'nativeNv12Copy')
+  if(layout.length!==2)throw Error('expectedTwoNv12Planes')
+  const copyMs=performance.now()-startedAt
+  const colorSpace=frame.colorSpace.toJSON()
+  const reference=new VideoFrame(pixels,{
+    format:'NV12',layout,codedWidth:rect.width,codedHeight:rect.height,
+    displayWidth:frame.displayWidth,displayHeight:frame.displayHeight,
+    timestamp:frame.timestamp,duration:frame.duration??undefined,colorSpace,
+  })
+  return {reference,copyMs,byteLength:pixels.byteLength,layout,colorSpace}
+}
+async function withDeadline(promise,stage){
+  let timeout
+  try {
+    return await Promise.race([promise,new Promise((_,reject)=>{
+      timeout=setTimeout(()=>reject(Error(stage+'Timeout')),8000)
+    })])
+  }
+  finally { clearTimeout(timeout) }
+}
+document.querySelector('#start').onclick=async()=>{
+ document.querySelector('#start').disabled=true;report.status='RUNNING';publish()
+ let worker,encoder,decoder,pending,referenceSource,canvas
+ let inFlight=false,ackCount=0,sentCount=0,captureId=0,readyResolve,stoppedResolve,drainResolve
+ const captures=new Map()
+ const ready=new Promise(resolve=>readyResolve=resolve),stopped=new Promise(resolve=>stoppedResolve=resolve)
+ const channel=new MessageChannel()
+ function send(){
+   if(inFlight||!pending)return
+   inFlight=true
+   const {frame,sequence}=pending
+   pending=undefined
+   const now=performance.timeOrigin+performance.now()
+   const timing={sequence,readStartedAtEpochMs:now,readFinishedAtEpochMs:now,sentAtEpochMs:now,
+     readCount:report.decoded+Number(sequence>N),sentCount:++sentCount,overwriteCount:report.overwrites,ackCount}
+   try { channel.port2.postMessage({type:'frame',scope,frame,timing},[frame]) }
+   catch(error){frame.close();inFlight=false;throw error}
+ }
+ function requestCapture(recordDirect){
+   return new Promise(resolve=>{
+     const id=++captureId
+     captures.set(id,{resolve,recordDirect})
+     worker.postMessage({type:'capture',scope,requestId:id})
+   })
+ }
+ function readCapture(message){
+   let image=message.rgba
+   if(message.image){
+     try {
+       const copy=new OffscreenCanvas(message.image.width,message.image.height)
+       const ctx=copy.getContext('2d')
+       ctx.drawImage(message.image,0,0)
+       image={pixels:ctx.getImageData(0,0,copy.width,copy.height).data,width:copy.width,height:copy.height}
+     }
+     finally { message.image.close() }
+   }
+   const drawSequence=message.frameSequence
+   const pixels=image?.width===W&&image?.height===H&&image.pixels.length===W*H*4
+     &&Number.isInteger(drawSequence)&&drawSequence>0&&drawSequence<=N+1
+   const proof=pixels ? verify(image,drawSequence===N+1?N:drawSequence) : {result:{error:'captureUnavailable'},samples:[]}
+   return { ...proof,drawSequence,renderEpoch:message.renderEpoch }
+ }
+ function drain(stage){
+   if(inFlight||pending)return withDeadline(new Promise(resolve=>drainResolve=resolve),stage)
+ }
+ try{
+  const encodeConfig={codec:'avc1.4d0033',width:W,height:H,bitrate:12000000,framerate:60,hardwareAcceleration:'prefer-hardware',avc:{format:'annexb'}}
+  report.encodeSupport=await VideoEncoder.isConfigSupported(encodeConfig);const decodeConfig={codec:encodeConfig.codec,codedWidth:W,codedHeight:H,hardwareAcceleration:'prefer-hardware',optimizeForLatency:true};report.decodeSupport=await VideoDecoder.isConfigSupported(decodeConfig)
+  if(!report.encodeSupport.supported||!report.decodeSupport.supported)throw Error('codecUnsupported')
+  canvas=document.createElement('canvas')
+  canvas.width=W;canvas.height=H
+  document.querySelector('#surfaces').append(canvas)
+  const offscreen=canvas.transferControlToOffscreen()
+  worker=new Worker(new URL('/src/player/infra/render/render-worker.ts',location.origin),{type:'module'})
+  worker.onmessage=({data:m})=>{
+    if(m.type==='ready'){report.context=m.snapshot.context;readyResolve()}
+    if(m.type==='snapshot')worker.postMessage({type:'snapshotAck',scope})
+    if(m.type==='captureResult'){
+      const proof=readCapture(m)
+      const batch=(m.requestIds??[m.requestId]).map(id=>{
+        const request=captures.get(id)
+        captures.delete(id)
+        return request
+      })
+      if(batch.some(item=>item?.recordDirect))report.captures.push(proof.result)
+      for(const request of batch)request?.resolve(proof)
+      publish()
+    }
+    if(m.type==='failed')report.errors.push(m.reason)
+    if(m.type==='stopped'){report.finalResources=m.snapshot.resources;report.finalLink=m.snapshot.link;stoppedResolve()}
+  }
+  worker.onerror=event=>report.errors.push(event.message)
+  channel.port2.onmessage=({data:m})=>{
+    if(m.type==='ack'){
+      ackCount++
+      report.ackCount=ackCount
+      if(m.sequence===N)report.directAckOutcome=m.outcome
+      if(m.sequence>N)report.referenceAckOutcome=m.outcome
+      inFlight=false
+      send()
+      if(!inFlight&&!pending){drainResolve?.();drainResolve=undefined}
+      if(m.sequence%8===0&&captures.size<2)void requestCapture(true)
+    }
+    else if(m.type==='clock'){
+      const now=performance.timeOrigin+performance.now()
+      channel.port2.postMessage({type:'clock',scope,id:m.id,receivedAtEpochMs:now,sentAtEpochMs:now})
+    }
+  }
+  channel.port2.start()
+  worker.postMessage({type:'init',scope,canvas:offscreen,port:channel.port1,revision:1,config:{enabled:true,pipelineType:'webgl2',mode:'webgl2',processing:'usm',processingMode:'quality',sharpness:3,targetFps:60,format:'Contain',brightness:100,contrast:100,saturation:100,renderOutputWidth:W,renderOutputHeight:H}},[offscreen,channel.port1])
+  await withDeadline(ready,'workerReady')
+  decoder=new VideoDecoder({
+    output:frame=>{
+      const sequence=Math.round(frame.timestamp/16667)
+      report.decoded++
+      const format=String(frame.format)
+      report.formats[format]=(report.formats[format]??0)+1
+      // 只保留末帧的引用，原始导入完成后再读回。
+      if(sequence===N&&format==='NV12'&&!referenceSource)referenceSource=frame.clone()
+      if(pending){pending.frame.close();report.overwrites++}
+      pending={frame,sequence}
+      send()
+    },
+    error:error=>report.errors.push(String(error)),
+  })
+  decoder.configure(decodeConfig)
+  let configured=false;encoder=new VideoEncoder({output:(chunk,metadata)=>{if(!configured&&metadata.decoderConfig){decoder.configure({...metadata.decoderConfig,hardwareAcceleration:'prefer-hardware',optimizeForLatency:true});configured=true}decoder.decode(chunk)},error:error=>report.errors.push(String(error))});encoder.configure(encodeConfig)
+  for(let sequence=1;sequence<=N;sequence++){const frame=input(sequence);encoder.encode(frame,{keyFrame:sequence===1});frame.close();await new Promise(resolve=>setTimeout(resolve,4))}
+  await withDeadline(encoder.flush(),'encodeFlush')
+  await withDeadline(decoder.flush(),'decodeFlush')
+  await drain('decodedFrames')
+  report.directAcknowledgements=ackCount
+  const direct=await withDeadline(requestCapture(true),'decodedCapture')
+  if(direct.drawSequence!==N||direct.result.error)throw Error('decodedCaptureIdentityMismatch')
+  if(referenceSource){
+    const timestampUs=referenceSource.timestamp
+    let copied
+    try { copied=await buildNv12Reference(referenceSource) }
+    catch(error){report.reference={status:'UNAVAILABLE',reason:String(error)}}
+    if(copied){
+      const {reference,...copyFacts}=copied
+      pending={frame:reference,sequence:N+1}
+      send()
+      await drain('referenceFrame')
+      const memory=await withDeadline(requestCapture(false),'referenceCapture')
+      const paired=memory.drawSequence===N+1&&memory.renderEpoch===direct.renderEpoch
+        &&memory.samples.length===48*3&&direct.samples.length===memory.samples.length
+      const maxPairedDelta=paired?Math.max(...direct.samples.map((value,i)=>Math.abs(value-memory.samples[i]))):null
+      report.reference={...copyFacts,timestampUs,directSequence:direct.drawSequence,referenceSequence:memory.drawSequence,
+        direct:direct.result,memory:memory.result,points:memory.samples.length/3,maxPairedDelta,
+        status:paired&&direct.result.bad===0&&memory.result.bad===0&&maxPairedDelta<=16?'PASS':'FAIL'}
+    }
+  }
+  else report.reference={status:'UNAVAILABLE',reason:'nativeNv12Unavailable'}
+  worker.postMessage({type:'stop',scope})
+  await withDeadline(stopped,'workerStop')
+  report.pendingCaptures=captures.size
+  report.status=report.errors.length||report.captures.some(x=>x.bad||x.error)||report.reference.status==='FAIL'
+    ?'FAIL':report.reference.status==='PASS'?'PASS':'INCONCLUSIVE'
+ }catch(error){report.status='ERROR';report.errors.push(String(error))}
+ finally{
+  pending?.frame.close()
+  referenceSource?.close()
+  if(encoder&&encoder.state!=='closed')encoder.close()
+  if(decoder&&decoder.state!=='closed')decoder.close()
+  channel.port2.close()
+  worker?.terminate()
+  canvas?.remove()
+  publish()
+ }
+}
+</script></html>

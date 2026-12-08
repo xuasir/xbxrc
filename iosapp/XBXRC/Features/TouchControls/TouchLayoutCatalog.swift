@@ -15,6 +15,53 @@ enum TouchLayoutCatalog {
         return layout
     }
 
+    static func preset(_ base: TouchLayoutBase, bundle: Bundle = .main) throws -> TouchLayout {
+        switch base {
+        case .standard: try standard(bundle: bundle)
+        case .fusion: try fusionPreset.get()
+        }
+    }
+
+    /// 独立内置预设仍走公共编译器，不修改标准资源或 Rust IR。
+    private static let fusionPreset = Result<TouchLayout, Error> {
+        let document = """
+        {"content": {
+          "left": {
+            "inner": [{"type":"joystick","relative":true,"axis":{"input":"axisXY","output":"leftJoystick"}}],
+            "outer": [
+              {"type":"button","action":"leftTrigger"},
+              {"type":"button","action":"leftBumper"},
+              {"type":"button","action":"leftThumb"},
+              {"type":"button","action":"dPadUp"},
+              {"type":"button","action":"dPadDown"},
+              {"type":"button","action":"dPadLeft"},
+              {"type":"button","action":"dPadRight"}]
+          },
+          "right": {
+            "inner": [{"type":"touchpad","axis":{"input":"axisXY","output":"rightJoystick"}}],
+            "outer": [
+              {"type":"button","action":"rightTrigger"},
+              {"type":"button","action":"rightBumper"},
+              {"type":"button","action":"rightThumb"},
+              {"type":"button","action":"gamepadA"},
+              {"type":"button","action":"gamepadB"},
+              {"type":"button","action":"gamepadX"},
+              {"type":"button","action":"gamepadY"}]
+          },
+          "upper": {"right": [
+            {"type":"button","action":"guide"},
+            {"type":"button","action":"menu"},
+            {"type":"button","action":"view"}]}
+        }}
+        """
+        guard var layout = try TouchLayoutNormalizer.decode(
+            Data(document.utf8), defaultID: TouchLayoutBase.fusion.id).first else {
+            throw TouchLayoutError.invalid("触屏融合布局为空")
+        }
+        layout.base = .fusion
+        return layout
+    }
+
     static func read(_ resource: String, bundle: Bundle = .main) throws -> [TouchLayout] {
         guard
             let url = bundle.url(
@@ -31,6 +78,8 @@ enum TouchLayoutCatalog {
         return generic.map {
             .init(id: "generic:\($0.id)", title: "通用 Xbox", titleID: nil, layout: $0)
         }
+            + [.init(id: TouchLayoutBase.fusion.id, title: TouchLayoutBase.fusion.title,
+                     titleID: nil, layout: try preset(.fusion))]
             + forza.map {
                 .init(
                     id: "forza:\($0.id)",

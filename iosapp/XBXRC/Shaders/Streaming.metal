@@ -10,9 +10,12 @@ struct VertexUniforms {
 struct FragmentUniforms {
     float3x3 colorMatrix;
     float3 colorOffset;
-    float padding;
+    uint pictureFlags;
     float4 effects;
 };
+
+constant uint kSmoothBanding = 1u << 0;
+constant uint kDitherOutput = 1u << 1;
 
 struct VertexOut {
     float4 position [[position]];
@@ -49,18 +52,54 @@ float3 adjustedColor(float3 rgb, constant FragmentUniforms& uniforms) {
     return saturate(rgb * uniforms.effects.z);
 }
 
-float sharpenedLuma(texture2d<float> texture, float2 uv, float strength) {
+float3 smoothBanding(texture2d<float> texture, float2 uv, float3 center, float3 sharpened) {
+    constexpr sampler s(coord::normalized, address::clamp_to_edge, filter::linear);
+    float2 radius = 2.0 / float2(texture.get_width(), texture.get_height());
+    float3 left = texture.sample(s, uv - float2(radius.x, 0)).rgb;
+    float3 right = texture.sample(s, uv + float2(radius.x, 0)).rgb;
+    float3 top = texture.sample(s, uv - float2(0, radius.y)).rgb;
+    float3 bottom = texture.sample(s, uv + float2(0, radius.y)).rgb;
+    float3 lo = min(center, min(min(left, right), min(top, bottom)));
+    float3 hi = max(center, max(max(left, right), max(top, bottom)));
+    float3 range = hi - lo;
+    float contrast = max(range.r, max(range.g, range.b));
+    // 低对比区域取平滑值并衰减锐化，保持边缘和纹理。
+    float weight = 0.8 * (1.0 - smoothstep(1.0 / 255.0, 3.0 / 255.0, contrast));
+    return mix(sharpened, (left + right + top + bottom) * 0.25, weight);
+}
+
+float4 outputColor(float3 rgb, float2 position, constant FragmentUniforms& uniforms) {
+    rgb = adjustedColor(rgb, uniforms);
+    if ((uniforms.pictureFlags & kDitherOutput) != 0) {
+        // 固定在输出像素上的半级量化抖动，避免暗部逐帧闪烁。
+        uint2 pixel = uint2(position);
+        uint noise = (pixel.x * 0x1f123bb5u) ^ (pixel.y * 0x05491333u);
+        noise ^= noise >> 16;
+        noise *= 0x7feb352du;
+        noise ^= noise >> 15;
+        rgb = saturate(rgb + (float(noise & 1023u) / 1023.0 - 0.5) / 255.0);
+    }
+    return float4(rgb, 1.0);
+}
+
+float processedLuma(texture2d<float> texture, float2 uv, constant FragmentUniforms& uniforms) {
     constexpr sampler s(coord::normalized, address::clamp_to_edge, filter::linear);
     float center = texture.sample(s, uv).r;
-    if (strength <= 0.0) return center;
-    float2 step = 1.0 / float2(texture.get_width(), texture.get_height());
-    float4 neighbors = float4(texture.sample(s, uv + float2(step.x, 0)).r,
-        texture.sample(s, uv - float2(step.x, 0)).r,
-        texture.sample(s, uv + float2(0, step.y)).r,
-        texture.sample(s, uv - float2(0, step.y)).r);
-    float lo = min(center, min(min(neighbors.x, neighbors.y), min(neighbors.z, neighbors.w)));
-    float hi = max(center, max(max(neighbors.x, neighbors.y), max(neighbors.z, neighbors.w)));
-    return clamp(center + (center - dot(neighbors, float4(0.25))) * strength, lo, hi);
+    float y = center;
+    if (uniforms.effects.w > 0.0) {
+        float2 step = 1.0 / float2(texture.get_width(), texture.get_height());
+        float4 neighbors = float4(texture.sample(s, uv + float2(step.x, 0)).r,
+            texture.sample(s, uv - float2(step.x, 0)).r,
+            texture.sample(s, uv + float2(0, step.y)).r,
+            texture.sample(s, uv - float2(0, step.y)).r);
+        float lo = min(center, min(min(neighbors.x, neighbors.y), min(neighbors.z, neighbors.w)));
+        float hi = max(center, max(max(neighbors.x, neighbors.y), max(neighbors.z, neighbors.w)));
+        y = clamp(center + (center - dot(neighbors, float4(0.25))) * uniforms.effects.w, lo, hi);
+    }
+    if ((uniforms.pictureFlags & kSmoothBanding) != 0) {
+        y = smoothBanding(texture, uv, float3(center, 0.0, 0.0), float3(y, 0.0, 0.0)).r;
+    }
+    return y;
 }
 
 fragment float4 streamingNV12Fragment(
@@ -74,11 +113,11 @@ fragment float4 streamingNV12Fragment(
         address::clamp_to_edge,
         filter::linear
     );
-    float y = sharpenedLuma(lumaTexture, in.texCoord, uniforms.effects.w);
+    float y = processedLuma(lumaTexture, in.texCoord, uniforms);
     float2 uv = chromaTexture.sample(textureSampler, in.texCoord).rg;
     float3 yuv = float3(y, uv.x, uv.y) + uniforms.colorOffset;
     float3 rgb = uniforms.colorMatrix * yuv;
-    return float4(adjustedColor(rgb, uniforms), 1.0);
+    return outputColor(rgb, in.position.xy, uniforms);
 }
 
 fragment float4 streamingI420Fragment(
@@ -93,12 +132,12 @@ fragment float4 streamingI420Fragment(
         address::clamp_to_edge,
         filter::linear
     );
-    float y = sharpenedLuma(lumaTexture, in.texCoord, uniforms.effects.w);
+    float y = processedLuma(lumaTexture, in.texCoord, uniforms);
     float u = uTexture.sample(textureSampler, in.texCoord).r;
     float v = vTexture.sample(textureSampler, in.texCoord).r;
     float3 yuv = float3(y, u, v) + uniforms.colorOffset;
     float3 rgb = uniforms.colorMatrix * yuv;
-    return float4(adjustedColor(rgb, uniforms), 1.0);
+    return outputColor(rgb, in.position.xy, uniforms);
 }
 
 fragment float4 streamingBGRAFragment(
@@ -111,7 +150,8 @@ fragment float4 streamingBGRAFragment(
         address::clamp_to_edge,
         filter::linear
     );
-    float3 rgb = videoTexture.sample(textureSampler, in.texCoord).rgb;
+    float3 center = videoTexture.sample(textureSampler, in.texCoord).rgb;
+    float3 rgb = center;
     if (uniforms.effects.w > 0.0) {
         float2 step = 1.0 / float2(videoTexture.get_width(), videoTexture.get_height());
         float3 a = videoTexture.sample(textureSampler, in.texCoord + float2(step.x, 0)).rgb;
@@ -122,5 +162,8 @@ fragment float4 streamingBGRAFragment(
         float3 hi = max(rgb, max(max(a, b), max(c, d)));
         rgb = clamp(rgb + (rgb - (a + b + c + d) * 0.25) * uniforms.effects.w, lo, hi);
     }
-    return float4(adjustedColor(rgb, uniforms), 1.0);
+    if ((uniforms.pictureFlags & kSmoothBanding) != 0) {
+        rgb = smoothBanding(videoTexture, in.texCoord, center, rgb);
+    }
+    return outputColor(rgb, in.position.xy, uniforms);
 }

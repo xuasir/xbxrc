@@ -1,0 +1,40 @@
+{
+  "chromiumRevision": "255110285a105ec6d1bef5def3b08fe15a53be89",
+  "sourceFilesReviewed": 9,
+  "previousHashesMatched": 3,
+  "sourceLimit": "Pinned public Chromium implementation. The affected WebView2 build was not identified. Two candidate legacy source filenames returned HTTP 404 at this revision.",
+  "reportedDevice": {
+    "apu": "AMD Z2 Extreme",
+    "driver": "Latest AMD driver",
+    "source": "User report",
+    "exactDriverVersion": null
+  },
+  "archivedTrace": {
+    "rows": 1162,
+    "decodedSupplyRows": 104,
+    "nv12Rows": 103,
+    "unknownPixelFormatRows": 1,
+    "windowReadWorkerRenderRows": 267,
+    "screenPresentUnavailableRows": 126,
+    "webviewGpuDriverAndDecoderVersionFieldsObserved": 0
+  },
+  "validation": {
+    "frontend": {
+      "files": 5,
+      "passed": 167
+    },
+    "lint": "PASS",
+    "typecheck": "PASS",
+    "windowsDeviceCause": "PENDING",
+    "diagnosticOverrideRemoved": "PASS",
+    "localLinks": "PASS",
+    "diffCheck": "PASS"
+  },
+  "temporaryCleanup": {
+    "removedPath": "/private/tmp/xbxrc-webview2.lZJlIV",
+    "downloadedFilesRemoved": 9,
+    "releasedBytes": 720684,
+    "pathAbsent": true,
+    "freeDiskBytes": 29655040000
+  }
+}

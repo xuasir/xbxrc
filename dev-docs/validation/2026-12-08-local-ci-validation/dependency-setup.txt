@@ -1,0 +1,48 @@
+初始离线安装诊断，后续 frozen-lockfile 安装已恢复：
+✓ Lockfile passes supply-chain policies (verified 48d ago)
+Lockfile is up to date, resolution step is skipped
+Error: ERR_PNPM_NO_OFFLINE_TARBALL
+
+  × installing dependencies
+  ╰─▶ Failed to fetch tarball for readdirp@4.1.2 from https://
+      registry.npmjs.org/readdirp/-/readdirp-4.1.2.tgz in offline mode:
+      snapshot not present in local store
+  help: Drop `--offline` (or `offline=true` in pnpm-workspace.yaml) or run an
+        online install first to populate the store.
+
+
+恢复安装摘要：
+✓ Lockfile passes supply-chain policies (verified 48d ago)
+Lockfile is up to date, resolution step is skipped
+Packages are cloned from the content-addressable store to the virtual store.
+  Content-addressable store is at: /Users/guo.xu/Library/pnpm/store/v11
+  Virtual store is at:             node_modules/.pnpm
+Progress: resolved 382, reused 382, downloaded 0, added 359
+Packages: +387
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+Progress: resolved 387, reused 387, downloaded 0, added 387, done
+.../node_modules/@parcel/watcher install$ node scripts/build-from-source.js
+.../node_modules/@parcel/watcher install: Done
+
+dependencies:
++ @tauri-apps/api 2.10.1
++ @tauri-apps/plugin-process 2.3.1
++ @tauri-apps/plugin-store 2.4.2
++ @tauri-apps/plugin-updater 2.10.1
++ vue 3.5.29
++ vue-i18n 11.2.8
++ vue-router 4.6.4
+
+devDependencies:
++ @antfu/eslint-config 4.19.0
++ @tauri-apps/cli 2.10.1
++ @types/node 22.19.12
++ @vitejs/plugin-vue 6.0.4
++ eslint 9.39.3
++ sass 1.97.3
++ typescript 5.9.3
++ vite 7.3.1
++ vitest 4.1.4
++ vue-tsc 3.2.5
+
+Done in 1.6s using pnpm v12.4.2

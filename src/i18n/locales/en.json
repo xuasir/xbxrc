@@ -1005,6 +1005,8 @@
       "selected": "Selected: {mode}",
       "sr": "SR (Experimental)",
       "srHint": "Reconstructs lower resolution details. Works with sharpening and color styles.",
+      "debanding": "Debanding",
+      "debandingHint": "Reduces visible color bands in shadows and gradients.",
       "sharpening": "Sharpening",
       "sharpeningHint": "Soft lightly enhances edges; Clear adds stronger detail. Works with SR and color styles.",
       "choices": {

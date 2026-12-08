@@ -74,6 +74,9 @@ final class StreamingRenderWorker: Sendable {
         private nonisolated(unsafe) var simulatorTextures:
             (size: SIMD4<Int>, textures: [MTLTexture])?
     #else
+        private let interpolator: StreamingFrameInterpolator
+        private nonisolated(unsafe) var renderingGeneratedFrame = false
+        private nonisolated(unsafe) var dwellAfterGenerated = false
         private nonisolated(unsafe) var scalerResources:
             (
                 size: SIMD4<Int>, revision: UInt64, scaler: any MTLFXSpatialScaler,
@@ -92,6 +95,9 @@ final class StreamingRenderWorker: Sendable {
         self.cache = cache
         self.eventSink = eventSink
         self.colorSink = colorSink
+        #if !targetEnvironment(simulator)
+            interpolator = StreamingFrameInterpolator(renderQueue: cache.queue, telemetry: telemetry)
+        #endif
     }
 
     func updateIdentity(
@@ -114,6 +120,7 @@ final class StreamingRenderWorker: Sendable {
             self.presentation = presentation
             mailbox.clearCandidates(resetCounters: !samePeer)
             imported = nil
+            resetFrameInterpolation()
             pipelineReadyDelivered = false
             firstAccepted = false
             firstSubmitted = false
@@ -146,6 +153,7 @@ final class StreamingRenderWorker: Sendable {
                 mailbox.clearCandidates()
                 frameSlot.reset()
                 imported = nil
+                resetFrameInterpolation()
                 pipelineReadyDelivered = false
                 firstAccepted = false
                 firstSubmitted = false
@@ -175,6 +183,7 @@ final class StreamingRenderWorker: Sendable {
                 frameSlot.reset()
                 mailbox.clearCandidates()
                 imported = nil
+                resetFrameInterpolation()
                 pipelineReadyDelivered = false
                 firstAccepted = false
                 firstSubmitted = false
@@ -200,6 +209,7 @@ final class StreamingRenderWorker: Sendable {
                 active = false
                 retry?.cancel()
                 retry = nil
+                resetFrameInterpolation()
                 presentation.setActive(false)
                 continuation.resume()
             }
@@ -253,14 +263,18 @@ final class StreamingRenderWorker: Sendable {
     private func drain(_ ticket: StreamingIngressDrainTicket) {
         if let next = frameSlot.drain(
             ticket,
-            consume: { [self] delivery in accept(delivery.value, replaced: delivery.replacedCount) }
+            consume: { [self] delivery in
+                accept(delivery.value, replaced: delivery.replacedCount, canDeferPresentation: true)
+            }
         ) {
             cache.queue.async { [self] in drain(next) }
         }
         requestRender()
     }
 
-    private func accept(_ queued: StreamingWorkerVideoFrame, replaced: Int64) {
+    private func accept(
+        _ queued: StreamingWorkerVideoFrame, replaced: Int64, canDeferPresentation: Bool
+    ) {
         dispatchPrecondition(condition: .onQueue(cache.queue))
         guard queued.lease?.isValid ?? true, renderFence.accepts(queued.epoch),
             queued.epoch == localRenderEpoch,
@@ -293,8 +307,9 @@ final class StreamingRenderWorker: Sendable {
                 return
             #endif
         }
+        let timestamp = UInt32(bitPattern: frame.timeStamp)
         let timing = feedback?.takeDecodedTiming(
-            serverDataKey: UInt32(bitPattern: frame.timeStamp),
+            serverDataKey: timestamp,
             nowMilliseconds: StreamingFrameFeedbackClock.nowMilliseconds)
         let decoded = mailbox.makeFrame(
             storage: storage, width: Int(frame.width), height: Int(frame.height),
@@ -304,8 +319,26 @@ final class StreamingRenderWorker: Sendable {
                 feedback.map { .init(session: $0, timing: timing) }
             })
         _ = mailbox.submit(decoded)
-        if replaced > 0 { telemetry.recordDrop(reason: .ingressCoalesced, count: replaced) }
-        telemetry.recordMailboxOverwrite(totalOverwriteCount: mailbox.snapshotOverwriteCount())
+        if picture.frameInterpolation, !picture.compatibilityMode {
+            #if targetEnvironment(simulator)
+                telemetry.recordFrameInterpolation(.skipped(.unsupportedDevice), scope: scope)
+            #else
+                if !StreamingFrameInterpolator.isSupported {
+                    telemetry.recordFrameInterpolation(.skipped(.unsupportedDevice), scope: scope)
+                } else if let surface, surface.isDrawableReady, surface.maximumFramesPerSecond >= 60 {
+                    interpolator.offer(
+                        decoded, timestamp: timestamp, arrivalMs: queued.receivedAtMs, scope: scope,
+                        lastPresented: telemetry.lastRealDrawablePresentation(),
+                        canDeferPresentation: canDeferPresentation && !renderingGeneratedFrame
+                            && !mailbox.snapshotDrawableBusy(),
+                        wake: { [weak self] in self?.requestRender() })
+                } else {
+                    telemetry.recordFrameInterpolation(.skipped(.displayUnavailable), scope: scope)
+                }
+            #endif
+        }
+        if replaced > 0 { _ = telemetry.recordDrop(reason: .ingressCoalesced, count: replaced) }
+        _ = telemetry.recordMailboxOverwrite(totalOverwriteCount: mailbox.snapshotOverwriteCount())
         if IOSRuntimeTrace.shouldRecordPresentationFrame(
             counter: Int64(clamping: decoded.identifier), firstFrame: !firstAccepted)
         {
@@ -324,7 +357,7 @@ final class StreamingRenderWorker: Sendable {
     private func requestRender() {
         dispatchPrecondition(condition: .onQueue(cache.queue))
         guard !renderScheduled, active, !stopped, mailbox.hasPendingFrame(),
-            !mailbox.snapshotDrawableBusy()
+            !mailbox.snapshotDrawableBusy(), !waitingForInterpolation
         else { return }
         renderScheduled = true
         cache.queue.async { [self] in
@@ -335,7 +368,7 @@ final class StreamingRenderWorker: Sendable {
 
     private func renderOneFrame() {
         guard active, !stopped, let surface, surface.isDrawableReady, let pipelines,
-            mailbox.hasPendingFrame(), !mailbox.snapshotDrawableBusy(),
+            mailbox.hasPendingFrame(), !mailbox.snapshotDrawableBusy(), !waitingForInterpolation,
             renderFence.accepts(localRenderEpoch)
         else { return }
         let currentScope = scope
@@ -344,12 +377,29 @@ final class StreamingRenderWorker: Sendable {
         let startedAt = StreamingFrameFeedbackClock.nowMilliseconds
         telemetry.setDrawableAcquire(startedAt)
         presentation.publish(scope: currentScope, health: telemetry.currentSnapshot())
+        #if !targetEnvironment(simulator)
+            let generatedAttempt = frameInterpolationEnabled
+                ? interpolator.readyAttempt(for: mailbox.pendingFrameIdentifier()) : nil
+            let generatedAcquireStartedAt = generatedAttempt.map { _ in
+                StreamingFrameFeedbackClock.nowMilliseconds
+            }
+        #endif
         // drawable 等待期间 SDK 持续覆盖入口；获得 drawable 后才选取最新帧。
         let drawable = surface.layer.nextDrawable()
+        #if !targetEnvironment(simulator)
+            if let generatedAttempt, let generatedAcquireStartedAt {
+                let acquireMs = StreamingFrameFeedbackClock.nowMilliseconds - generatedAcquireStartedAt
+                telemetry.recordFrameInterpolation(
+                    .timing(.drawableAcquire, acquireMs), scope: generatedAttempt.scope)
+                if drawable == nil {
+                    telemetry.recordFrameInterpolation(.drawableUnavailable, scope: generatedAttempt.scope)
+                }
+            }
+        #endif
         telemetry.setDrawableAcquire(nil)
         guard surface.isValid, renderFence.accepts(currentLocalEpoch), active else { return }
         if let delivery = frameSlot.takePending() {
-            accept(delivery.value, replaced: delivery.replacedCount)
+            accept(delivery.value, replaced: delivery.replacedCount, canDeferPresentation: false)
         }
         guard let drawable else {
             if let context = scope.presentation { drop(.drawableUnavailable, context: context) }
@@ -357,6 +407,14 @@ final class StreamingRenderWorker: Sendable {
             return
         }
         let acquireMs = StreamingFrameFeedbackClock.nowMilliseconds - startedAt
+        #if !targetEnvironment(simulator)
+            if frameInterpolationEnabled,
+                let generated = interpolator.takeGenerated(for: mailbox.pendingFrameIdentifier()),
+                renderGenerated(generated, to: drawable, on: surface, pipelines: pipelines)
+            {
+                return
+            }
+        #endif
         guard let frame = mailbox.beginRender().frame, let context = frame.traceContext else {
             return
         }
@@ -366,37 +424,13 @@ final class StreamingRenderWorker: Sendable {
             finishSkipped(frame, .textureImportFailed, requeue: false)
             return
         }
-        let uniforms = makeUniforms(frame: frame, output: drawable.texture)
-        let effect = encodeSuperResolution(
-            frame: frame, imported: imported, uniforms: uniforms.fragment,
+        guard let encoding = encodeFrame(
+            frame, imported: imported, target: drawable.texture, pipelines: pipelines,
             commandBuffer: commandBuffer)
-        finalPass.colorAttachments[0].texture = drawable.texture
-        finalPass.colorAttachments[0].loadAction = .clear
-        finalPass.colorAttachments[0].storeAction = .store
-        finalPass.colorAttachments[0].clearColor = MTLClearColorMake(0, 0, 0, 1)
-        guard let encoder = commandBuffer.makeRenderCommandEncoder(descriptor: finalPass) else {
-            finalPass.colorAttachments[0].texture = nil
+        else {
             finishSkipped(frame, .encoderUnavailable, requeue: false)
             return
         }
-        finalPass.colorAttachments[0].texture = nil
-        var vertex = uniforms.vertex
-        var fragment =
-            effect.texture == nil
-            ? uniforms.fragment
-            : StreamingFragmentUniforms(colorMatrix: matrix_identity_float3x3, colorOffset: .zero)
-        encoder.setRenderPipelineState(effect.texture == nil ? imported.pipeline : pipelines.bgra)
-        encoder.setVertexBytes(
-            &vertex, length: MemoryLayout<StreamingVertexUniforms>.stride, index: 0)
-        encoder.setFragmentBytes(
-            &fragment, length: MemoryLayout<StreamingFragmentUniforms>.stride, index: 0)
-        encoder.setFragmentTexture(effect.texture ?? imported.primary, index: 0)
-        if effect.texture == nil {
-            encoder.setFragmentTexture(imported.secondary, index: 1)
-            encoder.setFragmentTexture(imported.tertiary, index: 2)
-        }
-        encoder.drawPrimitives(type: .triangleStrip, vertexStart: 0, vertexCount: 4)
-        encoder.endEncoding()
         guard surface.isValid, renderFence.accepts(currentLocalEpoch) else {
             finishSkipped(frame, .drawableUnavailable, requeue: false)
             return
@@ -404,12 +438,8 @@ final class StreamingRenderWorker: Sendable {
         let submittedAt = StreamingFrameFeedbackClock.nowMilliseconds
         let health = telemetry.recordSubmit(
             identifier: frame.identifier, timestampMilliseconds: submittedAt,
-            configuration: .init(
-                sourceWidth: frame.width, sourceHeight: frame.height,
-                outputWidth: Int(Float(drawable.texture.width) * abs(vertex.scale.x)),
-                outputHeight: Int(Float(drawable.texture.height) * abs(vertex.scale.y)),
-                superResolutionActive: effect.texture != nil, sharpness: picture.sharpness))
-        telemetry.setDrawableBusy(true)
+            configuration: encoding.configuration)
+        _ = telemetry.setDrawableBusy(true)
         presentation.publish(scope: currentScope, health: health)
         if IOSRuntimeTrace.shouldRecordPresentationFrame(
             counter: health.submitCount, firstFrame: !firstSubmitted)
@@ -423,7 +453,7 @@ final class StreamingRenderWorker: Sendable {
             firstSubmitted = true
             eventSink(.firstFrameSubmitted(context), scope, visibilityRevision)
         }
-        let ticket = StreamingGpuFrameResources(imported: imported, effects: effect.retained)
+        let ticket = encoding.resources
         let session = presentation
         let eventSink = eventSink
         let renderFence = renderFence
@@ -464,7 +494,7 @@ final class StreamingRenderWorker: Sendable {
                     #endif
                 } else if current {
                     telemetry.cancelSubmit(identifier: frame.identifier)
-                    telemetry.recordDrop(reason: .drawableUnavailable)
+                    _ = telemetry.recordDrop(reason: .drawableUnavailable)
                 }
             }
             let completedFrameID = frame.identifier
@@ -488,9 +518,163 @@ final class StreamingRenderWorker: Sendable {
                 }
             }
         #endif
-        commandBuffer.present(drawable)
+        #if targetEnvironment(simulator)
+            commandBuffer.present(drawable)
+        #else
+            if dwellAfterGenerated {
+                dwellAfterGenerated = false
+                commandBuffer.present(
+                    drawable, afterMinimumDuration: StreamingFrameInterpolator.displayInterval)
+            } else {
+                commandBuffer.present(drawable)
+            }
+        #endif
         commandBuffer.commit()
         reportResources()
+    }
+
+    private var waitingForInterpolation: Bool {
+        #if targetEnvironment(simulator)
+            false
+        #else
+            renderingGeneratedFrame
+                || (frameInterpolationEnabled && interpolator.isWaiting(for: mailbox.pendingFrameIdentifier()))
+        #endif
+    }
+
+    private func resetFrameInterpolation() {
+        #if !targetEnvironment(simulator)
+            interpolator.reset()
+            dwellAfterGenerated = false
+        #endif
+    }
+
+    #if !targetEnvironment(simulator)
+        private var frameInterpolationEnabled: Bool {
+            picture.frameInterpolation && !picture.compatibilityMode
+                && StreamingFrameInterpolator.isSupported
+        }
+
+        private func renderGenerated(
+            _ generated: StreamingFrameInterpolator.Generated, to drawable: any CAMetalDrawable,
+            on surface: PresentationSurfaceLease, pipelines: StreamingRenderPipelines
+        ) -> Bool {
+            let currentScope = scope
+            let currentEpoch = localRenderEpoch
+            let attempt = generated.attempt
+            func discard(_ reason: StreamingFrameInterpolationTrace.Reason) -> Bool {
+                telemetry.recordFrameInterpolation(.discarded(reason), scope: attempt.scope)
+                return false
+            }
+            guard telemetry.lastRealDrawablePresentation()?.id == generated.previousID else {
+                return discard(.previousOriginalUnavailable)
+            }
+            guard let imported = importFrame(generated.followingFrame, storageOverride: generated.storage),
+                let commandBuffer = pipelines.commandQueue.makeCommandBuffer(),
+                let encoding = encodeFrame(
+                    generated.followingFrame, imported: imported, target: drawable.texture,
+                    pipelines: pipelines, commandBuffer: commandBuffer),
+                surface.isValid, renderFence.accepts(currentEpoch)
+            else { return discard(.renderUnavailable) }
+            // 编码期间到达的原帧及时接管同一个 drawable。
+            if let delivery = frameSlot.takePending() {
+                accept(delivery.value, replaced: delivery.replacedCount, canDeferPresentation: false)
+                return discard(delivery.value.receivedAtMs < attempt.deadline.atMs ? .newerOriginal : .deadline)
+            }
+            let submittedAt = StreamingFrameFeedbackClock.nowMilliseconds
+            guard attempt.deadline.sourceID == mailbox.pendingFrameIdentifier()
+            else { return discard(.newerOriginal) }
+            guard submittedAt < attempt.deadline.atMs else { return discard(.deadline) }
+
+            renderingGeneratedFrame = true
+            let ticket = encoding.resources
+            let renderFence = renderFence
+            let session = presentation
+            commandBuffer.addCompletedHandler { [weak self, telemetry, ticket] buffer in
+                let succeeded = buffer.status == .completed
+                if !succeeded, surface.isValid, renderFence.accepts(currentEpoch) {
+                    telemetry.recordFrameInterpolation(.gpuFailure, scope: attempt.scope)
+                }
+                withExtendedLifetime(ticket) {
+                    self?.cache.queue.async { [weak self] in
+                        guard let self else { return }
+                        self.renderingGeneratedFrame = false
+                        if succeeded, self.scope == currentScope, self.active,
+                            surface.isValid, renderFence.accepts(currentEpoch)
+                        {
+                            // 后一张原帧至少给合成帧一个刷新间隔。
+                            self.dwellAfterGenerated = true
+                        }
+                        self.reportResources()
+                        self.requestRender()
+                    }
+                }
+            }
+            drawable.addPresentedHandler { [telemetry] drawable in
+                guard surface.isValid, renderFence.accepts(currentEpoch),
+                    session.snapshot?.scope == currentScope, session.snapshot?.active == true
+                else { return }
+                let presentedAt = drawable.presentedTime * 1_000
+                if presentedAt.isFinite, presentedAt > 0, presentedAt >= submittedAt {
+                    telemetry.recordFrameInterpolation(.presented(.init(
+                        sourceFrameID: attempt.deadline.sourceID, targetAtMs: attempt.targetPresentAtMs,
+                        submittedAtMs: submittedAt, presentedAtMs: presentedAt)), scope: attempt.scope)
+                } else {
+                    telemetry.recordFrameInterpolation(.missingPresentationTime, scope: attempt.scope)
+                }
+                session.publish(scope: currentScope, health: telemetry.currentSnapshot())
+            }
+            telemetry.recordFrameInterpolation(.submitted, scope: attempt.scope)
+            commandBuffer.present(drawable)
+            commandBuffer.commit()
+            reportResources()
+            return true
+        }
+    #endif
+
+    private func encodeFrame(
+        _ frame: StreamingDecodedFrameRef, imported: ImportedFrameResources, target: any MTLTexture,
+        pipelines: StreamingRenderPipelines, commandBuffer: any MTLCommandBuffer
+    ) -> (resources: StreamingGpuFrameResources, configuration: StreamingDisplayConfiguration)? {
+        let uniforms = makeUniforms(frame: frame, output: target)
+        let effect = encodeSuperResolution(
+            frame: frame, imported: imported, uniforms: uniforms.fragment,
+            commandBuffer: commandBuffer)
+        finalPass.colorAttachments[0].texture = target
+        finalPass.colorAttachments[0].loadAction = .clear
+        finalPass.colorAttachments[0].storeAction = .store
+        finalPass.colorAttachments[0].clearColor = MTLClearColorMake(0, 0, 0, 1)
+        let encoder = commandBuffer.makeRenderCommandEncoder(descriptor: finalPass)
+        finalPass.colorAttachments[0].texture = nil
+        guard let encoder else { return nil }
+        var vertex = uniforms.vertex
+        var fragment = uniforms.fragment
+        if effect.texture != nil {
+            fragment = .init(
+                colorMatrix: matrix_identity_float3x3, colorOffset: .zero,
+                pictureFlags: uniforms.fragment.pictureFlags & StreamingFragmentUniforms.ditherOutput)
+        }
+        encoder.setRenderPipelineState(effect.texture == nil ? imported.pipeline : pipelines.bgra)
+        encoder.setVertexBytes(
+            &vertex, length: MemoryLayout<StreamingVertexUniforms>.stride, index: 0)
+        encoder.setFragmentBytes(
+            &fragment, length: MemoryLayout<StreamingFragmentUniforms>.stride, index: 0)
+        encoder.setFragmentTexture(effect.texture ?? imported.primary, index: 0)
+        if effect.texture == nil {
+            encoder.setFragmentTexture(imported.secondary, index: 1)
+            encoder.setFragmentTexture(imported.tertiary, index: 2)
+        }
+        encoder.drawPrimitives(type: .triangleStrip, vertexStart: 0, vertexCount: 4)
+        encoder.endEncoding()
+        return (
+            .init(imported: imported, effects: effect.retained),
+            .init(
+                sourceWidth: frame.width, sourceHeight: frame.height,
+                outputWidth: Int(Float(target.width) * abs(vertex.scale.x)),
+                outputHeight: Int(Float(target.height) * abs(vertex.scale.y)),
+                superResolutionActive: effect.texture != nil, sharpness: picture.sharpness,
+                debandingActive: uniforms.fragment.pictureFlags & StreamingFragmentUniforms.smoothBanding != 0)
+        )
     }
 
     private func bindObservation() {
@@ -535,6 +719,7 @@ final class StreamingRenderWorker: Sendable {
                         scope.renderEpoch = presentation.reserveRenderEpoch()
                         mailbox.clearCandidates()
                         imported = nil
+                        resetFrameInterpolation()
                         bindObservation()
                     }
                     continuation.resume(returning: .superseded)
@@ -625,6 +810,7 @@ final class StreamingRenderWorker: Sendable {
     private func releaseDynamicResources() {
         geometry = nil
         color = nil
+        resetFrameInterpolation()
         #if targetEnvironment(simulator)
             simulatorTextures = nil
         #else
@@ -632,8 +818,10 @@ final class StreamingRenderWorker: Sendable {
         #endif
     }
 
-    private func importFrame(_ frame: StreamingDecodedFrameRef) -> ImportedFrameResources? {
-        if let imported, imported.frameID == frame.identifier,
+    private func importFrame(
+        _ frame: StreamingDecodedFrameRef, storageOverride: StreamingDecodedFrameStorage? = nil
+    ) -> ImportedFrameResources? {
+        if storageOverride == nil, let imported, imported.frameID == frame.identifier,
             imported.renderEpoch == scope.renderEpoch
         {
             resources.sameFrameTextureReuseCount += 1
@@ -643,7 +831,8 @@ final class StreamingRenderWorker: Sendable {
         var refs: [CVMetalTexture] = []
         let textures: [MTLTexture]
         let pipeline: MTLRenderPipelineState
-        switch frame.storage {
+        let storage = storageOverride ?? frame.storage
+        switch storage {
         case .pixelBuffer(let buffer):
             let bgra = CVPixelBufferGetPixelFormatType(buffer) == kCVPixelFormatType_32BGRA
             let formats: [MTLPixelFormat] = bgra ? [.bgra8Unorm] : [.r8Unorm, .rg8Unorm]
@@ -710,10 +899,10 @@ final class StreamingRenderWorker: Sendable {
         }
         let result = ImportedFrameResources(
             frameID: frame.identifier, renderEpoch: scope.renderEpoch,
-            storage: frame.storage, textureRefs: refs, primary: textures[0],
+            storage: storage, textureRefs: refs, primary: textures[0],
             secondary: textures.count > 1 ? textures[1] : nil,
             tertiary: textures.count > 2 ? textures[2] : nil, pipeline: pipeline)
-        imported = result
+        if storageOverride == nil { imported = result }
         return result
     }
 
@@ -744,6 +933,10 @@ final class StreamingRenderWorker: Sendable {
                     Float(picture.saturation / 100), Float(picture.contrast / 100),
                     Float(picture.brightness / 100),
                     picture.sharpness == 0 ? 0 : picture.sharpness == 1 ? 0.25 : 0.65)
+                if picture.debanding {
+                    value.pictureFlags = StreamingFragmentUniforms.smoothBanding
+                        | StreamingFragmentUniforms.ditherOutput
+                }
             }
             if color?.key != frame.colorConfiguration { colorSink(frame.colorConfiguration, scope) }
             color = (frame.colorConfiguration, picture, value)
@@ -822,6 +1015,7 @@ final class StreamingRenderWorker: Sendable {
             var vertex = StreamingVertexUniforms(
                 scale: .init(1, 1), texCoordTransform: matrix_identity_float3x3)
             var fragment = uniforms
+            fragment.pictureFlags &= ~StreamingFragmentUniforms.ditherOutput
             encoder.setRenderPipelineState(imported.pipeline)
             encoder.setVertexBytes(
                 &vertex, length: MemoryLayout<StreamingVertexUniforms>.stride, index: 0)

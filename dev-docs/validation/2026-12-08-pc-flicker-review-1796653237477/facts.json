@@ -1,0 +1,1569 @@
+{
+  "traceSha256": "1ece267cd9cac6efcf6cb643c1c7abbcd136afe5c04298503af333c83bafcb24",
+  "rowCount": 1162,
+  "events": {
+    "fileOpened": 1,
+    "runtimeBuildInfo": 2,
+    "httpQueryFinished": 2,
+    "routeNavigationStarted": 1,
+    "routeAuthStateObserved": 1,
+    "routeGuardResolved": 1,
+    "routeNavigationCompleted": 1,
+    "streamLogStarted": 1,
+    "operationStarted": 1,
+    "startupPhase": 8,
+    "configSnapshot": 1,
+    "remoteConsoleRegionDiscovered": 1,
+    "contextSnapshot": 1,
+    "sessionVideoConstraintsResolved": 1,
+    "compiledPlan": 1,
+    "sessionCreated": 1,
+    "sessionResourceCreated": 1,
+    "sessionControlStateObserved": 15,
+    "sessionExecutionStarted": 1,
+    "sessionProgress": 1,
+    "operationFinished": 1,
+    "launchRuntimeAttempt": 1,
+    "runtimeLaunchReadyToInvoke": 1,
+    "runtimeLaunchPortBound": 1,
+    "traceProducerConfigurationObserved": 1,
+    "rendererCapabilityDetected": 1,
+    "audioPlaybackStateObserved": 14,
+    "playbackObservationManifest": 8,
+    "browserWebRtcTimelineObserved": 20,
+    "browserPlaybackHealthObserved": 126,
+    "renderPipelineSwitched": 1,
+    "renderFpsBudgetChanged": 1,
+    "renderPolicyApplied": 3,
+    "inputExecutionCapabilityObserved": 1,
+    "inputExecutionObserved": 267,
+    "browserWebRtcSdpObserved": 3,
+    "exchangeOfferRequested": 1,
+    "offerPatchApplied": 1,
+    "exchangeOfferResult": 1,
+    "submitIceRequested": 1,
+    "browserMediaResourcesObserved": 6,
+    "renderExecutionObserved": 267,
+    "submitIceResult": 1,
+    "pollIceRequested": 2,
+    "homeConfigurationObserved": 1,
+    "pollIceResult": 2,
+    "icePolicyEvaluated": 2,
+    "icePolicyApplied": 2,
+    "warmupProfileApplied": 1,
+    "firstFrameStageChanged": 3,
+    "resolutionFeedbackObserved": 19,
+    "decodedFrameSupplyObserved": 104,
+    "rendererFirstUploadObserved": 1,
+    "browserPlaybackAnomalySample": 188,
+    "bandwidthStateChanged": 3,
+    "playbackSessionSummary": 9,
+    "inputUiInteractionObserved": 19,
+    "inputUiHealthObserved": 11,
+    "renderLocalActionPlanned": 8,
+    "browserPlaybackAnomalyObserved": 15,
+    "traceFlushObserved": 1
+  },
+  "profile": {
+    "production": 1162
+  },
+  "archiveRangeMs": [
+    1796652946662,
+    1796653243078
+  ],
+  "rawTimestampRangeMs": [
+    1796652934097,
+    1796653243078
+  ],
+  "manifests": [
+    {
+      "seq": 38,
+      "tsMs": 1796652970820,
+      "configuration": {
+        "bitrateCapKbps": 100000,
+        "brightness": 100,
+        "contrast": 100,
+        "displayRefreshSource": "unavailable",
+        "expectedFps": 60,
+        "preventResolutionDrops": false,
+        "requestedFps": 60,
+        "requestedHeight": 1440,
+        "requestedWidth": 2560,
+        "resolutionFeedbackState": "disabled",
+        "saturation": 100,
+        "sharpness": 0,
+        "superResolution": false
+      },
+      "capabilities": {
+        "gpuTiming": "unavailable",
+        "mediaBackend": "browser",
+        "nativeRecoveryGate": "unsupported",
+        "physicalPresent": "unavailable",
+        "sourceCadenceState": "unknown",
+        "trackingSource": "unavailable",
+        "videoBufferTarget": {
+          "status": "unavailable",
+          "supported": false
+        }
+      }
+    },
+    {
+      "seq": 44,
+      "tsMs": 1796652970820,
+      "configuration": {
+        "bitrateCapKbps": 100000,
+        "brightness": 100,
+        "contrast": 100,
+        "displayRefreshSource": "unavailable",
+        "expectedFps": 60,
+        "preventResolutionDrops": false,
+        "requestedFps": 60,
+        "requestedHeight": 1440,
+        "requestedWidth": 2560,
+        "resolutionFeedbackState": "disabled",
+        "saturation": 100,
+        "sharpness": 0,
+        "superResolution": false
+      },
+      "capabilities": {
+        "gpuTiming": "unavailable",
+        "mediaBackend": "browser",
+        "nativeRecoveryGate": "unsupported",
+        "physicalPresent": "unavailable",
+        "sourceCadenceState": "unknown",
+        "trackingSource": "unavailable",
+        "videoBufferTarget": {
+          "status": "unavailable",
+          "supported": false
+        }
+      }
+    },
+    {
+      "seq": 48,
+      "tsMs": 1796652970820,
+      "configuration": {
+        "bitrateCapKbps": 100000,
+        "brightness": 100,
+        "contrast": 100,
+        "displayRefreshSource": "unavailable",
+        "expectedFps": 60,
+        "pipelineType": "webgl2",
+        "preventResolutionDrops": false,
+        "processingMode": "quality",
+        "rendererKind": "webgl2",
+        "rendererTargetFps": 60,
+        "requestedFps": 60,
+        "requestedHeight": 1440,
+        "requestedWidth": 2560,
+        "resolutionFeedbackState": "disabled",
+        "saturation": 100,
+        "sharpness": 0,
+        "superResolution": false
+      },
+      "capabilities": {
+        "gpuTiming": "unavailable",
+        "mediaBackend": "browser",
+        "nativeRecoveryGate": "unsupported",
+        "physicalPresent": "unavailable",
+        "sourceCadenceState": "unknown",
+        "trackingSource": "unavailable",
+        "videoBufferTarget": {
+          "status": "unavailable",
+          "supported": false
+        }
+      }
+    },
+    {
+      "seq": 59,
+      "tsMs": 1796652971139,
+      "configuration": {
+        "bitrateCapKbps": 100000,
+        "brightness": 100,
+        "contrast": 100,
+        "displayRefreshHz": 80,
+        "displayRefreshSource": "rafEstimate",
+        "expectedFps": 60,
+        "pipelineType": "webgl2",
+        "preventResolutionDrops": false,
+        "processingMode": "quality",
+        "rendererKind": "webgl2",
+        "rendererTargetFps": 60,
+        "requestedFps": 60,
+        "requestedHeight": 1440,
+        "requestedWidth": 2560,
+        "resolutionFeedbackState": "disabled",
+        "saturation": 100,
+        "sharpness": 0,
+        "superResolution": false
+      },
+      "capabilities": {
+        "gpuTiming": "unavailable",
+        "mediaBackend": "browser",
+        "nativeRecoveryGate": "unsupported",
+        "physicalPresent": "unavailable",
+        "sourceCadenceState": "unknown",
+        "trackingSource": "unavailable",
+        "videoBufferTarget": {
+          "status": "unavailable",
+          "supported": false
+        }
+      }
+    },
+    {
+      "seq": 80,
+      "tsMs": 1796652973660,
+      "configuration": {
+        "bitrateCapKbps": 100000,
+        "brightness": 100,
+        "contrast": 100,
+        "displayRefreshHz": 80,
+        "displayRefreshSource": "rafEstimate",
+        "expectedFps": 60,
+        "pipelineType": "webgl2",
+        "preventResolutionDrops": false,
+        "processingMode": "quality",
+        "rendererKind": "webgl2",
+        "rendererTargetFps": 60,
+        "requestedFps": 60,
+        "requestedHeight": 1440,
+        "requestedWidth": 2560,
+        "resolutionFeedbackState": "disabled",
+        "saturation": 100,
+        "sharpness": 0,
+        "superResolution": false
+      },
+      "capabilities": {
+        "gpuTiming": "unavailable",
+        "mediaBackend": "browser",
+        "nativeRecoveryGate": "unsupported",
+        "physicalPresent": "unavailable",
+        "sourceCadenceState": "unknown",
+        "trackingSource": "unavailable",
+        "videoBufferTarget": {
+          "requestedTargetMs": 0,
+          "status": "applied",
+          "supported": true,
+          "targetMs": 0
+        }
+      }
+    },
+    {
+      "seq": 110,
+      "tsMs": 1796652976144,
+      "configuration": {
+        "bitrateCapKbps": 100000,
+        "brightness": 100,
+        "contrast": 100,
+        "displayRefreshHz": 80,
+        "displayRefreshSource": "rafEstimate",
+        "expectedFps": 60,
+        "outputHeight": 1440,
+        "outputWidth": 2560,
+        "pipelineType": "webgl2",
+        "preventResolutionDrops": false,
+        "processingMode": "quality",
+        "rendererExecutionMode": "window-read-worker-render",
+        "rendererKind": "webgl2",
+        "rendererTargetFps": 60,
+        "requestedFps": 60,
+        "requestedHeight": 1440,
+        "requestedWidth": 2560,
+        "resolutionFeedbackState": "disabled",
+        "saturation": 100,
+        "sharpness": 0,
+        "sourceHeight": 1440,
+        "sourceWidth": 2560,
+        "superResolution": false
+      },
+      "capabilities": {
+        "gpuTiming": "ready",
+        "mediaBackend": "browser",
+        "nativeRecoveryGate": "unsupported",
+        "physicalPresent": "unavailable",
+        "rendererExecutionMode": "window-read-worker-render",
+        "sourceCadenceState": "unknown",
+        "sourceFpsClock": "rtpTimestamp",
+        "trackingSource": "videoFrameCallback",
+        "videoBufferTarget": {
+          "requestedTargetMs": 0,
+          "status": "applied",
+          "supported": true,
+          "targetMs": 0
+        }
+      }
+    },
+    {
+      "seq": 119,
+      "tsMs": 1796652976890,
+      "configuration": {
+        "bitrateCapKbps": 100000,
+        "brightness": 100,
+        "contrast": 100,
+        "displayRefreshHz": 80,
+        "displayRefreshSource": "rafEstimate",
+        "expectedFps": 60,
+        "outputHeight": 1440,
+        "outputWidth": 2560,
+        "pipelineType": "webgl2",
+        "preventResolutionDrops": false,
+        "processingMode": "quality",
+        "rendererExecutionMode": "window-read-worker-render",
+        "rendererKind": "webgl2",
+        "rendererTargetFps": 60,
+        "requestedFps": 60,
+        "requestedHeight": 1440,
+        "requestedWidth": 2560,
+        "resolutionFeedbackState": "disabled",
+        "saturation": 100,
+        "sharpness": 0,
+        "sourceHeight": 1440,
+        "sourceWidth": 2560,
+        "superResolution": false
+      },
+      "capabilities": {
+        "gpuTiming": "pending",
+        "mediaBackend": "browser",
+        "nativeRecoveryGate": "unsupported",
+        "observedSourceFps": 62.5,
+        "physicalPresent": "unavailable",
+        "rendererExecutionMode": "window-read-worker-render",
+        "sourceCadenceState": "known",
+        "sourceFpsClock": "rtpTimestamp",
+        "trackingSource": "videoFrameCallback",
+        "videoBufferTarget": {
+          "requestedTargetMs": 0,
+          "status": "applied",
+          "supported": true,
+          "targetMs": 0
+        }
+      }
+    },
+    {
+      "seq": 305,
+      "tsMs": 1796653020386,
+      "configuration": {
+        "bitrateCapKbps": 100000,
+        "brightness": 100,
+        "contrast": 100,
+        "displayRefreshHz": 80,
+        "displayRefreshSource": "rafEstimate",
+        "expectedFps": 60,
+        "outputHeight": 1440,
+        "outputWidth": 2560,
+        "pipelineType": "webgl2",
+        "preventResolutionDrops": false,
+        "processing": "usm",
+        "processingMode": "quality",
+        "rendererExecutionMode": "window-read-worker-render",
+        "rendererKind": "webgl2",
+        "rendererTargetFps": 60,
+        "requestedFps": 60,
+        "requestedHeight": 1440,
+        "requestedWidth": 2560,
+        "resolutionFeedbackState": "disabled",
+        "saturation": 100,
+        "sharpness": 3,
+        "sourceHeight": 1440,
+        "sourceWidth": 2560,
+        "superResolution": false
+      },
+      "capabilities": {
+        "gpuTiming": "pending",
+        "mediaBackend": "browser",
+        "nativeRecoveryGate": "unsupported",
+        "observedSourceFps": 62.5,
+        "physicalPresent": "unavailable",
+        "rendererExecutionMode": "window-read-worker-render",
+        "sourceCadenceState": "known",
+        "sourceFpsClock": "rtpTimestamp",
+        "trackingSource": "videoFrameCallback",
+        "videoBufferTarget": {
+          "requestedTargetMs": 0,
+          "status": "applied",
+          "supported": true,
+          "targetMs": 0
+        }
+      }
+    }
+  ],
+  "health": {
+    "rows": 126,
+    "lastSequence": 271,
+    "missingSequences": 145,
+    "traceCounters": {
+      "ackMissing": 0,
+      "backend": {
+        "essentialDropped": 0,
+        "flushedSequence": 1019,
+        "ioDropped": 0,
+        "ioFailures": 0,
+        "keyDropped": 0,
+        "oversizedDropped": 0
+      },
+      "dropped": 145,
+      "droppedEssential": 0,
+      "ipcFailed": 0,
+      "ipcTimedOut": 1,
+      "producerRowOversized": 145,
+      "profile": "production",
+      "queueFull": 0,
+      "rowOversized": 0,
+      "writerUnavailable": 0
+    },
+    "rttMaxMs": {
+      "seq": 693,
+      "tsMs": 1796653113636,
+      "value": 111
+    },
+    "jitterMaxMs": {
+      "seq": 249,
+      "tsMs": 1796653008637,
+      "value": 7
+    },
+    "videoJitterBufferMaxMs": {
+      "seq": 412,
+      "tsMs": 1796653050642,
+      "value": 7.57
+    },
+    "submitAgeMaxMs": {
+      "seq": 686,
+      "tsMs": 1796653111644,
+      "value": 692.5
+    },
+    "callbackIntervalMaxMs": {
+      "seq": 686,
+      "tsMs": 1796653111644,
+      "value": 800.6
+    }
+  },
+  "checkpointRates": {
+    "fromSeq": 203,
+    "toSeq": 1121,
+    "elapsedSeconds": 241.00130000000001,
+    "fps": {
+      "received": 59.597,
+      "decoded": 59.597,
+      "rendererSubmit": 58.344,
+      "callbacks": 53.78,
+      "videoPresent": 55.597,
+      "read": 58.697
+    },
+    "scope": "checkpoint cumulative counter differences; includes the observed freeze"
+  },
+  "lastCheckpointTotals": {
+    "burstDrops": 58,
+    "bytesReceived": 904688834,
+    "callbackGaps": 2,
+    "callbacks": 14028,
+    "decoded": 15701,
+    "delivered": 15449,
+    "duplicates": 0,
+    "fir": 0,
+    "framesDropped": 0,
+    "freezeCount": 1,
+    "keyframes": 13,
+    "nack": 2,
+    "overwrites": 0,
+    "packetsReceived": 822886,
+    "pli": 2,
+    "presentedJumps": 434,
+    "rateLimitDrops": 0,
+    "read": 15477,
+    "readerOverwrites": 28,
+    "received": 15701,
+    "rendererSubmit": 15391,
+    "staleDrops": 0,
+    "submitFailures": 0,
+    "videoPresent": 14504
+  },
+  "rendererExecution": {
+    "rows": 267,
+    "last": {
+      "captureWaiters": 0,
+      "clientGeneration": 1,
+      "clockDomain": "monotonic",
+      "execution": {
+        "clock": {
+          "ageMs": 3948.39990234375,
+          "offsetMs": 0,
+          "probes": 60,
+          "rejected": 4,
+          "samples": 56,
+          "state": "calibrated",
+          "uncertaintyMs": 2.10009765625
+        },
+        "controlBytesReceived": 15710442,
+        "controlBytesSent": 589134,
+        "controlMessagesReceived": 2731,
+        "controlMessagesSent": 2725,
+        "latestSequence": 15688,
+        "link": {
+          "acknowledgements": 15660,
+          "applicationFrameLimit": 3,
+          "bytesReceived": 14944886,
+          "bytesSent": 8218848,
+          "deliveredFrames": 15660,
+          "frameQueueLimit": 1,
+          "frames": 15660,
+          "heldFrames": 1,
+          "messagesReceived": 15717,
+          "messagesSent": 15717,
+          "overwrittenFrames": 28,
+          "readFrames": 15688,
+          "rejectedFrames": 0,
+          "staleDrops": 0
+        },
+        "mode": "window-read-worker-render",
+        "observation": {
+          "aggregateCount": 267,
+          "cpuMaxMs": 3.4000000059604645,
+          "cpuTotalMs": 483.5999998599291,
+          "snapshots": 2663
+        },
+        "observedAtMs": 310758.0998535156,
+        "renderEpoch": 1,
+        "scope": {
+          "linkEpoch": 1,
+          "readerGeneration": 1,
+          "surfaceGeneration": 1,
+          "videoGeneration": 1
+        },
+        "snapshotAgeMs": 0.900146484375,
+        "snapshotReceivedAtMs": 310758.700000003,
+        "sourceHeight": 1440,
+        "sourceWidth": 2560,
+        "state": "ready"
+      },
+      "frameRequests": 1,
+      "gpuObjects": 2,
+      "observedAtMs": 310759,
+      "productionContractVersion": 1,
+      "rendererGeneration": 1,
+      "runtimeGeneration": 1
+    },
+    "modes": [
+      "window-read-worker-render"
+    ],
+    "epochs": [
+      1
+    ]
+  },
+  "supply": {
+    "rows": 104,
+    "last": {
+      "clientGeneration": 1,
+      "clockDomain": "monotonic",
+      "decodedSupply": {
+        "ackDeliveryMaxMs": 3.3,
+        "ackDeliveryP95Ms": 0.5,
+        "ackDeliveryStatus": "valid",
+        "ackRoundTripMaxMs": 4.3,
+        "ackRoundTripP95Ms": 2.5,
+        "acks": 15593,
+        "adjustedClocks": 211,
+        "budgetQualification": {
+          "qualified": false,
+          "samples": 8,
+          "source": "timestamp"
+        },
+        "consumeMaxMs": 2.3,
+        "consumeP95Ms": 0.7,
+        "delivered": 15594,
+        "deliveryBudgetMs": 50,
+        "frameTimestampUs": 265658760,
+        "invalidClocks": 0,
+        "lastSequence": 15622,
+        "mediaAge": {
+          "catchup": false,
+          "lowerBoundMs": 0.19,
+          "observedAtMs": 309640.1,
+          "state": "relative"
+        },
+        "mediaAgeDrops": 0,
+        "overwrites": 28,
+        "pendingWaitMaxMs": 0.8,
+        "pendingWaitP95Ms": 0.1,
+        "pixelFormat": "NV12",
+        "read": 15622,
+        "readWaitMaxMs": 114.1,
+        "readWaitP95Ms": 64.8,
+        "receiveAgeMs": 4,
+        "receiveIntervalMaxMs": 114.3,
+        "receiveIntervalP95Ms": 65,
+        "received": 15594,
+        "sent": 15594,
+        "staleDrops": 0,
+        "supplyClock": {
+          "offsetMs": -0.1,
+          "state": "calibrated",
+          "uncertaintyMs": 2.2
+        },
+        "transferMaxMs": 0.9,
+        "transferP95Ms": 0.5,
+        "unknownClocks": 0,
+        "workerObservationAgeMs": 4.3
+      },
+      "execution": {
+        "mode": "window-read-worker-render",
+        "renderEpoch": 1,
+        "scope": {
+          "linkEpoch": 1,
+          "readerGeneration": 1,
+          "surfaceGeneration": 1,
+          "videoGeneration": 1
+        },
+        "skewMs": 88.8,
+        "snapshotAgeMs": 88.9
+      },
+      "observationEpoch": 1,
+      "observedAtMs": 310543.40000000596,
+      "productionContractVersion": 1,
+      "rendererFrameSource": "main-thread",
+      "rendererGeneration": 1,
+      "rendererKind": "webgl2",
+      "runtimeGeneration": 1,
+      "sampleAgeMs": 1,
+      "sampleId": "1:1087",
+      "sampledAtMs": 310542.299999997,
+      "timing": {
+        "readToSubmit": {
+          "count": 256,
+          "maxMs": 2.7,
+          "p95Ms": 1.3,
+          "p99Ms": 2.4
+        },
+        "receiveToSubmit": {
+          "count": 256,
+          "maxMs": 2.3,
+          "p95Ms": 0.7,
+          "p99Ms": 2.1
+        }
+      },
+      "timingScope": "retainedSamples"
+    },
+    "sequenceRegressions": [],
+    "readToSubmitMaxMs": {
+      "seq": 891,
+      "tsMs": 1796653177648,
+      "value": 23.5
+    },
+    "receiveToSubmitMaxMs": {
+      "seq": 891,
+      "tsMs": 1796653177648,
+      "value": 23.2
+    },
+    "transferMaxMs": {
+      "seq": 831,
+      "tsMs": 1796653158638,
+      "value": 2.25
+    },
+    "receiveIntervalMaxMs": {
+      "seq": 689,
+      "tsMs": 1796653112639,
+      "value": 797.5
+    }
+  },
+  "gpuCompletion": {
+    "maxLowerBound": {
+      "seq": 668,
+      "tsMs": 1796653108643,
+      "insertedAtMs": 175941.7001953125,
+      "lowerBoundMs": 33.20000000298023,
+      "observedAtMs": 176007.60019531846,
+      "polls": 4,
+      "submittedAtMs": 175941.2001953125,
+      "upperBoundMs": 66.40000000596046
+    },
+    "maxUpperBound": {
+      "seq": 668,
+      "tsMs": 1796653108643,
+      "insertedAtMs": 175941.7001953125,
+      "lowerBoundMs": 33.20000000298023,
+      "observedAtMs": 176007.60019531846,
+      "polls": 4,
+      "submittedAtMs": 175941.2001953125,
+      "upperBoundMs": 66.40000000596046
+    },
+    "scope": "retained asynchronous completion bounds; repeated samples and rounded publication; physical scanout unavailable"
+  },
+  "frameTuplePeaks": [
+    {
+      "seq": 690,
+      "tsMs": 1796653112639,
+      "atMs": 137537.9,
+      "closed": true,
+      "longTasks": [],
+      "offsetMs": 0,
+      "reasons": [
+        "readWait",
+        "receiveGap"
+      ],
+      "sequence": 7971,
+      "severityMs": 797.6,
+      "startup": false,
+      "times": [
+        1796653110386.8,
+        1796653111184.4,
+        1796653111184.4,
+        1796653111184.6,
+        1796653111186.9,
+        1796653111186.9,
+        1796653111187.1
+      ],
+      "uncertaintyMs": 2.2,
+      "windowEndMs": 138537.90000000596,
+      "windowStartMs": 137537.90000000596,
+      "mainThread": {
+        "dispatchLowerBoundMs": 0,
+        "dispatchMaxMs": 0.45,
+        "dispatchSamples": 8,
+        "dispatchSpanMs": 705.15,
+        "longTaskCount": 0,
+        "longTaskOverlapMs": 0,
+        "longTasks": [],
+        "observedAtEpochMs": 1796653112631.6,
+        "readerScope": "main-thread",
+        "taskState": "observing",
+        "uncertaintyMs": 2.15
+      }
+    },
+    {
+      "seq": 721,
+      "tsMs": 1796653121642,
+      "atMs": 147004.9,
+      "closed": true,
+      "longTasks": [],
+      "offsetMs": 0,
+      "reasons": [
+        "readWait",
+        "receiveGap"
+      ],
+      "sequence": 8524,
+      "severityMs": 139.2,
+      "startup": false,
+      "times": [
+        1796653120512.2,
+        1796653120651.3,
+        1796653120651.3,
+        1796653120651.6,
+        1796653120652.1,
+        1796653120652.1,
+        1796653120652.2
+      ],
+      "uncertaintyMs": 2.1,
+      "windowEndMs": 147569.90000000596,
+      "windowStartMs": 146569.90000000596,
+      "mainThread": {
+        "dispatchLowerBoundMs": 0,
+        "dispatchMaxMs": 0.25,
+        "dispatchSamples": 1,
+        "dispatchSpanMs": 0.25,
+        "longTaskCount": 0,
+        "longTaskOverlapMs": 0,
+        "longTasks": [],
+        "observedAtEpochMs": 1796653121628.9,
+        "readerScope": "main-thread",
+        "taskState": "observing",
+        "uncertaintyMs": 2.15
+      }
+    },
+    {
+      "seq": 1132,
+      "tsMs": 1796653240642,
+      "atMs": 264709.5,
+      "closed": true,
+      "longTasks": [],
+      "offsetMs": -0.1,
+      "reasons": [
+        "readWait",
+        "receiveGap"
+      ],
+      "sequence": 15420,
+      "severityMs": 114.3,
+      "startup": false,
+      "times": [
+        1796653238241.8,
+        1796653238355.9,
+        1796653238355.9,
+        1796653238356.2,
+        1796653238356.6,
+        1796653238356.6,
+        1796653238356.9
+      ],
+      "uncertaintyMs": 2.2,
+      "windowEndMs": 265409.59999999404,
+      "windowStartMs": 264409.59999999404,
+      "mainThread": {
+        "dispatchLowerBoundMs": 0,
+        "dispatchMaxMs": 0.35,
+        "dispatchSamples": 1,
+        "dispatchSpanMs": 0.35,
+        "longTaskCount": 0,
+        "longTaskOverlapMs": 0,
+        "longTasks": [],
+        "observedAtEpochMs": 1796653240631.9,
+        "readerScope": "main-thread",
+        "taskState": "observing",
+        "uncertaintyMs": 2.15
+      }
+    },
+    {
+      "seq": 598,
+      "tsMs": 1796653098639,
+      "atMs": 122576.8,
+      "closed": true,
+      "longTasks": [],
+      "offsetMs": -0.2,
+      "reasons": [
+        "readWait",
+        "receiveGap"
+      ],
+      "sequence": 7146,
+      "severityMs": 112.5,
+      "startup": false,
+      "times": [
+        1796653096110.9,
+        1796653096223.2,
+        1796653096223.2,
+        1796653096223.5,
+        1796653096224,
+        1796653096224,
+        1796653096224.1
+      ],
+      "uncertaintyMs": 2.3,
+      "windowEndMs": 123576.79999999702,
+      "windowStartMs": 122576.79999999702,
+      "mainThread": {
+        "dispatchLowerBoundMs": 0.6,
+        "dispatchMaxMs": 2.7,
+        "dispatchSamples": 2,
+        "dispatchSpanMs": 104.1,
+        "longTaskCount": 0,
+        "longTaskOverlapMs": 0,
+        "longTasks": [],
+        "observedAtEpochMs": 1796653098626.4,
+        "readerScope": "main-thread",
+        "taskState": "observing",
+        "uncertaintyMs": 2.1
+      }
+    },
+    {
+      "seq": 510,
+      "tsMs": 1796653080639,
+      "atMs": 104542.9,
+      "closed": true,
+      "longTasks": [],
+      "offsetMs": 0.3,
+      "reasons": [
+        "readWait",
+        "receiveGap"
+      ],
+      "sequence": 6071,
+      "severityMs": 111.5,
+      "startup": false,
+      "times": [
+        1796653078078,
+        1796653078189.5,
+        1796653078189.5,
+        1796653078189.6,
+        1796653078190,
+        1796653078190.1,
+        1796653078190.2
+      ],
+      "uncertaintyMs": 2.4,
+      "windowEndMs": 105542.90000000596,
+      "windowStartMs": 104542.90000000596,
+      "mainThread": {
+        "dispatchLowerBoundMs": 0,
+        "dispatchMaxMs": 0.25,
+        "dispatchSamples": 1,
+        "dispatchSpanMs": 0.25,
+        "longTaskCount": 0,
+        "longTaskOverlapMs": 0,
+        "longTasks": [],
+        "observedAtEpochMs": 1796653080626.7,
+        "readerScope": "main-thread",
+        "taskState": "observing",
+        "uncertaintyMs": 2.15
+      }
+    },
+    {
+      "seq": 668,
+      "tsMs": 1796653108643,
+      "atMs": 133571.7,
+      "closed": true,
+      "longTasks": [],
+      "offsetMs": 0.05,
+      "reasons": [
+        "readWait",
+        "receiveGap"
+      ],
+      "sequence": 7779,
+      "severityMs": 104,
+      "startup": false,
+      "times": [
+        1796653107114.1,
+        1796653107218.1,
+        1796653107218.1,
+        1796653107218.4,
+        1796653107219,
+        1796653107219.1,
+        1796653107219.3
+      ],
+      "uncertaintyMs": 2.15,
+      "windowEndMs": 134571.70000000298,
+      "windowStartMs": 133571.70000000298,
+      "mainThread": {
+        "dispatchLowerBoundMs": 0,
+        "dispatchMaxMs": 0.9,
+        "dispatchSamples": 1,
+        "dispatchSpanMs": 0.9,
+        "longTaskCount": 0,
+        "longTaskOverlapMs": 0,
+        "longTasks": [],
+        "observedAtEpochMs": 1796653108630.2,
+        "readerScope": "main-thread",
+        "taskState": "observing",
+        "uncertaintyMs": 2.2
+      }
+    },
+    {
+      "seq": 299,
+      "tsMs": 1796653019639,
+      "atMs": 44251.2,
+      "closed": true,
+      "longTasks": [],
+      "offsetMs": 0.05,
+      "reasons": [
+        "readWait",
+        "receiveGap"
+      ],
+      "sequence": 2484,
+      "severityMs": 94.7,
+      "startup": false,
+      "times": [
+        1796653017803.1,
+        1796653017897.8,
+        1796653017897.8,
+        1796653017897.9,
+        1796653017898.2,
+        1796653017898.3,
+        1796653017899.8
+      ],
+      "uncertaintyMs": 2.05,
+      "windowEndMs": 45251.20000000298,
+      "windowStartMs": 44251.20000000298,
+      "mainThread": {
+        "dispatchLowerBoundMs": 49.1,
+        "dispatchMaxMs": 51.3,
+        "dispatchSamples": 1,
+        "dispatchSpanMs": 51.3,
+        "longTaskCount": 1,
+        "longTaskOverlapMs": 81,
+        "longTasks": [
+          {
+            "atMs": 1796653017810.5,
+            "durationMs": 81
+          }
+        ],
+        "observedAtEpochMs": 1796653019633.4,
+        "readerScope": "main-thread",
+        "taskState": "observing",
+        "uncertaintyMs": 2.2
+      }
+    },
+    {
+      "seq": 1113,
+      "tsMs": 1796653238636,
+      "atMs": 262921.2,
+      "closed": true,
+      "longTasks": [],
+      "offsetMs": -0.1,
+      "reasons": [
+        "readWait",
+        "receiveGap"
+      ],
+      "sequence": 15327,
+      "severityMs": 90.8,
+      "startup": false,
+      "times": [
+        1796653236477,
+        1796653236567.4,
+        1796653236567.4,
+        1796653236567.9,
+        1796653236568.4,
+        1796653236568.5,
+        1796653236570.2
+      ],
+      "uncertaintyMs": 2.2,
+      "windowEndMs": 263355.799999997,
+      "windowStartMs": 262355.799999997,
+      "mainThread": {
+        "dispatchLowerBoundMs": 0,
+        "dispatchMaxMs": 0.25,
+        "dispatchSamples": 1,
+        "dispatchSpanMs": 0.25,
+        "longTaskCount": 0,
+        "longTaskOverlapMs": 0,
+        "longTasks": [],
+        "observedAtEpochMs": 1796653238627.5,
+        "readerScope": "main-thread",
+        "taskState": "observing",
+        "uncertaintyMs": 2.15
+      }
+    }
+  ],
+  "freezeHealthRows": [
+    {
+      "category": "snapshot",
+      "dimension": "presentation",
+      "domain": "streaming-runtime-host",
+      "event": "browserPlaybackHealthObserved",
+      "importance": "key",
+      "payload": {
+        "audio": {
+          "audioGeneration": 1,
+          "audioStats": {
+            "concealedSamplesTotal": 8703,
+            "insertedSamplesTotal": 3025,
+            "jitterBufferMinimumMs": 100,
+            "jitterBufferMs": 110,
+            "jitterBufferTargetMs": 100,
+            "packetsReceivedTotal": 6783,
+            "recoveryWindow": {
+              "concealedRatio": 0,
+              "coverageMs": 1249.2,
+              "maxConcealedRatio": 0
+            },
+            "removedSamplesTotal": 5109,
+            "samplesReceivedTotal": 6512640
+          },
+          "intentionallySilent": false,
+          "state": "ready"
+        },
+        "clientGeneration": 1,
+        "clockDomain": "monotonic",
+        "collection": {
+          "ageMs": 4.2,
+          "state": "pending"
+        },
+        "collectionDurationMs": 4.2,
+        "connectionState": "connected",
+        "counterObservationState": "matched",
+        "coverage": {
+          "counterMs": {
+            "callbacks": 999,
+            "decoded": 999,
+            "received": 999,
+            "rendererSubmit": 999,
+            "videoPresent": 999
+          },
+          "elapsedMs": 999,
+          "maxSampleGapMs": 252.2,
+          "partial": false,
+          "ratio": 1,
+          "validMs": 999
+        },
+        "expectedFps": 60,
+        "frameSupply": {
+          "callbackFps": 22.02,
+          "decodeFps": 22.02,
+          "delta": {
+            "burstDrops": 0,
+            "bytesReceived": 255965,
+            "callbackGaps": 1,
+            "callbacks": 22,
+            "decoded": 22,
+            "delivered": 20,
+            "duplicates": 0,
+            "fir": 0,
+            "framesDropped": 0,
+            "freezeCount": 1,
+            "keyframes": 1,
+            "nack": 0,
+            "overwrites": 0,
+            "packetsReceived": 248,
+            "pli": 0,
+            "presentedJumps": 1,
+            "rateLimitDrops": 0,
+            "read": 20,
+            "readerOverwrites": 0,
+            "received": 22,
+            "rendererSubmit": 20,
+            "staleDrops": 0,
+            "submitFailures": 0,
+            "videoPresent": 23
+          },
+          "maxCallbackIntervalMs": 800.6,
+          "maxPresentedFramesDelta": 2,
+          "outputHeight": 1440,
+          "outputWidth": 2560,
+          "rateScope": "bucket",
+          "receivedFps": 22.02,
+          "rendererSubmitFps": 20.02,
+          "sourceFpsClock": "rtpTimestamp",
+          "sourceHeight": 1440,
+          "sourceWidth": 2560,
+          "trackingSource": "videoFrameCallback",
+          "videoPresentFps": 23.02
+        },
+        "healthSequence": 142,
+        "lifecyclePhase": "connected",
+        "network": {
+          "bitrateKbps": 2049.77,
+          "jitterBufferMs": 0.78,
+          "jitterMs": 2,
+          "packetAgeMs": 0,
+          "packetLossRatio": 0,
+          "packetsLostDelta": 0,
+          "receiveArrival": {
+            "byteDeltas": [
+              281384,
+              4169
+            ],
+            "coverageMs": 999,
+            "idleMaxMs": [
+              500.1,
+              0,
+              0
+            ],
+            "packetAgeMaxMs": [
+              745.64,
+              18.15,
+              12.9
+            ],
+            "packetDeltas": [
+              248,
+              50,
+              338
+            ],
+            "state": "video-idle",
+            "transportSource": "transport"
+          },
+          "rttMs": 8,
+          "state": "stable",
+          "transportPath": "host"
+        },
+        "observationEpoch": 1,
+        "observationState": "fresh",
+        "observedAtMs": 179540.5,
+        "peerGeneration": 1,
+        "productionContractVersion": 1,
+        "projection": "compact",
+        "recovery": {
+          "actionPending": false,
+          "cause": "unknown",
+          "controlChannelState": "open",
+          "decodeMs": 1.17,
+          "firstFrameStage": "firstPresented",
+          "nativeRecoveryGate": "unsupported",
+          "presentationMilestone": "mediaReady",
+          "totalFreezesDuration": 0.8
+        },
+        "renderer": {
+          "gpuTiming": {
+            "completion": {
+              "completed": 134,
+              "insertionCpuMaxMs": 0.2,
+              "latest": {
+                "insertedAtMs": 179097.2,
+                "lowerBoundMs": 0,
+                "observedAtMs": 179101.3,
+                "submittedAtMs": 179097,
+                "upperBoundMs": 4.3
+              },
+              "state": "ready",
+              "timeouts": 0
+            },
+            "disjointCount": 0,
+            "duration": {
+              "count": 134,
+              "maxMs": 2.71,
+              "p95Ms": 0.7,
+              "p99Ms": 1.04
+            },
+            "queryCount": 1,
+            "state": "pending"
+          },
+          "maxSubmitAgeMs": 692.5,
+          "maxVideoPresentAgeMs": 738.1,
+          "screenPresentState": "unavailable",
+          "snapshotAgeMs": 43.35,
+          "submitAgeMs": 4.6,
+          "submitAgeObservedAtMs": 179495.8,
+          "timing": {
+            "duration": {
+              "count": 256,
+              "maxMs": 19,
+              "p95Ms": 0.6,
+              "p99Ms": 2.2
+            },
+            "interval": {
+              "count": 256,
+              "maxMs": 799.2,
+              "p95Ms": 75.2,
+              "p99Ms": 90.2
+            }
+          },
+          "timingScope": "retainedSamples",
+          "videoPresentAgeMs": 3.5
+        },
+        "rendererGeneration": 1,
+        "rendererKind": "webgl2",
+        "rendererTargetFps": 60,
+        "runtimeGeneration": 1,
+        "sampleAgeMs": 0,
+        "sampleId": "1:563",
+        "sampledAtMs": 179538.9,
+        "trace": {
+          "ackMissing": 0,
+          "backend": {
+            "essentialDropped": 0,
+            "flushedSequence": 563,
+            "ioDropped": 0,
+            "ioFailures": 0,
+            "keyDropped": 0,
+            "oversizedDropped": 0
+          },
+          "dropped": 44,
+          "droppedEssential": 0,
+          "ipcFailed": 0,
+          "ipcTimedOut": 1,
+          "producerRowOversized": 44,
+          "profile": "production",
+          "queueFull": 0,
+          "rowOversized": 0,
+          "writerUnavailable": 0
+        },
+        "videoGeneration": 1,
+        "visibility": "visible",
+        "window": {
+          "elapsedMs": 999,
+          "endMs": 179538.9,
+          "partial": false,
+          "resetReasons": [],
+          "sampleCount": 4,
+          "startMs": 178539.9,
+          "validSampleCount": 4
+        }
+      },
+      "schemaVersion": 3,
+      "seq": 686,
+      "sessionId": "session-1",
+      "sourceSequence": 708,
+      "traceMode": "production",
+      "traceProfile": "production",
+      "traceRunId": "1796652933591-5512-1",
+      "tsMs": 1796653111644
+    }
+  ],
+  "firstUpload": [
+    {
+      "category": "state",
+      "dimension": "presentation",
+      "domain": "streaming-runtime-host",
+      "event": "rendererFirstUploadObserved",
+      "importance": "key",
+      "payload": {
+        "clientGeneration": 1,
+        "clockDomain": "monotonic",
+        "firstUpload": {
+          "contextEpoch": 1,
+          "errorCheckMs": 9.8,
+          "sequence": 1,
+          "startedAtMs": 43982.65,
+          "state": "completed",
+          "texImageMs": 0.6,
+          "videoGeneration": 1
+        },
+        "observationEpoch": 1,
+        "observedAtMs": 44540.90000000596,
+        "productionContractVersion": 1,
+        "rendererGeneration": 1,
+        "runtimeGeneration": 1
+      },
+      "schemaVersion": 3,
+      "seq": 115,
+      "sessionId": "session-1",
+      "sourceSequence": 137,
+      "traceMode": "production",
+      "traceProfile": "production",
+      "traceRunId": "1796652933591-5512-1",
+      "tsMs": 1796652976644
+    }
+  ],
+  "renderActions": [
+    {
+      "category": "state",
+      "dimension": "presentation",
+      "domain": "streaming-runtime-host",
+      "event": "renderLocalActionPlanned",
+      "importance": "key",
+      "payload": {
+        "clientGeneration": 1,
+        "clockDomain": "monotonic",
+        "evidence": {
+          "coverageMs": 3000,
+          "domain": "renderer",
+          "observedAtMs": 125541.79999999702,
+          "sampleId": "1:347",
+          "sustainedMs": 0
+        },
+        "fallback": false,
+        "observedAtMs": 125548.20000000298,
+        "productionContractVersion": 1,
+        "reason": "gpuCompletionDeadlineExceeded",
+        "rendererGeneration": 1,
+        "runtimeGeneration": 1,
+        "sampleId": "1:347"
+      },
+      "schemaVersion": 3,
+      "seq": 435,
+      "sessionId": "session-1",
+      "sourceSequence": 457,
+      "traceMode": "production",
+      "traceProfile": "production",
+      "traceRunId": "1796652933591-5512-1",
+      "tsMs": 1796653057642
+    },
+    {
+      "category": "state",
+      "dimension": "presentation",
+      "domain": "streaming-runtime-host",
+      "event": "renderLocalActionPlanned",
+      "importance": "key",
+      "payload": {
+        "clientGeneration": 1,
+        "clockDomain": "monotonic",
+        "evidence": {
+          "coverageMs": 3000,
+          "domain": "renderer",
+          "observedAtMs": 176542,
+          "sampleId": "1:551",
+          "sustainedMs": 4000.099999994039
+        },
+        "fallback": false,
+        "observedAtMs": 176548.10000000894,
+        "productionContractVersion": 1,
+        "reason": "gpuCompletionDeadlineExceeded",
+        "rendererGeneration": 1,
+        "runtimeGeneration": 1,
+        "sampleId": "1:551"
+      },
+      "schemaVersion": 3,
+      "seq": 669,
+      "sessionId": "session-1",
+      "sourceSequence": 691,
+      "traceMode": "production",
+      "traceProfile": "production",
+      "traceRunId": "1796652933591-5512-1",
+      "tsMs": 1796653108643
+    },
+    {
+      "category": "state",
+      "dimension": "presentation",
+      "domain": "streaming-runtime-host",
+      "event": "renderLocalActionPlanned",
+      "importance": "key",
+      "payload": {
+        "clientGeneration": 1,
+        "clockDomain": "monotonic",
+        "evidence": {
+          "coverageMs": 3000,
+          "domain": "renderer",
+          "observedAtMs": 210541.40000000596,
+          "sampleId": "1:687",
+          "sustainedMs": 0
+        },
+        "fallback": false,
+        "observedAtMs": 210547.40000000596,
+        "productionContractVersion": 1,
+        "reason": "gpuCompletionDeadlineExceeded",
+        "rendererGeneration": 1,
+        "runtimeGeneration": 1,
+        "sampleId": "1:687"
+      },
+      "schemaVersion": 3,
+      "seq": 781,
+      "sessionId": "session-1",
+      "sourceSequence": 803,
+      "traceMode": "production",
+      "traceProfile": "production",
+      "traceRunId": "1796652933591-5512-1",
+      "tsMs": 1796653142648
+    },
+    {
+      "category": "state",
+      "dimension": "presentation",
+      "domain": "streaming-runtime-host",
+      "event": "renderLocalActionPlanned",
+      "importance": "key",
+      "payload": {
+        "clientGeneration": 1,
+        "clockDomain": "monotonic",
+        "evidence": {
+          "coverageMs": 3000,
+          "domain": "renderer",
+          "observedAtMs": 236539.90000000596,
+          "sampleId": "1:791",
+          "sustainedMs": 3000.4000000059605
+        },
+        "fallback": false,
+        "observedAtMs": 236549.10000000897,
+        "productionContractVersion": 1,
+        "reason": "sustainedFrameDeliveryDeficit",
+        "rendererGeneration": 1,
+        "runtimeGeneration": 1,
+        "sampleId": "1:791"
+      },
+      "schemaVersion": 3,
+      "seq": 864,
+      "sessionId": "session-1",
+      "sourceSequence": 886,
+      "traceMode": "production",
+      "traceProfile": "production",
+      "traceRunId": "1796652933591-5512-1",
+      "tsMs": 1796653168646
+    },
+    {
+      "category": "state",
+      "dimension": "presentation",
+      "domain": "streaming-runtime-host",
+      "event": "renderLocalActionPlanned",
+      "importance": "key",
+      "payload": {
+        "clientGeneration": 1,
+        "clockDomain": "monotonic",
+        "evidence": {
+          "coverageMs": 3000,
+          "domain": "renderer",
+          "observedAtMs": 255541.70000000295,
+          "sampleId": "1:867",
+          "sustainedMs": 0
+        },
+        "fallback": false,
+        "observedAtMs": 255550,
+        "productionContractVersion": 1,
+        "reason": "gpuCompletionDeadlineExceeded",
+        "rendererGeneration": 1,
+        "runtimeGeneration": 1,
+        "sampleId": "1:867"
+      },
+      "schemaVersion": 3,
+      "seq": 921,
+      "sessionId": "session-1",
+      "sourceSequence": 943,
+      "traceMode": "production",
+      "traceProfile": "production",
+      "traceRunId": "1796652933591-5512-1",
+      "tsMs": 1796653187650
+    },
+    {
+      "category": "state",
+      "dimension": "presentation",
+      "domain": "streaming-runtime-host",
+      "event": "renderLocalActionPlanned",
+      "importance": "key",
+      "payload": {
+        "clientGeneration": 1,
+        "clockDomain": "monotonic",
+        "evidence": {
+          "coverageMs": 3000,
+          "domain": "renderer",
+          "observedAtMs": 274541,
+          "sampleId": "1:943",
+          "sustainedMs": 0
+        },
+        "fallback": false,
+        "observedAtMs": 274547.60000000894,
+        "productionContractVersion": 1,
+        "reason": "gpuCompletionDeadlineExceeded",
+        "rendererGeneration": 1,
+        "runtimeGeneration": 1,
+        "sampleId": "1:943"
+      },
+      "schemaVersion": 3,
+      "seq": 978,
+      "sessionId": "session-1",
+      "sourceSequence": 1000,
+      "traceMode": "production",
+      "traceProfile": "production",
+      "traceRunId": "1796652933591-5512-1",
+      "tsMs": 1796653206649
+    },
+    {
+      "category": "state",
+      "dimension": "presentation",
+      "domain": "streaming-runtime-host",
+      "event": "renderLocalActionPlanned",
+      "importance": "key",
+      "payload": {
+        "clientGeneration": 1,
+        "clockDomain": "monotonic",
+        "evidence": {
+          "coverageMs": 3000,
+          "domain": "renderer",
+          "observedAtMs": 291539.60000000894,
+          "sampleId": "1:1011",
+          "sustainedMs": 0
+        },
+        "fallback": false,
+        "observedAtMs": 291548.60000000894,
+        "productionContractVersion": 1,
+        "reason": "gpuCompletionDeadlineExceeded",
+        "rendererGeneration": 1,
+        "runtimeGeneration": 1,
+        "sampleId": "1:1011"
+      },
+      "schemaVersion": 3,
+      "seq": 1030,
+      "sessionId": "session-1",
+      "sourceSequence": 1052,
+      "traceMode": "production",
+      "traceProfile": "production",
+      "traceRunId": "1796652933591-5512-1",
+      "tsMs": 1796653223643
+    },
+    {
+      "category": "state",
+      "dimension": "presentation",
+      "domain": "streaming-runtime-host",
+      "event": "renderLocalActionPlanned",
+      "importance": "key",
+      "payload": {
+        "clientGeneration": 1,
+        "clockDomain": "monotonic",
+        "evidence": {
+          "coverageMs": 3000,
+          "domain": "renderer",
+          "observedAtMs": 306542.10000000894,
+          "sampleId": "1:1071",
+          "sustainedMs": 5003.4000000059605
+        },
+        "fallback": false,
+        "observedAtMs": 306548.200000003,
+        "productionContractVersion": 1,
+        "reason": "sustainedRendererPressure",
+        "rendererGeneration": 1,
+        "runtimeGeneration": 1,
+        "sampleId": "1:1071"
+      },
+      "schemaVersion": 3,
+      "seq": 1115,
+      "sessionId": "session-1",
+      "sourceSequence": 1137,
+      "traceMode": "production",
+      "traceProfile": "production",
+      "traceRunId": "1796652933591-5512-1",
+      "tsMs": 1796653238640
+    }
+  ],
+  "userObservation": {
+    "symptom": "整幅画面像从另一帧跳到当前帧，全局随机分布的花屏或画面异常",
+    "compatibility": "ZIP导出之后开启渲染兜底，闪烁消失",
+    "evidenceScope": "用户实机观察；ZIP内全程WebGL2",
+    "frequency": "出现频率很高",
+    "comparison": "感觉此前频率较低",
+    "onset": "具体开始时间记不清"
+  }
+}

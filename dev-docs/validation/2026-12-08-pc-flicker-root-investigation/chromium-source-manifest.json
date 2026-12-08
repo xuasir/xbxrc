@@ -1,0 +1,140 @@
+{
+  "revision": "255110285a105ec6d1bef5def3b08fe15a53be89",
+  "files": [
+    {
+      "path": "third_party/blink/renderer/platform/graphics/gpu/drawing_buffer.cc",
+      "sha256": "df6a3f6f6302552086e188ac9b375b300f0a8d0b7d5a804f361d64566ccd8bf1",
+      "matchesInitialRead": true,
+      "url": "https://github.com/chromium/chromium/blob/255110285a105ec6d1bef5def3b08fe15a53be89/third_party/blink/renderer/platform/graphics/gpu/drawing_buffer.cc"
+    },
+    {
+      "path": "third_party/blink/renderer/platform/graphics/gpu/canvas_utils.cc",
+      "sha256": "20b2490234c429e18ec4aa9606954c4d61152f1083906f00385a65d31423e67f",
+      "matchesInitialRead": true,
+      "url": "https://github.com/chromium/chromium/blob/255110285a105ec6d1bef5def3b08fe15a53be89/third_party/blink/renderer/platform/graphics/gpu/canvas_utils.cc"
+    },
+    {
+      "path": "third_party/blink/renderer/core/html/canvas/canvas_rendering_context_host.h",
+      "sha256": "c8b7353da70aab6853aa625baa8d3561e05e5cedbc4ecf78e1c12dafec28a8c8",
+      "matchesInitialRead": true,
+      "url": "https://github.com/chromium/chromium/blob/255110285a105ec6d1bef5def3b08fe15a53be89/third_party/blink/renderer/core/html/canvas/canvas_rendering_context_host.h"
+    },
+    {
+      "path": "third_party/blink/renderer/core/html/canvas/canvas_rendering_context.cc",
+      "sha256": "781ab29581db4ed6d18be46b8cf6bfdf026b4b75915f579e462bc5d53b36bf9d",
+      "matchesInitialRead": true,
+      "url": "https://github.com/chromium/chromium/blob/255110285a105ec6d1bef5def3b08fe15a53be89/third_party/blink/renderer/core/html/canvas/canvas_rendering_context.cc"
+    },
+    {
+      "path": "third_party/blink/renderer/core/offscreencanvas/offscreen_canvas.cc",
+      "sha256": "7d895866552f832df132c2c3cce9ce237b43f65675d999ea463f0ea1e5167a56",
+      "matchesInitialRead": true,
+      "url": "https://github.com/chromium/chromium/blob/255110285a105ec6d1bef5def3b08fe15a53be89/third_party/blink/renderer/core/offscreencanvas/offscreen_canvas.cc"
+    },
+    {
+      "path": "third_party/blink/renderer/core/offscreencanvas/offscreen_canvas.h",
+      "sha256": "efad2d1c82bbd27c24dd250998c94a6cbcb885e454f66fe221f844ba6584486a",
+      "matchesInitialRead": true,
+      "url": "https://github.com/chromium/chromium/blob/255110285a105ec6d1bef5def3b08fe15a53be89/third_party/blink/renderer/core/offscreencanvas/offscreen_canvas.h"
+    },
+    {
+      "path": "third_party/blink/renderer/modules/webgl/webgl_rendering_context_base.cc",
+      "sha256": "5b30884ddddb210f34c5fba2876edeb33eda0664f9491cf12de70669c083d9c6",
+      "matchesInitialRead": true,
+      "url": "https://github.com/chromium/chromium/blob/255110285a105ec6d1bef5def3b08fe15a53be89/third_party/blink/renderer/modules/webgl/webgl_rendering_context_base.cc"
+    },
+    {
+      "path": "gpu/command_buffer/service/shared_image/d3d_image_backing_factory.cc",
+      "sha256": "4bda6f41ce5b137634aaf31e17fb2d3161617e36914642eaca3c456501515f63",
+      "matchesInitialRead": true,
+      "url": "https://github.com/chromium/chromium/blob/255110285a105ec6d1bef5def3b08fe15a53be89/gpu/command_buffer/service/shared_image/d3d_image_backing_factory.cc"
+    },
+    {
+      "path": "gpu/command_buffer/service/shared_image/d3d_image_backing.cc",
+      "sha256": "ee8a36fb587a11672d29127015d277089babd269907697a461d9ce7e317620b6",
+      "matchesInitialRead": true,
+      "url": "https://github.com/chromium/chromium/blob/255110285a105ec6d1bef5def3b08fe15a53be89/gpu/command_buffer/service/shared_image/d3d_image_backing.cc"
+    },
+    {
+      "path": "third_party/blink/renderer/modules/webgl/webgl_context_factory.cc",
+      "sha256": "e11c4c95f7e038549719c289b4e1a5781fb3ccf7386814df61b2a1844125443d",
+      "matchesInitialRead": false,
+      "url": "https://github.com/chromium/chromium/blob/255110285a105ec6d1bef5def3b08fe15a53be89/third_party/blink/renderer/modules/webgl/webgl_context_factory.cc"
+    },
+    {
+      "path": "gpu/command_buffer/client/gles2_implementation.cc",
+      "sha256": "36c55e65a5d6d40b52fe5351cdecac1bef9e58d089a5c820856a3a48076f842e",
+      "url": "https://github.com/chromium/chromium/blob/255110285a105ec6d1bef5def3b08fe15a53be89/gpu/command_buffer/client/gles2_implementation.cc"
+    },
+    {
+      "path": "media/gfx/paint_canvas_video_renderer.cc",
+      "sha256": "3d187c4b44480bb0b25d5c1f5c5cb88703b5bf253c893c7d98ab7dae13f5b315",
+      "url": "https://github.com/chromium/chromium/blob/255110285a105ec6d1bef5def3b08fe15a53be89/media/gfx/paint_canvas_video_renderer.cc"
+    },
+    {
+      "path": "media/gpu/windows/d3d11_texture_selector.cc",
+      "sha256": "59f4f84980dfd748986d2bb9357630ea0db11eb85f5a4347004005c5a698368c",
+      "url": "https://github.com/chromium/chromium/blob/255110285a105ec6d1bef5def3b08fe15a53be89/media/gpu/windows/d3d11_texture_selector.cc"
+    },
+    {
+      "path": "gpu/config/gpu_driver_bug_list.json",
+      "sha256": "f907b968f660451d154ba6cf5c448a17c22ae7c8bba6b9bb3cd57dcaf335d2dc",
+      "url": "https://github.com/chromium/chromium/blob/255110285a105ec6d1bef5def3b08fe15a53be89/gpu/config/gpu_driver_bug_list.json"
+    },
+    {
+      "path": "third_party/blink/renderer/platform/graphics/canvas_resource_dispatcher.cc",
+      "sha256": "41bc80a59adacb387271dceb623a9cff8a2b69fc0266acf61cd0dc5d5dbf3af0",
+      "url": "https://github.com/chromium/chromium/blob/255110285a105ec6d1bef5def3b08fe15a53be89/third_party/blink/renderer/platform/graphics/canvas_resource_dispatcher.cc"
+    },
+    {
+      "path": "components/viz/service/display/overlay_processor_win.cc",
+      "sha256": "ef4d343cf9ca944d7d15f15508766a76e65fa355cc3f0267fd2be7f5f77c4641",
+      "url": "https://github.com/chromium/chromium/blob/255110285a105ec6d1bef5def3b08fe15a53be89/components/viz/service/display/overlay_processor_win.cc"
+    },
+    {
+      "path": "components/viz/service/display/dc_layer_overlay.cc",
+      "sha256": "e2156a22637f3d0eedd5c42df7709dcac1b0752dade5f21a1fdeba9385d5def9",
+      "url": "https://github.com/chromium/chromium/blob/255110285a105ec6d1bef5def3b08fe15a53be89/components/viz/service/display/dc_layer_overlay.cc"
+    },
+    {
+      "path": "ui/gl/dcomp_presenter.cc",
+      "sha256": "c9cb0cd71c1420626c7936d99de256910c227228fac89aa942f91e8f16dba2f0",
+      "url": "https://github.com/chromium/chromium/blob/255110285a105ec6d1bef5def3b08fe15a53be89/ui/gl/dcomp_presenter.cc"
+    },
+    {
+      "path": "media/gpu/windows/d3d_video_decoder.cc",
+      "sha256": "3110ca16450c9206240e980eda78e8570c8a58f0339724da9241508a866516c6",
+      "url": "https://github.com/chromium/chromium/blob/255110285a105ec6d1bef5def3b08fe15a53be89/media/gpu/windows/d3d_video_decoder.cc"
+    },
+    {
+      "path": "media/gpu/windows/d3d_picture_buffer.cc",
+      "sha256": "f2e90ebc2849983b8a8707a12db1dd9bbac1b341ae0a46f450aeae3f012185bc",
+      "url": "https://github.com/chromium/chromium/blob/255110285a105ec6d1bef5def3b08fe15a53be89/media/gpu/windows/d3d_picture_buffer.cc"
+    },
+    {
+      "path": "media/gpu/windows/d3d_texture_wrapper.cc",
+      "sha256": "e7eb53da4061906acebc2754d58253f1721c37485562b33f52099d7f158342da",
+      "url": "https://github.com/chromium/chromium/blob/255110285a105ec6d1bef5def3b08fe15a53be89/media/gpu/windows/d3d_texture_wrapper.cc"
+    },
+    {
+      "path": "media/gpu/windows/d3d11_copying_texture_wrapper.cc",
+      "sha256": "483379367eb5c92c608a5aec2d332d0d7fc6be6a07bf2fdfbdaee5ed8d96ae8c",
+      "url": "https://github.com/chromium/chromium/blob/255110285a105ec6d1bef5def3b08fe15a53be89/media/gpu/windows/d3d11_copying_texture_wrapper.cc"
+    },
+    {
+      "path": "media/gpu/windows/d3d_video_frame_mailbox_release_helper.cc",
+      "sha256": "dcf656c1a59a9a4c109c756fe38a2eb81d49abaf02dd852e894358edf1e03df9",
+      "url": "https://github.com/chromium/chromium/blob/255110285a105ec6d1bef5def3b08fe15a53be89/media/gpu/windows/d3d_video_frame_mailbox_release_helper.cc"
+    },
+    {
+      "path": "third_party/blink/renderer/modules/webcodecs/video_frame.cc",
+      "sha256": "b0103f44cc901237410aceb1ed05ec0010dc557a0ccf4a18a42e9cea0bd026b3",
+      "url": "https://github.com/chromium/chromium/blob/255110285a105ec6d1bef5def3b08fe15a53be89/third_party/blink/renderer/modules/webcodecs/video_frame.cc"
+    },
+    {
+      "path": "third_party/blink/renderer/modules/webcodecs/background_readback.cc",
+      "sha256": "f8c68c36730ceb8f5cff986e1dc37419a1e81f580e9458590257b4c7585d5fa0",
+      "url": "https://github.com/chromium/chromium/blob/255110285a105ec6d1bef5def3b08fe15a53be89/third_party/blink/renderer/modules/webcodecs/background_readback.cc"
+    }
+  ]
+}

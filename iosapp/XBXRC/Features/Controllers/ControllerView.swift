@@ -286,7 +286,9 @@ struct ControllerTouchSettingsView: View {
           "布局模板", selection: $settings.mobile.touchLayoutID,
           selectedTitle: settings.mobile.selectedTouchLayoutName
         ) {
-          Text("通用 Xbox").tag(TouchLayoutTemplate.standardID)
+          ForEach(TouchLayoutBase.allCases) { base in
+            Text(LocalizedStringKey(base.title)).tag(base.id)
+          }
           ForEach(settings.mobile.touchLayoutTemplates) { Text(verbatim: $0.name).tag($0.id) }
         }
         .accessibilityIdentifier("controller-touch-layout")
@@ -308,7 +310,7 @@ struct ControllerTouchSettingsView: View {
       },
       content: { item in
         NavigationStack {
-          TouchLayoutEditorView(template: item.template, appearance: item.appearance)
+          TouchLayoutEditorView(template: item.template, appearance: item.appearance, base: item.base)
         }
         .environment(\.appFloatingNavigationInset, 0)
         .environment(\.appCanvasBounds, nil)
@@ -320,7 +322,7 @@ struct ControllerTouchSettingsView: View {
   private func present() {
     presentation = TouchWorkspacePresentation(
       template: settings.mobile.selectedTouchTemplate,
-      appearance: settings.mobile.selectedTouchAppearance)
+      appearance: settings.mobile.selectedTouchAppearance, base: settings.mobile.selectedTouchBase)
   }
 }
 
@@ -328,6 +330,7 @@ private struct TouchWorkspacePresentation: Identifiable {
   let id = UUID()
   let template: TouchLayoutTemplate?
   let appearance: TouchLayoutAppearance
+  let base: TouchLayoutBase
 }
 
 struct ControllerStickSettingsView: View {

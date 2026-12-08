@@ -209,10 +209,10 @@ function createPlayerClient(
     superResolutionPreference: render.superResolutionPreference,
     clientExperimentalSuperResolution: spec.clientExperimentalSuperResolution,
   })
-  const pipelineAllowsSr = initialPipelineType !== 'video'
+  const pipelineAllowsEffects = initialPipelineType !== 'video'
   const initialPlan = resolveSuperResolutionTierPlan(tw, th, tw, th)
   const fallbackProcessing: RendererRuntimeConfig['superResolutionFallbackProcessing'] = render.fallbackProcessing === 'usm' ? 'usm' : 'cas'
-  const srRenderer: Partial<RendererRuntimeConfig> = srUser && pipelineAllowsSr
+  const srRenderer: Partial<RendererRuntimeConfig> = srUser && pipelineAllowsEffects
     ? {
         superResolutionEnabled: true,
         superResolutionAlgorithm: 'fsr1',
@@ -248,6 +248,7 @@ function createPlayerClient(
       brightness: displayOptions.brightness,
       contrast: displayOptions.contrast,
       saturation: displayOptions.saturation,
+      debanding: pipelineAllowsEffects && displayOptions.debanding === true,
       targetFps: render.initialTargetFps ?? 60,
       format: toRendererFormat(spec.render.videoFormat ?? undefined),
       ...srRenderer,
@@ -812,6 +813,7 @@ export function createBrowserRuntime(options: {
       processing: plan.sharpening.mode,
       processingMode: plan.sharpening.processingMode,
       sharpness: plan.sharpness,
+      debanding: plan.display.debanding,
       format: plan.display.format,
       sourceWidth: displayContext?.sourceWidth,
       sourceHeight: displayContext?.sourceHeight,

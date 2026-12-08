@@ -1,0 +1,17 @@
+{
+  "row": 385,
+  "outcomes": [
+    {
+      "fault": false,
+      "accepted": true,
+      "writes": 1,
+      "producerRowOversized": 0
+    },
+    {
+      "fault": true,
+      "accepted": false,
+      "writes": 0,
+      "producerRowOversized": 1
+    }
+  ]
+}

@@ -3,6 +3,22 @@ import { DecodedFrameObserver } from './decoded-frame-observer'
 
 afterEach(() => vi.restoreAllMocks())
 describe('decoded frame freshness', () => {
+  it('observes timestamp regressions and duplicates between snapshots while keeping frame delivery and generation ownership', () => {
+    let at = 0
+    vi.spyOn(performance, 'now').mockImplementation(() => ++at)
+    const observer = new DecodedFrameObserver()
+    const consume = vi.fn()
+    for (const timestamp of [100000, 116667, 100000, 133334, 133334, 150001])
+      observer.accept({ timestamp, duration: 16667, format: 'NV12', close: vi.fn() } as unknown as VideoFrame, consume)
+    expect(consume).toHaveBeenCalledTimes(6)
+    const order = observer.snapshot().timestampOrder!
+    expect(order).toMatchObject({ checked: 6, duplicates: 1, regressions: 1, maxRegressionUs: 16667, lastRegression: [3, 116667, 100000] })
+    order.lastRegression![2] = 0
+    expect(observer.snapshot().timestampOrder!.lastRegression![2]).toBe(100000)
+    expect(new DecodedFrameObserver().snapshot().timestampOrder).toEqual({ checked: 0, duplicates: 0, regressions: 0, lastRegression: undefined })
+    observer.dispose()
+  })
+
   it('selects this frame read peak independently from the previous frame ACK delay', () => {
     let at = 0
     vi.spyOn(performance, 'now').mockImplementation(() => at)

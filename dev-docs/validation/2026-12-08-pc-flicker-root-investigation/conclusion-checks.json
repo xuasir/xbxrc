@@ -1,0 +1,76 @@
+{
+  "scope": "Path-level diagnosis using archived Windows data, two app control-path probes and a pinned Chromium source audit",
+  "windowsArchives": {
+    "files": 6,
+    "rows": 2478,
+    "executionModes": {
+      "window-read-worker-render": 444
+    },
+    "decodedFormats": {
+      "NV12": 192,
+      "missing": 2
+    },
+    "screenPresentStates": {
+      "unavailable": 131
+    },
+    "nativeVideoHealthRows": 0,
+    "midstreamSwitchRows": 0,
+    "fallbackOutcomeSource": "user observation after the export"
+  },
+  "fallbackProbes": {
+    "passed": 2,
+    "assertions": [
+      "same PlayerClient and SDP call counts",
+      "same transport config and playback graph",
+      "same HTMLVideoElement and MediaStream",
+      "WebGL renderer retired after native video commits"
+    ]
+  },
+  "wryPinnedVersion": "0.54.2",
+  "wryWindowsHost": "CreateCoreWebView2Controller with HWND",
+  "chromiumRevision": "255110285a105ec6d1bef5def3b08fe15a53be89",
+  "chromiumDecoderSources": [
+    "d3d_video_decoder.cc",
+    "d3d_picture_buffer.cc",
+    "d3d_texture_wrapper.cc",
+    "d3d11_copying_texture_wrapper.cc",
+    "d3d_video_frame_mailbox_release_helper.cc"
+  ],
+  "publicIssues": {
+    "searchResults": [
+      {
+        "title": "[Problem/Bug]: Video in composition-hosted WebView2 shows two stale frames alternating after an MSE resolution change when HDR is enabled",
+        "html_url": "https://github.com/MicrosoftEdge/WebView2Feedback/issues/5723",
+        "state": "open"
+      },
+      {
+        "title": "Graphics corruption in all apps using WebView2",
+        "html_url": "https://github.com/MicrosoftEdge/WebView2Feedback/issues/2421",
+        "state": "closed"
+      }
+    ],
+    "issueBodyStatus": {
+      "5723": "curl: (56) The requested URL returned error: 403",
+      "2421": "curl: (56) The requested URL returned error: 403"
+    },
+    "decoderCommitHistoryStatus": {
+      "error": "curl: (56) The requested URL returned error: 403"
+    }
+  },
+  "bounds": "The exact WebView2 runtime, affected frame pixels and physical presentation were not captured.",
+  "cleanup": {
+    "removedDirectory": "/private/tmp/xbxrc-webview2-conclusion.Ab316N",
+    "removedWorkspaceProbes": [
+      "src/streaming/runtime/windows-fallback-proof.Ab316N.test.ts",
+      "src/player/app/media/windows-fallback-proof.Ab316N.test.ts"
+    ],
+    "filesRemoved": 10,
+    "releasedBytes": 216193,
+    "remainingTemporaryPaths": 0,
+    "freeDiskBytes": 29941760000
+  },
+  "validation": {
+    "links": "PASS",
+    "diff": "PASS"
+  }
+}

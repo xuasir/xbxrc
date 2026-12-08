@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// 串流页直接切换标准与最近自定义布局，低频读包沿同一个会话 controller。
+/// 串流页切换通用布局与最近使用的布局，共用会话 controller。
 struct StreamingTouchQuickSwitch: View {
   @ObservedObject var controller: StreamingTouchLayoutController
   let session: StreamInputSession
@@ -12,10 +12,6 @@ struct StreamingTouchQuickSwitch: View {
 
   private var nextSelection: TouchLayoutSelection? {
     controller.nextQuickSelection(preferences: settings.mobile, library: library)
-  }
-
-  private var isStandard: Bool {
-    controller.effectiveSelection(preferences: settings.mobile) == .standard
   }
 
   var body: some View {
@@ -53,14 +49,14 @@ struct StreamingTouchQuickSwitch: View {
         verbatim: nextSelection.map {
           appLocalizedFormat(
             "切换到 %@", locale: locale,
-            controller.displayName(for: $0, preferences: settings.mobile, library: library))
+            controller.displayName(for: $0, preferences: settings.mobile, library: library, locale: locale))
         } ?? appLocalizedString("暂无最近布局", locale: locale))
     )
     .accessibilityValue(
       Text(
         verbatim: controller.displayName(
           for: controller.effectiveSelection(preferences: settings.mobile),
-          preferences: settings.mobile, library: library))
+          preferences: settings.mobile, library: library, locale: locale))
     )
     .accessibilityIdentifier("stream-touch-quick-switch")
     .onDisappear {

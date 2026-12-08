@@ -95,6 +95,8 @@ struct TouchControlRuntime {
   private(set) var value = CGPoint.zero
   private(set) var toggled = false
 
+  var feedbackPosition: CGPoint? { primaryPointer.flatMap { pointers[$0] } }
+
   var isActive: Bool { !pointers.isEmpty || toggled || (socket.control.sticky && value.y > 0) }
   var hasExclusivePointer: Bool {
     ![.button, .arcadeButtons].contains(socket.control.kind) && primaryPointer != nil
@@ -176,9 +178,10 @@ struct TouchControlRuntime {
         lastMovementTimestamp = timestamp
         return
       }
+      let origin = socket.inputRegion == nil ? previous : (starts[pointerID] ?? previous)
       updateValue(
         position: position,
-        delta: .init(x: position.x - previous.x, y: position.y - previous.y))
+        delta: .init(x: position.x - origin.x, y: position.y - origin.y))
     }
   }
 
@@ -291,12 +294,16 @@ struct TouchControlRuntime {
         control.expand || halfUnit > socket.collisionRadius
         ? min(socket.collisionRadius, max(halfUnit, socket.collisionRadius - halfUnit))
         : halfUnit
-      let next =
-        control.relative
-        ? CGPoint(x: value.x + delta.x / radius, y: value.y - delta.y / radius)
-        : CGPoint(
+      let next: CGPoint
+      if socket.inputRegion != nil {
+        next = CGPoint(x: delta.x / halfUnit, y: -delta.y / halfUnit)
+      } else if control.relative {
+        next = CGPoint(x: value.x + delta.x / radius, y: value.y - delta.y / radius)
+      } else {
+        next = CGPoint(
           x: (position.x - socket.center.x) / radius,
           y: (socket.center.y - position.y) / radius)
+      }
       let constrained = CGPoint(
         x: control.hasHorizontalAxis ? next.x : 0,
         y: control.hasVerticalAxis ? next.y : 0)

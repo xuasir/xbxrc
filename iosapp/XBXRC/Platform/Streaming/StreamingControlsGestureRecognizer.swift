@@ -65,14 +65,19 @@ struct StreamingControlsGestureLayer: UIViewRepresentable {
         func gestureRecognizer(
             _ gestureRecognizer: UIGestureRecognizer, shouldReceive touch: UITouch
         ) -> Bool {
-            guard gestureRecognizer === blankTap else { return true }
-            guard onBlankTap != nil, bounds.contains(touch.location(in: self)) else {
+            let isBlankTap = gestureRecognizer === blankTap
+            if isBlankTap, onBlankTap == nil || !bounds.contains(touch.location(in: self)) {
                 return false
             }
-            // Surface 已按真实控件命中透传空白，命中它的触点继续交给虚拟手柄。
+            // 融合触点由游戏独占。标准布局继续允许双指菜单手势。
             var target = touch.view
             while let view = target {
-                if view is TouchLayoutSurfaceView || view is UIControl { return false }
+                if let surface = view as? TouchLayoutSurfaceView,
+                    isBlankTap || (surface.input.isFusion && surface.onMoveControl == nil)
+                {
+                    return false
+                }
+                if isBlankTap, view is UIControl { return false }
                 target = view.superview
             }
             return true

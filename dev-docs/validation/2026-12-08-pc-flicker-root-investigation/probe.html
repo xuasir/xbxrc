@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="zh"><meta charset="utf-8"><title>WebGL 帧内容验证</title>
+<style>body{font:15px system-ui;background:#111;color:#ddd;padding:24px}canvas{width:384px;height:216px;border:1px solid #777}pre{white-space:pre-wrap}button{padding:10px}</style>
+<h1>实际渲染核心帧内容验证</h1>
+<button id="start">运行帧内容检查</button>
+<button id="buffer">运行同帧缓冲故障对照</button>
+<div id="surfaces"></div><pre id="result">等待运行</pre>
+<script type="module">
+import { WebGLFrameProcessor } from '/src/player/infra/render/webgl-frame-processor.ts'
+import { RenderWorkerFrameSource } from '/src/player/infra/render/render-worker-frame-source.ts'
+import { readWebglDefaultFramebufferToPixels } from '/src/player/infra/render/webgl-frame-capture.ts'
+const width=256,height=144
+const config={enabled:true,pipelineType:'webgl2',mode:'webgl2',processing:'usm',processingMode:'quality',sharpness:0,targetFps:60,format:'Contain',brightness:100,contrast:100,saturation:100,renderOutputWidth:width,renderOutputHeight:height}
+const report={environment:{userAgent:navigator.userAgent,videoFrame:typeof VideoFrame,offscreen:typeof OffscreenCanvas},cases:[],errors:[]}
+const output=document.querySelector('#result')
+function color(sequence,x,y){return[(sequence*29+Math.floor(x/32)*53)%256,(sequence*47+Math.floor(y/24)*71)%256,(sequence*83)%256]}
+function frame(sequence, oldTopHalf) {
+  const pixels = new Uint8Array(width * height * 4)
+  for (let y = 0; y < height; y++) {
+    const pixelSequence = oldTopHalf !== undefined && y < height / 2 ? oldTopHalf : sequence
+    for (let x = 0; x < width; x++)
+      pixels.set([...color(pixelSequence, x, y), 255], (y * width + x) * 4)
+  }
+  return new VideoFrame(pixels, {
+    format: 'RGBA', codedWidth: width, codedHeight: height, timestamp: sequence * 16667,
+    colorSpace: { primaries: 'bt709', transfer: 'iec61966-2-1', matrix: 'rgb', fullRange: true },
+  })
+}
+function verify(image,sequence){let bad=0,maxError=0;for(let y=12;y<height;y+=24)for(let x=16;x<width;x+=32){const expected=color(sequence,x,y),i=(y*width+x)*4;for(let c=0;c<3;c++){const error=Math.abs(image.pixels[i+c]-expected[c]);maxError=Math.max(maxError,error);if(error>3)bad++}}return{bad,maxError}}
+function surface(){const canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;document.querySelector('#surfaces').append(canvas);return canvas}
+async function main(sharpness){const canvas=surface();const source=new RenderWorkerFrameSource(reason=>report.errors.push(reason));const processor=new WebGLFrameProcessor({canvas,source,sourceSize:()=>({width,height}),setStyle:style=>Object.assign(canvas.style,style),connected:()=>canvas.isConnected,remove:()=>canvas.remove(),requestCaptureDraw:callback=>requestAnimationFrame(callback),cancelCaptureDraw:id=>cancelAnimationFrame(id),capture:readWebglDefaultFramebufferToPixels});processor.configure({...config,sharpness});await processor.init();const result={mode:'main',sharpness,frames:0,badFrames:0,maxError:0,context:processor.snapshotContext()};try{for(let sequence=1;sequence<=32;sequence++){await new Promise(resolve=>setTimeout(resolve,17));source.deliver(frame(sequence),sequence,1);const image=await processor.captureRenderedFrame();const checked=verify(image,sequence);result.frames++;result.badFrames+=Number(checked.bad>0);result.maxError=Math.max(result.maxError,checked.maxError)}}finally{processor.destroy();source.dispose()}return result}
+async function worker(sharpness){const canvas=surface();const worker=new Worker(new URL('/src/player/infra/render/render-worker.ts',location.origin),{type:'module'});const channel=new MessageChannel();const scope={surfaceGeneration:1,videoGeneration:1,readerGeneration:1,linkEpoch:1};let requestId=0,readyResolve;const ready=new Promise(resolve=>readyResolve=resolve),captures=new Map(),acks=new Map();const result={mode:'worker',sharpness,frames:0,badFrames:0,maxError:0,context:null};worker.onmessage=event=>{const message=event.data;if(message.type==='ready'){result.context=message.snapshot.context;readyResolve()}if(message.type==='snapshot')worker.postMessage({type:'snapshotAck',scope});if(message.type==='captureResult'){let image=message.rgba;if(message.image){const c=new OffscreenCanvas(message.image.width,message.image.height);const ctx=c.getContext('2d');ctx.drawImage(message.image,0,0);image={width:c.width,height:c.height,pixels:ctx.getImageData(0,0,c.width,c.height).data};message.image.close()}captures.get(message.requestId)?.(image);captures.delete(message.requestId)}if(message.type==='failed')report.errors.push(message.reason)};channel.port2.onmessage=event=>{if(event.data.type==='ack'){acks.get(event.data.sequence)?.();acks.delete(event.data.sequence)}else if(event.data.type==='clock'){const now=performance.timeOrigin+performance.now();channel.port2.postMessage({type:'clock',scope,id:event.data.id,receivedAtEpochMs:now,sentAtEpochMs:now})}};channel.port2.start();const offscreen=canvas.transferControlToOffscreen();worker.postMessage({type:'init',scope,canvas:offscreen,port:channel.port1,config:{...config,sharpness},revision:1},[offscreen,channel.port1]);await ready;try{for(let sequence=1;sequence<=32;sequence++){await new Promise(resolve=>setTimeout(resolve,17));const ack=new Promise(resolve=>acks.set(sequence,resolve));const nextFrame=frame(sequence);channel.port2.postMessage({type:'frame',scope,frame:nextFrame,timing:{sequence,readStartedAtEpochMs:performance.timeOrigin+performance.now(),readFinishedAtEpochMs:performance.timeOrigin+performance.now(),sentAtEpochMs:performance.timeOrigin+performance.now(),readCount:sequence,sentCount:sequence,overwriteCount:0,ackCount:sequence-1}},[nextFrame]);await ack;const id=++requestId;const captured=new Promise(resolve=>captures.set(id,resolve));worker.postMessage({type:'capture',scope,requestId:id});const image=await captured;const checked=verify(image,sequence);result.frames++;result.badFrames+=Number(checked.bad>0);result.maxError=Math.max(result.maxError,checked.maxError)}}finally{worker.postMessage({type:'stop',scope});channel.port2.close();worker.terminate()}return result}
+document.querySelector('#start').onclick=async()=>{document.querySelector('#start').disabled=true;output.textContent='正在检查';try{for(const kind of ['main','worker'])for(const sharpness of [0,3]){report.cases.push(await(kind==='main'?main:worker)(sharpness));output.textContent=JSON.stringify(report,null,2)}report.status=report.errors.length||report.cases.some(x=>x.badFrames)?'FAIL':'PASS'}catch(error){report.status='ERROR';report.errors.push(String(error))}output.textContent=JSON.stringify(report,null,2)}
+
+function inspectBuffer({ pixels }, sequence) {
+  const result = { points: 0, currentPoints: 0, previousPoints: 0 }
+  for (let y = 12; y < height; y += 24) {
+    for (let x = 16; x < width; x += 32) {
+      const index = (y * width + x) * 4
+      const matches = expected => expected.every((channel, i) => Math.abs(pixels[index + i] - channel) <= 3)
+      result.points++
+      result.currentPoints += Number(matches(color(sequence, x, y)))
+      result.previousPoints += Number(matches(color(sequence - 1, x, y)))
+    }
+  }
+  return result
+}
+
+async function verifyBufferFaults() {
+  const result = { cases: [], errors: [], injectedUploads: 0 }
+  const canvas = surface()
+  const source = new RenderWorkerFrameSource(reason => result.errors.push(reason))
+  const getContext = canvas.getContext.bind(canvas)
+  let gl
+  canvas.getContext = (kind, options) => {
+    const context = getContext(kind, options)
+    if (kind === 'webgl2' && context && !gl) {
+      gl = context
+      const upload = gl.texImage2D.bind(gl)
+      gl.texImage2D = (...args) => {
+        if (args.at(-1) instanceof VideoFrame && args.at(-1).timestamp === 5 * 16667) {
+          result.injectedUploads++
+          // 独立探针故意提交非法尺寸，现有纹理应保留上一帧。
+          upload(gl.TEXTURE_2D, 0, gl.RGBA, -1, height, 0, gl.RGBA, gl.UNSIGNED_BYTE, null)
+          return
+        }
+        upload(...args)
+      }
+    }
+    return context
+  }
+  const processor = new WebGLFrameProcessor({
+    canvas, source, sourceSize: () => ({ width, height }),
+    setStyle: style => Object.assign(canvas.style, style),
+    connected: () => canvas.isConnected,
+    remove: () => canvas.remove(),
+    requestCaptureDraw: callback => requestAnimationFrame(callback),
+    cancelCaptureDraw: id => cancelAnimationFrame(id),
+    capture: readWebglDefaultFramebufferToPixels,
+  })
+  try {
+    processor.configure({ ...config, targetFps: 240, rendererRuntimeFailureNotifier: reason => result.errors.push(reason) })
+    await processor.init()
+    for (let sequence = 1; sequence <= 6; sequence++) {
+      await new Promise(resolve => setTimeout(resolve, 10))
+      const videoFrame = frame(sequence, sequence === 3 ? 2 : undefined)
+      const timestampUs = videoFrame.timestamp
+      const rawPixels = new Uint8Array(width * height * 4)
+      try {
+        await videoFrame.copyTo(rawPixels, { layout: [{ offset: 0, stride: width * 4 }] })
+      }
+      catch (error) {
+        videoFrame.close()
+        throw error
+      }
+      const before = inspectBuffer({ pixels: rawPixels }, sequence)
+      const rendered = processor.captureRenderedFrame()
+      source.deliver(videoFrame, sequence, 1)
+      const image = await rendered
+      if (!image || processor.captureFrameSequence !== sequence)
+        throw new Error('截图帧身份缺失')
+      const after = inspectBuffer(image, sequence)
+      const resources = processor.snapshotResources()
+      result.cases.push({
+        sequence, timestampUs, before, after,
+        realtimeDrawCount: resources.realtimeDrawCount,
+        submitFailureCount: resources.submitFailureCount,
+        textureUploads: resources.videoTextureFullUploads,
+        glError: sequence === 5 ? gl.getError() : undefined,
+      })
+    }
+    const stale = result.cases[4]
+    const expectedOldPoints = [0, 0, 24, 0, 48, 0]
+    result.status = result.errors.length === 0 && result.injectedUploads === 1 && stale.glError === gl.INVALID_VALUE
+      && result.cases.every((sample, i) => {
+        const oldOutput = expectedOldPoints[i]
+        const oldInput = i === 2 ? 24 : 0
+        return sample.before.previousPoints === oldInput && sample.before.currentPoints === 48 - oldInput
+          && sample.after.previousPoints === oldOutput && sample.after.currentPoints === 48 - oldOutput
+          && sample.realtimeDrawCount === i + 1 && sample.submitFailureCount === 0 && sample.textureUploads === i + 1
+      }) ? 'PASS' : 'FAIL'
+  }
+  finally {
+    processor.destroy()
+    source.dispose()
+  }
+  return result
+}
+
+document.querySelector('#buffer').onclick = async (event) => {
+  const button = event.currentTarget
+  button.disabled = true
+  output.textContent = '正在检查缓冲'
+  try { output.textContent = JSON.stringify(await verifyBufferFaults(), null, 2) }
+  catch (error) { output.textContent = JSON.stringify({ status: 'ERROR', error: String(error) }) }
+  finally { button.disabled = false }
+}
+</script></html>

@@ -37,6 +37,7 @@ export function normalizeRenderControls(config: {
       saturation: color(value?.saturation),
       contrast: color(value?.contrast),
       brightness: color(value?.brightness),
+      debanding: value?.debanding === true,
     },
   }
 }
@@ -76,6 +77,8 @@ export function renderControlsLabel(value: RenderControlsValue, t: (key: string)
   const parts: string[] = []
   if (value.superResolution)
     parts.push('SR')
+  if (value.displayOptions.debanding)
+    parts.push(t('setting.renderControls.debanding'))
   if (sharpeningChoice(value) !== 'off')
     parts.push(`${t('setting.renderControls.sharpening')}${t(`setting.renderControls.choices.${sharpeningChoice(value)}`)}`)
   const style = (Object.keys(COLOR_PRESETS) as ColorPreset[]).find(key => Object.entries(COLOR_PRESETS[key]).every(([name, number]) => value.displayOptions[name as keyof StreamingDisplayOptionsValue] === number))

@@ -1,0 +1,94 @@
+{
+  "schemaVersion": 3,
+  "traceRunId": "1796652933591-5512-1",
+  "sourceBuild": {
+    "buildFingerprint": {
+      "buildTimestampUnixMs": "1796633815673",
+      "cargoProfile": "release",
+      "edition": "browser",
+      "gitCommitShort": "14f8ad3a",
+      "sourceFingerprintSha256": "9544cfcca50e5050fbc2ce37eafb190c2fe0bb60373c6852a614aaac41471d37",
+      "workspaceDirty": true
+    }
+  },
+  "rowCount": 1162,
+  "fromMs": 1796652936662,
+  "toMs": 1796653243103,
+  "evidenceQuality": {
+    "cleanupObserved": false,
+    "diagnosticCost": {
+      "ackWaitMaxMs": 2209.5999999940395,
+      "batchSendCpuMaxMs": 2.6000000089406967,
+      "constructionCpuMaxMs": 1.7999999970197678,
+      "constructionCpuTotalMs": 267.4000001549721,
+      "scope": "cumulative producer lifetime; synchronous construction and RPC submission; ACK wait includes backend scheduling",
+      "submittedBytes": 1364213
+    },
+    "endedPlaybackSummaryObserved": false,
+    "healthRows": 126,
+    "lifecycleCoverage": "active",
+    "maxSampleGapMs": 1022.1,
+    "missingHealthSequences": 145,
+    "producerDrainDegraded": false,
+    "sampleCoverageRatio": 0.9041320986908423,
+    "sampleElapsedMs": 125790.8,
+    "scope": "exported rows; media coverage and persistence continuity measured separately",
+    "sessionState": "active",
+    "startObserved": true,
+    "status": "degraded",
+    "storageTruncated": false,
+    "validSampleMs": 113731.50000000001,
+    "writerLossObserved": false
+  },
+  "writer": {
+    "configurationDropped": 0,
+    "debugDropped": 0,
+    "essentialDropped": 0,
+    "files": [
+      {
+        "fileSequence": 1,
+        "firstSequence": 1,
+        "lastSequence": 1184,
+        "writtenBytes": 1939387
+      }
+    ],
+    "flushedSequence": 1184,
+    "ioDropped": 0,
+    "ioFailures": 0,
+    "keyDropped": 0,
+    "oversizedDropped": 0,
+    "peakPendingBytes": 32768,
+    "peakPendingRows": 10,
+    "pendingBytes": 0,
+    "pendingRows": 0,
+    "rawDropped": 0,
+    "sequence": 1184,
+    "writtenBytes": 1939387,
+    "writtenRows": 1184
+  },
+  "selection": {
+    "missingSourceSegments": 0,
+    "sequenceScope": "stream-session",
+    "session": {
+      "available": true,
+      "bytes": 1955280,
+      "count": 1,
+      "endedAtMs": 1796653243078,
+      "id": "1796652946662-1",
+      "kind": "session",
+      "rangeTruncated": false,
+      "segmentCount": 1,
+      "source": "stream",
+      "startObserved": true,
+      "startedAtMs": 1796652946662,
+      "state": "active",
+      "storageDroppedRows": 0,
+      "traceRunId": "1796652933591-5512-1"
+    }
+  },
+  "flushStatus": "flushed",
+  "rangeTruncated": false,
+  "exportBytesTruncated": false,
+  "originalZipSha256": "86f777ba4a18a0fa6631b797af3e12eb8e085f8a46956431cc98ca0d7717c526",
+  "originalTraceSha256": "1ece267cd9cac6efcf6cb643c1c7abbcd136afe5c04298503af333c83bafcb24"
+}

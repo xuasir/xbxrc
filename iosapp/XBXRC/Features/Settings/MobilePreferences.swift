@@ -134,8 +134,9 @@ struct MobilePreferences: Codable, Equatable, Sendable {
                 }.prefix(200).map { ($0.key, $0.value.normalized()) })
         value.touchLayoutTemplates = TouchLayoutTemplate.normalized(touchLayoutTemplates)
         value.touchLayoutID = UUID(uuidString: touchLayoutID)?.uuidString ?? touchLayoutID
-        // 旧测试目录身份继续回到标准布局，本地模板按有效身份恢复。
-        if !value.touchLayoutTemplates.contains(where: { $0.id == value.touchLayoutID }) {
+        // 保留独立内置身份；旧目录身份和无效模板仍回到标准布局。
+        if TouchLayoutBase(id: value.touchLayoutID) == nil,
+            !value.touchLayoutTemplates.contains(where: { $0.id == value.touchLayoutID }) {
             value.touchLayoutID = TouchLayoutTemplate.standardID
         }
         if let recent = TouchLayoutSelection.fromPersistentID(recentCustomTouchLayoutID) {

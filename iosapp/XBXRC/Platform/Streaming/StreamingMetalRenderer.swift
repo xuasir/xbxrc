@@ -70,6 +70,7 @@ struct StreamingDisplayConfiguration: Equatable, Sendable {
     let outputHeight: Int
     let superResolutionActive: Bool
     let sharpness: Int
+    var debandingActive = false
 }
 
 struct StreamingDisplayHealthSnapshot: Equatable, Sendable {
@@ -109,6 +110,8 @@ struct StreamingDisplayHealthSnapshot: Equatable, Sendable {
     var resourceCounters = StreamingRenderResourceCounters()
     var firstDisplayedAtMs: Double? = nil
     var lastDisplayedFrameID: UInt64? = nil
+    var generatedDrawablePresentCount: Int64 = 0
+    var frameInterpolation: StreamingFrameInterpolationTrace.Snapshot?
 
     var displayedCount: Int64 {
         presentationTimestampSource == "drawablePresented" ? drawablePresentCount : presentCount
@@ -132,7 +135,7 @@ struct StreamingDisplayHealthSnapshot: Equatable, Sendable {
     )
 
     func tracePayload() -> [String: IOSRuntimeTraceValue] {
-        [
+        var payload: [String: IOSRuntimeTraceValue] = [
             "renderEpoch": .integer(Int64(clamping: renderEpoch)),
             "surfaceRevision": .integer(Int64(clamping: surfaceRevision)),
             "presentationTimestampSource": .string(presentationTimestampSource),
@@ -162,6 +165,8 @@ struct StreamingDisplayHealthSnapshot: Equatable, Sendable {
             "latencyWindowEndMonotonicMs": latencyWindowEndMs.map(IOSRuntimeTraceValue.double)
                 ?? .null,
             "drawablePresentCount": .integer(drawablePresentCount),
+            "generatedDrawablePresentCount": .integer(generatedDrawablePresentCount),
+            "debandingActive": .bool(configuration?.debandingActive ?? false),
             "lastDrawablePresentAtMs": lastDrawablePresentAtMs.map(IOSRuntimeTraceValue.double)
                 ?? .null,
             "drawableTimestampSource": .string("drawablePresentedTime"),
@@ -178,6 +183,10 @@ struct StreamingDisplayHealthSnapshot: Equatable, Sendable {
             "drawableWindowEndMonotonicMs": drawableWindowEndMs.map(IOSRuntimeTraceValue.double)
                 ?? .null,
         ]
+        if let frameInterpolation {
+            payload["frameInterpolation"] = .object(frameInterpolation.tracePayload())
+        }
+        return payload
     }
 }
 
@@ -474,6 +483,8 @@ final class StreamingLatestFrameMailbox: @unchecked Sendable {
         return hasPending
     }
 
+    func pendingFrameIdentifier() -> UInt64? { lock.withLock { latestCandidate?.identifier } }
+
     func clearCandidates(resetCounters: Bool = false) {
         lock.withLock {
             latestCandidate = nil
@@ -544,6 +555,8 @@ final class StreamingDisplayTelemetry: Sendable {
     private nonisolated(unsafe) var drawableFrameInterval = StreamingFrameIntervalEstimator()
     private nonisolated(unsafe) var firstDisplayedAtMs: Double?
     private nonisolated(unsafe) var lastDisplayedFrameID: UInt64?
+    private nonisolated(unsafe) var generatedDrawablePresentCount: Int64 = 0
+    private nonisolated(unsafe) var frameInterpolationTrace: StreamingFrameInterpolationTrace?
 
     @discardableResult
     func reset(preservePeerCounters: Bool = false) -> StreamingDisplayHealthSnapshot {
@@ -572,6 +585,8 @@ final class StreamingDisplayTelemetry: Sendable {
         drawableFrameInterval = .init()
         firstDisplayedAtMs = nil
         lastDisplayedFrameID = nil
+        generatedDrawablePresentCount = 0
+        frameInterpolationTrace = nil
         acquireAtMs = nil
         let result = makeSnapshotLocked()
         lock.unlock()
@@ -665,6 +680,25 @@ final class StreamingDisplayTelemetry: Sendable {
         return makeSnapshotLocked()
     }
 
+    func lastRealDrawablePresentation() -> (id: UInt64, atMs: Double)? {
+        lock.withLock {
+            guard let lastDisplayedFrameID, let lastDrawablePresentAtMs else { return nil }
+            return (lastDisplayedFrameID, lastDrawablePresentAtMs)
+        }
+    }
+
+    func recordFrameInterpolation(
+        _ event: StreamingFrameInterpolationTrace.Event, scope: StreamExecutionScope
+    ) {
+        lock.withLock {
+            guard active, scopeEpoch == scope.renderEpoch, surfaceRevision == scope.surfaceRevision
+            else { return }
+            if frameInterpolationTrace == nil { frameInterpolationTrace = .init() }
+            frameInterpolationTrace?.record(event)
+            if case .presented = event { generatedDrawablePresentCount += 1 }
+        }
+    }
+
     func cancelSubmit(identifier: UInt64) {
         lock.lock()
         pendingSubmissionAtMilliseconds.removeValue(forKey: identifier)
@@ -715,7 +749,9 @@ final class StreamingDisplayTelemetry: Sendable {
             drawableAcquireStartedAtMs: acquireAtMs,
             oldestInflightAtMs: pendingSubmissionAtMilliseconds.values.min(),
             resourceCounters: resourceCounters,
-            firstDisplayedAtMs: firstDisplayedAtMs, lastDisplayedFrameID: lastDisplayedFrameID
+            firstDisplayedAtMs: firstDisplayedAtMs, lastDisplayedFrameID: lastDisplayedFrameID,
+            generatedDrawablePresentCount: generatedDrawablePresentCount,
+            frameInterpolation: frameInterpolationTrace?.snapshot
         )
     }
 
@@ -731,6 +767,9 @@ final class StreamingDisplayTelemetry: Sendable {
         epoch: UInt64, surfaceRevision: UInt64, active: Bool, surfaceReady: Bool
     ) {
         lock.withLock {
+            if scopeEpoch != epoch || self.surfaceRevision != surfaceRevision || !active {
+                frameInterpolationTrace = nil
+            }
             scopeEpoch = epoch
             self.surfaceRevision = surfaceRevision
             self.active = active
@@ -755,22 +794,30 @@ final class StreamingDisplayTelemetry: Sendable {
 
     /// 只由 utility DiagnosticsActor 以 1Hz 重算分位数，排序在短锁外完成。
     func snapshot(at now: Double) -> StreamingDisplayHealthSnapshot {
-        let batch:
-            (epoch: UInt64, gpu: [StreamingLatencySample], drawable: [StreamingLatencySample])? =
-                lock.withLock {
-                    guard now - lastPercentileAtMs >= 1_000 || lastPercentileAtMs == 0 else {
-                        return nil
-                    }
-                    lastPercentileAtMs = now
-                    return (scopeEpoch, submitToPresentSamples.values(), drawableSamples.values())
-                }
+        let batch: (
+            epoch: UInt64, surface: UInt64, gpu: [StreamingLatencySample],
+            drawable: [StreamingLatencySample], interpolation: [StreamingFrameInterpolationTrace.Stage: [Double]]?
+        )? = lock.withLock {
+            guard now - lastPercentileAtMs >= 1_000 || lastPercentileAtMs == 0 else { return nil }
+            lastPercentileAtMs = now
+            return (
+                scopeEpoch, surfaceRevision, submitToPresentSamples.values(), drawableSamples.values(),
+                frameInterpolationTrace?.timingSamples()
+            )
+        }
         if let batch {
             let gpu = batch.gpu.map(\.ms).sorted()
             let drawable = batch.drawable.map(\.ms).sorted()
+            let interpolation = batch.interpolation?.compactMapValues {
+                StreamingFrameInterpolationTrace.Timing($0)
+            }
             lock.withLock {
                 if scopeEpoch == batch.epoch {
                     gpuPercentiles = gpu
                     drawablePercentiles = drawable
+                    if surfaceRevision == batch.surface, let interpolation {
+                        frameInterpolationTrace?.snapshot.timings = interpolation
+                    }
                 }
             }
         }
@@ -792,9 +839,12 @@ struct StreamingVertexUniforms: Sendable {
 }
 
 struct StreamingFragmentUniforms: Sendable {
+    static let smoothBanding: UInt32 = 1 << 0
+    static let ditherOutput: UInt32 = 1 << 1
+
     var colorMatrix: simd_float3x3
     var colorOffset: SIMD3<Float>
-    var padding: Float = 0
+    var pictureFlags: UInt32 = 0
     var effects = SIMD4<Float>(1, 1, 1, 0)
 }
 

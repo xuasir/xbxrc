@@ -68,6 +68,14 @@
       "recovery": {
         "decoderImplementation": "private[D3D11VideoDecoder] device secret",
         "nativeRecoveryGate": "unsupported"
+      },
+      "trace": {
+        "zeroCounterMask": 514,
+        "producerRowOversized": 2,
+        "backend": {
+          "zeroCounterMask": 21,
+          "ioFailures": 1
+        }
       }
     },
     "expected": {
@@ -131,6 +139,14 @@
       "recovery": {
         "decoderImplementation": "D3D11VideoDecoder",
         "nativeRecoveryGate": "unsupported"
+      },
+      "trace": {
+        "zeroCounterMask": 514,
+        "producerRowOversized": 2,
+        "backend": {
+          "zeroCounterMask": 21,
+          "ioFailures": 1
+        }
       }
     }
   },
@@ -302,6 +318,15 @@
       "sampleAgeMs": 0,
       "sampleId": "2:3",
       "decodedSupply": {
+        "readerGeneration": 4,
+        "timestampOrder": {
+          "checked": 56,
+          "duplicates": 0,
+          "regressions": 1,
+          "maxRegressionUs": 16667,
+          "lastRegression": [22, 116667, 100000],
+          "url": "https://private.example/token=secret"
+        },
         "read": 60,
         "sent": 56,
         "overwrites": 4,
@@ -342,6 +367,14 @@
       "sampleAgeMs": 0,
       "sampleId": "2:3",
       "decodedSupply": {
+        "readerGeneration": 4,
+        "timestampOrder": {
+          "checked": 56,
+          "duplicates": 0,
+          "regressions": 1,
+          "maxRegressionUs": 16667,
+          "lastRegression": [22, 116667, 100000]
+        },
         "read": 60,
         "sent": 56,
         "overwrites": 4,

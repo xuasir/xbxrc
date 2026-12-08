@@ -15,6 +15,7 @@ pub fn compile_render(config: &Config) -> RenderPlan {
             saturation: config.render.display_options.saturation,
             contrast: config.render.display_options.contrast,
             brightness: config.render.display_options.brightness,
+            debanding: config.render.display_options.debanding,
         },
         pipeline_preference: config.render.pipeline_preference,
         super_resolution_preference: config.render.super_resolution_preference,

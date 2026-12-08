@@ -1,0 +1,69 @@
+{
+  "verification": "PASS",
+  "traceRows": 1162,
+  "healthRows": 126,
+  "lastHealthSequence": 271,
+  "missingHealthSequences": 145,
+  "producerRowOversized": 145,
+  "sourceAndArchiveHash": "PASS",
+  "evidenceAnchors": "PASS",
+  "supplySequenceRegressions": 0,
+  "sourceCodeChanges": 0,
+  "processes": "All task extraction, report, analysis and Node probe commands completed; build/test/export subprocesses created: 0",
+  "cleanup": {
+    "directory": "/private/tmp/xbxrc-flicker-1796653237477-9bu1o1pv",
+    "createdFiles": [
+      {
+        "path": "/private/tmp/xbxrc-flicker-1796653237477-9bu1o1pv/health-budget-probe.json",
+        "bytes": 522
+      },
+      {
+        "path": "/private/tmp/xbxrc-flicker-1796653237477-9bu1o1pv/summary.md",
+        "bytes": 433
+      },
+      {
+        "path": "/private/tmp/xbxrc-flicker-1796653237477-9bu1o1pv/runtime-trace.jsonl",
+        "bytes": 1914905
+      },
+      {
+        "path": "/private/tmp/xbxrc-flicker-1796653237477-9bu1o1pv/production-health.json",
+        "bytes": 23824
+      },
+      {
+        "path": "/private/tmp/xbxrc-flicker-1796653237477-9bu1o1pv/manifest.json",
+        "bytes": 5487
+      },
+      {
+        "path": "/private/tmp/xbxrc-flicker-1796653237477-9bu1o1pv/config-snapshot.json",
+        "bytes": 321
+      },
+      {
+        "path": "/private/tmp/xbxrc-flicker-1796653237477-9bu1o1pv/source-fingerprint.json",
+        "bytes": 235
+      },
+      {
+        "path": "/private/tmp/xbxrc-flicker-1796653237477-9bu1o1pv/trace-summary.json",
+        "bytes": 16390
+      }
+    ],
+    "logicalBytesRemoved": 1962117,
+    "pathAbsent": true,
+    "freeBytesBefore": 31825920000,
+    "freeBytesAfter": 31825920000,
+    "retained": [
+      "Downloads original ZIP",
+      "repository compressed trace and final evidence",
+      "analysis and budget probe reproduction scripts"
+    ]
+  },
+  "links": "PASS",
+  "gitDiffCheck": "PASS",
+  "highFrequencyFollowup": {
+    "historyAssertions": "PASS",
+    "links": "PASS",
+    "diff": "PASS",
+    "businessSourceChanges": 0,
+    "newTemporaryFiles": 0,
+    "newBuildOrTestProcesses": 0
+  }
+}

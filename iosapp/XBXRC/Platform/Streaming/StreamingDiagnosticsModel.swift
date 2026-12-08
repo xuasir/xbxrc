@@ -244,7 +244,9 @@ struct StreamingDiagnosticsModel {
                     "\(integer(display?.mailboxOverwriteCount)) / \(integer(display.map { $0.dropCountByReason.values.reduce(0, +) }))"
                 ),
                 row("presentDelta", "呈现帧增量", integer(display?.displayedFrameDelta)),
-            ]
+            ] + (picture.frameInterpolation
+                ? [row("generatedFrames", "合成帧呈现", integer(display?.generatedDrawablePresentCount))]
+                : [])
         case .recovery:
             result = [
                 row("presentationMilestone", "呈现阶段", state.traceCode),

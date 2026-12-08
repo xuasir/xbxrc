@@ -40,6 +40,7 @@ struct MobilePictureSettingsView: View {
     var onRestoreDefault: (() -> Void)? = nil
     var showsBack = true
     var body: some View {
+        let supportsFrameInterpolation = StreamingFrameInterpolator.isSupported
         AppSettingsForm {
             Section {
                 if let videoContentMode {
@@ -63,6 +64,15 @@ struct MobilePictureSettingsView: View {
                     .appSettingsHint(
                         supportsSuperResolution ? "放大时增强清晰度" : "当前设备使用标准画面缩放。",
                         identifier: "picture-enhancement")
+                AppSettingsToggle("去色带", isOn: $picture.debanding)
+                    .appSettingsHint("减轻暗部与渐变中的色阶条带。", identifier: "picture-debanding")
+                AppSettingsToggle("帧生成（实验）", isOn: $picture.frameInterpolation)
+                    .disabled(!supportsFrameInterpolation)
+                    .appSettingsHint(
+                        supportsFrameInterpolation
+                            ? "为稳定的约 30 FPS 串流补帧，可能增加显示延迟。"
+                            : "当前设备使用串流原帧率。",
+                        identifier: "picture-frame-interpolation")
                 AppSettingsPicker(
                     "锐化", selection: $picture.sharpness,
                     selectedTitle: picture.sharpness == 0

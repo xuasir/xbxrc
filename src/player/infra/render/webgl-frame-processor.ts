@@ -51,6 +51,7 @@ interface StreamPlayerOptions {
   processingMode: 'quality' | 'performance'
   targetFps: number
   sharpness: number
+  debanding: boolean
   saturation: number
   contrast: number
   brightness: number
@@ -72,6 +73,7 @@ abstract class BaseCanvasVideoProcessor<CaptureFrame> {
     processingMode: 'quality',
     targetFps: 60,
     sharpness: 0,
+    debanding: false,
     brightness: 100,
     contrast: 100,
     saturation: 100,
@@ -281,6 +283,36 @@ export function resolveShaderPreset(
   }
 }
 
+const DEBANDING_GLSL = `
+uniform bool debanding;
+
+vec3 smoothBanding(highp sampler2D sourceImage, vec2 uv, vec2 texelSize, vec3 center, vec3 processed) {
+  vec2 radius = 2.0 * texelSize;
+  vec3 left = texture(sourceImage, uv - vec2(radius.x, 0.0)).rgb;
+  vec3 right = texture(sourceImage, uv + vec2(radius.x, 0.0)).rgb;
+  vec3 top = texture(sourceImage, uv + vec2(0.0, radius.y)).rgb;
+  vec3 bottom = texture(sourceImage, uv - vec2(0.0, radius.y)).rgb;
+  vec3 lo = min(center, min(min(left, right), min(top, bottom)));
+  vec3 hi = max(center, max(max(left, right), max(top, bottom)));
+  vec3 range = hi - lo;
+  float localContrast = max(range.r, max(range.g, range.b));
+  float weight = 0.8 * (1.0 - smoothstep(1.0 / 255.0, 3.0 / 255.0, localContrast));
+  return mix(processed, (left + right + top + bottom) * 0.25, weight);
+}
+
+vec3 ditherOutput(vec3 color) {
+  if (!debanding)
+    return color;
+  // 固定在输出像素上的半级量化抖动，避免逐帧改变噪声。
+  highp uvec2 pixel = uvec2(gl_FragCoord.xy);
+  highp uint noise = (pixel.x * 0x1f123bb5u) ^ (pixel.y * 0x05491333u);
+  noise ^= noise >> 16;
+  noise *= 0x7feb352du;
+  noise ^= noise >> 15;
+  return clamp(color + (float(noise & 1023u) / 1023.0 - 0.5) / 255.0, 0.0, 1.0);
+}
+`
+
 export class WebGLFrameProcessor<CaptureFrame> extends BaseCanvasVideoProcessor<CaptureFrame> {
   private gl: WebGL2RenderingContext | null = null
   private contextEpoch = 0
@@ -321,15 +353,18 @@ export class WebGLFrameProcessor<CaptureFrame> extends BaseCanvasVideoProcessor<
   private sourceResolutionUniform: WebGLUniformLocation | null = null
   private filterIdUniform: WebGLUniformLocation | null = null
   private applyColorUniform: WebGLUniformLocation | null = null
+  private debandingUniform: WebGLUniformLocation | null = null
   private sharpenFactorUniform: WebGLUniformLocation | null = null
   private brightnessUniform: WebGLUniformLocation | null = null
   private contrastUniform: WebGLUniformLocation | null = null
   private saturationUniform: WebGLUniformLocation | null = null
   private presentOutputResolutionUniform: WebGLUniformLocation | null = null
+  private presentSourceTexelSizeUniform: WebGLUniformLocation | null = null
   private presentBrightnessUniform: WebGLUniformLocation | null = null
   private presentContrastUniform: WebGLUniformLocation | null = null
   private presentSaturationUniform: WebGLUniformLocation | null = null
   private presentApplyColorUniform: WebGLUniformLocation | null = null
+  private presentDebandingUniform: WebGLUniformLocation | null = null
   private readonly frameCaptures = new FrameCaptureQueue<CaptureFrame>()
   private captureRafId?: number
   private captureReadbackAbort?: AbortController
@@ -373,7 +408,16 @@ export class WebGLFrameProcessor<CaptureFrame> extends BaseCanvasVideoProcessor<
     this.applyRendererPresentationConfig(config)
     this.setDisplayFormat(config.format)
     const preset = resolveShaderPreset(config)
-    this.updateOptions({ targetFps: config.targetFps, sharpness: preset.sharpenFactor, brightness: config.brightness, contrast: config.contrast, saturation: config.saturation, processing: preset.processing, processingMode: preset.processingMode }, true)
+    this.updateOptions({
+      targetFps: config.targetFps,
+      sharpness: preset.sharpenFactor,
+      debanding: config.debanding === true,
+      brightness: config.brightness,
+      contrast: config.contrast,
+      saturation: config.saturation,
+      processing: preset.processing,
+      processingMode: preset.processingMode,
+    }, true)
   }
 
   private readonly onContextLost = (event: Event): void => {
@@ -449,7 +493,8 @@ export class WebGLFrameProcessor<CaptureFrame> extends BaseCanvasVideoProcessor<
       antialias: false,
       alpha: false,
       depth: false,
-      desynchronized: true,
+      // 整帧视频使用普通合成交接，避开 Windows 允许撕裂的低延迟 swap chain。
+      desynchronized: false,
       preserveDrawingBuffer: false,
       stencil: false,
       powerPreference: 'high-performance',
@@ -493,6 +538,7 @@ uniform float sharpenFactor;
 uniform float brightness;
 uniform float contrast;
 uniform float saturation;
+${DEBANDING_GLSL}
 const vec3 LUMINOSITY_FACTOR = vec3(0.299, 0.587, 0.114);
 const float CAS_EDGE_WEIGHT = ${CAS_EDGE_WEIGHT.toFixed(4)};
 const float CAS_GAIN_MAX = ${CAS_GAIN_MAX.toFixed(4)};
@@ -578,16 +624,20 @@ vec3 casBoost(vec2 uv, vec3 center) {
 out vec4 fragColor;
 void main() {
   vec2 uv = gl_FragCoord.xy / outputResolution.xy;
-  vec3 color = texture(data, uv).rgb;
+  vec3 center = texture(data, uv).rgb;
+  vec3 color = center;
   if (sharpenFactor > 0.0) {
     color = filterId == 1 ? usmBoost(uv, color) : casBoost(uv, color);
+  }
+  if (debanding) {
+    color = smoothBanding(data, uv, sourceTexelSize, center, color);
   }
   if (applyColor) {
     color = mix(vec3(dot(color, LUMINOSITY_FACTOR)), color, saturation / 100.0);
     color = (contrast / 100.0) * (color - 0.5) + 0.5;
     color = (brightness / 100.0) * color;
   }
-  fragColor = vec4(color, 1.0);
+  fragColor = vec4(ditherOutput(color), 1.0);
 }`)
     gl.compileShader(fShader)
     if (!gl.getShaderParameter(fShader, gl.COMPILE_STATUS)) {
@@ -608,6 +658,7 @@ void main() {
     this.sourceResolutionUniform = gl.getUniformLocation(program, 'sourceResolution')
     this.filterIdUniform = gl.getUniformLocation(program, 'filterId')
     this.applyColorUniform = gl.getUniformLocation(program, 'applyColor')
+    this.debandingUniform = gl.getUniformLocation(program, 'debanding')
     this.sharpenFactorUniform = gl.getUniformLocation(program, 'sharpenFactor')
     this.brightnessUniform = gl.getUniformLocation(program, 'brightness')
     this.contrastUniform = gl.getUniformLocation(program, 'contrast')
@@ -639,7 +690,7 @@ void main() {
   private ensurePresentProgram(gl: WebGL2RenderingContext): void {
     if (this.presentProgram !== null)
       return
-    // 呈现 pass：只做升采样 + 色彩，锐化已经在源尺寸 FBO 上按 1:1 完成。
+    // 锐化在源尺寸完成，去色带在最终写入前读取原纹理判断局部色差。
     const vertex = createFullscreenVertexShader(gl)
     this.shaders.push(vertex)
     const presentShader = gl.createShader(gl.FRAGMENT_SHADER)!
@@ -647,22 +698,28 @@ void main() {
     gl.shaderSource(presentShader, `#version 300 es
 precision highp float;
 uniform highp sampler2D data;
+uniform highp sampler2D sourceVideo;
 uniform vec2 outputResolution;
+uniform vec2 sourceTexelSize;
 uniform float brightness;
 uniform float contrast;
 uniform float saturation;
 uniform bool applyColor;
+${DEBANDING_GLSL}
 const vec3 LUMINOSITY_FACTOR = vec3(0.299, 0.587, 0.114);
 out vec4 fragColor;
 void main() {
   vec2 uv = gl_FragCoord.xy / outputResolution.xy;
   vec3 color = texture(data, uv).rgb;
+  if (debanding) {
+    color = smoothBanding(sourceVideo, uv, sourceTexelSize, texture(sourceVideo, uv).rgb, color);
+  }
   if (applyColor) {
     color = mix(vec3(dot(color, LUMINOSITY_FACTOR)), color, saturation / 100.0);
     color = (contrast / 100.0) * (color - 0.5) + 0.5;
     color = (brightness / 100.0) * color;
   }
-  fragColor = vec4(color, 1.0);
+  fragColor = vec4(ditherOutput(color), 1.0);
 }`)
     gl.compileShader(presentShader)
     if (!gl.getShaderParameter(presentShader, gl.COMPILE_STATUS)) {
@@ -679,11 +736,14 @@ void main() {
     this.releaseLinkedShaders(gl, presentProgram)
     gl.useProgram(presentProgram)
     this.presentOutputResolutionUniform = gl.getUniformLocation(presentProgram, 'outputResolution')
+    this.presentSourceTexelSizeUniform = gl.getUniformLocation(presentProgram, 'sourceTexelSize')
     this.presentBrightnessUniform = gl.getUniformLocation(presentProgram, 'brightness')
     this.presentContrastUniform = gl.getUniformLocation(presentProgram, 'contrast')
     this.presentSaturationUniform = gl.getUniformLocation(presentProgram, 'saturation')
     this.presentApplyColorUniform = gl.getUniformLocation(presentProgram, 'applyColor')
+    this.presentDebandingUniform = gl.getUniformLocation(presentProgram, 'debanding')
     gl.uniform1i(gl.getUniformLocation(presentProgram, 'data'), 0)
+    gl.uniform1i(gl.getUniformLocation(presentProgram, 'sourceVideo'), 1)
   }
 
   protected refresh(): void {
@@ -699,6 +759,7 @@ void main() {
     if (previous && this.uniformSourceWidth === width && this.uniformSourceHeight === height
       && this.uniformOutputWidth === this.currentOutputWidth && this.uniformOutputHeight === this.currentOutputHeight
       && previous.processing === this.options.processing && previous.sharpness === this.options.sharpness
+      && previous.debanding === this.options.debanding
       && previous.brightness === this.options.brightness && previous.contrast === this.options.contrast && previous.saturation === this.options.saturation
       && sourcePass === this.uniformUsesSharpenTarget) {
       return
@@ -714,6 +775,7 @@ void main() {
     gl.uniform2f(this.sourceTexelSizeUniform, 1 / width, 1 / height)
     gl.uniform1i(this.filterIdUniform, this.toFilterId(this.options.processing))
     gl.uniform1i(this.applyColorUniform, !sourcePass && applyColor ? 1 : 0)
+    gl.uniform1i(this.debandingUniform, !sourcePass && this.options.debanding ? 1 : 0)
     gl.uniform1f(this.sharpenFactorUniform, this.options.sharpness)
     gl.uniform1f(this.brightnessUniform, this.options.brightness)
     gl.uniform1f(this.contrastUniform, this.options.contrast)
@@ -721,10 +783,12 @@ void main() {
     if (sourcePass && this.presentProgram) {
       gl.useProgram(this.presentProgram)
       gl.uniform2f(this.presentOutputResolutionUniform, this.currentOutputWidth, this.currentOutputHeight)
+      gl.uniform2f(this.presentSourceTexelSizeUniform, 1 / width, 1 / height)
       gl.uniform1f(this.presentBrightnessUniform, this.options.brightness)
       gl.uniform1f(this.presentContrastUniform, this.options.contrast)
       gl.uniform1f(this.presentSaturationUniform, this.options.saturation)
       gl.uniform1i(this.presentApplyColorUniform, applyColor ? 1 : 0)
+      gl.uniform1i(this.presentDebandingUniform, this.options.debanding ? 1 : 0)
     }
     this.uniformOptions = { ...this.options }
     this.uniformSourceWidth = width
@@ -929,6 +993,11 @@ void main() {
     gl.viewport(0, 0, this.currentOutputWidth, this.currentOutputHeight)
     gl.useProgram(this.presentProgram)
     gl.bindTexture(gl.TEXTURE_2D, this.sharpenTexture)
+    if (this.options.debanding) {
+      gl.activeTexture(gl.TEXTURE1)
+      gl.bindTexture(gl.TEXTURE_2D, this.videoTexture)
+      gl.activeTexture(gl.TEXTURE0)
+    }
     gl.drawArrays(gl.TRIANGLES, 0, 3)
 
     return true

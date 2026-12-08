@@ -55,6 +55,36 @@ final class SavedOfficialTouchLayoutTests: XCTestCase {
     XCTAssertEqual(controller.selection, .standard)
   }
 
+  func testFusionUsesSharedSelectionAndCloudLifecycle() async throws {
+    let (controller, _, library, _) = try await setup()
+    var preferences = MobilePreferences()
+    preferences.touchLayoutID = TouchLayoutBase.fusion.id
+    controller.beginSession(generation: 2, preferences: preferences, target: .home)
+    XCTAssertEqual(controller.effectiveSelection(preferences: preferences), .preset(.fusion))
+    XCTAssertTrue(controller.input.isFusion)
+    XCTAssertEqual(controller.configuration(preferences: preferences, orientation: .portrait).base, .fusion)
+
+    controller.beginSession(generation: 3, preferences: preferences, target: .cloud)
+    controller.setCloudGame(CloudLibraryGame(gameSummary: PCPageFixtures.games[0]), generation: 3)
+    let applied = await controller.select(.preset(.fusion), library: library, preferences: preferences)
+    XCTAssertTrue(applied)
+    XCTAssertTrue(controller.input.isFusion)
+    await controller.apply(.init(
+      kind: "patchstate", layoutId: nil, patchBase64: Data("[]".utf8).base64EncodedString()))
+    XCTAssertEqual(controller.selection, .preset(.fusion))
+    XCTAssertTrue(controller.input.isFusion)
+    XCTAssertNil(controller.loadError)
+    await controller.apply(.init(kind: "hide", layoutId: nil, patchBase64: nil))
+    XCTAssertTrue(controller.isGameHidden)
+
+    let standard = await controller.select(.standard, library: library, preferences: preferences)
+    XCTAssertTrue(standard)
+    XCTAssertFalse(controller.input.isFusion)
+    XCTAssertFalse(controller.isGameHidden)
+    XCTAssertEqual(controller.input.gamepad, .neutral)
+    XCTAssertEqual(controller.nextQuickSelection(preferences: preferences, library: library), .preset(.fusion))
+  }
+
   func testLateFavoriteRestoreCannotReplaceNewSession() async throws {
     let (controller, _, library, client) = try await setup()
     await client.blockLoad("second")
@@ -600,7 +630,7 @@ final class SavedOfficialTouchLayoutTests: XCTestCase {
       "left": [
         "inner": [
           [
-            "type": "joystick", "action": "leftThumb",
+            "type": "joystick", "action": "leftThumb", "actionThreshold": 0.5,
             "axis": ["input": "axisXY", "output": "leftJoystick"],
             "styles": [
               "default": [
@@ -879,7 +909,6 @@ final class SavedOfficialTouchLayoutTests: XCTestCase {
 
   func testSingleQuickSwitchCyclesRecentAndStandardAndCancelsPendingLoad() async throws {
     let (controller, _, library, client) = try await setup()
-    XCTAssertNil(controller.nextQuickSelection(preferences: .init(), library: library))
     let saved = await controller.select(.saved("first"), library: library, preferences: .init())
     XCTAssertTrue(saved)
     for _ in 0..<2 {

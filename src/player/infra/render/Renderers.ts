@@ -5,7 +5,6 @@ import type { WebGLFrameProcessor } from './webgl-frame-processor'
 import { observeRenderSurface } from './render-surface-observation'
 import { RenderWorkerHost } from './render-worker-host'
 import { captureVideoElementToCanvas } from './webgl-frame-capture'
-import { resolveShaderPreset } from './webgl-frame-processor'
 import { createMainWebGLProcessor } from './webgl-main-surface'
 
 export interface VideoRenderer {
@@ -138,18 +137,7 @@ export class WebGL2VideoRenderer implements VideoRenderer {
       }
     }
     this.player = createMainWebGLProcessor(video)
-    this.player.applyRendererPresentationConfig(this.config)
-    this.player.setDisplayFormat(this.config.format)
-    const preset = resolveShaderPreset(this.config)
-    this.player.updateOptions({
-      targetFps: this.config.targetFps,
-      sharpness: preset.sharpenFactor,
-      brightness: this.config.brightness,
-      contrast: this.config.contrast,
-      saturation: this.config.saturation,
-      processingMode: preset.processingMode,
-      processing: preset.processing,
-    })
+    this.player.configure(this.config)
     const player = this.player
     await player.init()
     if (this.player !== player)
@@ -161,18 +149,7 @@ export class WebGL2VideoRenderer implements VideoRenderer {
   update(config: Partial<RendererRuntimeConfig>): void {
     this.config = { ...this.config, ...config }
     this.workerHost?.update(config)
-    this.player?.applyRendererPresentationConfig(this.config)
-    this.player?.setDisplayFormat(this.config.format)
-    const preset = resolveShaderPreset(this.config)
-    this.player?.updateOptions({
-      targetFps: this.config.targetFps,
-      sharpness: preset.sharpenFactor,
-      brightness: this.config.brightness,
-      contrast: this.config.contrast,
-      saturation: this.config.saturation,
-      processing: preset.processing,
-      processingMode: preset.processingMode,
-    }, true)
+    this.player?.configure(this.config)
   }
 
   destroy(): void {

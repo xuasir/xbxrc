@@ -42,8 +42,11 @@ describe('production trace full-path budgets', () => {
     for (let i = 0; i < 256; i++) timer.record(0.5 + i / 256)
     const distribution = timer.snapshot()
     const timing = { duration: distribution, upload: distribution, submit: distribution, interval: distribution, receiveToSubmit: distribution, readToSubmit: distribution }
+    const lastRegression: [number, number, number] = [109000, 1790016667, 1790000000]
+    const timestampOrder = { checked: 108000, duplicates: 2, regressions: 1, maxRegressionUs: 16667, lastRegression }
     const decodedSupply = {
       schemaVersion: 1 as const,
+      readerGeneration: 3,
       clockDomain: 'performanceEpoch' as const,
       observedAtMs: 1800000,
       receivedMessages: 108000,
@@ -56,6 +59,7 @@ describe('production trace full-path budgets', () => {
       ackDeliveryStatus: 'uncertaintyClamped' as const,
       framePixelFormat: 'NV12' as const,
       frameTimestampUs: 1800000000,
+      timestampOrder,
       frameDurationUs: 16667,
       budgetQualification: { source: 'timestamp' as const, samples: 8, qualified: true },
       mediaAge: { state: 'relative' as const, lowerBoundMs: 200, catchup: true, observedAtMs: 1800000 },
@@ -111,6 +115,7 @@ describe('production trace full-path budgets', () => {
     const audioRows = rows.filter(row => row.event === 'audioPlaybackStateObserved')
     const decodedSupplyRows = rows.filter(row => row.event === 'decodedFrameSupplyObserved')
     expect(decodedSupplyRows).toHaveLength(900)
+    expect(decodedSupplyRows[0]?.payload).toMatchObject({ decodedSupply: { readerGeneration: 3, timestampOrder } })
     expect(rows.find(row => row.event === 'playbackObservationManifest' && (row.payload as any).peerGeneration === 1)?.payload).toMatchObject({ cadence: { healthMs: 1000, decodedSupplyMs: 2000 } })
     expect(audioRows).toHaveLength(600)
     expect(audioRows.find(row => (row.payload as any).bufferAction)?.payload).toMatchObject({ bufferAction: 'restore', bufferHintTargetMs: 4000.25, bufferHintPreviousTargetMs: 40, bufferRecoveryReason: 'audioObservationUnavailable', bufferAttemptCount: 3 })

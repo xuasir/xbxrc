@@ -331,11 +331,10 @@ pub(super) fn safe_configuration(configuration: &Value) -> Value {
     if let Some(display) = configuration["display_options"].as_object() {
         let display: serde_json::Map<String, Value> = display
             .iter()
-            .filter(|(key, value)| {
-                matches!(
-                    key.as_str(),
-                    "sharpness" | "saturation" | "contrast" | "brightness"
-                ) && value.is_number()
+            .filter(|(key, value)| match key.as_str() {
+                "sharpness" | "saturation" | "contrast" | "brightness" => value.is_number(),
+                "debanding" => value.is_boolean(),
+                _ => false,
             })
             .map(|(key, value)| (key.clone(), value.clone()))
             .collect();
@@ -745,9 +744,10 @@ mod tests {
     #[test]
     fn configuration_projects_only_numeric_and_boolean_product_values() {
         let safe = safe_configuration(
-            &json!({"resolution":1080,"server_credential":"secret","display_options":{"sharpness":1,"token":"secret"},"ipv6":true}),
+            &json!({"resolution":1080,"server_credential":"secret","display_options":{"sharpness":1,"debanding":true,"token":"secret"},"ipv6":true}),
         );
         assert_eq!(safe["resolution"], 1080);
+        assert_eq!(safe["display_options"]["debanding"], true);
         assert!(safe.get("server_credential").is_none());
         assert!(safe["display_options"].get("token").is_none());
     }

@@ -228,12 +228,17 @@ impl ConfigProvider for ConfigService {
                         .get("brightness")
                         .and_then(Value::as_i64)
                         .unwrap_or(100) as i16,
+                    debanding: display
+                        .get("debanding")
+                        .and_then(Value::as_bool)
+                        .unwrap_or(false),
                 })
                 .unwrap_or(StreamingDisplayOptionsValue {
                     sharpness: 0,
                     saturation: 100,
                     contrast: 100,
                     brightness: 100,
+                    debanding: false,
                 }),
             render_compatibility_mode: normalized
                 .get("render_compatibility_mode")

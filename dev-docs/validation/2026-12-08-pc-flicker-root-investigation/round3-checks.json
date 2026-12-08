@@ -1,0 +1,62 @@
+{
+  "archivedTrace": {
+    "rows": 1162,
+    "timestampSamples": 103,
+    "firstSampleSeq": 126,
+    "lastSampleSeq": 1148,
+    "sameReaderComparisons": 102,
+    "sampledTimestampRegressions": 0,
+    "sampledTimestampDuplicates": 0,
+    "sampledReadSequenceRegressions": 0,
+    "rendererGeneration": 1,
+    "readerGeneration": 1,
+    "executionSnapshots": 267,
+    "executionMode": "window-read-worker-render",
+    "renderEpoch": 1,
+    "rejectedFrames": 0,
+    "scanout": "unavailable"
+  },
+  "producerRegression": {
+    "sourceSeq": 385,
+    "producerLimitBytes": 3840,
+    "admittedCases": [
+      "archived-row",
+      "driver",
+      "overBudget",
+      "gpuCompletionDeadlineExceeded"
+    ],
+    "newOversizedRows": 0,
+    "syntheticMatureDecodedSupplyRows": 900
+  },
+  "validation": {
+    "frontend": {
+      "files": 7,
+      "passed": 147
+    },
+    "rustSharedTraceContract": {
+      "passed": 1
+    },
+    "lint": "PASS",
+    "typecheck": "PASS",
+    "localLinks": "PASS",
+    "diffCheck": "PASS"
+  },
+  "upstreamQualification": "Fixed Chromium source shows import and synchronization mechanisms. Device-specific decoder and dispatcher source lookups were unavailable during this round. The deployed WebView2 route and physical display are pending device evidence.",
+  "windowsComparison": {
+    "status": "pending",
+    "device": "AMD Z2 Extreme APU",
+    "sharedDesynchronizedRequest": false,
+    "choices": [
+      "auto",
+      "main"
+    ]
+  },
+  "temporaryCleanup": {
+    "removedPath": "/private/tmp/xbxrc-flicker-round3.4HvzrM",
+    "removedFiles": 3,
+    "releasedBytes": 19331869,
+    "pathAbsent": true,
+    "freeDiskBytes": 32645120000,
+    "retained": "archived trace, Chromium source references and hashes, three rounds of test evidence"
+  }
+}

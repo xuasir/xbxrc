@@ -50,7 +50,12 @@ enum SettingsSearchCatalog {
     .init(id: "keepAwake", title: "串流时保持屏幕常亮", route: .general, keywords: ["屏幕", "常亮", "休眠", "awake", "screen"]),
     .init(id: "resolution", title: "云游戏与主机分辨率", route: .streaming, keywords: ["分辨率", "720p", "1080p", "1440p", "resolution"]),
     .init(id: "preventDrop", title: "防止分辨率下降", route: .streaming, keywords: ["分辨率", "降档", "prevent", "drop"]),
-    .init(id: "picture", title: "画面比例与画面调节", route: .streaming, keywords: ["画面", "锐化", "超分辨率", "色彩", "亮度", "对比度", "saturation", "sharpness"]),
+    .init(
+        id: "picture", title: "画面比例与画面调节", route: .streaming,
+        keywords: [
+            "画面", "锐化", "超分辨率", "去色带", "帧生成", "插帧", "色彩", "亮度", "对比度",
+            "debanding", "frame generation", "frame interpolation", "saturation", "sharpness",
+        ]),
     .init(id: "startMuted", title: "以静音开始", route: .streaming, keywords: ["静音", "音频", "mute", "audio"]),
     .init(id: "perfOverlay", title: "紧凑性能显示", route: .streaming, keywords: ["性能", "帧率", "fps", "hud", "overlay"]),
     .init(id: "codecBitrate", title: "视频质量档位与码率上限", route: .streaming, keywords: ["码率", "编码", "bitrate", "codec", "mbps", "kbps"]),

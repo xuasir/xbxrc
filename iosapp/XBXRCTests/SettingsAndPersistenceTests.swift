@@ -174,7 +174,8 @@ final class SettingsAndPersistenceTests: XCTestCase {
                 forKey: MobilePreferences.persistenceKey)
 
             let store = AppSettingsStore(defaults: defaults)
-            XCTAssertEqual(store.mobile.touchLayoutID, "classic", layoutID)
+            let expected = layoutID == TouchLayoutBase.fusion.id ? layoutID : "classic"
+            XCTAssertEqual(store.mobile.touchLayoutID, expected, layoutID)
             XCTAssertEqual(store.mobile.touchControllerMode, .always)
             XCTAssertEqual(store.mobile.touchOpacity, 0.4)
             XCTAssertTrue(store.mobile.invertLeftY)
@@ -182,7 +183,7 @@ final class SettingsAndPersistenceTests: XCTestCase {
             store.mobile.touchLayoutID = layoutID
             store.mobile.touchOpacity = 0.5
             let restored = AppSettingsStore(defaults: defaults)
-            XCTAssertEqual(restored.mobile.touchLayoutID, "classic", layoutID)
+            XCTAssertEqual(restored.mobile.touchLayoutID, expected, layoutID)
             XCTAssertEqual(restored.mobile.touchControllerMode, .always)
             XCTAssertEqual(restored.mobile.touchOpacity, 0.5)
             XCTAssertTrue(restored.mobile.invertLeftY)
@@ -647,20 +648,30 @@ extension SettingsAndPersistenceTests {
         defer { defaults.removePersistentDomain(forName: suite) }
         let legacy = Data(
             """
-            {"schemaVersion":2,"catalogMarket":"JP","catalogLanguage":"ja-JP","cloudServerRegion":"JAPANEAST","videoFit":"fill","touchOpacity":0.8,"invertRightY":true,"vibrationIntensity":0.4}
+            {"schemaVersion":2,"catalogMarket":"JP","catalogLanguage":"ja-JP","cloudServerRegion":"JAPANEAST","videoFit":"fill","touchOpacity":0.8,"invertRightY":true,"vibrationIntensity":0.4,"picture":{"compatibilityMode":false,"superResolution":true,"sharpness":3,"saturation":110,"contrast":105,"brightness":95}}
             """.utf8)
         defaults.set(legacy, forKey: MobilePreferences.persistenceKey)
         let store = AppSettingsStore(defaults: defaults)
         XCTAssertEqual(store.mobile.catalogMarket, "JP")
         XCTAssertEqual(store.mobile.touchOpacity, 0.8)
         XCTAssertTrue(store.mobile.invertRightY)
-        XCTAssertEqual(store.mobile.picture, MobilePicturePreferences())
+        XCTAssertTrue(store.mobile.picture.superResolution)
+        XCTAssertEqual(store.mobile.picture.sharpness, 3)
+        XCTAssertEqual(store.mobile.picture.saturation, 110)
+        XCTAssertEqual(store.mobile.picture.contrast, 105)
+        XCTAssertEqual(store.mobile.picture.brightness, 95)
+        XCTAssertFalse(store.mobile.picture.debanding)
+        XCTAssertFalse(store.mobile.picture.frameInterpolation)
         XCTAssertEqual(store.mobile.appLanguage, .system)
         store.mobile.picture.apply(.soft)
+        store.mobile.picture.debanding = true
+        store.mobile.picture.frameInterpolation = true
         store.mobile.menuShortcut = .bumpers
         store.mobile.appLanguage = .english
         let restored = AppSettingsStore(defaults: defaults)
         XCTAssertEqual(restored.mobile.picture.colorPreset, .soft)
+        XCTAssertTrue(restored.mobile.picture.debanding)
+        XCTAssertTrue(restored.mobile.picture.frameInterpolation)
         XCTAssertEqual(restored.mobile.menuShortcut, .bumpers)
         XCTAssertEqual(restored.mobile.appLanguage, .english)
         XCTAssertEqual(restored.preferredGameLocale, "en-US")

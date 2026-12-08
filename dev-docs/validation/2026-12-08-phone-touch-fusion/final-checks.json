@@ -1,0 +1,14 @@
+{
+  "generatedAt": "2026-12-08T03:54:44.876Z",
+  "scope": "offline-browser-concept-only",
+  "total": 708,
+  "passed": 708,
+  "reports": [
+    {"viewport":{"width":457,"height":798},"viewportMethod":"connected browser window","total":177,"passed":177,"failures":[],"pageOverflow":false},
+    {"viewport":{"width":390,"height":798},"viewportMethod":"same-origin iframe/srcdoc; CSS viewport only","total":177,"passed":177,"failures":[],"pageOverflow":false},
+    {"viewport":{"width":320,"height":798},"viewportMethod":"same-origin iframe/srcdoc; CSS viewport only","total":177,"passed":177,"failures":[],"pageOverflow":false},
+    {"viewport":{"width":1160,"height":798},"viewportMethod":"same-origin iframe/srcdoc; CSS viewport only","total":177,"passed":177,"failures":[],"pageOverflow":false}
+  ],
+  "geometryPerViewport": {"configurations":12,"layouts":["fusion","standard"],"orientations":["landscape","portrait"],"visibility":["quiet","learn","visible"],"gameKeys":17,"commonKeys":14,"systemKeys":3,"minDesignHit":44,"overlaps":0,"emptyZoneDOMSamples":{"landscape":192,"portrait":88,"heldAction":"A"}},
+  "limitations": ["Synthetic PointerEvents, not real iPhone multitouch", "44 design units are not scaled iPhone 44pt targets", "CSS child viewports are not device emulation", "No real streaming, system gesture, grip or fatigue acceptance"]
+}

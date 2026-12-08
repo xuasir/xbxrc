@@ -123,6 +123,8 @@ final class TouchInputAccumulator {
 
   var needsTimeUpdate: Bool { runtimes.values.contains { $0.needsTimeUpdate } }
 
+  var isFusion: Bool { layout?.base == .fusion }
+
   func advance(at timestamp: TimeInterval) {
     guard timestamp.isFinite else { return }
     let startedAt = clock()
@@ -352,7 +354,7 @@ final class TouchInputAccumulator {
 
   private func move(_ id: Int, to point: CGPoint, timestamp: TimeInterval) {
     if let control = attachedControls[id], let runtime = runtimes[control] {
-      if runtime.socket.control.allowsRollover {
+      if !isFusion && runtime.socket.control.allowsRollover {
         let next = TouchLayoutGeometry.hitTest(point, sockets: sockets)
         if next?.id != control {
           if next == nil || next?.control.allowsRollover == true {
@@ -363,7 +365,7 @@ final class TouchInputAccumulator {
         }
       }
       runtimes[control]?.move(pointerID: id, position: point, timestamp: timestamp)
-    } else {
+    } else if !isFusion {
       attach(id, at: point, timestamp: timestamp)
     }
   }
@@ -403,10 +405,11 @@ final class TouchInputAccumulator {
     let content = TouchLayoutResolver.resolve(layout, activeLayers: activeLayers)
     sockets = TouchLayoutGeometry.sockets(
       content: content, size: size, insets: insets, compiledControls: layout.compiledControls)
-    if let configuration {
+    // 页面换基底时，几何跟随当前已加载的预设，等待对应配置到位。
+    let matchingConfiguration = configuration?.base == layout.base ? configuration : nil
+    if let effective = matchingConfiguration ?? (isFusion ? .init(base: layout.base) : nil) {
       sockets = TouchLayoutGeometry.configured(
-        sockets, size: size, insets: insets,
-        configuration: configuration)
+        sockets, size: size, insets: insets, configuration: effective)
     }
     var next: [String: TouchControlRuntime] = [:]
     for socket in sockets {

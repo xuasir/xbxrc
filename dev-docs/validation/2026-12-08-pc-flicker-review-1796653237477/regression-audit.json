@@ -1,0 +1,51 @@
+{
+  "baseline": "78c181d7",
+  "head": "14f8ad3a323f577fb4df5864b2fcfd1ba088276b",
+  "qualification": "当前同提交源码基线；部署包workspaceDirty=true且源码指纹不同；用户起始版本未知。源码历史支持排查顺序，实际花帧归因由实机对照验证。",
+  "userObservation": {
+    "symptom": "整幅画面像从另一帧跳到当前帧，全局随机分布的花屏或画面异常",
+    "compatibility": "ZIP导出之后开启渲染兜底，闪烁消失",
+    "evidenceScope": "用户实机观察；ZIP内全程WebGL2",
+    "frequency": "出现频率很高",
+    "comparison": "感觉此前频率较低",
+    "onset": "具体开始时间记不清"
+  },
+  "evidence": {
+    "desynchronizedAlreadyPresent": [
+      "38722d70:src/player/infra/render/Renderers.ts",
+      "d6cf6f6a:src/player/infra/render/webgl-frame-processor.ts"
+    ],
+    "texImageSteadyAlreadyPresent": "d6cf6f6a:src/player/infra/render/webgl-frame-processor.ts",
+    "workerGlMigration": "d6cf6f6a",
+    "burstPacerLatestCommit": "bd2dda9f",
+    "firstUploadInstrumentation": "7a12e7d7",
+    "stableCoreFiles": {
+      "src/player/infra/render/render-worker-frame-source.ts": {
+        "unchangedFromBase": true,
+        "baselineSha256": "03ceefaf1176331f26624623bfb2c87ab37717796d16d39bcf24b4f341baaed9",
+        "currentSha256": "03ceefaf1176331f26624623bfb2c87ab37717796d16d39bcf24b4f341baaed9"
+      },
+      "src/player/infra/render/gpu-completion-probe.ts": {
+        "unchangedFromBase": true,
+        "baselineSha256": "6e0e4c44fcbe79686c9b5ab20bad370311d5fe8c70132a78dfb4804648a49c24",
+        "currentSha256": "6e0e4c44fcbe79686c9b5ab20bad370311d5fe8c70132a78dfb4804648a49c24"
+      },
+      "src/player/infra/render/gpu-frame-timer.ts": {
+        "unchangedFromBase": true,
+        "baselineSha256": "b273cc1e93ca116b7bf408ddf8d6f1caf5fa9cd2b1ca8252d63abd99e04bdfd2",
+        "currentSha256": "b273cc1e93ca116b7bf408ddf8d6f1caf5fa9cd2b1ca8252d63abd99e04bdfd2"
+      }
+    },
+    "mainWebglControl": "RendererRuntimeConfig.renderExecution=main; RenderWorkerHost.canAttempt honors this control",
+    "burstDrops": 58,
+    "rendererSubmit": 15391,
+    "burstDropsPerSubmitRatio": 0.0037684360990189072,
+    "mediaAgeDrops": 0
+  },
+  "validation": {
+    "historyAssertions": "PASS",
+    "businessSourceChanges": 0,
+    "newTemporaryPaths": [],
+    "runtimeRenderingValidation": "PENDING_USER_DEVICE"
+  }
+}

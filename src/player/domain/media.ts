@@ -78,6 +78,13 @@ export interface DecodedFrameSupplyObservation {
   ackDeliveryStatus?: 'valid' | 'uncertaintyClamped' | 'uncalibrated' | 'invalid'
   framePixelFormat?: VideoPixelFormat | null
   frameTimestampUs?: number
+  timestampOrder?: {
+    checked: number
+    duplicates: number
+    regressions: number
+    maxRegressionUs?: number
+    lastRegression?: [sequence: number, previousTimestampUs: number, timestampUs: number]
+  }
   frameDurationUs?: number | null
   budgetQualification?: { source: 'timestamp' | 'duration' | 'unknown', samples: number, qualified: boolean }
   mediaAge?: { state: 'unknown' | 'warming' | 'relative', lowerBoundMs?: number, catchup?: boolean, timestampUs?: number, observedAtMs: number }
@@ -205,6 +212,7 @@ export function mergeRendererConfigWithAttachSpec(
     shaderPreset: attach.shaderPreset ?? config.shaderPreset,
     sharpness: attach.kind === 'video' ? 0 : config.sharpness,
     sharpenStrength: attach.kind === 'video' ? 0 : attach.sharpenStrength ?? config.sharpenStrength,
+    debanding: attach.kind !== 'video' && config.debanding === true,
     pipelineType,
     mode,
     superResolutionEnabled: attach.kind === 'webgl2_sr',
@@ -336,6 +344,7 @@ export interface RendererRuntimeConfig {
   renderFallbackReason?: RendererFallbackReason
   sharpness: number
   sharpenStrength?: number
+  debanding?: boolean
   /** clarity 预设仅映射本地锐化强度与算法，不代表 FSR 超分链路。 */
   shaderPreset?: 'clarityL0' | 'clarityL1' | 'clarityL2' | 'clarityL3'
   pipelineType: 'video' | 'webgl2' | 'auto'

@@ -212,6 +212,8 @@ pub struct StreamingDisplayOptionsValue {
     pub saturation: i16,
     pub contrast: i16,
     pub brightness: i16,
+    #[serde(default)]
+    pub debanding: bool,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
@@ -953,6 +955,7 @@ impl From<DomainRenderDisplayOptionsProjection> for StreamingDisplayOptionsValue
             saturation: options.saturation,
             contrast: options.contrast,
             brightness: options.brightness,
+            debanding: options.debanding,
         }
     }
 }

@@ -304,7 +304,27 @@ export class RenderWorkerRuntime {
         throw new Error('offscreenVideoFrameUnavailable')
       const canvas = new OffscreenCanvas(2, 2)
       processor = new WebGLFrameProcessor({ canvas, source, sourceSize: () => ({ width: 2, height: 2 }), setStyle: () => {}, connected: () => true, remove: () => {}, requestCaptureDraw: callback => this.requestCaptureDraw(callback), cancelCaptureDraw: value => this.cancelCaptureDraw(value), capture: readWebglDefaultFramebufferToPixels })
-      const config: RendererRuntimeConfig = { enabled: true, pipelineType: 'webgl2', processing: requested?.processing ?? 'usm', processingMode: requested?.processingMode ?? 'quality', sharpness: requested?.sharpness ?? 3, sharpenStrength: requested?.sharpenStrength, shaderPreset: requested?.shaderPreset, brightness: 100, contrast: 100, saturation: 100, targetFps: 60, mode: 'webgl2', format: 'Contain', renderOutputWidth: 4, renderOutputHeight: 4, superResolutionEnabled: requested?.superResolutionEnabled, superResolutionOutputWidth: 4, superResolutionOutputHeight: 4 }
+      const config: RendererRuntimeConfig = {
+        enabled: true,
+        pipelineType: 'webgl2',
+        processing: requested?.processing ?? 'usm',
+        processingMode: requested?.processingMode ?? 'quality',
+        sharpness: requested?.sharpness ?? 3,
+        sharpenStrength: requested?.sharpenStrength,
+        shaderPreset: requested?.shaderPreset,
+        debanding: requested?.debanding,
+        brightness: 100,
+        contrast: 100,
+        saturation: 100,
+        targetFps: 60,
+        mode: 'webgl2',
+        format: 'Contain',
+        renderOutputWidth: 4,
+        renderOutputHeight: 4,
+        superResolutionEnabled: requested?.superResolutionEnabled,
+        superResolutionOutputWidth: 4,
+        superResolutionOutputHeight: 4,
+      }
       processor.configure(config)
       await processor.init()
       const pixels = new Uint8Array(16)

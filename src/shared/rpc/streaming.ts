@@ -141,6 +141,7 @@ export interface StreamingDisplayOptionsValue {
   saturation: number
   contrast: number
   brightness: number
+  debanding?: boolean
 }
 
 export type StreamingRuntimeMode = 'webrtc-direct' | 'rust-owned'

@@ -114,9 +114,9 @@ struct StreamingControlsOverlay: View {
         ) { presentation in
             NavigationStack {
                 switch presentation.kind {
-                case .personal(let template, let appearance):
+                case .personal(let template, let appearance, let base):
                     TouchLayoutEditorView(
-                        template: template, appearance: appearance,
+                        template: template, appearance: appearance, base: base,
                         onApply: { id in
                             let applied = await store.touchLayout.select(
                                 .template(id), library: library, preferences: settings.mobile)
@@ -441,7 +441,8 @@ struct StreamingControlsOverlay: View {
                         template?.appearance
                             ?? .init(
                                 opacity: settings.mobile.touchOpacity,
-                                scale: settings.mobile.touchScale)))
+                                scale: settings.mobile.touchScale),
+                        template?.base ?? store.touchLayout.input.layout?.base ?? .standard))
             }
             guard !Task.isCancelled, store.isPresentingPlayer else { return }
             controls.present(.touchLayoutEditor)
@@ -613,7 +614,7 @@ private struct StreamingTraceShareItem: Identifiable {
 
 private struct StreamingTouchEditorPresentation: Identifiable {
     enum Kind {
-        case personal(TouchLayoutTemplate?, TouchLayoutAppearance)
+        case personal(TouchLayoutTemplate?, TouchLayoutAppearance, TouchLayoutBase)
         case saved(XboxSavedTouchLayout)
     }
     let id = UUID()

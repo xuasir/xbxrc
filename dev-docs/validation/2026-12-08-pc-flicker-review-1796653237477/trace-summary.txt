@@ -1,0 +1,122 @@
+file: /private/tmp/xbxrc-flicker-1796653237477-9bu1o1pv/runtime-trace.jsonl
+rows: 1162
+time_range_ms: 1796652946662 -> 1796653243078 (duration=296.416s)
+trace_profiles: production=1162
+trace_modes: production=1161, legacy=1
+dimensions: presentation=627, input=317, media_supply=104, lifecycle=53, frontend=31, core=16, network=14
+importance: key=1132, essential=30
+categories: snapshot=1020, event=96, state=45, decision=1
+domains: streaming-runtime-host=1113, streaming=43, data=3, trace=2, app=1
+sessions: session-1=850
+
+phase_anchors:
+  - none
+
+phase_windows:
+  - none
+
+long_gaps:
+  - gap=12.565s left=(seq=2 tsMs=1796652934097 state/app/runtimeBuildInfo summary={"buildFingerprint": {"buildTimestampUnixMs": "1796633815673", "cargoProfile": "release", "edition": "browser", "gitCommitShort": "14f8ad3a", "sourceFingerprintSha256": "9544cfcca5) right=(seq=1 tsMs=1796652946662 state/trace/fileOpened summary={"buildFingerprint": {"buildTimestampUnixMs": "1796633815673", "cargoProfile": "release", "edition": "browser", "gitCommitShort": "14f8ad3a", "sourceFingerprintSha256": "9544cfcca5)
+  - gap=9.266s left=(seq=24 tsMs=1796652958058 snapshot/streaming/sessionControlStateObserved summary=first) right=(seq=25 tsMs=1796652967324 snapshot/streaming/sessionControlStateObserved summary=changed)
+  - gap=7.911s left=(seq=13 tsMs=1796652947569 snapshot/streaming/configSnapshot summary={"config": {"audio_bitrate": 20, "display_options": {"brightness": 100, "contrast": 100, "saturation": 100, "sharpness": 0}, "enable_audio_control": false, "ipv6": true, "polling_r) right=(seq=15 tsMs=1796652955480 snapshot/streaming/contextSnapshot summary={"remotePlay": {"configurationResolved": false, "consoleAddrsCount": 0, "consoleStreamingEnabled": null, "remoteManagementEnabled": null}, "runtime": {"browserWebrtc": true, "prefe)
+  - gap=2.577s left=(seq=17 tsMs=1796652955481 decision/streaming/compiledPlan summary={"plan": {"input": {"keyboard": false, "maxTouchPoints": null, "microphoneOnPlay": false, "mouse": false, "owner": "browser", "pollingRateHz": 250, "preventResolutionDrops": false,) right=(seq=24 tsMs=1796652958058 snapshot/streaming/sessionControlStateObserved summary=first)
+  - gap=2.210s left=(seq=35 tsMs=1796652968610 state/streaming-runtime-host/traceProducerConfigurationObserved summary={"clientGeneration": 0, "clockDomain": "monotonic", "observedAtMs": 36517.29999999702, "productionContractVersion": 1, "profile": "production", "runtimeGeneration": 1, "source": "b) right=(seq=37 tsMs=1796652970820 state/streaming-runtime-host/audioPlaybackStateObserved summary={"audioGeneration": 0, "clientGeneration": 1, "clockDomain": "monotonic", "intentionallySilent": false, "observedAtMs": 36534.79999999702, "productionContractVersion": 1, "recovery)
+  - gap=1.013s left=(seq=833 tsMs=1796653158913 snapshot/streaming-runtime-host/inputExecutionObserved summary={"bufferedAmount": 0, "channelGeneration": 1, "clock": {"ageMs": 2964.39990234375, "offsetMs": -0.0499267578125, "probes": 39, "rejected": 1, "samples": 38, "state": "calibrated", ) right=(seq=834 tsMs=1796653159926 snapshot/streaming-runtime-host/renderExecutionObserved summary={"captureWaiters": 0, "clientGeneration": 1, "clockDomain": "monotonic", "execution": {"clock": {"ageMs": 1052.7998046875, "offsetMs": 0.050048828125, "probes": 44, "rejected": 4, )
+  - gap=1.011s left=(seq=210 tsMs=1796653000171 snapshot/streaming-runtime-host/inputExecutionObserved summary={"bufferedAmount": 0, "channelGeneration": 1, "clock": {"ageMs": 4323.89990234375, "offsetMs": -0.0001220703125, "probes": 7, "rejected": 1, "samples": 6, "state": "calibrated", "u) right=(seq=211 tsMs=1796653001182 snapshot/streaming-runtime-host/renderExecutionObserved summary={"captureWaiters": 0, "clientGeneration": 1, "clockDomain": "monotonic", "execution": {"clock": {"ageMs": 2392.800048828125, "offsetMs": -0.0499267578125, "probes": 12, "rejected":)
+  - gap=1.010s left=(seq=825 tsMs=1796653155878 snapshot/streaming-runtime-host/renderExecutionObserved summary={"captureWaiters": 0, "clientGeneration": 1, "clockDomain": "monotonic", "execution": {"clock": {"ageMs": 2017.5, "offsetMs": 0.050048828125, "probes": 43, "rejected": 4, "samples") right=(seq=826 tsMs=1796653156888 snapshot/streaming-runtime-host/renderExecutionObserved summary={"captureWaiters": 0, "clientGeneration": 1, "clockDomain": "monotonic", "execution": {"clock": {"ageMs": 3026.300048828125, "offsetMs": 0.050048828125, "probes": 43, "rejected": 4)
+  - gap=1.009s left=(seq=65 tsMs=1796652972645 snapshot/streaming-runtime-host/browserWebRtcSdpObserved summary={"clientGeneration": 1, "clockDomain": "monotonic", "h264Payloads": [{"packetizationMode": "1", "payloadType": "116", "profileLevelId": "4d002a", "rtcpFeedback": ["goog-remb", "tra) right=(seq=71 tsMs=1796652973654 state/streaming-runtime-host/audioPlaybackStateObserved summary={"audioGeneration": 1, "channelSource": "requested", "clientGeneration": 1, "clockDomain": "monotonic", "codecChannelCount": 2, "effectiveChannelCount": 2, "intentionallySilent": f)
+  - gap=1.002s left=(seq=816 tsMs=1796653152855 snapshot/streaming-runtime-host/renderExecutionObserved summary={"captureWaiters": 0, "clientGeneration": 1, "clockDomain": "monotonic", "execution": {"clock": {"ageMs": 3992.699951171875, "offsetMs": 0.0499267578125, "probes": 42, "rejected": ) right=(seq=817 tsMs=1796653153857 snapshot/streaming-runtime-host/renderExecutionObserved summary={"captureWaiters": 0, "clientGeneration": 1, "clockDomain": "monotonic", "execution": {"clock": {"ageMs": 5003.300048828125, "offsetMs": 0.0499267578125, "probes": 42, "rejected": )
+
+anomaly_windows:
+  - none
+
+recovery_audit:
+  - picture_recovery_transition:
+    - events=0 to_phases=none causes=none
+  - picture_recovery_blocker_observed:
+    - events=0 gates=none blocker_kinds=none
+  - video_ingress_termination:
+    - events=0 causes=none upstream_causes=none
+  - first_frame_latency_observed:
+    - events=0 terminal_phases=none incomplete_reasons=none
+  - h264_inspection_observed:
+    - events=0 reject_classification=none post_recovery_degradation=0
+  - ledger_rows=0 connecting_windows=0 silence_threshold_ms=3000 silence_breaches=0
+  - failed_terminal_count=0 reasons=none
+  - failed_terminal_unlock=0/0
+  - successful_action_samples=0 increments=0
+  - presentation_health:
+    - host_mailbox_states=0 displayed_frame_stale=0 retained_old_frame_risk=0 frame_drop_events=0 recovery_valued_frame_drops=0
+    - cadence=none
+    - no_pending_pressure=none
+    - frame_drop_reasons=none
+    - frame_drop_details=none
+  - keyframe_effectiveness:
+    - episodes=0 sent=0 response_observed=0 packet_seen=0 decoded=0 missed=0 invalid_response=0 effective=0 effective_rate=0.0
+    - chain_recovered=0 chain_build_success_rate=0.0 chain_failed_after_success=0 suppression=none
+    - failure_reasons=none
+    - effective_failure_reasons=none
+  - nack_effectiveness:
+    - events=0 sent=0 recovered=0 recovered_late=0 skipped=0 expired=0 effective=0 ineffective=0 effective_rate=0.0
+    - actions=none
+    - disposition=none
+    - unrecoverable_reasons=none
+  - repairability_persistence:
+    - samples=0 present_row_ratio=0.0 longest_missing_gap_ms=0 max_missing_streak_rows=1162
+  - recovery_effectiveness:
+    - score=0.0 components=chainBuildSuccessRate=0.0, keyframeEffectiveRate=0.0, nackEffectiveRate=0.0, repairabilityPersistenceRate=0.0
+
+top_events:
+  -   267 snapshot/streaming-runtime-host/inputExecutionObserved
+  -   267 snapshot/streaming-runtime-host/renderExecutionObserved
+  -   188 snapshot/streaming-runtime-host/browserPlaybackAnomalySample
+  -   126 snapshot/streaming-runtime-host/browserPlaybackHealthObserved
+  -   104 snapshot/streaming-runtime-host/decodedFrameSupplyObserved
+  -    20 event/streaming-runtime-host/browserWebRtcTimelineObserved
+  -    19 snapshot/streaming-runtime-host/resolutionFeedbackObserved
+  -    19 event/streaming-runtime-host/inputUiInteractionObserved
+  -    15 snapshot/streaming/sessionControlStateObserved
+  -    15 state/streaming-runtime-host/browserPlaybackAnomalyObserved
+  -    14 state/streaming-runtime-host/audioPlaybackStateObserved
+  -    11 snapshot/streaming-runtime-host/inputUiHealthObserved
+  -     9 snapshot/streaming-runtime-host/playbackSessionSummary
+  -     8 event/streaming/startupPhase
+  -     8 snapshot/streaming-runtime-host/playbackObservationManifest
+  -     8 state/streaming-runtime-host/renderLocalActionPlanned
+  -     6 event/streaming-runtime-host/browserMediaResourcesObserved
+  -     3 event/streaming-runtime-host/renderPolicyApplied
+  -     3 snapshot/streaming-runtime-host/browserWebRtcSdpObserved
+  -     3 event/streaming-runtime-host/firstFrameStageChanged
+
+suspicious_rows:
+  - seq=1 tsMs=1796652946662 state/trace/fileOpened signal=suspicious session=None summary={"buildFingerprint": {"buildTimestampUnixMs": "1796633815673", "cargoProfile": "release", "edition": "browser", "gitCommitShort": "14f8ad3a", "sourceFingerprintSha256": "9544cfcca5
+  - seq=3 tsMs=1796652937137 event/data/httpQueryFinished signal=suspicious session=None summary={"elapsedMs": 1756, "error": null}
+  - seq=12 tsMs=1796652947338 event/data/httpQueryFinished signal=suspicious session=None summary={"elapsedMs": 10718, "error": null}
+  - seq=13 tsMs=1796652947569 snapshot/streaming/configSnapshot signal=suspicious session=None summary={"config": {"audio_bitrate": 20, "display_options": {"brightness": 100, "contrast": 100, "saturation": 100, "sharpness": 0}, "enable_audio_control": false, "ipv6": true, "polling_r
+  - seq=17 tsMs=1796652955481 decision/streaming/compiledPlan signal=suspicious session=None summary={"plan": {"input": {"keyboard": false, "maxTouchPoints": null, "microphoneOnPlay": false, "mouse": false, "owner": "browser", "pollingRateHz": 250, "preventResolutionDrops": false,
+  - seq=24 tsMs=1796652958058 snapshot/streaming/sessionControlStateObserved signal=suspicious session=session-1 summary=first
+  - seq=25 tsMs=1796652967324 snapshot/streaming/sessionControlStateObserved signal=suspicious session=session-1 summary=changed
+  - seq=28 tsMs=1796652968084 state/streaming/sessionExecutionStarted signal=suspicious session=session-1 summary={"capabilities": {"effectiveRemotePlayAllowsStreaming": false, "effectiveTitleSupportsMkb": false, "effectiveTitleSupportsNativeTouch": false, "effectiveTitleSupportsTouch": false,
+  - seq=30 tsMs=1796652968084 state/streaming/sessionProgress signal=suspicious session=session-1 summary={"error": null, "errorCode": null, "errorMessage": null, "queue": null, "queueSeconds": null, "runtimeLaunchState": "ready"}
+  - seq=38 tsMs=1796652970820 snapshot/streaming-runtime-host/playbackObservationManifest signal=suspicious session=session-1 summary=initial
+  - seq=43 tsMs=1796652970820 snapshot/streaming-runtime-host/browserPlaybackHealthObserved signal=suspicious session=session-1 summary={"clientGeneration": 1, "clockDomain": "monotonic", "collection": {"ageMs": 0.2, "state": "pending"}, "counterObservationState": "unavailable", "coverage": {"counterMs": {"callback
+  - seq=44 tsMs=1796652970820 snapshot/streaming-runtime-host/playbackObservationManifest signal=suspicious session=session-1 summary=capabilityChanged
+  - seq=48 tsMs=1796652970820 snapshot/streaming-runtime-host/playbackObservationManifest signal=suspicious session=session-1 summary=capabilityChanged
+  - seq=50 tsMs=1796652970834 snapshot/streaming-runtime-host/inputExecutionObserved signal=suspicious session=None summary={"bufferedAmount": 0, "channelGeneration": 1, "clock": {"ageMs": 5.199951171875, "offsetMs": 0.1497802734375, "probes": 2, "rejected": 1, "samples": 1, "state": "calibrated", "unce
+  - seq=59 tsMs=1796652971139 snapshot/streaming-runtime-host/playbackObservationManifest signal=suspicious session=session-1 summary=capabilityChanged
+  - seq=60 tsMs=1796652971642 snapshot/streaming-runtime-host/browserPlaybackHealthObserved signal=suspicious session=session-1 summary={"clientGeneration": 1, "clockDomain": "monotonic", "collection": {"ageMs": 1.4, "state": "pending"}, "collectionDurationMs": 1.4, "connectionState": "new", "counterObservationStat
+  - seq=61 tsMs=1796652971847 snapshot/streaming-runtime-host/inputExecutionObserved signal=suspicious session=None summary={"bufferedAmount": 0, "channelGeneration": 1, "clock": {"ageMs": 1012.400146484375, "offsetMs": 0.1497802734375, "probes": 2, "rejected": 1, "samples": 1, "state": "calibrated", "u
+  - seq=64 tsMs=1796652972645 snapshot/streaming-runtime-host/browserPlaybackHealthObserved signal=suspicious session=session-1 summary={"clientGeneration": 1, "clockDomain": "monotonic", "collection": {"ageMs": 1.8, "state": "pending"}, "collectionDurationMs": 1.8, "connectionState": "new", "counterObservationStat
+  - seq=71 tsMs=1796652973654 state/streaming-runtime-host/audioPlaybackStateObserved signal=suspicious session=session-1 summary={"audioGeneration": 1, "channelSource": "requested", "clientGeneration": 1, "clockDomain": "monotonic", "codecChannelCount": 2, "effectiveChannelCount": 2, "intentionallySilent": f
+  - seq=72 tsMs=1796652973654 state/streaming-runtime-host/audioPlaybackStateObserved signal=suspicious session=session-1 summary={"audioGeneration": 1, "channelSource": "requested", "clientGeneration": 1, "clockDomain": "monotonic", "codecChannelCount": 2, "effectiveChannelCount": 2, "intentionallySilent": f
+  - seq=76 tsMs=1796652973654 state/streaming-runtime-host/audioPlaybackStateObserved signal=suspicious session=session-1 summary={"audioGeneration": 1, "channelSource": "requested", "clientGeneration": 1, "clockDomain": "monotonic", "codecChannelCount": 2, "effectiveChannelCount": 2, "intentionallySilent": f
+  - seq=78 tsMs=1796652973654 snapshot/streaming-runtime-host/browserPlaybackHealthObserved signal=suspicious session=session-1 summary={"clientGeneration": 1, "clockDomain": "monotonic", "collection": {"ageMs": 0, "state": "pending"}, "collectionDurationMs": 1.8, "connectionState": "new", "counterObservationState"
+  - seq=79 tsMs=1796652973658 snapshot/streaming-runtime-host/inputExecutionObserved signal=suspicious session=None summary={"bufferedAmount": 0, "channelGeneration": 1, "clock": {"ageMs": 2831.10009765625, "offsetMs": 0.1497802734375, "probes": 2, "rejected": 1, "samples": 1, "state": "calibrated", "un
+  - seq=80 tsMs=1796652973660 snapshot/streaming-runtime-host/playbackObservationManifest signal=suspicious session=session-1 summary=capabilityChanged
+  - seq=81 tsMs=1796652973873 snapshot/streaming-runtime-host/renderExecutionObserved signal=suspicious session=session-1 summary={"captureWaiters": 0, "clientGeneration": 1, "clockDomain": "monotonic", "execution": {"clock": {"ageMs": 98.10009765625, "offsetMs": -0.0499267578125, "probes": 7, "rejected": 4, 
+  - seq=90 tsMs=1796652974643 snapshot/streaming-runtime-host/browserPlaybackHealthObserved signal=suspicious session=session-1 summary={"audio": {"audioGeneration": 1, "intentionallySilent": false, "state": "waiting"}, "clientGeneration": 1, "clockDomain": "monotonic", "collection": {"ageMs": 1.6, "state": "pendin
+  - seq=91 tsMs=1796652974669 snapshot/streaming-runtime-host/inputExecutionObserved signal=suspicious session=None summary={"bufferedAmount": 0, "channelGeneration": 1, "clock": {"ageMs": 3835.10009765625, "offsetMs": 0.1497802734375, "probes": 2, "rejected": 1, "samples": 1, "state": "calibrated", "un
+  - seq=92 tsMs=1796652974884 snapshot/streaming-runtime-host/renderExecutionObserved signal=suspicious session=session-1 summary={"captureWaiters": 0, "clientGeneration": 1, "clockDomain": "monotonic", "execution": {"clock": {"ageMs": 1108.300048828125, "offsetMs": -0.0499267578125, "probes": 7, "rejected": 
+  - seq=94 tsMs=1796652975644 snapshot/streaming-runtime-host/browserPlaybackHealthObserved signal=suspicious session=session-1 summary={"audio": {"audioGeneration": 1, "intentionallySilent": false, "state": "waiting"}, "clientGeneration": 1, "clockDomain": "monotonic", "collection": {"ageMs": 1.6, "state": "pendin
+  - seq=95 tsMs=1796652975673 snapshot/streaming-runtime-host/inputExecutionObserved signal=suspicious session=None summary={"bufferedAmount": 0, "channelGeneration": 1, "clock": {"ageMs": 4844, "offsetMs": 0.1497802734375, "probes": 2, "rejected": 1, "samples": 1, "state": "calibrated", "uncertaintyMs"
+  - ... 1007 more suspicious rows omitted

@@ -1,0 +1,29 @@
+{
+  "firstNormalRenderer": {
+    "commit": "411f2eb98d35dd706c883b45e0c7a5ed07f1dd91",
+    "committedAt": "2026-05-15T14:53:53+08:00",
+    "file": "src/player/infra/render/Renderers.ts",
+    "lines": [
+      217
+    ],
+    "mainAncestor": true
+  },
+  "firstSuperResolutionRenderer": {
+    "commit": "7f85225f7a2ff9b08595fb963301b1f24bf02831",
+    "committedAt": "2026-05-19T15:45:12+08:00",
+    "file": "src/player/infra/render/SuperResolutionWebGL2Renderer.ts",
+    "lines": [
+      670
+    ],
+    "mainAncestor": true
+  },
+  "sharedWorkerMigration": {
+    "commit": "d6cf6f6a6ef5d5fabb64f60119019423a1ae8832",
+    "committedAt": "2026-11-26T22:16:32+08:00",
+    "file": "src/player/infra/render/webgl-frame-processor.ts",
+    "lines": [
+      446
+    ],
+    "mainAncestor": true
+  }
+}

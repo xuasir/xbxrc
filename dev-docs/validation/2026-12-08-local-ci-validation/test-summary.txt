@@ -1,0 +1,85 @@
+lint-ready
+$ eslint src
+
+typecheck-ready
+$ vue-tsc --noEmit
+
+vitest-ready
+$ vitest run
+
+ RUN  v4.1.4 /Users/guo.xu/Documents/code/games/xbxrc
+
+
+ Test Files  149 passed (149)
+      Tests  1276 passed (1276)
+   Start at  16:09:44
+   Duration  5.50s (transform 8.53s, setup 0ms, import 19.86s, tests 10.57s, environment 42ms)
+
+
+tools
+$ node --test "tests/tools/*.test.mjs"
+✔ 帮助和无效启动参数在创建输出与连接浏览器之前返回 (111.847084ms)
+✔ 显式浏览器文件通过验证，目录与相对路径被拒绝 (2.082708ms)
+✔ no-launch 允许省略浏览器路径，参数值保持显式校验 (0.209167ms)
+✔ 默认 profile 使用独立系统临时目录，显式 profile 可以复用 (0.840875ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 159.191
+
+pipeline
+$ node --test "tests/build/*.test.mjs"
+✔ browser: 开发、发行、PR与稳定tag来源 (0.900875ms)
+✔ browser: 版本和下载通道 (0.691708ms)
+✔ browser: manifest身份、哈希与目录闭包 (3.215709ms)
+✔ browser: 应用配置身份校验 (0.983792ms)
+✔ native-wip: 开发、发行、PR与稳定tag来源 (0.098167ms)
+✔ native-wip: 版本和下载通道 (0.078833ms)
+✔ native-wip: manifest身份、哈希与目录闭包 (2.135875ms)
+✔ native-wip: 应用配置身份校验 (0.866ms)
+✔ 发行夹具在 hooks、模板、忽略规则与 Git 环境干扰下完成两版型验证 (1249.549208ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1293.029208
+
+lifecycle
+$ python3 -B tests/runtime-trace/test_streaming_session_lifecycle_gate.py
+...
+----------------------------------------------------------------------
+Ran 3 tests in 0.075s
+
+OK
+
+fmt
+
+
+Rust
+warning: output of `xcrun` while finding MacOSX.sdk
+warning: `xbox-streaming-protocol` (lib test) generated 1 warning
+     Running unittests src/lib.rs (target/browser/debug/deps/xbox_streaming-a7bf9fb4020d9070)
+test result: ok. 208 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.03s
+     Running unittests src/lib.rs (target/browser/debug/deps/xbox_streaming_protocol-6d3167ed3d137a31)
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running unittests src/lib.rs (target/browser/debug/deps/xbxrc_lib-17b9651de4558897)
+test result: ok. 216 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+
+Vite build
+../../../../../../private/tmp/xbxrc-local-ci-20261208-r1-w40dzyrt/dist/assets/ControllerToolPage-BuYAK_ou.js                                       37.57 kB │ gzip:  12.40 kB
+../../../../../../private/tmp/xbxrc-local-ci-20261208-r1-w40dzyrt/dist/assets/Setting-BmNqRUyr.js                                                  59.37 kB │ gzip:  16.61 kB
+../../../../../../private/tmp/xbxrc-local-ci-20261208-r1-w40dzyrt/dist/assets/index-Ca5c3BBs.js                                                   485.36 kB │ gzip: 165.38 kB
+../../../../../../private/tmp/xbxrc-local-ci-20261208-r1-w40dzyrt/dist/assets/Stream-wjZ_9TuS.js                                                  520.25 kB │ gzip: 142.46 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 2.35s

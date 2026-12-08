@@ -189,6 +189,7 @@ export function compactDecodedSupply(stats: BrowserPlaybackStats): Record<string
     timing: { receiveToSubmit: timing(stats.rendererTiming?.receiveToSubmit), readToSubmit: timing(stats.rendererTiming?.readToSubmit) },
     decodedSupply: supply
       ? {
+          readerGeneration: supply.readerGeneration,
           read: supply.workerReadFrames,
           sent: supply.workerSentFrames,
           overwrites: supply.workerOverwriteCount,
@@ -203,6 +204,7 @@ export function compactDecodedSupply(stats: BrowserPlaybackStats): Record<string
           ackDeliveryStatus: supply.ackDeliveryStatus,
           pixelFormat: supply.framePixelFormat,
           frameTimestampUs: measured(supply.frameTimestampUs, 0),
+          timestampOrder: supply.timestampOrder,
           frameDurationUs: measured(supply.frameDurationUs, 0),
           budgetQualification: supply.budgetQualification,
           mediaAge: supply.mediaAge ? { state: supply.mediaAge.state, lowerBoundMs: measured(supply.mediaAge.lowerBoundMs), catchup: supply.mediaAge.catchup, observedAtMs: measured(supply.mediaAge.observedAtMs, 1) } : undefined,

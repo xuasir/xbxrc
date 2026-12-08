@@ -1,0 +1,13 @@
+{
+  "scope": "offline-browser-concept-only",
+  "generatedAt": "2026-12-08T03:46:49.564Z",
+  "total": 708,
+  "passed": 707,
+  "reports": [
+    {"viewport": {"width": 457, "height": 798}, "passed": 176, "total": 177, "combinationCases": 136, "failures": [{"name": "fusion/landscape 布局切换与视口重算释放", "error": "左右轴未独立获得归属"}]},
+    {"viewport": {"width": 390, "height": 798}, "passed": 177, "total": 177, "combinationCases": 136, "failures": []},
+    {"viewport": {"width": 320, "height": 798}, "passed": 177, "total": 177, "combinationCases": 136, "failures": []},
+    {"viewport": {"width": 1160, "height": 1000}, "passed": 177, "total": 177, "combinationCases": 136, "failures": []}
+  ],
+  "note": "最终前一轮真实回放摘要：组合输入均通过；当前窗口布局切换重新落指阶段失败。此文件保留失败诊断，不作为最终通过证据。"
+}

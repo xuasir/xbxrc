@@ -16,6 +16,7 @@ struct PresentationSurfaceLease: @unchecked Sendable {
     let fence: StreamingExecutionFence
     let fenceRevision: UInt64
     var attachedToWindow = true
+    var maximumFramesPerSecond = 60
 
     var isValid: Bool { fence.accepts(fenceRevision) }
     var isDrawableReady: Bool { isValid && attachedToWindow }

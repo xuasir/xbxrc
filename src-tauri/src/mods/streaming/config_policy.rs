@@ -32,6 +32,7 @@ pub(super) fn apply_streaming_preferences(
         saturation: snapshot.display_options.saturation,
         contrast: snapshot.display_options.contrast,
         brightness: snapshot.display_options.brightness,
+        debanding: snapshot.display_options.debanding,
     };
     config.render.pipeline_preference = if snapshot.render_compatibility_mode {
         PipelineRenderPreference::Video

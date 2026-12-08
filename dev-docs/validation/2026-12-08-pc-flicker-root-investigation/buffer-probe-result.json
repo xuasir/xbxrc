@@ -1,0 +1,34 @@
+{
+  "status": "PASS",
+  "environment": "macOS ChatGPT in-app Chromium",
+  "scope": "Synthetic RGBA 256x144 VideoFrames with actual main-thread WebGL draw and framebuffer readback",
+  "pointsPerStagePerFrame": 48,
+  "rgbTolerancePerChannel": 3,
+  "sequences": [1, 2, 3, 4, 5, 6],
+  "timestampsUs": [16667, 33334, 50001, 66668, 83335, 100002],
+  "sourcePreviousFramePoints": [0, 0, 24, 0, 0, 0],
+  "renderedPreviousFramePoints": [0, 0, 24, 0, 48, 0],
+  "realtimeDrawCount": [1, 2, 3, 4, 5, 6],
+  "textureUploads": [1, 2, 3, 4, 5, 6],
+  "submitFailureCount": [0, 0, 0, 0, 0, 0],
+  "injections": [
+    {
+      "sequence": 3,
+      "stage": "source",
+      "condition": "Top half generated with frame 2 pixels"
+    },
+    {
+      "sequence": 5,
+      "stage": "textureUpload",
+      "condition": "Invalid texture width rejected and retained frame 4 texture pixels",
+      "glErrorReadByProbe": 1281
+    }
+  ],
+  "retainedEvidence": "Reproducible probe and numeric summary",
+  "cleanup": {
+    "browserTabClosed": true,
+    "loopbackServerStopped": true,
+    "temporaryFilesCreated": 0
+  },
+  "windowsDeviceCause": "pending"
+}

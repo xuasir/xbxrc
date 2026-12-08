@@ -237,6 +237,8 @@ enum MobileColorPreset: String, CaseIterable, Identifiable {
 struct MobilePicturePreferences: Codable, Equatable, Sendable {
     var compatibilityMode = false
     var superResolution = false
+    var debanding = false
+    var frameInterpolation = false
     var sharpness = 0
     var saturation = 100.0
     var contrast = 100.0
@@ -264,6 +266,24 @@ struct MobilePicturePreferences: Codable, Equatable, Sendable {
 
     private static func color(_ value: Double) -> Double {
         value.isFinite ? min(200, max(0, value.rounded())) : 100
+    }
+}
+
+extension MobilePicturePreferences {
+    init(from decoder: any Decoder) throws {
+        self.init()
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        compatibilityMode = try values.decodeIfPresent(Bool.self, forKey: .compatibilityMode)
+            ?? compatibilityMode
+        superResolution = try values.decodeIfPresent(Bool.self, forKey: .superResolution)
+            ?? superResolution
+        debanding = try values.decodeIfPresent(Bool.self, forKey: .debanding) ?? debanding
+        frameInterpolation = try values.decodeIfPresent(Bool.self, forKey: .frameInterpolation)
+            ?? frameInterpolation
+        sharpness = try values.decodeIfPresent(Int.self, forKey: .sharpness) ?? sharpness
+        saturation = try values.decodeIfPresent(Double.self, forKey: .saturation) ?? saturation
+        contrast = try values.decodeIfPresent(Double.self, forKey: .contrast) ?? contrast
+        brightness = try values.decodeIfPresent(Double.self, forKey: .brightness) ?? brightness
     }
 }
 

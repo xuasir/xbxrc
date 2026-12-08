@@ -1,0 +1,229 @@
+{
+  "completedAt": "2026-12-08T16:10:54.552758+08:00",
+  "result": "PASS",
+  "scope": "release/test 当前含未提交改动工作区的 Desktop Build 校验与 Vite 构建冒烟",
+  "workflow": ".github/workflows/desktop-build.yml",
+  "commit": "14f8ad3a323f577fb4df5864b2fcfd1ba088276b",
+  "branch": "release/test",
+  "environment": {
+    "CI": "true",
+    "npm_package_version": "0.1.0-beta.54",
+    "node": "v24.21.0",
+    "pnpm": "12.4.2",
+    "rustc": "rustc 1.93.1 (01f6ddf75 2026-02-11)",
+    "python": "Python 3.13.3"
+  },
+  "ciDifferences": {
+    "pnpm": "本地 12.4.2；工作流 9",
+    "python": "本地 3.13.3；工作流 3.12",
+    "betaVersion": "通过 npm_package_version=0.1.0-beta.54 模拟 beta 版本，package.json 和 tauri.conf.json 保留基础版本"
+  },
+  "results": [
+    {
+      "name": "source",
+      "command": [
+        "node",
+        "scripts/check-release-edition.mjs",
+        "browser",
+        "--source-only"
+      ],
+      "exitCode": 0,
+      "durationSeconds": 2.134,
+      "log": "source.log",
+      "status": "PASS"
+    },
+    {
+      "name": "tools",
+      "command": [
+        "pnpm",
+        "test:tools"
+      ],
+      "exitCode": 0,
+      "durationSeconds": 0.22,
+      "log": "tools.log",
+      "status": "PASS"
+    },
+    {
+      "name": "pipeline",
+      "command": [
+        "pnpm",
+        "release:verify-pipeline"
+      ],
+      "exitCode": 0,
+      "durationSeconds": 1.353,
+      "log": "pipeline.log",
+      "status": "PASS"
+    },
+    {
+      "name": "lifecycle",
+      "command": [
+        "pnpm",
+        "test:lifecycle"
+      ],
+      "exitCode": 0,
+      "durationSeconds": 0.202,
+      "log": "lifecycle.log",
+      "status": "PASS"
+    },
+    {
+      "name": "fmt",
+      "command": [
+        "cargo",
+        "fmt",
+        "--all",
+        "--",
+        "--check"
+      ],
+      "exitCode": 0,
+      "durationSeconds": 0.665,
+      "log": "fmt.log",
+      "status": "PASS"
+    },
+    {
+      "name": "dependencies",
+      "command": [
+        "node",
+        "scripts/check-release-edition.mjs",
+        "browser",
+        "--dependencies-only"
+      ],
+      "exitCode": 0,
+      "durationSeconds": 0.324,
+      "log": "dependencies.log",
+      "status": "PASS"
+    },
+    {
+      "name": "install-online",
+      "command": [
+        "pnpm",
+        "install",
+        "--frozen-lockfile"
+      ],
+      "exitCode": 0,
+      "durationSeconds": 1.659,
+      "log": "install-online.log",
+      "status": "PASS"
+    },
+    {
+      "name": "lint",
+      "command": [
+        "pnpm",
+        "lint"
+      ],
+      "exitCode": 0,
+      "durationSeconds": 10.344,
+      "log": "lint-ready.log",
+      "status": "PASS"
+    },
+    {
+      "name": "typecheck",
+      "command": [
+        "pnpm",
+        "typecheck"
+      ],
+      "exitCode": 0,
+      "durationSeconds": 5.516,
+      "log": "typecheck-ready.log",
+      "status": "PASS"
+    },
+    {
+      "name": "vitest",
+      "command": [
+        "pnpm",
+        "test"
+      ],
+      "exitCode": 0,
+      "durationSeconds": 6.636,
+      "log": "vitest-ready.log",
+      "status": "PASS"
+    },
+    {
+      "name": "build",
+      "command": [
+        "pnpm",
+        "exec",
+        "vite",
+        "build",
+        "--outDir",
+        "/private/tmp/xbxrc-local-ci-20261208-r1-w40dzyrt/dist"
+      ],
+      "exitCode": 0,
+      "durationSeconds": 2.897,
+      "log": "build-ready.log",
+      "status": "PASS"
+    },
+    {
+      "name": "rust",
+      "command": [
+        "cargo",
+        "test",
+        "-p",
+        "xbox-streaming-protocol",
+        "-p",
+        "xbox-streaming",
+        "-p",
+        "xbxrc",
+        "--lib",
+        "--locked"
+      ],
+      "exitCode": 0,
+      "durationSeconds": 20.05,
+      "log": "rust.log",
+      "status": "PASS"
+    }
+  ],
+  "testCounts": {
+    "frontendFiles": 149,
+    "frontend": 1276,
+    "tools": 4,
+    "releasePipeline": 9,
+    "lifecycle": 3,
+    "rust": {
+      "xbox-streaming": 208,
+      "xbox-streaming-protocol": 11,
+      "xbxrc": 216,
+      "total": 435
+    }
+  },
+  "dependencySetup": {
+    "initialOfflineInstall": "ERR_PNPM_NO_OFFLINE_TARBALL: readdirp@4.1.2；锁文件检查通过，安装中断",
+    "recovery": "pnpm install --frozen-lockfile 完成；下载0包，复用锁定缓存387包",
+    "initialFrontendAttempts": "依赖工具缺失，lint/typecheck/vitest/build 启动失败；恢复后首次实际校验全部通过"
+  },
+  "sourceIntegrity": {
+    "checkedFiles": 902,
+    "initialManifestSha256": "40df4aa6dac9285aec8bbc2530b531eb21610a88497636d2a9ec9783a073709e",
+    "changedFiles": []
+  },
+  "warnings": [
+    "xcrun 查询 MacOSX.sdk 的编译警告",
+    "Vite 部分 chunk 大于 500 kB；构建成功"
+  ],
+  "remainingPlatformChecks": [
+    "Windows MSVC 完整构建及安装包",
+    "macOS app/DMG 打包、签名和更新资产验证",
+    "远端 GitHub Actions runner 环境"
+  ],
+  "additionalDiffCheck": {
+    "command": "git diff --check && git diff --cached --check",
+    "exitCode": 2,
+    "scope": "补充检查；Desktop Build 工作流校验之外",
+    "existingEvidenceWhitespace": [
+      {
+        "file": "dev-docs/validation/2026-12-08-pc-flicker-review-1796653237477/trace-summary.txt",
+        "line": 116,
+        "issue": "trailing whitespace"
+      },
+      {
+        "file": "dev-docs/validation/2026-12-08-pc-flicker-review-1796653237477/trace-summary.txt",
+        "line": 119,
+        "issue": "trailing whitespace"
+      },
+      {
+        "file": "dev-docs/validation/2026-12-08-pc-flicker-root-investigation/chromium-resource-evidence.md",
+        "line": 426,
+        "issue": "new blank line at EOF"
+      }
+    ]
+  }
+}

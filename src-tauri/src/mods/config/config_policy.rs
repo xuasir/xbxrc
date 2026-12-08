@@ -83,7 +83,8 @@ fn normalize_display_options(key: &str, value: &Value, fallback: &Value) -> Valu
         "sharpness": sharpness,
         "saturation": saturation,
         "contrast": contrast,
-        "brightness": brightness
+        "brightness": brightness,
+        "debanding": map.get("debanding").and_then(Value::as_bool).unwrap_or(false)
     })
 }
 
@@ -629,6 +630,7 @@ mod tests {
         ] {
             let normalized = normalize_config(source.as_object().unwrap().clone());
             assert_eq!(normalized["display_options"]["sharpness"], sharpness);
+            assert_eq!(normalized["display_options"]["debanding"], false);
             assert_eq!(normalized["super_resolution_experimental"], sr);
             assert_eq!(normalized["render_compatibility_mode"], false);
             assert!(!normalized.contains_key("render_mode"));
@@ -637,12 +639,13 @@ mod tests {
 
     #[test]
     fn render_patch_preserves_combined_effects_and_compatibility_intent() {
-        let patch = filter_patch(json!({"render_compatibility_mode": true, "super_resolution_experimental": true, "display_options": {"sharpness": 3, "brightness": 102}}).as_object().unwrap());
+        let patch = filter_patch(json!({"render_compatibility_mode": true, "super_resolution_experimental": true, "display_options": {"sharpness": 3, "brightness": 102, "debanding": true}}).as_object().unwrap());
         let normalized = normalize_config(patch);
         assert_eq!(normalized["render_compatibility_mode"], true);
         assert_eq!(normalized["super_resolution_experimental"], true);
         assert_eq!(normalized["display_options"]["sharpness"], 3);
         assert_eq!(normalized["display_options"]["brightness"], 102);
+        assert_eq!(normalized["display_options"]["debanding"], true);
         assert!(!filter_patch(
             json!({"super_resolution_experimental": false})
                 .as_object()

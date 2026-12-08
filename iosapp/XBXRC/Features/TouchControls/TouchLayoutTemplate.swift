@@ -24,16 +24,33 @@ struct TouchLayoutAppearance: Codable, Equatable, Sendable {
     }
 }
 
-/// 模板只记录位置和外观；Xbox 动作与图标继续来自随包标准布局。
+enum TouchLayoutBase: String, Codable, CaseIterable, Identifiable, Sendable {
+    case standard, fusion
+
+    init?(id: String) {
+        guard let base = Self.allCases.first(where: { $0.id == id }) else { return nil }
+        self = base
+    }
+
+    var id: String { self == .fusion ? "touch-fusion" : "classic" }
+    var title: String { self == .fusion ? "触屏融合" : "通用 Xbox" }
+}
+
+/// 模板记录基底、位置和外观；Xbox 动作继续来自随包布局的公共编译结果。
 struct TouchLayoutTemplate: Codable, Equatable, Identifiable, Sendable {
     static let maximumCount = 20
-    static let standardID = "classic"
+    static let standardID = TouchLayoutBase.standard.id
     var version = 1
     var id = UUID().uuidString
     var name = ""
     var landscape: [String: TouchPoint] = [:]
     var portrait: [String: TouchPoint] = [:]
     var appearance = TouchLayoutAppearance()
+    var base: TouchLayoutBase = .standard
+
+    private enum CodingKeys: String, CodingKey {
+        case version, id, name, landscape, portrait, appearance, base
+    }
 
     func positions(for orientation: TouchLayoutOrientation) -> [String: TouchPoint] {
         orientation == .landscape ? landscape : portrait
@@ -73,7 +90,7 @@ struct TouchLayoutTemplate: Codable, Equatable, Identifiable, Sendable {
     static func normalized(_ templates: [Self]) -> [Self] {
         var ids: Set<String> = []
         return templates.compactMap { template in
-            guard let value = template.normalized(validControlIDs: standardControlIDs),
+            guard let value = template.normalized(validControlIDs: controlIDs(for: template.base)),
                 ids.insert(value.id).inserted
             else { return nil }
             return value
@@ -88,6 +105,30 @@ struct TouchLayoutTemplate: Codable, Equatable, Identifiable, Sendable {
                 content: layout.content, size: CGSize(width: 844, height: 390)
             ).map(\.id))
     }()
+
+    static let fusionControlIDs: Set<String> = {
+        guard let layout = try? TouchLayoutCatalog.preset(.fusion) else { return [] }
+        return Set(TouchLayoutGeometry.sockets(content: layout.content,
+            size: CGSize(width: 844, height: 390)).map(\.id))
+    }()
+
+    static func controlIDs(for base: TouchLayoutBase) -> Set<String> {
+        base == .fusion ? fusionControlIDs : standardControlIDs
+    }
+}
+
+extension TouchLayoutTemplate {
+    init(from decoder: any Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        version = try values.decode(Int.self, forKey: .version)
+        id = try values.decode(String.self, forKey: .id)
+        name = try values.decode(String.self, forKey: .name)
+        landscape = try values.decode([String: TouchPoint].self, forKey: .landscape)
+        portrait = try values.decode([String: TouchPoint].self, forKey: .portrait)
+        appearance = try values.decode(TouchLayoutAppearance.self, forKey: .appearance)
+        // 旧模板或未知基底不从当前选择推断，严格回到标准合同。
+        base = (try? values.decode(TouchLayoutBase.self, forKey: .base)) ?? .standard
+    }
 }
 
 /// 某个模板损坏时仍保留同一偏好快照中的其他有效模板。
@@ -108,13 +149,17 @@ struct TouchLayoutConfiguration: Equatable, Sendable {
     var identity = TouchLayoutTemplate.standardID
     var positions: [String: TouchPoint] = [:]
     var scale = 1.0
+    var base: TouchLayoutBase = .standard
 }
 
 extension MobilePreferences {
     var selectedTouchTemplate: TouchLayoutTemplate? {
         touchLayoutTemplates.first { $0.id == touchLayoutID }
     }
-    var selectedTouchLayoutName: String { selectedTouchTemplate?.name ?? "通用 Xbox" }
+    var selectedTouchBase: TouchLayoutBase {
+        selectedTouchTemplate?.base ?? TouchLayoutBase(id: touchLayoutID) ?? .standard
+    }
+    var selectedTouchLayoutName: String { selectedTouchTemplate?.name ?? selectedTouchBase.title }
     var selectedTouchAppearance: TouchLayoutAppearance {
         selectedTouchTemplate?.appearance ?? .init(opacity: touchOpacity, scale: touchScale)
     }
@@ -122,7 +167,7 @@ extension MobilePreferences {
         .init(
             identity: touchLayoutID,
             positions: selectedTouchTemplate?.positions(for: orientation) ?? [:],
-            scale: selectedTouchAppearance.scale)
+            scale: selectedTouchAppearance.scale, base: selectedTouchBase)
     }
 
     func newTouchTemplateName() -> String {
@@ -143,7 +188,7 @@ extension MobilePreferences {
         if asNew { template.id = UUID().uuidString }
         guard
             var normalized = template.normalized(
-                validControlIDs: TouchLayoutTemplate.standardControlIDs)
+                validControlIDs: TouchLayoutTemplate.controlIDs(for: template.base))
         else { return false }
         if normalized.name.isEmpty { normalized.name = newTouchTemplateName() }
         if let index = touchLayoutTemplates.firstIndex(where: { $0.id == normalized.id }) {
@@ -168,7 +213,7 @@ extension MobilePreferences {
 
     mutating func saveTouchAppearance(_ appearance: TouchLayoutAppearance, for id: String) {
         let appearance = appearance.normalized()
-        if id == TouchLayoutTemplate.standardID {
+        if TouchLayoutBase(id: id) != nil {
             touchOpacity = appearance.opacity
             touchScale = appearance.scale
         } else if let index = touchLayoutTemplates.firstIndex(where: { $0.id == id }) {

@@ -19,12 +19,12 @@ struct TouchLayoutEditorView: View {
 
     init(
         template: TouchLayoutTemplate?, appearance: TouchLayoutAppearance,
-        onApply: ((String) async -> Bool)? = nil
+        base: TouchLayoutBase = .standard, onApply: ((String) async -> Bool)? = nil
     ) {
         originalID = template?.id
         _history = State(
             initialValue: TouchLayoutEditHistory(
-                template ?? TouchLayoutTemplate(appearance: appearance)))
+                template ?? TouchLayoutTemplate(appearance: appearance, base: base)))
         self.onApply = onApply
     }
 
@@ -34,7 +34,7 @@ struct TouchLayoutEditorView: View {
             orientation: $orientation, appearance: history.draft.appearance,
             configuration: .init(
                 identity: history.draft.id, positions: history.draft.positions(for: orientation),
-                scale: history.draft.appearance.scale),
+                scale: history.draft.appearance.scale, base: history.draft.base),
             onMove: testing
                 ? nil
                 : { id, point, size, insets in
@@ -59,7 +59,7 @@ struct TouchLayoutEditorView: View {
                 TextField("输入名称", text: $history.draft.name).multilineTextAlignment(.trailing)
                     .submitLabel(.done).accessibilityIdentifier("touch-template-name")
             }
-            Text(testing ? "按住摇杆并同时点按按键，体验当前布局。" : "点按选择按键，拖动调整位置；横竖屏分别保存。")
+            Text(instructions)
                 .appFont(.caption).foregroundStyle(AppThemePalette.textSecondary)
             TouchAppearanceSlider(
                 "透明度", value: $history.draft.appearance.opacity,
@@ -113,6 +113,15 @@ struct TouchLayoutEditorView: View {
             Text("最多保存 20 个模板，可更新或删除已有模板。")
         }
     }
+    private var instructions: LocalizedStringKey {
+        if history.draft.base == .fusion {
+            return testing ? "左侧移动 · 右侧滑动视角 · 17 键常驻"
+                : "拖动按键或区域提示可调整位置。移动与视角的命中区固定在两侧。"
+        }
+        return testing ? "按住摇杆并同时点按按键，体验当前布局。"
+            : "点按选择按键，拖动调整位置；横竖屏分别保存。"
+    }
+
     private func recordChange(_ active: Bool) {
         if active { history.beginChange() } else { history.endChange() }
     }
@@ -425,14 +434,20 @@ private struct TouchLayoutCanvas: View {
         } action: {
             orientation = $0
         }
-        .onAppear {
-            do { input.load(try preparedLayout?.layout ?? TouchLayoutCatalog.standard()) } catch {
-                loadError = error.localizedDescription
-            }
-        }
+        .onAppear { loadLayout() }
+        .onChange(of: configuration.base) { _, _ in loadLayout() }
         .onChange(of: orientation) { _, _ in input.cancelAll(reason: "previewOrientationChanged") }
         .onChange(of: settingsPresented) { _, _ in input.cancelAll(reason: "previewSettingsChanged")
         }
         .onDisappear { input.cancelAll(reason: "previewClosed") }
+    }
+
+    private func loadLayout() {
+        do {
+            input.load(try preparedLayout?.layout ?? TouchLayoutCatalog.preset(configuration.base))
+            loadError = nil
+        } catch {
+            loadError = error.localizedDescription
+        }
     }
 }

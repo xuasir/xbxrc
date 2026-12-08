@@ -58,6 +58,8 @@ pub struct RenderDisplayOptionsProjection {
     pub saturation: i16,
     pub contrast: i16,
     pub brightness: i16,
+    #[serde(default)]
+    pub debanding: bool,
 }
 
 /// session 元数据投影：给 UI/HUD 提供稳定上下文，不暴露完整 plan。
@@ -296,6 +298,7 @@ fn project_display_options(options: &RenderDisplayOptions) -> RenderDisplayOptio
         saturation: options.saturation,
         contrast: options.contrast,
         brightness: options.brightness,
+        debanding: options.debanding,
     }
 }
 

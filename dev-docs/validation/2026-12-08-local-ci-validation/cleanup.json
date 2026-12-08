@@ -1,0 +1,16 @@
+{
+  "completedAt": "2026-12-08T16:11:19.926977+08:00",
+  "processEvidence": "所有本轮 subprocess.run 已返回；frontend、Rust、恢复安装及frontend-ready 的 exec 会话已完成",
+  "removedRoot": "/private/tmp/xbxrc-local-ci-20261208-r1-w40dzyrt",
+  "removed": true,
+  "removedAllocatedBytes": 28090368,
+  "removedLogicalBytes": 20679038,
+  "availableBeforeBytes": 48742400000,
+  "availableAfterBytes": 48742400000,
+  "retained": [
+    "仓库验收证据目录",
+    "已有 node_modules 及依赖存储",
+    "已有 target/browser 共享 Rust 构建缓存"
+  ],
+  "evidenceSmoke": "validation.json 可解析，12项有效检查全部 PASS，README 及摘要存在"
+}

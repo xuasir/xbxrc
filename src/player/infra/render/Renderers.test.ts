@@ -198,12 +198,14 @@ describe('renderers', () => {
       targetFps: 45,
     }))
     await renderer.attach(video)
+    expect(gl.getUniformLocation).toHaveBeenCalledWith(expect.anything(), 'debanding')
+    const uniformLookups = gl.getUniformLocation.mock.calls.length
     const frame = await decoded.push()
-    renderer.update({ sharpness: 6, targetFps: 30, brightness: 120 })
+    renderer.update({ sharpness: 6, targetFps: 30, brightness: 120, debanding: true })
     const processor = Reflect.get(renderer, 'player') as WebGLFrameProcessor<HTMLCanvasElement>
     for (let i = 0; i < 10; i++) expect(processor.snapshotContext().contextAttributes?.alpha).toBe(false)
     expect(gl.getContextAttributes).toHaveBeenCalledTimes(1)
-    expect(gl.getUniformLocation).toHaveBeenCalledTimes(10)
+    expect(gl.getUniformLocation).toHaveBeenCalledTimes(uniformLookups)
     const lost = canvasNode.addEventListener.mock.calls.find(([event]) => event === 'webglcontextlost')?.[1] as EventListener
     const restored = canvasNode.addEventListener.mock.calls.find(([event]) => event === 'webglcontextrestored')?.[1] as EventListener
     lost({ preventDefault: vi.fn() } as unknown as Event)

@@ -103,6 +103,7 @@ struct TouchLayout: Equatable, Identifiable, Sendable {
   var availableAssets: Set<String> = []
   var compiledControls: [String: TouchCompiledControl] = [:]
   var protocolRevision: String? = nil
+  var base: TouchLayoutBase = .standard
 }
 
 enum TouchLayoutError: LocalizedError {

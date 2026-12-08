@@ -71,7 +71,7 @@ afterEach(() => {
 })
 
 describe('渲染控制与可开关顶部指标栏', () => {
-  it('触屏、鼠标与手柄独立调整 SR、锐化和颜色', async () => {
+  it('触屏、鼠标与手柄独立调整 SR、去色带、锐化和颜色', async () => {
     const f = fixture()
     const change = vi.fn()
     const close = vi.fn()
@@ -83,6 +83,9 @@ describe('渲染控制与可开关顶部指标栏', () => {
     inputDispatcher.dispatch(NavigationIntent.Action)
     await settle()
     expect(change.mock.calls.at(-1)?.[0].superResolution).toBe(true)
+    f.fireClick(f.find('render.debanding'), 'mouse')
+    await settle()
+    expect(change.mock.calls.at(-1)?.[0]).toMatchObject({ superResolution: true, displayOptions: { debanding: true } })
     f.fireClick(f.find('render.sharpening.clear'), 'touch')
     await settle()
     expect(change.mock.calls.at(-1)?.[0]).toMatchObject({ superResolution: true, displayOptions: { sharpness: 3 } })
@@ -95,10 +98,10 @@ describe('渲染控制与可开关顶部指标栏', () => {
     expect(change.mock.calls.at(-1)?.[0]).toMatchObject({ superResolution: true, displayOptions: { sharpness: 1 } })
     f.fireClick(f.find('render.preset.clear'), 'mouse')
     await settle()
-    expect(change.mock.calls.at(-1)?.[0]).toMatchObject({ superResolution: true, displayOptions: { sharpness: 1, saturation: 105 } })
+    expect(change.mock.calls.at(-1)?.[0]).toMatchObject({ superResolution: true, displayOptions: { sharpness: 1, saturation: 105, debanding: true } })
     f.fireClick(f.find('render.video'), 'touch')
     await settle()
-    expect(change.mock.calls.at(-1)?.[0].superResolution).toBe(false)
+    expect(change.mock.calls.at(-1)?.[0]).toMatchObject({ superResolution: false, displayOptions: { debanding: false } })
     inputDispatcher.dispatch(NavigationIntent.Back)
     await settle()
     expect(close).toHaveBeenCalledOnce()
@@ -107,17 +110,17 @@ describe('渲染控制与可开关顶部指标栏', () => {
   it('渲染降级保留组合配置、暂停效果控件并移动焦点，关闭后恢复操作', async () => {
     const f = fixture()
     const compatibilityActive = ref(false)
-    const value = normalizeRenderControls({ render_compatibility_mode: false, super_resolution_experimental: true, display_options: { sharpness: 3, saturation: 105, contrast: 105, brightness: 100 } })
+    const value = normalizeRenderControls({ render_compatibility_mode: false, super_resolution_experimental: true, display_options: { sharpness: 3, saturation: 105, contrast: 105, brightness: 100, debanding: true } })
     const change = vi.fn()
     const retry = vi.fn()
     f.render(h(defineComponent(() => () => h(SettingDisplayOptionsSheet, { open: true, scopeId: 'render', title: '画面', currentValue: value, compatibilityActive: compatibilityActive.value, onChange: change, onRetryRendering: retry }))))
     f.mutation()
     await settle()
-    f.focus(f.find('render.sharpening.clear'))
+    f.focus(f.find('render.debanding'))
     compatibilityActive.value = true
     await settle()
     expect(f.engine.getCurrentFocus()?.id).toBe('render.compatibility')
-    for (const id of ['render.sr', 'render.sharpening.clear', 'render.preset.clear']) {
+    for (const id of ['render.sr', 'render.debanding', 'render.sharpening.clear', 'render.preset.clear']) {
       expect(f.find(id).disabled).toBe(true)
       f.fireClick(f.find(id), 'touch')
     }

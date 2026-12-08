@@ -1,0 +1,9 @@
+{
+  "status": "PASS",
+  "environment": {"browser":"Chrome 158 on macOS","codec":"avc1.4d0033","width":2560,"height":1440,"hardwareAcceleration":"prefer-hardware","frameFormat":"NV12","desynchronizedAccepted":false},
+  "decoded":64,"delivered":54,"overwritten":10,"acknowledgements":54,"burstDrops":1,"submitFailures":0,
+  "captures":[{"sequence":8,"bad":0,"maxError":4},{"sequence":16,"bad":0,"maxError":4},{"sequence":24,"bad":0,"maxError":4},{"sequence":32,"bad":0,"maxError":4},{"sequence":40,"bad":0,"maxError":3},{"sequence":48,"bad":0,"maxError":4},{"sequence":64,"bad":0,"maxError":4}],
+  "samplePointsPerCapture":48,"tolerance":16,
+  "finalResources":{"heldFrames":0,"gpuObjects":0,"frameRequests":0,"animationCallbacks":0,"captureWaiters":0,"captureReadback":{"pending":0,"gpuObjects":0,"allocatedBytes":0,"requests":7,"completed":7,"timeouts":0,"failures":0,"cpuReadbackMaxMs":11.5,"waitMaxMs":21.200000047683716}},
+  "scope":"Actual Render Worker and WebGLFrameProcessor, rapid NV12 decoder output transfer and asynchronous PBO capture. NV12 format and prefer-hardware do not independently prove actual hardware selection. macOS synthetic result; Windows D3D textures and physical scanout require device evidence."
+}

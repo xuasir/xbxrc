@@ -83,6 +83,13 @@ function toggleSr(): void {
   publish()
 }
 
+function toggleDebanding(): void {
+  if (props.loading || effectsDisabled.value)
+    return
+  draft.value.displayOptions.debanding = !draft.value.displayOptions.debanding
+  publish()
+}
+
 function applySharpening(choice: SharpeningChoice): void {
   if (props.loading || effectsDisabled.value)
     return
@@ -94,7 +101,7 @@ function useDefaultRendering(): void {
   if (props.loading)
     return
   draft.value.superResolution = false
-  draft.value.displayOptions = { sharpness: 0, ...COLOR_PRESETS.standard }
+  draft.value.displayOptions = { sharpness: 0, ...COLOR_PRESETS.standard, debanding: false }
   publish()
 }
 
@@ -131,7 +138,7 @@ watch(
 
 watch(effectsDisabled, (disabled) => {
   const focus = navigationEngine.getCurrentFocus()?.id
-  if (disabled && props.open && (focus === `${props.scopeId}.sr` || focus?.startsWith(`${props.scopeId}.sharpening.`) || focus?.startsWith(`${props.scopeId}.preset.`))) {
+  if (disabled && props.open && (focus === `${props.scopeId}.sr` || focus === `${props.scopeId}.debanding` || focus?.startsWith(`${props.scopeId}.sharpening.`) || focus?.startsWith(`${props.scopeId}.preset.`))) {
     const target = document.getElementById(`${props.scopeId}.compatibility`)
     if (target)
       navigationEngine.focusElement(target)
@@ -164,6 +171,17 @@ watch(effectsDisabled, (disabled) => {
         :busy="props.loading"
         :on-back="handleClose"
         @confirm="toggleSr"
+      />
+      <SettingToggleRow
+        :id="`${props.scopeId}.debanding`"
+        :scope-id="props.scopeId"
+        :label="t('setting.renderControls.debanding')"
+        :description="t('setting.renderControls.debandingHint')"
+        :enabled="draft.displayOptions.debanding === true"
+        :disabled="effectsDisabled"
+        :busy="props.loading"
+        :on-back="handleClose"
+        @confirm="toggleDebanding"
       />
       <p class="setting-display-options-sheet__section-title">
         {{ t('setting.renderControls.sharpening') }}

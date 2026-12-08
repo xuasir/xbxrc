@@ -29,7 +29,7 @@ struct StreamingTouchLayoutPickerPanel: View {
     private var currentName: String {
         controller.displayName(
             for: controller.effectiveSelection(preferences: settings.mobile),
-            preferences: settings.mobile, library: library)
+            preferences: settings.mobile, library: library, locale: locale)
     }
     private var recentLayouts: [XboxSavedTouchLayout] {
         Array(
@@ -42,6 +42,9 @@ struct StreamingTouchLayoutPickerPanel: View {
 
     var body: some View {
         GeometryReader { geometry in
+            let matchingPresets = TouchLayoutBase.allCases.filter {
+                matches(appLocalizedString($0.title, locale: locale))
+            }
             // 横屏为列表保留操作空间，竖屏继续使用居中的半屏浮层。
             let size = CGSize(
                 width: min(460, max(1, geometry.size.width - 28)),
@@ -84,10 +87,10 @@ struct StreamingTouchLayoutPickerPanel: View {
                 .padding(.horizontal, 12).padding(.bottom, 8)
                 ScrollView {
                     LazyVStack(alignment: .leading, spacing: 8) {
-                        if matches("通用 Xbox") {
+                        ForEach(matchingPresets) { base in
                             row(
-                                name: appLocalizedString("通用 Xbox", locale: locale),
-                                selection: .standard, identifier: "standard")
+                                name: appLocalizedString(base.title, locale: locale),
+                                selection: .preset(base), identifier: base.rawValue)
                         }
                         if controller.streamTarget == .cloud {
                             ForEach(localGameLayouts.filter { matches($0.layoutName) }) { item in
@@ -171,7 +174,7 @@ struct StreamingTouchLayoutPickerPanel: View {
                             }
                             let hasQuery = !search.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
                             let hasAnyHomeMatch =
-                                matches("通用 Xbox") || !matchingTemplates.isEmpty
+                                !matchingPresets.isEmpty || !matchingTemplates.isEmpty
                                 || !matchingRecent.isEmpty || !matchingFavorites.isEmpty
                                 || !matchingGroups.isEmpty
                             if hasQuery && !hasAnyHomeMatch {

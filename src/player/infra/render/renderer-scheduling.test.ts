@@ -248,6 +248,12 @@ afterEach(() => {
 })
 
 describe.each(['webgl2', 'webgl2_sr'] as const)('%s new-frame scheduling', (kind) => {
+  it('requests ordinary compositing for the WebGL drawing buffer', async () => {
+    const h = await harness(kind)
+    expect(h.canvases[0]?.getContext).toHaveBeenCalledWith('webgl2', expect.objectContaining({ desynchronized: false }))
+    h.renderer.destroy()
+  })
+
   it('applies initialization-time FPS updates and repeated init through one request chain', async () => {
     const h = await harness(kind, {}, false, 'none', undefined, (renderer) => {
       const internal = renderer as unknown as { player?: { init: () => Promise<void> }, processor?: { init: () => Promise<void> } }
