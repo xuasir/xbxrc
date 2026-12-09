@@ -1,0 +1,104 @@
+--- before/src/player/infra/render/webgl-frame-processor.ts
++++ after/src/player/infra/render/webgl-frame-processor.ts
+@@ -557,6 +557,8 @@
+       outputWidth,
+       outputHeight,
+     })
++    if (!plan.usesReconstruction)
++      this.reconstruction?.releaseTarget()
+     if (!plan.usesSharpenTarget && this.sharpenTexture !== null)
+       this.releaseSharpenTarget()
+     const mainProgram = cache.getMain(plan.mainSpec)
+--- before/src/player/infra/render/fsr1-reconstruction-pass.ts
++++ after/src/player/infra/render/fsr1-reconstruction-pass.ts
+@@ -301,7 +301,8 @@
+     return this.texture!
+   }
+ 
+-  private releaseTarget(): void {
++  /** 退出重建网格时释放纹理/FBO，保留程序供源尺寸回落后直接复用。 */
++  releaseTarget(): void {
+     const gl = this.gl
+     if (this.texture)
+       gl.deleteTexture(this.texture)
+--- before/src/player/infra/render/render-worker-host.ts
++++ after/src/player/infra/render/render-worker-host.ts
+@@ -187,8 +187,9 @@
+     // ACK先释放Worker快照槽，字节诊断继续覆盖本条消息。
+     if (message.type === 'snapshot' && !this.stopped && sameFrameScope(message.snapshot.scope, this.scope))
+       this.send({ type: 'snapshotAck', scope: { ...this.scope } })
++    // 深层收端快照沿实测更快的原生 JSON 计量，帧/ACK 的浅层快路径保持。
+     if (message.type !== 'captureResult')
+-      this.controlBytesReceived += renderMetadataBytes(message)
++      this.controlBytesReceived += JSON.stringify(message).length * 2
+     if (message.type === 'stopped') {
+       if (message.snapshot.scope.surfaceGeneration !== this.scope.surfaceGeneration)
+         return
+--- before/src/player/infra/render/renderer-scheduling.test.ts
++++ after/src/player/infra/render/renderer-scheduling.test.ts
+@@ -940,17 +940,28 @@
+   expect(h.gl.uniform2f).toHaveBeenCalledWith('sourceTexelSize', 1 / 2560, 1 / 1440)
+   expect(h.gl.uniform1f).toHaveBeenCalledWith('brightness', 120)
+   expect(h.renderer.snapshotResources()?.plan).toMatchObject({ passes: 2, programKey: 'easu+main:cas:deb0:col1' })
++  const initialGpuObjects = h.renderer.snapshotResources()!.gpuObjects
++  const initialTarget = h.gl.createTexture.mock.results.at(-1)!.value
++  const initialFramebuffer = h.gl.createFramebuffer.mock.results[0]!.value
+   h.video.videoWidth = 2560
+   h.video.videoHeight = 1440
+   h.frame(34, 2)
+   expect(h.gl.drawArrays).toHaveBeenCalledTimes(3)
+   expect(h.renderer.snapshotResources()?.superResolutionActive).toBe(false)
++  expect(h.renderer.snapshotResources()).toMatchObject({ gpuObjects: initialGpuObjects - 2, plan: { passes: 1, intermediateTarget: { precision: 'none', width: 0, height: 0, allocatedBytes: 0 } } })
++  expect(h.gl.deleteTexture).toHaveBeenCalledExactlyOnceWith(initialTarget)
++  expect(h.gl.deleteFramebuffer).toHaveBeenCalledExactlyOnceWith(initialFramebuffer)
++  expect(h.gl.deleteProgram).not.toHaveBeenCalled()
+   h.video.videoWidth = 1920
+   h.video.videoHeight = 1080
+   h.frame(68, 3)
+   expect(h.gl.createProgram).toHaveBeenCalledTimes(2)
++  expect(h.gl.createFramebuffer).toHaveBeenCalledTimes(2)
++  expect(h.renderer.snapshotResources()).toMatchObject({ gpuObjects: initialGpuObjects, superResolutionActive: true, plan: { passes: 2, intermediateTarget: { width: 2560, height: 1440, allocatedBytes: expect.any(Number) } } })
+   expect(h.gl.drawArrays).toHaveBeenCalledTimes(5)
+   h.renderer.destroy()
++  expect(h.gl.deleteFramebuffer).toHaveBeenCalledTimes(2)
++  expect(h.gl.deleteTexture).toHaveBeenCalledTimes(3)
+   expect(h.rafs.size + h.frames.size).toBe(0)
+ })
+ 
+--- before/src/player/infra/render/render-worker-host.test.ts
++++ after/src/player/infra/render/render-worker-host.test.ts
+@@ -112,6 +112,34 @@
+ }
+ 
+ describe('main render Worker facade', () => {
++  it('acknowledges snapshots before native byte accounting and excludes capture payloads', async () => {
++    const f = await fixture()
++    const message: RenderWorkerReply = { type: 'snapshot', snapshot: f.render.snapshot! }
++    const stringify = JSON.stringify
++    const expectedBytes = stringify(message).length * 2
++    const initialBytes = f.host.snapshotResources().execution!.controlBytesReceived!
++    const order: string[] = []
++    const postMessage = f.render.postMessage.getMockImplementation()!
++    f.render.postMessage.mockImplementation((command) => {
++      if (command.type === 'snapshotAck')
++        order.push('ack')
++      postMessage(command)
++    })
++    vi.spyOn(JSON, 'stringify').mockImplementation((value) => {
++      if (value === message)
++        order.push('measure')
++      return stringify(value)
++    })
++    f.render.emit(message)
++    await flush()
++    expect(order).toEqual(['ack', 'measure'])
++    expect(f.host.snapshotResources().execution!.controlBytesReceived).toBe(initialBytes + expectedBytes)
++    f.render.emit({ type: 'captureResult', scope: message.snapshot.scope, renderEpoch: 1, requestId: 0, rgba: { width: 1, height: 1, pixels: new Uint8ClampedArray([1, 2, 3, 255]) } })
++    await flush()
++    expect(f.host.snapshotResources().execution!.controlBytesReceived).toBe(initialBytes + expectedBytes)
++    await f.close()
++  })
++
+   it('converts first-upload clocks and retains the final failure snapshot before notifying its owner', async () => {
+     const f = await fixture()
+     const start = performance.now()

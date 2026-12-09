@@ -320,6 +320,7 @@ export interface BrowserStatsWindowSummary {
   jitterBufferMsFirst?: number
   jitterBufferMsLast?: number
   decodeDurationMsAvg?: number
+  processingDelayMsAvg?: number
   repairPacketsPerSecondAvg?: number
 }
 

@@ -173,7 +173,7 @@ export class DecodedFrameObserver {
         return
       }
       this.receivedFrames++
-      consume(frame, { receivedAtMs, readFinishedAtEpochMs, clockUncertaintyMs })
+      consume(frame, { receivedAtMs, readFinishedAtEpochMs, clockUncertaintyMs, deliveryBudgetMs, sourcePeriodMs: this.deliveryBudget.periodMs, readerGeneration: this.generation })
     }
     catch (error) {
       frame.close()

@@ -172,6 +172,7 @@ interface WindowSample extends BrowserLossWindow, PresentationFacts {
   jitterBufferMs?: number
   candidatePairId?: string
   decodeDurationMs?: number
+  processingDelayMs?: number
   repairPacketsPerSecond?: number
 }
 
@@ -197,6 +198,7 @@ export class BrowserStatsProjection {
         lossKnown: d.packetsReceivedDelta !== undefined && d.packetsLostDelta !== undefined,
         candidatePairId,
         decodeDurationMs: (d.framesDecodedDelta ?? 0) > 0 && d.totalDecodeTimeDelta !== undefined ? d.totalDecodeTimeDelta * 1000 / d.framesDecodedDelta! : undefined,
+        processingDelayMs: (d.framesDecodedDelta ?? 0) > 0 && d.totalProcessingDelayDelta !== undefined ? d.totalProcessingDelayDelta * 1000 / d.framesDecodedDelta! : undefined,
         repairPacketsPerSecond: d.retransmittedPacketsReceivedDelta === undefined ? undefined : d.retransmittedPacketsReceivedDelta * 1000 / d.elapsedMs,
         packetsLost: d.packetsLostDelta ?? 0,
         packetsReceived: d.packetsReceivedDelta ?? 0,
@@ -229,6 +231,7 @@ export class BrowserStatsProjection {
     const count = d?.framesDecodedDelta ?? 0
     const emitted = d?.jitterBufferEmittedCountDelta ?? 0
     const decodeMs = count > 0 && d?.totalDecodeTimeDelta !== undefined ? d.totalDecodeTimeDelta * 1000 / count : undefined
+    const processingDelayMs = count > 0 && d?.totalProcessingDelayDelta !== undefined ? d.totalProcessingDelayDelta * 1000 / count : undefined
     const lossRatio = loss.packetsReceived > 0 ? loss.packetsLost / (loss.packetsReceived + loss.packetsLost) : video?.packetsLost !== undefined && video.packetsReceived !== undefined ? Math.max(0, video.packetsLost) / Math.max(1, video.packetsReceived + Math.max(0, video.packetsLost)) : undefined
     const stats = resolveBrowserStatsFallback(sample, totalKbps, loss)
     const local = pair?.localCandidate
@@ -243,6 +246,7 @@ export class BrowserStatsProjection {
       statsCandidatePairId: candidatePairId,
       br: stats.inboundVideoBitrateKbps === undefined ? '' : `${(stats.inboundVideoBitrateKbps / 1000).toFixed(2)} Mbps`,
       decode: decodeMs === undefined ? '' : `${decodeMs.toFixed(2)}ms`,
+      processingDelayMs,
       jitterBufferMs: emitted > 0 && d?.jitterBufferDelayDelta !== undefined ? d.jitterBufferDelayDelta * 1000 / emitted : undefined,
       networkPacketLossRatio: lossRatio,
       networkJitterMs: video?.jitter === undefined ? undefined : video.jitter * 1000,
@@ -274,7 +278,7 @@ export class BrowserStatsProjection {
     const currentBudget = samples.at(-1)?.sample.rendererTargetFps
     const currentOutput = samples.at(-1)?.sample
     const currentPair = samples.at(-1)?.sample.candidatePairId
-    type NumericKey = 'jitterMs' | 'rttMs' | 'decodeFps' | 'inboundFps' | 'presentAgeMs' | 'videoPresentFps' | 'callbackFps' | 'rendererSubmitFps' | 'rendererSubmitAgeMs' | 'renderDrawDurationMsAvg' | 'renderUploadDurationMsAvg' | 'renderSubmitDurationMsAvg' | 'jitterBufferMs' | 'decodeDurationMs' | 'repairPacketsPerSecond'
+    type NumericKey = 'jitterMs' | 'rttMs' | 'decodeFps' | 'inboundFps' | 'presentAgeMs' | 'videoPresentFps' | 'callbackFps' | 'rendererSubmitFps' | 'rendererSubmitAgeMs' | 'renderDrawDurationMsAvg' | 'renderUploadDurationMsAvg' | 'renderSubmitDurationMsAvg' | 'jitterBufferMs' | 'decodeDurationMs' | 'processingDelayMs' | 'repairPacketsPerSecond'
     const valid = (key: NumericKey) => samples.filter(({ sample }) =>
       sample[key] !== undefined && Number.isFinite(sample[key])
       && (!['rttMs', 'jitterMs', 'jitterBufferMs', 'repairPacketsPerSecond'].includes(key) || sample.candidatePairId === currentPair)
@@ -321,6 +325,7 @@ export class BrowserStatsProjection {
       jitterBufferMsFirst: valid('jitterBufferMs')[0]?.sample.jitterBufferMs,
       jitterBufferMsLast: valid('jitterBufferMs').at(-1)?.sample.jitterBufferMs,
       decodeDurationMsAvg: mean('decodeDurationMs'),
+      processingDelayMsAvg: mean('processingDelayMs'),
       repairPacketsPerSecondAvg: mean('repairPacketsPerSecond'),
     }
   }

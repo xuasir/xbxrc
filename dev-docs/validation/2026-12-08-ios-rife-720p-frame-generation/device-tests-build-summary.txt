@@ -1,0 +1,10 @@
+Command line invocation:
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild -project iosapp/XBXRC.xcodeproj -scheme XBXRC -configuration Debug -destination generic/platform=iOS -clonedSourcePackagesDirPath /private/tmp/xbxrc-ios-rife720-4q6t2unf/SourcePackages -derivedDataPath /private/tmp/xbxrc-ios-rife720-4q6t2unf/DerivedData -skipPackagePluginValidation -disableAutomaticPackageResolution CODE_SIGNING_ALLOWED=NO build-for-testing
+  swift-argument-parser: https://github.com/apple/swift-argument-parser.git @ 1.8.2
+  RifeMetal: https://github.com/cinemore/rife-metal.git @ 0.1.8
+  XBXRCWebRTC: /Users/guo.xu/Documents/code/games/xbxrc/iosapp/Packages/WebRTC @ local
+/Users/guo.xu/Documents/code/games/xbxrc/iosapp/XBXRCTests/SettingsAndPersistenceTests.swift:948:18: warning: weak variable 'releasedWriter' was never mutated; consider changing to 'let' constant [#VariableNeverMutated::WeakMutability]
+/Users/guo.xu/Documents/code/games/xbxrc/iosapp/XBXRCTests/SettingsAndPersistenceTests.swift:139:18: warning: 'selected' mutated after capture by sendable closure
+/Users/guo.xu/Documents/code/games/xbxrc/iosapp/XBXRCTests/SettingsAndPersistenceTests.swift:230:18: warning: 'selected' mutated after capture by sendable closure
+/Users/guo.xu/Documents/code/games/xbxrc/iosapp/XBXRCTests/TouchLayoutCustomizationTests.swift:338:22: warning: 'init(frame:)' was deprecated in iOS 26.0: Use init(windowScene:) instead. [#DeprecatedDeclaration]
+** TEST BUILD SUCCEEDED **

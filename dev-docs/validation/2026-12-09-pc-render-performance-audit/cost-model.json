@@ -1,0 +1,207 @@
+{
+  "date": "2026-12-09",
+  "cases": [
+    {
+      "label": "1440-source-1080-display",
+      "sw": 2560,
+      "sh": 1440,
+      "dw": 1920,
+      "dh": 1080,
+      "sr": false,
+      "outputWidth": 2560,
+      "outputHeight": 1440,
+      "sourcePixels": 3686400,
+      "outputPixels": 3686400,
+      "corePasses": 1,
+      "intermediatePixels": 0,
+      "intermediateMiB16F": 0,
+      "intermediateMiB8": 0,
+      "logicalIntermediateWriteAndReadGBps16F": 0,
+      "logicalIntermediateWriteAndReadGBps8": 0,
+      "applicationRasterPixels": 3686400,
+      "sourceGridCandidateRasterPixels": 3686400,
+      "sourceGridCandidateRasterReduction": 0,
+      "logicalTextureInstructionsPerFrame": 33177600,
+      "qualification": "当前实际renderer计划 + shader分支模型；字节表示一遍完整中间量写读的逻辑数据量，采样次数为源码指令展开，缓存/驱动合成与实际DRAM/GPU时间各有测量范围。"
+    },
+    {
+      "label": "1440-source-larger-display",
+      "sw": 2560,
+      "sh": 1440,
+      "dw": 2994,
+      "dh": 1684,
+      "sr": false,
+      "outputWidth": 2994,
+      "outputHeight": 1684,
+      "sourcePixels": 3686400,
+      "outputPixels": 5041896,
+      "corePasses": 2,
+      "intermediatePixels": 3686400,
+      "intermediateMiB16F": 28.125,
+      "intermediateMiB8": 14.0625,
+      "logicalIntermediateWriteAndReadGBps16F": 3.538944,
+      "logicalIntermediateWriteAndReadGBps8": 1.769472,
+      "applicationRasterPixels": 8728296,
+      "sourceGridCandidateRasterPixels": 3686400,
+      "sourceGridCandidateRasterReduction": 0.5776495205937104,
+      "logicalTextureInstructionsPerFrame": 48683376,
+      "qualification": "当前实际renderer计划 + shader分支模型；字节表示一遍完整中间量写读的逻辑数据量，采样次数为源码指令展开，缓存/驱动合成与实际DRAM/GPU时间各有测量范围。"
+    },
+    {
+      "label": "1440-source-4k-display",
+      "sw": 2560,
+      "sh": 1440,
+      "dw": 3840,
+      "dh": 2160,
+      "sr": false,
+      "outputWidth": 3840,
+      "outputHeight": 2160,
+      "sourcePixels": 3686400,
+      "outputPixels": 8294400,
+      "corePasses": 2,
+      "intermediatePixels": 3686400,
+      "intermediateMiB16F": 28.125,
+      "intermediateMiB8": 14.0625,
+      "logicalIntermediateWriteAndReadGBps16F": 3.538944,
+      "logicalIntermediateWriteAndReadGBps8": 1.769472,
+      "applicationRasterPixels": 11980800,
+      "sourceGridCandidateRasterPixels": 3686400,
+      "sourceGridCandidateRasterReduction": 0.6923076923076923,
+      "logicalTextureInstructionsPerFrame": 68198400,
+      "qualification": "当前实际renderer计划 + shader分支模型；字节表示一遍完整中间量写读的逻辑数据量，采样次数为源码指令展开，缓存/驱动合成与实际DRAM/GPU时间各有测量范围。"
+    },
+    {
+      "label": "720-source-1080-sr",
+      "sw": 1280,
+      "sh": 720,
+      "dw": 1920,
+      "dh": 1080,
+      "sr": true,
+      "outputWidth": 1920,
+      "outputHeight": 1080,
+      "sourcePixels": 921600,
+      "outputPixels": 2073600,
+      "corePasses": 2,
+      "intermediatePixels": 2073600,
+      "intermediateMiB16F": 15.8203125,
+      "intermediateMiB8": 7.91015625,
+      "logicalIntermediateWriteAndReadGBps16F": 1.990656,
+      "logicalIntermediateWriteAndReadGBps8": 0.995328,
+      "applicationRasterPixels": 4147200,
+      "logicalTextureInstructionsPerFrame": 51840000,
+      "qualification": "当前实际renderer计划 + shader分支模型；字节表示一遍完整中间量写读的逻辑数据量，采样次数为源码指令展开，缓存/驱动合成与实际DRAM/GPU时间各有测量范围。"
+    },
+    {
+      "label": "1080-source-1440-sr",
+      "sw": 1920,
+      "sh": 1080,
+      "dw": 2560,
+      "dh": 1440,
+      "sr": true,
+      "outputWidth": 2560,
+      "outputHeight": 1440,
+      "sourcePixels": 2073600,
+      "outputPixels": 3686400,
+      "corePasses": 2,
+      "intermediatePixels": 3686400,
+      "intermediateMiB16F": 28.125,
+      "intermediateMiB8": 14.0625,
+      "logicalIntermediateWriteAndReadGBps16F": 3.538944,
+      "logicalIntermediateWriteAndReadGBps8": 1.769472,
+      "applicationRasterPixels": 7372800,
+      "logicalTextureInstructionsPerFrame": 92160000,
+      "qualification": "当前实际renderer计划 + shader分支模型；字节表示一遍完整中间量写读的逻辑数据量，采样次数为源码指令展开，缓存/驱动合成与实际DRAM/GPU时间各有测量范围。"
+    }
+  ],
+  "pacing": [
+    {
+      "sourceFps": 60,
+      "targetFps": 60,
+      "candidates": 60,
+      "admitted": 60,
+      "qualification": "一秒等间隔候选模型；FramePacer既有latest-first语义，源独立帧数和设备GPU在途各有实际资格。"
+    },
+    {
+      "sourceFps": 90,
+      "targetFps": 60,
+      "candidates": 90,
+      "admitted": 90,
+      "qualification": "一秒等间隔候选模型；FramePacer既有latest-first语义，源独立帧数和设备GPU在途各有实际资格。"
+    },
+    {
+      "sourceFps": 120,
+      "targetFps": 60,
+      "candidates": 120,
+      "admitted": 120,
+      "qualification": "一秒等间隔候选模型；FramePacer既有latest-first语义，源独立帧数和设备GPU在途各有实际资格。"
+    },
+    {
+      "sourceFps": 144,
+      "targetFps": 60,
+      "candidates": 144,
+      "admitted": 144,
+      "qualification": "一秒等间隔候选模型；FramePacer既有latest-first语义，源独立帧数和设备GPU在途各有实际资格。"
+    },
+    {
+      "sourceFps": 165,
+      "targetFps": 60,
+      "candidates": 165,
+      "admitted": 165,
+      "qualification": "一秒等间隔候选模型；FramePacer既有latest-first语义，源独立帧数和设备GPU在途各有实际资格。"
+    }
+  ],
+  "sourceHashes": [
+    {
+      "path": "src/player/infra/render/webgl-frame-processor.ts",
+      "sha256": "7054e81cd2b499a33f39c29fe37ee4380f27f8d47383354874345d18160c861d"
+    },
+    {
+      "path": "src/player/infra/render/webgl-color-target.ts",
+      "sha256": "e1bcd285eb41141988de4c99fc94c45243481991a6c9aee5d01c75508b129a05"
+    },
+    {
+      "path": "src/player/infra/render/debanding-shader.ts",
+      "sha256": "63bbac772a751d6502172af975575602bd415ff4832fdb25bcd54636d1389546"
+    },
+    {
+      "path": "src/player/infra/render/fsr1-reconstruction-pass.ts",
+      "sha256": "db8131fd35e2a6e1446482310a5b98af869faa2ea3c4a484a9ad655f18bb0014"
+    },
+    {
+      "path": "src/player/infra/render/render-worker-host.ts",
+      "sha256": "40db6026a2861d99ca84694d18d851d743712f84ccaf4b4067e7f825ac915d8f"
+    },
+    {
+      "path": "src/player/infra/render/render-worker-runtime.ts",
+      "sha256": "4430377be684ce61083440ef38add1a28df6bc14e5249b545fd950a56b0572c2"
+    },
+    {
+      "path": "src/player/infra/render/render-worker-frame-source.ts",
+      "sha256": "03ceefaf1176331f26624623bfb2c87ab37717796d16d39bcf24b4f341baaed9"
+    },
+    {
+      "path": "src/player/infra/render/render-direct-reader.ts",
+      "sha256": "e3abb40342cabcf4d64bb74306f3efebe81531fd2053a6cebfe1cfc91f90ed62"
+    },
+    {
+      "path": "src/player/infra/render/decoded-video-frame-worker-source.ts",
+      "sha256": "71930468f22dcd61cd6606e38b5899915d63a60d6e2a68adb28e385853ee538a"
+    },
+    {
+      "path": "src/player/infra/render/gpu-frame-timer.ts",
+      "sha256": "b273cc1e93ca116b7bf408ddf8d6f1caf5fa9cd2b1ca8252d63abd99e04bdfd2"
+    },
+    {
+      "path": "src/player/infra/render/gpu-completion-probe.ts",
+      "sha256": "6e0e4c44fcbe79686c9b5ab20bad370311d5fe8c70132a78dfb4804648a49c24"
+    },
+    {
+      "path": "src/player/infra/render/frame-pacer.ts",
+      "sha256": "e45e58ef482997b86f01faed8fae8befa755f923a7cccdcccc2489040a4867ca"
+    },
+    {
+      "path": "src/streaming/runtime/browser-render-policy.ts",
+      "sha256": "5f38704bedae9379d42534bc3ea4544c559a9bff8bdb0f82b176e2cccae102c4"
+    }
+  ]
+}

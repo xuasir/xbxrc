@@ -1,0 +1,186 @@
+{
+  "date": "2026-12-09",
+  "entries": [
+    {
+      "path": "docs/project-task.md",
+      "sha256": "d18d4ed94890454992fca038acb351bdf0f1c4dde30e388091f6a8bed671ba45"
+    },
+    {
+      "path": "docs/reports/2026-12-08-pc-flicker-root-investigation.md",
+      "sha256": "708805332a33cbd050e1879cefe1065bb1a729974df86afbcbfb3b00812a9363"
+    },
+    {
+      "path": "docs/reports/2026-12-09-pc-render-chain-cost-refactor.md",
+      "sha256": "d692478382f1eb8965441579b78f5640bf94c4ade7d35c50cac86ed45c522838"
+    },
+    {
+      "path": "docs/rfcs/2026-12-09-pc-render-chain-cost-refactor.md",
+      "sha256": "de3b7d160fccb317ababc3c43f605d05f20e145e1c89d1e327dc660dd37c468a"
+    },
+    {
+      "path": "iosapp/XBXRC.xcodeproj/project.pbxproj",
+      "sha256": "ac674898500c143033e49b36fb427fbe39828cfc3f87c85d1d17b3a829d51d91"
+    },
+    {
+      "path": "iosapp/XBXRC/Features/Settings/MobileSettingsControls.swift",
+      "sha256": "357197cb544c6c1ee0ed7a5d7e8f1664d713ef7874b5ea14468146a4eca665d1"
+    },
+    {
+      "path": "iosapp/XBXRC/Features/Settings/MobileSettingsModels.swift",
+      "sha256": "f07a17140536b780264be5747f5cc32b572950d2066d507d6378278e1eb13c18"
+    },
+    {
+      "path": "iosapp/XBXRC/Platform/Streaming/StreamingDiagnosticsModel.swift",
+      "sha256": "2b2d8e9655691d7a0d9abfc21eea9be2e8b2fbf98868dfa71fff72ae0441550b"
+    },
+    {
+      "path": "iosapp/XBXRC/Platform/Streaming/StreamingFrameInterpolationTrace.swift",
+      "sha256": "0fb60d2de8fc0f788430c5da5c7e7a460d312df4f1b02179d41b644959c85dc5"
+    },
+    {
+      "path": "iosapp/XBXRC/Platform/Streaming/StreamingFrameInterpolator.swift",
+      "sha256": "af90d86f16bb70579520e018f08caba9e7c94cca1ced490c190fcf5276bf0542"
+    },
+    {
+      "path": "iosapp/XBXRC/Platform/Streaming/StreamingMetalRenderer.swift",
+      "sha256": "0d5ab58983ecbfdde2151081cac0d7321c08badfd37d6e473e8f7843647130cd"
+    },
+    {
+      "path": "iosapp/XBXRC/Platform/Streaming/StreamingMetalVideoSurfaceView.swift",
+      "sha256": "f13be017c804a9506b58fc8c824e3c6d9788671797b9f94b395e3103e15c33e1"
+    },
+    {
+      "path": "iosapp/XBXRC/Platform/Streaming/StreamingRenderResourceCache.swift",
+      "sha256": "19730388fe1477606598b30ffec01dd480f3931ef905507a2a345414402bdaf2"
+    },
+    {
+      "path": "iosapp/XBXRC/Platform/Streaming/StreamingRenderWorker.swift",
+      "sha256": "8e56aef7f1ac075b65d4cf0753c8b61ebf9b1bb5fe068edb8183518374d5d0c8"
+    },
+    {
+      "path": "iosapp/XBXRC/Resources/Localizable.xcstrings",
+      "sha256": "2ddfad6e1591611ff6901c5f1b0687be1e1657c745dd80f023cf7b92969673ca"
+    },
+    {
+      "path": "iosapp/XBXRC/Shaders/Streaming.metal",
+      "sha256": "835e8292d8de4afa716aadf25421fc322f024dc439f3ded12f3085efa56a0e8a"
+    },
+    {
+      "path": "iosapp/XBXRCTests/StreamingExecutionTests.swift",
+      "sha256": "37bf5be764417859c2681a85812bf9d45dac1caedd5a35a20139e9c59a2bf663"
+    },
+    {
+      "path": "src/player/app/stats/StatsService.ts",
+      "sha256": "988c9cfcdde22a6bbe3f56a638d2d7756ff88356aa13604b7fccc0b8de08546a"
+    },
+    {
+      "path": "src/player/app/stats/browser-stats.ts",
+      "sha256": "e69733523f9100ceae491fc808a94ecf8f7b0bcf1c056ec2278daee36fcb16e1"
+    },
+    {
+      "path": "src/player/domain/media.ts",
+      "sha256": "58c56ecd9d334ac2c448e2b297cc0b6b83986fe54ab4ebb37dc198a06686654c"
+    },
+    {
+      "path": "src/player/domain/stats.ts",
+      "sha256": "71976c73214931bb258decb4131cce00e2ff5e8b9446112913b6b91d3c31c2da"
+    },
+    {
+      "path": "src/player/infra/render/Renderers.test.ts",
+      "sha256": "8e2738b40fc6c79cc938c5d84ac356a9be76bbdc41f659311dc446243bbfc8f2"
+    },
+    {
+      "path": "src/player/infra/render/debanding-shader.ts",
+      "sha256": "5401095402b7b2df330f0fbbdced2b9b4c9c474cc741fe395e161e47ea59a08f"
+    },
+    {
+      "path": "src/player/infra/render/fsr1-reconstruction-pass.test.ts",
+      "sha256": "97e0e2d202c9019711d49d09fd9746a3e06ba0263a545d7e0eafb4f7cc31cce8"
+    },
+    {
+      "path": "src/player/infra/render/fsr1-reconstruction-pass.ts",
+      "sha256": "50a7adb5e628222db4d200037fa070543ea5160f7b12fb478843c4d7b9129ec8"
+    },
+    {
+      "path": "src/player/infra/render/gpu-frame-timer.test.ts",
+      "sha256": "41e64fd0f0ad2c05aba9747a27e74e16a0b927d83e297dc5ea7e194abd5ec24e"
+    },
+    {
+      "path": "src/player/infra/render/gpu-frame-timer.ts",
+      "sha256": "5e86799d01c67e58ed56b4c2e82b709e5a3210cca7a7708e0739b07183b933db"
+    },
+    {
+      "path": "src/player/infra/render/render-execution-plan.test.ts",
+      "sha256": "a78dca9f4a3a70faabc347113cb7d4f4034065cf0460fb1afbfa6f50b3e55e31"
+    },
+    {
+      "path": "src/player/infra/render/render-execution-plan.ts",
+      "sha256": "0a8f92df7ab06618abfd291eaa2f7406b8516b272f462633bf727dca7e37fef9"
+    },
+    {
+      "path": "src/player/infra/render/render-metadata-bytes.test.ts",
+      "sha256": "ba24be0d367de58032091fbdb6b82597c166588fc182768d1452affe67841a74"
+    },
+    {
+      "path": "src/player/infra/render/render-metadata-bytes.ts",
+      "sha256": "5258c0c9b6935f4f2bcad407eb919107180fa79cfbb1005377259fa22c4a5fc9"
+    },
+    {
+      "path": "src/player/infra/render/render-observation.ts",
+      "sha256": "6aa525d649fcc9817eef56c47110415be4b4a7385ab27e97b525072a675ce4e0"
+    },
+    {
+      "path": "src/player/infra/render/render-worker-frame-source.test.ts",
+      "sha256": "04138eb6f9c2737f4e1ee68d8d573b11ec4adc043596e0f5e8ff4309d36e5821"
+    },
+    {
+      "path": "src/player/infra/render/render-worker-frame-source.ts",
+      "sha256": "af2ceab2852963ddbf4cdfab0c6461457757aa18328919a1ecec27bd9a807275"
+    },
+    {
+      "path": "src/player/infra/render/render-worker-host.ts",
+      "sha256": "1be285d3557efee3904540cbc1914921d806fb1d16e978484836874b7318ae55"
+    },
+    {
+      "path": "src/player/infra/render/renderer-scheduling.test.ts",
+      "sha256": "5c2f02a5552767145e662b494e2dbfe7c96d9062406f5b3bb41544a78a02d39c"
+    },
+    {
+      "path": "src/player/infra/render/sharpening-math.test.ts",
+      "sha256": "f7173e8083d436c5283b6f7b00c7e78ae4295d68db0907d1c10470a319cb886f"
+    },
+    {
+      "path": "src/player/infra/render/sharpening-math.ts",
+      "sha256": "da459c2bbbf54bfb5cbe0d92c19b343ca9bce4379b20286da377e6856ac7c4fe"
+    },
+    {
+      "path": "src/player/infra/render/sharpening-tuning.ts",
+      "sha256": "387596abf60861af2899cf8dc6e42eec02b49e61118a3600fc768802bdfcdb1b"
+    },
+    {
+      "path": "src/player/infra/render/webgl-color-target.test.ts",
+      "sha256": "5d334415f058a36fddde65b0e050ab6601b0b4516bb4fa59fa46c03760c0fefe"
+    },
+    {
+      "path": "src/player/infra/render/webgl-color-target.ts",
+      "sha256": "e4785208468b31bc822a3a8d3f440d2625c0250fcdb16d40ce8ca8e749229f62"
+    },
+    {
+      "path": "src/player/infra/render/webgl-frame-processor.ts",
+      "sha256": "1b11f061fe767b5c47344f7106520a3c099d4c30ac0ecd8b166b10e063871175"
+    },
+    {
+      "path": "src/player/infra/render/webgl-program-cache.ts",
+      "sha256": "564c35c5dcf1f98e72837e97cc75bc64dfe645f78743c494597a6bcbf8eb3af5"
+    },
+    {
+      "path": "src/streaming/runtime/playback-health.ts",
+      "sha256": "5618ccbac5190e1ad1d5af35f971bf7883f0fca14945b1cfaaebff4bf812dc53"
+    },
+    {
+      "path": "src/streaming/runtime/production-trace-budget.test.ts",
+      "sha256": "72b790016a3f7d9e252dec24fc58bbffee177b80b62d94a444c18dea594d0e37"
+    }
+  ],
+  "temporaryDirectory": "/private/tmp/xbxrc-pc-render-cost-review-8r6c_mmb"
+}

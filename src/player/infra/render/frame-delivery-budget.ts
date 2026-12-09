@@ -4,6 +4,7 @@ export class FrameDeliveryBudget {
   private source?: 'timestamp' | 'duration'
   private intervals: number[] = []
   budgetMs = 50
+  periodMs?: number
 
   snapshot(): { source: 'timestamp' | 'duration' | 'unknown', samples: number, qualified: boolean } {
     return { source: this.source ?? 'unknown', samples: this.intervals.length, qualified: this.intervals.length >= 6 && Math.max(...this.intervals) / Math.min(...this.intervals) <= 1.15 }
@@ -20,6 +21,7 @@ export class FrameDeliveryBudget {
       this.source = undefined
       this.intervals = []
       this.budgetMs = 50
+      this.periodMs = undefined
       return this.budgetMs
     }
     if (this.source !== source) {
@@ -31,7 +33,8 @@ export class FrameDeliveryBudget {
       this.intervals.shift()
     const min = Math.min(...this.intervals)
     const max = Math.max(...this.intervals)
-    this.budgetMs = this.intervals.length >= 6 && max / min <= 1.15 ? Math.max(20, Math.min(50, max * 2)) : 50
+    this.periodMs = this.intervals.length >= 6 && max / min <= 1.15 ? max : undefined
+    this.budgetMs = this.periodMs === undefined ? 50 : Math.max(20, Math.min(50, this.periodMs * 2))
     return this.budgetMs
   }
 }

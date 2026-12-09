@@ -1,0 +1,40 @@
+{
+  "date": "2026-12-09",
+  "functionalBoundary": "完整保留源档位、锐化、去色带、超分、风格、截图、反馈与恢复",
+  "checks": {
+    "video_receiver_requests_zero_additional_buffer": true,
+    "h264_sdp_patch_max_frame_rate_60": true,
+    "receiver_hint_restores_previous_owner_value": true,
+    "stats_captures_decode_buffer_and_decoder_facts": true,
+    "same_window_decode_and_buffer_means_available": true,
+    "video_baseline_uses_existing_html_video": true
+  },
+  "passed": true,
+  "sources": [
+    {
+      "path": "src/player/infra/webrtc/WebRtcTransport.ts",
+      "sha256": "d99c277891a778761005f895c96dfabf5cb9bc7d1a058e042d14ef876e23da50"
+    },
+    {
+      "path": "src/player/infra/webrtc/receiver-buffer-target.ts",
+      "sha256": "fd0dd8586344a138c2b22189c4f95420c91bcaef90b624ce7d06475667018575"
+    },
+    {
+      "path": "src/player/app/session/SessionService.ts",
+      "sha256": "21f2fd1442a5b6a3253040270a54c6234ee5db4bb58d939b33e6be11a607cf79"
+    },
+    {
+      "path": "src/player/app/stats/StatsService.ts",
+      "sha256": "e2a05bbd71d7dabec1c0c240a2048ce5b3d4996d26f4301759241894564bfa8c"
+    },
+    {
+      "path": "src/player/app/stats/browser-stats.ts",
+      "sha256": "60aa3f7e3c631fb90cdadbc104ec8b684a43f2d1513842173f559287672f8b28"
+    },
+    {
+      "path": "src/player/infra/render/Renderers.ts",
+      "sha256": "9ee4d19950e59c96b0a89539e37a22334fc4dc2854df596ffa510ba49d1a8caa"
+    }
+  ],
+  "qualification": "源码合同；实际硬解设备、提示生效后的缓冲驻留、Windows导入和呈现性能由设备证据确认。H264 max60为现有SDP patch声明，实际接收帧率按会话事实。"
+}

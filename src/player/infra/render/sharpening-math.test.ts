@@ -112,6 +112,18 @@ describe('cas sharpening math', () => {
 })
 
 describe('usm sharpening protection', () => {
+  it('enhances a coherent weak edge while retaining the flat-residual noise gate', () => {
+    const center = rgb(131 / 255)
+    const blur = rgb(129.5 / 255)
+    const neighborhood = { min: rgb(128 / 255), max: center }
+    const flat = sharpenUsmPixel(center, blur, 0.6, neighborhood)
+    const directional = sharpenUsmPixel(center, blur, 0.6, neighborhood, 3 / 255)
+    expect((directional.r - flat.r) * 255).toBeGreaterThan(0.4)
+    expect((directional.r - center.r) * 255).toBeLessThan(1.5)
+    const noise = rgb(128.9 / 255)
+    expect(sharpenUsmPixel(noise, rgb(128 / 255), 1, neighborhood)).toEqual(noise)
+  })
+
   it.each([0.08, 0.5, 0.92])('preserves sub-threshold coding noise at brightness %s', (background) => {
     for (const sign of [-1, 1]) {
       const center = rgb(background + sign * 0.9 / 255)

@@ -38,8 +38,9 @@ struct StreamingRenderPipelines: @unchecked Sendable {
     let nv12: MTLRenderPipelineState
     let i420: MTLRenderPipelineState
     let bgra: MTLRenderPipelineState
+    let nv12Float: MTLRenderPipelineState?
+    let bgraFloat: MTLRenderPipelineState?
 }
-
 final class StreamingRenderResourceCache: Sendable {
     let queue = DispatchQueue(label: "xbxrc.ios.streaming.render", qos: .userInteractive)
     private nonisolated(unsafe) var entries: [(key: UInt64, resources: StreamingRenderPipelines)] =
@@ -59,11 +60,11 @@ final class StreamingRenderResourceCache: Sendable {
             let vertex = library.makeFunction(name: "streamingVertex")
         else { return nil }
         loadCount += 1
-        func pipeline(_ name: String) -> MTLRenderPipelineState? {
+        func pipeline(_ name: String, format: MTLPixelFormat = .bgra8Unorm) -> MTLRenderPipelineState? {
             let descriptor = MTLRenderPipelineDescriptor()
             descriptor.vertexFunction = vertex
             descriptor.fragmentFunction = library.makeFunction(name: name)
-            descriptor.colorAttachments[0].pixelFormat = .bgra8Unorm
+            descriptor.colorAttachments[0].pixelFormat = format
             guard descriptor.fragmentFunction != nil else { return nil }
             return try? device.makeRenderPipelineState(descriptor: descriptor)
         }
@@ -71,9 +72,12 @@ final class StreamingRenderResourceCache: Sendable {
             let i420 = pipeline("streamingI420Fragment"),
             let bgra = pipeline("streamingBGRAFragment")
         else { return nil }
+        let nv12Float = pipeline("streamingNV12Fragment", format: .rgba16Float)
+        let bgraFloat = pipeline("streamingBGRAFragment", format: .rgba16Float)
         createCount += 3
         let result = StreamingRenderPipelines(
-            device: device, commandQueue: commandQueue, nv12: nv12, i420: i420, bgra: bgra)
+            device: device, commandQueue: commandQueue, nv12: nv12, i420: i420, bgra: bgra,
+            nv12Float: nv12Float, bgraFloat: bgraFloat)
         if entries.count == 4 { entries.removeFirst() }
         entries.append((device.registryID, result))
         return result

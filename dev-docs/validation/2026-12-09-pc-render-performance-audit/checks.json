@@ -1,0 +1,63 @@
+{
+  "date": "2026-12-09",
+  "scope": "解码/中间处理/上屏全链路分析，功能完整保留；业务源码变更0",
+  "checks": [
+    {
+      "name": "model_arithmetic",
+      "passed": true,
+      "cases": 5,
+      "errors": []
+    },
+    {
+      "name": "pacing_model_contract",
+      "passed": true,
+      "rows": 5
+    },
+    {
+      "name": "pc_model_sources_preserved",
+      "passed": true,
+      "files": 13,
+      "mismatches": []
+    },
+    {
+      "name": "decode_receiver_source_contract",
+      "passed": true,
+      "checks": 6
+    },
+    {
+      "name": "final_document_links",
+      "passed": true,
+      "count": 34,
+      "missing": []
+    },
+    {
+      "name": "git_diff_check",
+      "passed": true,
+      "exitCode": 0,
+      "output": ""
+    }
+  ],
+  "passed": true,
+  "workspaceObservation": {
+    "status": "out_of_scope_changes_recorded",
+    "initialFiles": 18,
+    "changedPaths": [
+      "docs/project-task.md",
+      "iosapp/XBXRC/Platform/Streaming/StreamingFrameInterpolationTrace.swift",
+      "iosapp/XBXRC/Platform/Streaming/StreamingFrameInterpolator.swift",
+      "iosapp/XBXRC/Platform/Streaming/StreamingMetalRenderer.swift",
+      "iosapp/XBXRC/Platform/Streaming/StreamingRenderWorker.swift",
+      "iosapp/XBXRCTests/StreamingExecutionTests.swift"
+    ],
+    "qualification": "首次比对观察到iOS/任务账本同期变化，账本iOS任务推进到Validation Pending；本轮写入范围限于ISU和本证据目录，现状保留。",
+    "initialVerification": "initial-verification.json"
+  },
+  "temporaryArtifacts": {
+    "created": 0,
+    "removed": 0,
+    "releasedBytes": 0,
+    "buildTestExportProcessesStarted": 0,
+    "retained": "本轮分析及最终证据；既有其他任务产物保留"
+  },
+  "availableDiskBytes": 43008000000
+}

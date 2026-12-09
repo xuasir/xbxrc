@@ -1,0 +1,5 @@
+cleaned_root: /Users/guo.xu/.pi-desktop/scratch/c49b782e-6675-419d-8faa-b8ea91847536
+removed: dd-ios, dd-sim, ios-build.log, sim-build*.log, optical_flow_gpu_probe*, logic_probe*, logic_harness*, gpu-smoke.log, logic-smoke.log
+freed_mb: 1348.04 MiB
+remaining_in_scratch: 0 entries
+disk_available_root: 39Gi

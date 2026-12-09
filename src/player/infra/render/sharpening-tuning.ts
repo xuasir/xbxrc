@@ -35,3 +35,11 @@ export const USM_GAIN_SCALE = 4 / 3
 
 /** USM高斯残差较小，1/255起软门限；邻域过冲与色度保护复用CAS参数。 */
 export const USM_NOISE_FLOOR = 1 / 255
+
+/** 定向弱结构采用较低软门限，平坦残差继续使用原噪声底。 */
+export const USM_DETAIL_NOISE_FLOOR = 0.65 / 255
+export const CAS_DETAIL_NOISE_FLOOR = 1 / 255
+
+/** 结构置信度由已有采样的方向梯度及邻域范围共同给出。 */
+export const SHARPEN_DETAIL_GRADIENT_FLOOR = 0.5 / 255
+export const SHARPEN_DETAIL_GRADIENT_FULL = 2 / 255

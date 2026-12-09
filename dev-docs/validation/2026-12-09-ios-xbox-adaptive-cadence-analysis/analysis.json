@@ -1,0 +1,1565 @@
+{
+  "scope": "Xbox自适应码率/源质量下的iOS插帧cadence深入诊断；源码只读。",
+  "sourceTrace": {
+    "path": "/Users/guo.xu/Downloads/runtime-trace-ios-1796793978815-3.jsonl",
+    "sha256": "4d3fb9405108f81843c17f24b86297eefe3c10143f50fa6dbf583b945988ad82",
+    "rows": 1094
+  },
+  "sourceFingerprints": {
+    "iosapp/XBXRC/Platform/Streaming/StreamingFrameInterpolator.swift": "9d37fe4a0e98531f5503ed661dde2d368691f24babfc521241f69faebbf40411",
+    "iosapp/XBXRC/Platform/Streaming/StreamingRenderWorker.swift": "8e56aef7f1ac075b65d4cf0753c8b61ebf9b1bb5fe068edb8183518374d5d0c8",
+    "iosapp/XBXRC/Platform/Streaming/StreamingFrameInterpolationTrace.swift": "6fe0aa3e3bd791e66daeef096d94235e9278252cf002aa5c47fd41674ef971c2",
+    "iosapp/XBXRCTests/StreamingExecutionTests.swift": "89655b337317337827fde71ede5eeb5864f1e2eabe0c49c8a1101beb2b90d614",
+    "iosapp/XBXRC/Platform/Streaming/StreamingFrameFeedback.swift": "d8412bc360fe9974e7044da4f553004899478285ac449b9db8382303e74caa76",
+    "crates/xbox-streaming-protocol/src/frame_feedback.rs": "a77967035448ea140575a7c28897a17c1023abca32a7eadaf443309153f1dd8f"
+  },
+  "sourceExtraction": {
+    "cadenceSHA256": "3d2af3433541a7a8139e841b67f71a6ca35fb8397435430c2e9e4d935997b6e8",
+    "modeSHA256": "b084a6103438c82424a18b3d5878c9710aa1250c875305cf57b0e81625bdd761",
+    "probeSHA256": "58865c1744f7fc5d944214dcad6a20ae1918d57da5d38e1fea8ba2809e714cfd",
+    "method": "生产Cadence与Mode逐字提取，源码提取区保持原样；首次探索断言对RTP缺帧行为的假定过严，修正该断言后定向复跑一次。"
+  },
+  "tailEvidence": {
+    "firstSeq": 763,
+    "lastSeq": 1145,
+    "startChina": "2026-12-09T13:28:27.207+08:00",
+    "endChina": "2026-12-09T13:29:22.855+08:00",
+    "durationSeconds": 55.643817083336415,
+    "rtcWindows": 55,
+    "decodedDelta": 1621,
+    "minimumDecodedDelta": 20,
+    "cadenceSkipDelta": 1599,
+    "attemptDelta": 0,
+    "generatedPresentedDelta": 0,
+    "packetsLostDelta": 13,
+    "packetsReceivedDelta": 3973,
+    "networkPressureCounts": {
+      "stable": 51,
+      "unknown": 3
+    },
+    "decodePressureSustainedMsCounts": {
+      "0": 54
+    },
+    "network": {
+      "rttMs": {
+        "n": 55,
+        "min": 88,
+        "p50": 98,
+        "p95": 114,
+        "p99": 114,
+        "max": 114
+      },
+      "jitterMs": {
+        "n": 55,
+        "min": 24,
+        "p50": 31,
+        "p95": 32,
+        "p99": 33,
+        "max": 33
+      },
+      "jitterBufferMs": {
+        "n": 55,
+        "min": 7.719032258063957,
+        "p50": 26.387064516128586,
+        "p95": 47.17128124999981,
+        "p99": 55.013678571428265,
+        "max": 55.013678571428265
+      },
+      "decodeMs": {
+        "n": 55,
+        "min": 2.2704999999999607,
+        "p50": 2.9585624999999838,
+        "p95": 3.089437500000014,
+        "p99": 3.155566666666646,
+        "max": 3.155566666666646
+      },
+      "receiveBitrateBps": {
+        "n": 55,
+        "min": 417454.7548167076,
+        "p50": 491029.18416965875,
+        "p95": 552565.3718089337,
+        "p99": 573261.8841857881,
+        "max": 573261.8841857881
+      }
+    },
+    "frameFeedback": {
+      "rawDecodeMs": {
+        "n": 55,
+        "min": 1.6204166635870934,
+        "p50": 2.5186666697263718,
+        "p95": 3.6973749920725822,
+        "p99": 3.7194583266973495,
+        "max": 3.7194583266973495
+      },
+      "wireDecodeMs": {
+        "n": 55,
+        "min": 1,
+        "p50": 3,
+        "p95": 4,
+        "p99": 4,
+        "max": 4
+      },
+      "rawDecodedToRenderMs": {
+        "n": 55,
+        "min": 4.023374997079372,
+        "p50": 5.160208337008953,
+        "p95": 6.459000006318092,
+        "p99": 6.992000006139278,
+        "max": 6.992000006139278
+      },
+      "wireDecodedToRenderMs": {
+        "n": 55,
+        "min": 4,
+        "p50": 5,
+        "p95": 7,
+        "p99": 7,
+        "max": 7
+      }
+    },
+    "resourceStart": {
+      "activeGpuTextureBytes": 0,
+      "applicationHeldFrameCount": 0,
+      "cacheResetCount": 1,
+      "cacheTrimCount": 0,
+      "intermediateTextureCreateCount": 6,
+      "pipelineCreateCount": 3,
+      "pipelineLoadCount": 1,
+      "renderPassDescriptorCreateCount": 2,
+      "sameFrameTextureReuseCount": 0,
+      "textureImportCount": 4506,
+      "uniformBuildCount": 5
+    },
+    "resourceEnd": {
+      "activeGpuTextureBytes": 2770688,
+      "applicationHeldFrameCount": 1,
+      "cacheResetCount": 1,
+      "cacheTrimCount": 0,
+      "intermediateTextureCreateCount": 6,
+      "pipelineCreateCount": 3,
+      "pipelineLoadCount": 1,
+      "renderPassDescriptorCreateCount": 2,
+      "sameFrameTextureReuseCount": 0,
+      "textureImportCount": 7702,
+      "uniformBuildCount": 5
+    },
+    "ingressCoalescedDelta": 0,
+    "mailboxOverwriteDelta": 1,
+    "displayEpochs": [
+      2,
+      2
+    ],
+    "surfaceRevisions": [
+      6,
+      6
+    ]
+  },
+  "productionCadenceProbe": [
+    {
+      "accepted": 298,
+      "acceptedByMode": {
+        "30to60": 298
+      },
+      "averageDeliveryFPS": 29.999999999999996,
+      "averageRTPFPS": 30,
+      "firstEightTransitions": [
+        {
+          "acceptedMode": "none",
+          "arrivalDeltaMs": 33.333333333333336,
+          "index": 0,
+          "rtpDeltaTicks": 3000,
+          "stateAfter": {
+            "activeMode": "Optional(probe.StreamingFrameInterpolationMode.fps30To60)",
+            "jitterMissStreak": "0",
+            "matchingStreak": "1"
+          }
+        },
+        {
+          "acceptedMode": "none",
+          "arrivalDeltaMs": 33.333333333333336,
+          "index": 1,
+          "rtpDeltaTicks": 3000,
+          "stateAfter": {
+            "activeMode": "Optional(probe.StreamingFrameInterpolationMode.fps30To60)",
+            "jitterMissStreak": "0",
+            "matchingStreak": "2"
+          }
+        },
+        {
+          "acceptedMode": "30to60",
+          "arrivalDeltaMs": 33.333333333333336,
+          "index": 2,
+          "rtpDeltaTicks": 3000,
+          "stateAfter": {
+            "activeMode": "Optional(probe.StreamingFrameInterpolationMode.fps30To60)",
+            "jitterMissStreak": "0",
+            "matchingStreak": "3"
+          }
+        },
+        {
+          "acceptedMode": "30to60",
+          "arrivalDeltaMs": 33.333333333333336,
+          "index": 3,
+          "rtpDeltaTicks": 3000,
+          "stateAfter": {
+            "activeMode": "Optional(probe.StreamingFrameInterpolationMode.fps30To60)",
+            "jitterMissStreak": "0",
+            "matchingStreak": "3"
+          }
+        },
+        {
+          "acceptedMode": "30to60",
+          "arrivalDeltaMs": 33.333333333333336,
+          "index": 4,
+          "rtpDeltaTicks": 3000,
+          "stateAfter": {
+            "activeMode": "Optional(probe.StreamingFrameInterpolationMode.fps30To60)",
+            "jitterMissStreak": "0",
+            "matchingStreak": "3"
+          }
+        },
+        {
+          "acceptedMode": "30to60",
+          "arrivalDeltaMs": 33.333333333333336,
+          "index": 5,
+          "rtpDeltaTicks": 3000,
+          "stateAfter": {
+            "activeMode": "Optional(probe.StreamingFrameInterpolationMode.fps30To60)",
+            "jitterMissStreak": "0",
+            "matchingStreak": "3"
+          }
+        },
+        {
+          "acceptedMode": "30to60",
+          "arrivalDeltaMs": 33.333333333333336,
+          "index": 6,
+          "rtpDeltaTicks": 3000,
+          "stateAfter": {
+            "activeMode": "Optional(probe.StreamingFrameInterpolationMode.fps30To60)",
+            "jitterMissStreak": "0",
+            "matchingStreak": "3"
+          }
+        },
+        {
+          "acceptedMode": "30to60",
+          "arrivalDeltaMs": 33.333333333333336,
+          "index": 7,
+          "rtpDeltaTicks": 3000,
+          "stateAfter": {
+            "activeMode": "Optional(probe.StreamingFrameInterpolationMode.fps30To60)",
+            "jitterMissStreak": "0",
+            "matchingStreak": "3"
+          }
+        }
+      ],
+      "maxDisplayRefreshHz": 120,
+      "name": "stable30",
+      "pattern": [
+        {
+          "arrivalMs": 33.333333333333336,
+          "ticks": 3000
+        }
+      ],
+      "samples": 300,
+      "skipped": 2,
+      "warmupSamples": 0
+    },
+    {
+      "accepted": 298,
+      "acceptedByMode": {
+        "60to120": 298
+      },
+      "averageDeliveryFPS": 59.99999999999999,
+      "averageRTPFPS": 60,
+      "firstEightTransitions": [
+        {
+          "acceptedMode": "none",
+          "arrivalDeltaMs": 16.666666666666668,
+          "index": 0,
+          "rtpDeltaTicks": 1500,
+          "stateAfter": {
+            "activeMode": "Optional(probe.StreamingFrameInterpolationMode.fps60To120)",
+            "jitterMissStreak": "0",
+            "matchingStreak": "1"
+          }
+        },
+        {
+          "acceptedMode": "none",
+          "arrivalDeltaMs": 16.666666666666668,
+          "index": 1,
+          "rtpDeltaTicks": 1500,
+          "stateAfter": {
+            "activeMode": "Optional(probe.StreamingFrameInterpolationMode.fps60To120)",
+            "jitterMissStreak": "0",
+            "matchingStreak": "2"
+          }
+        },
+        {
+          "acceptedMode": "60to120",
+          "arrivalDeltaMs": 16.666666666666668,
+          "index": 2,
+          "rtpDeltaTicks": 1500,
+          "stateAfter": {
+            "activeMode": "Optional(probe.StreamingFrameInterpolationMode.fps60To120)",
+            "jitterMissStreak": "0",
+            "matchingStreak": "3"
+          }
+        },
+        {
+          "acceptedMode": "60to120",
+          "arrivalDeltaMs": 16.666666666666668,
+          "index": 3,
+          "rtpDeltaTicks": 1500,
+          "stateAfter": {
+            "activeMode": "Optional(probe.StreamingFrameInterpolationMode.fps60To120)",
+            "jitterMissStreak": "0",
+            "matchingStreak": "3"
+          }
+        },
+        {
+          "acceptedMode": "60to120",
+          "arrivalDeltaMs": 16.666666666666668,
+          "index": 4,
+          "rtpDeltaTicks": 1500,
+          "stateAfter": {
+            "activeMode": "Optional(probe.StreamingFrameInterpolationMode.fps60To120)",
+            "jitterMissStreak": "0",
+            "matchingStreak": "3"
+          }
+        },
+        {
+          "acceptedMode": "60to120",
+          "arrivalDeltaMs": 16.666666666666668,
+          "index": 5,
+          "rtpDeltaTicks": 1500,
+          "stateAfter": {
+            "activeMode": "Optional(probe.StreamingFrameInterpolationMode.fps60To120)",
+            "jitterMissStreak": "0",
+            "matchingStreak": "3"
+          }
+        },
+        {
+          "acceptedMode": "60to120",
+          "arrivalDeltaMs": 16.666666666666668,
+          "index": 6,
+          "rtpDeltaTicks": 1500,
+          "stateAfter": {
+            "activeMode": "Optional(probe.StreamingFrameInterpolationMode.fps60To120)",
+            "jitterMissStreak": "0",
+            "matchingStreak": "3"
+          }
+        },
+        {
+          "acceptedMode": "60to120",
+          "arrivalDeltaMs": 16.666666666666668,
+          "index": 7,
+          "rtpDeltaTicks": 1500,
+          "stateAfter": {
+            "activeMode": "Optional(probe.StreamingFrameInterpolationMode.fps60To120)",
+            "jitterMissStreak": "0",
+            "matchingStreak": "3"
+          }
+        }
+      ],
+      "maxDisplayRefreshHz": 120,
+      "name": "stable60",
+      "pattern": [
+        {
+          "arrivalMs": 16.666666666666668,
+          "ticks": 1500
+        }
+      ],
+      "samples": 300,
+      "skipped": 2,
+      "warmupSamples": 0
+    },
+    {
+      "accepted": 298,
+      "acceptedByMode": {
+        "30to60": 298
+      },
+      "averageDeliveryFPS": 29.999999999999996,
+      "averageRTPFPS": 30,
+      "firstEightTransitions": [
+        {
+          "acceptedMode": "none",
+          "arrivalDeltaMs": 25,
+          "index": 0,
+          "rtpDeltaTicks": 3000,
+          "stateAfter": {
+            "activeMode": "Optional(probe.StreamingFrameInterpolationMode.fps30To60)",
+            "jitterMissStreak": "0",
+            "matchingStreak": "1"
+          }
+        },
+        {
+          "acceptedMode": "none",
+          "arrivalDeltaMs": 41.66666666666667,
+          "index": 1,
+          "rtpDeltaTicks": 3000,
+          "stateAfter": {
+            "activeMode": "Optional(probe.StreamingFrameInterpolationMode.fps30To60)",
+            "jitterMissStreak": "0",
+            "matchingStreak": "2"
+          }
+        },
+        {
+          "acceptedMode": "30to60",
+          "arrivalDeltaMs": 25,
+          "index": 2,
+          "rtpDeltaTicks": 3000,
+          "stateAfter": {
+            "activeMode": "Optional(probe.StreamingFrameInterpolationMode.fps30To60)",
+            "jitterMissStreak": "0",
+            "matchingStreak": "3"
+          }
+        },
+        {
+          "acceptedMode": "30to60",
+          "arrivalDeltaMs": 41.66666666666667,
+          "index": 3,
+          "rtpDeltaTicks": 3000,
+          "stateAfter": {
+            "activeMode": "Optional(probe.StreamingFrameInterpolationMode.fps30To60)",
+            "jitterMissStreak": "0",
+            "matchingStreak": "3"
+          }
+        },
+        {
+          "acceptedMode": "30to60",
+          "arrivalDeltaMs": 25,
+          "index": 4,
+          "rtpDeltaTicks": 3000,
+          "stateAfter": {
+            "activeMode": "Optional(probe.StreamingFrameInterpolationMode.fps30To60)",
+            "jitterMissStreak": "0",
+            "matchingStreak": "3"
+          }
+        },
+        {
+          "acceptedMode": "30to60",
+          "arrivalDeltaMs": 41.66666666666667,
+          "index": 5,
+          "rtpDeltaTicks": 3000,
+          "stateAfter": {
+            "activeMode": "Optional(probe.StreamingFrameInterpolationMode.fps30To60)",
+            "jitterMissStreak": "0",
+            "matchingStreak": "3"
+          }
+        },
+        {
+          "acceptedMode": "30to60",
+          "arrivalDeltaMs": 25,
+          "index": 6,
+          "rtpDeltaTicks": 3000,
+          "stateAfter": {
+            "activeMode": "Optional(probe.StreamingFrameInterpolationMode.fps30To60)",
+            "jitterMissStreak": "0",
+            "matchingStreak": "3"
+          }
+        },
+        {
+          "acceptedMode": "30to60",
+          "arrivalDeltaMs": 41.66666666666667,
+          "index": 7,
+          "rtpDeltaTicks": 3000,
+          "stateAfter": {
+            "activeMode": "Optional(probe.StreamingFrameInterpolationMode.fps30To60)",
+            "jitterMissStreak": "0",
+            "matchingStreak": "3"
+          }
+        }
+      ],
+      "maxDisplayRefreshHz": 120,
+      "name": "mild30Jitter",
+      "pattern": [
+        {
+          "arrivalMs": 25,
+          "ticks": 3000
+        },
+        {
+          "arrivalMs": 41.66666666666667,
+          "ticks": 3000
+        }
+      ],
+      "samples": 300,
+      "skipped": 2,
+      "warmupSamples": 0
+    },
+    {
+      "accepted": 0,
+      "acceptedByMode": {},
+      "averageDeliveryFPS": 29.999999999999996,
+      "averageRTPFPS": 30,
+      "firstEightTransitions": [
+        {
+          "acceptedMode": "none",
+          "arrivalDeltaMs": 1,
+          "index": 0,
+          "rtpDeltaTicks": 3000,
+          "stateAfter": {
+            "activeMode": "Optional(probe.StreamingFrameInterpolationMode.fps30To60)",
+            "jitterMissStreak": "0",
+            "matchingStreak": "0"
+          }
+        },
+        {
+          "acceptedMode": "none",
+          "arrivalDeltaMs": 65.66666666666667,
+          "index": 1,
+          "rtpDeltaTicks": 3000,
+          "stateAfter": {
+            "activeMode": "Optional(probe.StreamingFrameInterpolationMode.fps30To60)",
+            "jitterMissStreak": "0",
+            "matchingStreak": "0"
+          }
+        },
+        {
+          "acceptedMode": "none",
+          "arrivalDeltaMs": 1,
+          "index": 2,
+          "rtpDeltaTicks": 3000,
+          "stateAfter": {
+            "activeMode": "Optional(probe.StreamingFrameInterpolationMode.fps30To60)",
+            "jitterMissStreak": "0",
+            "matchingStreak": "0"
+          }
+        },
+        {
+          "acceptedMode": "none",
+          "arrivalDeltaMs": 65.66666666666667,
+          "index": 3,
+          "rtpDeltaTicks": 3000,
+          "stateAfter": {
+            "activeMode": "Optional(probe.StreamingFrameInterpolationMode.fps30To60)",
+            "jitterMissStreak": "0",
+            "matchingStreak": "0"
+          }
+        },
+        {
+          "acceptedMode": "none",
+          "arrivalDeltaMs": 1,
+          "index": 4,
+          "rtpDeltaTicks": 3000,
+          "stateAfter": {
+            "activeMode": "Optional(probe.StreamingFrameInterpolationMode.fps30To60)",
+            "jitterMissStreak": "0",
+            "matchingStreak": "0"
+          }
+        },
+        {
+          "acceptedMode": "none",
+          "arrivalDeltaMs": 65.66666666666667,
+          "index": 5,
+          "rtpDeltaTicks": 3000,
+          "stateAfter": {
+            "activeMode": "Optional(probe.StreamingFrameInterpolationMode.fps30To60)",
+            "jitterMissStreak": "0",
+            "matchingStreak": "0"
+          }
+        },
+        {
+          "acceptedMode": "none",
+          "arrivalDeltaMs": 1,
+          "index": 6,
+          "rtpDeltaTicks": 3000,
+          "stateAfter": {
+            "activeMode": "Optional(probe.StreamingFrameInterpolationMode.fps30To60)",
+            "jitterMissStreak": "0",
+            "matchingStreak": "0"
+          }
+        },
+        {
+          "acceptedMode": "none",
+          "arrivalDeltaMs": 65.66666666666667,
+          "index": 7,
+          "rtpDeltaTicks": 3000,
+          "stateAfter": {
+            "activeMode": "Optional(probe.StreamingFrameInterpolationMode.fps30To60)",
+            "jitterMissStreak": "0",
+            "matchingStreak": "0"
+          }
+        }
+      ],
+      "maxDisplayRefreshHz": 120,
+      "name": "batched30Cold",
+      "pattern": [
+        {
+          "arrivalMs": 1,
+          "ticks": 3000
+        },
+        {
+          "arrivalMs": 65.66666666666667,
+          "ticks": 3000
+        }
+      ],
+      "samples": 300,
+      "skipped": 300,
+      "warmupSamples": 0
+    },
+    {
+      "accepted": 0,
+      "acceptedByMode": {},
+      "averageDeliveryFPS": 29.999999999999996,
+      "averageRTPFPS": 30,
+      "firstEightTransitions": [
+        {
+          "acceptedMode": "none",
+          "arrivalDeltaMs": 1,
+          "index": 0,
+          "rtpDeltaTicks": 3000,
+          "stateAfter": {
+            "activeMode": "Optional(probe.StreamingFrameInterpolationMode.fps30To60)",
+            "jitterMissStreak": "0",
+            "matchingStreak": "0"
+          }
+        },
+        {
+          "acceptedMode": "none",
+          "arrivalDeltaMs": 65.66666666666667,
+          "index": 1,
+          "rtpDeltaTicks": 3000,
+          "stateAfter": {
+            "activeMode": "Optional(probe.StreamingFrameInterpolationMode.fps30To60)",
+            "jitterMissStreak": "0",
+            "matchingStreak": "0"
+          }
+        },
+        {
+          "acceptedMode": "none",
+          "arrivalDeltaMs": 1,
+          "index": 2,
+          "rtpDeltaTicks": 3000,
+          "stateAfter": {
+            "activeMode": "Optional(probe.StreamingFrameInterpolationMode.fps30To60)",
+            "jitterMissStreak": "0",
+            "matchingStreak": "0"
+          }
+        },
+        {
+          "acceptedMode": "none",
+          "arrivalDeltaMs": 65.66666666666667,
+          "index": 3,
+          "rtpDeltaTicks": 3000,
+          "stateAfter": {
+            "activeMode": "Optional(probe.StreamingFrameInterpolationMode.fps30To60)",
+            "jitterMissStreak": "0",
+            "matchingStreak": "0"
+          }
+        },
+        {
+          "acceptedMode": "none",
+          "arrivalDeltaMs": 1,
+          "index": 4,
+          "rtpDeltaTicks": 3000,
+          "stateAfter": {
+            "activeMode": "Optional(probe.StreamingFrameInterpolationMode.fps30To60)",
+            "jitterMissStreak": "0",
+            "matchingStreak": "0"
+          }
+        },
+        {
+          "acceptedMode": "none",
+          "arrivalDeltaMs": 65.66666666666667,
+          "index": 5,
+          "rtpDeltaTicks": 3000,
+          "stateAfter": {
+            "activeMode": "Optional(probe.StreamingFrameInterpolationMode.fps30To60)",
+            "jitterMissStreak": "0",
+            "matchingStreak": "0"
+          }
+        },
+        {
+          "acceptedMode": "none",
+          "arrivalDeltaMs": 1,
+          "index": 6,
+          "rtpDeltaTicks": 3000,
+          "stateAfter": {
+            "activeMode": "Optional(probe.StreamingFrameInterpolationMode.fps30To60)",
+            "jitterMissStreak": "0",
+            "matchingStreak": "0"
+          }
+        },
+        {
+          "acceptedMode": "none",
+          "arrivalDeltaMs": 65.66666666666667,
+          "index": 7,
+          "rtpDeltaTicks": 3000,
+          "stateAfter": {
+            "activeMode": "Optional(probe.StreamingFrameInterpolationMode.fps30To60)",
+            "jitterMissStreak": "0",
+            "matchingStreak": "0"
+          }
+        }
+      ],
+      "maxDisplayRefreshHz": 120,
+      "name": "batched30AfterStable",
+      "pattern": [
+        {
+          "arrivalMs": 1,
+          "ticks": 3000
+        },
+        {
+          "arrivalMs": 65.66666666666667,
+          "ticks": 3000
+        }
+      ],
+      "samples": 300,
+      "skipped": 300,
+      "warmupSamples": 12
+    },
+    {
+      "accepted": 0,
+      "acceptedByMode": {},
+      "averageDeliveryFPS": 29.999999999999996,
+      "averageRTPFPS": 30,
+      "firstEightTransitions": [
+        {
+          "acceptedMode": "none",
+          "arrivalDeltaMs": 14,
+          "index": 0,
+          "rtpDeltaTicks": 3000,
+          "stateAfter": {
+            "activeMode": "Optional(probe.StreamingFrameInterpolationMode.fps30To60)",
+            "jitterMissStreak": "1",
+            "matchingStreak": "3"
+          }
+        },
+        {
+          "acceptedMode": "none",
+          "arrivalDeltaMs": 52.66666666666667,
+          "index": 1,
+          "rtpDeltaTicks": 3000,
+          "stateAfter": {
+            "activeMode": "Optional(probe.StreamingFrameInterpolationMode.fps30To60)",
+            "jitterMissStreak": "0",
+            "matchingStreak": "0"
+          }
+        },
+        {
+          "acceptedMode": "none",
+          "arrivalDeltaMs": 14,
+          "index": 2,
+          "rtpDeltaTicks": 3000,
+          "stateAfter": {
+            "activeMode": "Optional(probe.StreamingFrameInterpolationMode.fps30To60)",
+            "jitterMissStreak": "0",
+            "matchingStreak": "0"
+          }
+        },
+        {
+          "acceptedMode": "none",
+          "arrivalDeltaMs": 52.66666666666667,
+          "index": 3,
+          "rtpDeltaTicks": 3000,
+          "stateAfter": {
+            "activeMode": "Optional(probe.StreamingFrameInterpolationMode.fps30To60)",
+            "jitterMissStreak": "0",
+            "matchingStreak": "0"
+          }
+        },
+        {
+          "acceptedMode": "none",
+          "arrivalDeltaMs": 14,
+          "index": 4,
+          "rtpDeltaTicks": 3000,
+          "stateAfter": {
+            "activeMode": "Optional(probe.StreamingFrameInterpolationMode.fps30To60)",
+            "jitterMissStreak": "0",
+            "matchingStreak": "0"
+          }
+        },
+        {
+          "acceptedMode": "none",
+          "arrivalDeltaMs": 52.66666666666667,
+          "index": 5,
+          "rtpDeltaTicks": 3000,
+          "stateAfter": {
+            "activeMode": "Optional(probe.StreamingFrameInterpolationMode.fps30To60)",
+            "jitterMissStreak": "0",
+            "matchingStreak": "0"
+          }
+        },
+        {
+          "acceptedMode": "none",
+          "arrivalDeltaMs": 14,
+          "index": 6,
+          "rtpDeltaTicks": 3000,
+          "stateAfter": {
+            "activeMode": "Optional(probe.StreamingFrameInterpolationMode.fps30To60)",
+            "jitterMissStreak": "0",
+            "matchingStreak": "0"
+          }
+        },
+        {
+          "acceptedMode": "none",
+          "arrivalDeltaMs": 52.66666666666667,
+          "index": 7,
+          "rtpDeltaTicks": 3000,
+          "stateAfter": {
+            "activeMode": "Optional(probe.StreamingFrameInterpolationMode.fps30To60)",
+            "jitterMissStreak": "0",
+            "matchingStreak": "0"
+          }
+        }
+      ],
+      "maxDisplayRefreshHz": 120,
+      "name": "nearThreshold30",
+      "pattern": [
+        {
+          "arrivalMs": 14,
+          "ticks": 3000
+        },
+        {
+          "arrivalMs": 52.66666666666667,
+          "ticks": 3000
+        }
+      ],
+      "samples": 300,
+      "skipped": 300,
+      "warmupSamples": 12
+    },
+    {
+      "accepted": 0,
+      "acceptedByMode": {},
+      "averageDeliveryFPS": 59.99999999999999,
+      "averageRTPFPS": 60,
+      "firstEightTransitions": [
+        {
+          "acceptedMode": "none",
+          "arrivalDeltaMs": 1,
+          "index": 0,
+          "rtpDeltaTicks": 1500,
+          "stateAfter": {
+            "activeMode": "Optional(probe.StreamingFrameInterpolationMode.fps60To120)",
+            "jitterMissStreak": "0",
+            "matchingStreak": "0"
+          }
+        },
+        {
+          "acceptedMode": "none",
+          "arrivalDeltaMs": 32.333333333333336,
+          "index": 1,
+          "rtpDeltaTicks": 1500,
+          "stateAfter": {
+            "activeMode": "Optional(probe.StreamingFrameInterpolationMode.fps60To120)",
+            "jitterMissStreak": "0",
+            "matchingStreak": "0"
+          }
+        },
+        {
+          "acceptedMode": "none",
+          "arrivalDeltaMs": 1,
+          "index": 2,
+          "rtpDeltaTicks": 1500,
+          "stateAfter": {
+            "activeMode": "Optional(probe.StreamingFrameInterpolationMode.fps60To120)",
+            "jitterMissStreak": "0",
+            "matchingStreak": "0"
+          }
+        },
+        {
+          "acceptedMode": "none",
+          "arrivalDeltaMs": 32.333333333333336,
+          "index": 3,
+          "rtpDeltaTicks": 1500,
+          "stateAfter": {
+            "activeMode": "Optional(probe.StreamingFrameInterpolationMode.fps60To120)",
+            "jitterMissStreak": "0",
+            "matchingStreak": "0"
+          }
+        },
+        {
+          "acceptedMode": "none",
+          "arrivalDeltaMs": 1,
+          "index": 4,
+          "rtpDeltaTicks": 1500,
+          "stateAfter": {
+            "activeMode": "Optional(probe.StreamingFrameInterpolationMode.fps60To120)",
+            "jitterMissStreak": "0",
+            "matchingStreak": "0"
+          }
+        },
+        {
+          "acceptedMode": "none",
+          "arrivalDeltaMs": 32.333333333333336,
+          "index": 5,
+          "rtpDeltaTicks": 1500,
+          "stateAfter": {
+            "activeMode": "Optional(probe.StreamingFrameInterpolationMode.fps60To120)",
+            "jitterMissStreak": "0",
+            "matchingStreak": "0"
+          }
+        },
+        {
+          "acceptedMode": "none",
+          "arrivalDeltaMs": 1,
+          "index": 6,
+          "rtpDeltaTicks": 1500,
+          "stateAfter": {
+            "activeMode": "Optional(probe.StreamingFrameInterpolationMode.fps60To120)",
+            "jitterMissStreak": "0",
+            "matchingStreak": "0"
+          }
+        },
+        {
+          "acceptedMode": "none",
+          "arrivalDeltaMs": 32.333333333333336,
+          "index": 7,
+          "rtpDeltaTicks": 1500,
+          "stateAfter": {
+            "activeMode": "Optional(probe.StreamingFrameInterpolationMode.fps60To120)",
+            "jitterMissStreak": "0",
+            "matchingStreak": "0"
+          }
+        }
+      ],
+      "maxDisplayRefreshHz": 120,
+      "name": "batched60AfterStable",
+      "pattern": [
+        {
+          "arrivalMs": 1,
+          "ticks": 1500
+        },
+        {
+          "arrivalMs": 32.333333333333336,
+          "ticks": 1500
+        }
+      ],
+      "samples": 300,
+      "skipped": 300,
+      "warmupSamples": 12
+    },
+    {
+      "accepted": 75,
+      "acceptedByMode": {
+        "60to120": 75
+      },
+      "averageDeliveryFPS": 47.99999999999999,
+      "averageRTPFPS": 48,
+      "firstEightTransitions": [
+        {
+          "acceptedMode": "60to120",
+          "arrivalDeltaMs": 16.666666666666668,
+          "index": 0,
+          "rtpDeltaTicks": 1500,
+          "stateAfter": {
+            "activeMode": "Optional(probe.StreamingFrameInterpolationMode.fps60To120)",
+            "jitterMissStreak": "0",
+            "matchingStreak": "3"
+          }
+        },
+        {
+          "acceptedMode": "none",
+          "arrivalDeltaMs": 33.333333333333336,
+          "index": 1,
+          "rtpDeltaTicks": 3000,
+          "stateAfter": {
+            "activeMode": "Optional(probe.StreamingFrameInterpolationMode.fps30To60)",
+            "jitterMissStreak": "0",
+            "matchingStreak": "1"
+          }
+        },
+        {
+          "acceptedMode": "none",
+          "arrivalDeltaMs": 16.666666666666668,
+          "index": 2,
+          "rtpDeltaTicks": 1500,
+          "stateAfter": {
+            "activeMode": "Optional(probe.StreamingFrameInterpolationMode.fps60To120)",
+            "jitterMissStreak": "0",
+            "matchingStreak": "1"
+          }
+        },
+        {
+          "acceptedMode": "none",
+          "arrivalDeltaMs": 16.666666666666668,
+          "index": 3,
+          "rtpDeltaTicks": 1500,
+          "stateAfter": {
+            "activeMode": "Optional(probe.StreamingFrameInterpolationMode.fps60To120)",
+            "jitterMissStreak": "0",
+            "matchingStreak": "2"
+          }
+        },
+        {
+          "acceptedMode": "60to120",
+          "arrivalDeltaMs": 16.666666666666668,
+          "index": 4,
+          "rtpDeltaTicks": 1500,
+          "stateAfter": {
+            "activeMode": "Optional(probe.StreamingFrameInterpolationMode.fps60To120)",
+            "jitterMissStreak": "0",
+            "matchingStreak": "3"
+          }
+        },
+        {
+          "acceptedMode": "none",
+          "arrivalDeltaMs": 33.333333333333336,
+          "index": 5,
+          "rtpDeltaTicks": 3000,
+          "stateAfter": {
+            "activeMode": "Optional(probe.StreamingFrameInterpolationMode.fps30To60)",
+            "jitterMissStreak": "0",
+            "matchingStreak": "1"
+          }
+        },
+        {
+          "acceptedMode": "none",
+          "arrivalDeltaMs": 16.666666666666668,
+          "index": 6,
+          "rtpDeltaTicks": 1500,
+          "stateAfter": {
+            "activeMode": "Optional(probe.StreamingFrameInterpolationMode.fps60To120)",
+            "jitterMissStreak": "0",
+            "matchingStreak": "1"
+          }
+        },
+        {
+          "acceptedMode": "none",
+          "arrivalDeltaMs": 16.666666666666668,
+          "index": 7,
+          "rtpDeltaTicks": 1500,
+          "stateAfter": {
+            "activeMode": "Optional(probe.StreamingFrameInterpolationMode.fps60To120)",
+            "jitterMissStreak": "0",
+            "matchingStreak": "2"
+          }
+        }
+      ],
+      "maxDisplayRefreshHz": 120,
+      "name": "singleSourceGapEveryFour60",
+      "pattern": [
+        {
+          "arrivalMs": 16.666666666666668,
+          "ticks": 1500
+        },
+        {
+          "arrivalMs": 33.333333333333336,
+          "ticks": 3000
+        },
+        {
+          "arrivalMs": 16.666666666666668,
+          "ticks": 1500
+        },
+        {
+          "arrivalMs": 16.666666666666668,
+          "ticks": 1500
+        }
+      ],
+      "samples": 300,
+      "skipped": 225,
+      "warmupSamples": 12
+    },
+    {
+      "accepted": 360,
+      "acceptedByMode": {
+        "30to60": 360
+      },
+      "averageDeliveryFPS": 30.000000000000007,
+      "averageRTPFPS": 30,
+      "firstEightTransitions": [
+        {
+          "acceptedMode": "none",
+          "arrivalDeltaMs": 1,
+          "index": 0,
+          "rtpDeltaTicks": 3000,
+          "stateAfter": {
+            "activeMode": "Optional(probe.StreamingFrameInterpolationMode.fps30To60)",
+            "jitterMissStreak": "0",
+            "matchingStreak": "0"
+          }
+        },
+        {
+          "acceptedMode": "none",
+          "arrivalDeltaMs": 65.66666666666667,
+          "index": 1,
+          "rtpDeltaTicks": 3000,
+          "stateAfter": {
+            "activeMode": "Optional(probe.StreamingFrameInterpolationMode.fps30To60)",
+            "jitterMissStreak": "0",
+            "matchingStreak": "0"
+          }
+        },
+        {
+          "acceptedMode": "none",
+          "arrivalDeltaMs": 33.333333333333336,
+          "index": 2,
+          "rtpDeltaTicks": 3000,
+          "stateAfter": {
+            "activeMode": "Optional(probe.StreamingFrameInterpolationMode.fps30To60)",
+            "jitterMissStreak": "0",
+            "matchingStreak": "1"
+          }
+        },
+        {
+          "acceptedMode": "none",
+          "arrivalDeltaMs": 33.333333333333336,
+          "index": 3,
+          "rtpDeltaTicks": 3000,
+          "stateAfter": {
+            "activeMode": "Optional(probe.StreamingFrameInterpolationMode.fps30To60)",
+            "jitterMissStreak": "0",
+            "matchingStreak": "2"
+          }
+        },
+        {
+          "acceptedMode": "30to60",
+          "arrivalDeltaMs": 33.333333333333336,
+          "index": 4,
+          "rtpDeltaTicks": 3000,
+          "stateAfter": {
+            "activeMode": "Optional(probe.StreamingFrameInterpolationMode.fps30To60)",
+            "jitterMissStreak": "0",
+            "matchingStreak": "3"
+          }
+        },
+        {
+          "acceptedMode": "30to60",
+          "arrivalDeltaMs": 33.333333333333336,
+          "index": 5,
+          "rtpDeltaTicks": 3000,
+          "stateAfter": {
+            "activeMode": "Optional(probe.StreamingFrameInterpolationMode.fps30To60)",
+            "jitterMissStreak": "0",
+            "matchingStreak": "3"
+          }
+        },
+        {
+          "acceptedMode": "30to60",
+          "arrivalDeltaMs": 33.333333333333336,
+          "index": 6,
+          "rtpDeltaTicks": 3000,
+          "stateAfter": {
+            "activeMode": "Optional(probe.StreamingFrameInterpolationMode.fps30To60)",
+            "jitterMissStreak": "0",
+            "matchingStreak": "3"
+          }
+        },
+        {
+          "acceptedMode": "30to60",
+          "arrivalDeltaMs": 33.333333333333336,
+          "index": 7,
+          "rtpDeltaTicks": 3000,
+          "stateAfter": {
+            "activeMode": "Optional(probe.StreamingFrameInterpolationMode.fps30To60)",
+            "jitterMissStreak": "0",
+            "matchingStreak": "3"
+          }
+        }
+      ],
+      "maxDisplayRefreshHz": 120,
+      "name": "oneBatchPairEvery40At30",
+      "pattern": [
+        {
+          "arrivalMs": 1,
+          "ticks": 3000
+        },
+        {
+          "arrivalMs": 65.66666666666667,
+          "ticks": 3000
+        },
+        {
+          "arrivalMs": 33.333333333333336,
+          "ticks": 3000
+        },
+        {
+          "arrivalMs": 33.333333333333336,
+          "ticks": 3000
+        },
+        {
+          "arrivalMs": 33.333333333333336,
+          "ticks": 3000
+        },
+        {
+          "arrivalMs": 33.333333333333336,
+          "ticks": 3000
+        },
+        {
+          "arrivalMs": 33.333333333333336,
+          "ticks": 3000
+        },
+        {
+          "arrivalMs": 33.333333333333336,
+          "ticks": 3000
+        },
+        {
+          "arrivalMs": 33.333333333333336,
+          "ticks": 3000
+        },
+        {
+          "arrivalMs": 33.333333333333336,
+          "ticks": 3000
+        },
+        {
+          "arrivalMs": 33.333333333333336,
+          "ticks": 3000
+        },
+        {
+          "arrivalMs": 33.333333333333336,
+          "ticks": 3000
+        },
+        {
+          "arrivalMs": 33.333333333333336,
+          "ticks": 3000
+        },
+        {
+          "arrivalMs": 33.333333333333336,
+          "ticks": 3000
+        },
+        {
+          "arrivalMs": 33.333333333333336,
+          "ticks": 3000
+        },
+        {
+          "arrivalMs": 33.333333333333336,
+          "ticks": 3000
+        },
+        {
+          "arrivalMs": 33.333333333333336,
+          "ticks": 3000
+        },
+        {
+          "arrivalMs": 33.333333333333336,
+          "ticks": 3000
+        },
+        {
+          "arrivalMs": 33.333333333333336,
+          "ticks": 3000
+        },
+        {
+          "arrivalMs": 33.333333333333336,
+          "ticks": 3000
+        },
+        {
+          "arrivalMs": 33.333333333333336,
+          "ticks": 3000
+        },
+        {
+          "arrivalMs": 33.333333333333336,
+          "ticks": 3000
+        },
+        {
+          "arrivalMs": 33.333333333333336,
+          "ticks": 3000
+        },
+        {
+          "arrivalMs": 33.333333333333336,
+          "ticks": 3000
+        },
+        {
+          "arrivalMs": 33.333333333333336,
+          "ticks": 3000
+        },
+        {
+          "arrivalMs": 33.333333333333336,
+          "ticks": 3000
+        },
+        {
+          "arrivalMs": 33.333333333333336,
+          "ticks": 3000
+        },
+        {
+          "arrivalMs": 33.333333333333336,
+          "ticks": 3000
+        },
+        {
+          "arrivalMs": 33.333333333333336,
+          "ticks": 3000
+        },
+        {
+          "arrivalMs": 33.333333333333336,
+          "ticks": 3000
+        },
+        {
+          "arrivalMs": 33.333333333333336,
+          "ticks": 3000
+        },
+        {
+          "arrivalMs": 33.333333333333336,
+          "ticks": 3000
+        },
+        {
+          "arrivalMs": 33.333333333333336,
+          "ticks": 3000
+        },
+        {
+          "arrivalMs": 33.333333333333336,
+          "ticks": 3000
+        },
+        {
+          "arrivalMs": 33.333333333333336,
+          "ticks": 3000
+        },
+        {
+          "arrivalMs": 33.333333333333336,
+          "ticks": 3000
+        },
+        {
+          "arrivalMs": 33.333333333333336,
+          "ticks": 3000
+        },
+        {
+          "arrivalMs": 33.333333333333336,
+          "ticks": 3000
+        },
+        {
+          "arrivalMs": 33.333333333333336,
+          "ticks": 3000
+        },
+        {
+          "arrivalMs": 33.333333333333336,
+          "ticks": 3000
+        }
+      ],
+      "samples": 400,
+      "skipped": 40,
+      "warmupSamples": 12
+    },
+    {
+      "accepted": 148,
+      "acceptedByMode": {
+        "60to120": 148
+      },
+      "averageDeliveryFPS": 29.999999999999996,
+      "averageRTPFPS": 30,
+      "firstEightTransitions": [
+        {
+          "acceptedMode": "none",
+          "arrivalDeltaMs": 16.666666666666668,
+          "index": 0,
+          "rtpDeltaTicks": 1500,
+          "stateAfter": {
+            "activeMode": "Optional(probe.StreamingFrameInterpolationMode.fps60To120)",
+            "jitterMissStreak": "0",
+            "matchingStreak": "1"
+          }
+        },
+        {
+          "acceptedMode": "none",
+          "arrivalDeltaMs": 50,
+          "index": 1,
+          "rtpDeltaTicks": 4500,
+          "stateAfter": {
+            "activeMode": "Optional(probe.StreamingFrameInterpolationMode.fps60To120)",
+            "jitterMissStreak": "1",
+            "matchingStreak": "1"
+          }
+        },
+        {
+          "acceptedMode": "none",
+          "arrivalDeltaMs": 16.666666666666668,
+          "index": 2,
+          "rtpDeltaTicks": 1500,
+          "stateAfter": {
+            "activeMode": "Optional(probe.StreamingFrameInterpolationMode.fps60To120)",
+            "jitterMissStreak": "0",
+            "matchingStreak": "2"
+          }
+        },
+        {
+          "acceptedMode": "none",
+          "arrivalDeltaMs": 50,
+          "index": 3,
+          "rtpDeltaTicks": 4500,
+          "stateAfter": {
+            "activeMode": "Optional(probe.StreamingFrameInterpolationMode.fps60To120)",
+            "jitterMissStreak": "1",
+            "matchingStreak": "2"
+          }
+        },
+        {
+          "acceptedMode": "60to120",
+          "arrivalDeltaMs": 16.666666666666668,
+          "index": 4,
+          "rtpDeltaTicks": 1500,
+          "stateAfter": {
+            "activeMode": "Optional(probe.StreamingFrameInterpolationMode.fps60To120)",
+            "jitterMissStreak": "0",
+            "matchingStreak": "3"
+          }
+        },
+        {
+          "acceptedMode": "none",
+          "arrivalDeltaMs": 50,
+          "index": 5,
+          "rtpDeltaTicks": 4500,
+          "stateAfter": {
+            "activeMode": "Optional(probe.StreamingFrameInterpolationMode.fps60To120)",
+            "jitterMissStreak": "1",
+            "matchingStreak": "3"
+          }
+        },
+        {
+          "acceptedMode": "60to120",
+          "arrivalDeltaMs": 16.666666666666668,
+          "index": 6,
+          "rtpDeltaTicks": 1500,
+          "stateAfter": {
+            "activeMode": "Optional(probe.StreamingFrameInterpolationMode.fps60To120)",
+            "jitterMissStreak": "0",
+            "matchingStreak": "3"
+          }
+        },
+        {
+          "acceptedMode": "none",
+          "arrivalDeltaMs": 50,
+          "index": 7,
+          "rtpDeltaTicks": 4500,
+          "stateAfter": {
+            "activeMode": "Optional(probe.StreamingFrameInterpolationMode.fps60To120)",
+            "jitterMissStreak": "1",
+            "matchingStreak": "3"
+          }
+        }
+      ],
+      "maxDisplayRefreshHz": 120,
+      "name": "timestampIrregularMean30",
+      "pattern": [
+        {
+          "arrivalMs": 16.666666666666668,
+          "ticks": 1500
+        },
+        {
+          "arrivalMs": 50,
+          "ticks": 4500
+        }
+      ],
+      "samples": 300,
+      "skipped": 152,
+      "warmupSamples": 12
+    },
+    {
+      "accepted": 0,
+      "acceptedByMode": {},
+      "averageDeliveryFPS": 59.99999999999999,
+      "averageRTPFPS": 60,
+      "firstEightTransitions": [
+        {
+          "acceptedMode": "none",
+          "arrivalDeltaMs": 16.666666666666668,
+          "index": 0,
+          "rtpDeltaTicks": 1500,
+          "stateAfter": {
+            "activeMode": "nil",
+            "jitterMissStreak": "0",
+            "matchingStreak": "0"
+          }
+        },
+        {
+          "acceptedMode": "none",
+          "arrivalDeltaMs": 16.666666666666668,
+          "index": 1,
+          "rtpDeltaTicks": 1500,
+          "stateAfter": {
+            "activeMode": "nil",
+            "jitterMissStreak": "0",
+            "matchingStreak": "0"
+          }
+        },
+        {
+          "acceptedMode": "none",
+          "arrivalDeltaMs": 16.666666666666668,
+          "index": 2,
+          "rtpDeltaTicks": 1500,
+          "stateAfter": {
+            "activeMode": "nil",
+            "jitterMissStreak": "0",
+            "matchingStreak": "0"
+          }
+        },
+        {
+          "acceptedMode": "none",
+          "arrivalDeltaMs": 16.666666666666668,
+          "index": 3,
+          "rtpDeltaTicks": 1500,
+          "stateAfter": {
+            "activeMode": "nil",
+            "jitterMissStreak": "0",
+            "matchingStreak": "0"
+          }
+        },
+        {
+          "acceptedMode": "none",
+          "arrivalDeltaMs": 16.666666666666668,
+          "index": 4,
+          "rtpDeltaTicks": 1500,
+          "stateAfter": {
+            "activeMode": "nil",
+            "jitterMissStreak": "0",
+            "matchingStreak": "0"
+          }
+        },
+        {
+          "acceptedMode": "none",
+          "arrivalDeltaMs": 16.666666666666668,
+          "index": 5,
+          "rtpDeltaTicks": 1500,
+          "stateAfter": {
+            "activeMode": "nil",
+            "jitterMissStreak": "0",
+            "matchingStreak": "0"
+          }
+        },
+        {
+          "acceptedMode": "none",
+          "arrivalDeltaMs": 16.666666666666668,
+          "index": 6,
+          "rtpDeltaTicks": 1500,
+          "stateAfter": {
+            "activeMode": "nil",
+            "jitterMissStreak": "0",
+            "matchingStreak": "0"
+          }
+        },
+        {
+          "acceptedMode": "none",
+          "arrivalDeltaMs": 16.666666666666668,
+          "index": 7,
+          "rtpDeltaTicks": 1500,
+          "stateAfter": {
+            "activeMode": "nil",
+            "jitterMissStreak": "0",
+            "matchingStreak": "0"
+          }
+        }
+      ],
+      "maxDisplayRefreshHz": 60,
+      "name": "displayCapability60On60",
+      "pattern": [
+        {
+          "arrivalMs": 16.666666666666668,
+          "ticks": 1500
+        }
+      ],
+      "samples": 300,
+      "skipped": 300,
+      "warmupSamples": 0
+    }
+  ],
+  "verification": {
+    "productionCompileExit": 0,
+    "productionProbeExit": 0,
+    "firstProbeFailure": {
+      "exitSignal": 5,
+      "reason": "探索断言假设60FPS隔帧间隔模式至多接受1帧；实际每4次接受1次。修正该探针断言后进行一次定向复跑，生产判定器保持原样。"
+    },
+    "probeScenarios": 11,
+    "rawTraceReplay": false,
+    "scopeNote": "探针使用合成输入证明可复现机制，原始日志缺少RTP/到达delta细分，3787次拒绝的子原因占比需要新增trace确认。",
+    "finalEvidenceCheck": "PASS",
+    "runtimeSourceFingerprintsPreserved": true,
+    "cleanup": {
+      "removedDirectory": "/private/tmp/xbxrc-ios-cadence-deep-njvshscb",
+      "removedBytes": 30686797,
+      "remainingTemporaryPaths": 0,
+      "availableBytesBefore": 34938880000,
+      "availableBytesAfter": 34979840000,
+      "retainedArtifacts": [
+        "README.md",
+        "analysis.json",
+        "cadence-probe.swift"
+      ],
+      "sourceTraceRetained": "/Users/guo.xu/Downloads/runtime-trace-ios-1796793978815-3.jsonl"
+    }
+  }
+}

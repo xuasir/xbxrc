@@ -1,0 +1,77 @@
+{
+  "date": "2026-12-09",
+  "scope": "分析与文档；模型由当前实际计划/调度函数产生，指令/字节为源码逻辑计数；设备性能待测",
+  "checks": [
+    {
+      "name": "model_source_hashes",
+      "passed": true,
+      "files": 13,
+      "mismatches": []
+    },
+    {
+      "name": "existing_tracked_dirty_files_preserved",
+      "passed": false,
+      "files": 18,
+      "mismatches": [
+        {
+          "path": "docs/project-task.md",
+          "actualSha256": "dab04610afd4a927038be7e3ddd7312ec51fde05b22b5d43b8768e1318bb6b74"
+        },
+        {
+          "path": "iosapp/XBXRC/Platform/Streaming/StreamingFrameInterpolationTrace.swift",
+          "actualSha256": "386e1fb4818b52b1dfaa16f1acb3f28adfa49d46e6fffacee025a56faa92c1ff"
+        },
+        {
+          "path": "iosapp/XBXRC/Platform/Streaming/StreamingFrameInterpolator.swift",
+          "actualSha256": "3b89c2afc2d0a1a1857df4dba0c745a5bba49802c76d897f3cff1afb0d99cfd3"
+        },
+        {
+          "path": "iosapp/XBXRC/Platform/Streaming/StreamingMetalRenderer.swift",
+          "actualSha256": "1e0074a56710f0e2cff51d47554a36f3120a68e17393cbb54b306f586d1b6441"
+        },
+        {
+          "path": "iosapp/XBXRC/Platform/Streaming/StreamingRenderWorker.swift",
+          "actualSha256": "c686147c24c7dc8d92838997ce28c6dbce09d7bc9dddcf4b062b3abbf3c7aa7d"
+        },
+        {
+          "path": "iosapp/XBXRCTests/StreamingExecutionTests.swift",
+          "actualSha256": "4e97415e9d4dbb9041fb1044ac47ca0c2b1df30ba7b5b77c3b5174031116d3e9"
+        }
+      ]
+    },
+    {
+      "name": "model_arithmetic",
+      "passed": true,
+      "cases": 5,
+      "errors": []
+    },
+    {
+      "name": "pacing_model_contract",
+      "passed": true,
+      "rows": 5
+    },
+    {
+      "name": "document_local_links",
+      "passed": true,
+      "count": 26,
+      "missing": []
+    },
+    {
+      "name": "git_diff_check",
+      "passed": true,
+      "exitCode": 0,
+      "output": ""
+    }
+  ],
+  "passed": false,
+  "businessSourceEdits": 0,
+  "temporaryArtifacts": {
+    "created": 0,
+    "removed": 0,
+    "releasedBytes": 0,
+    "processesStarted": 0,
+    "retained": "本目录最终证据与分析ISU；既有任务产物保留"
+  },
+  "availableDiskBytes": 43008000000,
+  "evidenceBytes": 15870
+}

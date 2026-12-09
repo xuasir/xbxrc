@@ -1,0 +1,72 @@
+{
+  "date": "2026-12-09",
+  "scope": "M0–M2审查后修正的独立定向验收；首批记录与规划证据分别保留",
+  "status": "engineering_fixes_verified_windows_z2e_pending",
+  "planningEvidence": "planning-checks.json",
+  "reportedFirstBatch": {
+    "source": "../../../docs/reports/2026-12-09-pc-render-chain-cost-refactor.md",
+    "testFiles": 58,
+    "tests": 618,
+    "independentlyRerunThisRound": false
+  },
+  "reviewEvidence": "../2026-12-09-pc-render-chain-cost-review/README.md",
+  "currentFixEvidence": "../2026-12-09-pc-render-chain-cost-review-fixes/checks.json",
+  "checks": [
+    {
+      "name": "targeted_vitest",
+      "passed": true,
+      "exitCode": 0,
+      "runs": 1,
+      "files": 3,
+      "tests": 130
+    },
+    {
+      "name": "pnpm_lint_fix",
+      "passed": true,
+      "exitCode": 0
+    },
+    {
+      "name": "vue_tsc_no_emit",
+      "passed": true,
+      "exitCode": 0
+    },
+    {
+      "name": "source_scope",
+      "passed": true,
+      "changedOwnedSources": [
+        "src/player/infra/render/fsr1-reconstruction-pass.ts",
+        "src/player/infra/render/render-worker-host.test.ts",
+        "src/player/infra/render/render-worker-host.ts",
+        "src/player/infra/render/renderer-scheduling.test.ts",
+        "src/player/infra/render/webgl-frame-processor.ts"
+      ],
+      "unexpectedSourceChanges": [],
+      "otherExistingFileChanges": [
+        "docs/project-task.md"
+      ]
+    },
+    {
+      "name": "document_links",
+      "passed": true,
+      "count": 73
+    },
+    {
+      "name": "git_diff_check",
+      "passed": true,
+      "exitCode": 0,
+      "output": ""
+    }
+  ],
+  "passed": true,
+  "temporaryCleanup": {
+    "path": "/private/tmp/xbxrc-pc-render-cost-fixes-4eq4sgyj",
+    "removed": true,
+    "filesRemoved": 8,
+    "logicalBytesRemoved": 139479,
+    "logicalMiBRemoved": 0.13,
+    "beforeAvailableDiskBytes": 34324480000,
+    "afterAvailableDiskBytes": 34324480000,
+    "processCompletionEvidence": "lint会话32564、Vitest会话13340、vue-tsc会话75967均已exitCode=0结束；本轮未启动浏览器/构建/导出进程",
+    "retained": "本目录最终日志/局部补丁/基线/检查与报告；原规划证据保留，其余任务产物保持"
+  }
+}

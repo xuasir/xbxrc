@@ -1,0 +1,3201 @@
+{
+  "source": {
+    "path": "/Users/guo.xu/Downloads/runtime-trace-ios-1796793978815-3.jsonl",
+    "sha256": "4d3fb9405108f81843c17f24b86297eefe3c10143f50fa6dbf583b945988ad82",
+    "bytes": 1531126,
+    "rows": 1094,
+    "sessions": [
+      "A40C8755-61D8-48C6-BE00-CBE278F9A674"
+    ],
+    "firstTimeChina": "2026-12-09T13:26:18.816+08:00",
+    "lastTimeChina": "2026-12-09T13:29:22.963+08:00",
+    "traceProfile": "dev"
+  },
+  "gate": {
+    "budget": {
+      "aggregateExports": [],
+      "pressureNotices": 0,
+      "rawFiles": [
+        {
+          "actualBytes": 1531126,
+          "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796793978815-3.jsonl",
+          "maxFileBytes": 33554432,
+          "maxFiles": 6,
+          "profile": "dev",
+          "withinBudget": true
+        }
+      ],
+      "retention": [
+        {
+          "directory": "/Users/guo.xu/Downloads",
+          "files": 1,
+          "maxFiles": 6,
+          "withinBudget": true
+        }
+      ],
+      "violations": []
+    },
+    "coverage": {
+      "flows": {
+        "library": {
+          "checks": [
+            {
+              "alternatives": [
+                "libraryPageAppeared"
+              ],
+              "label": "library page",
+              "observed": []
+            },
+            {
+              "alternatives": [
+                "cacheRestoreStarted"
+              ],
+              "label": "cache restore start",
+              "observed": [
+                "cacheRestoreStarted"
+              ]
+            },
+            {
+              "alternatives": [
+                "cacheRestoreFailed",
+                "cacheRestoreHit",
+                "cacheRestoreMiss",
+                "cacheRestoreRejected",
+                "cacheRestoreSkipped"
+              ],
+              "label": "cache restore outcome",
+              "observed": [
+                "cacheRestoreSkipped"
+              ]
+            },
+            {
+              "alternatives": [
+                "catalogActivationSkipped",
+                "catalogRefreshStarted"
+              ],
+              "label": "catalog activation decision",
+              "observed": [
+                "catalogActivationSkipped"
+              ]
+            },
+            {
+              "alternatives": [
+                "contentPresented",
+                "skeletonPresented"
+              ],
+              "label": "library presentation",
+              "observed": []
+            }
+          ],
+          "required": true
+        },
+        "startup": {
+          "checks": [
+            {
+              "alternatives": [
+                "appLaunchStarted"
+              ],
+              "label": "app launch",
+              "observed": []
+            },
+            {
+              "alternatives": [
+                "authRestoreStarted"
+              ],
+              "label": "auth restore start",
+              "observed": []
+            },
+            {
+              "alternatives": [
+                "authRestoreFailed",
+                "authRestoreSucceeded"
+              ],
+              "label": "auth restore outcome",
+              "observed": []
+            }
+          ],
+          "required": true
+        }
+      },
+      "missingRequiredAnchors": [
+        {
+          "anchor": "app launch",
+          "flow": "startup"
+        },
+        {
+          "anchor": "auth restore start",
+          "flow": "startup"
+        },
+        {
+          "anchor": "auth restore outcome",
+          "flow": "startup"
+        },
+        {
+          "anchor": "library page",
+          "flow": "library"
+        },
+        {
+          "anchor": "library presentation",
+          "flow": "library"
+        }
+      ]
+    },
+    "failures": {
+      "budgetViolations": 0,
+      "coverageViolations": 5,
+      "invalidRows": 0,
+      "noRows": 0,
+      "pairingViolations": 0,
+      "privacyViolations": 0,
+      "schemaViolations": 0,
+      "sequenceViolations": 0
+    },
+    "gate": "FAIL",
+    "pairing": {
+      "evaluatedStarts": 7,
+      "violations": []
+    },
+    "privacy": {
+      "violations": []
+    },
+    "schema": {
+      "invalidRows": [],
+      "truncatedTails": [],
+      "violations": []
+    },
+    "scope": {
+      "categories": {
+        "decision": 2,
+        "event": 50,
+        "snapshot": 699,
+        "state": 343
+      },
+      "dimensions": {
+        "core": 4,
+        "frontend": 2,
+        "input": 143,
+        "lifecycle": 21,
+        "media_supply": 157,
+        "network": 116,
+        "presentation": 511,
+        "recovery": 140
+      },
+      "domains": {
+        "auth": 5,
+        "cloud-library": 4,
+        "image": 34,
+        "ios-streaming": 1047,
+        "library-ui": 2,
+        "touch-layout": 1,
+        "trace": 1
+      },
+      "events": {
+        "accessPrepareStarted": 1,
+        "accessPrepareSucceeded": 1,
+        "answerApplied": 1,
+        "audioLifecycleStarted": 1,
+        "audioOutputObserved": 3,
+        "audioPlayoutRequested": 1,
+        "audioRouteChanged": 2,
+        "audioSessionActivationStarted": 1,
+        "audioSessionActivationSucceeded": 1,
+        "audioTrackReady": 1,
+        "cacheRestoreSkipped": 1,
+        "cacheRestoreStarted": 1,
+        "catalogActivationSkipped": 1,
+        "catalogActivationStarted": 1,
+        "cloudAccessBoundaryStarted": 1,
+        "cloudAccessBoundarySucceeded": 1,
+        "cloudAccessUniFFIBoundaryStarted": 1,
+        "cloudAccessUniFFIBoundarySucceeded": 1,
+        "controlBootstrapCompleted": 1,
+        "controlBootstrapPreHandshakeCompleted": 1,
+        "controlReady": 1,
+        "controlSessionCreated": 1,
+        "credentialFlowStage": 1,
+        "dataChannelProfilesCreated": 1,
+        "dataChannelStateChanged": 69,
+        "displayHealthSnapshot": 145,
+        "displayPipelineReady": 1,
+        "displayPresent": 66,
+        "displayRecoveryActionCompleted": 1,
+        "displayRecoverySelected": 1,
+        "displaySubmit": 66,
+        "fileOpened": 1,
+        "firstVideoFrame": 1,
+        "frameFeedback": 135,
+        "frameInterpolationPreparation": 2,
+        "imageCacheHit": 5,
+        "imageCandidateStarted": 6,
+        "imageCandidateSucceeded": 6,
+        "imageNetworkCompleted": 1,
+        "imageNetworkStarted": 1,
+        "imageViewPhase": 12,
+        "inputBootstrapCompleted": 1,
+        "inputBootstrapPreHandshakeCompleted": 1,
+        "inputQueueSnapshot": 135,
+        "libraryActivationCompleted": 1,
+        "libraryActivationRequested": 1,
+        "localIceCompleted": 1,
+        "localIceStarted": 1,
+        "localOfferPrepared": 1,
+        "messageHandshakeAcked": 1,
+        "messageHandshakeSent": 1,
+        "messagePostHandshakeCompleted": 1,
+        "offerStarted": 1,
+        "peerConnected": 1,
+        "peerRuntimeConfigured": 1,
+        "preferredImageUpdated": 3,
+        "presentationResetAcknowledged": 1,
+        "remoteAnswerApplyCompleted": 1,
+        "remoteAnswerApplyStarted": 1,
+        "remoteDescriptionApplyCallback": 1,
+        "remoteDescriptionApplyCompleted": 1,
+        "remoteDescriptionApplyStarted": 1,
+        "remoteDescriptionSetDispatched": 1,
+        "remoteDescriptionSetInvoking": 1,
+        "remoteDescriptionSetWillDispatch": 1,
+        "remoteIceBatchApplied": 1,
+        "remoteIceBatchReceived": 2,
+        "remoteIceCandidatesApplied": 1,
+        "remoteIceCompleted": 1,
+        "rtcHealthSnapshot": 145,
+        "rumbleParsed": 1,
+        "runtimeSupervisionSnapshot": 137,
+        "sessionCreateStarted": 1,
+        "sessionReady": 1,
+        "signalingIceBatchStarted": 1,
+        "signalingIceBatchSucceeded": 1,
+        "signalingIceCompletionStarted": 1,
+        "signalingIceCompletionSucceeded": 1,
+        "signalingOfferStarted": 1,
+        "signalingOfferSucceeded": 1,
+        "signalingPreparationStarted": 1,
+        "signalingPreparationSucceeded": 1,
+        "startupProgressChanged": 6,
+        "steadyMediaObserved": 1,
+        "streamControlsGestureRecognized": 3,
+        "streamControlsVisibilityChanged": 2,
+        "streamLaunchStarted": 1,
+        "streamQuickControlsVisibilityChanged": 1,
+        "streamingStateChanged": 6,
+        "touchLayoutCommandApplied": 1,
+        "videoFrameAcceptedToMailbox": 68,
+        "videoSurfaceAttached": 1
+      },
+      "files": [
+        "/Users/guo.xu/Downloads/runtime-trace-ios-1796793978815-3.jsonl"
+      ],
+      "firstTsMs": 1796793978816,
+      "importance": {
+        "debug": 110,
+        "essential": 3,
+        "key": 981
+      },
+      "lastTsMs": 1796794162963,
+      "profiles": {
+        "dev": 1094
+      },
+      "rows": 1094,
+      "sessions": [
+        "A40C8755-61D8-48C6-BE00-CBE278F9A674"
+      ]
+    },
+    "sequence": {
+      "sessions": {
+        "A40C8755-61D8-48C6-BE00-CBE278F9A674": {
+          "duplicates": 0,
+          "firstSeq": 54,
+          "lastSeq": 1147,
+          "regressions": 0,
+          "rows": 1094
+        }
+      },
+      "violations": []
+    }
+  },
+  "interpolationTotalsAcrossRenderEpochs": {
+    "attemptedCount": 163,
+    "readyCount": 162,
+    "submittedCount": 158,
+    "presentedCount": 158,
+    "onTimePresentCount": 0,
+    "gpuFailureCount": 0,
+    "drawableUnavailableCount": 0,
+    "missingPresentationTimeCount": 0,
+    "skippedByReason": {
+      "cadence": 3787,
+      "processorBusy": 2,
+      "warmingUp": 2
+    },
+    "discardedBeforeSubmitByReason": {
+      "previousOriginalUnavailable": 4,
+      "newerOriginal": 1
+    },
+    "presentedOfAttemptRatio": 0.9693251533742331,
+    "accountedOfferCount": 3954,
+    "cadenceSkipOfAccountedOffersRatio": 0.9577642893272635,
+    "originalActuallyPresentedObservedLowerBound": 3840,
+    "allActuallyPresentedObservedLowerBound": 3998,
+    "originalActuallyPresentedCountCaveat": "周期1的最后快照早于恢复重置0.668秒，原帧累计为已观测下限；原帧submit/GPU计数跨重置保留，插帧和drawable计数随重置清零。"
+  },
+  "epochs": [
+    {
+      "renderEpoch": 1,
+      "firstSeq": 154,
+      "lastSeq": 365,
+      "firstTimeChina": "2026-12-09T13:26:56.879+08:00",
+      "lastTimeChina": "2026-12-09T13:27:26.493+08:00",
+      "originalSubmitCountCumulative": 410,
+      "originalGPUCompletionCountCumulative": 410,
+      "originalDrawablePresentCountSinceReset": 402,
+      "generatedDrawablePresentCountSinceReset": 43,
+      "frameInterpolation": {
+        "activeMode": "30to60",
+        "attemptedCount": 46,
+        "discardedBeforeSubmitByReason": {
+          "previousOriginalUnavailable": 3
+        },
+        "drawableUnavailableCount": 0,
+        "engine": "metalOpticalFlow",
+        "generatedSuperResolutionDegraded": false,
+        "gpuFailureCount": 0,
+        "lastDisplay": {
+          "kind": "original",
+          "presentedAtMonotonicMs": 38971246.33933334
+        },
+        "lastPreparation": {
+          "engine": "metalOpticalFlow",
+          "generatedPixelFormat": "BGRA",
+          "interpolationPhase": 0.5,
+          "motionSource": "nv12PyramidBidirectionalOpticalFlow",
+          "sourceFourCC": "420f",
+          "sourceHeight": 1440,
+          "sourcePixelFormatCode": 875704422,
+          "sourceWidth": 2560,
+          "stage": "ready",
+          "supportedSourceFourCCs": [
+            "420f",
+            "420v",
+            "BGRA"
+          ],
+          "workHeight": 1080,
+          "workWidth": 1920
+        },
+        "lastPresentation": {
+          "presentedAtMonotonicMs": 38952977.99575001,
+          "sourceFrameId": 88,
+          "submittedAtMonotonicMs": 38952952.58645834,
+          "targetAtMonotonicMs": 38952968.98895834,
+          "targetOffsetMs": 9.006791673600674
+        },
+        "localLookaheadSourceIntervals": 1.5,
+        "missingPresentationTimeCount": 0,
+        "onTimeOfAttemptRatio": 0,
+        "onTimePresentCount": 0,
+        "onTimeToleranceMs": 1,
+        "outputPath": "privateTextureLeasePool",
+        "preparationCount": 1,
+        "presentedCount": 43,
+        "pyramidRebuildCount": 2,
+        "pyramidReuseCount": 44,
+        "readyCount": 46,
+        "skippedByReason": {
+          "cadence": 436,
+          "processorBusy": 2,
+          "warmingUp": 1
+        },
+        "submittedCount": 43,
+        "targetSource": "boundedRTPSourceTimelineWithDisplayPhase",
+        "timings": {
+          "allDisplayInterval": {
+            "p95Ms": 66.67270833998919,
+            "p99Ms": 733.4004583358765,
+            "sampleCount": 120
+          },
+          "candidateTotal": {
+            "p95Ms": 5.544541671872139,
+            "p99Ms": 7.801416672766209,
+            "sampleCount": 46
+          },
+          "drawableAcquire": {
+            "p95Ms": 1.0682083293795586,
+            "p99Ms": 2.5205000042915344,
+            "sampleCount": 46
+          },
+          "opticalFlowGPU": {
+            "p95Ms": 1.4748750036233105,
+            "p99Ms": 1.5041250007925555,
+            "sampleCount": 46
+          },
+          "originalTargetOffset": {
+            "p95Ms": 16.009041666984558,
+            "p99Ms": 16.17733333259821,
+            "sampleCount": 43
+          },
+          "processingQueue": {
+            "p95Ms": 0.08783333003520966,
+            "p99Ms": 0.10245833545923233,
+            "sampleCount": 46
+          },
+          "pyramidGPU": {
+            "p95Ms": 1.7760833361535333,
+            "p99Ms": 1.7930416652234271,
+            "sampleCount": 46
+          },
+          "sourceToReady": {
+            "p95Ms": 6.0475833266973495,
+            "p99Ms": 7.85487499833107,
+            "sampleCount": 46
+          },
+          "submitToPresent": {
+            "p95Ms": 39.99833333492279,
+            "p99Ms": 44.289416663348675,
+            "sampleCount": 43
+          },
+          "targetOffset": {
+            "p95Ms": 16.045874997973442,
+            "p99Ms": 16.177416674792767,
+            "sampleCount": 43
+          },
+          "totalGPU": {
+            "p95Ms": 4.326833332015667,
+            "p99Ms": 4.442250006832182,
+            "sampleCount": 46
+          },
+          "warpGPU": {
+            "p95Ms": 1.2500833327067085,
+            "p99Ms": 2.7457500036689453,
+            "sampleCount": 46
+          }
+        }
+      },
+      "originalSubmitToGPUCompletionLastWindowMs": {
+        "submitToPresentP50Ms": 1.9052083417773247,
+        "submitToPresentP95Ms": 3.532458335161209,
+        "submitToPresentP99Ms": 3.897749997675419
+      },
+      "originalSubmitToActualPresentLastWindowMs": {
+        "submitToDrawablePresentP50Ms": 23.639124996960163,
+        "submitToDrawablePresentP95Ms": 32.57608333975077,
+        "submitToDrawablePresentP99Ms": 37.70899999886751
+      }
+    },
+    {
+      "renderEpoch": 2,
+      "firstSeq": 378,
+      "lastSeq": 1145,
+      "firstTimeChina": "2026-12-09T13:27:27.540+08:00",
+      "lastTimeChina": "2026-12-09T13:29:22.855+08:00",
+      "originalSubmitCountCumulative": 3851,
+      "originalGPUCompletionCountCumulative": 3849,
+      "originalDrawablePresentCountSinceReset": 3438,
+      "generatedDrawablePresentCountSinceReset": 115,
+      "frameInterpolation": {
+        "activeMode": "30to60",
+        "attemptedCount": 117,
+        "discardedBeforeSubmitByReason": {
+          "newerOriginal": 1,
+          "previousOriginalUnavailable": 1
+        },
+        "drawableUnavailableCount": 0,
+        "engine": "metalOpticalFlow",
+        "generatedSuperResolutionDegraded": false,
+        "gpuFailureCount": 0,
+        "lastDisplay": {
+          "kind": "original",
+          "presentedAtMonotonicMs": 39087140.31137501
+        },
+        "lastPreparation": {
+          "engine": "metalOpticalFlow",
+          "generatedPixelFormat": "BGRA",
+          "interpolationPhase": 0.5,
+          "motionSource": "nv12PyramidBidirectionalOpticalFlow",
+          "sourceFourCC": "420f",
+          "sourceHeight": 720,
+          "sourcePixelFormatCode": 875704422,
+          "sourceWidth": 1280,
+          "stage": "ready",
+          "supportedSourceFourCCs": [
+            "420f",
+            "420v",
+            "BGRA"
+          ],
+          "workHeight": 720,
+          "workWidth": 1280
+        },
+        "lastPresentation": {
+          "presentedAtMonotonicMs": 39032068.58929168,
+          "sourceFrameId": 2354,
+          "submittedAtMonotonicMs": 39032040.47200001,
+          "targetAtMonotonicMs": 39032060.37745834,
+          "targetOffsetMs": 8.211833335459232
+        },
+        "localLookaheadSourceIntervals": 1.5,
+        "missingPresentationTimeCount": 0,
+        "onTimeOfAttemptRatio": 0,
+        "onTimePresentCount": 0,
+        "onTimeToleranceMs": 1,
+        "outputPath": "privateTextureLeasePool",
+        "preparationCount": 1,
+        "presentedCount": 115,
+        "pyramidRebuildCount": 24,
+        "pyramidReuseCount": 93,
+        "readyCount": 116,
+        "skippedByReason": {
+          "cadence": 3351,
+          "warmingUp": 1
+        },
+        "submittedCount": 115,
+        "targetSource": "boundedRTPSourceTimelineWithDisplayPhase",
+        "timings": {
+          "allDisplayInterval": {
+            "p95Ms": 66.67295833677053,
+            "p99Ms": 133.34566666930914,
+            "sampleCount": 120
+          },
+          "candidateTotal": {
+            "p95Ms": 4.53787499666214,
+            "p99Ms": 7.617291666567326,
+            "sampleCount": 117
+          },
+          "drawableAcquire": {
+            "p95Ms": 2.856166660785675,
+            "p99Ms": 4.010750003159046,
+            "sampleCount": 116
+          },
+          "opticalFlowGPU": {
+            "p95Ms": 2.060999999230262,
+            "p99Ms": 3.14408333360916,
+            "sampleCount": 117
+          },
+          "originalTargetOffset": {
+            "p95Ms": 16.009166665375233,
+            "p99Ms": 16.009333334863186,
+            "sampleCount": 115
+          },
+          "processingQueue": {
+            "p95Ms": 0.0990416631102562,
+            "p99Ms": 0.12608332931995392,
+            "sampleCount": 117
+          },
+          "pyramidGPU": {
+            "p95Ms": 1.5767500008223578,
+            "p99Ms": 2.017083330429159,
+            "sampleCount": 117
+          },
+          "sourceToReady": {
+            "p95Ms": 4.594875007867813,
+            "p99Ms": 7.483416669070721,
+            "sampleCount": 116
+          },
+          "submitToPresent": {
+            "p95Ms": 40.47025000303984,
+            "p99Ms": 42.933583334088326,
+            "sampleCount": 115
+          },
+          "targetOffset": {
+            "p95Ms": 16.004583336412907,
+            "p99Ms": 16.177375003695488,
+            "sampleCount": 115
+          },
+          "totalGPU": {
+            "p95Ms": 3.0918749907868914,
+            "p99Ms": 4.24383333302103,
+            "sampleCount": 117
+          },
+          "warpGPU": {
+            "p95Ms": 0.654499999654945,
+            "p99Ms": 2.090708338073455,
+            "sampleCount": 117
+          }
+        }
+      },
+      "originalSubmitToGPUCompletionLastWindowMs": {
+        "submitToPresentP50Ms": 5.068916663527489,
+        "submitToPresentP95Ms": 7.50212500244379,
+        "submitToPresentP99Ms": 8.637666665017605
+      },
+      "originalSubmitToActualPresentLastWindowMs": {
+        "submitToDrawablePresentP50Ms": 22.183625005185604,
+        "submitToDrawablePresentP95Ms": 30.416791662573814,
+        "submitToDrawablePresentP99Ms": 33.04499999433756
+      }
+    }
+  ],
+  "network": {
+    "rttMs": {
+      "samples": 130,
+      "min": 88,
+      "p50": 102,
+      "p95": 272,
+      "p99": 364,
+      "max": 364,
+      "mean": 121.04615384615384
+    },
+    "jitterMs": {
+      "samples": 137,
+      "min": 2,
+      "p50": 31,
+      "p95": 40,
+      "p99": 52,
+      "max": 58,
+      "mean": 30.284671532846716
+    },
+    "decodeMs": {
+      "samples": 137,
+      "min": 2.2704999999999607,
+      "p50": 2.939444444444482,
+      "p95": 7.662416666666666,
+      "p99": 8.981607142857133,
+      "max": 9.113333333333328,
+      "mean": 3.5325818821962534
+    },
+    "jitterBufferMs": {
+      "samples": 137,
+      "min": 0.038035714285714284,
+      "p50": 26.951750000000022,
+      "p95": 346.4557073170732,
+      "p99": 595.0622857142862,
+      "max": 853.6753000000004,
+      "mean": 64.70711079833403
+    },
+    "jitterBufferTargetMs": {
+      "samples": 137,
+      "min": 11.441826086956523,
+      "p50": 187.80283870967745,
+      "p95": 215.51606896551826,
+      "p99": 216.03655000000117,
+      "max": 216.13720689655258,
+      "mean": 172.9606177182743
+    },
+    "receiveBitrateBps": {
+      "samples": 137,
+      "min": 18363.75770981564,
+      "p50": 543289.879550096,
+      "p95": 1021640.0565337443,
+      "p99": 1750523.979295225,
+      "max": 1873620.2813460105,
+      "mean": 580394.152979207
+    },
+    "frameSupplyDelta": {
+      "samples": 137,
+      "min": 1,
+      "p50": 30,
+      "p95": 41,
+      "p99": 59,
+      "max": 67,
+      "mean": 29.83211678832117
+    },
+    "framesDecodedDelta": {
+      "samples": 137,
+      "min": 1,
+      "p50": 30,
+      "p95": 41,
+      "p99": 59,
+      "max": 67,
+      "mean": 29.83211678832117
+    },
+    "finalCounters": {
+      "framesReceived": 4087,
+      "framesDecoded": 4087,
+      "framesDropped": 3,
+      "packetsReceived": 11632,
+      "packetsLost": 277,
+      "nackCount": 253,
+      "pliCount": 2,
+      "firCount": 0,
+      "freezeCount": 37,
+      "freezeDurationMs": 19843
+    },
+    "lostOfReceivedPlusLostRatio": 0.023259719539843817
+  },
+  "segments": [
+    {
+      "startChina": "2026-12-09T13:27:04.000+08:00",
+      "endChina": "2026-12-09T13:27:30.000+08:00",
+      "network": {
+        "rttMs": {
+          "samples": 18,
+          "min": 111,
+          "p50": 258,
+          "p95": 364,
+          "p99": 364,
+          "max": 364,
+          "mean": 225.22222222222223
+        },
+        "jitterMs": {
+          "samples": 25,
+          "min": 2,
+          "p50": 37,
+          "p95": 52,
+          "p99": 58,
+          "max": 58,
+          "mean": 35.48
+        },
+        "decodeMs": {
+          "samples": 25,
+          "min": 2.7112173913043534,
+          "p50": 6.272344827586207,
+          "p95": 8.981607142857133,
+          "p99": 9.113333333333328,
+          "max": 9.113333333333328,
+          "mean": 6.325973912281446
+        },
+        "jitterBufferMs": {
+          "samples": 25,
+          "min": 0.038035714285714284,
+          "p50": 221.50029268292676,
+          "p95": 595.0622857142862,
+          "p99": 853.6753000000004,
+          "max": 853.6753000000004,
+          "mean": 233.62309510257188
+        },
+        "receiveBitrateBps": {
+          "samples": 25,
+          "min": 18363.75770981564,
+          "p50": 654699.2866297329,
+          "p95": 1750523.979295225,
+          "p99": 1873620.2813460105,
+          "max": 1873620.2813460105,
+          "mean": 733769.2934095911
+        },
+        "frameSupplyDelta": {
+          "samples": 25,
+          "min": 1,
+          "p50": 28,
+          "p95": 59,
+          "p99": 67,
+          "max": 67,
+          "mean": 28.24
+        }
+      },
+      "supply": {
+        "inboundFps": {
+          "samples": 24,
+          "min": 8.692307692307693,
+          "p50": 26.23226433430515,
+          "p95": 35.862137862137864,
+          "p99": 43.10390036053753,
+          "max": 43.10390036053753,
+          "mean": 26.60047988728136
+        },
+        "decodeFps": {
+          "samples": 24,
+          "min": 8.692307692307693,
+          "p50": 26.23226433430515,
+          "p95": 35.862137862137864,
+          "p99": 43.10390036053753,
+          "max": 43.10390036053753,
+          "mean": 26.60047988728136
+        },
+        "presentFps": {
+          "samples": 24,
+          "min": 9.4,
+          "p50": 18.405594405594407,
+          "p95": 28.884462151394423,
+          "p99": 29.079318256309406,
+          "max": 29.079318256309406,
+          "mean": 18.819579394483505
+        }
+      },
+      "counterDeltaBetweenFirstLastSnapshots": {
+        "packetsLost": 247,
+        "packetsReceived": 2449,
+        "freezeCount": 25,
+        "freezeDurationMs": 16286.999999999998,
+        "nackCount": 138,
+        "pliCount": 2,
+        "framesDecoded": 677,
+        "framesDropped": 3
+      }
+    },
+    {
+      "startChina": "2026-12-09T13:27:30.000+08:00",
+      "endChina": "2026-12-09T13:28:27.000+08:00",
+      "network": {
+        "rttMs": {
+          "samples": 56,
+          "min": 91,
+          "p50": 103,
+          "p95": 120,
+          "p99": 364,
+          "max": 364,
+          "mean": 109.01785714285714
+        },
+        "jitterMs": {
+          "samples": 56,
+          "min": 6,
+          "p50": 30,
+          "p95": 32,
+          "p99": 32,
+          "max": 32,
+          "mean": 27.482142857142858
+        },
+        "decodeMs": {
+          "samples": 56,
+          "min": 2.7181764705882188,
+          "p50": 2.854130434782607,
+          "p95": 3.0392999999999524,
+          "p99": 3.171448275862075,
+          "max": 3.171448275862075,
+          "mean": 2.867176005974468
+        },
+        "jitterBufferMs": {
+          "samples": 56,
+          "min": 2.796939393939304,
+          "p50": 24.287388888888966,
+          "p95": 55.847903225805986,
+          "p99": 61.52499999999951,
+          "max": 61.52499999999951,
+          "mean": 26.112939673104346
+        },
+        "receiveBitrateBps": {
+          "samples": 56,
+          "min": 457509.1012179579,
+          "p50": 588038.2876355463,
+          "p95": 710040.4596010732,
+          "p99": 729348.6653082519,
+          "max": 729348.6653082519,
+          "mean": 596621.8600188259
+        },
+        "frameSupplyDelta": {
+          "samples": 56,
+          "min": 20,
+          "p50": 31,
+          "p95": 37,
+          "p99": 41,
+          "max": 41,
+          "mean": 30.928571428571427
+        }
+      },
+      "supply": {
+        "inboundFps": {
+          "samples": 56,
+          "min": 22.616412213740457,
+          "p50": 31.104308390022677,
+          "p95": 38.78087649402391,
+          "p99": 40.818690358670615,
+          "max": 40.818690358670615,
+          "mean": 30.923762293821994
+        },
+        "decodeFps": {
+          "samples": 56,
+          "min": 22.616412213740457,
+          "p50": 31.104308390022677,
+          "p95": 38.78087649402391,
+          "p99": 40.818690358670615,
+          "max": 40.818690358670615,
+          "mean": 30.923762293821994
+        },
+        "presentFps": {
+          "samples": 56,
+          "min": 21.918575063613233,
+          "p50": 30.80491857760053,
+          "p95": 39.17439947351102,
+          "p99": 40.38911022576361,
+          "max": 40.38911022576361,
+          "mean": 30.773003889159344
+        }
+      },
+      "counterDeltaBetweenFirstLastSnapshots": {
+        "packetsLost": 17,
+        "packetsReceived": 4664,
+        "freezeCount": 5,
+        "freezeDurationMs": 1763.0000000000018,
+        "nackCount": 62,
+        "pliCount": 0,
+        "framesDecoded": 1691,
+        "framesDropped": 0
+      }
+    },
+    {
+      "startChina": "2026-12-09T13:28:27.000+08:00",
+      "endChina": "2026-12-09T13:29:23.000+08:00",
+      "network": {
+        "rttMs": {
+          "samples": 56,
+          "min": 88,
+          "p50": 98,
+          "p95": 114,
+          "p99": 114,
+          "max": 114,
+          "mean": 99.58928571428571
+        },
+        "jitterMs": {
+          "samples": 56,
+          "min": 18,
+          "p50": 31,
+          "p95": 32,
+          "p99": 33,
+          "max": 33,
+          "mean": 30.767857142857142
+        },
+        "decodeMs": {
+          "samples": 56,
+          "min": 2.2704999999999607,
+          "p50": 2.9585624999999838,
+          "p95": 3.089437500000014,
+          "p99": 3.155566666666646,
+          "max": 3.155566666666646,
+          "mean": 2.950937744987148
+        },
+        "jitterBufferMs": {
+          "samples": 56,
+          "min": 7.719032258063957,
+          "p50": 26.381250000000023,
+          "p95": 47.17128124999981,
+          "p99": 55.013678571428265,
+          "max": 55.013678571428265,
+          "mean": 27.8923603591718
+        },
+        "receiveBitrateBps": {
+          "samples": 56,
+          "min": 417454.7548167076,
+          "p50": 491029.18416965875,
+          "p95": 557313.1618627859,
+          "p99": 573261.8841857881,
+          "max": 573261.8841857881,
+          "mean": 495695.40110459516
+        },
+        "frameSupplyDelta": {
+          "samples": 56,
+          "min": 20,
+          "p50": 30,
+          "p95": 34,
+          "p99": 35,
+          "max": 35,
+          "mean": 29.446428571428573
+        }
+      },
+      "supply": {
+        "inboundFps": {
+          "samples": 55,
+          "min": 23.531666666666666,
+          "p50": 29.363398692810456,
+          "p95": 31.907278165503488,
+          "p99": 32.63949635520212,
+          "max": 32.63949635520212,
+          "mean": 29.17691111724516
+        },
+        "decodeFps": {
+          "samples": 55,
+          "min": 23.531666666666666,
+          "p50": 29.363398692810456,
+          "p95": 31.907278165503488,
+          "p99": 32.63949635520212,
+          "max": 32.63949635520212,
+          "mean": 29.17691111724516
+        },
+        "presentFps": {
+          "samples": 55,
+          "min": 23.822134387351777,
+          "p50": 29.464475431606907,
+          "p95": 32,
+          "p99": 34.388,
+          "max": 34.388,
+          "mean": 29.21433098811807
+        }
+      },
+      "counterDeltaBetweenFirstLastSnapshots": {
+        "packetsLost": 13,
+        "packetsReceived": 3973,
+        "freezeCount": 7,
+        "freezeDurationMs": 1793,
+        "nackCount": 53,
+        "pliCount": 0,
+        "framesDecoded": 1621,
+        "framesDropped": 0
+      }
+    }
+  ],
+  "displayRatesFromSameEpochCounterDeltas": [
+    {
+      "seq": 156,
+      "tsMs": 1796794017894,
+      "timeChina": "2026-12-09T13:26:57.894+08:00",
+      "renderEpoch": 1,
+      "durationSec": 1.0134233749955892,
+      "originalDelta": 0,
+      "generatedDelta": 0,
+      "originalFps": 0.0,
+      "generatedFps": 0.0,
+      "allFps": 0.0
+    },
+    {
+      "seq": 162,
+      "tsMs": 1796794018938,
+      "timeChina": "2026-12-09T13:26:58.938+08:00",
+      "renderEpoch": 1,
+      "durationSec": 1.0447177916690706,
+      "originalDelta": 0,
+      "generatedDelta": 0,
+      "originalFps": 0.0,
+      "generatedFps": 0.0,
+      "allFps": 0.0
+    },
+    {
+      "seq": 164,
+      "tsMs": 1796794019942,
+      "timeChina": "2026-12-09T13:26:59.942+08:00",
+      "renderEpoch": 1,
+      "durationSec": 1.0040645833313464,
+      "originalDelta": 0,
+      "generatedDelta": 0,
+      "originalFps": 0.0,
+      "generatedFps": 0.0,
+      "allFps": 0.0
+    },
+    {
+      "seq": 167,
+      "tsMs": 1796794020943,
+      "timeChina": "2026-12-09T13:27:00.943+08:00",
+      "renderEpoch": 1,
+      "durationSec": 1.0003188749998808,
+      "originalDelta": 0,
+      "generatedDelta": 0,
+      "originalFps": 0.0,
+      "generatedFps": 0.0,
+      "allFps": 0.0
+    },
+    {
+      "seq": 171,
+      "tsMs": 1796794021985,
+      "timeChina": "2026-12-09T13:27:01.985+08:00",
+      "renderEpoch": 1,
+      "durationSec": 1.0418123750016093,
+      "originalDelta": 0,
+      "generatedDelta": 0,
+      "originalFps": 0.0,
+      "generatedFps": 0.0,
+      "allFps": 0.0
+    },
+    {
+      "seq": 173,
+      "tsMs": 1796794022993,
+      "timeChina": "2026-12-09T13:27:02.993+08:00",
+      "renderEpoch": 1,
+      "durationSec": 1.0080169166699051,
+      "originalDelta": 0,
+      "generatedDelta": 0,
+      "originalFps": 0.0,
+      "generatedFps": 0.0,
+      "allFps": 0.0
+    },
+    {
+      "seq": 219,
+      "tsMs": 1796794023997,
+      "timeChina": "2026-12-09T13:27:03.997+08:00",
+      "renderEpoch": 1,
+      "durationSec": 1.003845291659236,
+      "originalDelta": 0,
+      "generatedDelta": 0,
+      "originalFps": 0.0,
+      "generatedFps": 0.0,
+      "allFps": 0.0
+    },
+    {
+      "seq": 240,
+      "tsMs": 1796794025003,
+      "timeChina": "2026-12-09T13:27:05.003+08:00",
+      "renderEpoch": 1,
+      "durationSec": 1.0044072083309292,
+      "originalDelta": 13,
+      "generatedDelta": 6,
+      "originalFps": 12.942957689045972,
+      "generatedFps": 5.97367277955968,
+      "allFps": 18.91663046860565
+    },
+    {
+      "seq": 248,
+      "tsMs": 1796794026037,
+      "timeChina": "2026-12-09T13:27:06.037+08:00",
+      "renderEpoch": 1,
+      "durationSec": 1.0348350833430886,
+      "originalDelta": 28,
+      "generatedDelta": 29,
+      "originalFps": 27.057451424573415,
+      "generatedFps": 28.023788975451037,
+      "allFps": 55.08124040002445
+    },
+    {
+      "seq": 252,
+      "tsMs": 1796794027094,
+      "timeChina": "2026-12-09T13:27:07.094+08:00",
+      "renderEpoch": 1,
+      "durationSec": 1.0577907083258034,
+      "originalDelta": 17,
+      "generatedDelta": 6,
+      "originalFps": 16.071232112547484,
+      "generatedFps": 5.672199569134406,
+      "allFps": 21.74343168168189
+    },
+    {
+      "seq": 259,
+      "tsMs": 1796794028144,
+      "timeChina": "2026-12-09T13:27:08.144+08:00",
+      "renderEpoch": 1,
+      "durationSec": 1.0493499583378434,
+      "originalDelta": 16,
+      "generatedDelta": 0,
+      "originalFps": 15.247534793200726,
+      "generatedFps": 0.0,
+      "allFps": 15.247534793200726
+    },
+    {
+      "seq": 264,
+      "tsMs": 1796794029146,
+      "timeChina": "2026-12-09T13:27:09.146+08:00",
+      "renderEpoch": 1,
+      "durationSec": 1.0028503750041127,
+      "originalDelta": 18,
+      "generatedDelta": 2,
+      "originalFps": 17.94883907773997,
+      "generatedFps": 1.994315453082219,
+      "allFps": 19.943154530822188
+    },
+    {
+      "seq": 270,
+      "tsMs": 1796794030194,
+      "timeChina": "2026-12-09T13:27:10.194+08:00",
+      "renderEpoch": 1,
+      "durationSec": 1.0472802083268762,
+      "originalDelta": 24,
+      "generatedDelta": 0,
+      "originalFps": 22.916502965660115,
+      "generatedFps": 0.0,
+      "allFps": 22.916502965660115
+    },
+    {
+      "seq": 277,
+      "tsMs": 1796794031193,
+      "timeChina": "2026-12-09T13:27:11.193+08:00",
+      "renderEpoch": 1,
+      "durationSec": 0.9998766250014305,
+      "originalDelta": 6,
+      "generatedDelta": 0,
+      "originalFps": 6.000740341331028,
+      "generatedFps": 0.0,
+      "allFps": 6.000740341331028
+    },
+    {
+      "seq": 283,
+      "tsMs": 1796794032215,
+      "timeChina": "2026-12-09T13:27:12.215+08:00",
+      "renderEpoch": 1,
+      "durationSec": 1.020299374997616,
+      "originalDelta": 29,
+      "generatedDelta": 0,
+      "originalFps": 28.423030250378975,
+      "generatedFps": 0.0,
+      "allFps": 28.423030250378975
+    },
+    {
+      "seq": 289,
+      "tsMs": 1796794033244,
+      "timeChina": "2026-12-09T13:27:13.244+08:00",
+      "renderEpoch": 1,
+      "durationSec": 1.0295711250007153,
+      "originalDelta": 19,
+      "generatedDelta": 0,
+      "originalFps": 18.454286001840618,
+      "generatedFps": 0.0,
+      "allFps": 18.454286001840618
+    },
+    {
+      "seq": 296,
+      "tsMs": 1796794034254,
+      "timeChina": "2026-12-09T13:27:14.254+08:00",
+      "renderEpoch": 1,
+      "durationSec": 1.0099784166663885,
+      "originalDelta": 15,
+      "generatedDelta": 0,
+      "originalFps": 14.851802526147182,
+      "generatedFps": 0.0,
+      "allFps": 14.851802526147182
+    },
+    {
+      "seq": 302,
+      "tsMs": 1796794035294,
+      "timeChina": "2026-12-09T13:27:15.294+08:00",
+      "renderEpoch": 1,
+      "durationSec": 1.0399135000035167,
+      "originalDelta": 18,
+      "generatedDelta": 0,
+      "originalFps": 17.309131961397874,
+      "generatedFps": 0.0,
+      "allFps": 17.309131961397874
+    },
+    {
+      "seq": 307,
+      "tsMs": 1796794036345,
+      "timeChina": "2026-12-09T13:27:16.345+08:00",
+      "renderEpoch": 1,
+      "durationSec": 1.0510931666642427,
+      "originalDelta": 9,
+      "generatedDelta": 0,
+      "originalFps": 8.56251404293919,
+      "generatedFps": 0.0,
+      "allFps": 8.56251404293919
+    },
+    {
+      "seq": 312,
+      "tsMs": 1796794037349,
+      "timeChina": "2026-12-09T13:27:17.349+08:00",
+      "renderEpoch": 1,
+      "durationSec": 1.0050246249958872,
+      "originalDelta": 3,
+      "generatedDelta": 0,
+      "originalFps": 2.9850014869160812,
+      "generatedFps": 0.0,
+      "allFps": 2.9850014869160812
+    },
+    {
+      "seq": 319,
+      "tsMs": 1796794038357,
+      "timeChina": "2026-12-09T13:27:18.357+08:00",
+      "renderEpoch": 1,
+      "durationSec": 1.0076671250090004,
+      "originalDelta": 23,
+      "generatedDelta": 0,
+      "originalFps": 22.82499788786358,
+      "generatedFps": 0.0,
+      "allFps": 22.82499788786358
+    },
+    {
+      "seq": 325,
+      "tsMs": 1796794039395,
+      "timeChina": "2026-12-09T13:27:19.395+08:00",
+      "renderEpoch": 1,
+      "durationSec": 1.036026833333075,
+      "originalDelta": 15,
+      "generatedDelta": 0,
+      "originalFps": 14.47838947543708,
+      "generatedFps": 0.0,
+      "allFps": 14.47838947543708
+    },
+    {
+      "seq": 328,
+      "tsMs": 1796794040393,
+      "timeChina": "2026-12-09T13:27:20.393+08:00",
+      "renderEpoch": 1,
+      "durationSec": 1.0001957083269954,
+      "originalDelta": 11,
+      "generatedDelta": 0,
+      "originalFps": 10.997847629639852,
+      "generatedFps": 0.0,
+      "allFps": 10.997847629639852
+    },
+    {
+      "seq": 334,
+      "tsMs": 1796794041396,
+      "timeChina": "2026-12-09T13:27:21.396+08:00",
+      "renderEpoch": 1,
+      "durationSec": 1.0020916249975562,
+      "originalDelta": 16,
+      "generatedDelta": 0,
+      "originalFps": 15.966603852256544,
+      "generatedFps": 0.0,
+      "allFps": 15.966603852256544
+    },
+    {
+      "seq": 341,
+      "tsMs": 1796794042425,
+      "timeChina": "2026-12-09T13:27:22.425+08:00",
+      "renderEpoch": 1,
+      "durationSec": 1.03021820833534,
+      "originalDelta": 23,
+      "generatedDelta": 0,
+      "originalFps": 22.325367396839304,
+      "generatedFps": 0.0,
+      "allFps": 22.325367396839304
+    },
+    {
+      "seq": 346,
+      "tsMs": 1796794043443,
+      "timeChina": "2026-12-09T13:27:23.443+08:00",
+      "renderEpoch": 1,
+      "durationSec": 1.0168775000050665,
+      "originalDelta": 11,
+      "generatedDelta": 0,
+      "originalFps": 10.817428844620117,
+      "generatedFps": 0.0,
+      "allFps": 10.817428844620117
+    },
+    {
+      "seq": 354,
+      "tsMs": 1796794044444,
+      "timeChina": "2026-12-09T13:27:24.444+08:00",
+      "renderEpoch": 1,
+      "durationSec": 1.0005318333283066,
+      "originalDelta": 35,
+      "generatedDelta": 0,
+      "originalFps": 34.98139572788123,
+      "generatedFps": 0.0,
+      "allFps": 34.98139572788123
+    },
+    {
+      "seq": 359,
+      "tsMs": 1796794045451,
+      "timeChina": "2026-12-09T13:27:25.451+08:00",
+      "renderEpoch": 1,
+      "durationSec": 1.007457625001669,
+      "originalDelta": 35,
+      "generatedDelta": 0,
+      "originalFps": 34.74091528161497,
+      "generatedFps": 0.0,
+      "allFps": 34.74091528161497
+    },
+    {
+      "seq": 365,
+      "tsMs": 1796794046493,
+      "timeChina": "2026-12-09T13:27:26.493+08:00",
+      "renderEpoch": 1,
+      "durationSec": 1.0427898750007152,
+      "originalDelta": 18,
+      "generatedDelta": 0,
+      "originalFps": 17.261387391191974,
+      "generatedFps": 0.0,
+      "allFps": 17.261387391191974
+    },
+    {
+      "seq": 384,
+      "tsMs": 1796794048548,
+      "timeChina": "2026-12-09T13:27:28.548+08:00",
+      "renderEpoch": 2,
+      "durationSec": 1.0039575000032783,
+      "originalDelta": 39,
+      "generatedDelta": 0,
+      "originalFps": 38.84626590256325,
+      "generatedFps": 0.0,
+      "allFps": 38.84626590256325
+    },
+    {
+      "seq": 392,
+      "tsMs": 1796794049556,
+      "timeChina": "2026-12-09T13:27:29.556+08:00",
+      "renderEpoch": 2,
+      "durationSec": 1.0129108333289623,
+      "originalDelta": 39,
+      "generatedDelta": 0,
+      "originalFps": 38.502895533089834,
+      "generatedFps": 0.0,
+      "allFps": 38.502895533089834
+    },
+    {
+      "seq": 399,
+      "tsMs": 1796794050562,
+      "timeChina": "2026-12-09T13:27:30.562+08:00",
+      "renderEpoch": 2,
+      "durationSec": 1.0053052916675806,
+      "originalDelta": 45,
+      "generatedDelta": 0,
+      "originalFps": 44.7625217662536,
+      "generatedFps": 0.0,
+      "allFps": 44.7625217662536
+    },
+    {
+      "seq": 405,
+      "tsMs": 1796794051578,
+      "timeChina": "2026-12-09T13:27:31.578+08:00",
+      "renderEpoch": 2,
+      "durationSec": 1.0161140416637062,
+      "originalDelta": 42,
+      "generatedDelta": 0,
+      "originalFps": 41.333943118463814,
+      "generatedFps": 0.0,
+      "allFps": 41.333943118463814
+    },
+    {
+      "seq": 412,
+      "tsMs": 1796794052593,
+      "timeChina": "2026-12-09T13:27:32.593+08:00",
+      "renderEpoch": 2,
+      "durationSec": 1.0154829583317042,
+      "originalDelta": 34,
+      "generatedDelta": 0,
+      "originalFps": 33.48160569415879,
+      "generatedFps": 0.0,
+      "allFps": 33.48160569415879
+    },
+    {
+      "seq": 418,
+      "tsMs": 1796794053613,
+      "timeChina": "2026-12-09T13:27:33.613+08:00",
+      "renderEpoch": 2,
+      "durationSec": 1.0193360833376646,
+      "originalDelta": 33,
+      "generatedDelta": 0,
+      "originalFps": 32.37401337932275,
+      "generatedFps": 0.0,
+      "allFps": 32.37401337932275
+    },
+    {
+      "seq": 426,
+      "tsMs": 1796794054615,
+      "timeChina": "2026-12-09T13:27:34.615+08:00",
+      "renderEpoch": 2,
+      "durationSec": 1.0013512500002981,
+      "originalDelta": 35,
+      "generatedDelta": 0,
+      "originalFps": 34.95277006943326,
+      "generatedFps": 0.0,
+      "allFps": 34.95277006943326
+    },
+    {
+      "seq": 431,
+      "tsMs": 1796794055641,
+      "timeChina": "2026-12-09T13:27:35.641+08:00",
+      "renderEpoch": 2,
+      "durationSec": 1.0276267083361745,
+      "originalDelta": 30,
+      "generatedDelta": 0,
+      "originalFps": 29.193480236196717,
+      "generatedFps": 0.0,
+      "allFps": 29.193480236196717
+    },
+    {
+      "seq": 438,
+      "tsMs": 1796794056642,
+      "timeChina": "2026-12-09T13:27:36.642+08:00",
+      "renderEpoch": 2,
+      "durationSec": 1.0013512500002981,
+      "originalDelta": 28,
+      "generatedDelta": 0,
+      "originalFps": 27.962216055546605,
+      "generatedFps": 0.0,
+      "allFps": 27.962216055546605
+    },
+    {
+      "seq": 444,
+      "tsMs": 1796794057644,
+      "timeChina": "2026-12-09T13:27:37.644+08:00",
+      "renderEpoch": 2,
+      "durationSec": 1.0021470833271742,
+      "originalDelta": 18,
+      "generatedDelta": 0,
+      "originalFps": 17.961435301731534,
+      "generatedFps": 0.0,
+      "allFps": 17.961435301731534
+    },
+    {
+      "seq": 451,
+      "tsMs": 1796794058693,
+      "timeChina": "2026-12-09T13:27:38.693+08:00",
+      "renderEpoch": 2,
+      "durationSec": 1.048035375006497,
+      "originalDelta": 24,
+      "generatedDelta": 0,
+      "originalFps": 22.899990374705833,
+      "generatedFps": 0.0,
+      "allFps": 22.899990374705833
+    },
+    {
+      "seq": 457,
+      "tsMs": 1796794059737,
+      "timeChina": "2026-12-09T13:27:39.737+08:00",
+      "renderEpoch": 2,
+      "durationSec": 1.0438897499963642,
+      "originalDelta": 25,
+      "generatedDelta": 0,
+      "originalFps": 23.948889238626084,
+      "generatedFps": 0.0,
+      "allFps": 23.948889238626084
+    },
+    {
+      "seq": 462,
+      "tsMs": 1796794060743,
+      "timeChina": "2026-12-09T13:27:40.743+08:00",
+      "renderEpoch": 2,
+      "durationSec": 1.0064586666673423,
+      "originalDelta": 22,
+      "generatedDelta": 0,
+      "originalFps": 21.858821160384032,
+      "generatedFps": 0.0,
+      "allFps": 21.858821160384032
+    },
+    {
+      "seq": 469,
+      "tsMs": 1796794061776,
+      "timeChina": "2026-12-09T13:27:41.776+08:00",
+      "renderEpoch": 2,
+      "durationSec": 1.0330852083340287,
+      "originalDelta": 22,
+      "generatedDelta": 0,
+      "originalFps": 21.29543606134637,
+      "generatedFps": 0.0,
+      "allFps": 21.29543606134637
+    },
+    {
+      "seq": 475,
+      "tsMs": 1796794062778,
+      "timeChina": "2026-12-09T13:27:42.778+08:00",
+      "renderEpoch": 2,
+      "durationSec": 1.0015268749967217,
+      "originalDelta": 25,
+      "generatedDelta": 0,
+      "originalFps": 24.961886319907126,
+      "generatedFps": 0.0,
+      "allFps": 24.961886319907126
+    },
+    {
+      "seq": 482,
+      "tsMs": 1796794063793,
+      "timeChina": "2026-12-09T13:27:43.793+08:00",
+      "renderEpoch": 2,
+      "durationSec": 1.015076958335936,
+      "originalDelta": 29,
+      "generatedDelta": 0,
+      "originalFps": 28.569262420793276,
+      "generatedFps": 0.0,
+      "allFps": 28.569262420793276
+    },
+    {
+      "seq": 488,
+      "tsMs": 1796794064799,
+      "timeChina": "2026-12-09T13:27:44.799+08:00",
+      "renderEpoch": 2,
+      "durationSec": 1.0056729583367705,
+      "originalDelta": 29,
+      "generatedDelta": 0,
+      "originalFps": 28.836412234809984,
+      "generatedFps": 0.0,
+      "allFps": 28.836412234809984
+    },
+    {
+      "seq": 495,
+      "tsMs": 1796794065800,
+      "timeChina": "2026-12-09T13:27:45.800+08:00",
+      "renderEpoch": 2,
+      "durationSec": 1.001625833325088,
+      "originalDelta": 31,
+      "generatedDelta": 0,
+      "originalFps": 30.94968097726632,
+      "generatedFps": 0.0,
+      "allFps": 30.94968097726632
+    },
+    {
+      "seq": 501,
+      "tsMs": 1796794066813,
+      "timeChina": "2026-12-09T13:27:46.813+08:00",
+      "renderEpoch": 2,
+      "durationSec": 1.0133153750002384,
+      "originalDelta": 30,
+      "generatedDelta": 0,
+      "originalFps": 29.605787832828394,
+      "generatedFps": 0.0,
+      "allFps": 29.605787832828394
+    },
+    {
+      "seq": 508,
+      "tsMs": 1796794067824,
+      "timeChina": "2026-12-09T13:27:47.824+08:00",
+      "renderEpoch": 2,
+      "durationSec": 1.0106732083410024,
+      "originalDelta": 30,
+      "generatedDelta": 0,
+      "originalFps": 29.683185180345617,
+      "generatedFps": 0.0,
+      "allFps": 29.683185180345617
+    },
+    {
+      "seq": 514,
+      "tsMs": 1796794068832,
+      "timeChina": "2026-12-09T13:27:48.832+08:00",
+      "renderEpoch": 2,
+      "durationSec": 1.008594666659832,
+      "originalDelta": 30,
+      "generatedDelta": 0,
+      "originalFps": 29.74435716515451,
+      "generatedFps": 0.0,
+      "allFps": 29.74435716515451
+    },
+    {
+      "seq": 521,
+      "tsMs": 1796794069838,
+      "timeChina": "2026-12-09T13:27:49.838+08:00",
+      "renderEpoch": 2,
+      "durationSec": 1.005747208341956,
+      "originalDelta": 31,
+      "generatedDelta": 0,
+      "originalFps": 30.822854632731865,
+      "generatedFps": 0.0,
+      "allFps": 30.822854632731865
+    },
+    {
+      "seq": 527,
+      "tsMs": 1796794070838,
+      "timeChina": "2026-12-09T13:27:50.838+08:00",
+      "renderEpoch": 2,
+      "durationSec": 1.0006645416617395,
+      "originalDelta": 30,
+      "generatedDelta": 0,
+      "originalFps": 29.98007698981811,
+      "generatedFps": 0.0,
+      "allFps": 29.98007698981811
+    },
+    {
+      "seq": 534,
+      "tsMs": 1796794071840,
+      "timeChina": "2026-12-09T13:27:51.840+08:00",
+      "renderEpoch": 2,
+      "durationSec": 1.0029646249935031,
+      "originalDelta": 31,
+      "generatedDelta": 0,
+      "originalFps": 30.908368278892,
+      "generatedFps": 0.0,
+      "allFps": 30.908368278892
+    },
+    {
+      "seq": 540,
+      "tsMs": 1796794072870,
+      "timeChina": "2026-12-09T13:27:52.870+08:00",
+      "renderEpoch": 2,
+      "durationSec": 1.0293146250098943,
+      "originalDelta": 30,
+      "generatedDelta": 0,
+      "originalFps": 29.14560744700545,
+      "generatedFps": 0.0,
+      "allFps": 29.14560744700545
+    },
+    {
+      "seq": 547,
+      "tsMs": 1796794073892,
+      "timeChina": "2026-12-09T13:27:53.892+08:00",
+      "renderEpoch": 2,
+      "durationSec": 1.0210843750014902,
+      "originalDelta": 29,
+      "generatedDelta": 0,
+      "originalFps": 28.40117889372039,
+      "generatedFps": 0.0,
+      "allFps": 28.40117889372039
+    },
+    {
+      "seq": 553,
+      "tsMs": 1796794074896,
+      "timeChina": "2026-12-09T13:27:54.896+08:00",
+      "renderEpoch": 2,
+      "durationSec": 1.0052722916677594,
+      "originalDelta": 35,
+      "generatedDelta": 0,
+      "originalFps": 34.81643758621314,
+      "generatedFps": 0.0,
+      "allFps": 34.81643758621314
+    },
+    {
+      "seq": 560,
+      "tsMs": 1796794075898,
+      "timeChina": "2026-12-09T13:27:55.898+08:00",
+      "renderEpoch": 2,
+      "durationSec": 1.0026828749924899,
+      "originalDelta": 32,
+      "generatedDelta": 0,
+      "originalFps": 31.914377714129884,
+      "generatedFps": 0.0,
+      "allFps": 31.914377714129884
+    },
+    {
+      "seq": 567,
+      "tsMs": 1796794076902,
+      "timeChina": "2026-12-09T13:27:56.902+08:00",
+      "renderEpoch": 2,
+      "durationSec": 1.0037229583337903,
+      "originalDelta": 22,
+      "generatedDelta": 0,
+      "originalFps": 21.918398714841242,
+      "generatedFps": 0.0,
+      "allFps": 21.918398714841242
+    },
+    {
+      "seq": 574,
+      "tsMs": 1796794077906,
+      "timeChina": "2026-12-09T13:27:57.906+08:00",
+      "renderEpoch": 2,
+      "durationSec": 1.003338791668415,
+      "originalDelta": 31,
+      "generatedDelta": 0,
+      "originalFps": 30.89684188174489,
+      "generatedFps": 0.0,
+      "allFps": 30.89684188174489
+    },
+    {
+      "seq": 580,
+      "tsMs": 1796794078924,
+      "timeChina": "2026-12-09T13:27:58.924+08:00",
+      "renderEpoch": 2,
+      "durationSec": 1.0187111250013112,
+      "originalDelta": 35,
+      "generatedDelta": 0,
+      "originalFps": 34.35713927238691,
+      "generatedFps": 0.0,
+      "allFps": 34.35713927238691
+    },
+    {
+      "seq": 587,
+      "tsMs": 1796794079933,
+      "timeChina": "2026-12-09T13:27:59.933+08:00",
+      "renderEpoch": 2,
+      "durationSec": 1.0091353749930858,
+      "originalDelta": 38,
+      "generatedDelta": 0,
+      "originalFps": 37.65599833447555,
+      "generatedFps": 0.0,
+      "allFps": 37.65599833447555
+    },
+    {
+      "seq": 593,
+      "tsMs": 1796794080938,
+      "timeChina": "2026-12-09T13:28:00.938+08:00",
+      "renderEpoch": 2,
+      "durationSec": 1.0050102500021458,
+      "originalDelta": 28,
+      "generatedDelta": 0,
+      "originalFps": 27.86041236886909,
+      "generatedFps": 0.0,
+      "allFps": 27.86041236886909
+    },
+    {
+      "seq": 600,
+      "tsMs": 1796794081940,
+      "timeChina": "2026-12-09T13:28:01.940+08:00",
+      "renderEpoch": 2,
+      "durationSec": 1.001408083334565,
+      "originalDelta": 33,
+      "generatedDelta": 0,
+      "originalFps": 32.95359858701568,
+      "generatedFps": 0.0,
+      "allFps": 32.95359858701568
+    },
+    {
+      "seq": 606,
+      "tsMs": 1796794082944,
+      "timeChina": "2026-12-09T13:28:02.944+08:00",
+      "renderEpoch": 2,
+      "durationSec": 1.0046341250017286,
+      "originalDelta": 35,
+      "generatedDelta": 0,
+      "originalFps": 34.83855378687219,
+      "generatedFps": 0.0,
+      "allFps": 34.83855378687219
+    },
+    {
+      "seq": 614,
+      "tsMs": 1796794083946,
+      "timeChina": "2026-12-09T13:28:03.946+08:00",
+      "renderEpoch": 2,
+      "durationSec": 1.0021053749993443,
+      "originalDelta": 32,
+      "generatedDelta": 0,
+      "originalFps": 31.932769545339422,
+      "generatedFps": 0.0,
+      "allFps": 31.932769545339422
+    },
+    {
+      "seq": 619,
+      "tsMs": 1796794084974,
+      "timeChina": "2026-12-09T13:28:04.974+08:00",
+      "renderEpoch": 2,
+      "durationSec": 1.0277536666616798,
+      "originalDelta": 30,
+      "generatedDelta": 0,
+      "originalFps": 29.1898739679958,
+      "generatedFps": 0.0,
+      "allFps": 29.1898739679958
+    },
+    {
+      "seq": 627,
+      "tsMs": 1796794085990,
+      "timeChina": "2026-12-09T13:28:05.990+08:00",
+      "renderEpoch": 2,
+      "durationSec": 1.0154789583459496,
+      "originalDelta": 34,
+      "generatedDelta": 0,
+      "originalFps": 33.48173757866976,
+      "generatedFps": 0.0,
+      "allFps": 33.48173757866976
+    },
+    {
+      "seq": 634,
+      "tsMs": 1796794086999,
+      "timeChina": "2026-12-09T13:28:06.999+08:00",
+      "renderEpoch": 2,
+      "durationSec": 1.0099740416556597,
+      "originalDelta": 32,
+      "generatedDelta": 0,
+      "originalFps": 31.683982637357794,
+      "generatedFps": 0.0,
+      "allFps": 31.683982637357794
+    },
+    {
+      "seq": 640,
+      "tsMs": 1796794088010,
+      "timeChina": "2026-12-09T13:28:08.010+08:00",
+      "renderEpoch": 2,
+      "durationSec": 1.0102707916721703,
+      "originalDelta": 29,
+      "generatedDelta": 0,
+      "originalFps": 28.70517512636395,
+      "generatedFps": 0.0,
+      "allFps": 28.70517512636395
+    },
+    {
+      "seq": 647,
+      "tsMs": 1796794089026,
+      "timeChina": "2026-12-09T13:28:09.026+08:00",
+      "renderEpoch": 2,
+      "durationSec": 1.016354958333075,
+      "originalDelta": 34,
+      "generatedDelta": 0,
+      "originalFps": 33.45287954885706,
+      "generatedFps": 0.0,
+      "allFps": 33.45287954885706
+    },
+    {
+      "seq": 653,
+      "tsMs": 1796794090040,
+      "timeChina": "2026-12-09T13:28:10.040+08:00",
+      "renderEpoch": 2,
+      "durationSec": 1.0135076666623355,
+      "originalDelta": 32,
+      "generatedDelta": 0,
+      "originalFps": 31.573515477570883,
+      "generatedFps": 0.0,
+      "allFps": 31.573515477570883
+    },
+    {
+      "seq": 660,
+      "tsMs": 1796794091044,
+      "timeChina": "2026-12-09T13:28:11.044+08:00",
+      "renderEpoch": 2,
+      "durationSec": 1.0039949583411216,
+      "originalDelta": 33,
+      "generatedDelta": 1,
+      "originalFps": 32.868690948931814,
+      "generatedFps": 0.9960209378464187,
+      "allFps": 33.86471188677824
+    },
+    {
+      "seq": 666,
+      "tsMs": 1796794092090,
+      "timeChina": "2026-12-09T13:28:12.090+08:00",
+      "renderEpoch": 2,
+      "durationSec": 1.0460278749987484,
+      "originalDelta": 33,
+      "generatedDelta": 0,
+      "originalFps": 31.54791644538104,
+      "generatedFps": 0.0,
+      "allFps": 31.54791644538104
+    },
+    {
+      "seq": 674,
+      "tsMs": 1796794093090,
+      "timeChina": "2026-12-09T13:28:13.090+08:00",
+      "renderEpoch": 2,
+      "durationSec": 1.0000502083301543,
+      "originalDelta": 35,
+      "generatedDelta": 0,
+      "originalFps": 34.998242796670844,
+      "generatedFps": 0.0,
+      "allFps": 34.998242796670844
+    },
+    {
+      "seq": 679,
+      "tsMs": 1796794094124,
+      "timeChina": "2026-12-09T13:28:14.124+08:00",
+      "renderEpoch": 2,
+      "durationSec": 1.0339781666621566,
+      "originalDelta": 33,
+      "generatedDelta": 0,
+      "originalFps": 31.915567527435485,
+      "generatedFps": 0.0,
+      "allFps": 31.915567527435485
+    },
+    {
+      "seq": 687,
+      "tsMs": 1796794095140,
+      "timeChina": "2026-12-09T13:28:15.140+08:00",
+      "renderEpoch": 2,
+      "durationSec": 1.0157786666676403,
+      "originalDelta": 34,
+      "generatedDelta": 0,
+      "originalFps": 33.47185869884458,
+      "generatedFps": 0.0,
+      "allFps": 33.47185869884458
+    },
+    {
+      "seq": 694,
+      "tsMs": 1796794096140,
+      "timeChina": "2026-12-09T13:28:16.140+08:00",
+      "renderEpoch": 2,
+      "durationSec": 1.0001661666706205,
+      "originalDelta": 34,
+      "generatedDelta": 1,
+      "originalFps": 33.99435127182925,
+      "generatedFps": 0.9998338609361546,
+      "allFps": 34.99418513276541
+    },
+    {
+      "seq": 700,
+      "tsMs": 1796794097145,
+      "timeChina": "2026-12-09T13:28:17.145+08:00",
+      "renderEpoch": 2,
+      "durationSec": 1.004887541666627,
+      "originalDelta": 32,
+      "generatedDelta": 0,
+      "originalFps": 31.844359366747977,
+      "generatedFps": 0.0,
+      "allFps": 31.844359366747977
+    },
+    {
+      "seq": 705,
+      "tsMs": 1796794098149,
+      "timeChina": "2026-12-09T13:28:18.149+08:00",
+      "renderEpoch": 2,
+      "durationSec": 1.0045323333367706,
+      "originalDelta": 36,
+      "generatedDelta": 1,
+      "originalFps": 35.83757217691365,
+      "generatedFps": 0.9954881160253792,
+      "allFps": 36.83306029293903
+    },
+    {
+      "seq": 711,
+      "tsMs": 1796794099150,
+      "timeChina": "2026-12-09T13:28:19.150+08:00",
+      "renderEpoch": 2,
+      "durationSec": 1.001269791662693,
+      "originalDelta": 31,
+      "generatedDelta": 7,
+      "originalFps": 30.96068637856525,
+      "generatedFps": 6.991122730643766,
+      "allFps": 37.951809109209016
+    },
+    {
+      "seq": 718,
+      "tsMs": 1796794100160,
+      "timeChina": "2026-12-09T13:28:20.160+08:00",
+      "renderEpoch": 2,
+      "durationSec": 1.0095264583304524,
+      "originalDelta": 30,
+      "generatedDelta": 18,
+      "originalFps": 29.716903160332997,
+      "generatedFps": 17.830141896199798,
+      "allFps": 47.547045056532795
+    },
+    {
+      "seq": 724,
+      "tsMs": 1796794101163,
+      "timeChina": "2026-12-09T13:28:21.163+08:00",
+      "renderEpoch": 2,
+      "durationSec": 1.0035703333318233,
+      "originalDelta": 29,
+      "generatedDelta": 12,
+      "originalFps": 28.89682868934644,
+      "generatedFps": 11.957308423177837,
+      "allFps": 40.85413711252428
+    },
+    {
+      "seq": 731,
+      "tsMs": 1796794102163,
+      "timeChina": "2026-12-09T13:28:22.163+08:00",
+      "renderEpoch": 2,
+      "durationSec": 1.0000807916671037,
+      "originalDelta": 30,
+      "generatedDelta": 6,
+      "originalFps": 29.997576445789875,
+      "generatedFps": 5.999515289157975,
+      "allFps": 35.99709173494785
+    },
+    {
+      "seq": 737,
+      "tsMs": 1796794103189,
+      "timeChina": "2026-12-09T13:28:23.189+08:00",
+      "renderEpoch": 2,
+      "durationSec": 1.0260066250041127,
+      "originalDelta": 33,
+      "generatedDelta": 8,
+      "originalFps": 32.163535006284896,
+      "generatedFps": 7.797220607584218,
+      "allFps": 39.96075561386912
+    },
+    {
+      "seq": 744,
+      "tsMs": 1796794104191,
+      "timeChina": "2026-12-09T13:28:24.191+08:00",
+      "renderEpoch": 2,
+      "durationSec": 1.0014287499934436,
+      "originalDelta": 28,
+      "generatedDelta": 10,
+      "originalFps": 27.960052075780048,
+      "generatedFps": 9.98573288420716,
+      "allFps": 37.94578495998721
+    },
+    {
+      "seq": 750,
+      "tsMs": 1796794105194,
+      "timeChina": "2026-12-09T13:28:25.194+08:00",
+      "renderEpoch": 2,
+      "durationSec": 1.0037267916724086,
+      "originalDelta": 19,
+      "generatedDelta": 6,
+      "originalFps": 18.929453868957925,
+      "generatedFps": 5.977722274407766,
+      "allFps": 24.90717614336569
+    },
+    {
+      "seq": 757,
+      "tsMs": 1796794106198,
+      "timeChina": "2026-12-09T13:28:26.198+08:00",
+      "renderEpoch": 2,
+      "durationSec": 1.0038399583399296,
+      "originalDelta": 38,
+      "generatedDelta": 21,
+      "originalFps": 37.854639760347226,
+      "generatedFps": 20.919669341244518,
+      "allFps": 58.77430910159175
+    },
+    {
+      "seq": 763,
+      "tsMs": 1796794107207,
+      "timeChina": "2026-12-09T13:28:27.207+08:00",
+      "renderEpoch": 2,
+      "durationSec": 1.0092079999893904,
+      "originalDelta": 30,
+      "generatedDelta": 24,
+      "originalFps": 29.726280410297367,
+      "generatedFps": 23.781024328237894,
+      "allFps": 53.50730473853526
+    },
+    {
+      "seq": 770,
+      "tsMs": 1796794108215,
+      "timeChina": "2026-12-09T13:28:28.215+08:00",
+      "renderEpoch": 2,
+      "durationSec": 1.008020291671157,
+      "originalDelta": 32,
+      "generatedDelta": 0,
+      "originalFps": 31.745392691399562,
+      "generatedFps": 0.0,
+      "allFps": 31.745392691399562
+    },
+    {
+      "seq": 776,
+      "tsMs": 1796794109239,
+      "timeChina": "2026-12-09T13:28:29.239+08:00",
+      "renderEpoch": 2,
+      "durationSec": 1.023863624997437,
+      "originalDelta": 30,
+      "generatedDelta": 0,
+      "originalFps": 29.3007772398156,
+      "generatedFps": 0.0,
+      "allFps": 29.3007772398156
+    },
+    {
+      "seq": 783,
+      "tsMs": 1796794110280,
+      "timeChina": "2026-12-09T13:28:30.280+08:00",
+      "renderEpoch": 2,
+      "durationSec": 1.0410370833352207,
+      "originalDelta": 31,
+      "generatedDelta": 0,
+      "originalFps": 29.77799782182956,
+      "generatedFps": 0.0,
+      "allFps": 29.77799782182956
+    },
+    {
+      "seq": 789,
+      "tsMs": 1796794111289,
+      "timeChina": "2026-12-09T13:28:31.289+08:00",
+      "renderEpoch": 2,
+      "durationSec": 1.008357999995351,
+      "originalDelta": 28,
+      "generatedDelta": 0,
+      "originalFps": 27.767915760205298,
+      "generatedFps": 0.0,
+      "allFps": 27.767915760205298
+    },
+    {
+      "seq": 794,
+      "tsMs": 1796794112289,
+      "timeChina": "2026-12-09T13:28:32.289+08:00",
+      "renderEpoch": 2,
+      "durationSec": 1.0007120416760444,
+      "originalDelta": 23,
+      "generatedDelta": 0,
+      "originalFps": 22.983634694230727,
+      "generatedFps": 0.0,
+      "allFps": 22.983634694230727
+    },
+    {
+      "seq": 802,
+      "tsMs": 1796794113335,
+      "timeChina": "2026-12-09T13:28:33.335+08:00",
+      "renderEpoch": 2,
+      "durationSec": 1.0456511666625738,
+      "originalDelta": 27,
+      "generatedDelta": 0,
+      "originalFps": 25.821230694148653,
+      "generatedFps": 0.0,
+      "allFps": 25.821230694148653
+    },
+    {
+      "seq": 807,
+      "tsMs": 1796794114339,
+      "timeChina": "2026-12-09T13:28:34.339+08:00",
+      "renderEpoch": 2,
+      "durationSec": 1.0041969166696072,
+      "originalDelta": 29,
+      "generatedDelta": 0,
+      "originalFps": 28.878798090894104,
+      "generatedFps": 0.0,
+      "allFps": 28.878798090894104
+    },
+    {
+      "seq": 815,
+      "tsMs": 1796794115340,
+      "timeChina": "2026-12-09T13:28:35.340+08:00",
+      "renderEpoch": 2,
+      "durationSec": 1.000714958332479,
+      "originalDelta": 27,
+      "generatedDelta": 0,
+      "originalFps": 26.980709916628907,
+      "generatedFps": 0.0,
+      "allFps": 26.980709916628907
+    },
+    {
+      "seq": 820,
+      "tsMs": 1796794116389,
+      "timeChina": "2026-12-09T13:28:36.389+08:00",
+      "renderEpoch": 2,
+      "durationSec": 1.0493503333330154,
+      "originalDelta": 27,
+      "generatedDelta": 0,
+      "originalFps": 25.730205768592867,
+      "generatedFps": 0.0,
+      "allFps": 25.730205768592867
+    },
+    {
+      "seq": 828,
+      "tsMs": 1796794117394,
+      "timeChina": "2026-12-09T13:28:37.394+08:00",
+      "renderEpoch": 2,
+      "durationSec": 1.0043350416645407,
+      "originalDelta": 29,
+      "generatedDelta": 0,
+      "originalFps": 28.874826424393873,
+      "generatedFps": 0.0,
+      "allFps": 28.874826424393873
+    },
+    {
+      "seq": 833,
+      "tsMs": 1796794118421,
+      "timeChina": "2026-12-09T13:28:38.421+08:00",
+      "renderEpoch": 2,
+      "durationSec": 1.0270872500017285,
+      "originalDelta": 30,
+      "generatedDelta": 0,
+      "originalFps": 29.20881356471859,
+      "generatedFps": 0.0,
+      "allFps": 29.20881356471859
+    },
+    {
+      "seq": 841,
+      "tsMs": 1796794119439,
+      "timeChina": "2026-12-09T13:28:39.439+08:00",
+      "renderEpoch": 2,
+      "durationSec": 1.0184244999960066,
+      "originalDelta": 26,
+      "generatedDelta": 0,
+      "originalFps": 25.52962934424884,
+      "generatedFps": 0.0,
+      "allFps": 25.52962934424884
+    },
+    {
+      "seq": 846,
+      "tsMs": 1796794120452,
+      "timeChina": "2026-12-09T13:28:40.452+08:00",
+      "renderEpoch": 2,
+      "durationSec": 1.0122494166716933,
+      "originalDelta": 30,
+      "generatedDelta": 0,
+      "originalFps": 29.63696447328259,
+      "generatedFps": 0.0,
+      "allFps": 29.63696447328259
+    },
+    {
+      "seq": 854,
+      "tsMs": 1796794121452,
+      "timeChina": "2026-12-09T13:28:41.452+08:00",
+      "renderEpoch": 2,
+      "durationSec": 1.000472000002861,
+      "originalDelta": 28,
+      "generatedDelta": 0,
+      "originalFps": 27.986790234929042,
+      "generatedFps": 0.0,
+      "allFps": 27.986790234929042
+    },
+    {
+      "seq": 859,
+      "tsMs": 1796794122458,
+      "timeChina": "2026-12-09T13:28:42.458+08:00",
+      "renderEpoch": 2,
+      "durationSec": 1.0056082916632294,
+      "originalDelta": 20,
+      "generatedDelta": 0,
+      "originalFps": 19.8884597171737,
+      "generatedFps": 0.0,
+      "allFps": 19.8884597171737
+    },
+    {
+      "seq": 864,
+      "tsMs": 1796794123466,
+      "timeChina": "2026-12-09T13:28:43.466+08:00",
+      "renderEpoch": 2,
+      "durationSec": 1.0086389166638254,
+      "originalDelta": 23,
+      "generatedDelta": 0,
+      "originalFps": 22.803006725216207,
+      "generatedFps": 0.0,
+      "allFps": 22.803006725216207
+    },
+    {
+      "seq": 872,
+      "tsMs": 1796794124481,
+      "timeChina": "2026-12-09T13:28:44.481+08:00",
+      "renderEpoch": 2,
+      "durationSec": 1.015059333331883,
+      "originalDelta": 33,
+      "generatedDelta": 0,
+      "originalFps": 32.51041482637188,
+      "generatedFps": 0.0,
+      "allFps": 32.51041482637188
+    },
+    {
+      "seq": 879,
+      "tsMs": 1796794125483,
+      "timeChina": "2026-12-09T13:28:45.483+08:00",
+      "renderEpoch": 2,
+      "durationSec": 1.0023309583365918,
+      "originalDelta": 31,
+      "generatedDelta": 0,
+      "originalFps": 30.927908334234967,
+      "generatedFps": 0.0,
+      "allFps": 30.927908334234967
+    },
+    {
+      "seq": 885,
+      "tsMs": 1796794126484,
+      "timeChina": "2026-12-09T13:28:46.484+08:00",
+      "renderEpoch": 2,
+      "durationSec": 1.0000222916677595,
+      "originalDelta": 30,
+      "generatedDelta": 0,
+      "originalFps": 29.99933126487444,
+      "generatedFps": 0.0,
+      "allFps": 29.99933126487444
+    },
+    {
+      "seq": 891,
+      "tsMs": 1796794127489,
+      "timeChina": "2026-12-09T13:28:47.489+08:00",
+      "renderEpoch": 2,
+      "durationSec": 1.0052992083281278,
+      "originalDelta": 28,
+      "generatedDelta": 0,
+      "originalFps": 27.852404307137235,
+      "generatedFps": 0.0,
+      "allFps": 27.852404307137235
+    },
+    {
+      "seq": 898,
+      "tsMs": 1796794128489,
+      "timeChina": "2026-12-09T13:28:48.489+08:00",
+      "renderEpoch": 2,
+      "durationSec": 1.0003967500030995,
+      "originalDelta": 28,
+      "generatedDelta": 0,
+      "originalFps": 27.988895405661054,
+      "generatedFps": 0.0,
+      "allFps": 27.988895405661054
+    },
+    {
+      "seq": 903,
+      "tsMs": 1796794129489,
+      "timeChina": "2026-12-09T13:28:49.489+08:00",
+      "renderEpoch": 2,
+      "durationSec": 0.9999852916672826,
+      "originalDelta": 31,
+      "generatedDelta": 0,
+      "originalFps": 31.000455965020727,
+      "generatedFps": 0.0,
+      "allFps": 31.000455965020727
+    },
+    {
+      "seq": 911,
+      "tsMs": 1796794130526,
+      "timeChina": "2026-12-09T13:28:50.526+08:00",
+      "renderEpoch": 2,
+      "durationSec": 1.0366479583308101,
+      "originalDelta": 32,
+      "generatedDelta": 0,
+      "originalFps": 30.86872427890155,
+      "generatedFps": 0.0,
+      "allFps": 30.86872427890155
+    },
+    {
+      "seq": 916,
+      "tsMs": 1796794131539,
+      "timeChina": "2026-12-09T13:28:51.539+08:00",
+      "renderEpoch": 2,
+      "durationSec": 1.0133200416713952,
+      "originalDelta": 31,
+      "generatedDelta": 0,
+      "originalFps": 30.59250653808034,
+      "generatedFps": 0.0,
+      "allFps": 30.59250653808034
+    },
+    {
+      "seq": 924,
+      "tsMs": 1796794132581,
+      "timeChina": "2026-12-09T13:28:52.581+08:00",
+      "renderEpoch": 2,
+      "durationSec": 1.0414410833269359,
+      "originalDelta": 28,
+      "generatedDelta": 0,
+      "originalFps": 26.885822393862735,
+      "generatedFps": 0.0,
+      "allFps": 26.885822393862735
+    },
+    {
+      "seq": 931,
+      "tsMs": 1796794133583,
+      "timeChina": "2026-12-09T13:28:53.583+08:00",
+      "renderEpoch": 2,
+      "durationSec": 1.0029116250053047,
+      "originalDelta": 33,
+      "generatedDelta": 0,
+      "originalFps": 32.904195322120685,
+      "generatedFps": 0.0,
+      "allFps": 32.904195322120685
+    },
+    {
+      "seq": 937,
+      "tsMs": 1796794134586,
+      "timeChina": "2026-12-09T13:28:54.586+08:00",
+      "renderEpoch": 2,
+      "durationSec": 1.0021788333281874,
+      "originalDelta": 32,
+      "generatedDelta": 0,
+      "originalFps": 31.93042891729169,
+      "generatedFps": 0.0,
+      "allFps": 31.93042891729169
+    },
+    {
+      "seq": 944,
+      "tsMs": 1796794135589,
+      "timeChina": "2026-12-09T13:28:55.589+08:00",
+      "renderEpoch": 2,
+      "durationSec": 1.0034794583395124,
+      "originalDelta": 36,
+      "generatedDelta": 0,
+      "originalFps": 35.875173827245334,
+      "generatedFps": 0.0,
+      "allFps": 35.875173827245334
+    },
+    {
+      "seq": 950,
+      "tsMs": 1796794136590,
+      "timeChina": "2026-12-09T13:28:56.590+08:00",
+      "renderEpoch": 2,
+      "durationSec": 1.0007587083280087,
+      "originalDelta": 15,
+      "generatedDelta": 0,
+      "originalFps": 14.988628003108616,
+      "generatedFps": 0.0,
+      "allFps": 14.988628003108616
+    },
+    {
+      "seq": 957,
+      "tsMs": 1796794137595,
+      "timeChina": "2026-12-09T13:28:57.595+08:00",
+      "renderEpoch": 2,
+      "durationSec": 1.0051671250015497,
+      "originalDelta": 40,
+      "generatedDelta": 0,
+      "originalFps": 39.79437747721637,
+      "generatedFps": 0.0,
+      "allFps": 39.79437747721637
+    },
+    {
+      "seq": 963,
+      "tsMs": 1796794138611,
+      "timeChina": "2026-12-09T13:28:58.611+08:00",
+      "renderEpoch": 2,
+      "durationSec": 1.0161808333396911,
+      "originalDelta": 35,
+      "generatedDelta": 0,
+      "originalFps": 34.442688596056335,
+      "generatedFps": 0.0,
+      "allFps": 34.442688596056335
+    },
+    {
+      "seq": 970,
+      "tsMs": 1796794139621,
+      "timeChina": "2026-12-09T13:28:59.621+08:00",
+      "renderEpoch": 2,
+      "durationSec": 1.009809708327055,
+      "originalDelta": 31,
+      "generatedDelta": 0,
+      "originalFps": 30.698853204092774,
+      "generatedFps": 0.0,
+      "allFps": 30.698853204092774
+    },
+    {
+      "seq": 976,
+      "tsMs": 1796794140627,
+      "timeChina": "2026-12-09T13:29:00.627+08:00",
+      "renderEpoch": 2,
+      "durationSec": 1.005909958332777,
+      "originalDelta": 27,
+      "generatedDelta": 0,
+      "originalFps": 26.841368629803153,
+      "generatedFps": 0.0,
+      "allFps": 26.841368629803153
+    },
+    {
+      "seq": 983,
+      "tsMs": 1796794141629,
+      "timeChina": "2026-12-09T13:29:01.629+08:00",
+      "renderEpoch": 2,
+      "durationSec": 1.0022861250042916,
+      "originalDelta": 27,
+      "generatedDelta": 0,
+      "originalFps": 26.938415414943904,
+      "generatedFps": 0.0,
+      "allFps": 26.938415414943904
+    },
+    {
+      "seq": 989,
+      "tsMs": 1796794142639,
+      "timeChina": "2026-12-09T13:29:02.639+08:00",
+      "renderEpoch": 2,
+      "durationSec": 1.009809500001371,
+      "originalDelta": 29,
+      "generatedDelta": 0,
+      "originalFps": 28.718287954273187,
+      "generatedFps": 0.0,
+      "allFps": 28.718287954273187
+    },
+    {
+      "seq": 996,
+      "tsMs": 1796794143647,
+      "timeChina": "2026-12-09T13:29:03.647+08:00",
+      "renderEpoch": 2,
+      "durationSec": 1.0085010416656732,
+      "originalDelta": 29,
+      "generatedDelta": 0,
+      "originalFps": 28.75554788927402,
+      "generatedFps": 0.0,
+      "allFps": 28.75554788927402
+    },
+    {
+      "seq": 1002,
+      "tsMs": 1796794144651,
+      "timeChina": "2026-12-09T13:29:04.651+08:00",
+      "renderEpoch": 2,
+      "durationSec": 1.0034987499937416,
+      "originalDelta": 31,
+      "generatedDelta": 0,
+      "originalFps": 30.89191690591875,
+      "generatedFps": 0.0,
+      "allFps": 30.89191690591875
+    },
+    {
+      "seq": 1009,
+      "tsMs": 1796794145654,
+      "timeChina": "2026-12-09T13:29:05.654+08:00",
+      "renderEpoch": 2,
+      "durationSec": 1.0030176666676998,
+      "originalDelta": 30,
+      "generatedDelta": 0,
+      "originalFps": 29.909742367418353,
+      "generatedFps": 0.0,
+      "allFps": 29.909742367418353
+    },
+    {
+      "seq": 1015,
+      "tsMs": 1796794146655,
+      "timeChina": "2026-12-09T13:29:06.655+08:00",
+      "renderEpoch": 2,
+      "durationSec": 1.0004796250015497,
+      "originalDelta": 30,
+      "generatedDelta": 0,
+      "originalFps": 29.98561814784937,
+      "generatedFps": 0.0,
+      "allFps": 29.98561814784937
+    },
+    {
+      "seq": 1021,
+      "tsMs": 1796794147659,
+      "timeChina": "2026-12-09T13:29:07.659+08:00",
+      "renderEpoch": 2,
+      "durationSec": 1.003557999998331,
+      "originalDelta": 29,
+      "generatedDelta": 0,
+      "originalFps": 28.897183820016608,
+      "generatedFps": 0.0,
+      "allFps": 28.897183820016608
+    },
+    {
+      "seq": 1028,
+      "tsMs": 1796794148659,
+      "timeChina": "2026-12-09T13:29:08.659+08:00",
+      "renderEpoch": 2,
+      "durationSec": 1.0002733333408833,
+      "originalDelta": 32,
+      "generatedDelta": 0,
+      "originalFps": 31.991255723194126,
+      "generatedFps": 0.0,
+      "allFps": 31.991255723194126
+    },
+    {
+      "seq": 1033,
+      "tsMs": 1796794149667,
+      "timeChina": "2026-12-09T13:29:09.667+08:00",
+      "renderEpoch": 2,
+      "durationSec": 1.0068909583240748,
+      "originalDelta": 19,
+      "generatedDelta": 0,
+      "originalFps": 18.869967838051355,
+      "generatedFps": 0.0,
+      "allFps": 18.869967838051355
+    },
+    {
+      "seq": 1040,
+      "tsMs": 1796794150667,
+      "timeChina": "2026-12-09T13:29:10.667+08:00",
+      "renderEpoch": 2,
+      "durationSec": 0.9998710416704416,
+      "originalDelta": 32,
+      "generatedDelta": 0,
+      "originalFps": 32.00412719878253,
+      "generatedFps": 0.0,
+      "allFps": 32.00412719878253
+    },
+    {
+      "seq": 1047,
+      "tsMs": 1796794151676,
+      "timeChina": "2026-12-09T13:29:11.676+08:00",
+      "renderEpoch": 2,
+      "durationSec": 1.0083228750005364,
+      "originalDelta": 33,
+      "generatedDelta": 0,
+      "originalFps": 32.72761217480308,
+      "generatedFps": 0.0,
+      "allFps": 32.72761217480308
+    },
+    {
+      "seq": 1053,
+      "tsMs": 1796794152692,
+      "timeChina": "2026-12-09T13:29:12.692+08:00",
+      "renderEpoch": 2,
+      "durationSec": 1.0166746666654944,
+      "originalDelta": 31,
+      "generatedDelta": 0,
+      "originalFps": 30.491563345110475,
+      "generatedFps": 0.0,
+      "allFps": 30.491563345110475
+    },
+    {
+      "seq": 1060,
+      "tsMs": 1796794153725,
+      "timeChina": "2026-12-09T13:29:13.725+08:00",
+      "renderEpoch": 2,
+      "durationSec": 1.0320103333368897,
+      "originalDelta": 33,
+      "generatedDelta": 0,
+      "originalFps": 31.976424008564138,
+      "generatedFps": 0.0,
+      "allFps": 31.976424008564138
+    },
+    {
+      "seq": 1066,
+      "tsMs": 1796794154744,
+      "timeChina": "2026-12-09T13:29:14.744+08:00",
+      "renderEpoch": 2,
+      "durationSec": 1.0189347499981523,
+      "originalDelta": 31,
+      "generatedDelta": 0,
+      "originalFps": 30.423930482355438,
+      "generatedFps": 0.0,
+      "allFps": 30.423930482355438
+    },
+    {
+      "seq": 1075,
+      "tsMs": 1796794155753,
+      "timeChina": "2026-12-09T13:29:15.753+08:00",
+      "renderEpoch": 2,
+      "durationSec": 1.0103106250017881,
+      "originalDelta": 31,
+      "generatedDelta": 0,
+      "originalFps": 30.683632570869115,
+      "generatedFps": 0.0,
+      "allFps": 30.683632570869115
+    },
+    {
+      "seq": 1081,
+      "tsMs": 1796794156776,
+      "timeChina": "2026-12-09T13:29:16.776+08:00",
+      "renderEpoch": 2,
+      "durationSec": 1.0231274583265186,
+      "originalDelta": 33,
+      "generatedDelta": 0,
+      "originalFps": 32.254045897640694,
+      "generatedFps": 0.0,
+      "allFps": 32.254045897640694
+    },
+    {
+      "seq": 1088,
+      "tsMs": 1796794157793,
+      "timeChina": "2026-12-09T13:29:17.793+08:00",
+      "renderEpoch": 2,
+      "durationSec": 1.0160868750065566,
+      "originalDelta": 33,
+      "generatedDelta": 0,
+      "originalFps": 32.477537907166706,
+      "generatedFps": 0.0,
+      "allFps": 32.477537907166706
+    },
+    {
+      "seq": 1103,
+      "tsMs": 1796794158812,
+      "timeChina": "2026-12-09T13:29:18.812+08:00",
+      "renderEpoch": 2,
+      "durationSec": 1.0198717916607856,
+      "originalDelta": 2,
+      "generatedDelta": 0,
+      "originalFps": 1.9610308044142963,
+      "generatedFps": 0.0,
+      "allFps": 1.9610308044142963
+    },
+    {
+      "seq": 1114,
+      "tsMs": 1796794159815,
+      "timeChina": "2026-12-09T13:29:19.815+08:00",
+      "renderEpoch": 2,
+      "durationSec": 1.002525750003755,
+      "originalDelta": 32,
+      "generatedDelta": 0,
+      "originalFps": 31.919379626787784,
+      "generatedFps": 0.0,
+      "allFps": 31.919379626787784
+    },
+    {
+      "seq": 1124,
+      "tsMs": 1796794160822,
+      "timeChina": "2026-12-09T13:29:20.822+08:00",
+      "renderEpoch": 2,
+      "durationSec": 1.0067463333308697,
+      "originalDelta": 27,
+      "generatedDelta": 0,
+      "originalFps": 26.81906961674166,
+      "generatedFps": 0.0,
+      "allFps": 26.81906961674166
+    },
+    {
+      "seq": 1135,
+      "tsMs": 1796794161842,
+      "timeChina": "2026-12-09T13:29:21.842+08:00",
+      "renderEpoch": 2,
+      "durationSec": 1.020582958340645,
+      "originalDelta": 31,
+      "generatedDelta": 0,
+      "originalFps": 30.374796822399006,
+      "generatedFps": 0.0,
+      "allFps": 30.374796822399006
+    },
+    {
+      "seq": 1145,
+      "tsMs": 1796794162855,
+      "timeChina": "2026-12-09T13:29:22.855+08:00",
+      "renderEpoch": 2,
+      "durationSec": 1.0108176249936223,
+      "originalDelta": 31,
+      "generatedDelta": 0,
+      "originalFps": 30.66824245392001,
+      "generatedFps": 0.0,
+      "allFps": 30.66824245392001
+    }
+  ],
+  "anchors": [
+    {
+      "seq": 54,
+      "tsMs": 1796793978816,
+      "timeChina": "2026-12-09T13:26:18.816+08:00",
+      "domain": "trace",
+      "event": "fileOpened",
+      "operationId": null,
+      "payload": {
+        "reason": "filesCleared"
+      }
+    },
+    {
+      "seq": 90,
+      "tsMs": 1796793999631,
+      "timeChina": "2026-12-09T13:26:39.631+08:00",
+      "domain": "ios-streaming",
+      "event": "streamLaunchStarted",
+      "operationId": "E9D85118-55FB-4B73-BF89-704EB5E0D318",
+      "payload": {
+        "target": "cloud"
+      }
+    },
+    {
+      "seq": 128,
+      "tsMs": 1796794014158,
+      "timeChina": "2026-12-09T13:26:54.158+08:00",
+      "domain": "ios-streaming",
+      "event": "peerRuntimeConfigured",
+      "operationId": null,
+      "payload": {
+        "targetVideoWidth": 1920,
+        "targetVideoHeight": 1080,
+        "preventResolutionDrops": true
+      }
+    },
+    {
+      "seq": 220,
+      "tsMs": 1796794024023,
+      "timeChina": "2026-12-09T13:27:04.023+08:00",
+      "domain": "ios-streaming",
+      "event": "firstVideoFrame",
+      "operationId": "E9D85118-55FB-4B73-BF89-704EB5E0D318",
+      "payload": {}
+    },
+    {
+      "seq": 230,
+      "tsMs": 1796794024306,
+      "timeChina": "2026-12-09T13:27:04.306+08:00",
+      "domain": "ios-streaming",
+      "event": "frameInterpolationPreparation",
+      "operationId": "E9D85118-55FB-4B73-BF89-704EB5E0D318",
+      "payload": {
+        "renderEpoch": 1,
+        "sourceWidth": 2560,
+        "sourceHeight": 1440,
+        "workWidth": 1920,
+        "workHeight": 1080,
+        "engine": "metalOpticalFlow",
+        "stage": "ready"
+      }
+    },
+    {
+      "seq": 240,
+      "tsMs": 1796794025003,
+      "timeChina": "2026-12-09T13:27:05.003+08:00",
+      "domain": "ios-streaming",
+      "event": "displayHealthSnapshot",
+      "operationId": "E9D85118-55FB-4B73-BF89-704EB5E0D318",
+      "payload": {
+        "renderEpoch": 1,
+        "submitCount": 15,
+        "presentCount": 14,
+        "drawablePresentCount": 13,
+        "generatedDrawablePresentCount": 6,
+        "enhancementOutputWidth": null,
+        "enhancementOutputHeight": null
+      }
+    },
+    {
+      "seq": 241,
+      "tsMs": 1796794025005,
+      "timeChina": "2026-12-09T13:27:05.005+08:00",
+      "domain": "ios-streaming",
+      "event": "steadyMediaObserved",
+      "operationId": "E9D85118-55FB-4B73-BF89-704EB5E0D318",
+      "payload": {}
+    },
+    {
+      "seq": 248,
+      "tsMs": 1796794026037,
+      "timeChina": "2026-12-09T13:27:06.037+08:00",
+      "domain": "ios-streaming",
+      "event": "displayHealthSnapshot",
+      "operationId": "E9D85118-55FB-4B73-BF89-704EB5E0D318",
+      "payload": {
+        "renderEpoch": 1,
+        "submitCount": 43,
+        "presentCount": 43,
+        "drawablePresentCount": 41,
+        "generatedDrawablePresentCount": 35,
+        "enhancementOutputWidth": null,
+        "enhancementOutputHeight": null
+      }
+    },
+    {
+      "seq": 264,
+      "tsMs": 1796794029146,
+      "timeChina": "2026-12-09T13:27:09.146+08:00",
+      "domain": "ios-streaming",
+      "event": "displayHealthSnapshot",
+      "operationId": "E9D85118-55FB-4B73-BF89-704EB5E0D318",
+      "payload": {
+        "renderEpoch": 1,
+        "submitCount": 93,
+        "presentCount": 93,
+        "drawablePresentCount": 92,
+        "generatedDrawablePresentCount": 43,
+        "enhancementOutputWidth": null,
+        "enhancementOutputHeight": null
+      }
+    },
+    {
+      "seq": 359,
+      "tsMs": 1796794045451,
+      "timeChina": "2026-12-09T13:27:25.451+08:00",
+      "domain": "ios-streaming",
+      "event": "displayHealthSnapshot",
+      "operationId": "E9D85118-55FB-4B73-BF89-704EB5E0D318",
+      "payload": {
+        "renderEpoch": 1,
+        "submitCount": 394,
+        "presentCount": 394,
+        "drawablePresentCount": 384,
+        "generatedDrawablePresentCount": 43,
+        "enhancementOutputWidth": null,
+        "enhancementOutputHeight": null
+      }
+    },
+    {
+      "seq": 364,
+      "tsMs": 1796794046493,
+      "timeChina": "2026-12-09T13:27:26.493+08:00",
+      "domain": "ios-streaming",
+      "event": "rtcHealthSnapshot",
+      "operationId": "E9D85118-55FB-4B73-BF89-704EB5E0D318",
+      "payload": {
+        "framesDecoded": 582,
+        "framesDecodedDelta": 9,
+        "frameSupplyDelta": 9,
+        "rttMs": 117,
+        "jitterMs": 30,
+        "packetsLostDelta": 0
+      }
+    },
+    {
+      "seq": 365,
+      "tsMs": 1796794046493,
+      "timeChina": "2026-12-09T13:27:26.493+08:00",
+      "domain": "ios-streaming",
+      "event": "displayHealthSnapshot",
+      "operationId": "E9D85118-55FB-4B73-BF89-704EB5E0D318",
+      "payload": {
+        "renderEpoch": 1,
+        "submitCount": 410,
+        "presentCount": 410,
+        "drawablePresentCount": 402,
+        "generatedDrawablePresentCount": 43,
+        "enhancementOutputWidth": 2346,
+        "enhancementOutputHeight": 1320
+      }
+    },
+    {
+      "seq": 368,
+      "tsMs": 1796794047152,
+      "timeChina": "2026-12-09T13:27:27.152+08:00",
+      "domain": "ios-streaming",
+      "event": "runtimeSupervisionSnapshot",
+      "operationId": "E9D85118-55FB-4B73-BF89-704EB5E0D318",
+      "payload": {
+        "displayAgeMs": 1121,
+        "displayRecoveryReason": "displayStalled",
+        "displayRecoveryActive": true,
+        "displayRecoveryEligible": true,
+        "networkPressure": "stable"
+      }
+    },
+    {
+      "seq": 369,
+      "tsMs": 1796794047156,
+      "timeChina": "2026-12-09T13:27:27.156+08:00",
+      "domain": "ios-streaming",
+      "event": "displayRecoverySelected",
+      "operationId": "E9D85118-55FB-4B73-BF89-704EB5E0D318",
+      "payload": {
+        "actionId": 1,
+        "reason": "drawablePresentationStalled",
+        "renderEpoch": 1
+      }
+    },
+    {
+      "seq": 370,
+      "tsMs": 1796794047161,
+      "timeChina": "2026-12-09T13:27:27.161+08:00",
+      "domain": "ios-streaming",
+      "event": "presentationResetAcknowledged",
+      "operationId": "E9D85118-55FB-4B73-BF89-704EB5E0D318",
+      "payload": {
+        "actionId": 1,
+        "renderEpoch": 2
+      }
+    },
+    {
+      "seq": 372,
+      "tsMs": 1796794047165,
+      "timeChina": "2026-12-09T13:27:27.165+08:00",
+      "domain": "ios-streaming",
+      "event": "displayRecoveryActionCompleted",
+      "operationId": "E9D85118-55FB-4B73-BF89-704EB5E0D318",
+      "payload": {
+        "actionId": 1,
+        "result": "acknowledged"
+      }
+    },
+    {
+      "seq": 377,
+      "tsMs": 1796794047540,
+      "timeChina": "2026-12-09T13:27:27.540+08:00",
+      "domain": "ios-streaming",
+      "event": "rtcHealthSnapshot",
+      "operationId": "E9D85118-55FB-4B73-BF89-704EB5E0D318",
+      "payload": {
+        "framesDecoded": 630,
+        "framesDecodedDelta": 48,
+        "frameSupplyDelta": 48,
+        "rttMs": 117,
+        "jitterMs": 40,
+        "packetsLostDelta": 4
+      }
+    },
+    {
+      "seq": 378,
+      "tsMs": 1796794047540,
+      "timeChina": "2026-12-09T13:27:27.540+08:00",
+      "domain": "ios-streaming",
+      "event": "displayHealthSnapshot",
+      "operationId": "E9D85118-55FB-4B73-BF89-704EB5E0D318",
+      "payload": {
+        "renderEpoch": 2,
+        "submitCount": 411,
+        "presentCount": 410,
+        "drawablePresentCount": 0,
+        "generatedDrawablePresentCount": 0,
+        "enhancementOutputWidth": null,
+        "enhancementOutputHeight": null
+      }
+    },
+    {
+      "seq": 382,
+      "tsMs": 1796794048166,
+      "timeChina": "2026-12-09T13:27:28.166+08:00",
+      "domain": "ios-streaming",
+      "event": "runtimeSupervisionSnapshot",
+      "operationId": "E9D85118-55FB-4B73-BF89-704EB5E0D318",
+      "payload": {
+        "displayAgeMs": 3,
+        "displayRecoveryReason": "displayRecoveryObserving",
+        "displayRecoveryActive": true,
+        "displayRecoveryEligible": false,
+        "networkPressure": "stable"
+      }
+    },
+    {
+      "seq": 383,
+      "tsMs": 1796794048548,
+      "timeChina": "2026-12-09T13:27:28.548+08:00",
+      "domain": "ios-streaming",
+      "event": "rtcHealthSnapshot",
+      "operationId": "E9D85118-55FB-4B73-BF89-704EB5E0D318",
+      "payload": {
+        "framesDecoded": 660,
+        "framesDecodedDelta": 30,
+        "frameSupplyDelta": 30,
+        "rttMs": null,
+        "jitterMs": 37,
+        "packetsLostDelta": 4
+      }
+    },
+    {
+      "seq": 384,
+      "tsMs": 1796794048548,
+      "timeChina": "2026-12-09T13:27:28.548+08:00",
+      "domain": "ios-streaming",
+      "event": "displayHealthSnapshot",
+      "operationId": "E9D85118-55FB-4B73-BF89-704EB5E0D318",
+      "payload": {
+        "renderEpoch": 2,
+        "submitCount": 452,
+        "presentCount": 450,
+        "drawablePresentCount": 39,
+        "generatedDrawablePresentCount": 0,
+        "enhancementOutputWidth": 2346,
+        "enhancementOutputHeight": 1320
+      }
+    },
+    {
+      "seq": 395,
+      "tsMs": 1796794050205,
+      "timeChina": "2026-12-09T13:27:30.205+08:00",
+      "domain": "ios-streaming",
+      "event": "runtimeSupervisionSnapshot",
+      "operationId": "E9D85118-55FB-4B73-BF89-704EB5E0D318",
+      "payload": {
+        "displayAgeMs": 25,
+        "displayRecoveryReason": "displayRecovered",
+        "displayRecoveryActive": false,
+        "displayRecoveryEligible": false,
+        "networkPressure": "stable"
+      }
+    },
+    {
+      "seq": 564,
+      "tsMs": 1796794076565,
+      "timeChina": "2026-12-09T13:27:56.565+08:00",
+      "domain": "ios-streaming",
+      "event": "frameInterpolationPreparation",
+      "operationId": "E9D85118-55FB-4B73-BF89-704EB5E0D318",
+      "payload": {
+        "renderEpoch": 2,
+        "sourceWidth": 1280,
+        "sourceHeight": 720,
+        "workWidth": 1280,
+        "workHeight": 720,
+        "engine": "metalOpticalFlow",
+        "stage": "ready"
+      }
+    },
+    {
+      "seq": 653,
+      "tsMs": 1796794090040,
+      "timeChina": "2026-12-09T13:28:10.040+08:00",
+      "domain": "ios-streaming",
+      "event": "displayHealthSnapshot",
+      "operationId": "E9D85118-55FB-4B73-BF89-704EB5E0D318",
+      "payload": {
+        "renderEpoch": 2,
+        "submitCount": 1716,
+        "presentCount": 1715,
+        "drawablePresentCount": 1303,
+        "generatedDrawablePresentCount": 0,
+        "enhancementOutputWidth": 2346,
+        "enhancementOutputHeight": 1320
+      }
+    },
+    {
+      "seq": 763,
+      "tsMs": 1796794107207,
+      "timeChina": "2026-12-09T13:28:27.207+08:00",
+      "domain": "ios-streaming",
+      "event": "displayHealthSnapshot",
+      "operationId": "E9D85118-55FB-4B73-BF89-704EB5E0D318",
+      "payload": {
+        "renderEpoch": 2,
+        "submitCount": 2253,
+        "presentCount": 2252,
+        "drawablePresentCount": 1841,
+        "generatedDrawablePresentCount": 115,
+        "enhancementOutputWidth": 2346,
+        "enhancementOutputHeight": 1320
+      }
+    },
+    {
+      "seq": 770,
+      "tsMs": 1796794108215,
+      "timeChina": "2026-12-09T13:28:28.215+08:00",
+      "domain": "ios-streaming",
+      "event": "displayHealthSnapshot",
+      "operationId": "E9D85118-55FB-4B73-BF89-704EB5E0D318",
+      "payload": {
+        "renderEpoch": 2,
+        "submitCount": 2285,
+        "presentCount": 2284,
+        "drawablePresentCount": 1873,
+        "generatedDrawablePresentCount": 115,
+        "enhancementOutputWidth": 2346,
+        "enhancementOutputHeight": 1320
+      }
+    },
+    {
+      "seq": 1144,
+      "tsMs": 1796794162855,
+      "timeChina": "2026-12-09T13:29:22.855+08:00",
+      "domain": "ios-streaming",
+      "event": "rtcHealthSnapshot",
+      "operationId": "E9D85118-55FB-4B73-BF89-704EB5E0D318",
+      "payload": {
+        "framesDecoded": 4087,
+        "framesDecodedDelta": 30,
+        "frameSupplyDelta": 30,
+        "rttMs": 88,
+        "jitterMs": 31,
+        "packetsLostDelta": 0
+      }
+    },
+    {
+      "seq": 1145,
+      "tsMs": 1796794162855,
+      "timeChina": "2026-12-09T13:29:22.855+08:00",
+      "domain": "ios-streaming",
+      "event": "displayHealthSnapshot",
+      "operationId": "E9D85118-55FB-4B73-BF89-704EB5E0D318",
+      "payload": {
+        "renderEpoch": 2,
+        "submitCount": 3851,
+        "presentCount": 3849,
+        "drawablePresentCount": 3438,
+        "generatedDrawablePresentCount": 115,
+        "enhancementOutputWidth": 2346,
+        "enhancementOutputHeight": 1320
+      }
+    },
+    {
+      "seq": 1146,
+      "tsMs": 1796794162858,
+      "timeChina": "2026-12-09T13:29:22.858+08:00",
+      "domain": "ios-streaming",
+      "event": "runtimeSupervisionSnapshot",
+      "operationId": "E9D85118-55FB-4B73-BF89-704EB5E0D318",
+      "payload": {
+        "displayAgeMs": 85,
+        "displayRecoveryReason": "displayHealthy",
+        "displayRecoveryActive": false,
+        "displayRecoveryEligible": false,
+        "networkPressure": "stable"
+      }
+    }
+  ],
+  "limitations": [
+    "源尺寸记录于插帧初始化，连续解码源尺寸变化锚点缺失。",
+    "cadence合并了RTP间隔、到达间隔、格式/元数据连续性与刷新率拒绝；详细子原因和delta记录缺失。",
+    "中间帧的超分实际启用/输出尺寸及呈现GPU成本缺少独立记录；display增强尺寸属于最后一次原帧提交。",
+    "全部显示间隔仅保留最近120个样本；逐帧原帧/中间帧实际时间与身份记录不足以重建完整A/M/B顺序。",
+    "该Swift/WebRTC日志缺少ReferenceChain、RecoveryLedger、cleanAnchorCommitted和DisplayStable锚点，恢复结论限于iOS显示恢复scope。",
+    "日志结束时会话仍在播放，停止终态位于本文件范围之外。",
+    "物理保留门禁仅覆盖提供的文件，真机原始滚动目录尚待核验。",
+    "当前源码含既有工作区修改，字段解释基于与日志构建共有的trace语义。"
+  ],
+  "verification": {
+    "result": "PASS",
+    "checks": [
+      "原始日志SHA-256与1094行连续序列",
+      "严格gate的5项覆盖缺口及其余门禁通过",
+      "163/162/158/158/0双周期累计",
+      "3787次cadence跳过与3954次入口",
+      "143个同周期帧率窗口及峰值/中位数",
+      "末段合成delta为0",
+      "1440→720源尺寸及1080→720工作尺寸锚点"
+    ],
+    "cleanup": {
+      "removedTemporaryDirectory": "/private/tmp/xbxrc-ios-1080-trace-tc659taa",
+      "removedBytes": 7879,
+      "remainingTemporaryPaths": 0,
+      "availableBytesBefore": 40263680000,
+      "availableBytesAfter": 40263680000,
+      "retainedArtifacts": [
+        "README.md",
+        "analysis.json"
+      ],
+      "retainedSource": "/Users/guo.xu/Downloads/runtime-trace-ios-1796793978815-3.jsonl"
+    }
+  }
+}

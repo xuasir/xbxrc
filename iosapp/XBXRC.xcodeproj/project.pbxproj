@@ -28,6 +28,7 @@
 		5CF3B5786EEAA3DF425A05D5 /* StreamingStartupDiagnosticsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A08116442E67A7B6294ABA1 /* StreamingStartupDiagnosticsTests.swift */; };
 		A9D0123456789ABCDEF00001 /* UIDesignContractTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B9D0123456789ABCDEF00001 /* UIDesignContractTests.swift */; };
 		A10000000000000000000001 /* WebRTC in Frameworks */ = {isa = PBXBuildFile; productRef = C10000000000000000000001 /* WebRTC */; };
+		A72000000000000000000004 /* StreamingOpticalFlowFrameProcessor.swift in Sources */ = {isa = PBXBuildFile; fileRef = B72000000000000000000004 /* StreamingOpticalFlowFrameProcessor.swift */; };
 		A00000000000000000000001 /* XBXRCApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = B00000000000000000000001 /* XBXRCApp.swift */; };
 		A00000000000000000000002 /* AppRootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B00000000000000000000002 /* AppRootView.swift */; };
 		A00000000000000000000035 /* AppOrientation.swift in Sources */ = {isa = PBXBuildFile; fileRef = B00000000000000000000035 /* AppOrientation.swift */; };
@@ -337,6 +338,7 @@
 		2DFA5C95EE9D1B0447643956 /* ImportedFrameResources.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ImportedFrameResources.swift; path = "ImportedFrameResources.swift"; sourceTree = "<group>"; };
 		9AA6FFDBB52A689F37BDF2DB /* StreamingRenderWorker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = StreamingRenderWorker.swift; path = "StreamingRenderWorker.swift"; sourceTree = "<group>"; };
 		EE4E27BFA8974B2E90AE4152 /* StreamingFrameInterpolator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StreamingFrameInterpolator.swift; sourceTree = "<group>"; };
+		B72000000000000000000004 /* StreamingOpticalFlowFrameProcessor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StreamingOpticalFlowFrameProcessor.swift; sourceTree = "<group>"; };
 		9F4F3CD2B9D84F93ACA1B70F /* StreamingFrameInterpolationTrace.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StreamingFrameInterpolationTrace.swift; sourceTree = "<group>"; };
 		CFFBAD78678608696BC522E8 /* StreamingMetalVideoSurfaceView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = StreamingMetalVideoSurfaceView.swift; path = "StreamingMetalVideoSurfaceView.swift"; sourceTree = "<group>"; };
 		A0243539C81EFD8C6CACA322 /* Streaming.metal */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.metal; name = Streaming.metal; path = "../../Shaders/Streaming.metal"; sourceTree = "<group>"; };
@@ -535,6 +537,7 @@
 				CFFBAD78678608696BC522E8 /* StreamingMetalVideoSurfaceView.swift */,
 				9AA6FFDBB52A689F37BDF2DB /* StreamingRenderWorker.swift */,
 				EE4E27BFA8974B2E90AE4152 /* StreamingFrameInterpolator.swift */,
+				B72000000000000000000004 /* StreamingOpticalFlowFrameProcessor.swift */,
 				9F4F3CD2B9D84F93ACA1B70F /* StreamingFrameInterpolationTrace.swift */,
 				2DFA5C95EE9D1B0447643956 /* ImportedFrameResources.swift */,
 				3B487142DEB33AB12A7D6A22 /* StreamingRenderResourceCache.swift */,
@@ -872,6 +875,7 @@
 		};
 /* End XCLocalSwiftPackageReference section */
 
+
 /* Begin XCSwiftPackageProductDependency section */
 		C10000000000000000000001 /* WebRTC */ = {
 			isa = XCSwiftPackageProductDependency;
@@ -890,6 +894,7 @@
 				15B5841CE11C84392C72FD62 /* StreamingMetalVideoSurfaceView.swift in Sources */,
 				41F88BA2C53A8EF3786AF4E8 /* StreamingRenderWorker.swift in Sources */,
 				578A318A9E32463B91D83EAC /* StreamingFrameInterpolator.swift in Sources */,
+				A72000000000000000000004 /* StreamingOpticalFlowFrameProcessor.swift in Sources */,
 				62931D5182CD4716A058DEA0 /* StreamingFrameInterpolationTrace.swift in Sources */,
 				67692C8F00CABE54EC45E759 /* ImportedFrameResources.swift in Sources */,
 				7ADD4A25A5DA74A826E4FF09 /* StreamingRenderResourceCache.swift in Sources */,

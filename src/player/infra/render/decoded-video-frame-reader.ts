@@ -38,6 +38,9 @@ export interface DecodedFrameDelivery {
   receivedAtMs: number
   readFinishedAtEpochMs?: number
   clockUncertaintyMs?: number
+  deliveryBudgetMs?: number
+  sourcePeriodMs?: number
+  readerGeneration?: number
 }
 
 export { DECODED_FRAME_DELIVERY_BUDGET_MS } from './decoded-frame-observer'

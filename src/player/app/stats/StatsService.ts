@@ -455,6 +455,8 @@ export class StatsService {
         rendererFirstUpload: renderer?.resources.preparation?.firstUpload,
         rendererBurstDropCount: renderer?.resources.burstDropCount,
         rendererGpuTiming: renderer?.resources.gpuTiming,
+        rendererPlan: renderer?.resources.plan,
+        rendererAdmission: renderer?.resources.admission,
         renderActualOutputWidth: renderer?.resources.outputWidth,
         renderActualOutputHeight: renderer?.resources.outputHeight,
         renderSourceWidth: renderer?.sourceWidth,

@@ -1,25 +1,42 @@
 import { computeFsrEasuCon } from './fsr1-cpu'
 import { createFullscreenVertexShader } from './fullscreen-triangle'
+import { createWebglColorTarget } from './webgl-color-target'
 
-// AMD GPUOpen FSR1 EASU 的现有 GLSL 实现，保持 textureGather 兼容入口。
-export function buildEasuFragmentSource(useCompatGather: boolean): string {
-  const gatherHelpers = useCompatGather
+// AMD GPUOpen FSR1 EASU 的现有 GLSL 实现，保持原生 textureGather 主路径与 12-tap 兼容入口。
+export function buildEasuFragmentSource(useCompatGather: boolean, flipSourceY = false): string {
+  let gatherHelpers = useCompatGather
     ? `
+void FsrEasuGatherTopRGB(vec2 p, out vec4 r, out vec4 g, out vec4 b){
+  ivec2 size = textureSize(easuTex, 0);
+  ivec2 maxCoord = size - ivec2(1);
+  ivec2 base = ivec2(floor(p * vec2(size) - vec2(0.5)));
+  vec3 s0 = texelFetch(easuTex, clamp(base + ivec2(0, 1), ivec2(0), maxCoord), 0).rgb;
+  vec3 s1 = texelFetch(easuTex, clamp(base + ivec2(1, 1), ivec2(0), maxCoord), 0).rgb;
+  r = vec4(s0.r, s1.r, 0.0, 0.0);
+  g = vec4(s0.g, s1.g, 0.0, 0.0);
+  b = vec4(s0.b, s1.b, 0.0, 0.0);
+}
 void FsrEasuGatherRGB(vec2 p, out vec4 r, out vec4 g, out vec4 b){
   ivec2 size = textureSize(easuTex, 0);
-  vec2 coord = p * vec2(size) - vec2(0.5);
-  ivec2 base = ivec2(floor(coord));
-  ivec2 i0j1 = clamp(base + ivec2(0, 1), ivec2(0), size - ivec2(1));
-  ivec2 i1j1 = clamp(base + ivec2(1, 1), ivec2(0), size - ivec2(1));
-  ivec2 i1j0 = clamp(base + ivec2(1, 0), ivec2(0), size - ivec2(1));
-  ivec2 i0j0 = clamp(base, ivec2(0), size - ivec2(1));
-  vec3 s0 = texelFetch(easuTex, i0j1, 0).rgb;
-  vec3 s1 = texelFetch(easuTex, i1j1, 0).rgb;
-  vec3 s2 = texelFetch(easuTex, i1j0, 0).rgb;
-  vec3 s3 = texelFetch(easuTex, i0j0, 0).rgb;
+  ivec2 maxCoord = size - ivec2(1);
+  ivec2 base = ivec2(floor(p * vec2(size) - vec2(0.5)));
+  vec3 s0 = texelFetch(easuTex, clamp(base + ivec2(0, 1), ivec2(0), maxCoord), 0).rgb;
+  vec3 s1 = texelFetch(easuTex, clamp(base + ivec2(1, 1), ivec2(0), maxCoord), 0).rgb;
+  vec3 s2 = texelFetch(easuTex, clamp(base + ivec2(1, 0), ivec2(0), maxCoord), 0).rgb;
+  vec3 s3 = texelFetch(easuTex, clamp(base, ivec2(0), maxCoord), 0).rgb;
   r = vec4(s0.r, s1.r, s2.r, s3.r);
   g = vec4(s0.g, s1.g, s2.g, s3.g);
   b = vec4(s0.b, s1.b, s2.b, s3.b);
+}
+void FsrEasuGatherBottomRGB(vec2 p, out vec4 r, out vec4 g, out vec4 b){
+  ivec2 size = textureSize(easuTex, 0);
+  ivec2 maxCoord = size - ivec2(1);
+  ivec2 base = ivec2(floor(p * vec2(size) - vec2(0.5)));
+  vec3 s2 = texelFetch(easuTex, clamp(base + ivec2(1, 0), ivec2(0), maxCoord), 0).rgb;
+  vec3 s3 = texelFetch(easuTex, clamp(base, ivec2(0), maxCoord), 0).rgb;
+  r = vec4(0.0, 0.0, s2.r, s3.r);
+  g = vec4(0.0, 0.0, s2.g, s3.g);
+  b = vec4(0.0, 0.0, s2.b, s3.b);
 }
 `
     : `
@@ -29,11 +46,31 @@ void FsrEasuGatherRGB(vec2 p, out vec4 r, out vec4 g, out vec4 b){
   b = textureGather(easuTex, p, 2);
 }
 `
-  // 每组位置只取一次RGB，保留gather通道顺序与EASU的12个有效采样点。
-  const gatherSamples = ['bczz', 'ijfe', 'klhg', 'zzon'].map((name, index) => `
+  if (flipSourceY) {
+    if (useCompatGather) {
+      gatherHelpers = gatherHelpers.replaceAll('texelFetch(easuTex,', 'fetchVideo(')
+      gatherHelpers = `
+vec4 fetchVideo(ivec2 coordinate, int level) {
+  ivec2 size = textureSize(easuTex, 0);
+  return texelFetch(easuTex, ivec2(coordinate.x, size.y - 1 - coordinate.y), level);
+}
+${gatherHelpers}`
+    }
+    else {
+      // 先固定标准坐标的 2x2 窗口，再映射中心并校正 gather 四分量顺序。
+      gatherHelpers = gatherHelpers.replace('  r = textureGather', `  vec2 size = vec2(textureSize(easuTex, 0));
+  vec2 base = floor(p * size - vec2(0.5));
+  p = vec2(base.x + 1.0, size.y - 1.0 - base.y) / size;
+  r = textureGather`).replaceAll('easuTex, p, 0);', 'easuTex, p, 0).wzyx;').replaceAll('easuTex, p, 1);', 'easuTex, p, 1).wzyx;').replaceAll('easuTex, p, 2);', 'easuTex, p, 2).wzyx;')
+    }
+  }
+  // 首末组仅取 2 个有效像素，兼容模式总计 12 次 texelFetch；原生路径保持 4 组 textureGather。
+  const gatherCalls: Array<[string, string]> = useCompatGather
+    ? [['bczz', 'FsrEasuGatherTopRGB'], ['ijfe', 'FsrEasuGatherRGB'], ['klhg', 'FsrEasuGatherRGB'], ['zzon', 'FsrEasuGatherBottomRGB']]
+    : [['bczz', 'FsrEasuGatherRGB'], ['ijfe', 'FsrEasuGatherRGB'], ['klhg', 'FsrEasuGatherRGB'], ['zzon', 'FsrEasuGatherRGB']]
+  const gatherSamples = gatherCalls.map(([name, fn], index) => `
   vec4 ${name}R, ${name}G, ${name}B;
-  FsrEasuGatherRGB(p${index}, ${name}R, ${name}G, ${name}B);`).join('')
-
+  ${fn}(p${index}, ${name}R, ${name}G, ${name}B);`).join('')
   return `#version 300 es
 precision highp float;
 precision highp int;
@@ -187,14 +224,22 @@ export class Fsr1ReconstructionPass {
   private framebuffer: WebGLFramebuffer | null = null
   private width = 0
   private height = 0
+  private targetPrecision?: 'float16' | 'unorm8'
+  private targetAllocatedBytes = 0
   private uniforms: (WebGLUniformLocation | null)[] = []
   private sourceWidth = 0
   private sourceHeight = 0
 
-  constructor(private readonly gl: WebGL2RenderingContext) {}
+  constructor(private readonly gl: WebGL2RenderingContext, private readonly flipSourceY = false) {}
 
   get gpuObjects(): number {
     return [this.program, this.texture, this.framebuffer, ...this.shaders].filter(Boolean).length
+  }
+
+  get targetInfo(): { precision: 'float16' | 'unorm8', width: number, height: number, allocatedBytes: number } | undefined {
+    return this.targetPrecision && this.width > 0 && this.height > 0
+      ? { precision: this.targetPrecision, width: this.width, height: this.height, allocatedBytes: this.targetAllocatedBytes }
+      : undefined
   }
 
   private prepare(): void {
@@ -203,12 +248,12 @@ export class Fsr1ReconstructionPass {
     const gl = this.gl
     let shader: WebGLShader
     try {
-      shader = this.compile(EASU_FRAGMENT)
+      shader = this.compile(this.flipSourceY ? buildEasuFragmentSource(false, true) : EASU_FRAGMENT)
     }
     catch (error) {
       if (!(error instanceof Error) || !error.message.includes('textureGather'))
         throw error
-      shader = this.compile(EASU_FRAGMENT_COMPAT)
+      shader = this.compile(this.flipSourceY ? buildEasuFragmentSource(true, true) : EASU_FRAGMENT_COMPAT)
     }
     const vertex = createFullscreenVertexShader(gl)
     this.shaders.push(vertex)
@@ -252,24 +297,13 @@ export class Fsr1ReconstructionPass {
     const resized = width !== this.width || height !== this.height
     if (resized) {
       this.releaseTarget()
-      this.texture = gl.createTexture()
-      this.framebuffer = gl.createFramebuffer()
-      if (!this.texture || !this.framebuffer)
-        throw new Error('srTargetAllocationFailed')
-      gl.bindTexture(gl.TEXTURE_2D, this.texture)
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR)
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR)
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, width, height, 0, gl.RGBA, gl.UNSIGNED_BYTE, null)
-      gl.bindFramebuffer(gl.FRAMEBUFFER, this.framebuffer)
-      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, this.texture, 0)
-      const status = gl.checkFramebufferStatus(gl.FRAMEBUFFER)
-      gl.bindFramebuffer(gl.FRAMEBUFFER, null)
-      if (status !== gl.FRAMEBUFFER_COMPLETE)
-        throw new Error(`srFramebufferIncomplete:${status}`)
-      this.width = width
-      this.height = height
+      const target = createWebglColorTarget(gl, width, height)
+      this.texture = target.texture
+      this.framebuffer = target.framebuffer
+      this.width = target.width
+      this.height = target.height
+      this.targetPrecision = target.precision
+      this.targetAllocatedBytes = target.allocatedBytes
     }
     gl.useProgram(this.program)
     if (resized || sourceWidth !== this.sourceWidth || sourceHeight !== this.sourceHeight) {
@@ -285,7 +319,8 @@ export class Fsr1ReconstructionPass {
     return this.texture!
   }
 
-  private releaseTarget(): void {
+  /** 退出重建网格时释放纹理/FBO，保留程序供源尺寸回落后直接复用。 */
+  releaseTarget(): void {
     const gl = this.gl
     if (this.texture)
       gl.deleteTexture(this.texture)
@@ -293,6 +328,8 @@ export class Fsr1ReconstructionPass {
       gl.deleteFramebuffer(this.framebuffer)
     this.texture = this.framebuffer = null
     this.width = this.height = 0
+    this.targetPrecision = undefined
+    this.targetAllocatedBytes = 0
   }
 
   dispose(): void {

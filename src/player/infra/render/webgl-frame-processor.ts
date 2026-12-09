@@ -1,23 +1,18 @@
-import type { RendererRuntimeConfig } from '../../domain/media'
+import type { RendererExecutionPlanObservation, RendererRuntimeConfig } from '../../domain/media'
+import type { RenderDropReason } from './render-admission'
+import type { FrameExecutionPlan } from './render-execution-plan'
 import type { RendererResources } from './render-observation'
 import type { RenderSurfaceObservation } from './render-surface-observation'
 import type { ObservedVideoFrameMetadata } from './video-frame-source'
+import type { CachedMainProgram, CachedPresentProgram } from './webgl-program-cache'
 import { FrameCaptureQueue } from './frame-capture-queue'
 import { FramePacer } from './frame-pacer'
 import { Fsr1ReconstructionPass } from './fsr1-reconstruction-pass'
-import { createFullscreenVertexShader } from './fullscreen-triangle'
+import { RenderAdmission } from './render-admission'
+import { compileFrameExecutionPlan } from './render-execution-plan'
 import { RenderObservation } from './render-observation'
-import {
-  CAS_CHROMA_BLEND,
-  CAS_EDGE_WEIGHT,
-  CAS_GAIN_MAX,
-  CAS_GATE_RAMP,
-  CAS_NOISE_FLOOR,
-  CAS_RING_BLEND,
-  CAS_RING_PAD,
-  USM_GAIN_SCALE,
-  USM_NOISE_FLOOR,
-} from './sharpening-tuning'
+import { createWebglColorTarget } from './webgl-color-target'
+import { WebglProgramCache } from './webgl-program-cache'
 import { releaseWebglContext, WebglRuntimeGuard } from './webgl-runtime-guard'
 
 export interface WebGLRenderFrameSource {
@@ -27,7 +22,7 @@ export interface WebGLRenderFrameSource {
   readonly renderSource?: VideoFrame
   readonly renderSupply: Pick<RendererResources, 'renderFrameSource' | 'renderFrameFallbackReason' | 'decodedFramesReceived' | 'decodedFrameSupply'>
   snapshotSupply?: (aggregate: boolean) => Pick<RendererResources, 'renderFrameSource' | 'renderFrameFallbackReason' | 'decodedFramesReceived' | 'decodedFrameSupply'>
-  frameHandled?: (outcome: 'submitted' | 'rateLimited' | 'failed') => void
+  frameHandled?: (outcome: 'submitted' | 'rateLimited' | 'stale' | 'failed') => void
 }
 
 export type RenderSurfaceStyle = Partial<Record<'objectFit' | 'width' | 'height' | 'margin' | 'opacity', string>>
@@ -82,7 +77,7 @@ abstract class BaseCanvasVideoProcessor<CaptureFrame> {
   protected isStopped = false
   protected animFrameId: number | null = null
   protected frameCallback: FrameCallbackScheduler
-  private readonly framePacer = new FramePacer()
+  protected readonly framePacer = new FramePacer()
   protected readonly drawObservation = new RenderObservation()
   private initialized = false
   private initialization?: Promise<void>
@@ -174,12 +169,13 @@ abstract class BaseCanvasVideoProcessor<CaptureFrame> {
     if (metadata?.newFrame === false)
       return
     this.drawObservation.candidate(metadata)
-    if (!this.framePacer.admit(performance.now())) {
-      if (this.framePacer.lastDropReason === 'burst')
+    const dropReason = this.admitFrame(performance.now(), metadata)
+    if (dropReason) {
+      if (dropReason === 'burst')
         this.drawObservation.dropBurstFrame()
-      else
+      else if (dropReason === 'rateLimited')
         this.drawObservation.dropRateLimitedFrame()
-      this.frameSource.frameHandled?.('rateLimited')
+      this.frameSource.frameHandled?.(dropReason === 'stale' ? 'stale' : 'rateLimited')
       return
     }
     try {
@@ -196,6 +192,10 @@ abstract class BaseCanvasVideoProcessor<CaptureFrame> {
 
   /** Runs after `renderFrame` while WebGL default framebuffer contents are still defined. */
   protected onRenderFramePresented(): void {}
+
+  protected admitFrame(atMs: number, _metadata?: ObservedVideoFrameMetadata): RenderDropReason | undefined {
+    return this.framePacer.admit(atMs) ? undefined : this.framePacer.lastDropReason ?? 'rateLimited'
+  }
 
   protected abstract setup(): Promise<void> | void
   protected abstract refresh(): void
@@ -283,50 +283,26 @@ export function resolveShaderPreset(
   }
 }
 
-const DEBANDING_GLSL = `
-uniform bool debanding;
-
-vec3 smoothBanding(highp sampler2D sourceImage, vec2 uv, vec2 texelSize, vec3 center, vec3 processed) {
-  vec2 radius = 2.0 * texelSize;
-  vec3 left = texture(sourceImage, uv - vec2(radius.x, 0.0)).rgb;
-  vec3 right = texture(sourceImage, uv + vec2(radius.x, 0.0)).rgb;
-  vec3 top = texture(sourceImage, uv + vec2(0.0, radius.y)).rgb;
-  vec3 bottom = texture(sourceImage, uv - vec2(0.0, radius.y)).rgb;
-  vec3 lo = min(center, min(min(left, right), min(top, bottom)));
-  vec3 hi = max(center, max(max(left, right), max(top, bottom)));
-  vec3 range = hi - lo;
-  float localContrast = max(range.r, max(range.g, range.b));
-  float weight = 0.8 * (1.0 - smoothstep(1.0 / 255.0, 3.0 / 255.0, localContrast));
-  return mix(processed, (left + right + top + bottom) * 0.25, weight);
-}
-
-vec3 ditherOutput(vec3 color) {
-  if (!debanding)
-    return color;
-  // 固定在输出像素上的半级量化抖动，避免逐帧改变噪声。
-  highp uvec2 pixel = uvec2(gl_FragCoord.xy);
-  highp uint noise = (pixel.x * 0x1f123bb5u) ^ (pixel.y * 0x05491333u);
-  noise ^= noise >> 16;
-  noise *= 0x7feb352du;
-  noise ^= noise >> 15;
-  return clamp(color + (float(noise & 1023u) / 1023.0 - 0.5) / 255.0, 0.0, 1.0);
-}
-`
-
 export class WebGLFrameProcessor<CaptureFrame> extends BaseCanvasVideoProcessor<CaptureFrame> {
   private gl: WebGL2RenderingContext | null = null
   private contextEpoch = 0
   private observedUploadEpoch = 0
   private guard?: WebglRuntimeGuard
   private srEnabled = false
+  private videoImportY: 'upload' | 'sample' = 'upload'
+  private readonly admission = new RenderAdmission()
   private reconstruction?: Fsr1ReconstructionPass
-  private program: WebGLProgram | null = null
-  private presentProgram: WebGLProgram | null = null
+  private programCache?: WebglProgramCache
+  private activeMainProgram?: CachedMainProgram
+  private activePresentProgram?: CachedPresentProgram
+  private executionPlan?: FrameExecutionPlan
   private videoTexture: WebGLTexture | null = null
   private sharpenFramebuffer: WebGLFramebuffer | null = null
   private sharpenTexture: WebGLTexture | null = null
   private sharpenTargetWidth = 0
   private sharpenTargetHeight = 0
+  private sharpenTargetPrecision?: 'float16' | 'unorm8'
+  private sharpenTargetAllocatedBytes = 0
   private currentSourceWidth = 0
   private currentSourceHeight = 0
   private currentOutputWidth = 0
@@ -340,46 +316,45 @@ export class WebGLFrameProcessor<CaptureFrame> extends BaseCanvasVideoProcessor<
   private videoTextureFullUploads = 0
   private videoTextureReuseCount = 0
   private uniformOptions?: StreamPlayerOptions
-  private uniformSourceWidth = 0
-  private uniformSourceHeight = 0
-  private uniformOutputWidth = 0
-  private uniformOutputHeight = 0
-  private uniformUsesSharpenTarget = false
   private hasDrawnFrame = false
   private contextListenersBound = false
   private contextAttributes: WebGLContextAttributes | null = null
-  private outputResolutionUniform: WebGLUniformLocation | null = null
-  private sourceTexelSizeUniform: WebGLUniformLocation | null = null
-  private sourceResolutionUniform: WebGLUniformLocation | null = null
-  private filterIdUniform: WebGLUniformLocation | null = null
-  private applyColorUniform: WebGLUniformLocation | null = null
-  private debandingUniform: WebGLUniformLocation | null = null
-  private sharpenFactorUniform: WebGLUniformLocation | null = null
-  private brightnessUniform: WebGLUniformLocation | null = null
-  private contrastUniform: WebGLUniformLocation | null = null
-  private saturationUniform: WebGLUniformLocation | null = null
-  private presentOutputResolutionUniform: WebGLUniformLocation | null = null
-  private presentSourceTexelSizeUniform: WebGLUniformLocation | null = null
-  private presentBrightnessUniform: WebGLUniformLocation | null = null
-  private presentContrastUniform: WebGLUniformLocation | null = null
-  private presentSaturationUniform: WebGLUniformLocation | null = null
-  private presentApplyColorUniform: WebGLUniformLocation | null = null
-  private presentDebandingUniform: WebGLUniformLocation | null = null
   private readonly frameCaptures = new FrameCaptureQueue<CaptureFrame>()
   private captureRafId?: number
   private captureReadbackAbort?: AbortController
   private onFrameReady?: () => void
   private drewToScreenThisFrame = false
-  private readonly shaders: WebGLShader[] = []
 
   get captureFrameSequence(): number | undefined { return this.frameSource.lastRenderFrame?.localSequence ?? this.uploadedFrameSequence }
   get renderEpoch(): number { return this.contextEpoch }
+
+  private snapshotPlan(): RendererExecutionPlanObservation | undefined {
+    const plan = this.executionPlan
+    if (!plan)
+      return undefined
+    const target = plan.usesReconstruction
+      ? this.reconstruction?.targetInfo
+      : plan.usesSharpenTarget && this.sharpenTargetPrecision && this.sharpenTargetWidth > 0 && this.sharpenTargetHeight > 0
+        ? { precision: this.sharpenTargetPrecision, width: this.sharpenTargetWidth, height: this.sharpenTargetHeight, allocatedBytes: this.sharpenTargetAllocatedBytes }
+        : undefined
+    return {
+      programKey: plan.programKey,
+      passes: plan.passes,
+      uploadStrategy: plan.uploadStrategy,
+      videoImportY: plan.videoImportY,
+      cachedPrograms: this.programCache?.size ?? 0,
+      programCompilations: this.programCache?.compilations ?? 0,
+      intermediateTarget: target
+        ? { precision: target.precision, width: target.width, height: target.height, allocatedBytes: target.allocatedBytes }
+        : { precision: 'none', width: 0, height: 0, allocatedBytes: 0 },
+    }
+  }
 
   snapshotResources(aggregate = true): RendererResources {
     return {
       ...(aggregate ? this.drawObservation.snapshot() : this.drawObservation.snapshotCounters()),
       ...(this.frameSource.snapshotSupply?.(aggregate) ?? this.frameSource.renderSupply),
-      superResolutionActive: this.usesReconstruction(),
+      superResolutionActive: this.executionPlan?.usesReconstruction ?? this.usesReconstruction(),
       videoUploadMethod: 'texImage2D',
       videoTextureFullUploads: this.videoTextureFullUploads,
       videoTextureSubUploads: 0,
@@ -388,7 +363,9 @@ export class WebGLFrameProcessor<CaptureFrame> extends BaseCanvasVideoProcessor<
       outputHeight: this.canvas.height,
       gpuErrorChecks: this.guard?.errorChecks,
       ...(aggregate ? { gpuTiming: this.guard?.timer.snapshot() } : {}),
-      gpuObjects: (this.reconstruction?.gpuObjects ?? 0) + [this.program, this.presentProgram, this.videoTexture, this.sharpenFramebuffer, this.sharpenTexture, ...this.shaders].filter(Boolean).length,
+      plan: this.snapshotPlan(),
+      admission: this.admission.snapshot(),
+      gpuObjects: (this.reconstruction?.gpuObjects ?? 0) + (this.programCache?.gpuObjects ?? 0) + [this.videoTexture, this.sharpenFramebuffer, this.sharpenTexture].filter(Boolean).length,
       frameRequests: Number(this.animFrameId !== null),
       animationCallbacks: Number(this.captureRafId !== undefined),
       captureWaiters: this.frameCaptures.size,
@@ -405,9 +382,38 @@ export class WebGLFrameProcessor<CaptureFrame> extends BaseCanvasVideoProcessor<
   }
 
   configure(config: RendererRuntimeConfig): void {
-    this.applyRendererPresentationConfig(config)
-    this.setDisplayFormat(config.format)
     const preset = resolveShaderPreset(config)
+    const costChanged = preset.processing !== this.options.processing || preset.sharpenFactor !== this.options.sharpness
+      || (config.debanding === true) !== this.options.debanding || (config.superResolutionEnabled === true) !== this.srEnabled
+      || config.brightness !== this.options.brightness || config.contrast !== this.options.contrast || config.saturation !== this.options.saturation
+    const policyChanged = this.admission.configure(config.renderAdmission ?? 'baseline', config.targetFps)
+    if (costChanged && !policyChanged)
+      this.admission.reset()
+    if (policyChanged || costChanged) {
+      this.framePacer.reset()
+      this.guard?.timer.resetCompletion()
+    }
+    const nextImportY = config.renderVideoImportY ?? 'upload'
+    if (nextImportY !== this.videoImportY) {
+      this.videoImportY = nextImportY
+      this.admission.reset()
+      this.framePacer.reset()
+      this.guard?.timer.resetCompletion()
+      this.reconstruction?.dispose()
+      this.reconstruction = undefined
+      this.executionPlan = undefined
+      this.invalidateVideoTexture()
+      this.gl?.pixelStorei(this.gl.UNPACK_FLIP_Y_WEBGL, this.videoImportY === 'upload')
+    }
+    const previousOutputWidth = this.currentOutputWidth
+    const previousOutputHeight = this.currentOutputHeight
+    this.applyRendererPresentationConfig(config)
+    if (previousOutputWidth !== this.currentOutputWidth || previousOutputHeight !== this.currentOutputHeight) {
+      this.admission.reset()
+      this.framePacer.reset()
+      this.guard?.timer.resetCompletion()
+    }
+    this.setDisplayFormat(config.format)
     this.updateOptions({
       targetFps: config.targetFps,
       sharpness: preset.sharpenFactor,
@@ -418,6 +424,20 @@ export class WebGLFrameProcessor<CaptureFrame> extends BaseCanvasVideoProcessor<
       processing: preset.processing,
       processingMode: preset.processingMode,
     }, true)
+  }
+
+  protected override admitFrame(atMs: number, metadata?: ObservedVideoFrameMetadata): RenderDropReason | undefined {
+    if (this.admission.prepare(atMs, metadata, this.frameSource.renderSource)) {
+      this.framePacer.reset()
+      this.guard?.timer.resetCompletion()
+    }
+    if (!this.admission.fresh(atMs, performance.timeOrigin, metadata))
+      return this.admission.lastDropReason
+    const paced = super.admitFrame(atMs, metadata)
+    if (paced)
+      return paced
+    const sample = this.admission.enabled ? this.guard?.timer.pressureSample(atMs, this.admission.periodMs) : undefined
+    return this.admission.admit(atMs, sample) ? undefined : 'pressure'
   }
 
   private readonly onContextLost = (event: Event): void => {
@@ -504,9 +524,15 @@ export class WebGLFrameProcessor<CaptureFrame> extends BaseCanvasVideoProcessor<
     }
     this.gl = gl
     this.contextEpoch++
+    this.admission.reset()
+    this.framePacer.reset()
     // 固定属性按context setup代次采集，100ms观测复用，恢复时重新读取。
     this.contextAttributes = gl.getContextAttributes?.() ?? null
     this.uniformOptions = undefined
+    this.executionPlan = undefined
+    this.activeMainProgram = undefined
+    this.activePresentProgram = undefined
+    this.programCache = new WebglProgramCache(gl)
     this.guard = new WebglRuntimeGuard(gl)
     this.guard.assertSize(this.surface.sourceSize().width, this.surface.sourceSize().height, this.currentOutputWidth, this.currentOutputHeight)
     this.guard.assertBacking(this.currentOutputWidth, this.currentOutputHeight)
@@ -522,280 +548,99 @@ export class WebGLFrameProcessor<CaptureFrame> extends BaseCanvasVideoProcessor<
       this.contextListenersBound = true
     }
     gl.viewport(0, 0, this.currentOutputWidth, this.currentOutputHeight)
-    const vShader = createFullscreenVertexShader(gl)
-    this.shaders.push(vShader)
-    const fShader = gl.createShader(gl.FRAGMENT_SHADER)!
-    this.shaders.push(fShader)
-    gl.shaderSource(fShader, `#version 300 es
-precision highp float;
-uniform highp sampler2D data;
-uniform vec2 outputResolution;
-uniform vec2 sourceResolution;
-uniform vec2 sourceTexelSize;
-uniform int filterId;
-uniform bool applyColor;
-uniform float sharpenFactor;
-uniform float brightness;
-uniform float contrast;
-uniform float saturation;
-${DEBANDING_GLSL}
-const vec3 LUMINOSITY_FACTOR = vec3(0.299, 0.587, 0.114);
-const float CAS_EDGE_WEIGHT = ${CAS_EDGE_WEIGHT.toFixed(4)};
-const float CAS_GAIN_MAX = ${CAS_GAIN_MAX.toFixed(4)};
-const float CAS_NOISE_FLOOR = ${CAS_NOISE_FLOOR.toFixed(6)};
-const float CAS_GATE_RAMP = ${CAS_GATE_RAMP.toFixed(4)};
-const float CAS_RING_PAD = ${CAS_RING_PAD.toFixed(4)};
-const float CAS_RING_BLEND = ${CAS_RING_BLEND.toFixed(4)};
-const float CAS_CHROMA_BLEND = ${CAS_CHROMA_BLEND.toFixed(4)};
-const float USM_GAIN_SCALE = ${USM_GAIN_SCALE.toFixed(4)};
-const float USM_NOISE_FLOOR = ${USM_NOISE_FLOOR.toFixed(6)};
-vec3 usmBoost(vec2 uv, vec3 center) {
-  vec2 texel = sourceTexelSize;
-  vec3 blur;
-  vec3 neighborhoodMin;
-  vec3 neighborhoodMax;
-  if (all(equal(outputResolution, sourceResolution))) {
-    // 1:1 像素中心上，四个半像素双线性采样等价于 3x3 高斯核 [1,2,1]²/16。
-    vec2 halfTexel = texel * 0.5;
-    vec3 a = texture(data, uv + halfTexel * vec2(-1.0, 1.0)).rgb;
-    vec3 c = texture(data, uv + halfTexel * vec2(1.0, 1.0)).rgb;
-    vec3 g = texture(data, uv + halfTexel * vec2(-1.0, -1.0)).rgb;
-    vec3 i = texture(data, uv + halfTexel * vec2(1.0, -1.0)).rgb;
-    blur = (a + c + g + i) * 0.25;
-    // 复用四次双线性读取构建保守边界，保持完整3x3高斯与读取预算。
-    neighborhoodMin = min(center, min(min(a, c), min(g, i)));
-    neighborhoodMax = max(center, max(max(a, c), max(g, i)));
-  } else {
-    // 非 1:1 映射保留原核，维持亚像素位置的锐化结果。
-    vec3 b = texture(data, uv + texel * vec2(0.0, 1.0)).rgb;
-    vec3 d = texture(data, uv + texel * vec2(-1.0, 0.0)).rgb;
-    vec3 f = texture(data, uv + texel * vec2(1.0, 0.0)).rgb;
-    vec3 h = texture(data, uv + texel * vec2(0.0, -1.0)).rgb;
-    vec3 a = texture(data, uv + texel * vec2(-1.0, 1.0)).rgb;
-    vec3 c = texture(data, uv + texel * vec2(1.0, 1.0)).rgb;
-    vec3 g = texture(data, uv + texel * vec2(-1.0, -1.0)).rgb;
-    vec3 i = texture(data, uv + texel * vec2(1.0, -1.0)).rgb;
-    blur = ((a + c + g + i) + (b + d + f + h) * 2.0 + center * 4.0) / 16.0;
-    neighborhoodMin = min(center, min(min(min(a, c), min(g, i)), min(min(b, d), min(f, h))));
-    neighborhoodMax = max(center, max(max(max(a, c), max(g, i)), max(max(b, d), max(f, h))));
-  }
-  vec3 residual = center - blur;
-  float residualLuma = dot(residual, LUMINOSITY_FACTOR);
-  float gate = smoothstep(USM_NOISE_FLOOR, USM_NOISE_FLOOR * CAS_GATE_RAMP, abs(residualLuma));
-  residual = mix(residual, vec3(residualLuma), CAS_CHROMA_BLEND);
-  vec3 outColor = center + residual * (clamp(sharpenFactor, 0.0, 1.0) * USM_GAIN_SCALE * gate);
-  vec3 range = neighborhoodMax - neighborhoodMin;
-  vec3 lo = neighborhoodMin - range * CAS_RING_PAD - 1e-4;
-  vec3 hi = neighborhoodMax + range * CAS_RING_PAD + 1e-4;
-  outColor = mix(outColor, clamp(outColor, lo, hi), CAS_RING_BLEND);
-  return clamp(outColor, 0.0, 1.0);
-}
-// CAS 风格锐化：显式增益 + luma 噪声门限 + 邻域钳制。
-// 原式等价于 out = center + (center - mean4) * G，平坦区 G=3.33 会把编码噪声放大成颗粒，
-// 强边缘 G->0 又让轮廓保持糊；这里给 G 加上限、给低对比残差加软门限，并限制过冲。
-vec3 casBoost(vec2 uv, vec3 center) {
-  vec2 texel = sourceTexelSize;
-  vec3 b = texture(data, uv + texel * vec2(0.0, 1.0)).rgb;
-  vec3 d = texture(data, uv + texel * vec2(-1.0, 0.0)).rgb;
-  vec3 f = texture(data, uv + texel * vec2(1.0, 0.0)).rgb;
-  vec3 h = texture(data, uv + texel * vec2(0.0, -1.0)).rgb;
-
-  vec3 min4 = min(min(min(d, f), min(b, h)), center);
-  vec3 max4 = max(max(max(d, f), max(b, h)), center);
-  float lumaMin = dot(min4, LUMINOSITY_FACTOR);
-  float lumaMax = dot(max4, LUMINOSITY_FACTOR);
-  float adaptive = clamp(min(lumaMin, 2.0 - lumaMax) / max(lumaMax, 1e-4), 0.0, 1.0);
-  float rootA = sqrt(adaptive);
-  float gain = min(4.0 * rootA / max(CAS_EDGE_WEIGHT - 4.0 * rootA, 1e-3), CAS_GAIN_MAX);
-
-  vec3 mean4 = (b + d + f + h) * 0.25;
-  vec3 residual = center - mean4;
-  float residualLuma = dot(residual, LUMINOSITY_FACTOR);
-  float gate = smoothstep(CAS_NOISE_FLOOR, CAS_NOISE_FLOOR * CAS_GATE_RAMP, abs(residualLuma));
-  residual = mix(residual, vec3(residualLuma), CAS_CHROMA_BLEND);
-  vec3 outColor = center + residual * gain * gate * clamp(sharpenFactor, 0.0, 1.0);
-
-  vec3 range = max4 - min4;
-  vec3 lo = min4 - range * CAS_RING_PAD - 1e-4;
-  vec3 hi = max4 + range * CAS_RING_PAD + 1e-4;
-  outColor = mix(outColor, clamp(outColor, lo, hi), CAS_RING_BLEND);
-  return clamp(outColor, 0.0, 1.0);
-}
-out vec4 fragColor;
-void main() {
-  vec2 uv = gl_FragCoord.xy / outputResolution.xy;
-  vec3 center = texture(data, uv).rgb;
-  vec3 color = center;
-  if (sharpenFactor > 0.0) {
-    color = filterId == 1 ? usmBoost(uv, color) : casBoost(uv, color);
-  }
-  if (debanding) {
-    color = smoothBanding(data, uv, sourceTexelSize, center, color);
-  }
-  if (applyColor) {
-    color = mix(vec3(dot(color, LUMINOSITY_FACTOR)), color, saturation / 100.0);
-    color = (contrast / 100.0) * (color - 0.5) + 0.5;
-    color = (brightness / 100.0) * color;
-  }
-  fragColor = vec4(ditherOutput(color), 1.0);
-}`)
-    gl.compileShader(fShader)
-    if (!gl.getShaderParameter(fShader, gl.COMPILE_STATUS)) {
-      throw new Error(`webgl2FragmentShaderCompileFailed:${gl.getShaderInfoLog(fShader) ?? 'unknown'}`)
-    }
-    const program = gl.createProgram()!
-    this.program = program
-    gl.attachShader(program, vShader)
-    gl.attachShader(program, fShader)
-    gl.linkProgram(program)
-    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
-      throw new Error(`webgl2ProgramLinkFailed:${gl.getProgramInfoLog(program) ?? 'unknown'}`)
-    }
-    this.releaseLinkedShaders(gl, program)
-    gl.useProgram(program)
-    this.sourceTexelSizeUniform = gl.getUniformLocation(program, 'sourceTexelSize')
-    this.outputResolutionUniform = gl.getUniformLocation(program, 'outputResolution')
-    this.sourceResolutionUniform = gl.getUniformLocation(program, 'sourceResolution')
-    this.filterIdUniform = gl.getUniformLocation(program, 'filterId')
-    this.applyColorUniform = gl.getUniformLocation(program, 'applyColor')
-    this.debandingUniform = gl.getUniformLocation(program, 'debanding')
-    this.sharpenFactorUniform = gl.getUniformLocation(program, 'sharpenFactor')
-    this.brightnessUniform = gl.getUniformLocation(program, 'brightness')
-    this.contrastUniform = gl.getUniformLocation(program, 'contrast')
-    this.saturationUniform = gl.getUniformLocation(program, 'saturation')
-
-    gl.useProgram(program)
     gl.activeTexture?.(gl.TEXTURE0)
     const texture = gl.createTexture()!
     this.videoTexture = texture
     gl.bindTexture(gl.TEXTURE_2D, texture)
-    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true)
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, this.videoImportY === 'upload')
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR)
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR)
-    gl.uniform1i(gl.getUniformLocation(program, 'data'), 0)
     this.invalidateVideoTexture()
     this.refresh()
     this.guard?.check(performance.now(), true)
   }
 
-  private releaseLinkedShaders(gl: WebGL2RenderingContext, program: WebGLProgram): void {
-    for (const shader of this.shaders.splice(0)) {
-      gl.detachShader?.(program, shader)
-      gl.deleteShader?.(shader)
-    }
-  }
-
-  private ensurePresentProgram(gl: WebGL2RenderingContext): void {
-    if (this.presentProgram !== null)
+  private applyColorUniforms(
+    gl: WebGL2RenderingContext,
+    entry: CachedMainProgram | CachedPresentProgram,
+    plan: FrameExecutionPlan,
+  ): void {
+    if (entry.useColorMatrix) {
+      gl.uniformMatrix3fv(entry.colorMatrix, false, plan.colorTransform.matrix)
+      gl.uniform3f(entry.colorOffset, plan.colorTransform.offset[0], plan.colorTransform.offset[1], plan.colorTransform.offset[2])
       return
-    // 锐化在源尺寸完成，去色带在最终写入前读取原纹理判断局部色差。
-    const vertex = createFullscreenVertexShader(gl)
-    this.shaders.push(vertex)
-    const presentShader = gl.createShader(gl.FRAGMENT_SHADER)!
-    this.shaders.push(presentShader)
-    gl.shaderSource(presentShader, `#version 300 es
-precision highp float;
-uniform highp sampler2D data;
-uniform highp sampler2D sourceVideo;
-uniform vec2 outputResolution;
-uniform vec2 sourceTexelSize;
-uniform float brightness;
-uniform float contrast;
-uniform float saturation;
-uniform bool applyColor;
-${DEBANDING_GLSL}
-const vec3 LUMINOSITY_FACTOR = vec3(0.299, 0.587, 0.114);
-out vec4 fragColor;
-void main() {
-  vec2 uv = gl_FragCoord.xy / outputResolution.xy;
-  vec3 color = texture(data, uv).rgb;
-  if (debanding) {
-    color = smoothBanding(sourceVideo, uv, sourceTexelSize, texture(sourceVideo, uv).rgb, color);
-  }
-  if (applyColor) {
-    color = mix(vec3(dot(color, LUMINOSITY_FACTOR)), color, saturation / 100.0);
-    color = (contrast / 100.0) * (color - 0.5) + 0.5;
-    color = (brightness / 100.0) * color;
-  }
-  fragColor = vec4(ditherOutput(color), 1.0);
-}`)
-    gl.compileShader(presentShader)
-    if (!gl.getShaderParameter(presentShader, gl.COMPILE_STATUS)) {
-      throw new Error(`webgl2PresentShaderCompileFailed:${gl.getShaderInfoLog(presentShader) ?? 'unknown'}`)
     }
-    const presentProgram = gl.createProgram()!
-    this.presentProgram = presentProgram
-    gl.attachShader(presentProgram, vertex)
-    gl.attachShader(presentProgram, presentShader)
-    gl.linkProgram(presentProgram)
-    if (!gl.getProgramParameter(presentProgram, gl.LINK_STATUS)) {
-      throw new Error(`webgl2PresentProgramLinkFailed:${gl.getProgramInfoLog(presentProgram) ?? 'unknown'}`)
-    }
-    this.releaseLinkedShaders(gl, presentProgram)
-    gl.useProgram(presentProgram)
-    this.presentOutputResolutionUniform = gl.getUniformLocation(presentProgram, 'outputResolution')
-    this.presentSourceTexelSizeUniform = gl.getUniformLocation(presentProgram, 'sourceTexelSize')
-    this.presentBrightnessUniform = gl.getUniformLocation(presentProgram, 'brightness')
-    this.presentContrastUniform = gl.getUniformLocation(presentProgram, 'contrast')
-    this.presentSaturationUniform = gl.getUniformLocation(presentProgram, 'saturation')
-    this.presentApplyColorUniform = gl.getUniformLocation(presentProgram, 'applyColor')
-    this.presentDebandingUniform = gl.getUniformLocation(presentProgram, 'debanding')
-    gl.uniform1i(gl.getUniformLocation(presentProgram, 'data'), 0)
-    gl.uniform1i(gl.getUniformLocation(presentProgram, 'sourceVideo'), 1)
+    gl.uniform1f(entry.brightness, this.options.brightness)
+    gl.uniform1f(entry.contrast, this.options.contrast)
+    gl.uniform1f(entry.saturation, this.options.saturation)
   }
 
   protected refresh(): void {
     const gl = this.gl
-    if (!gl)
+    const cache = this.programCache
+    if (!gl || !cache)
       return
     const previous = this.uniformOptions
-    const width = this.processingWidth
-    const height = this.processingHeight
-    const sourcePass = this.usesSharpenTarget()
-    if (!sourcePass && this.sharpenTexture !== null)
-      this.releaseSharpenTarget()
-    if (previous && this.uniformSourceWidth === width && this.uniformSourceHeight === height
-      && this.uniformOutputWidth === this.currentOutputWidth && this.uniformOutputHeight === this.currentOutputHeight
+    const previousPlan = this.executionPlan
+    const sourceWidth = Math.max(1, this.currentSourceWidth)
+    const sourceHeight = Math.max(1, this.currentSourceHeight)
+    const outputWidth = Math.max(1, this.currentOutputWidth)
+    const outputHeight = Math.max(1, this.currentOutputHeight)
+    if (previous && previousPlan && this.activeMainProgram
+      && previousPlan.sourceWidth === sourceWidth && previousPlan.sourceHeight === sourceHeight
+      && previousPlan.outputWidth === outputWidth && previousPlan.outputHeight === outputHeight
+      && previousPlan.usesReconstruction === this.usesReconstruction()
+      && previousPlan.usesSharpenTarget === this.usesSharpenTarget()
       && previous.processing === this.options.processing && previous.sharpness === this.options.sharpness
       && previous.debanding === this.options.debanding
-      && previous.brightness === this.options.brightness && previous.contrast === this.options.contrast && previous.saturation === this.options.saturation
-      && sourcePass === this.uniformUsesSharpenTarget) {
+      && previous.brightness === this.options.brightness && previous.contrast === this.options.contrast
+      && previous.saturation === this.options.saturation) {
       return
     }
-    if (sourcePass)
-      this.ensurePresentProgram(gl)
-    const applyColor = this.options.brightness !== 100 || this.options.contrast !== 100 || this.options.saturation !== 100
-    if (this.program !== null) {
-      gl.useProgram(this.program)
+    const plan = compileFrameExecutionPlan({
+      videoImportY: this.videoImportY,
+      processing: this.options.processing,
+      sharpness: this.options.sharpness,
+      debanding: this.options.debanding,
+      brightness: this.options.brightness,
+      contrast: this.options.contrast,
+      saturation: this.options.saturation,
+      srEnabled: this.srEnabled,
+      explicitPresentTarget: this.explicitPresentTarget,
+      sourceWidth,
+      sourceHeight,
+      outputWidth,
+      outputHeight,
+    })
+    if (!plan.usesReconstruction)
+      this.reconstruction?.releaseTarget()
+    if (!plan.usesSharpenTarget && this.sharpenTexture !== null)
+      this.releaseSharpenTarget()
+    const mainProgram = cache.getMain(plan.mainSpec)
+    gl.useProgram(mainProgram.program)
+    gl.uniform2f(mainProgram.outputResolution, plan.usesSharpenTarget ? plan.processingWidth : plan.outputWidth, plan.usesSharpenTarget ? plan.processingHeight : plan.outputHeight)
+    if (mainProgram.sourceTexelSize !== null)
+      gl.uniform2f(mainProgram.sourceTexelSize, 1 / plan.processingWidth, 1 / plan.processingHeight)
+    if (mainProgram.sharpenFactor !== null)
+      gl.uniform1f(mainProgram.sharpenFactor, this.options.sharpness)
+    if (plan.mainSpec.color)
+      this.applyColorUniforms(gl, mainProgram, plan)
+    let presentProgram: CachedPresentProgram | undefined
+    if (plan.presentSpec) {
+      presentProgram = cache.getPresent(plan.presentSpec)
+      gl.useProgram(presentProgram.program)
+      gl.uniform2f(presentProgram.outputResolution, plan.outputWidth, plan.outputHeight)
+      if (presentProgram.sourceTexelSize !== null)
+        gl.uniform2f(presentProgram.sourceTexelSize, 1 / plan.processingWidth, 1 / plan.processingHeight)
+      if (plan.presentSpec.color)
+        this.applyColorUniforms(gl, presentProgram, plan)
     }
-    gl.uniform2f(this.outputResolutionUniform, sourcePass ? width : this.currentOutputWidth, sourcePass ? height : this.currentOutputHeight)
-    gl.uniform2f(this.sourceResolutionUniform, width, height)
-    gl.uniform2f(this.sourceTexelSizeUniform, 1 / width, 1 / height)
-    gl.uniform1i(this.filterIdUniform, this.toFilterId(this.options.processing))
-    gl.uniform1i(this.applyColorUniform, !sourcePass && applyColor ? 1 : 0)
-    gl.uniform1i(this.debandingUniform, !sourcePass && this.options.debanding ? 1 : 0)
-    gl.uniform1f(this.sharpenFactorUniform, this.options.sharpness)
-    gl.uniform1f(this.brightnessUniform, this.options.brightness)
-    gl.uniform1f(this.contrastUniform, this.options.contrast)
-    gl.uniform1f(this.saturationUniform, this.options.saturation)
-    if (sourcePass && this.presentProgram) {
-      gl.useProgram(this.presentProgram)
-      gl.uniform2f(this.presentOutputResolutionUniform, this.currentOutputWidth, this.currentOutputHeight)
-      gl.uniform2f(this.presentSourceTexelSizeUniform, 1 / width, 1 / height)
-      gl.uniform1f(this.presentBrightnessUniform, this.options.brightness)
-      gl.uniform1f(this.presentContrastUniform, this.options.contrast)
-      gl.uniform1f(this.presentSaturationUniform, this.options.saturation)
-      gl.uniform1i(this.presentApplyColorUniform, applyColor ? 1 : 0)
-      gl.uniform1i(this.presentDebandingUniform, this.options.debanding ? 1 : 0)
-    }
+    this.executionPlan = plan
+    this.activeMainProgram = mainProgram
+    this.activePresentProgram = presentProgram
     this.uniformOptions = { ...this.options }
-    this.uniformSourceWidth = width
-    this.uniformSourceHeight = height
-    this.uniformOutputWidth = this.currentOutputWidth
-    this.uniformOutputHeight = this.currentOutputHeight
-    this.uniformUsesSharpenTarget = sourcePass
   }
 
   captureRenderedFrame(signal?: AbortSignal): Promise<CaptureFrame | null> {
@@ -860,7 +705,7 @@ void main() {
     if (sourceWidth <= 0 || sourceHeight <= 0)
       return
     const gl = this.gl
-    if (gl === null || this.program === null) {
+    if (gl === null || !this.programCache) {
       return
     }
     if (sourceWidth !== this.currentSourceWidth || sourceHeight !== this.currentSourceHeight) {
@@ -878,6 +723,9 @@ void main() {
       this.invalidateVideoTexture()
       this.refresh()
     }
+    // 截图命令独立退役 fence 资格，实时反馈随后从新提交重新预热。
+    if (capture)
+      this.guard?.timer.resetCompletion()
     this.guard?.timer.begin(startedAtMs)
     let uploadFinishedAtMs: number
     const uploadStartedAtMs = performance.now()
@@ -889,15 +737,19 @@ void main() {
       else
         this.videoTextureReuseCount++
       uploadFinishedAtMs = performance.now()
-      if (this.usesReconstruction()) {
-        this.reconstruction ??= new Fsr1ReconstructionPass(gl)
+      this.refresh()
+      const plan = this.executionPlan
+      const mainProgram = this.activeMainProgram
+      if (!plan || !mainProgram)
+        return
+      if (plan.usesReconstruction) {
+        this.reconstruction ??= new Fsr1ReconstructionPass(gl, this.videoImportY === 'sample')
         const rebuilt = this.reconstruction.render(this.videoTexture!, sourceWidth, sourceHeight, this.currentOutputWidth, this.currentOutputHeight)
         gl.bindTexture(gl.TEXTURE_2D, rebuilt)
       }
-      this.refresh()
-      if (!this.drawThroughSharpenTarget(gl)) {
+      if (!this.drawThroughSharpenTarget(gl, plan)) {
         gl.bindFramebuffer?.(gl.FRAMEBUFFER, null)
-        gl.useProgram(this.program)
+        gl.useProgram(mainProgram.program)
         gl.drawArrays(gl.TRIANGLES, 0, 3)
       }
     }
@@ -905,7 +757,8 @@ void main() {
     this.guard?.check(startedAtMs)
     this.drewToScreenThisFrame = true
     const submittedAtMs = performance.now()
-    this.guard?.timer.submitted(submittedAtMs)
+    if (!capture)
+      this.guard?.timer.submitted(submittedAtMs, this.frameSource.lastRenderFrame?.videoGeneration, this.frameSource.lastRenderFrame?.localSequence)
     this.drawObservation.record(this.frameSource.lastRenderFrame, capture, submittedAtMs - startedAtMs, uploadFinishedAtMs - uploadStartedAtMs, submittedAtMs - uploadFinishedAtMs, startedAtMs)
     if (!this.hasDrawnFrame) {
       this.hasDrawnFrame = true
@@ -976,8 +829,8 @@ void main() {
   private get processingWidth(): number { return this.usesReconstruction() ? this.currentOutputWidth : this.currentSourceWidth }
   private get processingHeight(): number { return this.usesReconstruction() ? this.currentOutputHeight : this.currentSourceHeight }
 
-  private drawThroughSharpenTarget(gl: WebGL2RenderingContext): boolean {
-    if (!this.usesSharpenTarget() || this.presentProgram === null) {
+  private drawThroughSharpenTarget(gl: WebGL2RenderingContext, plan: FrameExecutionPlan): boolean {
+    if (!plan.usesSharpenTarget || !this.activeMainProgram || !this.activePresentProgram) {
       return false
     }
     if (!this.ensureSharpenTarget(gl)) {
@@ -986,14 +839,14 @@ void main() {
 
     gl.bindFramebuffer(gl.FRAMEBUFFER, this.sharpenFramebuffer)
     gl.viewport(0, 0, this.currentSourceWidth, this.currentSourceHeight)
-    gl.useProgram(this.program)
+    gl.useProgram(this.activeMainProgram.program)
     gl.drawArrays(gl.TRIANGLES, 0, 3)
 
     gl.bindFramebuffer(gl.FRAMEBUFFER, null)
     gl.viewport(0, 0, this.currentOutputWidth, this.currentOutputHeight)
-    gl.useProgram(this.presentProgram)
+    gl.useProgram(this.activePresentProgram.program)
     gl.bindTexture(gl.TEXTURE_2D, this.sharpenTexture)
-    if (this.options.debanding) {
+    if (plan.presentSpec?.debanding) {
       gl.activeTexture(gl.TEXTURE1)
       gl.bindTexture(gl.TEXTURE_2D, this.videoTexture)
       gl.activeTexture(gl.TEXTURE0)
@@ -1018,46 +871,13 @@ void main() {
     }
     this.releaseSharpenTarget()
 
-    const texture = gl.createTexture()
-    if (texture === null) {
-      throw new Error('webgl2TextureAllocationFailed')
-    }
-    gl.bindTexture(gl.TEXTURE_2D, texture)
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR)
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR)
-    gl.texImage2D(
-      gl.TEXTURE_2D,
-      0,
-      gl.RGBA,
-      this.currentSourceWidth,
-      this.currentSourceHeight,
-      0,
-      gl.RGBA,
-      gl.UNSIGNED_BYTE,
-      null,
-    )
-
-    const framebuffer = gl.createFramebuffer()
-    if (framebuffer === null) {
-      this.deleteTexture(gl, texture)
-      throw new Error('webgl2FramebufferAllocationFailed')
-    }
-    gl.bindFramebuffer(gl.FRAMEBUFFER, framebuffer)
-    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, texture, 0)
-    const complete = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE
-    gl.bindFramebuffer(gl.FRAMEBUFFER, null)
-    if (!complete) {
-      this.deleteFramebuffer(gl, framebuffer)
-      this.deleteTexture(gl, texture)
-      throw new Error('webgl2FramebufferIncomplete')
-    }
-
-    this.sharpenFramebuffer = framebuffer
-    this.sharpenTexture = texture
-    this.sharpenTargetWidth = this.currentSourceWidth
-    this.sharpenTargetHeight = this.currentSourceHeight
+    const target = createWebglColorTarget(gl, this.currentSourceWidth, this.currentSourceHeight)
+    this.sharpenFramebuffer = target.framebuffer
+    this.sharpenTexture = target.texture
+    this.sharpenTargetWidth = target.width
+    this.sharpenTargetHeight = target.height
+    this.sharpenTargetPrecision = target.precision
+    this.sharpenTargetAllocatedBytes = target.allocatedBytes
     this.guard?.check(performance.now(), true)
     if (this.videoTexture !== null) {
       gl.bindTexture(gl.TEXTURE_2D, this.videoTexture)
@@ -1072,6 +892,8 @@ void main() {
       this.sharpenTexture = null
       this.sharpenTargetWidth = 0
       this.sharpenTargetHeight = 0
+      this.sharpenTargetPrecision = undefined
+      this.sharpenTargetAllocatedBytes = 0
       return
     }
     this.deleteFramebuffer(gl, this.sharpenFramebuffer)
@@ -1080,6 +902,8 @@ void main() {
     this.sharpenTexture = null
     this.sharpenTargetWidth = 0
     this.sharpenTargetHeight = 0
+    this.sharpenTargetPrecision = undefined
+    this.sharpenTargetAllocatedBytes = 0
   }
 
   private deleteFramebuffer(gl: WebGL2RenderingContext, framebuffer: WebGLFramebuffer | null): void {
@@ -1101,17 +925,17 @@ void main() {
     this.reconstruction?.dispose()
     this.reconstruction = undefined
     this.releaseSharpenTarget()
+    this.programCache?.dispose()
+    this.programCache = undefined
+    this.activeMainProgram = undefined
+    this.activePresentProgram = undefined
+    this.executionPlan = undefined
+    this.uniformOptions = undefined
     const gl = this.gl
     if (gl) {
       this.deleteTexture(gl, this.videoTexture)
-      if (this.program)
-        gl.deleteProgram?.(this.program)
-      if (this.presentProgram)
-        gl.deleteProgram?.(this.presentProgram)
-      for (const shader of this.shaders.splice(0)) gl.deleteShader?.(shader)
     }
-    this.shaders.length = 0
-    this.videoTexture = this.program = this.presentProgram = this.gl = null
+    this.videoTexture = this.gl = null
     this.contextAttributes = null
     this.guard?.timer.dispose()
     this.guard = undefined

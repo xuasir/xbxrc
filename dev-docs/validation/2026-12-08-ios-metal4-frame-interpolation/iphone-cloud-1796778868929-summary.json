@@ -1,0 +1,1243 @@
+{
+  "source": {
+    "fileName": "runtime-trace-ios-1796778868929-1.jsonl",
+    "bytes": 1582777,
+    "sha256": "8cfde11d37a1a7892344bcf335580752429964892961ed82b622bffeedd0d757"
+  },
+  "scope": {
+    "rows": 1084,
+    "sessions": 1,
+    "startUTC8": "2026-12-09T09:14:28.928+08:00",
+    "endUTC8": "2026-12-09T09:18:27.553+08:00",
+    "traceProfile": {
+      "production": 1084
+    },
+    "device": {
+      "deviceModel": "iPhone18,2",
+      "osVersion": "Version 27.3 (Build 24C65)",
+      "targetVideoWidth": 1280,
+      "targetVideoHeight": 720
+    },
+    "firstFrameToPreparationMs": 5544.650791667402
+  },
+  "gate": {
+    "result": "PASS",
+    "failures": {
+      "budgetViolations": 0,
+      "coverageViolations": 0,
+      "invalidRows": 0,
+      "noRows": 0,
+      "pairingViolations": 0,
+      "privacyViolations": 0,
+      "schemaViolations": 0,
+      "sequenceViolations": 0
+    },
+    "evaluatedStarts": 5,
+    "pressureNotices": 0,
+    "fileOpened": {
+      "debugDroppedTotal": 0,
+      "durabilityUncertainRows": 0,
+      "essentialDroppedTotal": 0,
+      "keyDroppedTotal": 0,
+      "maxFileBytes": 8388608,
+      "maxFiles": 4,
+      "maxRowBytes": 65536,
+      "pendingRowLimit": 4096,
+      "platform": "ios",
+      "queueDroppedRowsTotal": 0,
+      "rawDroppedTotal": 0,
+      "reason": "initial",
+      "sourceMonotonicMs": 26409746.39675,
+      "storageDroppedRows": 0,
+      "storageFailures": 0
+    }
+  },
+  "anchors": [
+    {
+      "seq": 2,
+      "tsMs": 1796778868928,
+      "timeUTC8": "2026-12-09T09:14:28.928+08:00",
+      "domain": "ios-app",
+      "event": "appLaunchStarted",
+      "correlation": {},
+      "facts": {
+        "appVersion": "0.1.0",
+        "buildConfiguration": "debug",
+        "buildNumber": "1"
+      }
+    },
+    {
+      "seq": 52,
+      "tsMs": 1796778932004,
+      "timeUTC8": "2026-12-09T09:15:32.004+08:00",
+      "domain": "ios-streaming",
+      "event": "streamingStateChanged",
+      "correlation": {
+        "attemptId": "6AD08660-5DE2-4163-8AED-D93E75C8C29A",
+        "generation": 1
+      },
+      "facts": {
+        "state": "preparingAccess"
+      }
+    },
+    {
+      "seq": 83,
+      "tsMs": 1796778951923,
+      "timeUTC8": "2026-12-09T09:15:51.923+08:00",
+      "domain": "ios-streaming",
+      "event": "peerRuntimeConfigured",
+      "correlation": {},
+      "facts": {
+        "deviceModel": "iPhone18,2",
+        "osVersion": "Version 27.3 (Build 24C65)",
+        "targetVideoWidth": 1280,
+        "targetVideoHeight": 720
+      }
+    },
+    {
+      "seq": 140,
+      "tsMs": 1796778962750,
+      "timeUTC8": "2026-12-09T09:16:02.750+08:00",
+      "domain": "ios-streaming",
+      "event": "firstFrameGuardTriggered",
+      "correlation": {
+        "operationId": "6AD08660-5DE2-4163-8AED-D93E75C8C29A",
+        "attemptId": "6AD08660-5DE2-4163-8AED-D93E75C8C29A",
+        "generation": 1,
+        "peerEpoch": 1
+      },
+      "facts": {
+        "action": "keyframeRequest",
+        "sent": true
+      }
+    },
+    {
+      "seq": 144,
+      "tsMs": 1796778963583,
+      "timeUTC8": "2026-12-09T09:16:03.583+08:00",
+      "domain": "ios-streaming",
+      "event": "firstVideoFrame",
+      "correlation": {
+        "operationId": "6AD08660-5DE2-4163-8AED-D93E75C8C29A",
+        "attemptId": "6AD08660-5DE2-4163-8AED-D93E75C8C29A",
+        "generation": 1,
+        "peerEpoch": 1
+      },
+      "facts": {}
+    },
+    {
+      "seq": 154,
+      "tsMs": 1796778963764,
+      "timeUTC8": "2026-12-09T09:16:03.764+08:00",
+      "domain": "ios-streaming",
+      "event": "displaySubmit",
+      "correlation": {
+        "operationId": "6AD08660-5DE2-4163-8AED-D93E75C8C29A",
+        "attemptId": "6AD08660-5DE2-4163-8AED-D93E75C8C29A",
+        "generation": 1,
+        "peerEpoch": 1,
+        "renderEpoch": 1,
+        "surfaceRevision": 6
+      },
+      "facts": {
+        "frameId": 3
+      }
+    },
+    {
+      "seq": 155,
+      "tsMs": 1796778963764,
+      "timeUTC8": "2026-12-09T09:16:03.764+08:00",
+      "domain": "ios-streaming",
+      "event": "displayPresent",
+      "correlation": {
+        "operationId": "6AD08660-5DE2-4163-8AED-D93E75C8C29A",
+        "attemptId": "6AD08660-5DE2-4163-8AED-D93E75C8C29A",
+        "generation": 1,
+        "peerEpoch": 1,
+        "renderEpoch": 1,
+        "surfaceRevision": 6
+      },
+      "facts": {
+        "frameId": 3
+      }
+    },
+    {
+      "seq": 159,
+      "tsMs": 1796778964517,
+      "timeUTC8": "2026-12-09T09:16:04.517+08:00",
+      "domain": "ios-streaming",
+      "event": "rtcHealthSnapshot",
+      "correlation": {
+        "operationId": "6AD08660-5DE2-4163-8AED-D93E75C8C29A",
+        "attemptId": "6AD08660-5DE2-4163-8AED-D93E75C8C29A",
+        "generation": 1,
+        "peerEpoch": 1
+      },
+      "facts": {
+        "framesReceived": 57,
+        "framesDecoded": 57,
+        "framesDecodedDelta": 57,
+        "framesReceivedDelta": 57,
+        "packetsLost": 1,
+        "packetsLostDelta": 1,
+        "rttMs": 916,
+        "jitterMs": 33,
+        "freezeCount": 1,
+        "freezeDurationMs": 736
+      }
+    },
+    {
+      "seq": 165,
+      "tsMs": 1796778965524,
+      "timeUTC8": "2026-12-09T09:16:05.524+08:00",
+      "domain": "ios-streaming",
+      "event": "rtcHealthSnapshot",
+      "correlation": {
+        "operationId": "6AD08660-5DE2-4163-8AED-D93E75C8C29A",
+        "attemptId": "6AD08660-5DE2-4163-8AED-D93E75C8C29A",
+        "generation": 1,
+        "peerEpoch": 1
+      },
+      "facts": {
+        "framesReceived": 57,
+        "framesDecoded": 57,
+        "framesDecodedDelta": 0,
+        "framesReceivedDelta": 0,
+        "packetsLost": 1,
+        "packetsLostDelta": 0,
+        "rttMs": 916,
+        "jitterMs": 33,
+        "freezeCount": 1,
+        "freezeDurationMs": 736
+      }
+    },
+    {
+      "seq": 170,
+      "tsMs": 1796778966529,
+      "timeUTC8": "2026-12-09T09:16:06.529+08:00",
+      "domain": "ios-streaming",
+      "event": "rtcHealthSnapshot",
+      "correlation": {
+        "operationId": "6AD08660-5DE2-4163-8AED-D93E75C8C29A",
+        "attemptId": "6AD08660-5DE2-4163-8AED-D93E75C8C29A",
+        "generation": 1,
+        "peerEpoch": 1
+      },
+      "facts": {
+        "framesReceived": 57,
+        "framesDecoded": 57,
+        "framesDecodedDelta": 0,
+        "framesReceivedDelta": 0,
+        "packetsLost": 1,
+        "packetsLostDelta": 0,
+        "rttMs": null,
+        "jitterMs": 33,
+        "freezeCount": 1,
+        "freezeDurationMs": 736
+      }
+    },
+    {
+      "seq": 176,
+      "tsMs": 1796778967560,
+      "timeUTC8": "2026-12-09T09:16:07.560+08:00",
+      "domain": "ios-streaming",
+      "event": "rtcHealthSnapshot",
+      "correlation": {
+        "operationId": "6AD08660-5DE2-4163-8AED-D93E75C8C29A",
+        "attemptId": "6AD08660-5DE2-4163-8AED-D93E75C8C29A",
+        "generation": 1,
+        "peerEpoch": 1
+      },
+      "facts": {
+        "framesReceived": 68,
+        "framesDecoded": 68,
+        "framesDecodedDelta": 11,
+        "framesReceivedDelta": 11,
+        "packetsLost": 1,
+        "packetsLostDelta": 0,
+        "rttMs": null,
+        "jitterMs": 126,
+        "freezeCount": 2,
+        "freezeDurationMs": 3313
+      }
+    },
+    {
+      "seq": 185,
+      "tsMs": 1796778968558,
+      "timeUTC8": "2026-12-09T09:16:08.558+08:00",
+      "domain": "ios-streaming",
+      "event": "rtcHealthSnapshot",
+      "correlation": {
+        "operationId": "6AD08660-5DE2-4163-8AED-D93E75C8C29A",
+        "attemptId": "6AD08660-5DE2-4163-8AED-D93E75C8C29A",
+        "generation": 1,
+        "peerEpoch": 1
+      },
+      "facts": {
+        "framesReceived": 113,
+        "framesDecoded": 113,
+        "framesDecodedDelta": 45,
+        "framesReceivedDelta": 45,
+        "packetsLost": 30,
+        "packetsLostDelta": 29,
+        "rttMs": 684,
+        "jitterMs": 34,
+        "freezeCount": 4,
+        "freezeDurationMs": 4113
+      }
+    },
+    {
+      "seq": 190,
+      "tsMs": 1796778969128,
+      "timeUTC8": "2026-12-09T09:16:09.128+08:00",
+      "domain": "ios-streaming",
+      "event": "frameInterpolationPreparation",
+      "correlation": {
+        "operationId": "6AD08660-5DE2-4163-8AED-D93E75C8C29A",
+        "attemptId": "6AD08660-5DE2-4163-8AED-D93E75C8C29A",
+        "generation": 1,
+        "peerEpoch": 1,
+        "renderEpoch": 1,
+        "surfaceRevision": 6,
+        "videoGeneration": 1
+      },
+      "facts": {
+        "backend": "metalFXMetal4",
+        "stage": "ready",
+        "sourceWidth": 1280,
+        "sourceHeight": 720,
+        "sourceFourCC": "420f",
+        "motionSource": "imagePyramidBlockMatching",
+        "depthSource": "experimentalFlatPlane"
+      }
+    },
+    {
+      "seq": 200,
+      "tsMs": 1796778970594,
+      "timeUTC8": "2026-12-09T09:16:10.594+08:00",
+      "domain": "ios-streaming",
+      "event": "displayHealthSnapshot",
+      "correlation": {
+        "operationId": "6AD08660-5DE2-4163-8AED-D93E75C8C29A",
+        "attemptId": "6AD08660-5DE2-4163-8AED-D93E75C8C29A",
+        "generation": 1,
+        "peerEpoch": 1,
+        "renderEpoch": 1,
+        "surfaceRevision": 6
+      },
+      "facts": {
+        "drawablePresentCount": 111,
+        "generatedDrawablePresentCount": 6,
+        "frameInterpolation": {
+          "attemptedCount": 10,
+          "backend": "metalFXMetal4",
+          "discardedBeforeSubmitByReason": {
+            "deadline": 3
+          },
+          "drawableUnavailableCount": 0,
+          "gpuFailureCount": 0,
+          "lastPreparation": {
+            "backend": "metalFXMetal4",
+            "depthSource": "experimentalFlatPlane",
+            "generatedPixelFormat": "BGRA",
+            "interpolationPhase": 0.5,
+            "motionSource": "imagePyramidBlockMatching",
+            "qualityTier": "native",
+            "sourceFourCC": "420f",
+            "sourceHeight": 720,
+            "sourcePixelFormatCode": 875704422,
+            "sourceWidth": 1280,
+            "stage": "ready",
+            "supportedSourceFourCCs": [
+              "420f",
+              "420v",
+              "BGRA"
+            ]
+          },
+          "lastPresentation": {
+            "presentedAtMonotonicMs": 26510394.91420834,
+            "sourceFrameId": 115,
+            "submittedAtMonotonicMs": 26510374.356416672,
+            "targetAtMonotonicMs": 26510361.576250006,
+            "targetOffsetMs": 33.337958335876465
+          },
+          "missingPresentationTimeCount": 0,
+          "onTimeOfAttemptRatio": 0,
+          "onTimePresentCount": 0,
+          "onTimeToleranceMs": 1,
+          "preparationCount": 1,
+          "presentedCount": 6,
+          "readyCount": 7,
+          "skippedByReason": {
+            "cadence": 95,
+            "previousOriginalUnavailable": 9,
+            "processorBusy": 11,
+            "warmingUp": 1
+          },
+          "sourceRequirement": "1280x720@approximately30FPS",
+          "submittedCount": 7,
+          "targetSource": "previousOriginalPresentPlusNominal60HzInterval",
+          "timings": {}
+        }
+      }
+    },
+    {
+      "seq": 217,
+      "tsMs": 1796778973610,
+      "timeUTC8": "2026-12-09T09:16:13.610+08:00",
+      "domain": "ios-streaming",
+      "event": "rtcHealthSnapshot",
+      "correlation": {
+        "operationId": "6AD08660-5DE2-4163-8AED-D93E75C8C29A",
+        "attemptId": "6AD08660-5DE2-4163-8AED-D93E75C8C29A",
+        "generation": 1,
+        "peerEpoch": 1
+      },
+      "facts": {
+        "framesReceived": 270,
+        "framesDecoded": 270,
+        "framesDecodedDelta": 33,
+        "framesReceivedDelta": 33,
+        "packetsLost": 85,
+        "packetsLostDelta": 0,
+        "rttMs": 222,
+        "jitterMs": 14,
+        "freezeCount": 8,
+        "freezeDurationMs": 5743
+      }
+    },
+    {
+      "seq": 1069,
+      "tsMs": 1796779104514,
+      "timeUTC8": "2026-12-09T09:18:24.514+08:00",
+      "domain": "ios-streaming",
+      "event": "rtcHealthSnapshot",
+      "correlation": {
+        "operationId": "6AD08660-5DE2-4163-8AED-D93E75C8C29A",
+        "attemptId": "6AD08660-5DE2-4163-8AED-D93E75C8C29A",
+        "generation": 1,
+        "peerEpoch": 1
+      },
+      "facts": {
+        "framesReceived": 4193,
+        "framesDecoded": 4193,
+        "framesDecodedDelta": 30,
+        "framesReceivedDelta": 30,
+        "packetsLost": 324,
+        "packetsLostDelta": 0,
+        "rttMs": 99,
+        "jitterMs": 2,
+        "freezeCount": 8,
+        "freezeDurationMs": 5743
+      }
+    },
+    {
+      "seq": 1070,
+      "tsMs": 1796779104514,
+      "timeUTC8": "2026-12-09T09:18:24.514+08:00",
+      "domain": "ios-streaming",
+      "event": "displayHealthSnapshot",
+      "correlation": {
+        "operationId": "6AD08660-5DE2-4163-8AED-D93E75C8C29A",
+        "attemptId": "6AD08660-5DE2-4163-8AED-D93E75C8C29A",
+        "generation": 1,
+        "peerEpoch": 1,
+        "renderEpoch": 1,
+        "surfaceRevision": 6
+      },
+      "facts": {
+        "drawablePresentCount": 4109,
+        "generatedDrawablePresentCount": 1004,
+        "frameInterpolation": {
+          "attemptedCount": 1687,
+          "backend": "metalFXMetal4",
+          "discardedBeforeSubmitByReason": {
+            "deadline": 683
+          },
+          "drawableUnavailableCount": 0,
+          "gpuFailureCount": 0,
+          "lastPreparation": {
+            "backend": "metalFXMetal4",
+            "depthSource": "experimentalFlatPlane",
+            "generatedPixelFormat": "BGRA",
+            "interpolationPhase": 0.5,
+            "motionSource": "imagePyramidBlockMatching",
+            "qualityTier": "native",
+            "sourceFourCC": "420f",
+            "sourceHeight": 720,
+            "sourcePixelFormatCode": 875704422,
+            "sourceWidth": 1280,
+            "stage": "ready",
+            "supportedSourceFourCCs": [
+              "420f",
+              "420v",
+              "BGRA"
+            ]
+          },
+          "lastPresentation": {
+            "presentedAtMonotonicMs": 26645023.939375006,
+            "sourceFrameId": 4136,
+            "submittedAtMonotonicMs": 26645003.86554167,
+            "targetAtMonotonicMs": 26645007.269625008,
+            "targetOffsetMs": 16.66974999755621
+          },
+          "missingPresentationTimeCount": 0,
+          "onTimeOfAttemptRatio": 0,
+          "onTimePresentCount": 0,
+          "onTimeToleranceMs": 1,
+          "preparationCount": 1,
+          "presentedCount": 1004,
+          "readyCount": 1037,
+          "skippedByReason": {
+            "cadence": 869,
+            "previousOriginalUnavailable": 1569,
+            "processorBusy": 12,
+            "warmingUp": 1
+          },
+          "sourceRequirement": "1280x720@approximately30FPS",
+          "submittedCount": 1004,
+          "targetSource": "previousOriginalPresentPlusNominal60HzInterval",
+          "timings": {
+            "colorConversion": {
+              "p95Ms": 2.3683333322405815,
+              "p99Ms": 3.5960416682064533,
+              "sampleCount": 120
+            },
+            "drawableAcquire": {
+              "p95Ms": 0.04058333486318588,
+              "p99Ms": 0.05191666632890701,
+              "sampleCount": 120
+            },
+            "metalFXProcessing": {
+              "p95Ms": 11.365583334118128,
+              "p99Ms": 13.717291664332151,
+              "sampleCount": 120
+            },
+            "motionEstimation": {
+              "p95Ms": 3.269041668623686,
+              "p99Ms": 3.326041668653488,
+              "sampleCount": 120
+            },
+            "outputCopy": {
+              "p95Ms": 2.566291667521,
+              "p99Ms": 4.089166663587093,
+              "sampleCount": 120
+            },
+            "processingQueue": {
+              "p95Ms": 0.11083333194255829,
+              "p99Ms": 0.24149999767541885,
+              "sampleCount": 120
+            },
+            "sourceToReady": {
+              "p95Ms": 13.629083331674337,
+              "p99Ms": 13.912666663527489,
+              "sampleCount": 120
+            },
+            "submitToPresent": {
+              "p95Ms": 25.01137499511242,
+              "p99Ms": 25.569249998778105,
+              "sampleCount": 120
+            },
+            "targetOffset": {
+              "p95Ms": 33.337958335876465,
+              "p99Ms": 33.33799999952316,
+              "sampleCount": 120
+            }
+          }
+        }
+      }
+    },
+    {
+      "seq": 1075,
+      "tsMs": 1796779105313,
+      "timeUTC8": "2026-12-09T09:18:25.313+08:00",
+      "domain": "ios-app",
+      "event": "scenePhaseChanged",
+      "correlation": {},
+      "facts": {
+        "from": "active",
+        "to": "inactive"
+      }
+    },
+    {
+      "seq": 1077,
+      "tsMs": 1796779105401,
+      "timeUTC8": "2026-12-09T09:18:25.401+08:00",
+      "domain": "ios-streaming",
+      "event": "presentationPaused",
+      "correlation": {
+        "operationId": "6AD08660-5DE2-4163-8AED-D93E75C8C29A",
+        "attemptId": "6AD08660-5DE2-4163-8AED-D93E75C8C29A",
+        "generation": 1,
+        "peerEpoch": 1
+      },
+      "facts": {
+        "logicalSessionRetained": true
+      }
+    },
+    {
+      "seq": 1084,
+      "tsMs": 1796779107553,
+      "timeUTC8": "2026-12-09T09:18:27.553+08:00",
+      "domain": "ios-streaming",
+      "event": "rtcHealthSnapshot",
+      "correlation": {
+        "operationId": "6AD08660-5DE2-4163-8AED-D93E75C8C29A",
+        "attemptId": "6AD08660-5DE2-4163-8AED-D93E75C8C29A",
+        "generation": 1,
+        "peerEpoch": 1
+      },
+      "facts": {
+        "framesReceived": 4284,
+        "framesDecoded": 4284,
+        "framesDecodedDelta": 31,
+        "framesReceivedDelta": 31,
+        "packetsLost": 334,
+        "packetsLostDelta": 4,
+        "rttMs": 91,
+        "jitterMs": 3,
+        "freezeCount": 8,
+        "freezeDurationMs": 5743
+      }
+    }
+  ],
+  "lastAligned": {
+    "displaySeq": 1070,
+    "rtcSeq": 1069,
+    "display": {
+      "attemptId": "6AD08660-5DE2-4163-8AED-D93E75C8C29A",
+      "counterReset": false,
+      "currentDrawableBusy": false,
+      "debandingActive": false,
+      "displayedCount": 4109,
+      "displayedFrameDelta": 31,
+      "drawablePresentCount": 4109,
+      "drawablePresentCountDelta": 30,
+      "drawablePresentationObserved": true,
+      "drawableSampleCount": 240,
+      "drawableTimestampSource": "drawablePresentedTime",
+      "drawableWindowEndMonotonicMs": 26645165.619041674,
+      "drawableWindowStartMonotonicMs": 26637189.886875007,
+      "dropCountByReason": {
+        "drawableUnavailable": 1,
+        "ingressCoalesced": 47
+      },
+      "enhancementOutputHeight": 1080,
+      "enhancementOutputWidth": 1920,
+      "frameInterpolation": {
+        "attemptedCount": 1687,
+        "backend": "metalFXMetal4",
+        "discardedBeforeSubmitByReason": {
+          "deadline": 683
+        },
+        "drawableUnavailableCount": 0,
+        "gpuFailureCount": 0,
+        "lastPreparation": {
+          "backend": "metalFXMetal4",
+          "depthSource": "experimentalFlatPlane",
+          "generatedPixelFormat": "BGRA",
+          "interpolationPhase": 0.5,
+          "motionSource": "imagePyramidBlockMatching",
+          "qualityTier": "native",
+          "sourceFourCC": "420f",
+          "sourceHeight": 720,
+          "sourcePixelFormatCode": 875704422,
+          "sourceWidth": 1280,
+          "stage": "ready",
+          "supportedSourceFourCCs": [
+            "420f",
+            "420v",
+            "BGRA"
+          ]
+        },
+        "lastPresentation": {
+          "presentedAtMonotonicMs": 26645023.939375006,
+          "sourceFrameId": 4136,
+          "submittedAtMonotonicMs": 26645003.86554167,
+          "targetAtMonotonicMs": 26645007.269625008,
+          "targetOffsetMs": 16.66974999755621
+        },
+        "missingPresentationTimeCount": 0,
+        "onTimeOfAttemptRatio": 0,
+        "onTimePresentCount": 0,
+        "onTimeToleranceMs": 1,
+        "preparationCount": 1,
+        "presentedCount": 1004,
+        "readyCount": 1037,
+        "skippedByReason": {
+          "cadence": 869,
+          "previousOriginalUnavailable": 1569,
+          "processorBusy": 12,
+          "warmingUp": 1
+        },
+        "sourceRequirement": "1280x720@approximately30FPS",
+        "submittedCount": 1004,
+        "targetSource": "previousOriginalPresentPlusNominal60HzInterval",
+        "timings": {
+          "colorConversion": {
+            "p95Ms": 2.3683333322405815,
+            "p99Ms": 3.5960416682064533,
+            "sampleCount": 120
+          },
+          "drawableAcquire": {
+            "p95Ms": 0.04058333486318588,
+            "p99Ms": 0.05191666632890701,
+            "sampleCount": 120
+          },
+          "metalFXProcessing": {
+            "p95Ms": 11.365583334118128,
+            "p99Ms": 13.717291664332151,
+            "sampleCount": 120
+          },
+          "motionEstimation": {
+            "p95Ms": 3.269041668623686,
+            "p99Ms": 3.326041668653488,
+            "sampleCount": 120
+          },
+          "outputCopy": {
+            "p95Ms": 2.566291667521,
+            "p99Ms": 4.089166663587093,
+            "sampleCount": 120
+          },
+          "processingQueue": {
+            "p95Ms": 0.11083333194255829,
+            "p99Ms": 0.24149999767541885,
+            "sampleCount": 120
+          },
+          "sourceToReady": {
+            "p95Ms": 13.629083331674337,
+            "p99Ms": 13.912666663527489,
+            "sampleCount": 120
+          },
+          "submitToPresent": {
+            "p95Ms": 25.01137499511242,
+            "p99Ms": 25.569249998778105,
+            "sampleCount": 120
+          },
+          "targetOffset": {
+            "p95Ms": 33.337958335876465,
+            "p99Ms": 33.33799999952316,
+            "sampleCount": 120
+          }
+        }
+      },
+      "frameIntervalMs": 35.627317052828076,
+      "frameIntervalSource": "drawablePresented",
+      "generatedDrawablePresentCount": 1004,
+      "generation": 1,
+      "lastDrawablePresentAtMs": 26645165.619041674,
+      "lastPresentAtMs": 26645160.305625007,
+      "lastSubmitAtMs": 26645158.311375007,
+      "latencySampleCount": 240,
+      "latencyWindowEndMonotonicMs": 26645160.305625007,
+      "latencyWindowStartMonotonicMs": 26637203.22795834,
+      "mailboxOverwriteCount": 25,
+      "operationId": "6AD08660-5DE2-4163-8AED-D93E75C8C29A",
+      "peerEpoch": 1,
+      "platform": "ios",
+      "presentCount": 4115,
+      "presentCountDelta": 31,
+      "presentTimestampSource": "commandBufferCompletion",
+      "presentationTimestampSource": "drawablePresented",
+      "renderEpoch": 1,
+      "resourceCounters": {
+        "activeGpuTextureBytes": 0,
+        "applicationHeldFrameCount": 0,
+        "cacheResetCount": 0,
+        "cacheTrimCount": 0,
+        "intermediateTextureCreateCount": 2,
+        "pipelineCreateCount": 3,
+        "pipelineLoadCount": 1,
+        "renderPassDescriptorCreateCount": 2,
+        "sameFrameTextureReuseCount": 0,
+        "textureImportCount": 9261,
+        "uniformBuildCount": 2
+      },
+      "sampleClock": "monotonic",
+      "sampleCount": 2,
+      "sampleId": "1:1:26645327.54470834",
+      "sampleWindowMs": 1005.3686666712165,
+      "sampledAtMonotonicMs": 26645327.54470834,
+      "sourceMonotonicMs": 26645328.120375,
+      "submitCount": 4115,
+      "submitCountDelta": 31,
+      "submitToDrawablePresentP50Ms": 23.317833330482244,
+      "submitToDrawablePresentP95Ms": 37.89983333274722,
+      "submitToDrawablePresentP99Ms": 39.046249996870756,
+      "submitToPresentP50Ms": 2.664041668176651,
+      "submitToPresentP95Ms": 4.967916667461395,
+      "submitToPresentP99Ms": 7.7120416685938835,
+      "surfaceRevision": 6,
+      "windowEndMonotonicMs": 26645327.54470834,
+      "windowStartMonotonicMs": 26644322.17604167,
+      "writerQueueDelayMs": 3.5540833361446857
+    },
+    "rtc": {
+      "attemptId": "6AD08660-5DE2-4163-8AED-D93E75C8C29A",
+      "audioDecodeMs": null,
+      "audioJitterBufferDelaySeconds": 4518998.4,
+      "audioJitterBufferEmittedCount": 6847680,
+      "audioJitterBufferMinimumDelaySeconds": 711609.6,
+      "audioJitterBufferMinimumMs": 60,
+      "audioJitterBufferMs": 52,
+      "audioJitterBufferTargetDelaySeconds": 711609.6,
+      "audioJitterBufferTargetMs": 60,
+      "audioTimingWindowMs": 1005.3686666712165,
+      "audioTotalDecodeTimeSeconds": null,
+      "counterReset": false,
+      "decodeMs": 3.230366666666621,
+      "firCount": 0,
+      "firstMediaAtMs": 26504325.323416673,
+      "frameSupplyDelta": 30,
+      "framesDecoded": 4193,
+      "framesDecodedDelta": 30,
+      "framesDropped": 0,
+      "framesReceived": 4193,
+      "framesReceivedDelta": 30,
+      "freezeCount": 8,
+      "freezeDurationMs": 5743,
+      "generation": 1,
+      "inboundAudioBytes": 2372868,
+      "inboundVideoBytes": 101406601,
+      "jitterBufferDelaySeconds": 39.208791,
+      "jitterBufferEmittedCount": 4193,
+      "jitterBufferMinimumDelaySeconds": 170.562728,
+      "jitterBufferMinimumMs": 22.487600000000423,
+      "jitterBufferMs": 2.523833333333414,
+      "jitterBufferTargetDelaySeconds": 170.562728,
+      "jitterBufferTargetMs": 22.487600000000423,
+      "jitterMs": 2,
+      "lastMediaAtMs": 26645327.54470834,
+      "mediaTimeSource": "rtcStatisticsObservation",
+      "nackCount": 1716,
+      "observedFramesDecoded": 4193,
+      "operationId": "6AD08660-5DE2-4163-8AED-D93E75C8C29A",
+      "packetStatisticsScope": "video",
+      "packetsLost": 324,
+      "packetsLostDelta": 0,
+      "packetsReceived": 93590,
+      "packetsReceivedDelta": 749,
+      "peerEpoch": 1,
+      "platform": "ios",
+      "pliCount": 1,
+      "receiveBitrateBps": 6461446.646739804,
+      "rttMs": 99,
+      "sampleClock": "monotonic",
+      "sampleCount": 2,
+      "sampleId": "1:1:26645327.54470834",
+      "sampleWindowMs": 1005.3686666712165,
+      "sampledAtMonotonicMs": 26645327.54470834,
+      "selectedCandidatePairAddressFamily": "local:ipv4,remote:ipv4",
+      "selectedCandidatePairProtocol": "udp",
+      "selectedLocalCandidateType": "prflx",
+      "selectedRemoteCandidateType": "host",
+      "sourceMonotonicMs": 26645328.077458337,
+      "timingWindowMs": 1005.3686666712165,
+      "totalDecodeTimeSeconds": 12.233704999999999,
+      "videoPacketsLost": 324,
+      "windowEndMonotonicMs": 26645327.54470834,
+      "windowStartMonotonicMs": 26644322.17604167,
+      "writerQueueDelayMs": 1.2044166661798954
+    }
+  },
+  "generation": {
+    "attempted": 1687,
+    "ready": 1037,
+    "submitted": 1004,
+    "presented": 1004,
+    "onTime": 0,
+    "discarded": {
+      "deadline": 683
+    },
+    "skipped": {
+      "cadence": 869,
+      "previousOriginalUnavailable": 1569,
+      "processorBusy": 12,
+      "warmingUp": 1
+    },
+    "presentationPerAttempt": 0.5951393005334914,
+    "deadlineRatio": 0.4048606994665086,
+    "readyNotSubmitted": 33,
+    "lastSubmittedMinusTargetMs": -3.404083337634802,
+    "lastSubmitToPresentMs": 20.07383333519101,
+    "lastPreviousOriginalToGeneratedMs": 33.33641666422288
+  },
+  "stableWindowEstimate": {
+    "startUTC8": "2026-12-09T09:16:15+08:00",
+    "windows": 129,
+    "durationMs": 129893.75275000185,
+    "realFrames": 3894,
+    "generatedFrames": 989,
+    "weightedRealFPS": 29.97834705333775,
+    "weightedGeneratedFPS": 7.613915057974071,
+    "weightedTotalFPS": 37.59226211131182,
+    "realFPS": {
+      "count": 129,
+      "min": 13.853153684849026,
+      "median": 29.994064924386997,
+      "p95": 32.50499764335141,
+      "max": 33.98807447479096
+    },
+    "generatedFPS": {
+      "count": 129,
+      "min": 1.9950689377362918,
+      "median": 7.929134025449438,
+      "p95": 11.949956569370563,
+      "max": 13.997933555068945
+    },
+    "totalFPS": {
+      "count": 129,
+      "min": 16.821686617316672,
+      "median": 37.889278057098274,
+      "p95": 41.95725080612117,
+      "max": 45.993210252369394
+    }
+  },
+  "network": {
+    "whole": {
+      "rttMs": {
+        "count": 141,
+        "min": 86.0,
+        "median": 94.0,
+        "p95": 222.0,
+        "max": 1532.0
+      },
+      "jitterMs": {
+        "count": 152,
+        "min": 0.0,
+        "median": 2.0,
+        "p95": 14.0,
+        "max": 126.0
+      },
+      "jitterBufferMs": {
+        "count": 141,
+        "min": 0.2922333333333545,
+        "median": 8.649899999999986,
+        "p95": 23.11332258064513,
+        "max": 84.81321428571428
+      },
+      "decodeMs": {
+        "count": 141,
+        "min": 1.8830000000000007,
+        "median": 2.91946666666667,
+        "p95": 3.2048000000000223,
+        "max": 3.381096774193583
+      },
+      "framesDecodedDelta": {
+        "count": 150,
+        "min": 0.0,
+        "median": 30.0,
+        "p95": 33.0,
+        "max": 57.0
+      },
+      "framesReceivedDelta": {
+        "count": 150,
+        "min": 0.0,
+        "median": 30.0,
+        "p95": 33.0,
+        "max": 57.0
+      },
+      "frameSupplyDelta": {
+        "count": 151,
+        "min": 0.0,
+        "median": 30.0,
+        "p95": 33.0,
+        "max": 57.0
+      },
+      "receiveBitrateBps": {
+        "count": 151,
+        "min": 0.0,
+        "median": 6521568.780825029,
+        "p95": 7246651.675339011,
+        "max": 8181872.810430831
+      }
+    },
+    "stable": {
+      "rttMs": {
+        "count": 127,
+        "min": 86.0,
+        "median": 93.0,
+        "p95": 98.0,
+        "max": 100.0
+      },
+      "jitterMs": {
+        "count": 132,
+        "min": 1.0,
+        "median": 2.0,
+        "p95": 4.0,
+        "max": 7.0
+      },
+      "jitterBufferMs": {
+        "count": 132,
+        "min": 0.2922333333333545,
+        "median": 5.547266666666673,
+        "p95": 19.653606060606013,
+        "max": 27.763566666666744
+      },
+      "decodeMs": {
+        "count": 132,
+        "min": 2.3104333333333096,
+        "median": 2.9256612903225836,
+        "p95": 3.2048000000000223,
+        "max": 3.381096774193583
+      },
+      "framesDecodedDelta": {
+        "count": 131,
+        "min": 26.0,
+        "median": 30.0,
+        "p95": 32.0,
+        "max": 34.0
+      },
+      "framesReceivedDelta": {
+        "count": 131,
+        "min": 26.0,
+        "median": 30.0,
+        "p95": 32.0,
+        "max": 34.0
+      },
+      "frameSupplyDelta": {
+        "count": 132,
+        "min": 26.0,
+        "median": 30.0,
+        "p95": 32.0,
+        "max": 34.0
+      },
+      "receiveBitrateBps": {
+        "count": 132,
+        "min": 2333320.7772811768,
+        "median": 6595094.085846372,
+        "p95": 7246651.675339011,
+        "max": 7634755.337744175
+      }
+    },
+    "alignedLossRatio": 0.0034499648614690036
+  },
+  "supervision": {
+    "displayRecoveryReason": {
+      "displayObservationInactive": 3,
+      "displayHealthy": 142
+    },
+    "displayRecoveryActive": {
+      "False": 145
+    },
+    "connectionRecoveryActive": {
+      "False": 145
+    },
+    "decodeRecoveryEligible": {
+      "False": 145
+    },
+    "networkPressure": {
+      "unknown": 3,
+      "stable": 140,
+      "warning": 2
+    },
+    "qualityState": {
+      "unknown": 3,
+      "stable": 140,
+      "warning": 2
+    }
+  },
+  "displayRollingPercentiles": {
+    "submitToDrawablePresentP50Ms": {
+      "count": 139,
+      "min": 21.972833331674337,
+      "median": 23.86479166895151,
+      "p95": 24.69574999809265,
+      "max": 26.493250001221895
+    },
+    "submitToDrawablePresentP95Ms": {
+      "count": 139,
+      "min": 25.160583332180977,
+      "median": 37.72391666471958,
+      "p95": 38.37737499922514,
+      "max": 38.65595833584666
+    },
+    "submitToDrawablePresentP99Ms": {
+      "count": 139,
+      "min": 26.493250001221895,
+      "median": 39.27395833283663,
+      "p95": 39.746791664510965,
+      "max": 40.0815000012517
+    },
+    "submitToPresentP95Ms": {
+      "count": 140,
+      "min": 3.449166666716337,
+      "median": 5.729937497526407,
+      "p95": 7.122375000268221,
+      "max": 7.383958335965872
+    },
+    "submitToPresentP99Ms": {
+      "count": 140,
+      "min": 3.449166666716337,
+      "median": 6.624500002712011,
+      "p95": 9.602250002324581,
+      "max": 9.646333333104849
+    }
+  },
+  "generationRollingPercentiles": {
+    "processingQueue": {
+      "p95Ms": {
+        "count": 133,
+        "min": 0.10008333250880241,
+        "median": 0.10575000196695328,
+        "p95": 0.11083333194255829,
+        "max": 0.11083333194255829
+      },
+      "p99Ms": {
+        "count": 133,
+        "min": 0.10579166561365128,
+        "median": 0.1211666651070118,
+        "p95": 0.2148333340883255,
+        "max": 0.24149999767541885
+      }
+    },
+    "colorConversion": {
+      "p95Ms": {
+        "count": 133,
+        "min": 1.869458332657814,
+        "median": 2.358708333224058,
+        "p95": 3.0912499986588955,
+        "max": 3.524666663259268
+      },
+      "p99Ms": {
+        "count": 133,
+        "min": 1.869458332657814,
+        "median": 2.6022916696965694,
+        "p95": 5.412458334118128,
+        "max": 5.412458334118128
+      }
+    },
+    "motionEstimation": {
+      "p95Ms": {
+        "count": 133,
+        "min": 3.0477916672825813,
+        "median": 3.262499999254942,
+        "p95": 3.3018749989569187,
+        "max": 3.4948749989271164
+      },
+      "p99Ms": {
+        "count": 133,
+        "min": 3.2344999983906746,
+        "median": 3.329625003039837,
+        "p95": 5.924166668206453,
+        "max": 6.210166666656733
+      }
+    },
+    "metalFXProcessing": {
+      "p95Ms": {
+        "count": 133,
+        "min": 11.02058333531022,
+        "median": 11.304500002413988,
+        "p95": 12.483624998480082,
+        "max": 13.29283333197236
+      },
+      "p99Ms": {
+        "count": 133,
+        "min": 11.286416668444872,
+        "median": 12.848291665315628,
+        "p95": 16.453708332031965,
+        "max": 21.535458333790302
+      }
+    },
+    "outputCopy": {
+      "p95Ms": {
+        "count": 133,
+        "min": 1.9137083366513252,
+        "median": 2.263666670769453,
+        "p95": 2.802624996751547,
+        "max": 2.945625003427267
+      },
+      "p99Ms": {
+        "count": 133,
+        "min": 2.081250000745058,
+        "median": 3.2438333332538605,
+        "p95": 3.9483750015497208,
+        "max": 4.364791668951511
+      }
+    },
+    "sourceToReady": {
+      "p95Ms": {
+        "count": 133,
+        "min": 13.228541664779186,
+        "median": 13.562291663140059,
+        "p95": 13.905000001192093,
+        "max": 13.918375000357628
+      },
+      "p99Ms": {
+        "count": 133,
+        "min": 13.674624998122454,
+        "median": 13.9083749987185,
+        "p95": 13.95120833069086,
+        "max": 13.95120833069086
+      }
+    },
+    "submitToPresent": {
+      "p95Ms": {
+        "count": 133,
+        "min": 21.81554166600108,
+        "median": 25.141208335757256,
+        "p95": 25.514499999582767,
+        "max": 25.56087500229478
+      },
+      "p99Ms": {
+        "count": 133,
+        "min": 21.81554166600108,
+        "median": 25.517666663974524,
+        "p95": 28.265083335340023,
+        "max": 28.265083335340023
+      }
+    },
+    "targetOffset": {
+      "p95Ms": {
+        "count": 133,
+        "min": 33.337916664779186,
+        "median": 33.33791666850448,
+        "p95": 33.337958335876465,
+        "max": 33.337958335876465
+      },
+      "p99Ms": {
+        "count": 133,
+        "min": 33.33791666850448,
+        "median": 33.337958335876465,
+        "p95": 41.67204166576266,
+        "max": 41.67204166576266
+      }
+    }
+  },
+  "frameFeedback": {
+    "rawDecodeMs": {
+      "count": 142,
+      "min": 1.3978333324193954,
+      "median": 2.4047916680574417,
+      "p95": 3.972541667521,
+      "max": 5.054833330214024
+    },
+    "rawDecodedToRenderMs": {
+      "count": 141,
+      "min": 1.3350000008940697,
+      "median": 14.230500001460314,
+      "p95": 19.264041662216187,
+      "max": 20.16575000062585
+    }
+  },
+  "enhancementSizes": {
+    "(None, None)": 9,
+    "(1920, 1080)": 140
+  },
+  "originalFrameDelta": {
+    "decoded": 4193,
+    "submitted": 4115,
+    "gpuCompleted": 4115,
+    "drawablePresented": 4109,
+    "decodedMinusSubmitted": 78,
+    "decodedMinusDrawablePresented": 84,
+    "gpuCompletedMinusDrawablePresented": 6
+  },
+  "qualifications": [
+    "滚动 P95/P99 的统计具备各快照最近120/240样本资格；整体统计为这些滚动分位数的中位/峰值。",
+    "sourceToReady 仅记录14ms期限内 ready 成功样本；全部尝试的端到端处理长尾需要逐阶段结束/丢弃时刻补充。",
+    "总FPS按同一显示快照的原帧delta加生成累计delta除以sampleWindowMs估算；独立逐帧actual-present时间线仍待采集。",
+    "末次显示/RTC严格按sampleId对齐；末尾暂停后RTC继续3窗，独立累计尾值不用于帧供给delta。",
+    "production trace具备关键事件、统计快照资格；图像质量、输入往返、功耗温升、native缓存重置次数与设备源码SHA属于证据缺口。"
+  ]
+}

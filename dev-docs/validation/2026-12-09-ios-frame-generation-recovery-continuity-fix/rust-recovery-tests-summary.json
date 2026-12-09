@@ -1,0 +1,15 @@
+{
+  "exitCode": 0,
+  "durationSeconds": 0.672,
+  "command": [
+    "cargo",
+    "test",
+    "-p",
+    "xbox-streaming",
+    "session::recovery::supervision::display::tests",
+    "--lib"
+  ],
+  "passedTests": 8,
+  "expectedTests": 8,
+  "result": "PASS"
+}

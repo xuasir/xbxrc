@@ -113,4 +113,22 @@ describe('direct Reader → Render ownership', () => {
     expect(port.close).toHaveBeenCalledTimes(1)
     expect(vi.getTimerCount()).toBe(0)
   })
+
+  it('supports multiple concurrent subscribers, cancellation, and re-entrant registration', () => {
+    const f = fixture()
+    const seen: string[] = []
+    const idA = f.source.requestRender((_at, metadata) => {
+      seen.push(`a:${metadata?.localSequence}`)
+      f.source.requestRender((_nextAt, nextMeta) => seen.push(`re:${nextMeta?.localSequence}`))
+    })
+    const idB = f.source.requestRender((_at, metadata) => seen.push(`b:${metadata?.localSequence}`))
+    const idC = f.source.requestRender((_at, metadata) => seen.push(`c:${metadata?.localSequence}`))
+    f.source.cancel(idB)
+    expect(idA).toBeLessThan(idB)
+    expect(idB).toBeLessThan(idC)
+    f.deliver(f.frame(), 1)
+    f.deliver(f.frame(), 2)
+    expect(seen).toEqual(['a:1', 'c:1', 're:2'])
+    f.source.dispose()
+  })
 })

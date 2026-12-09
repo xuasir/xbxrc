@@ -1,0 +1,18 @@
+SwiftCompile normal arm64 Compiling\ StreamingMetalRenderer.swift /Users/guo.xu/Documents/code/games/xbxrc/iosapp/XBXRC/Platform/Streaming/StreamingMetalRenderer.swift (in target 'XBXRC' from project 'XBXRC')
+SwiftCompile normal arm64 /Users/guo.xu/Documents/code/games/xbxrc/iosapp/XBXRC/Platform/Streaming/StreamingMetalRenderer.swift (in target 'XBXRC' from project 'XBXRC')
+SwiftCompile normal arm64 Compiling\ StreamingFrameInterpolator.swift /Users/guo.xu/Documents/code/games/xbxrc/iosapp/XBXRC/Platform/Streaming/StreamingFrameInterpolator.swift (in target 'XBXRC' from project 'XBXRC')
+/Users/guo.xu/Documents/code/games/xbxrc/iosapp/XBXRC/Platform/Streaming/StreamingFrameInterpolator.swift:649:46: warning: capture 'self' was never used [#NoUsage]
+    |                                              `- warning: capture 'self' was never used [#NoUsage]
+SwiftCompile normal arm64 /Users/guo.xu/Documents/code/games/xbxrc/iosapp/XBXRC/Platform/Streaming/StreamingFrameInterpolator.swift (in target 'XBXRC' from project 'XBXRC')
+SwiftCompile normal arm64 Compiling\ StreamingFrameInterpolationTrace.swift /Users/guo.xu/Documents/code/games/xbxrc/iosapp/XBXRC/Platform/Streaming/StreamingFrameInterpolationTrace.swift (in target 'XBXRC' from project 'XBXRC')
+SwiftCompile normal arm64 /Users/guo.xu/Documents/code/games/xbxrc/iosapp/XBXRC/Platform/Streaming/StreamingFrameInterpolationTrace.swift (in target 'XBXRC' from project 'XBXRC')
+2026-12-09 15:28:37.708 appintentsmetadataprocessor[54724:1715062] warning: Metadata extraction skipped, no AppIntents.framework dependency found
+SwiftCompile normal arm64 Compiling\ StreamingExecutionTests.swift /Users/guo.xu/Documents/code/games/xbxrc/iosapp/XBXRCTests/StreamingExecutionTests.swift (in target 'XBXRCTests' from project 'XBXRC')
+SwiftCompile normal arm64 /Users/guo.xu/Documents/code/games/xbxrc/iosapp/XBXRCTests/StreamingExecutionTests.swift (in target 'XBXRCTests' from project 'XBXRC')
+/Users/guo.xu/Documents/code/games/xbxrc/iosapp/XBXRCTests/SettingsAndPersistenceTests.swift:948:18: warning: weak variable 'releasedWriter' was never mutated; consider changing to 'let' constant [#VariableNeverMutated::WeakMutability]
+     |                  `- warning: weak variable 'releasedWriter' was never mutated; consider changing to 'let' constant [#VariableNeverMutated::WeakMutability]
+/Users/guo.xu/Documents/code/games/xbxrc/iosapp/XBXRCTests/SettingsAndPersistenceTests.swift:139:18: warning: 'selected' mutated after capture by sendable closure
+     |                  `- warning: 'selected' mutated after capture by sendable closure
+/Users/guo.xu/Documents/code/games/xbxrc/iosapp/XBXRCTests/SettingsAndPersistenceTests.swift:230:18: warning: 'selected' mutated after capture by sendable closure
+2026-12-09 15:28:40.035 appintentsmetadataprocessor[54731:1715126] warning: Metadata extraction skipped, no AppIntents.framework dependency found
+** TEST BUILD SUCCEEDED **

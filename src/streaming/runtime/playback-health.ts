@@ -76,7 +76,7 @@ export function compactAudioBufferObservation(stats: BrowserPlaybackStats | unde
       : undefined,
   }
 }
-export const COUNTERS = ['received', 'decoded', 'videoPresent', 'callbacks', 'rendererSubmit', 'framesDropped', 'freezeCount', 'callbackGaps', 'presentedJumps', 'overwrites', 'rateLimitDrops', 'burstDrops', 'duplicates', 'submitFailures', 'packetsReceived', 'bytesReceived', 'keyframes', 'pli', 'fir', 'nack', 'read', 'delivered', 'readerOverwrites', 'staleDrops'] as const
+export const COUNTERS = ['received', 'decoded', 'videoPresent', 'callbacks', 'rendererSubmit', 'framesDropped', 'freezeCount', 'callbackGaps', 'presentedJumps', 'overwrites', 'rateLimitDrops', 'burstDrops', 'duplicates', 'submitFailures', 'packetsReceived', 'bytesReceived', 'keyframes', 'pli', 'fir', 'nack', 'read', 'delivered', 'readerOverwrites', 'staleDrops', 'pressureDrops', 'candidateStaleDrops', 'identityDrops'] as const
 export type Counter = typeof COUNTERS[number]
 export type Counters = Partial<Record<Counter, number>>
 
@@ -117,6 +117,8 @@ export function observationIdentity(observation: PlaybackObservation): string {
 }
 
 export function counterIdentity(counter: Counter, observation: PlaybackObservation): string {
+  if (['pressureDrops', 'candidateStaleDrops', 'identityDrops'].includes(counter))
+    return `${observation.sample.peerGeneration}:${observation.stats.rendererGeneration}:${observation.stats.rendererAdmission?.generation}`
   if (['read', 'delivered', 'readerOverwrites', 'staleDrops'].includes(counter))
     return `${observation.sample.peerGeneration}:${observation.stats.rendererGeneration}:${observation.stats.rendererExecution?.scope?.readerGeneration ?? observation.stats.rendererDecodedFrameSupply?.readerGeneration}:${observation.stats.rendererExecution?.scope?.linkEpoch}`
   if (['rendererSubmit', 'overwrites', 'rateLimitDrops', 'burstDrops', 'duplicates', 'submitFailures'].includes(counter))
@@ -145,6 +147,9 @@ export function readCounters({ sample, stats }: PlaybackObservation): Counters {
     overwrites: measured(stats.rendererLatestOverwriteCount, 0),
     rateLimitDrops: measured(stats.rendererRateLimitDropCount, 0),
     burstDrops: measured(stats.rendererBurstDropCount, 0),
+    pressureDrops: stats.rendererAdmission?.policy === 'gpu-pressure' ? stats.rendererAdmission.pressureDrops : undefined,
+    candidateStaleDrops: stats.rendererAdmission?.policy === 'gpu-pressure' ? stats.rendererAdmission.staleDrops : undefined,
+    identityDrops: stats.rendererAdmission?.policy === 'gpu-pressure' ? stats.rendererAdmission.identityDrops : undefined,
     duplicates: measured(stats.rendererDuplicateDrawCount, 0),
     submitFailures: measured(stats.rendererSubmitFailureCount, 0),
     packetsReceived: measured(video?.packetsReceived, 0),
@@ -171,7 +176,10 @@ export function compactTimings(observation: PlaybackObservation): Record<string,
   const completion = stats.rendererGpuTiming?.completion
   return {
     timing: { duration: timing(stats.rendererTiming?.duration), upload: timing(stats.rendererTiming?.upload), submit: timing(stats.rendererTiming?.submit), interval: timing(stats.rendererTiming?.interval) },
-    gpuTiming: { state: stats.rendererGpuTiming?.state, queryCount: stats.rendererGpuTiming?.queryCount, disjointCount: stats.rendererGpuTiming?.disjointCount, duration: timing(stats.rendererGpuTiming?.duration), completion: completion ? { state: completion.state, completed: completion.completed, timeouts: completion.timeouts, insertionCpuMaxMs: measured(completion.insertionCpuMaxMs), failureReason: completion.failureReason, latest: completion.latest ? { submittedAtMs: measured(completion.latest.submittedAtMs, 1), insertedAtMs: measured(completion.latest.insertedAtMs, 1), observedAtMs: measured(completion.latest.observedAtMs, 1), lowerBoundMs: measured(completion.latest.lowerBoundMs), upperBoundMs: measured(completion.latest.upperBoundMs) } : undefined } : undefined },
+    gpuTiming: { state: stats.rendererGpuTiming?.state, stage: stats.rendererGpuTiming?.stage, scope: stats.rendererGpuTiming?.scope, queryCount: stats.rendererGpuTiming?.queryCount, disjointCount: stats.rendererGpuTiming?.disjointCount, duration: timing(stats.rendererGpuTiming?.duration), completion: completion ? { state: completion.state, completed: completion.completed, timeouts: completion.timeouts, insertionCpuMaxMs: measured(completion.insertionCpuMaxMs), failureReason: completion.failureReason, latest: completion.latest ? { submittedAtMs: measured(completion.latest.submittedAtMs, 1), insertedAtMs: measured(completion.latest.insertedAtMs, 1), observedAtMs: measured(completion.latest.observedAtMs, 1), lowerBoundMs: measured(completion.latest.lowerBoundMs), upperBoundMs: measured(completion.latest.upperBoundMs) } : undefined } : undefined },
+    plan: stats.rendererPlan ? { key: stats.rendererPlan.programKey, passes: stats.rendererPlan.passes, target: stats.rendererPlan.intermediateTarget.precision, bytes: stats.rendererPlan.intermediateTarget.allocatedBytes, importY: stats.rendererPlan.videoImportY } : undefined,
+    // [模式、原因、代次、源周期、提交、压力释放、过期释放、身份释放]。
+    admission: stats.rendererAdmission?.policy === 'gpu-pressure' ? [stats.rendererAdmission.mode, stats.rendererAdmission.reason, stats.rendererAdmission.generation, measured(stats.rendererAdmission.sourcePeriodMs), stats.rendererAdmission.admitted, stats.rendererAdmission.pressureDrops, stats.rendererAdmission.staleDrops, stats.rendererAdmission.identityDrops] : undefined,
     timingScope: 'retainedSamples',
   }
 }
@@ -314,6 +322,7 @@ export class PlaybackHealthWindow {
   delta: Counters = {}
   private packetsLostDelta = 0
   private decodeTimeMs = 0
+  private processingDelayMs = 0
   private firstSampleId?: string
   private previousCounters: Counters = {}
   private counterMs: Counters = {}
@@ -360,6 +369,7 @@ export class PlaybackHealthWindow {
       }
       this.packetsLostDelta += observation.sample.delta?.packetsLostDelta ?? 0
       this.decodeTimeMs += (observation.sample.delta?.totalDecodeTimeDelta ?? 0) * 1000
+      this.processingDelayMs += (observation.sample.delta?.totalProcessingDelayDelta ?? 0) * 1000
     }
     this.maxCallbackIntervalMs = Math.max(this.maxCallbackIntervalMs, observation.stats.maxCallbackIntervalMs ?? 0)
     this.maxPresentedFramesDelta = Math.max(this.maxPresentedFramesDelta, observation.stats.maxPresentedFramesDelta ?? 0)
@@ -409,7 +419,7 @@ export class PlaybackHealthWindow {
       network: { state: facts.networkState, rttMs: measured(stats?.networkRttMs), jitterMs: measured(stats?.networkJitterMs), packetLossRatio: this.validMs > 0 && this.delta.packetsReceived !== undefined ? measured(Math.max(0, this.packetsLostDelta) / Math.max(1, this.delta.packetsReceived + this.packetsLostDelta), 4) : undefined, bitrateKbps: this.delta.bytesReceived !== undefined && elapsedMs > 0 ? measured(this.delta.bytesReceived * 8 / elapsedMs) : undefined, jitterBufferMs: measured(stats?.jitterBufferMs), packetAgeMs: measured(stats?.packetAgeMs), packetsLostDelta: this.validMs > 0 ? this.packetsLostDelta : undefined, transportPath: sample?.selectedCandidatePair?.localCandidate?.candidateType, receiveArrival: this.arrival.payload() },
       // 健康桶保留连续事实；动作效果由状态事件记录，局部差分由累计值重建。
       audio: stats?.audioStats?.supported ? { ...compactAudio(stats, false), bufferRecoveryPhase: stats.audioStats.recoveryWindow ? undefined : facts.audioBufferRecovery?.phase, bufferRecoveryEffect: stats.audioStats.recoveryWindow ? undefined : facts.audioBufferRecovery?.effect } : compactAudio(stats, false),
-      recovery: { cause: facts.recoveryCause, firstFrameStage: facts.firstFrameStage, presentationMilestone: facts.presentationMilestone, controlChannelState: facts.controlChannelState, controlChannelSendFailBurst: facts.controlChannelSendFailBurst, actionPending: facts.actionPending, totalFreezesDuration: measured(video?.totalFreezesDuration), decodeMs: this.delta.decoded ? measured(this.decodeTimeMs / this.delta.decoded) : undefined, nativeRecoveryGate: 'unsupported' },
+      recovery: { cause: facts.recoveryCause, firstFrameStage: facts.firstFrameStage, presentationMilestone: facts.presentationMilestone, controlChannelState: facts.controlChannelState, controlChannelSendFailBurst: facts.controlChannelSendFailBurst, actionPending: facts.actionPending, totalFreezesDuration: measured(video?.totalFreezesDuration), decodeMs: this.delta.decoded ? measured(this.decodeTimeMs / this.delta.decoded) : undefined, processingMs: this.delta.decoded && this.processingDelayMs > 0 ? measured(this.processingDelayMs / this.delta.decoded) : undefined, nativeRecoveryGate: 'unsupported' },
       frameSupply: { rateScope: 'bucket', sourceFpsClock: facts.capabilities.sourceFpsClock, receivedFps: rate('received'), decodeFps: rate('decoded'), videoPresentFps: rate('videoPresent'), callbackFps: rate('callbacks'), rendererSubmitFps: rate('rendererSubmit'), delta: this.delta, totals, sourceWidth: stats?.renderSourceWidth ?? video?.frameWidth, sourceHeight: stats?.renderSourceHeight ?? video?.frameHeight, outputWidth: stats?.renderActualOutputWidth, outputHeight: stats?.renderActualOutputHeight, maxCallbackIntervalMs: measured(this.maxCallbackIntervalMs), maxPresentedFramesDelta: this.maxPresentedFramesDelta, trackingSource: facts.capabilities.trackingSource, windows: observation && !stats?.audioStats?.recoveryWindow ? compactWindows(observation) : undefined },
       renderer: { cause: stats?.renderCause, videoPresentAgeMs: measured(stats?.videoPresentAgeMs), submitAgeMs: measured(stats?.rendererSubmitAgeMs), submitAgeObservedAtMs: measured(stats?.rendererSubmitAgeObservedAtMs, 1), snapshotAgeMs: measured(stats?.rendererExecution?.snapshotAgeMs), maxSubmitAgeMs: measured(this.maxSubmitAgeMs), maxVideoPresentAgeMs: measured(this.maxVideoPresentAgeMs), ...(observation ? compactTimings(observation) : {}), screenPresentState: 'unavailable' },
       trace: healthTrace(trace),
@@ -420,7 +430,7 @@ export class PlaybackHealthWindow {
     this.startMs = endMs
     this.sampleCount = this.validSampleCount = this.validMs = this.maxSampleGapMs = 0
     this.maxCallbackIntervalMs = this.maxPresentedFramesDelta = this.maxSubmitAgeMs = this.maxVideoPresentAgeMs = 0
-    this.packetsLostDelta = this.decodeTimeMs = 0
+    this.packetsLostDelta = this.decodeTimeMs = this.processingDelayMs = 0
     this.delta = {}
     this.counterMs = {}
     this.resets.clear()

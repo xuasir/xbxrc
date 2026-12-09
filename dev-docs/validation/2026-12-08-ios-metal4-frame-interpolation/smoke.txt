@@ -1,0 +1,8 @@
+2026-12-08 工程收口验证
+PASS: iOS build-for-testing（应用、XBXRCTests、XBXRCUITests 编译）；见 device-build-summary.txt。
+PASS: 主机 GPU 运动方向/静止场与 Metal 4 原生预热/720p 常色输出；见 host-runtime.log。
+PASS: JSON 后端迁移、trace 输入/错误/耗时及720p/1080p/期限；见 policy-runtime.txt。
+PASS: 工程 plutil、streaming session boundary（本轮已执行）。
+PASS: 最终 git diff --check、归档源 SHA-256、本轮文档本地链接。
+PASS: 本轮临时目录已清理，路径消失；见 cleanup.txt。
+真机待验：连续合成实际呈现、运动/HUD画质、延迟、功耗/温升、切换/后台恢复。

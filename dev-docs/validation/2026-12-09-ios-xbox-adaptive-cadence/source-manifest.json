@@ -1,0 +1,18 @@
+{
+  "iosapp/XBXRC/Platform/Streaming/StreamingFrameInterpolator.swift": {
+    "beforeSHA256": "9d37fe4a0e98531f5503ed661dde2d368691f24babfc521241f69faebbf40411",
+    "afterSHA256": "a4a0d9a5a449ea1718325792bd267070fe809b81bb71c09af9496dc680629d3a"
+  },
+  "iosapp/XBXRC/Platform/Streaming/StreamingFrameInterpolationTrace.swift": {
+    "beforeSHA256": "6fe0aa3e3bd791e66daeef096d94235e9278252cf002aa5c47fd41674ef971c2",
+    "afterSHA256": "e43840f19dc86adb8b32830f120399bf0d1838a04b6b3ad49096a971ea7dc8da"
+  },
+  "iosapp/XBXRC/Platform/Streaming/StreamingMetalRenderer.swift": {
+    "beforeSHA256": "1e0074a56710f0e2cff51d47554a36f3120a68e17393cbb54b306f586d1b6441",
+    "afterSHA256": "5473ecac34acef6cecf718e951e1bf9974fb0ba4db43a3f899b73d668c7b9a3d"
+  },
+  "iosapp/XBXRCTests/StreamingExecutionTests.swift": {
+    "beforeSHA256": "89655b337317337827fde71ede5eeb5864f1e2eabe0c49c8a1101beb2b90d614",
+    "afterSHA256": "6ec7b192607aa302322bce34621a4f41527e8e2891cad0fcc8f82be78d32d3ee"
+  }
+}

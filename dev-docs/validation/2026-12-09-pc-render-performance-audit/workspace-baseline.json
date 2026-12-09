@@ -1,0 +1,74 @@
+[
+  {
+    "path": "docs/project-task.md",
+    "sha256": "1e10216a016936c976d423a7d72c7607b8489850a7142c24024840d1d1b50f25"
+  },
+  {
+    "path": "docs/reports/2026-12-08-pc-flicker-root-investigation.md",
+    "sha256": "708805332a33cbd050e1879cefe1065bb1a729974df86afbcbfb3b00812a9363"
+  },
+  {
+    "path": "iosapp/XBXRC.xcodeproj/project.pbxproj",
+    "sha256": "b0502e6f3ec2ed0da750da1b17ba4b33c86129c70d306be7807854182005b414"
+  },
+  {
+    "path": "iosapp/XBXRC/Features/Settings/MobileSettingsControls.swift",
+    "sha256": "77a25420e36affb65a1db03da7871e7e8fdb7ec5048c6ed05f068c959e9d4cca"
+  },
+  {
+    "path": "iosapp/XBXRC/Features/Settings/MobileSettingsModels.swift",
+    "sha256": "edb4ca10a6ea33b6e4db9ed233ddf09bfbb628a781a55ded26c0444f80eebe40"
+  },
+  {
+    "path": "iosapp/XBXRC/Platform/Streaming/StreamingDiagnosticsModel.swift",
+    "sha256": "f8e8f1e04a97fde31a3041a31d8c1325cd9d414613423729681cfd1a29e664dc"
+  },
+  {
+    "path": "iosapp/XBXRC/Platform/Streaming/StreamingFrameInterpolationTrace.swift",
+    "sha256": "1117af033b1be6e5e841a2f047ee253d52f99a6e05ca6f0d25753572ac0419e4"
+  },
+  {
+    "path": "iosapp/XBXRC/Platform/Streaming/StreamingFrameInterpolator.swift",
+    "sha256": "9ce48d329ed0fae4e7febd8a1f935d3801da47c1599ff3c6fc7a8663547549ab"
+  },
+  {
+    "path": "iosapp/XBXRC/Platform/Streaming/StreamingMetalRenderer.swift",
+    "sha256": "6b82fd0dd9acec75f6ab0ea43b310b15df91e45b9698e561530b2f9e04f927b6"
+  },
+  {
+    "path": "iosapp/XBXRC/Platform/Streaming/StreamingRenderWorker.swift",
+    "sha256": "d12c1592a11baf4033d30cd460f6e16e1828ea3e1ac0a16e50498f43fe6e96cc"
+  },
+  {
+    "path": "iosapp/XBXRC/Resources/Localizable.xcstrings",
+    "sha256": "f3830816c5e043b8301c62b01b961535a050fc41928bde0279a4dd7e14f1ef35"
+  },
+  {
+    "path": "iosapp/XBXRC/Shaders/Streaming.metal",
+    "sha256": "c9d1ca02db744657aeade1b90a646d0eca903d72fe746914481cbafd90260259"
+  },
+  {
+    "path": "iosapp/XBXRCTests/StreamingExecutionTests.swift",
+    "sha256": "42b0ef3f8cc318cc75f886487bce718f2e278e64912d5731bd3ac326080bcf32"
+  },
+  {
+    "path": "src/player/infra/render/fsr1-reconstruction-pass.ts",
+    "sha256": "db8131fd35e2a6e1446482310a5b98af869faa2ea3c4a484a9ad655f18bb0014"
+  },
+  {
+    "path": "src/player/infra/render/sharpening-math.test.ts",
+    "sha256": "f7173e8083d436c5283b6f7b00c7e78ae4295d68db0907d1c10470a319cb886f"
+  },
+  {
+    "path": "src/player/infra/render/sharpening-math.ts",
+    "sha256": "da459c2bbbf54bfb5cbe0d92c19b343ca9bce4379b20286da377e6856ac7c4fe"
+  },
+  {
+    "path": "src/player/infra/render/sharpening-tuning.ts",
+    "sha256": "387596abf60861af2899cf8dc6e42eec02b49e61118a3600fc768802bdfcdb1b"
+  },
+  {
+    "path": "src/player/infra/render/webgl-frame-processor.ts",
+    "sha256": "7054e81cd2b499a33f39c29fe37ee4380f27f8d47383354874345d18160c861d"
+  }
+]

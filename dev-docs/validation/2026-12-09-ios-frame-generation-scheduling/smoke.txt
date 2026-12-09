@@ -1,0 +1,1 @@
+PASS: eight production/test source hashes; RFC/report/evidence relative links; exact temporary paths absent; all build sessions exited.

@@ -1,0 +1,62 @@
+{
+  "struct StreamingFrameInterpolationCadence": {
+    "source": "iosapp/XBXRC/Platform/Streaming/StreamingFrameInterpolator.swift",
+    "SHA256": "6c1fcfb7058fd170fe60439fb868a81de37fde2739f1c51a584003218c56c21e"
+  },
+  "enum StreamingFrameInterpolationBudget": {
+    "source": "iosapp/XBXRC/Platform/Streaming/StreamingFrameInterpolator.swift",
+    "SHA256": "77c877e8012d9923283da5faa9e7092d0a0ef6aeb22ee6db30e4ad82ebb41598"
+  },
+  "struct StreamingFrameInterpolationTimeline": {
+    "source": "iosapp/XBXRC/Platform/Streaming/StreamingFrameInterpolator.swift",
+    "SHA256": "e509a8b016afb9e2b7baf126fdae94438fea68fdfdfa310b0790e476c24a6361"
+  },
+  "struct StreamingFrameInterpolationDeadline": {
+    "source": "iosapp/XBXRC/Platform/Streaming/StreamingFrameInterpolator.swift",
+    "SHA256": "e47ec33813710117471fbd2d923ced7884c6f3265acbb90db200d46f2c5f5896"
+  },
+  "enum StreamingFrameInterpolationMode": {
+    "source": "iosapp/XBXRC/Platform/Streaming/StreamingFrameInterpolationTrace.swift",
+    "SHA256": "b084a6103438c82424a18b3d5878c9710aa1250c875305cf57b0e81625bdd761"
+  },
+  "struct StreamingFrameInterpolationTrace": {
+    "source": "iosapp/XBXRC/Platform/Streaming/StreamingFrameInterpolationTrace.swift",
+    "SHA256": "c633cd41575ca5f3aba78f4bd1544df342a895b79d1fae3899a001f823a566b2"
+  },
+  "struct StreamingBoundedRing": {
+    "source": "iosapp/XBXRC/Platform/Streaming/StreamingExecutionScope.swift",
+    "SHA256": "766415bb86a7a1568c6353d6abd2cbc091b11cf731095516e98bc5b8d50fcd32"
+  },
+  "enum IOSRuntimeTraceValue": {
+    "source": "iosapp/XBXRC/Shared/Diagnostics/IOSRuntimeTraceEnvelope.swift",
+    "SHA256": "a80d3a6718839dbdd05bc05e076a0041e4d5b51c27f1372e177b4de24d3a9fe8"
+  },
+  "func testFrameInterpolationCadenceKeepsRTPModeDuringBatchDeliveryAndRefreshChanges(": {
+    "source": "iosapp/XBXRCTests/StreamingExecutionTests.swift",
+    "SHA256": "3f826f51670bc020190d860ae69e8af57477d27e3e6b4e90860960ba4bdc3843"
+  },
+  "func testFrameInterpolationCadencePreservesModeAcrossGapsAndConfirmsSustainedSwitch(": {
+    "source": "iosapp/XBXRCTests/StreamingExecutionTests.swift",
+    "SHA256": "72a9b2a26cabb89e085484f62010547542adcc32d05155564d4a538fb2d229a7"
+  },
+  "func testFrameInterpolationCadenceRebaselinesDiscontinuityAndPreservesDuplicateHistory(": {
+    "source": "iosapp/XBXRCTests/StreamingExecutionTests.swift",
+    "SHA256": "3b410b7c5845c54cf951a68c3d865af5537e040389121efe38960cec898d0b2a"
+  },
+  "func testInterpolationTraceSeparatesSourceHistoryCadenceAndWorkBudget(": {
+    "source": "iosapp/XBXRCTests/StreamingExecutionTests.swift",
+    "SHA256": "39598dc3d16fc39deddb02c8dcb91b2ac531aca4b2c2e06416e1b940a70e595c"
+  },
+  "func testInterpolationTimelineUsesDisplayPhaseAndRTPFor30And60(": {
+    "source": "iosapp/XBXRCTests/StreamingExecutionTests.swift",
+    "SHA256": "c342ba2c6833612074e1bdb253d5cdbd9a52a9618f7ebc5c8b9ba0433505e686"
+  },
+  "func testInterpolationTraceMeasuresOpticalFlowStagesAndSceneCut(": {
+    "source": "iosapp/XBXRCTests/StreamingExecutionTests.swift",
+    "SHA256": "0a02e2327609060904761b975423b7e1d70d641cbb2ef07433b065cc4bc2bb89"
+  },
+  "func testFrameInterpolationRejectsNewerCandidatesAndExpiredWork(": {
+    "source": "iosapp/XBXRCTests/StreamingExecutionTests.swift",
+    "SHA256": "fc1cd5677776f99b12f0003b69345e0832608a8fc05673abbaa4dc2cdadf5249"
+  }
+}

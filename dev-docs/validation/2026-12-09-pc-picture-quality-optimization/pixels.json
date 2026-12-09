@@ -1,0 +1,41 @@
+{
+  "pass": true,
+  "cases": [
+    {
+      "label": "period2",
+      "oldAmplitude": 3.2616071428571427,
+      "newAmplitude": 4.272321428571429
+    },
+    {
+      "label": "period4-weak",
+      "oldAmplitude": 0.6142857142857143,
+      "newAmplitude": 1
+    },
+    {
+      "label": "period4-edge",
+      "oldAmplitude": 3.6142857142857143,
+      "newAmplitude": 4.1848214285714285
+    }
+  ],
+  "banding": {
+    "before": 140,
+    "after": 110
+  },
+  "hardEdgeDelta": 1,
+  "maxNoiseDelta": 0,
+  "scaledPrecision": "float16",
+  "precision": {
+    "currentFloat": true,
+    "baselineFloat": false,
+    "fallbackFloat": false,
+    "currentMae": 0.000032791298710637624,
+    "baselineMae": 0.000398612284166702
+  },
+  "paths": [
+    "USM",
+    "CAS",
+    "scaled-sharpen-present",
+    "EASU-sharpen-deband",
+    "EASU-RGBA8-fallback"
+  ]
+}

@@ -1,0 +1,7 @@
+Command line invocation:
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild -project iosapp/XBXRC.xcodeproj -scheme XBXRC -configuration Debug -destination generic/platform=iOS -clonedSourcePackagesDirPath /private/tmp/xbxrc-ios-rife720-4q6t2unf/SourcePackages -derivedDataPath /private/tmp/xbxrc-ios-rife720-4q6t2unf/DerivedData -skipPackagePluginValidation -disableAutomaticPackageResolution CODE_SIGNING_ALLOWED=NO build
+  XBXRCWebRTC: /Users/guo.xu/Documents/code/games/xbxrc/iosapp/Packages/WebRTC @ local
+  swift-argument-parser: https://github.com/apple/swift-argument-parser.git @ 1.8.2
+  RifeMetal: https://github.com/cinemore/rife-metal.git @ 0.1.8
+/Users/guo.xu/Documents/code/games/xbxrc/iosapp/XBXRC/App/PCPageUITestFixtures.swift:298:47: warning: left side of nil coalescing operator '??' has non-optional type 'String', so the right side is never used
+** BUILD SUCCEEDED **

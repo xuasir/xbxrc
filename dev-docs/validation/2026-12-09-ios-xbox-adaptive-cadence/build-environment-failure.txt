@@ -1,0 +1,12 @@
+2026-12-09 15:23:00.839 xcodebuild[53755:1706241] Logging connecton invalid: <OS_xpc_error: <dictionary: 0x201ec2600> { count = 1, transaction: 0, voucher = 0x0, contents =
+[-[SimServiceContext initWithDeveloperDir:connectionType:error:]:504] WARN  : Unable to discover any Simulator runtimes. Developer Directory is /Applications/Xcode.app/Contents/Developer.
+[-[SimServiceContext initWithDeveloperDir:connectionType:error:]_block_invoke:561] ERROR : Could not get list of trusted mount directories: Error Domain=com.apple.CoreSimulator.SimError Code=409 "Cannot talk to the service used to manage runtime disk images (simdiskimaged) because its launchd job is not registered or was unloaded" UserInfo={NSLocalizedDescription=Cannot talk to the service used to manage runtime disk images (simdiskimaged) because its launchd job is not registered or was unloaded}
+[-[SimServiceContext sendRequest:reply:error:]:2152] ERROR : Unable to deliver request ({
+[-[SimServiceContext sendRequest:reply:error:]:2152] ERROR : Unable to deliver request ({
+xcodebuild: error: Could not resolve package dependencies:
+  <unknown>:0: error: error opening '/Users/guo.xu/.cache/clang/ModuleCache/Swift-18Y2CYADWFGX0.swiftmodule' for output: /Users/guo.xu/.cache/clang/ModuleCache: Operation not permitted
+<unknown>:0: error: unable to load standard library for target 'arm64-apple-macos14.0'
+<unknown>:0: error: cannot open file '/Users/guo.xu/Library/Caches/org.swift.swiftpm/manifests/ManifestLoading/webrtc.dia' for diagnostics emission (Operation not permitted)
+  <unknown>:0: error: error opening '/Users/guo.xu/.cache/clang/ModuleCache/Swift-18Y2CYADWFGX0.swiftmodule' for output: /Users/guo.xu/.cache/clang/ModuleCache: Operation not permitted
+<unknown>:0: error: unable to load standard library for target 'arm64-apple-macos14.0'
+<unknown>:0: error: cannot open file '/Users/guo.xu/Library/Caches/org.swift.swiftpm/manifests/ManifestLoading/webrtc.dia' for diagnostics emission (Operation not permitted)

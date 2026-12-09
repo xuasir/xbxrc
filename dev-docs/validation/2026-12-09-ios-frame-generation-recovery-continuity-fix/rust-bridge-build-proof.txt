@@ -1,0 +1,4 @@
+   Compiling xbox-streaming v0.1.0 (/Users/guo.xu/Documents/code/games/xbxrc/crates/xbox-streaming)
+   Compiling xbox-ios-bridge v0.1.0 (/Users/guo.xu/Documents/code/games/xbxrc/crates/xbox-ios-bridge)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 8.20s
+** TEST BUILD SUCCEEDED **

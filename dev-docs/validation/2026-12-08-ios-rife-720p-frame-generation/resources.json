@@ -1,0 +1,32 @@
+{
+  "upstreamVersion": "0.1.8",
+  "upstreamCommit": "ac6408022eb6bc1a53181f5b2716a9f5ded507c2",
+  "shaderTarget": "air64_v25-apple-ios16.0.0",
+  "resources": [
+    {
+      "path": "RifeMetal/README.md",
+      "bytes": 387,
+      "sha256": "34d75fa070e304ff7d98734ee7df1e036832a8e6f8aeb16d0213d96ed6e4b5b6"
+    },
+    {
+      "path": "RifeMetal/LICENSE.txt",
+      "bytes": 11277,
+      "sha256": "af36c0f04ed111f6b4b748101fa5e7f41b0dfad00826adcc6fa20dd8b790b7a2"
+    },
+    {
+      "path": "RifeMetal/THIRD-PARTY.md",
+      "bytes": 1838,
+      "sha256": "9de3d613919c2c15734601a3c73816b6a898adf6df221361cfe80865b907311d"
+    },
+    {
+      "path": "RifeMetal_RifeMetal.bundle/rife-v4.25.rmw",
+      "bytes": 11347088,
+      "sha256": "ef29a643a76a9202600458a23dddce16919337ef01743d0fbe817684ec990f74"
+    },
+    {
+      "path": "RifeMetal_RifeMetalCore.bundle/default.metallib",
+      "bytes": 68777,
+      "sha256": "a3bb02b58f573eb1dc2245ae61da25159d3119e2c391ad358544d42f9586bbd1"
+    }
+  ]
+}

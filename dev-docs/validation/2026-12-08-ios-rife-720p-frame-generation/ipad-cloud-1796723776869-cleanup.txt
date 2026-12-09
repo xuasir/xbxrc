@@ -1,0 +1,5 @@
+本轮临时清单：/private/tmp/xbxrc-ios-rife-trace-3i0mv31w
+分析进程：全部已结束，无活动 exec session。
+清理前临时文件内容字节：0；目录已清理，核验路径消失。
+保留：Downloads用户原始日志，仓库精简JSON统计、SHA-256、实测分析与跟踪文档。
+生产源码：本轮保持原内容，未运行App构建或重复测试。

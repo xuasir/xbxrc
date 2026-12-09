@@ -16,7 +16,10 @@ export class RenderWorkerFrameSource implements WebGLRenderFrameSource {
   private nextRequest = 0
   private lastSequence = 0
   private outcome: FramePortRequest['outcome'] = 'paused'
-  private readonly pending = new Map<number, (atMs: number, metadata?: ObservedVideoFrameMetadata) => void>()
+  // 稳态仅挂接单一渲染回调；单 slot 快路径消除每帧 Map 展开，多订阅者回退至 Map。
+  private singleId = 0
+  private singleCallback?: (atMs: number, metadata?: ObservedVideoFrameMetadata) => void
+  private extraPending?: Map<number, (atMs: number, metadata?: ObservedVideoFrameMetadata) => void>
   private frames = 0
   private acknowledgements = 0
   private rejectedFrames = 0
@@ -53,23 +56,53 @@ export class RenderWorkerFrameSource implements WebGLRenderFrameSource {
 
   requestRender(callback: (atMs: number, metadata?: ObservedVideoFrameMetadata) => void, _onFailure?: (reason: DecodedFrameFallback) => void): number {
     const id = ++this.nextRequest
-    this.pending.set(id, callback)
+    if (!this.singleCallback && (!this.extraPending || this.extraPending.size === 0)) {
+      this.singleId = id
+      this.singleCallback = callback
+      return id
+    }
+    this.extraPending ??= new Map()
+    this.extraPending.set(id, callback)
     return id
   }
 
-  cancel(id: number): void { this.pending.delete(id) }
-  frameHandled(outcome: 'submitted' | 'rateLimited' | 'failed'): void { this.outcome = outcome }
+  cancel(id: number): void {
+    if (id === this.singleId) {
+      this.singleId = 0
+      this.singleCallback = undefined
+      return
+    }
+    this.extraPending?.delete(id)
+  }
+
+  frameHandled(outcome: 'submitted' | 'rateLimited' | 'stale' | 'failed'): void { this.outcome = outcome }
 
   /** 探测也经过同一核心，原生帧身份持续使用作用域和读取序号。 */
   deliver(frame: VideoFrame, sequence: number, videoGeneration: number, delivery: DecodedFrameDelivery = { receivedAtMs: performance.now() }): void {
     const previous = this.frame
     this.frame = frame
-    this.metadata = { newFrame: true, localSequence: sequence, videoGeneration, trackingSource: 'decodedFrame', mediaTime: frame.timestamp / 1e6, ...delivery }
+    this.metadata = { newFrame: true, localSequence: sequence, videoGeneration, frameLinkEpoch: this.scope?.linkEpoch, trackingSource: 'decodedFrame', mediaTime: frame.timestamp / 1e6, ...delivery }
     previous?.close()
-    const requests = [...this.pending.entries()]
-    for (const [id] of requests)
-      this.pending.delete(id)
-    for (const [, callback] of requests)
+    const single = this.singleCallback
+    const extra = this.extraPending
+    if (!extra || extra.size === 0) {
+      if (single) {
+        this.singleId = 0
+        this.singleCallback = undefined
+        single(performance.now(), this.metadata)
+      }
+      return
+    }
+    const callbacks: Array<(atMs: number, metadata?: ObservedVideoFrameMetadata) => void> = []
+    if (single) {
+      this.singleId = 0
+      this.singleCallback = undefined
+      callbacks.push(single)
+    }
+    for (const callback of extra.values())
+      callbacks.push(callback)
+    extra.clear()
+    for (const callback of callbacks)
       callback(performance.now(), this.metadata)
   }
 
@@ -171,7 +204,9 @@ export class RenderWorkerFrameSource implements WebGLRenderFrameSource {
 
   dispose(): void {
     this.pause()
-    this.pending.clear()
+    this.singleId = 0
+    this.singleCallback = undefined
+    this.extraPending?.clear()
     this.observer.dispose()
   }
 }

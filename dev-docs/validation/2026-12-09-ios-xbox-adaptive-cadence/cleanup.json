@@ -1,0 +1,24 @@
+{
+  "status": "cleaned",
+  "checkedProcessesEnded": true,
+  "completionEvidence": "构建/测试均使用subprocess.run等待终止，退出摘要已生成并收取exec session完成结果；当前任务命令会话为空。沙箱限制ps查询，清理依据本轮进程终止结果。",
+  "pathsRemoved": [
+    "/private/tmp/xbxrc-ios-adaptive-cadence-pwm6y_lr",
+    "/private/var/folders/py/9rf6bdds68140y9lkrhkz__40000gn/T/ResultBundle_2026-09-12_15-23-0001.xcresult"
+  ],
+  "allocatedBytesBeforeCleanup": {
+    "/private/tmp/xbxrc-ios-adaptive-cadence-pwm6y_lr": 1002131456,
+    "/private/var/folders/py/9rf6bdds68140y9lkrhkz__40000gn/T/ResultBundle_2026-09-12_15-23-0001.xcresult": 28672
+  },
+  "allocatedMiBRemoved": 955.73,
+  "diskFreeBytesBefore": 35676160000,
+  "diskFreeBytesAfter": 36659200000,
+  "observedDiskFreeDeltaMiB": 937.5,
+  "preserved": [
+    "用户原始日志",
+    "仓库最终诊断及工程证据",
+    "共享WebRTC SDK与Xcode缓存",
+    "仓库target/ios构建缓存"
+  ],
+  "verification": "目标路径均不存在；已核对磁盘可用空间。"
+}

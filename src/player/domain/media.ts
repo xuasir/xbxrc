@@ -100,8 +100,25 @@ export interface DecodedFrameSupplyObservation {
   timing: Record<'readWait' | 'pendingWait' | 'transfer' | 'consume' | 'receiveInterval' | 'ackRoundTrip' | 'ackDelivery', LatencySummary>
 }
 
+export interface RendererExecutionPlanObservation {
+  programKey: string
+  passes: 1 | 2
+  uploadStrategy: 'texImage2D'
+  videoImportY?: 'upload' | 'sample'
+  cachedPrograms: number
+  programCompilations: number
+  intermediateTarget: {
+    precision: 'none' | 'float16' | 'unorm8'
+    width: number
+    height: number
+    allocatedBytes: number
+  }
+}
+
 export interface RendererGpuTiming {
   source: 'EXT_disjoint_timer_query_webgl2'
+  scope?: 'glCommandRange'
+  stage?: 'full' | 'drawOnly'
   state: 'unavailable' | 'ready' | 'pending' | 'disjoint' | 'failed'
   sampledAtMs?: number
   disjointCount: number
@@ -115,7 +132,7 @@ export interface RendererGpuTiming {
     timeouts: number
     insertionCpuMaxMs?: number
     failureReason?: 'driver' | 'overBudget'
-    latest?: { submittedAtMs: number, insertedAtMs?: number, observedAtMs: number, lowerBoundMs: number, upperBoundMs: number, polls: number }
+    latest?: { submittedAtMs: number, insertedAtMs?: number, observedAtMs: number, lowerBoundMs: number, upperBoundMs?: number, polls: number, generation?: number, sampleId?: number, submission?: number, videoGeneration?: number, frameSequence?: number, requestedAtMs?: number, insertionDispatchMs?: number, pollDispatchMaxMs?: number, outcome?: 'completed' | 'timeout' }
     upperBound: LatencySummary
   }
 }
@@ -338,6 +355,9 @@ export interface AudioPlaybackObservation {
 
 export interface RendererRuntimeConfig {
   enabled: boolean
+  /** 内部单变量候选；设备定标前默认沿上传翻转与既有准入。 */
+  renderVideoImportY?: 'upload' | 'sample'
+  renderAdmission?: 'baseline' | 'gpu-pressure'
   /** 内部执行域覆盖；auto 在真实 Worker 能力探测成功后使用直接帧链。 */
   renderExecution?: 'auto' | 'main' | 'worker'
   /** 已提交管线持有的回退原因，供普通指标栏显示。 */
@@ -449,6 +469,9 @@ export interface BrowserPlaybackStats {
   rendererFirstUpload?: import('../infra/render/render-observation').RendererFirstUploadObservation
   rendererBurstDropCount?: number
   rendererGpuTiming?: RendererGpuTiming
+  rendererPlan?: RendererExecutionPlanObservation
+  rendererAdmission?: import('../infra/render/render-admission').RenderAdmissionObservation
+  processingDelayMs?: number
   renderActualOutputWidth?: number
   renderActualOutputHeight?: number
   renderActualMode?: 'upscale' | 'passthrough'

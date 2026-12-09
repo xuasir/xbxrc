@@ -475,7 +475,7 @@ describe('decoded-frame supply', () => {
     const worker = h.worker()
     const first = h.frame(0)
     worker.emit({ type: 'frame', frame: first, timing: workerTiming({ lastAckRoundTripMs: 18, lastAckDeliveryMs: 3 }) })
-    expect(received).toHaveBeenCalledWith(first, { receivedAtMs: 100, readFinishedAtEpochMs: 100091, clockUncertaintyMs: 2 })
+    expect(received).toHaveBeenCalledWith(first, expect.objectContaining({ receivedAtMs: 100, readFinishedAtEpochMs: 100091, clockUncertaintyMs: 2, deliveryBudgetMs: 50, readerGeneration: expect.any(Number) }))
     expect(worker.postMessage).toHaveBeenLastCalledWith({ type: 'ack', sequence: 1, acknowledgedAtEpochMs: 100102, acknowledgedAtWorkerEpochMs: 100102, clockUncertaintyMs: 2 })
     atMs = 116
     worker.emit({ type: 'frame', frame: h.frame(0), timing: workerTiming({ sequence: 2, readCount: 3, sentCount: 2, overwriteCount: 1, ackCount: 1 }) })
@@ -605,7 +605,7 @@ describe('decoded-frame supply', () => {
     const reader = new DecodedVideoFrameReader(h.video, received)
     const worker = h.worker()
     worker.emit({ type: 'frame', frame: h.frame(0), timing: workerTiming({ readStartedAtEpochMs: 100580, readFinishedAtEpochMs: 100602, sentAtEpochMs: 100601 }) })
-    expect(received.mock.calls[0]![1]).toEqual({ receivedAtMs: 100, readFinishedAtEpochMs: 100102, clockUncertaintyMs: 2 })
+    expect(received.mock.calls[0]![1]).toMatchObject({ receivedAtMs: 100, readFinishedAtEpochMs: 100102, clockUncertaintyMs: 2, deliveryBudgetMs: 50, readerGeneration: expect.any(Number) })
     expect(reader.snapshot()).toMatchObject({ invalidClockCount: 0, adjustedClockCount: 2, timing: { pendingWait: { p95Ms: 0 }, transfer: { p95Ms: 0 } } })
     expect(worker.postMessage).toHaveBeenLastCalledWith({ type: 'ack', sequence: 1, acknowledgedAtEpochMs: 100100, acknowledgedAtWorkerEpochMs: 100600, clockUncertaintyMs: 2 })
     for (const [sequence, finished] of [[2, 100549], [3, 100547]])

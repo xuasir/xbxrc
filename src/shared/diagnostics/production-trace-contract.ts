@@ -9,6 +9,9 @@ export const productionTraceEvents = contract.events
 function safeString(key: string, value: string): string | undefined {
   if (enums.has(value))
     return value
+  // program key 由固定执行计划语法生成，保留专用化和采样映射事实。
+  if (key === 'key' && /^(?:easu(?::sampleY)?\+)?main:(?:none|usm(?::(?:1to1|scaled))?|cas):deb[01]:col[01](?::sampleY)?(?:\+present:deb[01]:col[01](?::sampleY)?)?$/.test(value))
+    return value
   if (['sampleId', 'firstSampleId', 'lastSampleId', 'episodeId', 'operationId', 'target', 'payloadType', 'selectedPayloadType', 'packetizationMode'].includes(key) && /^[\d:-]{1,64}$/.test(value))
     return value
   if (['profileLevelId', 'selectedProfileLevelId'].includes(key) && /^[a-f\d]{6}$/i.test(value))

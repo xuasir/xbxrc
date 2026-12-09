@@ -1,0 +1,31 @@
+{
+  "status": "engineering_pass_device_validation_pending",
+  "logicTests": 7,
+  "logicFailures": 0,
+  "syntheticBatchAdmission": {
+    "fps30": {
+      "oldCold": 0,
+      "oldWarm": 0,
+      "new": 298,
+      "observations": 300
+    },
+    "fps60": {
+      "new": 298,
+      "observations": 300
+    }
+  },
+  "deviceBuildExit": 0,
+  "deviceBuildResult": "TEST BUILD SUCCEEDED",
+  "deviceTestsExecuted": false,
+  "rawTraceReplay": false,
+  "remainingValidation": [
+    "真机动态码率及尺寸切换",
+    "实际原帧/生成帧供给与准时呈现",
+    "约+16ms共同呈现目标偏差定标",
+    "网络/恢复链/media supply/steady supply/submit-to-present长尾及帧供给delta"
+  ],
+  "deviceBuildDurationSeconds": 13.638,
+  "finalDeviceBuildSummary": "ios-build-verified-summary.json",
+  "budgetSampleExpiryMs": 1000,
+  "probeProductionEquality": "PASS"
+}

@@ -1,4 +1,4 @@
-import type { DecodedFrameClockObservation, DecodedFrameSupplyObservation, RendererGpuTiming } from '../../domain/media'
+import type { DecodedFrameClockObservation, DecodedFrameSupplyObservation, RendererExecutionPlanObservation, RendererGpuTiming } from '../../domain/media'
 import type { DecodedFrameFallback, DecodedFrameMode } from './decoded-video-frame-reader'
 import type { FrameLinkScope, RenderWorkerSnapshot } from './render-worker-protocol'
 import type { ObservedVideoFrameMetadata } from './video-frame-source'
@@ -44,6 +44,8 @@ export interface RendererResources {
   preparation?: RendererPreparationObservation
   timing?: ReturnType<RenderObservation['snapshot']>['timing']
   gpuTiming?: RendererGpuTiming
+  plan?: RendererExecutionPlanObservation
+  admission?: import('./render-admission').RenderAdmissionObservation
   execution?: RenderExecutionObservation
 }
 

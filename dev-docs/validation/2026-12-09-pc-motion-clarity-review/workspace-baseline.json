@@ -1,0 +1,52 @@
+{
+  "trackedDirty": [
+    {
+      "path": "docs/project-task.md",
+      "sha256": "af59e0718240745d4feae483a6f69829297097ffc9ec162ea122398bfac4d769"
+    },
+    {
+      "path": "iosapp/XBXRC.xcodeproj/project.pbxproj",
+      "sha256": "b0502e6f3ec2ed0da750da1b17ba4b33c86129c70d306be7807854182005b414"
+    },
+    {
+      "path": "iosapp/XBXRC/Features/Settings/MobileSettingsControls.swift",
+      "sha256": "77a25420e36affb65a1db03da7871e7e8fdb7ec5048c6ed05f068c959e9d4cca"
+    },
+    {
+      "path": "iosapp/XBXRC/Features/Settings/MobileSettingsModels.swift",
+      "sha256": "edb4ca10a6ea33b6e4db9ed233ddf09bfbb628a781a55ded26c0444f80eebe40"
+    },
+    {
+      "path": "iosapp/XBXRC/Platform/Streaming/StreamingDiagnosticsModel.swift",
+      "sha256": "f8e8f1e04a97fde31a3041a31d8c1325cd9d414613423729681cfd1a29e664dc"
+    },
+    {
+      "path": "iosapp/XBXRC/Platform/Streaming/StreamingFrameInterpolationTrace.swift",
+      "sha256": "7293e4b6b82cf9e763ad7cd676db7abbca1c653d23950f388ee12b1a8672cc3c"
+    },
+    {
+      "path": "iosapp/XBXRC/Platform/Streaming/StreamingFrameInterpolator.swift",
+      "sha256": "cf270c6cfe7be47760407e27541223e4591daf27c087105608c0602b3ad2af02"
+    },
+    {
+      "path": "iosapp/XBXRC/Platform/Streaming/StreamingMetalRenderer.swift",
+      "sha256": "4688d6180fa0d39e3af111e2c91c1d9724284f95e26dfd2761588aad8c5fda64"
+    },
+    {
+      "path": "iosapp/XBXRC/Platform/Streaming/StreamingRenderWorker.swift",
+      "sha256": "bdfe2946341c3924ab9d7b0489bd7f651b515e8e88dca555f54b2626a46f6608"
+    },
+    {
+      "path": "iosapp/XBXRC/Resources/Localizable.xcstrings",
+      "sha256": "f3830816c5e043b8301c62b01b961535a050fc41928bde0279a4dd7e14f1ef35"
+    },
+    {
+      "path": "iosapp/XBXRC/Shaders/Streaming.metal",
+      "sha256": "c9d1ca02db744657aeade1b90a646d0eca903d72fe746914481cbafd90260259"
+    },
+    {
+      "path": "iosapp/XBXRCTests/StreamingExecutionTests.swift",
+      "sha256": "797a805c0347e10a92b11637ea30af62dd2ef1595b508165d1d39f9cf89f3422"
+    }
+  ]
+}

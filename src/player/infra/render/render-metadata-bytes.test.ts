@@ -39,4 +39,24 @@ describe('render metadata byte fidelity', () => {
     }
     expect(actual).toBe(expected)
   })
+
+  it('matches JSON UTF-16 for deep nested snapshots and arrays without falling back early', () => {
+    const snapshotReply = {
+      type: 'snapshot',
+      snapshot: {
+        scope: { surfaceGeneration: 1, videoGeneration: 2, readerGeneration: 3, linkEpoch: 4 },
+        renderEpoch: 1,
+        observedAtEpochMs: 1796000000123.5,
+        resources: {
+          gpuObjects: 4,
+          plan: { programKey: 'main:usm:1to1:deb1:col0', passes: 1, uploadStrategy: 'texImage2D', cachedPrograms: 1, programCompilations: 1, intermediateTarget: { precision: 'none', width: 0, height: 0, allocatedBytes: 0 } },
+          decodedFrameSupply: {
+            timestampOrder: { checked: 100, duplicates: 0, regressions: 1, lastRegression: [10, 200, 100] },
+            diagnostics: { count: 1, samples: [{ sequence: 1, reasons: ['readWait', 'transfer'], times: [1, 2, undefined, Number.NaN] }] },
+          },
+        },
+      },
+    }
+    expect(renderMetadataBytes(snapshotReply)).toBe(oracle(snapshotReply))
+  })
 })

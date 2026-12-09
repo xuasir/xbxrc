@@ -1,0 +1,17 @@
+iOS Metal 4 原生 MetalFX 编译资格，2026-12-08
+Xcode 27.2 / iPhoneOS 27.2 SDK / arm64 / deployment target iOS 26.0
+scheme XBXRC / Debug / generic/platform=iOS / CODE_SIGNING_ALLOWED=NO
+build-for-testing：应用、XBXRCTests、XBXRCUITests 编译；设备 XCTest 执行留待真机。
+
+初始接线: ** TEST BUILD SUCCEEDED ** (device-build.log)
+  warning: 'init(frame:)' was deprecated in iOS 26.0: Use init(windowScene:) instead. [#DeprecatedDeclaration]
+  warning: 'selected' mutated after capture by sendable closure
+  warning: Metadata extraction skipped, no AppIntents.framework dependency found
+  warning: left side of nil coalescing operator '??' has non-optional type 'String', so the right side is never used
+  warning: weak variable 'releasedWriter' was never mutated; consider changing to 'let' constant [#VariableNeverMutated::WeakMutability]
+粗层半像素与失败历史退役修复: ** TEST BUILD SUCCEEDED ** (final-device-build.log)
+  warning: Metadata extraction skipped, no AppIntents.framework dependency found
+最后的 RIFE 独立能力准入修复: ** TEST BUILD SUCCEEDED ** (backend-gate-build.log)
+  warning: Metadata extraction skipped, no AppIntents.framework dependency found
+
+最后复验针对新增的后端能力门禁修复；通过后结束构建验证。

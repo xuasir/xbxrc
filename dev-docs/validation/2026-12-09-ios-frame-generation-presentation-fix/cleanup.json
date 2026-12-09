@@ -1,0 +1,20 @@
+{
+  "result": "PASS",
+  "removedPaths": [
+    "/private/tmp/xbxrc-ios-presentation-fix-rbdo4be6"
+  ],
+  "itemsRemaining": 0,
+  "logicalBytesRemoved": 919876878,
+  "allocatedBytesRemoved": 938295296,
+  "allocatedMiBRemoved": 894.83,
+  "diskFreeGiBAfter": 30.59,
+  "diskFreeChangeBytes": 942080000,
+  "retained": [
+    "必要探针和测试摘要",
+    "设备构建摘要及编译诊断",
+    "源码/探针指纹、RFC、报告",
+    "用户原始日志",
+    "共享Xcode/Cargo依赖缓存及其他任务临时目录"
+  ],
+  "processesFinishedBeforeRemoval": true
+}

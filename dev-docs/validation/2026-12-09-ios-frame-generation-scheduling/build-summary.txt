@@ -1,0 +1,20 @@
+Xcode27.2 / iPhoneOS27.2 / target iOS26 / generic iOS arm64 / Debug / CODE_SIGNING_ALLOWED=NO
+应用 + XBXRCTests + XBXRCUITests build-for-testing；真机 XCTest 执行待验。
+
+device-build-authorized.log
+/Users/guo.xu/Documents/code/games/xbxrc/iosapp/XBXRC/App/PCPageUITestFixtures.swift:298:47: warning: left side of nil coalescing operator '??' has non-optional type 'String', so the right side is never used
+/Users/guo.xu/Documents/code/games/xbxrc/iosapp/XBXRCTests/SettingsAndPersistenceTests.swift:948:18: warning: weak variable 'releasedWriter' was never mutated; consider changing to 'let' constant [#VariableNeverMutated::WeakMutability]
+/Users/guo.xu/Documents/code/games/xbxrc/iosapp/XBXRCTests/SettingsAndPersistenceTests.swift:139:18: warning: 'selected' mutated after capture by sendable closure
+/Users/guo.xu/Documents/code/games/xbxrc/iosapp/XBXRCTests/SettingsAndPersistenceTests.swift:230:18: warning: 'selected' mutated after capture by sendable closure
+/Users/guo.xu/Documents/code/games/xbxrc/iosapp/XBXRCTests/TouchLayoutCustomizationTests.swift:338:22: warning: 'init(frame:)' was deprecated in iOS 26.0: Use init(windowScene:) instead. [#DeprecatedDeclaration]
+2026-12-09 10:39:02.576 appintentsmetadataprocessor[52285:1157505] warning: Metadata extraction skipped, no AppIntents.framework dependency found
+2026-12-09 10:39:02.929 appintentsmetadataprocessor[52290:1157532] warning: Metadata extraction skipped, no AppIntents.framework dependency found
+2026-12-09 10:39:03.323 appintentsmetadataprocessor[52297:1157562] warning: Metadata extraction skipped, no AppIntents.framework dependency found
+** TEST BUILD SUCCEEDED **
+
+final-device-build.log
+2026-12-09 10:45:34.921 appintentsmetadataprocessor[52662:1165881] warning: Metadata extraction skipped, no AppIntents.framework dependency found
+2026-12-09 10:45:36.072 appintentsmetadataprocessor[52668:1165923] warning: Metadata extraction skipped, no AppIntents.framework dependency found
+** TEST BUILD SUCCEEDED **
+
+最后 native 生产者状态汇合修正：主机 Swift 6 编译通过，GPU 编码与运动算法沿已通过的冒烟路径。

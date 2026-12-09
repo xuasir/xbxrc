@@ -73,6 +73,7 @@ struct Pending {
     acknowledged_at: Option<u64>,
     acknowledged_epoch: Option<u64>,
     healthy_since: Option<u64>,
+    observed_fresh_frame: bool,
 }
 
 #[derive(Debug, Clone, Default)]
@@ -214,6 +215,7 @@ impl DisplayRecoveryState {
                     && display.last_frame_id != pending.frame_id
                     && finite_time(display.last_displayed_at_ms).is_some_and(|n| n >= ack as f64);
                 if supplied && fresh_frame && age.is_some_and(|n| n < 250) {
+                    pending.observed_fresh_frame = true;
                     pending.healthy_since = Some(pending.healthy_since.unwrap_or_else(|| {
                         finite_time(display.first_displayed_at_ms)
                             .filter(|n| *n >= ack as f64)
@@ -226,16 +228,34 @@ impl DisplayRecoveryState {
                 let improved = pending
                     .healthy_since
                     .is_some_and(|since| at.saturating_sub(since) >= SOFT_WINDOW_MS - 1);
-                if improved || at.saturating_sub(ack) >= SOFT_WINDOW_MS + 1_000 {
+                let elapsed = at.saturating_sub(ack);
+                let observation_window = SOFT_WINDOW_MS + 1_000;
+                // 新代际已经上屏时，给连续改善留出有界窗口；供给中断交还媒体监督。
+                let stabilization_window = observation_window
+                    + if pending.observed_fresh_frame {
+                        SOFT_WINDOW_MS
+                    } else {
+                        0
+                    };
+                if improved {
                     self.pending = None;
                     decision.active = false;
-                    decision.reason = if improved {
-                        "displayRecovered"
-                    } else {
-                        "displayRecoveryFailed"
-                    }
-                    .into();
-                    decision.effect = Some(if improved { "improved" } else { "degraded" }.into());
+                    decision.reason = "displayRecovered".into();
+                    decision.effect = Some("improved".into());
+                } else if !supplied && elapsed >= observation_window {
+                    self.pending = None;
+                    decision.active = false;
+                    decision.reason = "displayRecoverySupplyInterrupted".into();
+                    decision.effect = Some("superseded".into());
+                } else if elapsed >= stabilization_window {
+                    self.pending = None;
+                    decision.active = false;
+                    decision.reason = "displayRecoveryFailed".into();
+                    decision.effect = Some("degraded".into());
+                } else if !supplied {
+                    decision.reason = "displayRecoveryAwaitingSupply".into();
+                } else if pending.observed_fresh_frame {
+                    decision.reason = "displayRecoveryStabilizing".into();
                 }
             } else if sample.now_ms.saturating_sub(pending.action.observed_at_ms) >= 1_500 {
                 self.pending = None;
@@ -303,6 +323,7 @@ impl DisplayRecoveryState {
                 acknowledged_at: None,
                 acknowledged_epoch: None,
                 healthy_since: None,
+                observed_fresh_frame: false,
             });
             self.budget_used = true;
             decision.eligible = true;

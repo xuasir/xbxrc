@@ -62,7 +62,9 @@ struct MobilePictureSettingsView: View {
                 AppSettingsToggle("超分辨率", isOn: $picture.superResolution)
                     .disabled(!supportsSuperResolution)
                     .appSettingsHint(
-                        supportsSuperResolution ? "放大时增强清晰度" : "当前设备使用标准画面缩放。",
+                        supportsSuperResolution
+                            ? "放大画面时使用 MetalFX 增强清晰度，可与帧生成、锐化和去色带同时开启。"
+                            : "当前设备使用标准画面缩放。",
                         identifier: "picture-enhancement")
                 AppSettingsToggle("去色带", isOn: $picture.debanding)
                     .appSettingsHint("减轻暗部与渐变中的色阶条带。", identifier: "picture-debanding")
@@ -70,9 +72,22 @@ struct MobilePictureSettingsView: View {
                     .disabled(!supportsFrameInterpolation)
                     .appSettingsHint(
                         supportsFrameInterpolation
-                            ? "为稳定的约 30 FPS 串流补帧，可能增加显示延迟。"
+                            ? "支持 720p / 1080p / 1440p 原帧与 30→60 / 60→120 FPS 轻量光流插帧，高分原帧与较低分中间帧可共存。"
                             : "当前设备使用串流原帧率。",
                         identifier: "picture-frame-interpolation")
+                if picture.frameInterpolation {
+                    AppSettingsPicker(
+                        "中间帧分辨率", selection: $picture.frameInterpolationResolution,
+                        selectedTitle: picture.frameInterpolationResolution.title
+                    ) {
+                        ForEach(MobileFrameInterpolationResolution.allCases) { option in
+                            Text(LocalizedStringKey(option.title)).tag(option)
+                        }
+                    }
+                    .appSettingsHint(
+                        "仅控制中间帧计算分辨率，自动不超过串流原分辨率；60→120 FPS 推荐使用 720p 或 540p。",
+                        identifier: "picture-frame-interpolation-resolution")
+                }
                 AppSettingsPicker(
                     "锐化", selection: $picture.sharpness,
                     selectedTitle: picture.sharpness == 0

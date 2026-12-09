@@ -1,0 +1,211 @@
+{
+  "pass": true,
+  "date": "2026-12-09",
+  "qualification": "定向逻辑/生命周期测试及ANGLE SwiftShader实际像素；Windows硬件GPU成本、真实视频运动观感和物理上屏待实机。",
+  "taskStatus": "Validation Pending",
+  "validation": {
+    "unitFiles": 5,
+    "unitTests": 150,
+    "unitRuns": 1,
+    "actualWebglPixelRuns": 1,
+    "pixelPass": true,
+    "lintRuns": 1,
+    "lintExitCode": 0,
+    "typecheckRuns": 1,
+    "typecheckExitCode": 0,
+    "gitDiffCheckExitCode": 0
+  },
+  "sourceHashes": [
+    {
+      "path": "src/player/infra/render/debanding-shader.ts",
+      "sha256": "63bbac772a751d6502172af975575602bd415ff4832fdb25bcd54636d1389546"
+    },
+    {
+      "path": "src/player/infra/render/webgl-color-target.ts",
+      "sha256": "e1bcd285eb41141988de4c99fc94c45243481991a6c9aee5d01c75508b129a05"
+    },
+    {
+      "path": "src/player/infra/render/webgl-color-target.test.ts",
+      "sha256": "729aef1dc0ff0e673268fc354c3bf781269230541e572b44fab5c89ba7992810"
+    },
+    {
+      "path": "src/player/infra/render/sharpening-math.ts",
+      "sha256": "da459c2bbbf54bfb5cbe0d92c19b343ca9bce4379b20286da377e6856ac7c4fe"
+    },
+    {
+      "path": "src/player/infra/render/sharpening-math.test.ts",
+      "sha256": "f7173e8083d436c5283b6f7b00c7e78ae4295d68db0907d1c10470a319cb886f"
+    },
+    {
+      "path": "src/player/infra/render/sharpening-tuning.ts",
+      "sha256": "387596abf60861af2899cf8dc6e42eec02b49e61118a3600fc768802bdfcdb1b"
+    },
+    {
+      "path": "src/player/infra/render/fsr1-reconstruction-pass.ts",
+      "sha256": "db8131fd35e2a6e1446482310a5b98af869faa2ea3c4a484a9ad655f18bb0014"
+    },
+    {
+      "path": "src/player/infra/render/webgl-frame-processor.ts",
+      "sha256": "7054e81cd2b499a33f39c29fe37ee4380f27f8d47383354874345d18160c861d"
+    }
+  ],
+  "protectedWorkspace": [
+    {
+      "path": "docs/reports/2026-12-08-pc-flicker-root-investigation.md",
+      "sha256": "708805332a33cbd050e1879cefe1065bb1a729974df86afbcbfb3b00812a9363",
+      "preserved": true
+    },
+    {
+      "path": "iosapp/XBXRC.xcodeproj/project.pbxproj",
+      "sha256": "b0502e6f3ec2ed0da750da1b17ba4b33c86129c70d306be7807854182005b414",
+      "preserved": true
+    },
+    {
+      "path": "iosapp/XBXRC/Features/Settings/MobileSettingsControls.swift",
+      "sha256": "77a25420e36affb65a1db03da7871e7e8fdb7ec5048c6ed05f068c959e9d4cca",
+      "preserved": true
+    },
+    {
+      "path": "iosapp/XBXRC/Features/Settings/MobileSettingsModels.swift",
+      "sha256": "edb4ca10a6ea33b6e4db9ed233ddf09bfbb628a781a55ded26c0444f80eebe40",
+      "preserved": true
+    },
+    {
+      "path": "iosapp/XBXRC/Platform/Streaming/StreamingDiagnosticsModel.swift",
+      "sha256": "f8e8f1e04a97fde31a3041a31d8c1325cd9d414613423729681cfd1a29e664dc",
+      "preserved": true
+    },
+    {
+      "path": "iosapp/XBXRC/Platform/Streaming/StreamingFrameInterpolationTrace.swift",
+      "sha256": "7293e4b6b82cf9e763ad7cd676db7abbca1c653d23950f388ee12b1a8672cc3c",
+      "preserved": true
+    },
+    {
+      "path": "iosapp/XBXRC/Platform/Streaming/StreamingFrameInterpolator.swift",
+      "sha256": "cf270c6cfe7be47760407e27541223e4591daf27c087105608c0602b3ad2af02",
+      "preserved": true
+    },
+    {
+      "path": "iosapp/XBXRC/Platform/Streaming/StreamingMetalRenderer.swift",
+      "sha256": "4688d6180fa0d39e3af111e2c91c1d9724284f95e26dfd2761588aad8c5fda64",
+      "preserved": true
+    },
+    {
+      "path": "iosapp/XBXRC/Platform/Streaming/StreamingRenderWorker.swift",
+      "sha256": "bdfe2946341c3924ab9d7b0489bd7f651b515e8e88dca555f54b2626a46f6608",
+      "preserved": true
+    },
+    {
+      "path": "iosapp/XBXRC/Resources/Localizable.xcstrings",
+      "sha256": "f3830816c5e043b8301c62b01b961535a050fc41928bde0279a4dd7e14f1ef35",
+      "preserved": true
+    },
+    {
+      "path": "iosapp/XBXRC/Shaders/Streaming.metal",
+      "sha256": "c9d1ca02db744657aeade1b90a646d0eca903d72fe746914481cbafd90260259",
+      "preserved": true
+    },
+    {
+      "path": "iosapp/XBXRCTests/StreamingExecutionTests.swift",
+      "sha256": "797a805c0347e10a92b11637ea30af62dd2ef1595b508165d1d39f9cf89f3422",
+      "preserved": true
+    }
+  ],
+  "links": [
+    {
+      "from": "docs/reports/2026-12-09-pc-picture-quality-optimization.md",
+      "target": "../isu/2026-12-09-pc-motion-clarity-review.md",
+      "exists": true
+    },
+    {
+      "from": "docs/reports/2026-12-09-pc-picture-quality-optimization.md",
+      "target": "../../src/player/infra/render/debanding-shader.ts",
+      "exists": true
+    },
+    {
+      "from": "docs/reports/2026-12-09-pc-picture-quality-optimization.md",
+      "target": "../../src/player/infra/render/webgl-frame-processor.ts",
+      "exists": true
+    },
+    {
+      "from": "docs/reports/2026-12-09-pc-picture-quality-optimization.md",
+      "target": "../../src/player/infra/render/sharpening-tuning.ts",
+      "exists": true
+    },
+    {
+      "from": "docs/reports/2026-12-09-pc-picture-quality-optimization.md",
+      "target": "../../src/player/infra/render/webgl-color-target.ts",
+      "exists": true
+    },
+    {
+      "from": "docs/reports/2026-12-09-pc-picture-quality-optimization.md",
+      "target": "../../src/player/infra/render/fsr1-reconstruction-pass.ts",
+      "exists": true
+    },
+    {
+      "from": "docs/reports/2026-12-09-pc-picture-quality-optimization.md",
+      "target": "../../dev-docs/validation/2026-12-09-pc-picture-quality-optimization/pixels.json",
+      "exists": true
+    },
+    {
+      "from": "docs/reports/2026-12-09-pc-picture-quality-optimization.md",
+      "target": "../../dev-docs/validation/2026-12-09-pc-picture-quality-optimization/README.md",
+      "exists": true
+    },
+    {
+      "from": "dev-docs/validation/2026-12-09-pc-picture-quality-optimization/README.md",
+      "target": "../../../docs/reports/2026-12-09-pc-picture-quality-optimization.md",
+      "exists": true
+    },
+    {
+      "from": "dev-docs/validation/2026-12-09-pc-picture-quality-optimization/README.md",
+      "target": "pixels.json",
+      "exists": true
+    },
+    {
+      "from": "dev-docs/validation/2026-12-09-pc-picture-quality-optimization/README.md",
+      "target": "unit-tests.txt",
+      "exists": true
+    },
+    {
+      "from": "dev-docs/validation/2026-12-09-pc-picture-quality-optimization/README.md",
+      "target": "lint.txt",
+      "exists": true
+    },
+    {
+      "from": "dev-docs/validation/2026-12-09-pc-picture-quality-optimization/README.md",
+      "target": "typecheck.txt",
+      "exists": true
+    }
+  ],
+  "cleanup": {
+    "createdTemporaryPaths": [
+      "/private/tmp/xbxrc-pc-picture-quality-awa_2o2g"
+    ],
+    "processConfirmation": {
+      "method": "执行会话退出结果及像素driver显式await Chromium child exit",
+      "completedSessions": [
+        5600,
+        74026,
+        1533,
+        83560
+      ],
+      "chromiumChildExitCode": 0,
+      "processListAttempt": "沙箱拒绝ps；依据已收集的执行会话和子进程退出结果完成确认"
+    },
+    "removed": true,
+    "removedAllocatedBytes": 15773696,
+    "removedMiB": 15.04,
+    "availableDiskGiBBefore": 40.44,
+    "availableDiskGiBAfter": 40.44,
+    "retained": [
+      "报告与任务记录",
+      "pixels.json",
+      "unit-tests.txt",
+      "lint.txt",
+      "typecheck.txt",
+      "README.md",
+      "checks.json"
+    ]
+  }
+}

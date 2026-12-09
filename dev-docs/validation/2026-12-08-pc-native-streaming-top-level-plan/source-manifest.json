@@ -1,0 +1,123 @@
+{
+  "date": "2026-12-08",
+  "current_branch": "release/test",
+  "current_head": "005cbfb2c9e74e4fdcc9390c5c0890c0288adc74",
+  "historical_rust_head": "4b250f171155b80bb95619764b5e4aeee0cf81b0",
+  "files": [
+    {
+      "path": "dev-docs/gamepad-navigation.md",
+      "sha256": "56f37312d887313b29f50f2d0e6a84145696015ae92a483d82639e77560d0d5b"
+    },
+    {
+      "path": "dev-docs/rust-mod-organization.md",
+      "sha256": "d1d0119094c6206d5a41aad711cbf4ff3a2f23b44b7d983285f029100a7e6703"
+    },
+    {
+      "path": "docs/isu/2026-10-29-browser-policy-stability-and-native-quality.md",
+      "sha256": "e0a3b04788a0e9cb7f86238303431138a5fe7dd35af12dba7fdec990d04f80ed"
+    },
+    {
+      "path": "docs/isu/2026-12-08-ios-frame-generation-options.md",
+      "sha256": "d7d0472d2f2b0ab4cbaba2971ad5c1c496464143a86b2113b49fcdddf58d073b"
+    },
+    {
+      "path": "docs/isu/2026-12-08-pc-sdl-libwebrtc-native-rendering.md",
+      "sha256": "c2701734fd6c28115660f061cc6c80e094ea3a95ba6a6be38ad5ee4bb1e07762"
+    },
+    {
+      "path": "docs/reports/2026-11-09-browser-decoded-frame-supply.md",
+      "sha256": "66ae626155ff28172c3b579330da3d78e25d640024df8b1aa2c95eb76e2e631c"
+    },
+    {
+      "path": "docs/reports/2026-11-10-browser-frame-freshness-clock-and-diagnostics.md",
+      "sha256": "e2c8fa942b20bc3c5933b99b4294a1e06b2bac9a6e3a9f5a5ddaeb437b6b410c"
+    },
+    {
+      "path": "docs/reports/2026-12-07-browser-frame-deadlines.md",
+      "sha256": "255c22f16b7cec555249a388e233b2b9958f3f50b9dfeefade53b276e7c24df9"
+    },
+    {
+      "path": "docs/reports/2026-12-07-livetime-feedback-main-cost.md",
+      "sha256": "57214365ce9f14b660dbd47aab4422219e1ed3b34a1442d15a64aafa40e946df"
+    },
+    {
+      "path": "docs/reports/2026-12-07-pc-arrival-cold-start-investigation.md",
+      "sha256": "90991cf9392804a8fe613b8a65271dae84164ad89f092ae36aa1459551175042"
+    },
+    {
+      "path": "docs/reports/2026-12-08-ios-rife-720p-frame-generation.md",
+      "sha256": "d6334120fc6262423c52b4e72241bfa9ab7f4b0882ec277d125971abc239ddc1"
+    },
+    {
+      "path": "docs/reports/2026-12-08-pc-flicker-root-investigation.md",
+      "sha256": "4c6d390859d5bfa3b843085fc712a7f6c26e6aa92e17d09d99b2c67b32e15839"
+    },
+    {
+      "path": "docs/rfcs/2026-05-19-rust-webrtc-library-reassessment.md",
+      "sha256": "e3441326f09d3fdefbcbb399e5ff5a95854a5a1267b127315048f5987908e865"
+    },
+    {
+      "path": "docs/rfcs/2026-07-17-ios-webrtc-binary-supply-chain.md",
+      "sha256": "df9d065edfdf8b78eb97e6cfb213f5359838dacc5dad884a187503cfd70abfde"
+    },
+    {
+      "path": "docs/rfcs/2026-11-02-main-rust-release-isolation.md",
+      "sha256": "5127253e72c20b83168414e12a600c1e2407adc0f60ed6ba9820cd86b54662c8"
+    },
+    {
+      "path": "docs/rfcs/2026-11-26-ios-streaming-latency-threading.md",
+      "sha256": "5e40117f779352529a0b3a7f6c78ab85a5cc3d05ec373a158c46133edbd03c5c"
+    },
+    {
+      "path": "docs/rfcs/2026-12-07-production-session-logging.md",
+      "sha256": "a518b821c63377e28582ddec1495853116a3fc2706e08d60b3ffcd0df188e7c6"
+    },
+    {
+      "path": "src/pages/Stream.vue",
+      "sha256": "199749a2374d53a3c6847210a52ab7a49161340dfc28b6c4c8f557ed14a25809"
+    },
+    {
+      "path": "src/streaming/runtime/runtime-contract.ts",
+      "sha256": "325d15a71a0860e499085a71ccd6638e217568bdeca6870581a38d528b14894a"
+    },
+    {
+      "path": "AGENTS.md",
+      "sha256": "fcf94df66e4119e5401fc337b96dbf9ebb95dd0fb0904c95f745ef70326c8bd0"
+    }
+  ],
+  "historical_sources": [
+    {
+      "ref": "rust",
+      "path": "Cargo.toml",
+      "sha256": "83ff885f1ed35a8b84f0007630036d2dcc107136389c6b3d2b4593bec6f51c1f"
+    },
+    {
+      "ref": "rust",
+      "path": "src-tauri/Cargo.toml",
+      "sha256": "66245a5b5bfc1c51b83dfa52b7f065549147b1926dcc83af0d561cd26a8c95e6"
+    },
+    {
+      "ref": "rust",
+      "path": "crates/ohmygamepad/backends/sdl3/src/source.rs",
+      "sha256": "a313c3705d8cf7f9fbcff01741a0303e47c25acb3d1e38c2172554a86c87363c"
+    },
+    {
+      "ref": "rust",
+      "path": "src-tauri/src/mods/native_video/d3d11_presenter.rs",
+      "sha256": "0944319ecdff404cd126b46455864427b37c4e9256a39037b3e2f9a2c14b07ab"
+    },
+    {
+      "ref": "rust",
+      "path": "src-tauri/src/mods/native_video/mod.rs",
+      "sha256": "c7446692770c91671cb9278bc9771d283184e9928bdf15d184d83cbb1fc4363c"
+    }
+  ],
+  "verification": {
+    "documents": 3,
+    "local_links": 25,
+    "milestones": 7,
+    "result": "PASS",
+    "temporary_files": 0
+  },
+  "evidence_scope": "Repository planning evidence; runtime benefits and platform APIs require milestone validation."
+}

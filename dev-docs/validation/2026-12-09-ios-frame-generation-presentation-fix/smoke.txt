@@ -1,0 +1,22 @@
+Test Suite 'PresentationSmokeTests' started at 2026-12-09 16:23:33.021.
+Test Case '-[main.PresentationSmokeTests testGeneratedPresentationLeavesOriginalFrameEvidenceUntouched]' started.
+Test Case '-[main.PresentationSmokeTests testGeneratedPresentationLeavesOriginalFrameEvidenceUntouched]' passed (0.010 seconds).
+Test Case '-[main.PresentationSmokeTests testInterpolationCalibratedRequestHasRealProcessingDeadline]' started.
+Test Case '-[main.PresentationSmokeTests testInterpolationCalibratedRequestHasRealProcessingDeadline]' passed (0.000 seconds).
+Test Case '-[main.PresentationSmokeTests testInterpolationOriginalSubmitWindowSurvivesBurstDelivery]' started.
+Test Case '-[main.PresentationSmokeTests testInterpolationOriginalSubmitWindowSurvivesBurstDelivery]' passed (0.001 seconds).
+Test Case '-[main.PresentationSmokeTests testInterpolationPairingRequiresSubmittedIdentityAndOrderedTarget]' started.
+Test Case '-[main.PresentationSmokeTests testInterpolationPairingRequiresSubmittedIdentityAndOrderedTarget]' passed (0.000 seconds).
+Test Case '-[main.PresentationSmokeTests testInterpolationPresentationClockLearnsSharedDelayAndRejectsLongTail]' started.
+Test Case '-[main.PresentationSmokeTests testInterpolationPresentationClockLearnsSharedDelayAndRejectsLongTail]' passed (0.000 seconds).
+Test Case '-[main.PresentationSmokeTests testInterpolationTelemetrySharesClockAndResetsWithSurface]' started.
+Test Case '-[main.PresentationSmokeTests testInterpolationTelemetrySharesClockAndResetsWithSurface]' passed (0.000 seconds).
+Test Case '-[main.PresentationSmokeTests testInterpolationTimelineUsesDisplayPhaseAndRTPFor30And60]' started.
+Test Case '-[main.PresentationSmokeTests testInterpolationTimelineUsesDisplayPhaseAndRTPFor30And60]' passed (0.000 seconds).
+Test Case '-[main.PresentationSmokeTests testInterpolationTraceCarriesPairingAndRequestedPresentation]' started.
+Test Case '-[main.PresentationSmokeTests testInterpolationTraceCarriesPairingAndRequestedPresentation]' passed (0.000 seconds).
+Test Case '-[main.PresentationSmokeTests testInterpolationTraceMeasuresOpticalFlowStagesAndSceneCut]' started.
+Test Case '-[main.PresentationSmokeTests testInterpolationTraceMeasuresOpticalFlowStagesAndSceneCut]' passed (0.000 seconds).
+Test Suite 'PresentationSmokeTests' passed at 2026-12-09 16:23:33.036.
+	 Executed 9 tests, with 0 failures (0 unexpected) in 0.012 (0.015) seconds
+PRODUCTION_PRESENTATION_SMOKE_PASS tests=9

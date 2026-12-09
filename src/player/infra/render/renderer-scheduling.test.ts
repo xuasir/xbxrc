@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { TypedEventEmitter } from '../../api/events'
 import { PlaybackService } from '../../app/media/PlaybackService'
 import { deriveRendererAttachSpec } from '../../domain/media'
+import { GpuFrameTimer } from './gpu-frame-timer'
 import { SuperResolutionWebGL2Renderer, WebGL2VideoRenderer } from './Renderers'
 import { gpuProbe } from './video-frame-gpu.test-support'
 import { getVideoFrameSource } from './video-frame-source'
@@ -43,6 +44,7 @@ async function harness(kind: 'webgl2' | 'webgl2_sr', options: Partial<RendererRu
     RGB: 0x1907,
     RGBA: 0x1908,
     UNSIGNED_BYTE: 0x1401,
+    UNPACK_FLIP_Y_WEBGL: 0x9240,
     MAX_TEXTURE_SIZE: 0x0D33,
     MAX_VIEWPORT_DIMS: 0x0D3A,
     NO_ERROR: 0,
@@ -248,6 +250,40 @@ afterEach(() => {
 })
 
 describe.each(['webgl2', 'webgl2_sr'] as const)('%s new-frame scheduling', (kind) => {
+  it('drops pressure microbursts before video import and immediately resumes after pause', async () => {
+    const h = await harness(kind, { renderAdmission: 'gpu-pressure' })
+    vi.spyOn(GpuFrameTimer.prototype, 'pressureSample').mockImplementation(atMs => ({ generation: 1, sampleId: atMs < 2000 ? 1 : 2, submission: 1, requestedAtMs: atMs - 60, submittedAtMs: atMs - 60, insertedAtMs: atMs - 59, observedAtMs: atMs - 1, insertionDispatchMs: 1, pollDispatchMaxMs: 1, lowerBoundMs: 40, upperBoundMs: 59, polls: 4, outcome: 'completed' }))
+    h.decoded(1000, 1, 0)
+    h.decoded(2000, 2, 16667)
+    h.decoded(2100, 3, 33334)
+    const imports = h.gl.texImage2D.mock.calls.length
+    h.decoded(2101, 4, 50001)
+    expect(h.gl.texImage2D.mock.calls.length).toBe(imports)
+    expect(h.renderer.snapshotResources()?.admission).toMatchObject({ mode: 'pressure', pressureDrops: 1 })
+    h.renderer.update({ targetFps: 0 })
+    h.renderer.update({ targetFps: 60 })
+    h.decoded(2200, 5, 66668)
+    expect(h.gl.texImage2D.mock.calls.length).toBe(imports + 1)
+    expect(h.renderer.snapshotResources()?.admission?.mode).toBe('normal')
+    h.renderer.destroy()
+    expect(h.failure).toHaveBeenCalledTimes(0)
+  })
+
+  it('switches video import Y mapping synchronously and reimports the same frame for capture', async () => {
+    const h = await harness(kind, { renderVideoImportY: 'sample', debanding: true })
+    expect(h.gl.pixelStorei).toHaveBeenCalledWith(expect.anything(), false)
+    h.decoded(20, 1, 16667)
+    expect(h.renderer.snapshotResources()?.plan?.videoImportY).toBe('sample')
+    h.renderer.update({ renderVideoImportY: 'upload' })
+    expect(h.gl.pixelStorei).toHaveBeenLastCalledWith(expect.anything(), true)
+    const capturing = h.renderer.captureRenderedFrame()
+    h.raf(30)
+    await capturing
+    expect(h.renderer.snapshotResources()?.plan?.videoImportY).toBe('upload')
+    expect(h.renderer.snapshotResources()?.videoTextureFullUploads).toBe(2)
+    h.renderer.destroy()
+  })
+
   it('requests ordinary compositing for the WebGL drawing buffer', async () => {
     const h = await harness(kind)
     expect(h.canvases[0]?.getContext).toHaveBeenCalledWith('webgl2', expect.objectContaining({ desynchronized: false }))
@@ -813,10 +849,11 @@ describe.each(['webgl2', 'webgl2_sr'] as const)('%s new-frame scheduling', (kind
   it('bypasses neutral color arithmetic and applies changed color options', async () => {
     const h = await harness(kind)
     h.frame(0, 1)
-    expect(h.gl.uniform1i).toHaveBeenCalledWith('applyColor', 0)
+    expect(h.renderer.snapshotResources()?.plan?.programKey).toContain(':col0')
+    expect(h.gl.uniform1f).not.toHaveBeenCalledWith('brightness', expect.anything())
     h.renderer.update({ brightness: 120 })
     h.frame(34, 2)
-    expect(h.gl.uniform1i).toHaveBeenCalledWith('applyColor', 1)
+    expect(h.renderer.snapshotResources()?.plan?.programKey).toContain(':col1')
     expect(h.gl.uniform1f).toHaveBeenCalledWith('brightness', 120)
     h.renderer.destroy()
   })
@@ -909,18 +946,22 @@ it('uses one direct WebGL pass for zero sharpening and prepares the sharpen targ
   expect(h.gl.drawArrays).toHaveBeenCalledTimes(1)
   expect(h.gl.createFramebuffer).toHaveBeenCalledTimes(0)
   expect(h.gl.createProgram).toHaveBeenCalledTimes(1)
-  expect(h.gl.uniform1i).toHaveBeenCalledWith('applyColor', 1)
+  expect(h.gl.uniform1f).toHaveBeenCalledWith('brightness', 120)
+  expect(h.renderer.snapshotResources()?.plan).toMatchObject({ passes: 1, programKey: 'main:none:deb0:col1', intermediateTarget: { precision: 'none', allocatedBytes: 0 } })
   expect(h.gl.viewport).toHaveBeenCalledTimes(1)
   h.renderer.update({ sharpness: 1 })
   h.frame(34, 2)
   expect(h.gl.drawArrays).toHaveBeenCalledTimes(3)
   expect(h.gl.createFramebuffer).toHaveBeenCalledTimes(1)
   expect(h.gl.viewport).toHaveBeenLastCalledWith(0, 0, 2560, 1440)
-  expect(h.gl.createProgram).toHaveBeenCalledTimes(2)
+  expect(h.gl.createProgram).toHaveBeenCalledTimes(3)
+  expect(h.renderer.snapshotResources()?.plan).toMatchObject({ passes: 2, programKey: 'main:cas:deb0:col0+present:deb0:col1' })
   h.renderer.update({ sharpness: 0 })
   h.frame(68, 3)
   expect(h.gl.drawArrays).toHaveBeenCalledTimes(4)
   expect(h.gl.createFramebuffer).toHaveBeenCalledTimes(1)
+  // 切回已缓存原画 variant 零重编译。
+  expect(h.gl.createProgram).toHaveBeenCalledTimes(3)
   h.renderer.destroy()
 })
 
@@ -931,19 +972,32 @@ it('reconstructs before one shared sharpening pass and bypasses reconstruction a
   expect(h.gl.createFramebuffer).toHaveBeenCalledTimes(1)
   expect(h.gl.drawArrays).toHaveBeenCalledTimes(2)
   expect(h.gl.uniform1f).toHaveBeenCalledWith('sharpenFactor', 0.6)
-  expect(h.gl.uniform2f).toHaveBeenCalledWith('sourceResolution', 2560, 1440)
-  expect(h.gl.uniform1i).toHaveBeenCalledWith('applyColor', 1)
+  expect(h.gl.uniform2f).toHaveBeenCalledWith('outputResolution', 2560, 1440)
+  expect(h.gl.uniform2f).toHaveBeenCalledWith('sourceTexelSize', 1 / 2560, 1 / 1440)
+  expect(h.gl.uniform1f).toHaveBeenCalledWith('brightness', 120)
+  expect(h.renderer.snapshotResources()?.plan).toMatchObject({ passes: 2, programKey: 'easu+main:cas:deb0:col1' })
+  const initialGpuObjects = h.renderer.snapshotResources()!.gpuObjects
+  const initialTarget = h.gl.createTexture.mock.results.at(-1)!.value
+  const initialFramebuffer = h.gl.createFramebuffer.mock.results[0]!.value
   h.video.videoWidth = 2560
   h.video.videoHeight = 1440
   h.frame(34, 2)
   expect(h.gl.drawArrays).toHaveBeenCalledTimes(3)
   expect(h.renderer.snapshotResources()?.superResolutionActive).toBe(false)
+  expect(h.renderer.snapshotResources()).toMatchObject({ gpuObjects: initialGpuObjects - 2, plan: { passes: 1, intermediateTarget: { precision: 'none', width: 0, height: 0, allocatedBytes: 0 } } })
+  expect(h.gl.deleteTexture).toHaveBeenCalledExactlyOnceWith(initialTarget)
+  expect(h.gl.deleteFramebuffer).toHaveBeenCalledExactlyOnceWith(initialFramebuffer)
+  expect(h.gl.deleteProgram).not.toHaveBeenCalled()
   h.video.videoWidth = 1920
   h.video.videoHeight = 1080
   h.frame(68, 3)
   expect(h.gl.createProgram).toHaveBeenCalledTimes(2)
+  expect(h.gl.createFramebuffer).toHaveBeenCalledTimes(2)
+  expect(h.renderer.snapshotResources()).toMatchObject({ gpuObjects: initialGpuObjects, superResolutionActive: true, plan: { passes: 2, intermediateTarget: { width: 2560, height: 1440, allocatedBytes: expect.any(Number) } } })
   expect(h.gl.drawArrays).toHaveBeenCalledTimes(5)
   h.renderer.destroy()
+  expect(h.gl.deleteFramebuffer).toHaveBeenCalledTimes(2)
+  expect(h.gl.deleteTexture).toHaveBeenCalledTimes(3)
   expect(h.rafs.size + h.frames.size).toBe(0)
 })
 
@@ -954,8 +1008,7 @@ it('turns SR and sharpening off in the same engine and skips their passes', asyn
   h.renderer.update({ superResolutionEnabled: false, sharpness: 0, brightness: 100, contrast: 100, saturation: 100 })
   h.frame(34, 2)
   expect(h.gl.drawArrays).toHaveBeenCalledTimes(3)
-  expect(h.gl.uniform1f).toHaveBeenCalledWith('sharpenFactor', 0)
-  expect(h.gl.uniform1i).toHaveBeenCalledWith('applyColor', 0)
+  expect(h.renderer.snapshotResources()?.plan).toMatchObject({ passes: 1, programKey: 'main:none:deb0:col0', intermediateTarget: { precision: 'none', allocatedBytes: 0 } })
   expect(h.canvases).toHaveLength(1)
   expect(h.gl.deleteFramebuffer).toHaveBeenCalledTimes(1)
   expect(h.failure).not.toHaveBeenCalled()

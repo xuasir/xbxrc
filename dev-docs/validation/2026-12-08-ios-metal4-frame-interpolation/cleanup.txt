@@ -1,0 +1,11 @@
+2026-12-08 Asia/Shanghai；Metal 4 原生插帧验收收尾
+清理清单：/private/tmp/xbxrc-ios-metal4fx-z99d8a64
+清理前只读进程核验：引用本轮目录的相关活动进程 0；工具命令 session 已结束。
+已归档：精简设备构建、主机 GPU/逻辑输出、可复现源快照、最终源指纹、作用域审查。
+清理前目录占用（du）：944212 KiB，约 922.08 MiB。
+清理前可用空间：46284800000 bytes。
+本轮目录内容：DerivedData, HostMetalCache, HostStreaming.air, HostSwiftCache, Metal4Probe.app, MetalCache, PolicySwiftCache, SourcePackages, Streaming.air, backend-gate-build.log, device-build.log, final-device-build.log, host-compile.log, host-probe.swift, host-runtime.log, policy-compile.log, policy-probe, policy-probe.swift
+清理状态：完成；目标路径已消失。
+清理后可用空间：47104000000 bytes，约 43.87 GiB。
+共享磁盘可用空间变化：819200000 bytes（APFS 克隆/共享磁盘同期活动影响数值）。
+保留项：仓库精简证据、生产实现、RFC/报告、原 Xcode SourcePackages 缓存及其他任务产物。

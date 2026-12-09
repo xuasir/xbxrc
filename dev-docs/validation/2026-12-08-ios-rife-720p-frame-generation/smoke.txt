@@ -1,0 +1,12 @@
+PASS: 生产尺寸策略仅准入 1280×720，固定增强纹理 1920×1080。
+PASS: 关闭、兼容模式及非 720p 回退。
+PASS: 生产 cadence 的 RTP 回绕、连续约 30 FPS 与到达抖动。
+PASS: 生产 deadline 的候选替换和 14 ms 截止边界。
+PASS: RIFE 后端/相位/源 FourCC/输出 BGRA trace 与 120 样本上限。
+PASS: 生产 display trace 区分 1080p 增强纹理与 drawable 输出范围。
+PASS: Xcode iOS 完整无签名 build，实际 RIFE Swift API/模型/Metal 资源。
+PASS: Xcode iOS build-for-testing，XBXRCTests 与 XBXRCUITests 编译。
+PASS: 串流会话边界脚本、工程 plutil、git diff --check。
+PASS: 六条新增设置/诊断文案的 en / zh-Hans。
+资格：host 逻辑探针实际执行；iOS XCTest 仅编译。真机 RIFE GPU 连续合成、空间超分画质、呈现节奏和持续热状态待用户验收。
+探针初次编译失败来自 Swift 6 对全局测试变量的 MainActor 隔离，测试函数加 @MainActor 后执行通过；应用构建与测试目标编译均一次通过。

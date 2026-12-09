@@ -1,0 +1,161 @@
+{
+  "date": "2026-12-09",
+  "head": "005cbfb2c9e74e4fdcc9390c5c0890c0288adc74",
+  "qualification": "CPU数学诊断：调用当前TS锐化参考，去色带参数与公式从当前GLSL核对；1:1、灰阶、USM清晰0.6、中性色彩；最终dither、8-bit量化、设备GPU、编码和屏幕运动观感另有证据范围。",
+  "debanding": {
+    "radius": 2,
+    "maxWeight": 0.8,
+    "contrastLowCodes": 1,
+    "contrastHighCodes": 3
+  },
+  "cases": [
+    {
+      "label": "period2-six-code-detail",
+      "pattern": [
+        125,
+        131
+      ],
+      "pixels": [
+        {
+          "x": 0,
+          "centerCodes": 125,
+          "sharpenCodes": 123.73574,
+          "localContrastCodes": 0,
+          "weight": 0.8,
+          "outputCodesBeforeDither": 124.747148,
+          "sharpenIncrementCodes": -1.2642599999999922,
+          "retainedIncrementCodes": -0.2528519999999984
+        },
+        {
+          "x": 1,
+          "centerCodes": 131,
+          "sharpenCodes": 132.26425999999998,
+          "localContrastCodes": 0,
+          "weight": 0.8,
+          "outputCodesBeforeDither": 131.252852,
+          "sharpenIncrementCodes": 1.2642599999999922,
+          "retainedIncrementCodes": 0.2528519999999984
+        }
+      ],
+      "sourceAmplitude": 3,
+      "sharpenAmplitude": 4.264259999999986,
+      "combinedAmplitude": 3.252851999999997
+    },
+    {
+      "label": "period2-twenty-code-detail",
+      "pattern": [
+        118,
+        138
+      ],
+      "pixels": [
+        {
+          "x": 0,
+          "centerCodes": 118,
+          "sharpenCodes": 113.84054,
+          "localContrastCodes": 0,
+          "weight": 0.8,
+          "outputCodesBeforeDither": 117.168108,
+          "sharpenIncrementCodes": -4.159459999999994,
+          "retainedIncrementCodes": -0.8318919999999961
+        },
+        {
+          "x": 1,
+          "centerCodes": 138,
+          "sharpenCodes": 142.15946,
+          "localContrastCodes": 0,
+          "weight": 0.8,
+          "outputCodesBeforeDither": 138.831892,
+          "sharpenIncrementCodes": 4.159459999999994,
+          "retainedIncrementCodes": 0.8318920000000102
+        }
+      ],
+      "sourceAmplitude": 10,
+      "sharpenAmplitude": 14.159459999999996,
+      "combinedAmplitude": 10.831892000000003
+    },
+    {
+      "label": "period4-two-code-detail",
+      "pattern": [
+        127,
+        127,
+        129,
+        129
+      ],
+      "pixels": [
+        {
+          "x": 0,
+          "centerCodes": 127,
+          "sharpenCodes": 127,
+          "localContrastCodes": 1.999999999999993,
+          "weight": 0.4000000000000043,
+          "outputCodesBeforeDither": 127.4,
+          "sharpenIncrementCodes": 0,
+          "retainedIncrementCodes": 0.40000000000000424
+        },
+        {
+          "x": 1,
+          "centerCodes": 127,
+          "sharpenCodes": 127,
+          "localContrastCodes": 1.999999999999993,
+          "weight": 0.4000000000000043,
+          "outputCodesBeforeDither": 127.4,
+          "sharpenIncrementCodes": 0,
+          "retainedIncrementCodes": 0.40000000000000424
+        },
+        {
+          "x": 2,
+          "centerCodes": 129,
+          "sharpenCodes": 129,
+          "localContrastCodes": 1.999999999999993,
+          "weight": 0.4000000000000043,
+          "outputCodesBeforeDither": 128.6,
+          "sharpenIncrementCodes": 0,
+          "retainedIncrementCodes": -0.40000000000000424
+        },
+        {
+          "x": 3,
+          "centerCodes": 129,
+          "sharpenCodes": 129,
+          "localContrastCodes": 1.999999999999993,
+          "weight": 0.4000000000000043,
+          "outputCodesBeforeDither": 128.6,
+          "sharpenIncrementCodes": 0,
+          "retainedIncrementCodes": -0.40000000000000424
+        }
+      ],
+      "sourceAmplitude": 1,
+      "sharpenAmplitude": 1,
+      "combinedAmplitude": 0.5999999999999943
+    }
+  ],
+  "sourceHashes": [
+    {
+      "path": "src/player/infra/render/webgl-frame-processor.ts",
+      "sha256": "92eb9e1902494b20cea951d38eb643d0ca31b01124d38150a4d5a13f08deafb8"
+    },
+    {
+      "path": "src/player/infra/render/sharpening-tuning.ts",
+      "sha256": "19d70be1928b9d2a3eb0f98e3c1c2defa8dc766e4802c2071b9be5b764545538"
+    },
+    {
+      "path": "src/player/infra/render/sharpening-math.ts",
+      "sha256": "1cce4aef641f3788a81de35a8f33eb7c674e58e4021bc272f3a97dfb92d1ef68"
+    },
+    {
+      "path": "src/player/infra/render/fsr1-reconstruction-pass.ts",
+      "sha256": "26e2924362c1aa9d34ff9eeb50a44f2ed01e80dd031f35e25b2f87e5a18d3d00"
+    },
+    {
+      "path": "src/streaming/runtime/browser-render-policy.ts",
+      "sha256": "5f38704bedae9379d42534bc3ea4544c559a9bff8bdb0f82b176e2cccae102c4"
+    },
+    {
+      "path": "src/streaming/runtime/super-resolution-ladder.ts",
+      "sha256": "29a12f3de9963131846c7c969cb6a266f8aad03dc9088e4526ebdfc293824fa2"
+    },
+    {
+      "path": "src/shared/config/render-controls.ts",
+      "sha256": "27e922338d78e1372a456c62412f3b45cbca3944af3dbb47f8ffa49e5ed25c66"
+    }
+  ]
+}

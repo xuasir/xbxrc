@@ -1,0 +1,54 @@
+{
+  "date": "2026-12-09",
+  "scope": "改造方案与任务登记；工程planned；业务源码变更0",
+  "checks": [
+    {
+      "name": "source_and_existing_workspace_preserved",
+      "passed": true,
+      "files": 39,
+      "mismatches": []
+    },
+    {
+      "name": "rfc_structure",
+      "passed": true,
+      "sections": 9
+    },
+    {
+      "name": "milestones_and_scope",
+      "passed": true,
+      "phases": [
+        "M0",
+        "M1",
+        "M2",
+        "M3",
+        "M4"
+      ]
+    },
+    {
+      "name": "task_ledger_local_registration",
+      "passed": true,
+      "rows": 1
+    },
+    {
+      "name": "local_links",
+      "passed": true,
+      "count": 26,
+      "missing": []
+    },
+    {
+      "name": "git_diff_check",
+      "passed": true,
+      "exitCode": 0,
+      "output": ""
+    }
+  ],
+  "passed": true,
+  "temporaryCleanup": {
+    "created": 0,
+    "removed": 0,
+    "releasedBytes": 0,
+    "buildTestExportProcessesStarted": 0,
+    "retained": "RFC与本目录最终证据；其他任务产物保持"
+  },
+  "availableDiskBytes": 41779200000
+}

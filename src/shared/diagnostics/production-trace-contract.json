@@ -766,7 +766,9 @@
       "captureReadback",
       "submitAgeObservedAtMs",
       "snapshotAgeMs",
-      "firstUpload"
+      "firstUpload",
+      "plan",
+      "admission"
     ],
     "timing": [
       "duration",
@@ -782,7 +784,9 @@
       "queryCount",
       "disjointCount",
       "duration",
-      "completion"
+      "completion",
+      "stage",
+      "scope"
     ],
     "duration": [
       "capacity",
@@ -915,7 +919,10 @@
       "delivered",
       "readerOverwrites",
       "staleDrops",
-      "burstDrops"
+      "burstDrops",
+      "pressureDrops",
+      "candidateStaleDrops",
+      "identityDrops"
     ],
     "totals": [
       "received",
@@ -942,7 +949,10 @@
       "delivered",
       "readerOverwrites",
       "staleDrops",
-      "burstDrops"
+      "burstDrops",
+      "pressureDrops",
+      "candidateStaleDrops",
+      "identityDrops"
     ],
     "coverage": [
       "expectedSamples",
@@ -1448,7 +1458,16 @@
       "observedAtMs",
       "lowerBoundMs",
       "upperBoundMs",
-      "polls"
+      "polls",
+      "generation",
+      "sampleId",
+      "submission",
+      "videoGeneration",
+      "frameSequence",
+      "requestedAtMs",
+      "insertionDispatchMs",
+      "pollDispatchMaxMs",
+      "outcome"
     ],
     "audioStats": [
       "coverageMs",
@@ -1669,6 +1688,13 @@
       "byteDeltas",
       "packetAgeMaxMs",
       "idleMaxMs"
+    ],
+    "plan": [
+      "key",
+      "passes",
+      "target",
+      "bytes",
+      "importY"
     ]
   },
   "enums": [
@@ -2137,6 +2163,17 @@
     "arrivalGap",
     "samplingGap",
     "missingIdentity",
-    "receiving"
+    "receiving",
+    "upload",
+    "sample",
+    "pressure",
+    "gpuPressure",
+    "gpuHealthy",
+    "sampleUnavailable",
+    "full",
+    "drawOnly",
+    "glCommandRange",
+    "float16",
+    "unorm8"
   ]
 }

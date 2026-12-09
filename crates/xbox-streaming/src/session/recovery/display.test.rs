@@ -152,3 +152,124 @@ fn legacy_supervision_json_and_counter_resets_remain_compatible() {
             .eligible
     );
 }
+
+fn acknowledged_sample(
+    at: u64,
+    received: u64,
+    displayed: u64,
+    action_id: u64,
+) -> RuntimeSupervisionSample {
+    let mut next = sample(at, received, received, displayed);
+    let display = next.display_observation.as_mut().unwrap();
+    display.render_epoch = 2;
+    display.last_frame_id = (displayed > 0).then_some(1_000 + displayed);
+    display.last_displayed_at_ms = (displayed > 0).then_some((at - 10) as f64);
+    next.display_recovery_completion = Some(RuntimeDisplayRecoveryCompletion {
+        id: action_id,
+        result: "acknowledged".into(),
+        completed_at_ms: 21_010,
+        render_epoch: 2,
+    });
+    next
+}
+
+fn begin_acknowledged_recovery() -> (DisplayRecoveryState, u64) {
+    let mut state = DisplayRecoveryState::default();
+    state.observe(&sample(20_000, 600, 600, 600), true, false);
+    let action = state
+        .observe(&sample(21_000, 660, 660, 600), true, false)
+        .unwrap()
+        .action
+        .unwrap();
+    (state, action.id)
+}
+
+#[test]
+fn late_fresh_frames_receive_bounded_stabilization_before_display_failure() {
+    let (mut state, action_id) = begin_acknowledged_recovery();
+    for at in (22_000..=25_000).step_by(1_000) {
+        let decision = state
+            .observe(&acknowledged_sample(at, 660, 0, action_id), true, false)
+            .unwrap();
+        assert!(decision.active);
+        assert_eq!(decision.reason, "displayRecoveryAwaitingSupply");
+    }
+    // 新日志的恢复首帧落在ack约4.43秒之后，连续改善随后完成。
+    for index in 0..=3 {
+        let at = 25_450 + index * 1_000;
+        let mut next = acknowledged_sample(at, 664 + index * 60, 4 + index * 60, action_id);
+        next.display_observation
+            .as_mut()
+            .unwrap()
+            .first_displayed_at_ms = Some(25_440.0);
+        let decision = state.observe(&next, true, false).unwrap();
+        if index < 3 {
+            assert!(decision.active);
+            assert_eq!(decision.reason, "displayRecoveryStabilizing");
+            assert!(decision.effect.is_none());
+        } else {
+            assert!(!decision.active);
+            assert_eq!(decision.reason, "displayRecovered");
+            assert_eq!(decision.effect.as_deref(), Some("improved"));
+        }
+    }
+}
+
+#[test]
+fn interrupted_frame_supply_returns_display_episode_to_media_supervision() {
+    let (mut state, action_id) = begin_acknowledged_recovery();
+    state.observe(&acknowledged_sample(22_000, 660, 0, action_id), true, false);
+    let decision = state
+        .observe(&acknowledged_sample(25_020, 660, 0, action_id), true, false)
+        .unwrap();
+    assert!(!decision.active);
+    assert_eq!(decision.reason, "displayRecoverySupplyInterrupted");
+    assert_eq!(decision.effect.as_deref(), Some("superseded"));
+    assert!(decision.exhausted);
+    assert!(state.pending.is_none());
+}
+
+#[test]
+fn supplied_frames_with_stalled_display_keep_original_failure_deadline() {
+    let (mut state, action_id) = begin_acknowledged_recovery();
+    for at in (22_000..=25_000).step_by(1_000) {
+        state.observe(
+            &acknowledged_sample(at, 660 + (at - 21_000) * 60 / 1_000, 0, action_id),
+            true,
+            false,
+        );
+    }
+    let decision = state
+        .observe(&acknowledged_sample(25_020, 901, 0, action_id), true, false)
+        .unwrap();
+    assert_eq!(decision.reason, "displayRecoveryFailed");
+    assert_eq!(decision.effect.as_deref(), Some("degraded"));
+    assert!(!decision.active);
+}
+
+#[test]
+fn intermittent_fresh_frame_keeps_stabilization_window_bounded() {
+    let (mut state, action_id) = begin_acknowledged_recovery();
+    state.observe(
+        &acknowledged_sample(22_000, 720, 60, action_id),
+        true,
+        false,
+    );
+    for at in (23_000..=28_000).step_by(1_000) {
+        let mut next = acknowledged_sample(at, 720 + (at - 22_000) * 60 / 1_000, 60, action_id);
+        next.display_observation
+            .as_mut()
+            .unwrap()
+            .last_displayed_at_ms = Some(21_990.0);
+        let decision = state.observe(&next, true, false).unwrap();
+        assert!(decision.active);
+    }
+    let mut next = acknowledged_sample(28_020, 1_081, 60, action_id);
+    next.display_observation
+        .as_mut()
+        .unwrap()
+        .last_displayed_at_ms = Some(21_990.0);
+    let decision = state.observe(&next, true, false).unwrap();
+    assert!(!decision.active);
+    assert_eq!(decision.effect.as_deref(), Some("degraded"));
+}

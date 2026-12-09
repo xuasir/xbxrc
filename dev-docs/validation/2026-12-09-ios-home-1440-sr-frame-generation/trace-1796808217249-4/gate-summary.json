@@ -1,0 +1,324 @@
+{
+  "budget": {
+    "aggregateExports": [],
+    "pressureNotices": 0,
+    "rawFiles": [
+      {
+        "actualBytes": 2289788,
+        "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796808217249-4.jsonl",
+        "maxFileBytes": 33554432,
+        "maxFiles": 6,
+        "profile": "dev",
+        "withinBudget": true
+      }
+    ],
+    "retention": [
+      {
+        "directory": "/Users/guo.xu/Downloads",
+        "files": 1,
+        "maxFiles": 6,
+        "withinBudget": true
+      }
+    ],
+    "violations": []
+  },
+  "coverage": {
+    "flows": {
+      "library": {
+        "checks": [
+          {
+            "alternatives": [
+              "libraryPageAppeared"
+            ],
+            "label": "library page",
+            "observed": []
+          },
+          {
+            "alternatives": [
+              "cacheRestoreStarted"
+            ],
+            "label": "cache restore start",
+            "observed": []
+          },
+          {
+            "alternatives": [
+              "cacheRestoreFailed",
+              "cacheRestoreHit",
+              "cacheRestoreMiss",
+              "cacheRestoreRejected",
+              "cacheRestoreSkipped"
+            ],
+            "label": "cache restore outcome",
+            "observed": []
+          },
+          {
+            "alternatives": [
+              "catalogActivationSkipped",
+              "catalogRefreshStarted"
+            ],
+            "label": "catalog activation decision",
+            "observed": []
+          },
+          {
+            "alternatives": [
+              "contentPresented",
+              "skeletonPresented"
+            ],
+            "label": "library presentation",
+            "observed": []
+          }
+        ],
+        "required": true
+      },
+      "startup": {
+        "checks": [
+          {
+            "alternatives": [
+              "appLaunchStarted"
+            ],
+            "label": "app launch",
+            "observed": []
+          },
+          {
+            "alternatives": [
+              "authRestoreStarted"
+            ],
+            "label": "auth restore start",
+            "observed": []
+          },
+          {
+            "alternatives": [
+              "authRestoreFailed",
+              "authRestoreSucceeded"
+            ],
+            "label": "auth restore outcome",
+            "observed": []
+          }
+        ],
+        "required": true
+      }
+    },
+    "missingRequiredAnchors": [
+      {
+        "anchor": "app launch",
+        "flow": "startup"
+      },
+      {
+        "anchor": "auth restore start",
+        "flow": "startup"
+      },
+      {
+        "anchor": "auth restore outcome",
+        "flow": "startup"
+      },
+      {
+        "anchor": "library page",
+        "flow": "library"
+      },
+      {
+        "anchor": "cache restore start",
+        "flow": "library"
+      },
+      {
+        "anchor": "cache restore outcome",
+        "flow": "library"
+      },
+      {
+        "anchor": "catalog activation decision",
+        "flow": "library"
+      },
+      {
+        "anchor": "library presentation",
+        "flow": "library"
+      }
+    ]
+  },
+  "failures": {
+    "budgetViolations": 0,
+    "coverageViolations": 8,
+    "invalidRows": 0,
+    "noRows": 0,
+    "pairingViolations": 0,
+    "privacyViolations": 0,
+    "schemaViolations": 0,
+    "sequenceViolations": 0
+  },
+  "gate": "FAIL",
+  "pairing": {
+    "evaluatedStarts": 0,
+    "violations": []
+  },
+  "privacy": {
+    "violations": []
+  },
+  "schema": {
+    "invalidRows": [],
+    "truncatedTails": [],
+    "violations": []
+  },
+  "scope": {
+    "categories": {
+      "decision": 6,
+      "event": 57,
+      "snapshot": 769,
+      "state": 985
+    },
+    "dimensions": {
+      "core": 4,
+      "input": 194,
+      "lifecycle": 73,
+      "media_supply": 170,
+      "network": 469,
+      "presentation": 755,
+      "recovery": 152
+    },
+    "domains": {
+      "auth": 18,
+      "ios-app": 10,
+      "ios-streaming": 1771,
+      "settings": 1,
+      "touch-layout": 4,
+      "trace": 2,
+      "xbox-data": 11
+    },
+    "events": {
+      "accessPrepareStarted": 2,
+      "accessPrepareSucceeded": 2,
+      "accessReleased": 2,
+      "answerApplied": 1,
+      "audioLifecycleStarted": 1,
+      "audioOutputObserved": 3,
+      "audioPlayoutGlitchDetected": 2,
+      "audioPlayoutRequested": 1,
+      "audioRouteChanged": 2,
+      "audioSessionActivationStarted": 1,
+      "audioSessionActivationSucceeded": 1,
+      "audioTrackReady": 1,
+      "consolePowerOffAccepted": 1,
+      "controlBootstrapCompleted": 1,
+      "controlBootstrapPreHandshakeCompleted": 1,
+      "controlReady": 1,
+      "controlSessionCreated": 2,
+      "credentialCheckpointCommitted": 1,
+      "credentialFlowStage": 9,
+      "dataChannelProfilesCreated": 1,
+      "dataChannelStateChanged": 415,
+      "dataSessionBound": 1,
+      "dataSyncSkipped": 4,
+      "displayHealthSnapshot": 156,
+      "displayPipelineReady": 1,
+      "displayPresent": 144,
+      "displayPresentSkipped": 1,
+      "displaySubmit": 144,
+      "exportRequested": 1,
+      "fileOpened": 1,
+      "firstVideoFrame": 1,
+      "frameFeedback": 152,
+      "frameInterpolationPreparation": 4,
+      "frameInterpolationSourceChanged": 4,
+      "hapticsStopped": 1,
+      "homeAccessBoundaryStarted": 2,
+      "homeAccessBoundarySucceeded": 2,
+      "homeAccessUniFFIBoundaryStarted": 2,
+      "homeAccessUniFFIBoundarySucceeded": 2,
+      "hostsRefreshStarted": 1,
+      "hostsRefreshSucceeded": 1,
+      "iceTasksCancelled": 2,
+      "inputBootstrapCompleted": 1,
+      "inputBootstrapPreHandshakeCompleted": 1,
+      "inputQueueSnapshot": 152,
+      "inputStopped": 1,
+      "localIceCompleted": 1,
+      "localIceStarted": 1,
+      "localOfferPrepared": 1,
+      "messageHandshakeAcked": 1,
+      "messageHandshakeSent": 1,
+      "messagePostHandshakeCompleted": 1,
+      "offerStarted": 1,
+      "peerClosed": 1,
+      "peerConnected": 1,
+      "peerRuntimeConfigured": 1,
+      "presentationDetached": 2,
+      "presentationPaused": 1,
+      "presentationResumed": 1,
+      "remoteAnswerApplyCompleted": 1,
+      "remoteAnswerApplyStarted": 1,
+      "remoteDescriptionApplyCallback": 1,
+      "remoteDescriptionApplyCompleted": 1,
+      "remoteDescriptionApplyStarted": 1,
+      "remoteDescriptionSetDispatched": 1,
+      "remoteDescriptionSetInvoking": 1,
+      "remoteDescriptionSetWillDispatch": 1,
+      "remoteIceBatchApplied": 1,
+      "remoteIceBatchReceived": 1,
+      "remoteIceCandidatesApplied": 1,
+      "remoteIceCompleted": 1,
+      "remoteSessionClosed": 2,
+      "rtcHealthSnapshot": 156,
+      "rumbleParsed": 6,
+      "runtimeSupervisionSnapshot": 152,
+      "scenePhaseChanged": 10,
+      "sectionQueryStarted": 1,
+      "sectionQuerySucceeded": 1,
+      "sessionCreateStarted": 2,
+      "sessionFailure": 1,
+      "sessionReady": 1,
+      "sessionTerminal": 2,
+      "signalingIceBatchStarted": 1,
+      "signalingIceBatchSucceeded": 1,
+      "signalingIceCompletionStarted": 1,
+      "signalingIceCompletionSucceeded": 1,
+      "signalingOfferStarted": 1,
+      "signalingOfferSucceeded": 1,
+      "signalingPreparationStarted": 2,
+      "signalingPreparationSucceeded": 1,
+      "startupProgressChanged": 9,
+      "steadyMediaObserved": 1,
+      "streamControlCompleted": 1,
+      "streamControlInvoked": 1,
+      "streamControlsGestureRecognized": 19,
+      "streamControlsGestureRejected": 1,
+      "streamControlsGestureStarted": 1,
+      "streamControlsVisibilityChanged": 6,
+      "streamLaunchStarted": 2,
+      "streamQuickControlsVisibilityChanged": 3,
+      "streamingSettingChanged": 1,
+      "streamingStateChanged": 13,
+      "surfaceActivationSkipped": 2,
+      "terminalSelected": 2,
+      "touchLayoutApplied": 2,
+      "touchLayoutPrepareStarted": 2,
+      "videoFrameAcceptedToMailbox": 148,
+      "videoSurfaceAttached": 1
+    },
+    "files": [
+      "/Users/guo.xu/Downloads/runtime-trace-ios-1796808217249-4.jsonl"
+    ],
+    "firstTsMs": 1796808217251,
+    "importance": {
+      "debug": 455,
+      "essential": 8,
+      "key": 1354
+    },
+    "lastTsMs": 1796808936980,
+    "profiles": {
+      "dev": 1817
+    },
+    "rows": 1817,
+    "sessions": [
+      "AB4A558E-542C-429D-B6D4-B08A9E3E4A66"
+    ]
+  },
+  "sequence": {
+    "sessions": {
+      "AB4A558E-542C-429D-B6D4-B08A9E3E4A66": {
+        "duplicates": 0,
+        "firstSeq": 1087,
+        "lastSeq": 2903,
+        "regressions": 0,
+        "rows": 1817
+      }
+    },
+    "violations": []
+  }
+}

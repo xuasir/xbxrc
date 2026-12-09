@@ -1,0 +1,2087 @@
+{
+  "date": "2026-12-09",
+  "branch": "release/test",
+  "head": "005cbfb2c9e74e4fdcc9390c5c0890c0288adc74",
+  "entries": [
+    {
+      "path": "docs/project-task.md",
+      "sha256": "f38c5591d08bda198ecf847255ad4a7fc33a54d9695cceea5657beb05b3ec078"
+    },
+    {
+      "path": "docs/reports/2026-12-08-pc-flicker-root-investigation.md",
+      "sha256": "708805332a33cbd050e1879cefe1065bb1a729974df86afbcbfb3b00812a9363"
+    },
+    {
+      "path": "iosapp/XBXRC.xcodeproj/project.pbxproj",
+      "sha256": "ac674898500c143033e49b36fb427fbe39828cfc3f87c85d1d17b3a829d51d91"
+    },
+    {
+      "path": "iosapp/XBXRC/Features/Settings/MobileSettingsControls.swift",
+      "sha256": "357197cb544c6c1ee0ed7a5d7e8f1664d713ef7874b5ea14468146a4eca665d1"
+    },
+    {
+      "path": "iosapp/XBXRC/Features/Settings/MobileSettingsModels.swift",
+      "sha256": "f07a17140536b780264be5747f5cc32b572950d2066d507d6378278e1eb13c18"
+    },
+    {
+      "path": "iosapp/XBXRC/Platform/Streaming/StreamingDiagnosticsModel.swift",
+      "sha256": "2b2d8e9655691d7a0d9abfc21eea9be2e8b2fbf98868dfa71fff72ae0441550b"
+    },
+    {
+      "path": "iosapp/XBXRC/Platform/Streaming/StreamingFrameInterpolationTrace.swift",
+      "sha256": "e43840f19dc86adb8b32830f120399bf0d1838a04b6b3ad49096a971ea7dc8da"
+    },
+    {
+      "path": "iosapp/XBXRC/Platform/Streaming/StreamingFrameInterpolator.swift",
+      "sha256": "a4a0d9a5a449ea1718325792bd267070fe809b81bb71c09af9496dc680629d3a"
+    },
+    {
+      "path": "iosapp/XBXRC/Platform/Streaming/StreamingMetalRenderer.swift",
+      "sha256": "5473ecac34acef6cecf718e951e1bf9974fb0ba4db43a3f899b73d668c7b9a3d"
+    },
+    {
+      "path": "iosapp/XBXRC/Platform/Streaming/StreamingMetalVideoSurfaceView.swift",
+      "sha256": "f13be017c804a9506b58fc8c824e3c6d9788671797b9f94b395e3103e15c33e1"
+    },
+    {
+      "path": "iosapp/XBXRC/Platform/Streaming/StreamingRenderResourceCache.swift",
+      "sha256": "19730388fe1477606598b30ffec01dd480f3931ef905507a2a345414402bdaf2"
+    },
+    {
+      "path": "iosapp/XBXRC/Platform/Streaming/StreamingRenderWorker.swift",
+      "sha256": "8e56aef7f1ac075b65d4cf0753c8b61ebf9b1bb5fe068edb8183518374d5d0c8"
+    },
+    {
+      "path": "iosapp/XBXRC/Resources/Localizable.xcstrings",
+      "sha256": "2ddfad6e1591611ff6901c5f1b0687be1e1657c745dd80f023cf7b92969673ca"
+    },
+    {
+      "path": "iosapp/XBXRC/Shaders/Streaming.metal",
+      "sha256": "835e8292d8de4afa716aadf25421fc322f024dc439f3ded12f3085efa56a0e8a"
+    },
+    {
+      "path": "iosapp/XBXRCTests/StreamingExecutionTests.swift",
+      "sha256": "6ec7b192607aa302322bce34621a4f41527e8e2891cad0fcc8f82be78d32d3ee"
+    },
+    {
+      "path": "src/App.test.ts",
+      "sha256": "4c5668537ffcc71e48ce474ff5cdefe2cdd4706ea086df79fd5b58efe7ae05b0"
+    },
+    {
+      "path": "src/App.vue",
+      "sha256": "fba13a9a1a4f0c7677ae8e2db06225779f46a4095126b442278ec4a63d27d68b"
+    },
+    {
+      "path": "src/app/game-language.test.ts",
+      "sha256": "f894553ea93f2b82e79ffd3fe780256c7e18c93be9ccd92c7cb9ff41314ad08f"
+    },
+    {
+      "path": "src/app/game-language.ts",
+      "sha256": "5084ee005c9cd7926deb92d6fffc6bb86bb83957316f2d0b86a5b4db3dc4f6c8"
+    },
+    {
+      "path": "src/app/page-motion.test.ts",
+      "sha256": "425e3af4869f3bf2437d19ef38e0d4ee1d6dfd1aea19ad3fff5985c7ced951ff"
+    },
+    {
+      "path": "src/app/page-motion.ts",
+      "sha256": "e5d49f728b41cc030bcd1f0553fd20e9e38ad7cd1e4a654a2a9140b520e797c1"
+    },
+    {
+      "path": "src/app/play-preferences.test.ts",
+      "sha256": "7e8575a3f5621952fc148c23b79621aae79627f9a428e7f9893c4cd8195feb26"
+    },
+    {
+      "path": "src/app/play-preferences.ts",
+      "sha256": "7f92c6cdffd70bdcdbf72c96f8fc95b7437832d52fda568f57b3f2d637f4157a"
+    },
+    {
+      "path": "src/app/theme.ts",
+      "sha256": "54dd1645aebff9e2aa1ff138ea6fd6306e8fa6de5c24a34a4767a85b821fb235"
+    },
+    {
+      "path": "src/app/ui-density.ts",
+      "sha256": "d7a20dda5116ef4995aae7375af9faf6620f11ea28bcee168ea84a68d0321400"
+    },
+    {
+      "path": "src/app/ui-motion.test.ts",
+      "sha256": "ab628488eaf8f6e53b975293a7209b9ee15cbd6626959e37b5562e2ccfb5dd6e"
+    },
+    {
+      "path": "src/app/ui-motion.ts",
+      "sha256": "5f2a0e4d5d29a7fc5a4453e1cbb54c477763145f1752e311c43d42b96acc62a7"
+    },
+    {
+      "path": "src/assets/README.md",
+      "sha256": "e169650a9f0a03edd4a2cc66f8041ebfce78de2b705570f9758c9ae7a7c474ea"
+    },
+    {
+      "path": "src/assets/console/README.md",
+      "sha256": "5fbaa3f33aaf09a24c167b073fe76d4a435f06cba836edf4e8cb87d98da3dd3d"
+    },
+    {
+      "path": "src/assets/console/series-s-transparent.png",
+      "sha256": "46904157909e0b624f16168ece0d45fe5afe0469c304a8670b0a8965a944687b"
+    },
+    {
+      "path": "src/assets/console/series-s.jpeg",
+      "sha256": "aaa3c89e0403088421feb207efb65ca6a80fc0948bcdcf6f8d7f3f6a89185264"
+    },
+    {
+      "path": "src/assets/console/series-x-transparent.png",
+      "sha256": "72aeaa538810977595e6b475c073672a19acaa8a9cf5d9c90db6a327935ee994"
+    },
+    {
+      "path": "src/assets/console/series-x.png",
+      "sha256": "72aeaa538810977595e6b475c073672a19acaa8a9cf5d9c90db6a327935ee994"
+    },
+    {
+      "path": "src/assets/ctrl/README.md",
+      "sha256": "7d987f84638694c5fca81c72f20ef73ac08085402db4bacb08b3e570540cf4d9"
+    },
+    {
+      "path": "src/assets/ctrl/series-ctrl-transparent.png",
+      "sha256": "648cebcf267a6790ffa0b0976d39b5a956458e16cf47aef08f1e2c2143e93657"
+    },
+    {
+      "path": "src/assets/ctrl/series-ctrl.jpeg",
+      "sha256": "1c9a08b0a1c43d3e779a35d91068a4e9b1eb91ba402689de2437792cd09f52f8"
+    },
+    {
+      "path": "src/assets/main-bg.jpg",
+      "sha256": "13418987c299aadfafcc21583334f936421c879a3d472456fe929f00aa8c92e3"
+    },
+    {
+      "path": "src/assets/nav/ctrl.svg",
+      "sha256": "f797dc02ad98329fb1f395f8637298fa527cded807b64335b6b42aabaf24970f"
+    },
+    {
+      "path": "src/assets/nav/exit.svg",
+      "sha256": "32c698e16253cd09c4443df992f5400d1f0a4205b6fc794848f44b3b9f4f8566"
+    },
+    {
+      "path": "src/assets/nav/my.svg",
+      "sha256": "aded567bfbf4da5cb328e4354cbec5a0cba77e0762eab284c21bb5c4b6f01997"
+    },
+    {
+      "path": "src/assets/nav/no-ctrl.svg",
+      "sha256": "6c3a51220b95fabf5edf97e7b3e3036b67e222231614ed39fcb4ed6944b8abdc"
+    },
+    {
+      "path": "src/assets/nav/setting.svg",
+      "sha256": "edbf76fbbf48991c479b3cdbd681cf82dc280f60af8cbfc74f4612bc04f539fc"
+    },
+    {
+      "path": "src/assets/nav/xbox-logo.svg",
+      "sha256": "e0aebb34fe6fd6e9fd8bc8889d4acc16a9a3eb2682ba6c19b3266b07e699f331"
+    },
+    {
+      "path": "src/assets/nav/xcloud.svg",
+      "sha256": "1faebaf2d3fe814253c7ef7a36312a11051c2400b51970db6000cddb219a63d9"
+    },
+    {
+      "path": "src/assets/nav/xhome.svg",
+      "sha256": "6a878c560aeed8bf2413474de3de4971243c67f9e63dfd36bfcb663af2db42e8"
+    },
+    {
+      "path": "src/assets/stream/stream-diagnostics.svg",
+      "sha256": "414fedee34753ac5506934ce76c039d8aca4a9ad2aef67f9a71014aab2482531"
+    },
+    {
+      "path": "src/components/common/BrandedLoading.vue",
+      "sha256": "3d42db710a16e121ae277e363f826a45d8c25bb824903ab1032a165cba341a6e"
+    },
+    {
+      "path": "src/components/common/ConsoleStatusCard.vue",
+      "sha256": "6b4b0174527197565fba6b2619f2db8ee04d4aab3d42060481a9be93e0a47138"
+    },
+    {
+      "path": "src/components/common/ExportDiagnosticsButton.vue",
+      "sha256": "a2eb0e0cb016494657dc2e16e14be539f061748e6d1301897f0cf3e77e616aef"
+    },
+    {
+      "path": "src/components/common/GameCard.vue",
+      "sha256": "0f5aab9b857e432f5249bce5dfd419b52002de17c9788b8c94794935d901820a"
+    },
+    {
+      "path": "src/components/common/HorizontalListRail.vue",
+      "sha256": "ab79e5d4be6141f2dc21f4607f72a0fb00dc20b9b1248a744068d5bea2593823"
+    },
+    {
+      "path": "src/components/common/PageUnavailable.vue",
+      "sha256": "08fb8b3245ded635b1a9f145b285d6738e0f939d82306c1979be886b321097e6"
+    },
+    {
+      "path": "src/components/common/RefreshIcon.vue",
+      "sha256": "9a71aa4a16ca574c56633acbe5aa24bb0d00151f25dc4233f37ef106246975cf"
+    },
+    {
+      "path": "src/components/common/RemoteImage.vue",
+      "sha256": "c7c8194c5ddb92e2f85816689eb33b07af1aca26f1ff77a6df358c0dbdfe29a6"
+    },
+    {
+      "path": "src/components/common/UiMotionTransition.vue",
+      "sha256": "f2d89e291b671e7d44128eef0c3d2b14a14acbdf77d861b62c2c1c736b35a4b6"
+    },
+    {
+      "path": "src/components/common/remote-image-source.test.ts",
+      "sha256": "46079ac39682efcb0bf1ef42a9c8ed3819986a4b9e30ebfdea18491ae88f3693"
+    },
+    {
+      "path": "src/components/common/remote-image-source.ts",
+      "sha256": "87cdc66ca31286ae9b1fcdf6951fef6da8448199f261d86b3ba649c641cb4d83"
+    },
+    {
+      "path": "src/components/layout/AppShellLayout.vue",
+      "sha256": "68fc06525a64e544583bfae574521229f769e3fc44de9098560e18f4f29fffcf"
+    },
+    {
+      "path": "src/components/layout/ShellActionHints.vue",
+      "sha256": "cc351094dce7e5c7a70333e16046c3ad43f45d7107494287d894949dd6f47a9e"
+    },
+    {
+      "path": "src/components/layout/shell-context.test.ts",
+      "sha256": "14ea260fc6c72f48d7bffa0eae69e8c2baf20d29560246c76c5dd390e805a220"
+    },
+    {
+      "path": "src/components/layout/shell-context.ts",
+      "sha256": "a7fabc0374b00a070cae296d9269ee743af032f8049bb6c50c4a9d1ddcd5e449"
+    },
+    {
+      "path": "src/components/layout/use-auth-recovery.test.ts",
+      "sha256": "ba49b23e0d3d1251e059b88a1c07fe9e55882430e355619136aff5e714c377c5"
+    },
+    {
+      "path": "src/components/layout/use-auth-recovery.ts",
+      "sha256": "689b1acdfd47ef6f0a64c04f7e77fdfc0cd53078c1939347bbf5809927a3b1f0"
+    },
+    {
+      "path": "src/components/navigation/ControllerDeviceList.vue",
+      "sha256": "b323fc185757c506da9b988e1504d087acdbee29c08284c5c791957d4206321f"
+    },
+    {
+      "path": "src/components/navigation/FocusFlowLayer.vue",
+      "sha256": "e9d5c8580752fe870f99348d2c7df57e96aeee0c64ea3042a0d7af0873ce18c9"
+    },
+    {
+      "path": "src/components/navigation/SpatialNavIconButton.vue",
+      "sha256": "3c42ab4cb7c60ea9791848f4ec2627b4da5791be497404f799ff042133209f52"
+    },
+    {
+      "path": "src/components/navigation/SpatialNavTabs.vue",
+      "sha256": "1fcdf77c16a9de0d1717ab03d39f6e4303a4bf00bbb8a18c3b6d26ddc5ad5f3b"
+    },
+    {
+      "path": "src/components/navigation/TopNavBar.vue",
+      "sha256": "cbcd142f231f8d7259c5c9f55e81ca29e4f48deff142056982efc9ac71499ea8"
+    },
+    {
+      "path": "src/components/navigation/UserProfileMenu.vue",
+      "sha256": "3c54aa8797bc13e26363852a64eb0a3ab11fa0602d2707f3c0700508dd8a1ac2"
+    },
+    {
+      "path": "src/components/settings/GamepadDiagramEditor.vue",
+      "sha256": "3e9e6204b4f2e8be48e098d7eca5895c59a496971bedc958e5cc15a0615dc302"
+    },
+    {
+      "path": "src/components/settings/GamepadInputReadings.vue",
+      "sha256": "8ce98fd6b943328611365272d97c1e3937d8373c1505b52c5a284b9b6053627f"
+    },
+    {
+      "path": "src/components/settings/GamepadLockStatus.vue",
+      "sha256": "e51e451f2f0b9c1bd62f5572269d948e0dfc60c8d247a9b9a7b433c23892fd7a"
+    },
+    {
+      "path": "src/components/settings/GamepadMappingDiagram.vue",
+      "sha256": "2d6b2d6ac5bbaa6f8a89dedccd2fdf9f9313e51ca89b8da1ed6b759b23ed7654"
+    },
+    {
+      "path": "src/components/settings/GamepadToolPage.vue",
+      "sha256": "c9b5bd48df6dbde9546d95858943c20e3793e218c1f9cce400f4b48a3b5d33cc"
+    },
+    {
+      "path": "src/components/settings/SettingConfirmSheet.vue",
+      "sha256": "0443385583a09243691a4f91e9ab27b0d08c5e09a03655fbf93a1af83163e559"
+    },
+    {
+      "path": "src/components/settings/SettingDisplayOptionsSheet.vue",
+      "sha256": "72a18109ed5e19e0a61c55419a3ad0c1ae8037fb9532b7a84ab580fb199b57c7"
+    },
+    {
+      "path": "src/components/settings/SettingInlineSingleSelect.vue",
+      "sha256": "1c1b6239023220eb567e00e52d01eceb273acf702ac16fd1245814b028483e41"
+    },
+    {
+      "path": "src/components/settings/SettingInputControl.vue",
+      "sha256": "61a636f6989a75636e1dd5a17a2cbbe4bef1d971e6904552e4d90d6c40f8bffe"
+    },
+    {
+      "path": "src/components/settings/SettingKeyboardSheet.vue",
+      "sha256": "822eaf064dfe3b0b2b935d9c0a83f2f03bc3a169e1d6e77d8626b33ff563292f"
+    },
+    {
+      "path": "src/components/settings/SettingModalShell.vue",
+      "sha256": "11c674ba5bf62848c93c5bbf5d789ff9c42cba83ef610091a7831aad0b44e335"
+    },
+    {
+      "path": "src/components/settings/SettingRow.vue",
+      "sha256": "bec0d0042e3217522bb957ed120edaa545b9476c2654b62e6f3521aec5c4ae33"
+    },
+    {
+      "path": "src/components/settings/SettingSingleSelectPopupSheet.vue",
+      "sha256": "b710f9af7703a10244c936058177e43b4b197e0578e0247a5e44152970c45c53"
+    },
+    {
+      "path": "src/components/settings/SettingTextField.vue",
+      "sha256": "480dc5f1502bdb83fbac1b4a2ba848365ee8ead4018a6655a9503d1827705524"
+    },
+    {
+      "path": "src/components/settings/SettingToggleRow.vue",
+      "sha256": "f0f54275dcb16d12973d55ae22b1fe9dceb3de3fe86b43dcbb31aa8c6eb311e4"
+    },
+    {
+      "path": "src/components/settings/SettingValueSheet.vue",
+      "sha256": "c086b85c7d824e63489a3a53d085c57bb0c8bf64fd145c891f7a559cb308e066"
+    },
+    {
+      "path": "src/components/settings/StreamShortcutDiagram.vue",
+      "sha256": "4b4c6e7d2b1b211e6ad1efaa617f5a3bc3da38148d8ad09bd1b245c84a8f347d"
+    },
+    {
+      "path": "src/components/settings/keyboard-editing.test.ts",
+      "sha256": "a23e166c952331a091405a9cbb38c626c5214cae03ebac1cf5d836e941db2327"
+    },
+    {
+      "path": "src/components/settings/keyboard-editing.ts",
+      "sha256": "cc8bd5fee4d18bc6a43b8a1ea88f6a7080ffdd3c9bb134b3d5659ea6841a4a6a"
+    },
+    {
+      "path": "src/components/settings/navigation-controls.test.ts",
+      "sha256": "19511b05753482dbf5028f3a2064afe8aec1049e11436cd1e9628bf38b95a56a"
+    },
+    {
+      "path": "src/components/settings/setting-layout.css",
+      "sha256": "a7614e4859b50bf9058c84303c5cc590fa7c75e43a35b673d66804f6db5a2d15"
+    },
+    {
+      "path": "src/components/settings/setting-row.css",
+      "sha256": "97d68dbad049635692638163f0f6ba1186fade6cda9f26a17ff5e57399dc0a15"
+    },
+    {
+      "path": "src/components/stream/StreamActionSheet.vue",
+      "sha256": "56b9858f9e01da309c111851aa07f65eb089ab35e6280e500aee83464c070fde"
+    },
+    {
+      "path": "src/components/stream/StreamAlertSheet.vue",
+      "sha256": "d9f761780b01eb1ef4321d31bf614aea8d5d6dcf442db4955c0315598a329e16"
+    },
+    {
+      "path": "src/components/stream/StreamAudioSheet.vue",
+      "sha256": "9b10fa1dd019526bdde110a33b52de81e9c956f6b8f1b3d2d5bfe2d4d055a794"
+    },
+    {
+      "path": "src/components/stream/StreamBadgeRow.vue",
+      "sha256": "99495e544ba1eb6cad11ecea658162a4c1d4f73056ca6a645e80a2b91340ef29"
+    },
+    {
+      "path": "src/components/stream/StreamBrowserDiagnosticsPanel.vue",
+      "sha256": "e9d5aa248cee65a95503c41a505e366106380ea9c7dc56e7811fd6c4fda25be9"
+    },
+    {
+      "path": "src/components/stream/StreamDiagnosticNoticeBar.vue",
+      "sha256": "efa29787b5f4cc050a668a0c63c96ba599545ef0ebcf051fa5ed4186dc530d26"
+    },
+    {
+      "path": "src/components/stream/StreamExperiencePanel.vue",
+      "sha256": "4b69bab80aecb938c17bbfff66f9870b292b2518306044b3caadb7c1ac76b543"
+    },
+    {
+      "path": "src/components/stream/StreamMicrophoneStatus.vue",
+      "sha256": "7639e76275cf6e6cd2f5511a83f53b39e44b9bf749b4f7ebe88a5969c570d4b0"
+    },
+    {
+      "path": "src/components/stream/StreamStatusNotice.vue",
+      "sha256": "47d66f96b3918504733c29e9ce5bd28e7fac50355559cd228acfb3213f3b1c99"
+    },
+    {
+      "path": "src/components/stream/StreamTextSheet.vue",
+      "sha256": "bb489f631652edfd428660d7c0346f93cefe1087ba6aa441d6381b92658b3a70"
+    },
+    {
+      "path": "src/components/stream/StreamXboxButton.vue",
+      "sha256": "05af84a5fd48bc4b1c17c74a93f00f5810d15229e1aa012d785c040d19a860ea"
+    },
+    {
+      "path": "src/components/stream/stream-menu-chrome.css",
+      "sha256": "1700ab7ec1c50421726d59315f528c2af1a73bdad3dff723b1fdc4c3abc935be"
+    },
+    {
+      "path": "src/components/stream/stream-xbox-button.test.ts",
+      "sha256": "9e7120493b7a8dc8932a968fe01b8d7bd95796259dd4dffa7e0dc16679de4aca"
+    },
+    {
+      "path": "src/components/stream/xbox-button-press.test.ts",
+      "sha256": "277487aa0301ae1e485815449d95f59080af381983fd24a2ece924663ed23354"
+    },
+    {
+      "path": "src/components/stream/xbox-button-press.ts",
+      "sha256": "9a5d42b23b697e0a5fcf5ec5291bf6207ecaf3d54313b6346e4b2cf60db23964"
+    },
+    {
+      "path": "src/composables/useAppUpdater.test.ts",
+      "sha256": "3ab288334308d4f757b91602e1f2f42d71f2daca79fc2b78fc54724d8e2e8929"
+    },
+    {
+      "path": "src/composables/useAppUpdater.ts",
+      "sha256": "49557d74f3a14050d50e3627890a4183ab24bcc6fbb98fbaa1c1489c6b1dcd50"
+    },
+    {
+      "path": "src/composables/useDiagnosticExport.ts",
+      "sha256": "c82efb91eebf69a940642bdd35ff451c42e624b72682b92cb7a727fce7169ebb"
+    },
+    {
+      "path": "src/env.d.ts",
+      "sha256": "d10083151be15c902eb1380c75af3e1d8c790d956324f93c92dfaaf793a28c6c"
+    },
+    {
+      "path": "src/i18n/index.ts",
+      "sha256": "93d780266898a8e7aea39bd39fe62a089385eee0e27e8fc8cabbc5be6979e687"
+    },
+    {
+      "path": "src/i18n/locales/en.json",
+      "sha256": "501f317a6aeab25f1fd002562f5275e80b749b55c7659a8708bdfe1db7cb9946"
+    },
+    {
+      "path": "src/i18n/locales/zh.json",
+      "sha256": "9c26fb83f28c5814deac8ba703d011c4fa5de63ecfad4b3877a361f4d07be44a"
+    },
+    {
+      "path": "src/main.ts",
+      "sha256": "72de3bdc3bf4f0b91adbc35be0e055b0d6623af296646d354504ebb4cd752e5d"
+    },
+    {
+      "path": "src/navigation/core/__tests__/focus-dom.ts",
+      "sha256": "b3c62904953fcda09f70c006f4e1f0f08c220fb4b91e3cd5b7794d2edaaf5dca"
+    },
+    {
+      "path": "src/navigation/core/__tests__/vue-focus.ts",
+      "sha256": "3fd96f031a29ba8e95ee62f8c704178a4461079c7531ac24114ae50f65d204e8"
+    },
+    {
+      "path": "src/navigation/core/engine-focus.test.ts",
+      "sha256": "6eecd417bc7946cfd9bd5fa569f7f28cd70295cb1b34c432f77ac72e20f11130"
+    },
+    {
+      "path": "src/navigation/core/engine-recovery-eventloop.test.ts",
+      "sha256": "58c20b802be575b35eac7ba1bedadb7aa94ce564d23f18baa1fd16a72891b905"
+    },
+    {
+      "path": "src/navigation/core/engine-settings.test.ts",
+      "sha256": "15c2bb3d9d3a74a12c842dbd74a2abf4729de16971c6de08b4dc1f92451875b2"
+    },
+    {
+      "path": "src/navigation/core/engine-virtual-window.test.ts",
+      "sha256": "ce45b789fbe88d01d858757658c678761fbf78cec72041879d10637b70c11666"
+    },
+    {
+      "path": "src/navigation/core/engine.ts",
+      "sha256": "71edaed3df8ffaf8011ef0790509ff0dd7c36ef8ca036bf2d3625ad3bd9e671e"
+    },
+    {
+      "path": "src/navigation/core/focus-scroll.test.ts",
+      "sha256": "af758b0eb2f15ba5b5c34bb55cb1acb92d68cf4d4fe2bc26ab6e052df787ef81"
+    },
+    {
+      "path": "src/navigation/core/focus-scroll.ts",
+      "sha256": "7dc567ac7be1826044fffff7382b4d67ffb247bf66171db7d282a55a524e27fe"
+    },
+    {
+      "path": "src/navigation/core/focus-target.ts",
+      "sha256": "83ef24f4876948e33d7de8279458fd12c017c328970cdd8b481065fa136428c9"
+    },
+    {
+      "path": "src/navigation/core/gamepad-listener.ts",
+      "sha256": "a1635917683aad44d2202bc0be18748fd801f7cfdec3dd41c68e0924d1bd3558"
+    },
+    {
+      "path": "src/navigation/core/haptics.ts",
+      "sha256": "45d22d0e325077622ffc5d1a1f82e67bb9c6ed5d742512271cce5784aaae8cfd"
+    },
+    {
+      "path": "src/navigation/core/index.ts",
+      "sha256": "2edc72d1d6e25ca086d7a335bd780ab4f08d2daf0860a07d4b6bba264b611518"
+    },
+    {
+      "path": "src/navigation/core/input-trace.test.ts",
+      "sha256": "cef8a83a66532c9d9f4b3848534d99c38e0912c68b379fa17f32cb1b986ccc85"
+    },
+    {
+      "path": "src/navigation/core/input-trace.ts",
+      "sha256": "b393d8632bf4437e629d0a8a2230935b70f8d1faab7317da2bbf75bc19ece97a"
+    },
+    {
+      "path": "src/navigation/core/input.ts",
+      "sha256": "0b8796ed4c351f160a20bdfc2ba8041d17004968a37b2671664cdb3e56310adb"
+    },
+    {
+      "path": "src/navigation/core/pathfinding.test.ts",
+      "sha256": "90efdc75ce8ac5acb588ea277d5fe61875585d9cd9fed87ae996e025c0485809"
+    },
+    {
+      "path": "src/navigation/core/pathfinding.ts",
+      "sha256": "aac6c6ea2a6d6587540901353534c04d18926281940fcc7d68ac183f377b794a"
+    },
+    {
+      "path": "src/navigation/core/scope-lifecycle.test.ts",
+      "sha256": "6daed667a96e9fb595a2df8a0d0d78d977b707096bcb12b0d25943258c29d52e"
+    },
+    {
+      "path": "src/navigation/core/types.ts",
+      "sha256": "9521d55efb6409b97c9153f1e06d22f3e54f73a475675374d9864c662dc22be9"
+    },
+    {
+      "path": "src/navigation/core/useGamepadNavigation.ts",
+      "sha256": "59a8d4c7f48dfd97921b5632c45bff410304fc52a643b369b32b0300747eee43"
+    },
+    {
+      "path": "src/navigation/core/usePageFocus.test.ts",
+      "sha256": "f8cf83588ed87bb0e6c2be3cd354082b84014c0110f984da7fe8c541c02bdad9"
+    },
+    {
+      "path": "src/navigation/core/usePageFocus.ts",
+      "sha256": "0d0ad63f898814e66c87ab224628147d9e86d9ad37e1cf2a54ea5121e04423a1"
+    },
+    {
+      "path": "src/navigation/core/vue/FocusScope.vue",
+      "sha256": "436f3005186764cfc4f37ef0c61dc9369f459ab992d0479c16384e7ba6ad6832"
+    },
+    {
+      "path": "src/navigation/core/vue/Focusable.vue",
+      "sha256": "4caa3bc0c16df7e3fcc388ea4e5e8825792f3e26cf01072414f64ec0d90331b0"
+    },
+    {
+      "path": "src/navigation/core/vue/index.ts",
+      "sha256": "75d39e3c3f855626ed8aae72a7de9ab2edee51e3271a563f6d70fb83bda21999"
+    },
+    {
+      "path": "src/navigation/focus-flow.test.ts",
+      "sha256": "4591227812b17b3ff57f4dc0cd73f1e3412da438e5a65fde9f8a63bf14450e53"
+    },
+    {
+      "path": "src/navigation/focus-flow.ts",
+      "sha256": "840db9bb1ae5b47364abcf748517bd838f38ed0fe6656d332fbb4f9348cd0af8"
+    },
+    {
+      "path": "src/navigation/spatial-nav.constants.ts",
+      "sha256": "95e9e17d670bd5f4680b59fcd369a8ed4ea618c29197c9c2c150d7d4d86699ac"
+    },
+    {
+      "path": "src/pages/CloudGameDetail.vue",
+      "sha256": "0bb3d06a39694e8aaa0948b6c569be648c82d76f4406cdb8ccc94ec086fbcedb"
+    },
+    {
+      "path": "src/pages/ConsoleLibrary.vue",
+      "sha256": "cd0dbf92ae9e18793f9db12d5a43c8cf4b3ea3b17a9437e9fedb53db8ca7ac6d"
+    },
+    {
+      "path": "src/pages/Controller.vue",
+      "sha256": "d69f228e9e410cd77f7a89a168312ffb33bd439db55ff870fc0dd77e1601cc83"
+    },
+    {
+      "path": "src/pages/FriendDetail.vue",
+      "sha256": "5529749c5833374d02b12fc3c1db5c2fd29042a97bd523f0264bf883a45b47c6"
+    },
+    {
+      "path": "src/pages/GameDetail.vue",
+      "sha256": "91ca09908a9f7707d2af0f59f532545c698b47c75cf8516708d65a3edb99c4bd"
+    },
+    {
+      "path": "src/pages/Home.vue",
+      "sha256": "15ac2e59f4047fbfda51ae580a111a304f6ef312a602507d752682963dc91cc8"
+    },
+    {
+      "path": "src/pages/Login.vue",
+      "sha256": "ba9b1793c1143296553cd8767ad88eaab651c93518c795faac8b7989a9e1b95b"
+    },
+    {
+      "path": "src/pages/My.vue",
+      "sha256": "b8f44b212e79a4743963499ce74d8aeaa1b9d8ddc1b02267858f5df4ca58ebb4"
+    },
+    {
+      "path": "src/pages/Setting.vue",
+      "sha256": "d1c8009f3fa6a775f33b593c2462378f1793c1a1a8e3e0c4436437278734bfee"
+    },
+    {
+      "path": "src/pages/Stream.vue",
+      "sha256": "199749a2374d53a3c6847210a52ab7a49161340dfc28b6c4c8f557ed14a25809"
+    },
+    {
+      "path": "src/pages/XCloud.vue",
+      "sha256": "d78ed5d1bb51793cba18173c18618f96ee813a668aea04c96f23a74f2574a3ed"
+    },
+    {
+      "path": "src/pages/controller/ControllerConnectionSection.vue",
+      "sha256": "4ef3115778dfce9e8c657a0a79799885287dfa8639b20ca7e965a071b379ba02"
+    },
+    {
+      "path": "src/pages/controller/ControllerToolPage.vue",
+      "sha256": "30586b4a6eb0218f14a236fbb2ac8426a0f5a584c67423412a93afa80c5f7244"
+    },
+    {
+      "path": "src/pages/controller/SettingGamepadEditor.test.ts",
+      "sha256": "3ff7636d6f402f2b0f87ef382f0255b6e85639e4d8fc693847ebd44bbb78ef97"
+    },
+    {
+      "path": "src/pages/controller/SettingGamepadEditor.vue",
+      "sha256": "ed4096f09c62a2d13184f742cfa9147a49d7c87210aa8e0f14b5b5d14a5dbdc0"
+    },
+    {
+      "path": "src/pages/home/hosts-store.test.ts",
+      "sha256": "6661177c709b65d89664ce0749c65e9355552ddb75b2469d0ec35fb60c5a06f9"
+    },
+    {
+      "path": "src/pages/home/hosts-store.ts",
+      "sha256": "4abee5c0dce59b0c4fdbb41275bf59a93095de1c4ae7eb52beeea32e0790a63b"
+    },
+    {
+      "path": "src/pages/home/use-hosts.test.ts",
+      "sha256": "fb435553aa6371c877c7874b15c3494bd0357d51c4059485b906da61fe2410d4"
+    },
+    {
+      "path": "src/pages/home/use-hosts.ts",
+      "sha256": "ab237199b3faacb8ad76f44cbbe9f285228f68e579c65f0a311c400e04e4b233"
+    },
+    {
+      "path": "src/pages/library/AccountPanel.vue",
+      "sha256": "98ff5fba1fd445e8cf14cf054439803395643f6516fcb0bd4a7b02fdb451384b"
+    },
+    {
+      "path": "src/pages/library/AchievementsPanel.vue",
+      "sha256": "671ecae141bc8157c87086e487c1995005054afb351315f84baa7489cae54925"
+    },
+    {
+      "path": "src/pages/library/AlbumPanel.vue",
+      "sha256": "f375c8ac96196a61b0190a82b9372985ef618b5ec066d36d589a7a23f85d3811"
+    },
+    {
+      "path": "src/pages/library/AlbumVideoPlayer.vue",
+      "sha256": "e81f562117ffc26a51ba5831e621f49b9640d2b0ae49af54e49cd1718c188f65"
+    },
+    {
+      "path": "src/pages/library/GameHistoryPanel.vue",
+      "sha256": "d1448aa3331afd0f9083c9b808372f48ca6f5a5d0060077d8c7c07381c4f7316"
+    },
+    {
+      "path": "src/pages/library/LibraryBack.vue",
+      "sha256": "495e60fc3d6ab074b6e8de30e1f75a1461f072056d879f2dc1f989352c19a03a"
+    },
+    {
+      "path": "src/pages/library/LibraryRefresh.vue",
+      "sha256": "f9373888ce6ddbf1dd7cef4bceb5244612a242ad7ebf690debbab8d92c2f3161"
+    },
+    {
+      "path": "src/pages/library/LibrarySelectControl.vue",
+      "sha256": "88ae3989ecbe98f45e715bc8ea050876243251876d0bd3b2a2b629624eca8e25"
+    },
+    {
+      "path": "src/pages/library/album-media-actions.test.ts",
+      "sha256": "1518fb4e54e3e40654901d9db5eceb9ada6c6a1a0e2c1a419836733396f75767"
+    },
+    {
+      "path": "src/pages/library/album-video-player.test.ts",
+      "sha256": "305df37de54b1be72f2edcfa697242f923548294714281f73be1e8ed551ecbf8"
+    },
+    {
+      "path": "src/pages/library/library-merge.ts",
+      "sha256": "6f75671c68af34b0aac3a5ff194ce3bf56d989bc3959d4c11cd2c2942ed81c79"
+    },
+    {
+      "path": "src/pages/library/library-navigation.test.ts",
+      "sha256": "dcef49d0908c315af072be6ac6eb4fd1bf37043707856f413a59d7250e556c32"
+    },
+    {
+      "path": "src/pages/library/library-view.ts",
+      "sha256": "ed03cee800a76844713108d2de141b8edd3dff82b4e38bbbfcb753082f956520"
+    },
+    {
+      "path": "src/pages/library/library.scss",
+      "sha256": "0dc00db68f0af6773653653e5c4372cc3cd6e441b644d5a7749f627374ead041"
+    },
+    {
+      "path": "src/pages/library/library.test.ts",
+      "sha256": "65a74836e0f2889a2587d7673b33647cee9fcea5281bc5327b9607751d908278"
+    },
+    {
+      "path": "src/pages/library/media-range.ts",
+      "sha256": "c64306c5275122abe140413bd04b2dedfb998270de0422984101a7fac82417a5"
+    },
+    {
+      "path": "src/pages/library/use-console.test.ts",
+      "sha256": "c580a8ab99f4fcbaee0dbd3c5f99c620c012d00f3cb78a754dc5934d38704cd7"
+    },
+    {
+      "path": "src/pages/library/use-console.ts",
+      "sha256": "0b8bd06c5a91f3f228901d41bb65978d670ee8d49d1782e124c492ee2f01b9d7"
+    },
+    {
+      "path": "src/pages/library/use-library-query.test.ts",
+      "sha256": "a06258ae6512add14fad16b7f20f52180186ad2a678e0ffa1a04d4046b32b4b4"
+    },
+    {
+      "path": "src/pages/library/use-library-query.ts",
+      "sha256": "f32d189470c4450b5ca4ab53b0147ae1bb92ad8dfb680c9da6d295f0681adad4"
+    },
+    {
+      "path": "src/pages/library/use-playtimes.test.ts",
+      "sha256": "ec2093669b2214849474d390fe553bf270b085754dd22b665a3bdd4dab00fc94"
+    },
+    {
+      "path": "src/pages/library/use-playtimes.ts",
+      "sha256": "db4b6e66e54bb04a32ad5d3ac7706c67942127ae1b0e0413b05881a5d2759d0d"
+    },
+    {
+      "path": "src/pages/login-recovery.test.ts",
+      "sha256": "3fad40bce53e5a7de951b3c7b84311b2045e803708a66f1acb718fd613d012b9"
+    },
+    {
+      "path": "src/pages/login-recovery.ts",
+      "sha256": "137122dba587968d0a7eee76952f862d5a9ffa9566226ae7b834df10ca08b8e2"
+    },
+    {
+      "path": "src/pages/settings/SettingAppUpdateSection.vue",
+      "sha256": "6e1520fb82df0f35734f9e36878d6380727aa7d804e43e20f6fc5d2fea2558cb"
+    },
+    {
+      "path": "src/pages/settings/SettingCustomTurnSheet.vue",
+      "sha256": "1a2a6afb6a0d9608cfd595edcc857952ab6d623f9be3bd1457d131b700e469bb"
+    },
+    {
+      "path": "src/pages/settings/SettingDiagnosticsSection.test.ts",
+      "sha256": "79231e80aff806fba6cfce5035c779d0f8fc7fb9a4f68cb4d7c018d3ce2b939c"
+    },
+    {
+      "path": "src/pages/settings/SettingDiagnosticsSection.vue",
+      "sha256": "4afc5cdbff2432bcbb7e98818d9953d9bad13f28ffb3098c0c09981594801038"
+    },
+    {
+      "path": "src/pages/settings/SettingInputToolsSection.vue",
+      "sha256": "bfefaae4385a49330beb6ff4019e19480c58aa51b9c7cf009a464a04d79c866f"
+    },
+    {
+      "path": "src/pages/settings/SettingSectionList.vue",
+      "sha256": "71fe6225f70f7219cb3823c1c2366124e162a050eebc243c7997d40600a3a2e3"
+    },
+    {
+      "path": "src/pages/settings/SettingSidebar.vue",
+      "sha256": "8e5a8c29a9d6bf076a98cd11516bceedc00f413e07a7b1424e006e1276b9dc49"
+    },
+    {
+      "path": "src/pages/settings/SettingStreamShortcutsEditor.test.ts",
+      "sha256": "c4dec0837f087c3a50f3d893d85cd8b135f029a49754a0a71806f22dc4c7ab7e"
+    },
+    {
+      "path": "src/pages/settings/SettingStreamShortcutsEditor.vue",
+      "sha256": "56c948c35f40bcfef2ab237db4db804ce4f2d267b9fcd3204bbd15863e56b5da"
+    },
+    {
+      "path": "src/pages/settings/setting-page-schema.ts",
+      "sha256": "6208df7f231239697221e94076301f985a57d5c1e5207b3017b7e4abf5beaa97"
+    },
+    {
+      "path": "src/pages/settings/setting-types.ts",
+      "sha256": "39ed3ead227d2c3e03486fd82a7281bfd804ad4fc3d8d41e9f1ebea83babb46e"
+    },
+    {
+      "path": "src/pages/settings/setting-validation.test.ts",
+      "sha256": "f25814ce8af2f366127b06cfcae4d769c4e798c1bdaa9844ca78615707b6f195"
+    },
+    {
+      "path": "src/pages/settings/setting-validation.ts",
+      "sha256": "9a940743a4287d1a7e93919580956d9c5a1818650ae9e02ff3601fac51e63896"
+    },
+    {
+      "path": "src/pages/settings/useGamepadPanelSession.test.ts",
+      "sha256": "a593db9468e57e5df844a59c83b3fcbbc305ca3dcee681ddea27592f4fad5d0e"
+    },
+    {
+      "path": "src/pages/settings/useGamepadPanelSession.ts",
+      "sha256": "ea02be50795866914d31d01b574101b908a81e58b2278e7be8e8ba429a17f225"
+    },
+    {
+      "path": "src/pages/stream/stream-experience-ui.test.ts",
+      "sha256": "a7cae33c7e0c6e0c0e0f45e83985139d4ab6e8a7467537de252410dbe6d60fa5"
+    },
+    {
+      "path": "src/pages/stream/stream-focus-scope.test.ts",
+      "sha256": "19cb8f9fef45f7828e6c7c03573a4bc67eac8b5c7c3e08fd4518cb1786efef11"
+    },
+    {
+      "path": "src/pages/stream/stream-input-route-controller.test.ts",
+      "sha256": "9d4d37a6467d0ec98ee8044d3ba62852b84380a42d5f3de49040760d4ad3d94d"
+    },
+    {
+      "path": "src/pages/stream/stream-input-route-controller.ts",
+      "sha256": "5f866de0b6621a03963434ab99497f9fc6d6a7fd31e89ba8ed0c5a7416216374"
+    },
+    {
+      "path": "src/pages/xcloud-catalog-state.test.ts",
+      "sha256": "8c4b97aa63e0e7f426a3e731c8dd64c26a70c7e327dffadf168b239c30fa264c"
+    },
+    {
+      "path": "src/pages/xcloud-catalog-state.ts",
+      "sha256": "78219f3f1aa4b0aed93acfc36e7fa3a37f315f315e02b62e9d82422a58821a9b"
+    },
+    {
+      "path": "src/pages/xcloud/CloudCatalogCard.vue",
+      "sha256": "71361a99e5547bf74256c8e344cde3a9318fea5bbe7f1db682561c7f699bf9b4"
+    },
+    {
+      "path": "src/pages/xcloud/CloudCatalogWindow.vue",
+      "sha256": "1504a0581fe0e231655feb611afc25571593e33b21ceaaedd0db6f5c9066cb9e"
+    },
+    {
+      "path": "src/pages/xcloud/catalog-index.test.ts",
+      "sha256": "104b3e8e52d27d15b5322b4d57db42734c85331279b196c4b5a9fb5492ba0f33"
+    },
+    {
+      "path": "src/pages/xcloud/catalog-index.ts",
+      "sha256": "06e2b71c5a7ba8396e8153a3d211b94da7c4bb27264d07c4e7021d33f893885c"
+    },
+    {
+      "path": "src/pages/xcloud/catalog-model.test.ts",
+      "sha256": "0b4bb2125cbf2087f17ff02bf80aa7ab31c60a9dfbb14a0a507ae9629bd7e494"
+    },
+    {
+      "path": "src/pages/xcloud/catalog-model.ts",
+      "sha256": "e2b9331552a742b527d18c6d3b88b1adf9a04a87552ecabc4114c3339fab0039"
+    },
+    {
+      "path": "src/pages/xcloud/catalog-store.test.ts",
+      "sha256": "9ae7420e78593fb00466babe4497e48f6031cce6443437633d98c3a31150da33"
+    },
+    {
+      "path": "src/pages/xcloud/catalog-store.ts",
+      "sha256": "a580fae8d3c1fd24b2a92f9d5b8d0ba7a23e374f42f00f140dc5883ed52200b6"
+    },
+    {
+      "path": "src/pages/xcloud/catalog-window.test.ts",
+      "sha256": "afe631606ec386d536745e7e8578a1859eeea6dc2c0733902db8c5ad0bb228ba"
+    },
+    {
+      "path": "src/pages/xcloud/catalog-window.ts",
+      "sha256": "08c3973f6a9a558dfbbe5154a34b4e97840f45ef3bc2d39cb6df7ccfb928ecc9"
+    },
+    {
+      "path": "src/pages/xcloud/detail-view-state.ts",
+      "sha256": "0571b45012e56a29d16a45523da7e4395a669b39b994b4f62ec0d00936e81fb9"
+    },
+    {
+      "path": "src/pages/xcloud/use-cloud-catalog.ts",
+      "sha256": "cb00e884a25db005201764521edf72fddf4440b62197744793447df02b3f0fa0"
+    },
+    {
+      "path": "src/pages/xcloud/use-cloud-preferences.test.ts",
+      "sha256": "3fe127101fbaa0b80e4db03e4f527eacdc0cef5781073baa5891a3ac8820fb62"
+    },
+    {
+      "path": "src/pages/xcloud/use-cloud-preferences.ts",
+      "sha256": "9531810ff2605af87703e422a861923bd6c40a55b67aa6af1240d206cd047d92"
+    },
+    {
+      "path": "src/pages/xcloud/use-cloud-wait.test.ts",
+      "sha256": "fcd8e96471812fd83797642967d007df9695546909aa4af1d5e79dedd99eb920"
+    },
+    {
+      "path": "src/pages/xcloud/use-cloud-wait.ts",
+      "sha256": "030ecf61f67f69f8283caba383006c8e42e956f853a387dc11ebe2533111a62f"
+    },
+    {
+      "path": "src/player/API.md",
+      "sha256": "78bf882945ce92235222470cc6d719028121faa1354db818941c6995cc51c1f8"
+    },
+    {
+      "path": "src/player/README.md",
+      "sha256": "2de8166f197be3f16927fc8f126d6289a3d6182f59ac730d2a0c88d016ea3ee6"
+    },
+    {
+      "path": "src/player/api/PlayerClient.test.ts",
+      "sha256": "f43f5c2b5dd64c958cfebc1c6befe6c05a910ad50ff63259864f14dca2d3f835"
+    },
+    {
+      "path": "src/player/api/PlayerClient.ts",
+      "sha256": "7d2897dbcb481534fccf6c4d36fe56bb1ecb5c38d3343be17dfce36c0942c325"
+    },
+    {
+      "path": "src/player/api/events.ts",
+      "sha256": "f007473fec268c6b07a1628ed29ab1bd518072231ec9977a81cf9af4ccabafae"
+    },
+    {
+      "path": "src/player/app/input/InputCore.ts",
+      "sha256": "b6f79bfdfa97aa0003338911f8a5560e773bd5c2dc7209847c586a039a1763cf"
+    },
+    {
+      "path": "src/player/app/input/InputDelivery.test.ts",
+      "sha256": "ce55ec6e1b992c3dc24cecc2e6d087b17a539c17e4ee3d061e1b3297903dd23c"
+    },
+    {
+      "path": "src/player/app/input/InputService.test.ts",
+      "sha256": "1810408d6f37ec7194de65d4e1a9cd1ba9afdf627d7cc3f45c9ba6c2991308be"
+    },
+    {
+      "path": "src/player/app/input/InputService.ts",
+      "sha256": "c6c66992fa300ff64136426f4e95156cfd727f0fbeee477d0b8a21421e8f389d"
+    },
+    {
+      "path": "src/player/app/input/RumbleService.test.ts",
+      "sha256": "43bae3324653f1091954cca16f80adda5ecf7be2bb9dd94e0e73768ec666026d"
+    },
+    {
+      "path": "src/player/app/input/RumbleService.ts",
+      "sha256": "c9506c54f33e0041ef5c6cb2d75df2990e13a1630d21a8fd44cbe6e75c0fc43b"
+    },
+    {
+      "path": "src/player/app/input/frame-feedback.test.ts",
+      "sha256": "53ec18ad729c05f08386e6a4b4d5deda2422c4a7cc02f91d6d2c11d5fc2ab420"
+    },
+    {
+      "path": "src/player/app/input/frame-feedback.ts",
+      "sha256": "bace61732bfc2f9f4a4ff86d4f7e95d9793488b89da07c1d4eec3fd4d5fe65ce"
+    },
+    {
+      "path": "src/player/app/input/input-buffer-budget.test.ts",
+      "sha256": "8a563381e94ea0b9d34caeee72f6883158fb5b2ff2c5ea05746bf5973b4909a4"
+    },
+    {
+      "path": "src/player/app/input/input-buffer-budget.ts",
+      "sha256": "7db1aac539fb820ce56615f0fb268cc164caef13b3724a07a69646614fe74daa"
+    },
+    {
+      "path": "src/player/app/input/input-worker-host.test.ts",
+      "sha256": "2b679c59412d7a6f420fd9c8f795dfe3f5b2c4a038d316477c47867df7e00735"
+    },
+    {
+      "path": "src/player/app/input/input-worker-host.ts",
+      "sha256": "0a3cde694c27a1128716767d62445fa9473539112c8092193244a30347846f0d"
+    },
+    {
+      "path": "src/player/app/input/input-worker-protocol.ts",
+      "sha256": "f820b800c6d90bc906708995511124dfe3bd9ea23f60b1b4094917af3c9537a4"
+    },
+    {
+      "path": "src/player/app/input/input-worker-runtime.test.ts",
+      "sha256": "1a3f44228b72b1c494262cedf8d8e2c58bf564fec5518c72e1a271303805f4e4"
+    },
+    {
+      "path": "src/player/app/input/input-worker-runtime.ts",
+      "sha256": "823c4be9c6b09d01fe15113d54d8c32715d9662e80a5126aeb6c4ad0ef6a1eb8"
+    },
+    {
+      "path": "src/player/app/input/input-worker.ts",
+      "sha256": "aa89824ca64419c8776b1e38c90d1262dd5f8860e2e3d8111f525694b680af8b"
+    },
+    {
+      "path": "src/player/app/media/AudioEffectsService.test.ts",
+      "sha256": "4cf8e74cf53fd300d8e8584413a2683499b12e1fca65205cfe71d9478133301c"
+    },
+    {
+      "path": "src/player/app/media/AudioEffectsService.ts",
+      "sha256": "0525b1a2ebe8f4e9420cedaed591cdd7cf6b3b2166a6d12a5d7bffbde5ada3a3"
+    },
+    {
+      "path": "src/player/app/media/MediaService.ts",
+      "sha256": "195717826dfc36fa4d76533a7f3a08e0a673b1e66f019615c07e2dc4e31a4287"
+    },
+    {
+      "path": "src/player/app/media/MicrophoneService.test.ts",
+      "sha256": "6c59512dc6894b2993751e63d328b30768672de17d2464f4ab919f2734975919"
+    },
+    {
+      "path": "src/player/app/media/MicrophoneService.ts",
+      "sha256": "9845bc776d4ebf81b2ca1cd1b2e1622638bfb40f7e5904e23ac91098a33f526f"
+    },
+    {
+      "path": "src/player/app/media/PlaybackService.test.ts",
+      "sha256": "e0e6a9680055404dd837730b67bd54f53a1b3b0d697741fb3edc122eb303e30a"
+    },
+    {
+      "path": "src/player/app/media/PlaybackService.ts",
+      "sha256": "a20fc384a0bb827ecd39470866fc232c0a8fd6ff7e1c8586c78d1971a05047fe"
+    },
+    {
+      "path": "src/player/app/media/audio-playback.test.ts",
+      "sha256": "0d403655efb4569dc77ececb9fd9239905b4fbd16dbed120573a3ccb4874ced3"
+    },
+    {
+      "path": "src/player/app/session/SessionService.test.ts",
+      "sha256": "1e86e2a06df9d9984c3b4a6712fe65a9ae20513360217b4b3f353e8f5917d857"
+    },
+    {
+      "path": "src/player/app/session/SessionService.ts",
+      "sha256": "21f2fd1442a5b6a3253040270a54c6234ee5db4bb58d939b33e6be11a607cf79"
+    },
+    {
+      "path": "src/player/app/stats/StatsService.test.ts",
+      "sha256": "de7b5487b3810470d74c92be34ade9b463465347f0294af50efcdfcb3334245d"
+    },
+    {
+      "path": "src/player/app/stats/StatsService.ts",
+      "sha256": "988c9cfcdde22a6bbe3f56a638d2d7756ff88356aa13604b7fccc0b8de08546a"
+    },
+    {
+      "path": "src/player/app/stats/audio-stats.test.ts",
+      "sha256": "c87d4b42db53669980f4d174c046d7b880a454f4be0bd0622f234d59a0fa54ca"
+    },
+    {
+      "path": "src/player/app/stats/audio-stats.ts",
+      "sha256": "41c57f26aa7c1565f4c6979089fe2663b579b281988fda869e2e9ea533dd156a"
+    },
+    {
+      "path": "src/player/app/stats/browser-arrival.test.ts",
+      "sha256": "f421e8c38a29da00154db4bb269121265647b11f564322f47395ee19a8e65a53"
+    },
+    {
+      "path": "src/player/app/stats/browser-arrival.ts",
+      "sha256": "d6fcc2648d7b8d107bcee6c174a08ef105236d25d7031fea3c8dc761276a1080"
+    },
+    {
+      "path": "src/player/app/stats/browser-stats.test.ts",
+      "sha256": "2455ae64ee410b5ce649368b599308d55b6ccd57658a3e2ee2004b9ca16d38e7"
+    },
+    {
+      "path": "src/player/app/stats/browser-stats.ts",
+      "sha256": "e69733523f9100ceae491fc808a94ecf8f7b0bcf1c056ec2278daee36fcb16e1"
+    },
+    {
+      "path": "src/player/app/stats/renderer-submit-age.test.ts",
+      "sha256": "ae351397d5c3e48d71adac411d14afcc35c6c9adb7ac8375dd330742eec12551"
+    },
+    {
+      "path": "src/player/app/stats/renderer-submit-age.ts",
+      "sha256": "90f456579ff2d87e50e7059ef064c87e44aca80eac28e1f8ec5ec831a58452d8"
+    },
+    {
+      "path": "src/player/domain/config.ts",
+      "sha256": "f6955cb69925b2432008d500149fad78c6a974ebd4ab80a4721545bd9b99d4ad"
+    },
+    {
+      "path": "src/player/domain/input.ts",
+      "sha256": "4367d7cdc7d8701df33a3df867e7ef074ebc6ed4a133d4b62fd652bccf2878cf"
+    },
+    {
+      "path": "src/player/domain/media.ts",
+      "sha256": "58c56ecd9d334ac2c448e2b297cc0b6b83986fe54ab4ebb37dc198a06686654c"
+    },
+    {
+      "path": "src/player/domain/messages.ts",
+      "sha256": "216bb92fab182ae0388f08ae39949e965de3c73ad968385a17847507e3fcef88"
+    },
+    {
+      "path": "src/player/domain/session.ts",
+      "sha256": "902f06478fa2935cfdad401b8e917a4617fae5184fc655f0f71482cb902f2fd8"
+    },
+    {
+      "path": "src/player/domain/stats.ts",
+      "sha256": "71976c73214931bb258decb4131cce00e2ff5e8b9446112913b6b91d3c31c2da"
+    },
+    {
+      "path": "src/player/index.ts",
+      "sha256": "d04cf7029244d3155d404558fa4bb53be7dad770213194b9d8b84d0191d4f5e8"
+    },
+    {
+      "path": "src/player/infra/input/GamepadDriver.ts",
+      "sha256": "c55bd6b1991d325bbd294b00f6ddcab2934695cd18b7e47ff5a2e43b52a7f5c4"
+    },
+    {
+      "path": "src/player/infra/render/Renderers.test.ts",
+      "sha256": "8e2738b40fc6c79cc938c5d84ac356a9be76bbdc41f659311dc446243bbfc8f2"
+    },
+    {
+      "path": "src/player/infra/render/Renderers.ts",
+      "sha256": "9ee4d19950e59c96b0a89539e37a22334fc4dc2854df596ffa510ba49d1a8caa"
+    },
+    {
+      "path": "src/player/infra/render/SuperResolutionWebGL2Renderer.ts",
+      "sha256": "a36af07ebf1fbe83c662c6283c741b78d532a6a45ff7934695a5501febedbbb8"
+    },
+    {
+      "path": "src/player/infra/render/debanding-shader.ts",
+      "sha256": "5401095402b7b2df330f0fbbdced2b9b4c9c474cc741fe395e161e47ea59a08f"
+    },
+    {
+      "path": "src/player/infra/render/decoded-frame-clock.test.ts",
+      "sha256": "c409e3eb9507b2e47bd806de25ae6a6c2ee5ffbd8c5f076212925f07ff2dd8d7"
+    },
+    {
+      "path": "src/player/infra/render/decoded-frame-clock.ts",
+      "sha256": "b22076b04c79ca5e91be00652dca46f247718052486fb05ab4520ff02382a1ad"
+    },
+    {
+      "path": "src/player/infra/render/decoded-frame-observer.test.ts",
+      "sha256": "07e412d924421a4c348fdbaf25745129719bab39f6c332312a9317f535766ffa"
+    },
+    {
+      "path": "src/player/infra/render/decoded-frame-observer.ts",
+      "sha256": "9f5338bad458aff2c671bb678ef3e88cb86a71640a929f7f95631965d9d69eb3"
+    },
+    {
+      "path": "src/player/infra/render/decoded-video-frame-reader.test.ts",
+      "sha256": "587602e7145a2c3c2eab5ddcbff0e0e1de6e169dc7c241543339a811262471b5"
+    },
+    {
+      "path": "src/player/infra/render/decoded-video-frame-reader.ts",
+      "sha256": "92c2657382d73cdb52d213de58009a9295bbc2637ddc52ee057cd2ed01735fb4"
+    },
+    {
+      "path": "src/player/infra/render/decoded-video-frame-worker-source.test.ts",
+      "sha256": "bbc6ba13a24c383f81635b27e7b008ea6f704a59b47ca77140250c98f62bb6b8"
+    },
+    {
+      "path": "src/player/infra/render/decoded-video-frame-worker-source.ts",
+      "sha256": "71930468f22dcd61cd6606e38b5899915d63a60d6e2a68adb28e385853ee538a"
+    },
+    {
+      "path": "src/player/infra/render/decoded-video-frame-worker.ts",
+      "sha256": "f4f2649caa9f6d375396925af4fff0e4e90b56c33b12f2be04615cf57f91db5e"
+    },
+    {
+      "path": "src/player/infra/render/frame-capture-queue.test.ts",
+      "sha256": "96bf27c4412da8588e6e2682b47b8531b31fa287b82b001cccd4c73819916559"
+    },
+    {
+      "path": "src/player/infra/render/frame-capture-queue.ts",
+      "sha256": "6dd6c85e7ac231da244629f09435d03cd8c35bb5e16e35759baec98f9be5b2b1"
+    },
+    {
+      "path": "src/player/infra/render/frame-delivery-budget.test.ts",
+      "sha256": "1f0431b138623ef060cdbce70bdf92beb732e8d3f8900c28fff636bcc0f30d43"
+    },
+    {
+      "path": "src/player/infra/render/frame-delivery-budget.ts",
+      "sha256": "08c17ce1d54520c198ec4ed6dba6023c44b68cf6a38fe7bc8a90148841f97996"
+    },
+    {
+      "path": "src/player/infra/render/frame-media-age.test.ts",
+      "sha256": "10258f78a93f007acea419fe96b3ede5442f5702bd967652ec3f22b0e50bb9eb"
+    },
+    {
+      "path": "src/player/infra/render/frame-media-age.ts",
+      "sha256": "6f3649d1296e2224839bfe9e158974f61e74e43e21bdd6dd4afb8221179861f6"
+    },
+    {
+      "path": "src/player/infra/render/frame-pacer.test.ts",
+      "sha256": "54831fc2254999cb6855ca7c2320e688cbcb12850e16dd6336a28ed26e230aba"
+    },
+    {
+      "path": "src/player/infra/render/frame-pacer.ts",
+      "sha256": "e45e58ef482997b86f01faed8fae8befa755f923a7cccdcccc2489040a4867ca"
+    },
+    {
+      "path": "src/player/infra/render/frame-supply-diagnostics.test.ts",
+      "sha256": "bffeb0423ef4c4e8e790621e61513a6c3be8731e50fd9775ea4eac004cb8493d"
+    },
+    {
+      "path": "src/player/infra/render/frame-supply-diagnostics.ts",
+      "sha256": "1601846c13e116b589d1e8e13411dc900bf9358c088885ba36b61b4008ccd14e"
+    },
+    {
+      "path": "src/player/infra/render/fsr1-cpu.ts",
+      "sha256": "f3d19e5560632dc24153070a1eaef443a7982d482765a8d8870b64797eacf0a7"
+    },
+    {
+      "path": "src/player/infra/render/fsr1-mobile-opt-fragment.ts",
+      "sha256": "ff585f927b87fd379df37f0ae9fa932bd5654928ff6daf94f3eba86fcc8734bc"
+    },
+    {
+      "path": "src/player/infra/render/fsr1-reconstruction-pass.test.ts",
+      "sha256": "97e0e2d202c9019711d49d09fd9746a3e06ba0263a545d7e0eafb4f7cc31cce8"
+    },
+    {
+      "path": "src/player/infra/render/fsr1-reconstruction-pass.ts",
+      "sha256": "50a7adb5e628222db4d200037fa070543ea5160f7b12fb478843c4d7b9129ec8"
+    },
+    {
+      "path": "src/player/infra/render/fullscreen-triangle.ts",
+      "sha256": "1196fab483af2ed1070ef9ae17cfa6c298e2d278960afa063c4b63da8324b8b2"
+    },
+    {
+      "path": "src/player/infra/render/gpu-completion-probe.test.ts",
+      "sha256": "c96dd5963321515d9d3fa566f2d0c6e14483d858edfed7ecd75466ef7d66f4b9"
+    },
+    {
+      "path": "src/player/infra/render/gpu-completion-probe.ts",
+      "sha256": "6e0e4c44fcbe79686c9b5ab20bad370311d5fe8c70132a78dfb4804648a49c24"
+    },
+    {
+      "path": "src/player/infra/render/gpu-frame-timer.test.ts",
+      "sha256": "41e64fd0f0ad2c05aba9747a27e74e16a0b927d83e297dc5ea7e194abd5ec24e"
+    },
+    {
+      "path": "src/player/infra/render/gpu-frame-timer.ts",
+      "sha256": "5e86799d01c67e58ed56b4c2e82b709e5a3210cca7a7708e0739b07183b933db"
+    },
+    {
+      "path": "src/player/infra/render/main-thread-supply-diagnostics.test.ts",
+      "sha256": "4a9428b922713ce29e6c880505db35c341d0f9414946446e7f890ce8c9d8076d"
+    },
+    {
+      "path": "src/player/infra/render/main-thread-supply-diagnostics.ts",
+      "sha256": "8ce506b8cc88fa55c2c8ea37bb339ae9aed93f581498447f211b03ecd34b99b3"
+    },
+    {
+      "path": "src/player/infra/render/render-direct-reader.ts",
+      "sha256": "e3abb40342cabcf4d64bb74306f3efebe81531fd2053a6cebfe1cfc91f90ed62"
+    },
+    {
+      "path": "src/player/infra/render/render-execution-plan.test.ts",
+      "sha256": "a78dca9f4a3a70faabc347113cb7d4f4034065cf0460fb1afbfa6f50b3e55e31"
+    },
+    {
+      "path": "src/player/infra/render/render-execution-plan.ts",
+      "sha256": "0a8f92df7ab06618abfd291eaa2f7406b8516b272f462633bf727dca7e37fef9"
+    },
+    {
+      "path": "src/player/infra/render/render-metadata-bytes.test.ts",
+      "sha256": "ba24be0d367de58032091fbdb6b82597c166588fc182768d1452affe67841a74"
+    },
+    {
+      "path": "src/player/infra/render/render-metadata-bytes.ts",
+      "sha256": "5258c0c9b6935f4f2bcad407eb919107180fa79cfbb1005377259fa22c4a5fc9"
+    },
+    {
+      "path": "src/player/infra/render/render-observation.test.ts",
+      "sha256": "5ba1d90e55d21591368ca71e6a42edf097bfea7834f5475fae98c1c4f56656a8"
+    },
+    {
+      "path": "src/player/infra/render/render-observation.ts",
+      "sha256": "6aa525d649fcc9817eef56c47110415be4b4a7385ab27e97b525072a675ce4e0"
+    },
+    {
+      "path": "src/player/infra/render/render-surface-observation.test.ts",
+      "sha256": "fa5abfbde0c0201ef74883df5447ccf2eb91ad063157f83b67b3a88f1a6b6c58"
+    },
+    {
+      "path": "src/player/infra/render/render-surface-observation.ts",
+      "sha256": "73aedb7b4e5c331c5e7bdfcc1191ec62098248e23af1a9961ef59f61f64d2bde"
+    },
+    {
+      "path": "src/player/infra/render/render-worker-frame-source.test.ts",
+      "sha256": "04138eb6f9c2737f4e1ee68d8d573b11ec4adc043596e0f5e8ff4309d36e5821"
+    },
+    {
+      "path": "src/player/infra/render/render-worker-frame-source.ts",
+      "sha256": "af2ceab2852963ddbf4cdfab0c6461457757aa18328919a1ecec27bd9a807275"
+    },
+    {
+      "path": "src/player/infra/render/render-worker-host.test.ts",
+      "sha256": "c20bef5415b0a37d84474e8c256113fb6715603ba7ababa5d381133e4e093540"
+    },
+    {
+      "path": "src/player/infra/render/render-worker-host.ts",
+      "sha256": "1be285d3557efee3904540cbc1914921d806fb1d16e978484836874b7318ae55"
+    },
+    {
+      "path": "src/player/infra/render/render-worker-protocol.ts",
+      "sha256": "b79f6e50a6c047c00300e9c307de8cd8de1e6b929c67053d6758f338de700162"
+    },
+    {
+      "path": "src/player/infra/render/render-worker-runtime.test.ts",
+      "sha256": "98d1025d58deabac93dcd0b15ff1036f69285e07f300baf4e864f6c1c0f03c2b"
+    },
+    {
+      "path": "src/player/infra/render/render-worker-runtime.ts",
+      "sha256": "4430377be684ce61083440ef38add1a28df6bc14e5249b545fd950a56b0572c2"
+    },
+    {
+      "path": "src/player/infra/render/render-worker.ts",
+      "sha256": "733771eb1d13d9fb29aa2d921ee175a7d3095bcfc240eeb8726c3b13f8a8f4c3"
+    },
+    {
+      "path": "src/player/infra/render/renderer-scheduling.test.ts",
+      "sha256": "5c2f02a5552767145e662b494e2dbfe7c96d9062406f5b3bb41544a78a02d39c"
+    },
+    {
+      "path": "src/player/infra/render/sharpening-math.test.ts",
+      "sha256": "f7173e8083d436c5283b6f7b00c7e78ae4295d68db0907d1c10470a319cb886f"
+    },
+    {
+      "path": "src/player/infra/render/sharpening-math.ts",
+      "sha256": "da459c2bbbf54bfb5cbe0d92c19b343ca9bce4379b20286da377e6856ac7c4fe"
+    },
+    {
+      "path": "src/player/infra/render/sharpening-tuning.ts",
+      "sha256": "387596abf60861af2899cf8dc6e42eec02b49e61118a3600fc768802bdfcdb1b"
+    },
+    {
+      "path": "src/player/infra/render/video-frame-gpu.test-support.ts",
+      "sha256": "0e3e7e8b28d0ee87c0a2da9b363c132a6849c0fb40c487677e8e01e008f5a15d"
+    },
+    {
+      "path": "src/player/infra/render/video-frame-identity-observation.ts",
+      "sha256": "01e90d5d33fdfb560a632ad48ce6cd44b7d9255bd25085756535b563ed2a43d2"
+    },
+    {
+      "path": "src/player/infra/render/video-frame-pixel-observation.test.ts",
+      "sha256": "65f64f39e4aecb2ecef203bf58f55dc78fd4722d5aa57797efd0dfe187b4e4e2"
+    },
+    {
+      "path": "src/player/infra/render/video-frame-pixel-observation.ts",
+      "sha256": "b948963a8b92ddf5fc0893ad612836af57136e79c9468135f7c1ed31103c6de3"
+    },
+    {
+      "path": "src/player/infra/render/video-frame-source.test.ts",
+      "sha256": "0baad267ef4313c57c6b3f930b580a1c4401859b52623f89d2c00b5f06eff06e"
+    },
+    {
+      "path": "src/player/infra/render/video-frame-source.ts",
+      "sha256": "c0f020758e00f58979295255da4d99c58a1004816f552682006204bafceb3cb2"
+    },
+    {
+      "path": "src/player/infra/render/webgl-async-capture.test.ts",
+      "sha256": "da03d0df2e3ca46ff0db5173024341a57fb86cb5c00704763b38381ad3930665"
+    },
+    {
+      "path": "src/player/infra/render/webgl-async-capture.ts",
+      "sha256": "1b6e5c828979d4afa246dc54f23b555625e58fca1292467f6bfc36f833cdf32a"
+    },
+    {
+      "path": "src/player/infra/render/webgl-color-target.test.ts",
+      "sha256": "5d334415f058a36fddde65b0e050ab6601b0b4516bb4fa59fa46c03760c0fefe"
+    },
+    {
+      "path": "src/player/infra/render/webgl-color-target.ts",
+      "sha256": "e4785208468b31bc822a3a8d3f440d2625c0250fcdb16d40ce8ca8e749229f62"
+    },
+    {
+      "path": "src/player/infra/render/webgl-frame-capture.ts",
+      "sha256": "30ebec4029910974d574eda44878f0f74092c3862d6e017079ba1b1e65179813"
+    },
+    {
+      "path": "src/player/infra/render/webgl-frame-processor.ts",
+      "sha256": "1b11f061fe767b5c47344f7106520a3c099d4c30ac0ecd8b166b10e063871175"
+    },
+    {
+      "path": "src/player/infra/render/webgl-main-surface.ts",
+      "sha256": "8dae0e36066ab3f8d5de56c2930954deac15bacd0c1f93c7073d223c301a1c6d"
+    },
+    {
+      "path": "src/player/infra/render/webgl-program-cache.ts",
+      "sha256": "564c35c5dcf1f98e72837e97cc75bc64dfe645f78743c494597a6bcbf8eb3af5"
+    },
+    {
+      "path": "src/player/infra/render/webgl-runtime-guard.ts",
+      "sha256": "6e1f33d7ffd9d0180659c3a57d95d86c2353727dae31e5020909efd495e81384"
+    },
+    {
+      "path": "src/player/infra/webrtc/DataChannelHub.ts",
+      "sha256": "8ca00d07c100927b52d775676e939952a0db9faeee4ca15acfb680308690f713"
+    },
+    {
+      "path": "src/player/infra/webrtc/SdpManipulator.test.ts",
+      "sha256": "6ef1b2a998467d750c271ee534ec513c60092786457322cda8d3ac8c91a9d3a8"
+    },
+    {
+      "path": "src/player/infra/webrtc/SdpManipulator.ts",
+      "sha256": "6db42496fa822848a1dc5b2f445262e41c9b87ab84aad94697440394e216b268"
+    },
+    {
+      "path": "src/player/infra/webrtc/WebRtcTransport.test.ts",
+      "sha256": "509ea310e98b9ab4224922b0a7780f316704c7ee118354673d0a98c1ee4d74dc"
+    },
+    {
+      "path": "src/player/infra/webrtc/WebRtcTransport.ts",
+      "sha256": "d99c277891a778761005f895c96dfabf5cb9bc7d1a058e042d14ef876e23da50"
+    },
+    {
+      "path": "src/player/infra/webrtc/audio-sdp.test.ts",
+      "sha256": "5a6439bd57bebb381ef6e3c7bc403657b890e82d96e35f97e064949d44c49bdd"
+    },
+    {
+      "path": "src/player/infra/webrtc/audio-sdp.ts",
+      "sha256": "a82aa8597378e5b5c1939d561de0a594343e8ee91db40db066423c1e8544f322"
+    },
+    {
+      "path": "src/player/infra/webrtc/receiver-buffer-target.test.ts",
+      "sha256": "6bf5503c2db6fd6079147102a8d7f6fe69ec8364eb4e2bc36f10d5d2c83ceed8"
+    },
+    {
+      "path": "src/player/infra/webrtc/receiver-buffer-target.ts",
+      "sha256": "fd0dd8586344a138c2b22189c4f95420c91bcaef90b624ce7d06475667018575"
+    },
+    {
+      "path": "src/player/infra/webrtc/sdp-image-attributes.ts",
+      "sha256": "c963c832e75bf2b7177b8d7545205e7d0d5226920ec0cc7b48a7b19fa3eb5620"
+    },
+    {
+      "path": "src/player/protocol/channels/BaseChannel.ts",
+      "sha256": "09d54f3ffc50d4e0802be84b613997455422d0ae109a45f8f5bf046312d341e2"
+    },
+    {
+      "path": "src/player/protocol/channels/ChatChannel.ts",
+      "sha256": "3db2fcb6e502010a241b7655f54d2ccb7c87adc953203cc9832655d2c43783b9"
+    },
+    {
+      "path": "src/player/protocol/channels/ControlChannel.ts",
+      "sha256": "9d89b3259479d125d97be7e73d5eb8ddc778354625e2f38b70f9ffb7eaade47f"
+    },
+    {
+      "path": "src/player/protocol/channels/InputChannel.ts",
+      "sha256": "90ad0d989276ef57fddd0ab979e1e223fe1b014c38d2c974b3888178f9915480"
+    },
+    {
+      "path": "src/player/protocol/channels/MessageChannel.ts",
+      "sha256": "ef0ac39a562872434d174df13014049298add87035b31adc9fde0f6f1266c5d0"
+    },
+    {
+      "path": "src/player/protocol/input/InputPacketEncoder.test.ts",
+      "sha256": "164701fa13bc67c04dc83d422abc282cec3d686517eb9a7bdd3d531f4ecb14c3"
+    },
+    {
+      "path": "src/player/protocol/input/InputPacketEncoder.ts",
+      "sha256": "600c8e9a44510a892fb569b650cd77abc8357c6bda51c73362ecaf083ed0e054"
+    },
+    {
+      "path": "src/player/protocol/networkProfile.ts",
+      "sha256": "f5d4d74af5cc6a8f878300e862c2681a5d1e4d92f04ef0f6dfee4f4ae977ed36"
+    },
+    {
+      "path": "src/router/auth-trace.test.ts",
+      "sha256": "9626d2fe0cc02b9cade29f2926ab14b0df7c64852bb6d6d415fc4eea10d01f2d"
+    },
+    {
+      "path": "src/router/index.ts",
+      "sha256": "b7dee8b38852eae932e45e61395a87f6444c31e3f70c033918923e03e51ceab3"
+    },
+    {
+      "path": "src/services/auth-trace.test.ts",
+      "sha256": "a4c4d31b4cd51df80641b6dc39434c6d12fa53eab9fec056c4d57684fec17ec3"
+    },
+    {
+      "path": "src/services/auth-trace.ts",
+      "sha256": "e84144ebe4299fbbb09bce5a459b134d13beb94b3adaa8cc8337cefc1becde4c"
+    },
+    {
+      "path": "src/services/diagnostics.ts",
+      "sha256": "6101c9b58bdc04042e9d9f17686c17c42bee83e6f57ef938910bdfc537e680b4"
+    },
+    {
+      "path": "src/services/events.ts",
+      "sha256": "90a522e43980bdd063b3a8f80a25253c53220ebe36ce2d44f72dee9eb26f2618"
+    },
+    {
+      "path": "src/services/rpc.ts",
+      "sha256": "cd06da0b3941b347c4a4e51461961684171bccd71cb33e3ba797ccdcfd3020da"
+    },
+    {
+      "path": "src/services/runtime-trace.test.ts",
+      "sha256": "3dd36ba16ffccc66105549e9b6ab17c48e47e36bd202bba84e77166bdc215378"
+    },
+    {
+      "path": "src/services/runtime-trace.ts",
+      "sha256": "bf2baf6803e1f07f5cfa8d3742c0c4e49986ef8944e9de1c13dfc3af5959b43e"
+    },
+    {
+      "path": "src/shared/config/domain-definition.ts",
+      "sha256": "a38b6fd18e29f4f1fcdc9869c111e5dec4bd66c79ff8394c66b94c71acc56991"
+    },
+    {
+      "path": "src/shared/config/render-controls.test.ts",
+      "sha256": "0ff2f70d1b18f4b2add8ac70cbe8e66fdf4dde274c2f2d6d39c9ae159350ad12"
+    },
+    {
+      "path": "src/shared/config/render-controls.ts",
+      "sha256": "27e922338d78e1372a456c62412f3b45cbca3944af3dbb47f8ffa49e5ed25c66"
+    },
+    {
+      "path": "src/shared/config/runtime-features.ts",
+      "sha256": "3df2ca585d4092229d6c16cae3372d733d12c371bf9a7c3f717c14cbbba264b3"
+    },
+    {
+      "path": "src/shared/dev-log.ts",
+      "sha256": "330d4cea75e048e97de9d37258c74072f2af83e9c442970081bd906dd9d581f2"
+    },
+    {
+      "path": "src/shared/diagnostics/production-health-budget.ts",
+      "sha256": "c9a37d2ad74112d79df63ea864edacc0b0f90db9b50b12f7e9c0f8b110f1d011"
+    },
+    {
+      "path": "src/shared/diagnostics/production-trace-contract.json",
+      "sha256": "6bb0978f73d71ce846b1b043eb496dacf2d676412c25c4e9605adf1febd3231b"
+    },
+    {
+      "path": "src/shared/diagnostics/production-trace-contract.test.ts",
+      "sha256": "98294abf9801716ecf01613d2465898a5a5ea5b27ddfc3a7f282ead8cb3cd16e"
+    },
+    {
+      "path": "src/shared/diagnostics/production-trace-contract.ts",
+      "sha256": "591e2078eb2959b29df06d2ae2b9d44858e77608f808db5cadc8f62081a2991b"
+    },
+    {
+      "path": "src/shared/diagnostics/production-trace.fixture.json",
+      "sha256": "b89c1c69d41ecfae9cc27c0028b39321379838c172ab0f447497663d0e3ba4e7"
+    },
+    {
+      "path": "src/shared/diagnostics/runtime-trace-transport.test.ts",
+      "sha256": "727fd3649cc1a7f5433a1ca15bab2b7ced03f8b3d432c429fb3bc49581386669"
+    },
+    {
+      "path": "src/shared/diagnostics/runtime-trace-transport.ts",
+      "sha256": "157c76f8a6bbfee4e4eb0ed789da3e4da78ccc87c82ceee2a89f73859c9be231"
+    },
+    {
+      "path": "src/shared/events/auth.ts",
+      "sha256": "14f7b673d6b9c40783e514936b620ba4f45af7f2dfc933418e69cb2ccc552ee8"
+    },
+    {
+      "path": "src/shared/events/client.ts",
+      "sha256": "58aa7cd41025ce72c030d706a17f79bfc5b6fc7e3028d18111b5feda641586f3"
+    },
+    {
+      "path": "src/shared/events/contract.ts",
+      "sha256": "4a8a2ba18309f6d8f2b490355971067536c8f1cac3eeaabf9064f93aecd06bb8"
+    },
+    {
+      "path": "src/shared/events/data.ts",
+      "sha256": "6f37176071efa0328944f3a361666d3ebca76fbe6db3211519b345b786c16144"
+    },
+    {
+      "path": "src/shared/events/streaming.ts",
+      "sha256": "a8cc769e3d5916e0f55562401f8b4bef199f99fd32055fbf09a3b3c2c74bc788"
+    },
+    {
+      "path": "src/shared/events/updater.ts",
+      "sha256": "7fc4373cf2f0846fae4962a055eb5fcf0187f960cbacb6439b0a2c1b52afef57"
+    },
+    {
+      "path": "src/shared/gamepad/backend.ts",
+      "sha256": "111e0575f63c9543acac5f4a3cc20ba565ac646a30a7f777b6cf915cdd1102e6"
+    },
+    {
+      "path": "src/shared/gamepad/browser-backend.test.ts",
+      "sha256": "7a874422aec72b746ea0381f997ce371ecdf244c46e44015517cf349e36dfb6d"
+    },
+    {
+      "path": "src/shared/gamepad/browser-backend.ts",
+      "sha256": "8cdc758388aa782f24b55bba378f729060cde6851e4c341e0b098acdd25d9860"
+    },
+    {
+      "path": "src/shared/gamepad/contract.ts",
+      "sha256": "55a7f531706f0b1e2749eee4b4125810904d8675b1ef62f7dcc3ffa50baa2331"
+    },
+    {
+      "path": "src/shared/gamepad/device-mapping.test.ts",
+      "sha256": "9df9c99ce5ae0ed384fbb57cbecb400f7a9eeb1a72d5547525ca6d09816e5b7a"
+    },
+    {
+      "path": "src/shared/gamepad/device-mapping.ts",
+      "sha256": "25c430b3b36447a12604abe6e236906c51934fde537a91f7516a77f2c434a6ea"
+    },
+    {
+      "path": "src/shared/gamepad/input-controller.test.ts",
+      "sha256": "8c3b17d7b58703e063a3ae1f69babc13cbdea14feb2c9be2a4d831c7a44b662a"
+    },
+    {
+      "path": "src/shared/gamepad/input-controller.ts",
+      "sha256": "6bc0dec9b86d28d889cdfbf1c1ed568735e7e864880a33106028d7c857f23ba7"
+    },
+    {
+      "path": "src/shared/gamepad/keyboard-defaults.json",
+      "sha256": "4183ad26f00c77ae5c95d6f3e6fefb3f2ba3372427d85d55c1ff543396b7d484"
+    },
+    {
+      "path": "src/shared/gamepad/keyboard-fallback-bridge.test.ts",
+      "sha256": "3d6ac0e0dfb4b9fd2b6d965c081b2507b1d648b4d75bb9bb058b6b498740457d"
+    },
+    {
+      "path": "src/shared/gamepad/keyboard-fallback-bridge.ts",
+      "sha256": "f30b48d69a52e21ea31f6bdf4bb6d98dd7525f8d4ed1b5936ceeff853278a138"
+    },
+    {
+      "path": "src/shared/gamepad/keyboard-mapping.test.ts",
+      "sha256": "3b10375410679c70186eebfb9b9ae9a3f57bd591d0c059e58c116699d659eaee"
+    },
+    {
+      "path": "src/shared/gamepad/keyboard-mapping.ts",
+      "sha256": "56e26a7153863bf6886a337ca07f9cbba070700397bf6e99c06a5ea9c0613001"
+    },
+    {
+      "path": "src/shared/gamepad/locked-input-session.ts",
+      "sha256": "d8f5323b3b75f746de18fba4b3fdb0d8efdcf37d75ec1c7ef4171de1328af217"
+    },
+    {
+      "path": "src/shared/gamepad/navigation-hints.ts",
+      "sha256": "414162264445b714e27d676eda1b05f0d4e16e4c9b68082b9639f5d37b502e37"
+    },
+    {
+      "path": "src/shared/gamepad/preferences.ts",
+      "sha256": "47f5bedad72ccda8daae2e737657cb024759f07d9c0207df4801b551ee59d8bb"
+    },
+    {
+      "path": "src/shared/gamepad/raw-input.ts",
+      "sha256": "6a3c6b7da179dec026d4d9f867a832314aea122ef73605a437a55b9ce3cf4f61"
+    },
+    {
+      "path": "src/shared/gamepad/rumble-scheduler.ts",
+      "sha256": "330c8fbc44f6a183005f169382e8878f7c48100d02b2a7c89bceb951fe897b59"
+    },
+    {
+      "path": "src/shared/gamepad/rumble.test.ts",
+      "sha256": "89af5fd0ec978a28c339f5fdca31a72188aa47d47be75b2c5634e74aa63d27c9"
+    },
+    {
+      "path": "src/shared/gamepad/rumble.ts",
+      "sha256": "7f5b0b21ed3ed5a71babe93f82926207ed62b92b4825208b6b11022b0cf02a5e"
+    },
+    {
+      "path": "src/shared/gamepad/runtime.test.ts",
+      "sha256": "ce95face24030152b5d32462b079ac8c4a371f02ae96c57dc3159ad8843be97a"
+    },
+    {
+      "path": "src/shared/gamepad/runtime.ts",
+      "sha256": "97ead54491e122626edac0ca136b5d43a3bb62c290dec0b2447575524edba3d2"
+    },
+    {
+      "path": "src/shared/gamepad/settings-model.test.ts",
+      "sha256": "8e6d808b39ed9f90e4a0082ea44665b7ebe2b7f4c73d049147f4873dd4d74f7c"
+    },
+    {
+      "path": "src/shared/gamepad/settings-model.ts",
+      "sha256": "202cc32ad91ad4266ef8ca9b4fab276664ed4ccab84477c945ae23455ad9b2be"
+    },
+    {
+      "path": "src/shared/gamepad/state.ts",
+      "sha256": "fe452c2020dfc4218cffec2c0f994669692f7824a3d6ce1dd58a10db40f0f9a6"
+    },
+    {
+      "path": "src/shared/latency-window.test.ts",
+      "sha256": "c86cf7d68a95ca01cd017fe0d7922e4360e83fc537d371bc884f0df8814993d8"
+    },
+    {
+      "path": "src/shared/latency-window.ts",
+      "sha256": "cd3b5e6496fc1225685c7abd6fc1de5be93747c1e70b34835b4e3ce81dde4886"
+    },
+    {
+      "path": "src/shared/rpc/client.ts",
+      "sha256": "c111ee512ed3163547514057f76c5f2e54642804b6ce233417d49e62b0339d01"
+    },
+    {
+      "path": "src/shared/rpc/cloud.ts",
+      "sha256": "6c57a847c7283b69c057597361bed6039ccd5edd08d6f8bb62b571dd48610a1b"
+    },
+    {
+      "path": "src/shared/rpc/contract.ts",
+      "sha256": "05428379acb27cf15e05fd779683ab959fc9d69aa86db4d963aeba28cd5901f9"
+    },
+    {
+      "path": "src/shared/rpc/hosts.ts",
+      "sha256": "ba15cb26975d15aa0ece515c08581c79bcf372b6aa152f2441ab5927dc143ee3"
+    },
+    {
+      "path": "src/shared/rpc/library.ts",
+      "sha256": "bff2fe3325362032bd8ad83e8605297e07eed451aea678a2c8ff8668b2a3b213"
+    },
+    {
+      "path": "src/shared/rpc/play.ts",
+      "sha256": "5dcc3791df33171671a06bc1f2a3e2276778e6246965ec1e01a564fa71808f75"
+    },
+    {
+      "path": "src/shared/rpc/protocol.ts",
+      "sha256": "8c86861c7368ab4dd785ac41d975a3de69d93e5b0cb2090fb7adfe8966d0dc08"
+    },
+    {
+      "path": "src/shared/rpc/runtimeTrace.ts",
+      "sha256": "31ebaebdef16dd2ca5b33ddd13ec39d81afd66e0c7e088d2b101bf690bab5f01"
+    },
+    {
+      "path": "src/shared/rpc/streaming.ts",
+      "sha256": "a2da2acdda723fd5d3aa4ab81e2868fb6df92b223a4dc81129574e497350d645"
+    },
+    {
+      "path": "src/shared/rpc/types.ts",
+      "sha256": "5863aa00e72ad4f11c467fa70fb8225126ce8ef38aee07668186e35e403875fe"
+    },
+    {
+      "path": "src/streaming/clock.ts",
+      "sha256": "33c04174a4eff77448552fd9d9d8b1a94223e8b705bedce9bd36590ef2972b32"
+    },
+    {
+      "path": "src/streaming/diagnostics-i18n.ts",
+      "sha256": "b579348b24042c90e1460844d4f1f53ac9a3735da9318d47ceeca5171b4bffd5"
+    },
+    {
+      "path": "src/streaming/diagnostics.test.ts",
+      "sha256": "00a4537287a3327a80fc1b67cbb41a6425fc09820f87c62c943ec126fc9b942b"
+    },
+    {
+      "path": "src/streaming/diagnostics.ts",
+      "sha256": "e01ec62b922994c53cbdef0f57d6a7c05e9f2141579100422b11f3da3de5377e"
+    },
+    {
+      "path": "src/streaming/enhancements.ts",
+      "sha256": "629b56c320540f1a75f9d60ed7aacada72fd4f1670e9c612ea597f6acacfb813"
+    },
+    {
+      "path": "src/streaming/execution/async-operation.ts",
+      "sha256": "86c9928be703369d06218ee2d90c5513d90b52678a567ded8c3655c1335e4314"
+    },
+    {
+      "path": "src/streaming/execution/view-state.test.ts",
+      "sha256": "44747108b288c5c4e05c8cb9cec6d08c7587e80610c35ca3abdd7c97d7e1a188"
+    },
+    {
+      "path": "src/streaming/execution/view-state.ts",
+      "sha256": "18c09208eddc0812169a75db25d7b1c13a81978cc309effcb0fa3b70367816d7"
+    },
+    {
+      "path": "src/streaming/no-frame-warning.ts",
+      "sha256": "8615a04a5959fe299a61568f93d9c5d8c239f44a7cb86d28271a01d0d59ab746"
+    },
+    {
+      "path": "src/streaming/render-controls.test.ts",
+      "sha256": "168ba158040d39893e1aa756a4180b44756415436eb21118b401df4753537a30"
+    },
+    {
+      "path": "src/streaming/render-controls.ts",
+      "sha256": "9a4dac8244add924c6f0d1f4805212d0d3ebeba78501bfe9c6871e4dee355d89"
+    },
+    {
+      "path": "src/streaming/runtime/__fixtures__/livetime-supply.json",
+      "sha256": "0dee8600af577726abd1a35a669ecaede0af58bdc88b647b3706ac07b8605071"
+    },
+    {
+      "path": "src/streaming/runtime/__fixtures__/playback.ts",
+      "sha256": "9afbf40d1b9d9ff76f5f2bfcb47922369f6a5575dbf1a2cd35c463460e59e0a8"
+    },
+    {
+      "path": "src/streaming/runtime/__fixtures__/trace-fidelity-baseline.json",
+      "sha256": "9454a9b05eebe7214da69c02fb40e0a66132e4e223b3112cf42bde0e21839793"
+    },
+    {
+      "path": "src/streaming/runtime/__fixtures__/windows-render-health.json",
+      "sha256": "289fbba88184cfff07d23b94849e0ad1fb4a8b4c5a390182a50033dc28755ac4"
+    },
+    {
+      "path": "src/streaming/runtime/browser-client-retirement.test.ts",
+      "sha256": "dadeb79be722f37c07c6f1d793d44b6b4f9b72a636273c3bc99bec19ca7e13eb"
+    },
+    {
+      "path": "src/streaming/runtime/browser-client-retirement.ts",
+      "sha256": "d6e1f3e0a3ebe6806aec582fb751155e97e928f92890a5591f88c267a5d62d72"
+    },
+    {
+      "path": "src/streaming/runtime/browser-local-recovery.test.ts",
+      "sha256": "c18961495df630ec1784d142d86e0009a4b13006330ef4bcd4e534e22b70953f"
+    },
+    {
+      "path": "src/streaming/runtime/browser-local-recovery.ts",
+      "sha256": "cb20cbaf776a5c03f596bf382b68798238a6d83739529cf6f46341f5c030326e"
+    },
+    {
+      "path": "src/streaming/runtime/browser-negotiation.test.ts",
+      "sha256": "af13c95a3132e79efbe90c9e946465abf64c1f11a8f56c0344ebce6abc013420"
+    },
+    {
+      "path": "src/streaming/runtime/browser-negotiation.ts",
+      "sha256": "221371c106b3260a5723034264a6468847c5e57b0bc0bc107c3655dfdae521a7"
+    },
+    {
+      "path": "src/streaming/runtime/browser-network-delay.test.ts",
+      "sha256": "a94214375aa67560ba4ec18ce62153979114945830525fd290faa1a3d87b080d"
+    },
+    {
+      "path": "src/streaming/runtime/browser-network-policy.ts",
+      "sha256": "8f4e0b0af51d42a4dc4402b44c8e38b78ddf55485e1f2218b86629c68d55f07c"
+    },
+    {
+      "path": "src/streaming/runtime/browser-playback-supply-evidence.test.ts",
+      "sha256": "6cd95abc6bfb32924a36aec8b8a13f4a0ba9a15fc8c79f5b249da820987bcb07"
+    },
+    {
+      "path": "src/streaming/runtime/browser-playback-trace.ts",
+      "sha256": "612022bb88263a29f8e2f48409ae1c69d8797c33ccca100e8593464e23e97ccd"
+    },
+    {
+      "path": "src/streaming/runtime/browser-policy-evidence.ts",
+      "sha256": "c014e57be44145b935edb5f16fefb109b2058f5b76d28dd74ab15b6426f0abae"
+    },
+    {
+      "path": "src/streaming/runtime/browser-policy.test.ts",
+      "sha256": "035e2326b618b75cbc30f97c894c15b94904e49346af2c4e805a52df50b95d63"
+    },
+    {
+      "path": "src/streaming/runtime/browser-recovery-policy.ts",
+      "sha256": "ea6d80c40eea7d30c468b4674fd4894a1e36729dd5828761c3281aa7c4adbf89"
+    },
+    {
+      "path": "src/streaming/runtime/browser-render-deadline.test.ts",
+      "sha256": "4773099f4ac6a261f5c9d62f71c226330e8d8ade0f96c73346e1836839f708e9"
+    },
+    {
+      "path": "src/streaming/runtime/browser-render-deadline.ts",
+      "sha256": "f8a0541b23b15f0fae7c3c078b0eef4d07c7a568a04e1808ba37467a97270658"
+    },
+    {
+      "path": "src/streaming/runtime/browser-render-health.ts",
+      "sha256": "d80cc59bffb3883e4ff2d940cad8c4c475818d299554b008dc00b0756452d302"
+    },
+    {
+      "path": "src/streaming/runtime/browser-render-policy.test.ts",
+      "sha256": "a5dfd1ce24bee79d9f8708ef7d57753ba692005f7e926fa581a0bc9f4b2273b5"
+    },
+    {
+      "path": "src/streaming/runtime/browser-render-policy.ts",
+      "sha256": "5f38704bedae9379d42534bc3ea4544c559a9bff8bdb0f82b176e2cccae102c4"
+    },
+    {
+      "path": "src/streaming/runtime/browser-runtime-profile.test.ts",
+      "sha256": "aecfd9037f85f44ee5fbd30021bd21d7e991b5c55ae533985a26517b8ebada1b"
+    },
+    {
+      "path": "src/streaming/runtime/browser-runtime-profile.ts",
+      "sha256": "b45a2c6f601a1cc0d8d4239831996d05ed6a794e636e638066e5bb7011149bd3"
+    },
+    {
+      "path": "src/streaming/runtime/browser-runtime-trace.test.ts",
+      "sha256": "27d315dd6bdfc66cc0ef8e6f57adbd5d5c541900d698838ad800bbadc1ff43d1"
+    },
+    {
+      "path": "src/streaming/runtime/browser-runtime-trace.ts",
+      "sha256": "6d9baf96094f7286b819efbbc9061e5e9b156e7b9d653a50ff9ed3ad18cf032a"
+    },
+    {
+      "path": "src/streaming/runtime/browser-runtime.test.ts",
+      "sha256": "9e38c23f2859570208d234d83b5101982d95a8619312f09d93932927e0b32b74"
+    },
+    {
+      "path": "src/streaming/runtime/browser-runtime.ts",
+      "sha256": "55a72d313a4fd683375570163d167bac97dbdf3c6bf98f301f3a57d2041298e3"
+    },
+    {
+      "path": "src/streaming/runtime/browser-stats-fallback.test.ts",
+      "sha256": "a3b411f7a66897889e1914576e87c2675dcc102d7e9ba8c1a330880e8569a5b6"
+    },
+    {
+      "path": "src/streaming/runtime/browser-super-resolution-state.ts",
+      "sha256": "3c4ce5c87ca4a2223de0dc7ea95e2024920144c2c6c3df3026e098b86411dbbe"
+    },
+    {
+      "path": "src/streaming/runtime/browser-supervision.test.ts",
+      "sha256": "6c65d3d211175837fc6a0c7fee0684e1d306af3b9442beeb0233d069b647f2e8"
+    },
+    {
+      "path": "src/streaming/runtime/browser-supervision.ts",
+      "sha256": "a32bc8fc5ca132938970d288013d82d3752e6853538733827122e6fb34f026e0"
+    },
+    {
+      "path": "src/streaming/runtime/browser-video-display.test.ts",
+      "sha256": "8200ad3675d90f626ee7744d4b75cafc171d1b6f4dc7b6a3587ef6fd0bdef281"
+    },
+    {
+      "path": "src/streaming/runtime/browser-video-display.ts",
+      "sha256": "0725f6e894ff1087208808b0f1e60084ad938780240af9f61530d07f161578b6"
+    },
+    {
+      "path": "src/streaming/runtime/connection-recovery.test.ts",
+      "sha256": "4323d50b0ff2ce1c4ff49517abfca760b0a101d12972a0c67b74ee1822a7e3f8"
+    },
+    {
+      "path": "src/streaming/runtime/connection-recovery.ts",
+      "sha256": "f5eece2283fe4161c7c9474eb3166231ee45028910a730a235e83fd4e16e7819"
+    },
+    {
+      "path": "src/streaming/runtime/display-viewport.ts",
+      "sha256": "4073178db5c6d00e11abb8e27aca7d745768e10dfd9222e0ab79332f0c167f1d"
+    },
+    {
+      "path": "src/streaming/runtime/ice-candidate-policy.test.ts",
+      "sha256": "470372363a6f11d5f7ce79192c0eaae7e12746ac01b49fe4d4f2053d0e8e9768"
+    },
+    {
+      "path": "src/streaming/runtime/ice-candidate-policy.ts",
+      "sha256": "41c3d6065d82b90a3084d215ac1a054f0567025410b6412e12c63a7037912591"
+    },
+    {
+      "path": "src/streaming/runtime/livetime-production-budget.test.ts",
+      "sha256": "0dcf04b1ff21eebc14357d794bd8178427c508e318790ee896622f385165da4a"
+    },
+    {
+      "path": "src/streaming/runtime/playback-health.test.ts",
+      "sha256": "4195c1cf5fb007f5035c6b3688677a363ae629f6bda0c2dad2f68c75d1e11f25"
+    },
+    {
+      "path": "src/streaming/runtime/playback-health.ts",
+      "sha256": "5618ccbac5190e1ad1d5af35f971bf7883f0fca14945b1cfaaebff4bf812dc53"
+    },
+    {
+      "path": "src/streaming/runtime/production-trace-budget.test.ts",
+      "sha256": "72b790016a3f7d9e252dec24fc58bbffee177b80b62d94a444c18dea594d0e37"
+    },
+    {
+      "path": "src/streaming/runtime/render-state.test.ts",
+      "sha256": "ba37694889fbb0ee1a4d5af61b747cd8e907c9b9626f1d3b612119058a8af2a5"
+    },
+    {
+      "path": "src/streaming/runtime/render-state.ts",
+      "sha256": "5b3ea19a39fc98280835461030681d1b4add6799c0eff9a6ce1e19fc06eff2dd"
+    },
+    {
+      "path": "src/streaming/runtime/runtime-contract.ts",
+      "sha256": "325d15a71a0860e499085a71ccd6638e217568bdeca6870581a38d528b14894a"
+    },
+    {
+      "path": "src/streaming/runtime/runtime-host-policy.test.ts",
+      "sha256": "7adf53d2aaf53ff1c96c00a83134f767eaacab9b9215b1b3810e29f847631976"
+    },
+    {
+      "path": "src/streaming/runtime/runtime-host-policy.ts",
+      "sha256": "09d0067c4334508539c0dad566595260cb7723eb4cc85653bc9af5e5564dee1d"
+    },
+    {
+      "path": "src/streaming/runtime/runtime-host.test.ts",
+      "sha256": "ff43aba6056b3a42a084c8cfdb581e799d13c2e4ab9f7ca36cecb989036f97a9"
+    },
+    {
+      "path": "src/streaming/runtime/runtime-host.ts",
+      "sha256": "4f8f2e76e78bf5a0f4010cf22fd0648f0c294b73f2e6a8698ea0e409b2f908d7"
+    },
+    {
+      "path": "src/streaming/runtime/serial-operation.test.ts",
+      "sha256": "a8d9a712d2acb994384b006b3ca81a0ab5b07ab0736bb8c3fdcb02c9f6d179bb"
+    },
+    {
+      "path": "src/streaming/runtime/serial-operation.ts",
+      "sha256": "c0447eec7e0f3ce88a314ab6829b242b4f0740a8286a9fa483cd3c678c112637"
+    },
+    {
+      "path": "src/streaming/runtime/shared-supervision-baseline.test.ts",
+      "sha256": "1d4ecea4b348da94eff6b74d762d102e76bc3050c4f0e25a3f5d4873751b1772"
+    },
+    {
+      "path": "src/streaming/runtime/super-resolution-ladder.test.ts",
+      "sha256": "1551ab1066cb301eef0a0a1230b1cf9f845fd078a47a1aa7f7ce95524e7005e4"
+    },
+    {
+      "path": "src/streaming/runtime/super-resolution-ladder.ts",
+      "sha256": "29a12f3de9963131846c7c969cb6a266f8aad03dc9088e4526ebdfc293824fa2"
+    },
+    {
+      "path": "src/streaming/runtime/trace-fidelity-replay.test.ts",
+      "sha256": "475822e8a46913a2c1417e384ec718581221c14b3cbd32ea4231a11a23c91117"
+    },
+    {
+      "path": "src/streaming/session.test.ts",
+      "sha256": "78b56b4f58d9228ab806f3dd837258414d8f4f9fdb2e0115a26c5573b2d42503"
+    },
+    {
+      "path": "src/streaming/session.ts",
+      "sha256": "559d6d7226169e4b1ce8874a0314ab8d4601c1c46298c6ae6d60076d7e48b41d"
+    },
+    {
+      "path": "src/streaming/stream-errors.test.ts",
+      "sha256": "d3aad1468fa140ab121c99c9252335a61dcd4d48cd278ee7c8b4a0798e66cc30"
+    },
+    {
+      "path": "src/streaming/stream-errors.ts",
+      "sha256": "c3c1d8c87f227624f9c745f3f7d6a7cc05bf255deedbdfbdaff9db94b3d8094f"
+    },
+    {
+      "path": "src/streaming/stream-page-operations.test.ts",
+      "sha256": "e4d58880e10055ffed0a4ef63cce33ea303559211aa49aea45d0f743a73f737f"
+    },
+    {
+      "path": "src/streaming/stream-page-operations.ts",
+      "sha256": "0361ea32eb35fba7b01e7555112b706936ca7921286cd1006b0f92a7f76b6c4b"
+    },
+    {
+      "path": "src/streaming/stream-panel-formatters.ts",
+      "sha256": "e05acbf976956d4eed80c60c4a02a9979773813166a8668276a52b29ff9fedaf"
+    },
+    {
+      "path": "src/streaming/stream-panel-view-models.test.ts",
+      "sha256": "b9a9e14f244555b2391780e94bdbae7f4b0eae2033b721406d53c69b7abc8a46"
+    },
+    {
+      "path": "src/streaming/stream-panel-view-models.ts",
+      "sha256": "91cc834754e5d28ec0b666848a9470a9056d556cc4d6e5dbb92db51d00ab8677"
+    },
+    {
+      "path": "src/streaming/stream-source.test.ts",
+      "sha256": "5c54ba69e8687103052ee8cf7969f52aaa3d33cb4b79be9ee9176f09b224aac2"
+    },
+    {
+      "path": "src/streaming/stream-source.ts",
+      "sha256": "430b35942f01f45784facbe14e5efc539ee14fe08985bda6e3b8be2582595158"
+    },
+    {
+      "path": "src/streaming/trace-export.test.ts",
+      "sha256": "df6cf4f0430094eb565c27496fe8db207a51556da999c071a342403c3661af02"
+    },
+    {
+      "path": "src/streaming/trace-export.ts",
+      "sha256": "276d47d9c0acf76644e578a2ccb0cf3bc69828bf6e996bee86d9e558f966c438"
+    },
+    {
+      "path": "src/streaming/types.ts",
+      "sha256": "dced639f2025edcdd8f387774b56306b08441cf51d26ff14154fd693e5c1e6f5"
+    },
+    {
+      "path": "src/streaming/useStreamExecution.test.ts",
+      "sha256": "825943b04f614b23f9824f38aec80f394a9d414664bc391b5380b83b1840773e"
+    },
+    {
+      "path": "src/streaming/useStreamExecution.ts",
+      "sha256": "06bf990440813ea8866b7bfe3435fb6b271bb5a06214b81040f8aa0a9b3bebd7"
+    },
+    {
+      "path": "src/streaming/utils.ts",
+      "sha256": "b89011ead5fb97f16561c933aaf01b73c85f1f841a05c9f3b841da3e03d6e141"
+    },
+    {
+      "path": "src/streaming/xstream-page-ui.test.ts",
+      "sha256": "13bcc1842822b919ee75fee1d6e527da365802d1230ef25479626ad01a067618"
+    },
+    {
+      "path": "src/streaming/xstream-page-ui.ts",
+      "sha256": "6eeb8d0ddc61441179cd321a37c983169c6c63a1fc4ab74b1470d8eda460f30a"
+    },
+    {
+      "path": "src/styles/_theme-foundation.scss",
+      "sha256": "2de5c54e2cfdfd3079062dbca7c9b74f78ee7c0ee69a784e14cf4a8f45cb4139"
+    },
+    {
+      "path": "src/styles/_theme-semantic.scss",
+      "sha256": "8c39ec18a0f94f60a2389c5639d3357e9a991de9dc8fb17e95bac78d645f006e"
+    },
+    {
+      "path": "src/styles/base.css",
+      "sha256": "be9177aea23a45568ef2095815c1f56ef4d47986c4b73ccff13ad97bf8cf8bb9"
+    },
+    {
+      "path": "src/styles/theme.scss",
+      "sha256": "3e49c2f8f9f9cf1a71df048a104057f374c4a7dcc368c753568a8b4140632be9"
+    },
+    {
+      "path": "src/styles/token-alias.scss",
+      "sha256": "fb325225a643bc229c203e2166c0de89b22d616617e40afafd8930196d6ce13d"
+    },
+    {
+      "path": "src/styles/tokens.css",
+      "sha256": "df72125e7d179dd03b5cbf9ff7dee3f31824bf1bf40ef46bdeb30d29a162db59"
+    },
+    {
+      "path": "src/styles/tokens.ts",
+      "sha256": "8ca0e70164465b63786bb096885be8b52dffb2ef9a6884d31a748adca3cf29d7"
+    },
+    {
+      "path": "src/styles/ui-design-contract.test.ts",
+      "sha256": "a216e322245ea1712721a4aed46c1ed927a497e9989f54cebcf1a0a863494b6a"
+    }
+  ],
+  "ownedSourceFiles": [
+    "src/player/infra/render/webgl-frame-processor.ts",
+    "src/player/infra/render/fsr1-reconstruction-pass.ts",
+    "src/player/infra/render/render-worker-host.ts",
+    "src/player/infra/render/renderer-scheduling.test.ts",
+    "src/player/infra/render/render-worker-host.test.ts"
+  ],
+  "temporaryDirectory": "/private/tmp/xbxrc-pc-render-cost-fixes-4eq4sgyj"
+}

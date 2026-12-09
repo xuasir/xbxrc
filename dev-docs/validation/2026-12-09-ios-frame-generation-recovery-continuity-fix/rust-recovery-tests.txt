@@ -1,0 +1,15 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.57s
+     Running unittests src/lib.rs (target/browser/debug/deps/xbox_streaming-6e73851f8c9208e6)
+
+running 8 tests
+test session::recovery::supervision::display::tests::legacy_supervision_json_and_counter_resets_remain_compatible ... ok
+test session::recovery::supervision::display::tests::decode_network_background_and_scope_changes_keep_display_action_idle ... ok
+test session::recovery::supervision::display::tests::interrupted_frame_supply_returns_display_episode_to_media_supervision ... ok
+test session::recovery::supervision::display::tests::decoded_supply_with_stalled_drawable_issues_one_scoped_action ... ok
+test session::recovery::supervision::display::tests::supplied_frames_with_stalled_display_keep_original_failure_deadline ... ok
+test session::recovery::supervision::display::tests::intermittent_fresh_frame_keeps_stabilization_window_bounded ... ok
+test session::recovery::supervision::display::tests::reset_acknowledgement_requires_fresh_frames_and_preserves_episode_budget ... ok
+test session::recovery::supervision::display::tests::late_fresh_frames_receive_bounded_stabilization_before_display_failure ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 204 filtered out; finished in 0.01s
+

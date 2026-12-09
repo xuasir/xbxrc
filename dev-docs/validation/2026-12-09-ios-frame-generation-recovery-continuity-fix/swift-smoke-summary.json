@@ -1,0 +1,33 @@
+{
+  "compileExitCode": 0,
+  "compileDurationSeconds": 9.118,
+  "command": [
+    "xcrun",
+    "--sdk",
+    "macosx",
+    "swiftc",
+    "-swift-version",
+    "6",
+    "-I",
+    "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/lib",
+    "-F",
+    "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/Frameworks",
+    "-L",
+    "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/lib",
+    "-Xlinker",
+    "-rpath",
+    "-Xlinker",
+    "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/lib",
+    "-Xlinker",
+    "-rpath",
+    "-Xlinker",
+    "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/Frameworks",
+    "-module-cache-path",
+    "/private/tmp/xbxrc-ios-recovery-continuity-4hiem2nw/swift-module-cache",
+    "/private/tmp/xbxrc-ios-recovery-continuity-4hiem2nw/presentation-smoke.swift",
+    "-o",
+    "/private/tmp/xbxrc-ios-recovery-continuity-4hiem2nw/presentation-smoke"
+  ],
+  "testExitCode": 0,
+  "testCount": 12
+}

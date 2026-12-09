@@ -1,0 +1,4 @@
+iPhoneOS metal -Wall: PASS
+generic/platform=iOS build-for-testing: TEST BUILD SUCCEEDED (exit 0)
+generic/platform=iOS Simulator (arm64) build-for-testing: TEST BUILD SUCCEEDED (exit 0)
+git diff --check: PASS

@@ -118,7 +118,7 @@ final class StreamingMetalVideoSurfaceView: UIView {
         let layer = metalLayer
         layer.device = MTLCreateSystemDefaultDevice()
         layer.pixelFormat = .bgra8Unorm
-        layer.framebufferOnly = false
+        layer.framebufferOnly = true
         layer.maximumDrawableCount = 3
         layer.allowsNextDrawableTimeout = true
         layer.presentsWithTransaction = false

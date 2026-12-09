@@ -234,11 +234,28 @@ enum MobileColorPreset: String, CaseIterable, Identifiable {
     }
 }
 
+enum MobileFrameInterpolationResolution: Int, Codable, CaseIterable, Identifiable, Sendable {
+    case p540 = 540
+    case p720 = 720
+    case p1080 = 1080
+    var id: Int { rawValue }
+    var title: String {
+        switch self {
+        case .p540: "540p（省电 / 120 FPS）"
+        case .p720: "720p（推荐）"
+        case .p1080: "1080p（高画质）"
+        }
+    }
+    var shortTitle: String { "\(rawValue)p" }
+    var maxHeight: Int { rawValue }
+}
+
 struct MobilePicturePreferences: Codable, Equatable, Sendable {
     var compatibilityMode = false
     var superResolution = false
     var debanding = false
     var frameInterpolation = false
+    var frameInterpolationResolution = MobileFrameInterpolationResolution.p720
     var sharpness = 0
     var saturation = 100.0
     var contrast = 100.0
@@ -280,6 +297,9 @@ extension MobilePicturePreferences {
         debanding = try values.decodeIfPresent(Bool.self, forKey: .debanding) ?? debanding
         frameInterpolation = try values.decodeIfPresent(Bool.self, forKey: .frameInterpolation)
             ?? frameInterpolation
+        frameInterpolationResolution = try values.decodeIfPresent(
+            MobileFrameInterpolationResolution.self, forKey: .frameInterpolationResolution)
+            ?? frameInterpolationResolution
         sharpness = try values.decodeIfPresent(Int.self, forKey: .sharpness) ?? sharpness
         saturation = try values.decodeIfPresent(Double.self, forKey: .saturation) ?? saturation
         contrast = try values.decodeIfPresent(Double.self, forKey: .contrast) ?? contrast

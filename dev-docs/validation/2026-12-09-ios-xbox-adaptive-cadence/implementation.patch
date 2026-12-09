@@ -1,0 +1,887 @@
+--- a/iosapp/XBXRC/Platform/Streaming/StreamingFrameInterpolator.swift
++++ b/iosapp/XBXRC/Platform/Streaming/StreamingFrameInterpolator.swift
+@@ -12,6 +12,10 @@
+     static let minSourceHeight = 180
+     static let maxSourceWidth = 3_840
+     static let maxSourceHeight = 2_160
++    static let supportedPixelFormats: [OSType] = [
++        kCVPixelFormatType_420YpCbCr8BiPlanarFullRange,
++        kCVPixelFormatType_420YpCbCr8BiPlanarVideoRange, kCVPixelFormatType_32BGRA,
++    ]
+ 
+     static func accepts(width: Int, height: Int) -> Bool {
+         width >= minSourceWidth && height >= minSourceHeight
+@@ -27,24 +31,59 @@
+             return .init(sourceWidth, sourceHeight)
+         }
+         let targetHeight = (preference.maxHeight / 2) * 2
+-        let scaledWidth = Int((Double(sourceWidth) * Double(targetHeight) / Double(sourceHeight)).rounded())
++        let scaledWidth = Int(
++            (Double(sourceWidth) * Double(targetHeight) / Double(sourceHeight)).rounded())
+         let evenWidth = max(16, (scaledWidth / 2) * 2)
+         return .init(min(sourceWidth, evenWidth), targetHeight)
+     }
+ }
+ 
+-/// 滑动窗口自适应 30 FPS / 60 FPS 节奏识别：允许单帧网络微抖动而不重置整个插帧窗口。
++/// RTP 窗口独立确认源节奏；解码交付抖动归候选 deadline 与诊断处理。
+ struct StreamingFrameInterpolationCadence: Sendable {
+-    private var activeMode: StreamingFrameInterpolationMode?
+-    private var matchingStreak = 0
+-    private var jitterMissStreak = 0
++    enum Reason: String, Sendable {
++        case modeLearning, modeChanging, sourceGap, sourceIntervalUnsupported
++        case clockDuplicate, clockDiscontinuity, displayRateInsufficient
++    }
++
++    struct Observation: Equatable, Sendable {
++        var sourceMode: StreamingFrameInterpolationMode?
++        var eligibleMode: StreamingFrameInterpolationMode?
++        var reason: Reason? = .modeLearning
++        var rtpDeltaTicks: UInt32 = 0
++        var arrivalIntervalMs: Double?
++        var deliveryIrregular = false
++        var votes30 = 0
++        var votes60 = 0
++        var maxDisplayRefreshHz = 0
++    }
++
++    private var votes: [StreamingFrameInterpolationMode?] = []
++    private var sourceMode: StreamingFrameInterpolationMode?
++    private(set) var observation = Observation()
+ 
+     mutating func observe(
+         previous: UInt32, current: UInt32, arrivalIntervalMs: Double, maxDisplayRefreshHz: Int
+     ) -> StreamingFrameInterpolationMode? {
+         let ticks = current &- previous
++        observation = .init(
++            sourceMode: sourceMode, rtpDeltaTicks: ticks,
++            arrivalIntervalMs: arrivalIntervalMs.isFinite && arrivalIntervalMs >= 0
++                ? arrivalIntervalMs : nil,
++            maxDisplayRefreshHz: maxDisplayRefreshHz)
++        guard ticks > 0 else {
++            observation.reason = .clockDuplicate
++            updateVotes()
++            return nil
++        }
++        // 32 位回绕差分保留正常小跨度；反向时钟与超过 500ms 的断供重建基线。
++        guard ticks <= 45_000 else {
++            votes.removeAll(keepingCapacity: true)
++            sourceMode = nil
++            observation.sourceMode = nil
++            observation.reason = .clockDiscontinuity
++            return nil
++        }
+         let candidate: StreamingFrameInterpolationMode?
+-        // 90 kHz RTP 时钟：~30 FPS 对应 ~3000 ticks（33.3ms），~60 FPS 对应 ~1500 ticks（16.7ms）。
+         if (2_400...3_600).contains(ticks) {
+             candidate = .fps30To60
+         } else if (1_100...1_900).contains(ticks) {
+@@ -52,46 +91,67 @@
+         } else {
+             candidate = nil
+         }
+-
+-        guard let candidate, maxDisplayRefreshHz >= candidate.requiredDisplayRefreshHz else {
+-            // 仅在连续两次非目标间隔（或刷新率不足）时重置，避免单次网络丢帧打断连续插帧。
+-            if candidate == nil, activeMode != nil, jitterMissStreak == 0,
+-                arrivalIntervalMs > 4, arrivalIntervalMs < 90
+-            {
+-                jitterMissStreak = 1
+-                return nil
+-            }
+-            activeMode = nil
+-            matchingStreak = 0
+-            jitterMissStreak = 0
++        if votes.count == 8 { votes.removeFirst() }
++        votes.append(candidate)
++        updateVotes()
++        if let candidate {
++            let count = candidate == .fps30To60 ? observation.votes30 : observation.votes60
++            let validCount = observation.votes30 + observation.votes60
++            if sourceMode == nil, count >= 3, count * 4 >= validCount * 3 {
++                sourceMode = candidate
++            } else if sourceMode != candidate, count >= 6 {
++                sourceMode = candidate
++            }
++        } else if observation.votes30 + observation.votes60 == 0 {
++            sourceMode = nil
++        }
++        observation.sourceMode = sourceMode
++        let expectedMs = Double(ticks) / 90.0
++        let toleranceMs = (sourceMode ?? candidate)?.isHighFrameRate == true ? 11.0 : 18.0
++        observation.deliveryIrregular =
++            observation.arrivalIntervalMs.map {
++                abs($0 - expectedMs) > toleranceMs
++            } ?? true
++
++        guard let sourceMode else {
++            observation.reason = candidate == nil ? .sourceIntervalUnsupported : .modeLearning
+             return nil
+         }
+-
+-        let expectedMs = Double(ticks) / 90.0
+-        let toleranceMs = candidate.isHighFrameRate ? 11.0 : 18.0
+-        let arrivalInRange = abs(arrivalIntervalMs - expectedMs) <= toleranceMs
+-
+-        if activeMode != candidate {
+-            activeMode = candidate
+-            matchingStreak = arrivalInRange ? 1 : 0
+-            jitterMissStreak = 0
++        guard candidate == sourceMode else {
++            let nominalTicks = sourceMode.isHighFrameRate ? 1_500.0 : 3_000.0
++            let multiple = (Double(ticks) / nominalTicks).rounded()
++            observation.reason =
++                multiple >= 2
++                    && abs(Double(ticks) - multiple * nominalTicks) <= nominalTicks * 0.2
++                ? .sourceGap : candidate == nil ? .sourceIntervalUnsupported : .modeChanging
+             return nil
+         }
+-
+-        if arrivalInRange {
+-            matchingStreak = min(3, matchingStreak + 1)
+-            jitterMissStreak = 0
+-            return matchingStreak >= 3 ? candidate : nil
+-        }
+-
+-        // 已进入稳态时，容忍偶发单帧到达微抖动（保持 activeMode，但当前抖动帧本身跳过插帧）。
+-        if matchingStreak >= 3 && jitterMissStreak == 0 && arrivalIntervalMs > 2 && arrivalIntervalMs < 85 {
+-            jitterMissStreak = 1
++        guard maxDisplayRefreshHz >= sourceMode.requiredDisplayRefreshHz else {
++            observation.reason = .displayRateInsufficient
+             return nil
+         }
+-        matchingStreak = 0
+-        jitterMissStreak = 0
+-        return nil
++        observation.eligibleMode = sourceMode
++        observation.reason = nil
++        return sourceMode
++    }
++
++    private mutating func updateVotes() {
++        observation.votes30 = votes.reduce(0) { $0 + ($1 == .fps30To60 ? 1 : 0) }
++        observation.votes60 = votes.reduce(0) { $0 + ($1 == .fps60To120 ? 1 : 0) }
++    }
++}
++
++/// 启动预算使用候选实际完成与 drawable 获取耗时；首次采样按工作尺寸保守估算。
++enum StreamingFrameInterpolationBudget {
++    static let sampleMaxAgeMs = 1_000.0
++
++    static func requiredMilliseconds(
++        workHeight: Int, candidateP95Ms: Double?, drawableAcquireP95Ms: Double?
++    ) -> Double {
++        let initial = workHeight <= 540 ? 2.0 : workHeight <= 720 ? 3.5 : 5.5
++        let processing = candidateP95Ms.flatMap { $0.isFinite && $0 > 0 ? $0 : nil } ?? initial
++        let acquire = drawableAcquireP95Ms.flatMap { $0.isFinite && $0 >= 0 ? $0 : nil } ?? 0.5
++        return processing + acquire + 0.25
+     }
+ }
+ 
+@@ -149,7 +209,8 @@
+ 
+     init(sourceID: UInt64, targetPresentAtMs: Double, mode: StreamingFrameInterpolationMode) {
+         self.sourceID = sourceID
+-        atMs = targetPresentAtMs - StreamingFrameInterpolationTimeline.generatedSubmitLeadMs(for: mode)
++        atMs =
++            targetPresentAtMs - StreamingFrameInterpolationTimeline.generatedSubmitLeadMs(for: mode)
+     }
+ 
+     func allows(_ candidateID: UInt64?, nowMs: Double) -> Bool {
+@@ -193,6 +254,10 @@
+             let workWidth: Int
+             let workHeight: Int
+             let pixelFormat: OSType
++
++            func matchesWorkSize(_ other: Format) -> Bool {
++                workWidth == other.workWidth && workHeight == other.workHeight
++            }
+         }
+ 
+         private struct Source: Sendable {
+@@ -228,6 +293,7 @@
+         private nonisolated(unsafe) var working = false
+         private nonisolated(unsafe) var revision: UInt64 = 0
+         private nonisolated(unsafe) var session: Session?
++        private nonisolated(unsafe) var lastSourceTraceAtMs: Double = 0
+ 
+         init(renderQueue: DispatchQueue, telemetry: StreamingDisplayTelemetry) {
+             self.renderQueue = renderQueue
+@@ -240,6 +306,7 @@
+             cadence = .init()
+             timeline = .init()
+             originalPlan = nil
++            lastSourceTraceAtMs = 0
+             discardPending(.scopeChanged)
+             revision &+= 1
+             ready = false
+@@ -265,11 +332,14 @@
+                     arrivalMs >= pending.attempt.deadline.atMs ? .deadline : .newerOriginal)
+             }
+             guard case .pixelBuffer(let buffer) = frame.storage,
+-                CVPixelBufferGetIOSurface(buffer) != nil
++                CVPixelBufferGetIOSurface(buffer) != nil,
++                StreamingFrameInterpolationPolicy.supportedPixelFormats.contains(
++                    CVPixelBufferGetPixelFormatType(buffer))
+             else {
+                 previous = nil
+                 cadence = .init()
+                 timeline = .init()
++                telemetry.recordFrameInterpolation(.cadenceReset, scope: scope)
+                 telemetry.recordFrameInterpolation(.skipped(.sourceFormat), scope: scope)
+                 return
+             }
+@@ -281,6 +351,7 @@
+                 previous = nil
+                 cadence = .init()
+                 timeline = .init()
++                telemetry.recordFrameInterpolation(.cadenceReset, scope: scope)
+                 telemetry.recordFrameInterpolation(.skipped(.sourceSize), scope: scope)
+                 return
+             }
+@@ -294,44 +365,58 @@
+                 frame: frame, format: format, timestamp: timestamp, arrivalMs: arrivalMs)
+             let before = previous
+             previous = current
+-            guard let before, before.format == format,
+-                before.frame.rotationDegrees == frame.rotationDegrees,
+-                before.frame.width == frame.width, before.frame.height == frame.height,
+-                before.frame.colorConfiguration == frame.colorConfiguration
+-            else {
+-                cadence = .init()
++            let mode = before.flatMap {
++                cadence.observe(
++                    previous: $0.timestamp, current: timestamp,
++                    arrivalIntervalMs: arrivalMs - $0.arrivalMs,
++                    maxDisplayRefreshHz: maxDisplayRefreshHz)
++            }
++            telemetry.recordFrameInterpolation(.cadenceObserved(cadence.observation), scope: scope)
++            let historyChanged =
++                before.map {
++                    $0.format != format || $0.frame.rotationDegrees != frame.rotationDegrees
++                        || $0.frame.colorConfiguration != frame.colorConfiguration
++                } ?? true
++            if historyChanged {
+                 timeline = .init()
++                recordSourceChange(before: before, current: current, scope: scope)
++                // 像素历史退役独立于 RTP 模式；专用队列上的帧身份缓存随之失效。
++                processingQueue.async { [self] in session?.processor.invalidateHistory() }
++            }
++            if cadence.observation.reason == .clockDiscontinuity {
++                timeline = .init()
++                processingQueue.async { [self] in session?.processor.invalidateHistory() }
++            }
++
++            if requestedFormat?.matchesWorkSize(format) != true {
++                guard !working else {
++                    telemetry.recordFrameInterpolation(.skipped(.processorBusy), scope: scope)
++                    return
++                }
++                telemetry.recordFrameInterpolation(.skipped(.warmingUp), scope: scope)
++                prepare(format, scope: scope, pipelines: pipelines)
++                return
++            }
++            guard ready else {
++                telemetry.recordFrameInterpolation(
++                    .skipped(working ? .warmingUp : .processorUnavailable), scope: scope)
++                return
++            }
++            guard !historyChanged, let before else {
++                telemetry.recordFrameInterpolation(.skipped(.historyChanged), scope: scope)
++                return
++            }
++            guard let mode else {
+                 telemetry.recordFrameInterpolation(.skipped(.cadence), scope: scope)
+                 return
+             }
+-            guard
+-                let mode = cadence.observe(
+-                    previous: before.timestamp, current: timestamp,
+-                    arrivalIntervalMs: arrivalMs - before.arrivalMs,
+-                    maxDisplayRefreshHz: maxDisplayRefreshHz)
+-            else {
+-                telemetry.recordFrameInterpolation(.skipped(.cadence), scope: scope)
+-                return
+-            }
+             telemetry.recordFrameInterpolation(.modeChanged(mode), scope: scope)
+-
+-            if ready, requestedFormat == format {
+-                originalPlan = timeline.schedule(
+-                    previousID: before.frame.identifier, sourceID: frame.identifier, mode: mode,
+-                    ticks: timestamp &- before.timestamp, arrivalMs: arrivalMs,
+-                    displayAnchorMs: displayAnchorMs)
+-            }
++            originalPlan = timeline.schedule(
++                previousID: before.frame.identifier, sourceID: frame.identifier, mode: mode,
++                ticks: timestamp &- before.timestamp, arrivalMs: arrivalMs,
++                displayAnchorMs: displayAnchorMs)
+             guard !working else {
+                 telemetry.recordFrameInterpolation(.skipped(.processorBusy), scope: scope)
+-                return
+-            }
+-            if requestedFormat != format {
+-                telemetry.recordFrameInterpolation(.skipped(.warmingUp), scope: scope)
+-                prepare(format, scope: scope, pipelines: pipelines)
+-                return
+-            }
+-            guard ready else {
+-                telemetry.recordFrameInterpolation(.skipped(.processorUnavailable), scope: scope)
+                 return
+             }
+             guard let plan = originalPlan else { return }
+@@ -339,8 +424,16 @@
+                 sourceID: frame.identifier, targetPresentAtMs: plan.generatedAtMs, mode: mode)
+             let enqueuedAt = StreamingFrameFeedbackClock.nowMilliseconds
+             let remaining = deadline.atMs - enqueuedAt
++            let required = telemetry.frameInterpolationBudget(workHeight: format.workHeight)
++            telemetry.recordFrameInterpolation(
++                .budgetConsidered(.init(remainingMs: remaining, requiredMs: required)), scope: scope
++            )
+             guard remaining > 0 else {
+                 telemetry.recordFrameInterpolation(.skipped(.deadline), scope: scope)
++                return
++            }
++            guard remaining > required else {
++                telemetry.recordFrameInterpolation(.skipped(.budgetInsufficient), scope: scope)
+                 return
+             }
+             let attempt = Attempt(
+@@ -371,7 +464,8 @@
+ 
+         func originalWaitMs(for frameID: UInt64?, nowMs: Double) -> Double {
+             guard let plan = originalPlan, plan.sourceID == frameID else { return 0 }
+-            let lead = StreamingFrameInterpolationTimeline.originalSubmitLeadMs(for: plan.intervalMs)
++            let lead = StreamingFrameInterpolationTimeline.originalSubmitLeadMs(
++                for: plan.intervalMs)
+             return max(0, plan.originalAtMs - lead - nowMs)
+         }
+ 
+@@ -411,6 +505,36 @@
+             return .init(
+                 followingFrame: pending.followingFrame, previousID: pending.previousID,
+                 output: output, attempt: pending.attempt)
++        }
++
++        private func recordSourceChange(
++            before: Source?, current: Source, scope: StreamExecutionScope
++        ) {
++            func describe(_ source: Source) -> StreamingFrameInterpolationTrace.SourceDescription {
++                .init(
++                    width: source.format.sourceWidth, height: source.format.sourceHeight,
++                    workWidth: source.format.workWidth, workHeight: source.format.workHeight,
++                    pixelFormatCode: source.format.pixelFormat,
++                    rotationDegrees: source.frame.rotationDegrees)
++            }
++            let description = describe(current)
++            telemetry.recordFrameInterpolation(.sourceChanged(description), scope: scope)
++            let now = StreamingFrameFeedbackClock.nowMilliseconds
++            guard before == nil || now - lastSourceTraceAtMs >= 1_000,
++                let context = scope.presentation
++            else { return }
++            lastSourceTraceAtMs = now
++            var payload = description.tracePayload()
++            if let before { payload["previousSource"] = .object(describe(before).tracePayload()) }
++            payload["colorConfigurationChanged"] = .bool(
++                before.map { $0.frame.colorConfiguration != current.frame.colorConfiguration }
++                    ?? false)
++            payload["renderEpoch"] = .integer(Int64(clamping: scope.renderEpoch))
++            payload["surfaceRevision"] = .integer(Int64(clamping: scope.surfaceRevision))
++            IOSRuntimeTrace.state(
++                domain: "ios-streaming", event: "frameInterpolationSourceChanged",
++                payload: streamingPresentationTracePayload(payload, context: context),
++                dimension: .presentation, importance: .key, operationID: context.attemptID)
+         }
+ 
+         private func prepare(
+@@ -453,10 +577,7 @@
+                 workWidth: format.workWidth, workHeight: format.workHeight,
+                 pixelFormat: format.pixelFormat)
+             preparation.stage = .sourcePixelFormat
+-            let supportedFormats = [
+-                kCVPixelFormatType_420YpCbCr8BiPlanarFullRange,
+-                kCVPixelFormatType_420YpCbCr8BiPlanarVideoRange, kCVPixelFormatType_32BGRA,
+-            ]
++            let supportedFormats = StreamingFrameInterpolationPolicy.supportedPixelFormats
+             preparation.supportedPixelFormats = supportedFormats
+             guard supportedFormats.contains(format.pixelFormat) else { return (nil, preparation) }
+ 
+--- a/iosapp/XBXRC/Platform/Streaming/StreamingFrameInterpolationTrace.swift
++++ b/iosapp/XBXRC/Platform/Streaming/StreamingFrameInterpolationTrace.swift
+@@ -15,12 +15,14 @@
+         case warmingUp, processorUnavailable, previousOriginalUnavailable, renderBusy
+         case deadline, newerOriginal, processorResources, processorError, renderUnavailable
+         case scopeChanged, sceneCut
++        case historyChanged, budgetInsufficient
+     }
+ 
+     enum Stage: String, Sendable {
+         case processingQueue, pyramidGPU, opticalFlowGPU, warpGPU, totalGPU, sourceToReady
+         case drawableAcquire, submitToPresent, targetOffset
+         case candidateTotal, allDisplayInterval, originalTargetOffset
++        case sourceInterval, deliveryInterval
+     }
+ 
+     struct Presentation: Equatable, Sendable {
+@@ -90,9 +92,36 @@
+         let atMs: Double
+     }
+ 
++    struct SourceDescription: Equatable, Sendable {
++        let width: Int
++        let height: Int
++        let workWidth: Int
++        let workHeight: Int
++        let pixelFormatCode: UInt32
++        let rotationDegrees: Int
++
++        func tracePayload() -> [String: IOSRuntimeTraceValue] {
++            [
++                "sourceWidth": .integer(Int64(width)), "sourceHeight": .integer(Int64(height)),
++                "workWidth": .integer(Int64(workWidth)), "workHeight": .integer(Int64(workHeight)),
++                "sourcePixelFormatCode": .integer(Int64(pixelFormatCode)),
++                "rotationDegrees": .integer(Int64(rotationDegrees)),
++            ]
++        }
++    }
++
++    struct Budget: Equatable, Sendable {
++        let remainingMs: Double
++        let requiredMs: Double
++    }
++
+     enum Event: Sendable {
+         case pyramidReused(Bool)
+         case modeChanged(StreamingFrameInterpolationMode)
++        case cadenceObserved(StreamingFrameInterpolationCadence.Observation)
++        case cadenceReset
++        case sourceChanged(SourceDescription)
++        case budgetConsidered(Budget)
+         case generatedSuperResolutionDegraded(Bool)
+         case displayed(DisplayKind, atMs: Double, targetMs: Double?)
+         case processingFailed(code: Int64, domain: String)
+@@ -123,6 +152,15 @@
+         var pyramidRebuildCount: Int64 = 0
+         var pyramidReuseCount: Int64 = 0
+         var activeMode: StreamingFrameInterpolationMode?
++        var cadenceObservation: StreamingFrameInterpolationCadence.Observation?
++        var cadenceObservationCount: Int64 = 0
++        var cadenceEligibleCount: Int64 = 0
++        var cadenceRejected: [StreamingFrameInterpolationCadence.Reason: Int64] = [:]
++        var deliveryIrregularCount: Int64 = 0
++        var currentSource: SourceDescription?
++        var sourceChangeCount: Int64 = 0
++        var lastBudget: Budget?
++        var timingRevision: UInt64 = 0
+         var generatedSuperResolutionDegraded = false
+         var lastDisplay: DisplaySample?
+         var attemptedCount: Int64 = 0
+@@ -209,19 +247,76 @@
+                 payload["lastPreparation"] = .object(lastPreparation.tracePayload())
+                 payload["preparationCount"] = .integer(preparationCount)
+             }
++            if let currentSource {
++                payload["currentSource"] = .object(currentSource.tracePayload())
++                payload["sourceChangeCount"] = .integer(sourceChangeCount)
++            }
++            if let cadenceObservation {
++                payload["cadence"] = .object([
++                    "observationCount": .integer(cadenceObservationCount),
++                    "eligiblePairCount": .integer(cadenceEligibleCount),
++                    "rejectedByReason": .object(
++                        Dictionary(
++                            uniqueKeysWithValues: cadenceRejected.map {
++                                ($0.key.rawValue, IOSRuntimeTraceValue.integer($0.value))
++                            })),
++                    "sourceMode": cadenceObservation.sourceMode.map { .string($0.rawValue) }
++                        ?? .null,
++                    "eligibleMode": cadenceObservation.eligibleMode.map { .string($0.rawValue) }
++                        ?? .null,
++                    "lastReason": cadenceObservation.reason.map { .string($0.rawValue) } ?? .null,
++                    "rtpDeltaTicks": .integer(Int64(cadenceObservation.rtpDeltaTicks)),
++                    "arrivalIntervalMs": cadenceObservation.arrivalIntervalMs.map(
++                        IOSRuntimeTraceValue.double)
++                        ?? .null,
++                    "votes30": .integer(Int64(cadenceObservation.votes30)),
++                    "votes60": .integer(Int64(cadenceObservation.votes60)),
++                    "maxDisplayRefreshHz": .integer(Int64(cadenceObservation.maxDisplayRefreshHz)),
++                    "deliveryIrregularCount": .integer(deliveryIrregularCount),
++                ])
++            }
++            if let lastBudget {
++                payload["candidateBudget"] = .object([
++                    "remainingMs": .double(lastBudget.remainingMs),
++                    "requiredMs": .double(lastBudget.requiredMs),
++                ])
++            }
+             return payload
+         }
+     }
+ 
+     var snapshot = Snapshot()
+     private var samples: [Stage: StreamingBoundedRing<Double>] = [:]
+-
+-    mutating func record(_ event: Event) {
++    private var budgetSampleAtMs: [Stage: Double] = [:]
++
++    mutating func record(_ event: Event, atMs: Double? = nil) {
+         switch event {
+         case .pyramidReused(let reused):
+             if reused { snapshot.pyramidReuseCount += 1 } else { snapshot.pyramidRebuildCount += 1 }
+         case .modeChanged(let mode):
+             snapshot.activeMode = mode
++        case .cadenceObserved(let observation):
++            snapshot.cadenceObservation = observation
++            snapshot.activeMode = observation.eligibleMode
++            snapshot.cadenceObservationCount += 1
++            if observation.eligibleMode != nil { snapshot.cadenceEligibleCount += 1 }
++            if let reason = observation.reason { snapshot.cadenceRejected[reason, default: 0] += 1 }
++            if observation.deliveryIrregular { snapshot.deliveryIrregularCount += 1 }
++            if observation.rtpDeltaTicks > 0, observation.rtpDeltaTicks <= 45_000 {
++                recordTiming(.sourceInterval, Double(observation.rtpDeltaTicks) / 90.0)
++            }
++            if let interval = observation.arrivalIntervalMs {
++                recordTiming(.deliveryInterval, interval)
++            }
++        case .cadenceReset:
++            snapshot.cadenceObservation = nil
++            snapshot.activeMode = nil
++            snapshot.lastBudget = nil
++        case .sourceChanged(let source):
++            snapshot.currentSource = source
++            snapshot.sourceChangeCount += 1
++        case .budgetConsidered(let budget):
++            snapshot.lastBudget = budget
+         case .generatedSuperResolutionDegraded(let degraded):
+             snapshot.generatedSuperResolutionDegraded = degraded
+         case .displayed(let kind, let at, let target):
+@@ -236,6 +331,16 @@
+         case .prepared(let result):
+             snapshot.preparationCount += 1
+             snapshot.lastPreparation = result
++            snapshot.timingRevision &+= 1
++            // 新工作尺寸使用新的候选成本样本，显示间隔与目标偏差继续保留。
++            for stage in [
++                Stage.candidateTotal, .sourceToReady, .drawableAcquire,
++                .pyramidGPU, .opticalFlowGPU, .warpGPU, .totalGPU,
++            ] {
++                samples.removeValue(forKey: stage)
++                snapshot.timings.removeValue(forKey: stage)
++                budgetSampleAtMs.removeValue(forKey: stage)
++            }
+         case .ready(let ageMs):
+             snapshot.readyCount += 1
+             recordTiming(.sourceToReady, ageMs)
+@@ -243,7 +348,13 @@
+         case .drawableUnavailable: snapshot.drawableUnavailableCount += 1
+         case .gpuFailure: snapshot.gpuFailureCount += 1
+         case .missingPresentationTime: snapshot.missingPresentationTimeCount += 1
+-        case .timing(let stage, let ms): recordTiming(stage, ms)
++        case .timing(let stage, let ms):
++            recordTiming(stage, ms)
++            if stage == .candidateTotal || stage == .drawableAcquire,
++                ms.isFinite, ms >= 0, let atMs, atMs.isFinite
++            {
++                budgetSampleAtMs[stage] = atMs
++            }
+         case .presented(let sample):
+             snapshot.presentedCount += 1
+             if abs(sample.offsetMs) <= Presentation.toleranceMs { snapshot.onTimePresentCount += 1 }
+@@ -256,6 +367,21 @@
+         }
+     }
+ 
++    /// 停止产生候选时旧过载样本会过期，下一轮重新采样当前 GPU 与交付条件。
++    mutating func expireStaleBudgetSamples(atMs: Double) {
++        var expired = false
++        for stage in [Stage.candidateTotal, .drawableAcquire] {
++            guard let sampledAt = budgetSampleAtMs[stage],
++                atMs - sampledAt > StreamingFrameInterpolationBudget.sampleMaxAgeMs
++            else { continue }
++            budgetSampleAtMs.removeValue(forKey: stage)
++            samples.removeValue(forKey: stage)
++            snapshot.timings.removeValue(forKey: stage)
++            expired = true
++        }
++        if expired { snapshot.timingRevision &+= 1 }
++    }
++
+     private mutating func recordDisplay(_ kind: DisplayKind, at: Double) {
+         guard at.isFinite, at > 0 else { return }
+         if let last = snapshot.lastDisplay {
+--- a/iosapp/XBXRC/Platform/Streaming/StreamingMetalRenderer.swift
++++ b/iosapp/XBXRC/Platform/Streaming/StreamingMetalRenderer.swift
+@@ -706,8 +706,21 @@
+             guard active, scopeEpoch == scope.renderEpoch, surfaceRevision == scope.surfaceRevision
+             else { return }
+             if frameInterpolationTrace == nil { frameInterpolationTrace = .init() }
+-            frameInterpolationTrace?.record(event)
++            frameInterpolationTrace?.record(
++                event, atMs: StreamingFrameFeedbackClock.nowMilliseconds)
+             if case .presented = event { generatedDrawablePresentCount += 1 }
++        }
++    }
++
++    func frameInterpolationBudget(workHeight: Int) -> Double {
++        lock.withLock {
++            frameInterpolationTrace?.expireStaleBudgetSamples(
++                atMs: StreamingFrameFeedbackClock.nowMilliseconds)
++            return StreamingFrameInterpolationBudget.requiredMilliseconds(
++                workHeight: workHeight,
++                candidateP95Ms: frameInterpolationTrace?.snapshot.timings[.candidateTotal]?.p95Ms,
++                drawableAcquireP95Ms: frameInterpolationTrace?.snapshot.timings[.drawableAcquire]?
++                    .p95Ms)
+         }
+     }
+ 
+@@ -810,7 +823,8 @@
+             (
+                 epoch: UInt64, surface: UInt64, gpu: [StreamingLatencySample],
+                 drawable: [StreamingLatencySample],
+-                interpolation: [StreamingFrameInterpolationTrace.Stage: [Double]]?
++                interpolation: [StreamingFrameInterpolationTrace.Stage: [Double]]?,
++                timingRevision: UInt64?
+             )? = lock.withLock {
+                 guard now - lastPercentileAtMs >= 1_000 || lastPercentileAtMs == 0 else {
+                     return nil
+@@ -819,7 +833,8 @@
+                 return (
+                     scopeEpoch, surfaceRevision, submitToPresentSamples.values(),
+                     drawableSamples.values(),
+-                    frameInterpolationTrace?.timingSamples()
++                    frameInterpolationTrace?.timingSamples(),
++                    frameInterpolationTrace?.snapshot.timingRevision
+                 )
+             }
+         if let batch {
+@@ -832,7 +847,10 @@
+                 if scopeEpoch == batch.epoch {
+                     gpuPercentiles = gpu
+                     drawablePercentiles = drawable
+-                    if surfaceRevision == batch.surface, let interpolation {
++                    if surfaceRevision == batch.surface,
++                        frameInterpolationTrace?.snapshot.timingRevision == batch.timingRevision,
++                        let interpolation
++                    {
+                         frameInterpolationTrace?.snapshot.timings = interpolation
+                     }
+                 }
+--- a/iosapp/XBXRCTests/StreamingExecutionTests.swift
++++ b/iosapp/XBXRCTests/StreamingExecutionTests.swift
+@@ -46,7 +46,8 @@
+     func testFrameInterpolationResolutionPreferenceAndOpticalFlowTrace() throws {
+         var picture = try JSONDecoder().decode(
+             MobilePicturePreferences.self,
+-            from: Data("{\"frameInterpolation\":true,\"superResolution\":true,\"debanding\":true}".utf8))
++            from: Data(
++                "{\"frameInterpolation\":true,\"superResolution\":true,\"debanding\":true}".utf8))
+         XCTAssertTrue(picture.frameInterpolation)
+         XCTAssertTrue(picture.superResolution)
+         XCTAssertTrue(picture.debanding)
+@@ -61,7 +62,8 @@
+         trace.record(.generatedSuperResolutionDegraded(true))
+         XCTAssertEqual(trace.snapshot.tracePayload()["engine"], .string("metalOpticalFlow"))
+         XCTAssertEqual(trace.snapshot.tracePayload()["activeMode"], .string("60to120"))
+-        XCTAssertEqual(trace.snapshot.tracePayload()["generatedSuperResolutionDegraded"], .bool(true))
++        XCTAssertEqual(
++            trace.snapshot.tracePayload()["generatedSuperResolutionDegraded"], .bool(true))
+ 
+         var preparation = StreamingFrameInterpolationTrace.Preparation(
+             width: 2_560, height: 1_440, workWidth: 1_280, workHeight: 720,
+@@ -107,52 +109,157 @@
+             SIMD2(1_280, 720))
+     }
+ 
+-    func testFrameInterpolationCadenceSupports30And60WithSingleJitterTolerance() {
++    func testFrameInterpolationCadenceKeepsRTPModeDuringBatchDeliveryAndRefreshChanges() {
++        for ticks: UInt32 in [3_000, 1_500] {
++            var cadence = StreamingFrameInterpolationCadence()
++            var timestamp = UInt32.max - 1_500
++            var accepted = 0
++            for index in 0..<300 {
++                let previous = timestamp
++                timestamp &+= ticks
++                let interval = index.isMultiple(of: 2) ? 1.0 : Double(ticks) / 45.0 - 1
++                if cadence.observe(
++                    previous: previous, current: timestamp,
++                    arrivalIntervalMs: interval, maxDisplayRefreshHz: 120) != nil
++                {
++                    accepted += 1
++                }
++            }
++            XCTAssertEqual(accepted, 298)
++            XCTAssertTrue(cadence.observation.deliveryIrregular)
++            let mode = ticks == 3_000 ? StreamingFrameInterpolationMode.fps30To60 : .fps60To120
++            XCTAssertEqual(cadence.observation.sourceMode, mode)
++            let previous = timestamp
++            timestamp &+= ticks
++            let result = cadence.observe(
++                previous: previous, current: timestamp,
++                arrivalIntervalMs: 60, maxDisplayRefreshHz: 60)
++            XCTAssertEqual(result, ticks == 3_000 ? mode : nil)
++            if ticks == 1_500 {
++                XCTAssertEqual(cadence.observation.reason, .displayRateInsufficient)
++                XCTAssertEqual(
++                    cadence.observe(
++                        previous: timestamp, current: timestamp &+ ticks,
++                        arrivalIntervalMs: 1, maxDisplayRefreshHz: 120), mode)
++            }
++        }
++    }
++
++    func testFrameInterpolationCadencePreservesModeAcrossGapsAndConfirmsSustainedSwitch() {
+         var cadence = StreamingFrameInterpolationCadence()
+-        var timestamp = UInt32.max - 1_500
+-        func advance(_ ticks: UInt32, arrivalMs: Double, refreshHz: Int = 120)
+-            -> StreamingFrameInterpolationMode?
+-        {
++        var timestamp: UInt32 = 0
++        func advance(_ ticks: UInt32) -> StreamingFrameInterpolationMode? {
+             let previous = timestamp
+             timestamp &+= ticks
+             return cadence.observe(
+                 previous: previous, current: timestamp,
+-                arrivalIntervalMs: arrivalMs, maxDisplayRefreshHz: refreshHz)
+-        }
+-        // 30 FPS 经 RTP 回绕进入 30->60 稳态
+-        XCTAssertNil(advance(3_000, arrivalMs: 33, refreshHz: 60))
+-        XCTAssertNil(advance(3_000, arrivalMs: 34, refreshHz: 60))
+-        XCTAssertEqual(advance(3_000, arrivalMs: 32, refreshHz: 60), .fps30To60)
+-        // 单帧偶发微抖动只跳过当前帧，下一帧立刻恢复而不连停 3 帧
+-        XCTAssertNil(advance(3_000, arrivalMs: 60, refreshHz: 60))
+-        XCTAssertEqual(advance(3_000, arrivalMs: 33, refreshHz: 60), .fps30To60)
+-
+-        // 60 FPS 在 60Hz 屏上不触发插帧，在 120Hz 屏上进入 60->120
+-        var cadence60 = StreamingFrameInterpolationCadence()
+-        var ts60: UInt32 = 10_000
+-        for _ in 0..<4 {
+-            let prev = ts60
+-            ts60 &+= 1_500
+-            XCTAssertNil(
+-                cadence60.observe(
+-                    previous: prev, current: ts60, arrivalIntervalMs: 16.7,
+-                    maxDisplayRefreshHz: 60))
+-        }
++                arrivalIntervalMs: Double(ticks) / 90, maxDisplayRefreshHz: 120)
++        }
++        for _ in 0..<8 { _ = advance(1_500) }
++        XCTAssertNil(advance(3_000))
++        XCTAssertEqual(cadence.observation.sourceMode, .fps60To120)
++        XCTAssertEqual(cadence.observation.reason, .sourceGap)
++        XCTAssertEqual(advance(1_500), .fps60To120)
++        for _ in 0..<8 { _ = advance(1_500) }
++        for _ in 0..<5 { XCTAssertNil(advance(3_000)) }
++        XCTAssertEqual(advance(3_000), .fps30To60)
++        for _ in 0..<8 { _ = advance(3_000) }
++        for _ in 0..<5 { XCTAssertNil(advance(1_500)) }
++        XCTAssertEqual(advance(1_500), .fps60To120)
++    }
++
++    func testFrameInterpolationCadenceRebaselinesDiscontinuityAndPreservesDuplicateHistory() {
++        var cadence = StreamingFrameInterpolationCadence()
++        var timestamp: UInt32 = UInt32.max - 1_500
++        for _ in 0..<3 {
++            let previous = timestamp
++            timestamp &+= 3_000
++            _ = cadence.observe(
++                previous: previous, current: timestamp,
++                arrivalIntervalMs: 33, maxDisplayRefreshHz: 60)
++        }
++        XCTAssertEqual(cadence.observation.sourceMode, .fps30To60)
+         XCTAssertNil(
+-            cadence60.observe(
+-                previous: ts60, current: ts60 &+ 1_500, arrivalIntervalMs: 16.7,
+-                maxDisplayRefreshHz: 120))
+-        ts60 &+= 1_500
++            cadence.observe(
++                previous: timestamp, current: timestamp,
++                arrivalIntervalMs: 1, maxDisplayRefreshHz: 60))
++        XCTAssertEqual(cadence.observation.reason, .clockDuplicate)
++        XCTAssertEqual(cadence.observation.sourceMode, .fps30To60)
++        XCTAssertEqual(
++            cadence.observe(
++                previous: timestamp, current: timestamp &+ 3_000,
++                arrivalIntervalMs: 1, maxDisplayRefreshHz: 60), .fps30To60)
+         XCTAssertNil(
+-            cadence60.observe(
+-                previous: ts60, current: ts60 &+ 1_500, arrivalIntervalMs: 16.7,
+-                maxDisplayRefreshHz: 120))
+-        ts60 &+= 1_500
+-        XCTAssertEqual(
+-            cadence60.observe(
+-                previous: ts60, current: ts60 &+ 1_500, arrivalIntervalMs: 16.7,
+-                maxDisplayRefreshHz: 120),
+-            .fps60To120)
++            cadence.observe(
++                previous: timestamp, current: timestamp &- 1,
++                arrivalIntervalMs: 33, maxDisplayRefreshHz: 60))
++        XCTAssertEqual(cadence.observation.reason, .clockDiscontinuity)
++        XCTAssertNil(cadence.observation.sourceMode)
++        XCTAssertEqual(cadence.observation.votes30, 0)
++    }
++
++    func testInterpolationTraceSeparatesSourceHistoryCadenceAndWorkBudget() throws {
++        var cadence = StreamingFrameInterpolationCadence()
++        var trace = StreamingFrameInterpolationTrace()
++        for index in 0..<4 {
++            _ = cadence.observe(
++                previous: UInt32(index * 3_000), current: UInt32((index + 1) * 3_000),
++                arrivalIntervalMs: 1, maxDisplayRefreshHz: 60)
++            trace.record(.cadenceObserved(cadence.observation))
++        }
++        trace.record(
++            .sourceChanged(
++                .init(
++                    width: 1_280, height: 720,
++                    workWidth: 1_280, workHeight: 720, pixelFormatCode: 875_704_422,
++                    rotationDegrees: 0)))
++        trace.record(.skipped(.historyChanged))
++        XCTAssertEqual(trace.snapshot.activeMode, .fps30To60)
++        XCTAssertEqual(trace.snapshot.cadenceObservationCount, 4)
++        XCTAssertEqual(trace.snapshot.cadenceEligibleCount, 2)
++        XCTAssertEqual(trace.snapshot.cadenceRejected[.modeLearning], 2)
++        XCTAssertEqual(trace.snapshot.deliveryIrregularCount, 4)
++        XCTAssertEqual(trace.snapshot.currentSource?.height, 720)
++        XCTAssertEqual(trace.snapshot.sourceChangeCount, 1)
++        XCTAssertEqual(trace.timingSamples()[.deliveryInterval], [1, 1, 1, 1])
++        trace.record(.timing(.candidateTotal, 12))
++        trace.record(
++            .prepared(
++                .init(
++                    width: 1_920, height: 1_080,
++                    workWidth: 1_920, workHeight: 1_080, pixelFormat: 875_704_422)))
++        XCTAssertNil(trace.timingSamples()[.candidateTotal])
++        XCTAssertEqual(trace.snapshot.timingRevision, 1)
++        let required = StreamingFrameInterpolationBudget.requiredMilliseconds(
++            workHeight: 1_080, candidateP95Ms: 4, drawableAcquireP95Ms: 2)
++        XCTAssertEqual(required, 6.25)
++        trace.record(.budgetConsidered(.init(remainingMs: 5, requiredMs: required)))
++        trace.record(.skipped(.budgetInsufficient))
++        XCTAssertEqual(trace.snapshot.skipped[.budgetInsufficient], 1)
++        XCTAssertEqual(trace.snapshot.lastBudget?.remainingMs, 5)
++        XCTAssertEqual(trace.snapshot.tracePayload()["sourceChangeCount"], .integer(1))
++        XCTAssertNotNil(trace.snapshot.tracePayload()["cadence"])
++        XCTAssertNotNil(trace.snapshot.tracePayload()["candidateBudget"])
++        trace.record(.timing(.candidateTotal, 20), atMs: 100)
++        trace.snapshot.timings[.candidateTotal] = .init([20])
++        trace.record(.timing(.drawableAcquire, 2), atMs: 900)
++        trace.snapshot.timings[.drawableAcquire] = .init([2])
++        trace.expireStaleBudgetSamples(atMs: 1_101)
++        XCTAssertNil(trace.timingSamples()[.candidateTotal])
++        XCTAssertNil(trace.snapshot.timings[.candidateTotal])
++        XCTAssertEqual(trace.snapshot.timings[.drawableAcquire]?.p95Ms, 2)
++        XCTAssertEqual(trace.snapshot.timingRevision, 2)
++        trace.expireStaleBudgetSamples(atMs: 1_901)
++        XCTAssertNil(trace.timingSamples()[.drawableAcquire])
++        XCTAssertNil(trace.snapshot.timings[.drawableAcquire])
++        XCTAssertEqual(
++            StreamingFrameInterpolationBudget.requiredMilliseconds(
++                workHeight: 1_080, candidateP95Ms: nil, drawableAcquireP95Ms: nil), 6.25)
++        trace.record(.cadenceReset)
++        XCTAssertNil(trace.snapshot.activeMode)
++        XCTAssertNil(trace.snapshot.cadenceObservation)
++        XCTAssertNil(trace.snapshot.lastBudget)
++        XCTAssertEqual(trace.snapshot.cadenceObservationCount, 4)
+     }
+ 
+     func testInterpolationTimelineUsesDisplayPhaseAndRTPFor30And60() {

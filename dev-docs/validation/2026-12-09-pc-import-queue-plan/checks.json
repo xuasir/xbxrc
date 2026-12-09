@@ -1,0 +1,55 @@
+{
+  "date": "2026-12-09",
+  "scope": "第二批M3/M4方案细化；业务源码修改0，工程planned",
+  "checks": [
+    {
+      "name": "source_preservation",
+      "passed": true,
+      "baselineFiles": 518,
+      "sourceMismatches": [],
+      "otherExistingFileChanges": [
+        "docs/project-task.md"
+      ]
+    },
+    {
+      "name": "concrete_design_sections",
+      "passed": true,
+      "sections": [
+        "第二批具体设计：M3 导入优化 + M4 排队治理",
+        "A. 上传前统一准入",
+        "B. GPU 压力资格与有界模式控制",
+        "C. 导入候选与坐标约定",
+        "D. 收益边界与验收"
+      ]
+    },
+    {
+      "name": "priority_and_ledger",
+      "passed": true,
+      "nextBatch": [
+        "M3",
+        "M4"
+      ],
+      "displayGrid": "后续专项"
+    },
+    {
+      "name": "local_links",
+      "passed": true,
+      "count": 31,
+      "missing": []
+    },
+    {
+      "name": "git_diff_check",
+      "passed": true,
+      "output": ""
+    }
+  ],
+  "temporaryCleanup": {
+    "created": 0,
+    "removed": 0,
+    "releasedBytes": 0,
+    "processesStarted": 0,
+    "retained": "本目录最终证据和更新RFC/任务行；其他任务产物保持"
+  },
+  "availableDiskBytes": 36290560000,
+  "passed": true
+}

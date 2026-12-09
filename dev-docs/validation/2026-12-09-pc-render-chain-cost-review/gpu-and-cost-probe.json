@@ -1,0 +1,94 @@
+{
+  "environment": {
+    "chromium": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/155.0.0.0 Safari/537.36",
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)",
+    "input": "本地合成RGBA帧，16x12→24x18；软件GPU像素与生命周期复现"
+  },
+  "shaderCompilation": {
+    "main": 32,
+    "present": 8
+  },
+  "pixels": {
+    "easuCompatLegacy16ToNew12MaxDifference": 0,
+    "colorMatrixToScalar": [
+      {
+        "sharpen": "none",
+        "maxDifference": 0
+      },
+      {
+        "sharpen": "usm",
+        "maxDifference": 0
+      },
+      {
+        "sharpen": "cas",
+        "maxDifference": 0
+      }
+    ]
+  },
+  "resourceTransition": {
+    "beforePlan": {
+      "programKey": "easu+main:usm:1to1:deb1:col0",
+      "passes": 2,
+      "uploadStrategy": "texImage2D",
+      "cachedPrograms": 1,
+      "programCompilations": 1,
+      "intermediateTarget": {
+        "precision": "float16",
+        "width": 24,
+        "height": 18,
+        "allocatedBytes": 3456
+      }
+    },
+    "beforeTargetCount": 1,
+    "afterPlan": {
+      "programKey": "main:usm:1to1:deb1:col0",
+      "passes": 1,
+      "uploadStrategy": "texImage2D",
+      "cachedPrograms": 1,
+      "programCompilations": 1,
+      "intermediateTarget": {
+        "precision": "none",
+        "width": 0,
+        "height": 0,
+        "allocatedBytes": 0
+      }
+    },
+    "afterTargetCount": 1,
+    "retainedTarget": {
+      "precision": "float16",
+      "width": 24,
+      "height": 18,
+      "allocatedBytes": 3456
+    },
+    "afterDestroyTargetCount": 0,
+    "failures": []
+  },
+  "metadataAccounting": {
+    "scope": "Chromium/V8，同一实际processor资源+worker快照结构，9份轻量/1份详细；同入参旧JSON计量与新递归计量；60交错批次，每批300次",
+    "bytesMatch": true,
+    "sizes": [
+      4654,
+      4654,
+      4654,
+      4654,
+      4654,
+      4654,
+      4654,
+      4654,
+      4654,
+      10008
+    ],
+    "old": {
+      "averageMs": 0.0012222222205665373,
+      "p50BatchMeanMs": 0.001333333303531011,
+      "p95BatchMeanMs": 0.0016666666666666668
+    },
+    "current": {
+      "averageMs": 0.0028888888905445756,
+      "p50BatchMeanMs": 0.0026666666567325592,
+      "p95BatchMeanMs": 0.004333333323399226
+    },
+    "ratio": 2.3636363681929193,
+    "sink": 197197200
+  }
+}

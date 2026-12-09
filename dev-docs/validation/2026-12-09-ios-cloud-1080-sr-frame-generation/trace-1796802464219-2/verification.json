@@ -1,0 +1,31 @@
+{
+  "result": "PASS",
+  "checks": {
+    "input_fingerprint": true,
+    "json_rows_and_sequence": true,
+    "gate_pairing_scope": true,
+    "source_dimensions": true,
+    "timeline_against_raw": true,
+    "final_present_counts": true,
+    "source_supply_and_losses": true,
+    "cadence_and_gpu": true,
+    "window_delta_conservation": true,
+    "steady_positive_supply": true,
+    "final_rate": true,
+    "local_file_links": true
+  },
+  "validationType": "最小日志统计一致性冒烟",
+  "fullFlowGate": "FAIL：3项启动覆盖缺口与16项图片候选终态配对缺口",
+  "temporaryPathsCreated": [],
+  "temporaryItemsRemaining": 0,
+  "cleanup": "本轮以内存脚本执行，临时文件/目录创建数为0；清理目标集合为空。",
+  "retained": [
+    "用户原始日志",
+    "README.md",
+    "analysis.json",
+    "gate-summary.json",
+    "verification.json"
+  ],
+  "diskFreeGiB": 33.68377685546875,
+  "archivedBytesBeforeVerification": 526458
+}

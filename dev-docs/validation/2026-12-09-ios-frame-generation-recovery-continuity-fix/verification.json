@@ -1,0 +1,66 @@
+{
+  "result": "PASS",
+  "validationStatus": "Validation Pending",
+  "checks": [
+    {
+      "name": "最终源码及生产探针指纹一致",
+      "result": "PASS"
+    },
+    {
+      "name": "有效回归20项及完整iOS测试构建通过",
+      "result": "PASS"
+    },
+    {
+      "name": "同轮Rust bridge编译证据归档",
+      "result": "PASS"
+    },
+    {
+      "name": "修改范围空白检查通过",
+      "result": "PASS"
+    },
+    {
+      "name": "账本RFC报告状态已对齐",
+      "result": "PASS"
+    },
+    {
+      "name": "隔离目录范围与本轮清单一致",
+      "result": "PASS"
+    },
+    {
+      "name": "同步构建测试及其执行会话已退出",
+      "result": "PASS"
+    },
+    {
+      "name": "本轮临时目录已清理",
+      "result": "PASS"
+    },
+    {
+      "name": "最终文档链接可解析",
+      "result": "PASS"
+    }
+  ],
+  "testSummary": {
+    "rustRecoveryTests": 8,
+    "swiftProductionTests": 12,
+    "iosTestBuildSeconds": 32.262,
+    "iosTestBuildSucceeded": true,
+    "cargoFmt": "completed"
+  },
+  "cleanup": {
+    "removedTemporaryRoot": "/private/tmp/xbxrc-ios-recovery-continuity-4hiem2nw",
+    "remainingTemporaryPaths": 0,
+    "removedRegularFiles": 5528,
+    "removedLogicalBytes": 919642342,
+    "removedAllocatedBytes": 937168896,
+    "removedAllocatedMiB": 893.75,
+    "availableDiskBytesBefore": 31580160000,
+    "availableDiskBytesAfter": 32522240000,
+    "availableDiskGiBAfter": 30.29,
+    "processEvidence": "所有本轮同步构建/测试已完成，执行会话均退出",
+    "retained": [
+      "业务源码、RFC、报告及本目录最终证据",
+      "用户Downloads原始trace",
+      "共享Cargo构建缓存、标准SwiftPM缓存"
+    ]
+  }
+}

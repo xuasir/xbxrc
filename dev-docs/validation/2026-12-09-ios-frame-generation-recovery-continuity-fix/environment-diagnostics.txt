@@ -1,0 +1,17 @@
+首次Rust筛选路径遗漏supervision模块，命中0项；修正后8项通过。
+首次Xcode包解析在SwiftPM全局缓存写入权限处退出，业务编译尚未开始；标准构建权限下同轮编译32.262秒通过。
+
+   Compiling xbox-streaming v0.1.0 (/Users/guo.xu/Documents/code/games/xbxrc/crates/xbox-streaming)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 6.52s
+     Running unittests src/lib.rs (target/browser/debug/deps/xbox_streaming-6e73851f8c9208e6)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 212 filtered out; finished in 0.00s
+
+
+xcodebuild: error: Could not resolve package dependencies:
+  <unknown>:0: error: cannot open file '/Users/guo.xu/Library/Caches/org.swift.swiftpm/manifests/ManifestLoading/webrtc.dia' for diagnostics emission (Operation not permitted)
+  <unknown>:0: error: cannot open file '/Users/guo.xu/Library/Caches/org.swift.swiftpm/manifests/ManifestLoading/webrtc.dia' for diagnostics emission (Operation not permitted)
+
+清理阶段ps读取受沙箱限制；依据所有同步构建/测试返回码及执行会话退出确认进程结束，随后清理本轮隔离目录。

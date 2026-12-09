@@ -1,0 +1,111 @@
+{
+  "date": "2026-12-09",
+  "scope": "第一批M0–M2代码审查；业务源码修改0",
+  "status": "review_complete_findings_fixed",
+  "findings": [
+    {
+      "priority": 2,
+      "path": "src/player/infra/render/webgl-frame-processor.ts",
+      "line": 326,
+      "issue": "EASU目标驻留而计划报0B"
+    },
+    {
+      "priority": 3,
+      "path": "src/player/infra/render/render-worker-host.ts",
+      "line": 191,
+      "issue": "新计量本地V8即时CPU成本回退；量级约1.7μs/条"
+    }
+  ],
+  "checks": [
+    {
+      "name": "targeted_vitest",
+      "passed": true,
+      "runs": 1,
+      "files": 4,
+      "tests": 134
+    },
+    {
+      "name": "actual_webgl_compilation",
+      "passed": true,
+      "combinations": 40
+    },
+    {
+      "name": "sample_pixel_comparison",
+      "passed": true,
+      "maxDifference": 0
+    },
+    {
+      "name": "resource_issue_reproduced",
+      "passed": true
+    },
+    {
+      "name": "metadata_byte_equivalence",
+      "passed": true,
+      "currentToOldCpuRatio": 2.3636363681929193
+    },
+    {
+      "name": "source_preservation",
+      "passed": true,
+      "baselineFiles": 45,
+      "pcSourceMismatches": [],
+      "otherChanges": [
+        {
+          "path": "docs/project-task.md",
+          "ownership": "本轮任务行登记"
+        },
+        {
+          "path": "iosapp/XBXRC/Platform/Streaming/StreamingFrameInterpolationTrace.swift",
+          "ownership": "共享工作区外部变化"
+        },
+        {
+          "path": "iosapp/XBXRC/Platform/Streaming/StreamingFrameInterpolator.swift",
+          "ownership": "共享工作区外部变化"
+        },
+        {
+          "path": "iosapp/XBXRC/Platform/Streaming/StreamingMetalRenderer.swift",
+          "ownership": "共享工作区外部变化"
+        },
+        {
+          "path": "iosapp/XBXRCTests/StreamingExecutionTests.swift",
+          "ownership": "共享工作区外部变化"
+        }
+      ]
+    },
+    {
+      "name": "local_links",
+      "passed": true,
+      "count": 12
+    },
+    {
+      "name": "git_diff_check",
+      "passed": true,
+      "output": ""
+    }
+  ],
+  "probeScriptSha256": "a96808bb1b40949fe2b66b2aab09546f25f7e20186473d06656be64160d3ea76",
+  "limits": [
+    "本地Chrome/V8/SwiftShader合成样本",
+    "Windows/Z2E GPU与GC净收益、整链拷贝、硬解/adapter、六维运行健康待测",
+    "原改造58文件618项与lint/typecheck/预算沿用实施报告；本轮独立复验134项"
+  ],
+  "temporaryCleanup": {
+    "path": "/private/tmp/xbxrc-pc-render-cost-review-8r6c_mmb",
+    "removed": true,
+    "filesRemoved": 195,
+    "logicalBytesRemoved": 14113944,
+    "logicalMiBRemoved": 13.46,
+    "beforeAvailableDiskBytes": 35635200000,
+    "afterAvailableDiskBytes": 35635200000,
+    "processInventoryAvailable": false,
+    "processCompletionEvidence": "Vitest会话24124已结束；探针会话60507 exitCode=0且finally await context.close完成",
+    "retained": "本目录测试摘要、JSON、源码基线与失败诊断；其他任务产物保留"
+  },
+  "validationPassed": true,
+  "followUp": {
+    "date": "2026-12-09",
+    "fixedFindings": 2,
+    "evidence": "../2026-12-09-pc-render-chain-cost-review-fixes/checks.json",
+    "report": "../../../docs/reports/2026-12-09-pc-render-chain-cost-review-fixes.md",
+    "tests": 130
+  }
+}

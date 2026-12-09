@@ -1,0 +1,157 @@
+{
+  "date": "2026-12-09",
+  "scope": "用户已授权的 GPU 样本资格、上传前准入与 Y 映射候选",
+  "sourceFiles": [
+    {
+      "path": "src/player/domain/media.ts",
+      "sha256": "bf3272390f72b38528aa25670c7f44790b7ce5220931849d348bac22fb56be7e"
+    },
+    {
+      "path": "src/player/app/stats/StatsService.ts",
+      "sha256": "c012ac63bc9c8db228350056f3749d4cc77e501bcfa03e14dfe064093b3c3103"
+    },
+    {
+      "path": "src/player/infra/render/render-execution-plan.ts",
+      "sha256": "663424851cd06c0fe0fd93d2c87b037b5606c1e27982c056df1debba9bd60a82"
+    },
+    {
+      "path": "src/player/infra/render/webgl-program-cache.ts",
+      "sha256": "7e7c66e601ba513589a3d311579cb61b7b41bd4b53b6d859ac5d076e6552473b"
+    },
+    {
+      "path": "src/player/infra/render/fsr1-reconstruction-pass.ts",
+      "sha256": "e328009a0ad08ea7a64fe9d6a2e790e9bdfbe5a39a46f0e722ee778cdf08a603"
+    },
+    {
+      "path": "src/player/infra/render/gpu-completion-probe.ts",
+      "sha256": "eebdbde4919ca20df9943ba082e136391689868549dc8ee8365387e2ec5aceef"
+    },
+    {
+      "path": "src/player/infra/render/gpu-completion-probe.test.ts",
+      "sha256": "d9e606442ef9bf861147d02488ee0c21eb4015bbb6766c092d0ec1c88552b2a7"
+    },
+    {
+      "path": "src/player/infra/render/gpu-frame-timer.ts",
+      "sha256": "a77f171dd4d16c7ebadf468236d2a6ef38b3814ef92af8b4529fb8d7e47be30f"
+    },
+    {
+      "path": "src/player/infra/render/frame-delivery-budget.ts",
+      "sha256": "8a237702b5e5a07007f743598b99d5b443447303c68e4792978f082f246de7de"
+    },
+    {
+      "path": "src/player/infra/render/frame-pacer.ts",
+      "sha256": "edac7488a0b4e48282bb404499b4f54c72a952c4269de0b546ff1d0d8a8ca0d5"
+    },
+    {
+      "path": "src/player/infra/render/render-admission.ts",
+      "sha256": "25b4a6581f10c007c6fba6fecc2e9dddfb36c741efc070e78d84d660d0bc3a38"
+    },
+    {
+      "path": "src/player/infra/render/render-admission.test.ts",
+      "sha256": "780224901438bb83419e42a1c07d9f42cc26b5e4fea527fa178ea99ede973291"
+    },
+    {
+      "path": "src/player/infra/render/decoded-video-frame-reader.ts",
+      "sha256": "1b480bcbef951f0fddea7a8a318771e993989e50e007575fe8e514d80bcb9f62"
+    },
+    {
+      "path": "src/player/infra/render/decoded-video-frame-reader.test.ts",
+      "sha256": "24a18b905ba8ac37940d6f787f6c8e0023a1b96739092e02467438b58bc3a204"
+    },
+    {
+      "path": "src/player/infra/render/video-frame-source.ts",
+      "sha256": "36c0a7245fb1fbedb47b6a8763818978673cd9a5f61abaa30e0ed6567d8fc400"
+    },
+    {
+      "path": "src/player/infra/render/decoded-frame-observer.ts",
+      "sha256": "731a8ab2ebd1c4cb1062c6612d09790de4f21572f2eda51f6d690c8d4c29b286"
+    },
+    {
+      "path": "src/player/infra/render/webgl-frame-processor.ts",
+      "sha256": "309c22ae0b7688eefebcbdcdaa31f28d49aeb90877b2d114140367f40aaae37e"
+    },
+    {
+      "path": "src/player/infra/render/renderer-scheduling.test.ts",
+      "sha256": "b068b3491df49f14d4b31746dc454d4e2e7e9054be4965e02490b7c39c8fcf4a"
+    },
+    {
+      "path": "src/player/infra/render/render-worker-frame-source.ts",
+      "sha256": "1691f450d403661014716b72e86c1df54b882d179ff00617c82789338ef3c015"
+    },
+    {
+      "path": "src/player/infra/render/render-observation.ts",
+      "sha256": "d15222ad74fd23458174f96daaf85f524cfc6393bb7b5b833085508fc29286e8"
+    },
+    {
+      "path": "src/streaming/runtime/playback-health.ts",
+      "sha256": "c561ea9b497fe8a0f9330d937ce039ce94f7f74aa70d915bfc8d4b30c5b1d031"
+    },
+    {
+      "path": "src/streaming/runtime/production-trace-budget.test.ts",
+      "sha256": "3c282162347ac8800bb7e0dba81d21a0cc59e3457a82979e005c00b3cf2f8f61"
+    },
+    {
+      "path": "src/shared/diagnostics/production-trace-contract.ts",
+      "sha256": "e6107febf09012cb3a68f5057c28d6e517f9dfae38b4525c63f5ff339a0cb657"
+    },
+    {
+      "path": "src/shared/diagnostics/production-trace-contract.json",
+      "sha256": "563074b7d2c7d90ab40d6f95fc1129e6e9a7ab13de2d5e6deadef13ab292ad91"
+    }
+  ],
+  "validation": {
+    "unitFiles": 14,
+    "unitTests": 233,
+    "pixels": {
+      "combinations": 12,
+      "maxDifference": 0
+    },
+    "lint": "passed",
+    "typecheck": "passed",
+    "diff": "passed",
+    "documentLinks": "passed",
+    "maxHealthRowBytes": 3947,
+    "healthEncodingP95Ms": 0.361291
+  },
+  "processes": {
+    "finalUnitSession": {
+      "id": 55458,
+      "exitCode": 0
+    },
+    "typecheckSession": {
+      "id": 39668,
+      "exitCode": 0
+    },
+    "lintSession": {
+      "id": 76896,
+      "exitCode": 0
+    },
+    "isolatedChromeSession": {
+      "id": 41114,
+      "exitCode": 0,
+      "browserClosedInFinally": true
+    }
+  },
+  "cleanup": [
+    {
+      "path": "/private/tmp/xbxrc-pc-import-queue-j_yvb5zr",
+      "files": [],
+      "releasedBytes": 0,
+      "existsAfter": false
+    },
+    {
+      "path": "/private/tmp/xbxrc-pc-import-queue-continuation-v8gxeijt",
+      "files": [
+        "entry.ts",
+        "bundle.js",
+        "pixels.mjs"
+      ],
+      "releasedBytes": 110836,
+      "existsAfter": false
+    }
+  ],
+  "releasedBytes": 110836,
+  "diskFreeBytes": 31580160000,
+  "retained": "测试摘要、像素 JSON、trace 指标、源码指纹、报告和诊断",
+  "sourceBaselineTrailingNewlineNormalized": false
+}

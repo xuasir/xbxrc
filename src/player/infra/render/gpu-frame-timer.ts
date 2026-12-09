@@ -2,14 +2,17 @@ import { LatencyWindow } from '../../../shared/latency-window'
 import { GpuCompletionProbe } from './gpu-completion-probe'
 
 interface TimerExtension { TIME_ELAPSED_EXT: number, GPU_DISJOINT_EXT: number }
+export type GpuTimingStage = 'full' | 'drawOnly'
 
-/** 每秒至多一张GPU耗时样本，单query在途；查询结果始终异步读取。 */
+/** 每秒至多一张 GPU 耗时样本，单 query 在途；默认保持 full 主样本并显式标注阶段与范围资格。 */
 export class GpuFrameTimer {
   private readonly completion: GpuCompletionProbe
   private readonly extension?: TimerExtension
   private readonly duration = new LatencyWindow()
   private query?: WebGLQuery
   private active = false
+  private pendingStage: GpuTimingStage = 'full'
+  private lastStage: GpuTimingStage = 'full'
   private nextSampleAtMs = Number.NEGATIVE_INFINITY
   private sampledAtMs?: number
   private queryStartedAtMs?: number
@@ -28,7 +31,7 @@ export class GpuFrameTimer {
     catch { this.state = 'unavailable' }
   }
 
-  begin(atMs: number): void {
+  begin(atMs: number, stage: GpuTimingStage = 'full'): void {
     if (!this.extension || this.state === 'failed' || atMs < this.nextSampleAtMs)
       return
     this.nextSampleAtMs = atMs + 1000
@@ -53,6 +56,7 @@ export class GpuFrameTimer {
         if (typeof ns !== 'number' || !Number.isFinite(ns) || ns < 0)
           throw new Error('gpuTimingInvalid')
         this.duration.record(ns / 1_000_000)
+        this.lastStage = this.pendingStage
         this.sampledAtMs = atMs
         if (!this.disposeQuery())
           return
@@ -63,6 +67,7 @@ export class GpuFrameTimer {
         return
       }
       this.gl.beginQuery(this.extension.TIME_ELAPSED_EXT, this.query)
+      this.pendingStage = stage
       this.queryStartedAtMs = atMs
       this.active = true
       this.state = 'pending'
@@ -105,7 +110,11 @@ export class GpuFrameTimer {
     this.sampledAtMs = undefined
   }
 
-  submitted(atMs: number): void { this.completion.submit(atMs) }
+  submitted(atMs: number, videoGeneration?: number, frameSequence?: number): void { this.completion.submit(atMs, videoGeneration, frameSequence) }
+
+  pressureSample(atMs: number, periodMs: number) { return this.completion.pressureSample(atMs, periodMs) }
+
+  resetCompletion(): void { this.completion.reset() }
 
   dispose(): void {
     this.disposeQuery()
@@ -113,6 +122,6 @@ export class GpuFrameTimer {
   }
 
   snapshot() {
-    return { source: 'EXT_disjoint_timer_query_webgl2' as const, state: this.state, sampledAtMs: this.sampledAtMs, disjointCount: this.disjointCount, queryCount: Number(this.query !== undefined), duration: this.duration.snapshot(), completion: this.completion.snapshot() }
+    return { source: 'EXT_disjoint_timer_query_webgl2' as const, scope: 'glCommandRange' as const, stage: this.lastStage, state: this.state, sampledAtMs: this.sampledAtMs, disjointCount: this.disjointCount, queryCount: Number(this.query !== undefined), duration: this.duration.snapshot(), completion: this.completion.snapshot() }
   }
 }

@@ -1,0 +1,5 @@
+所有本轮构建/探针/导出会话已退出（工具会话清单为空）。
+/private/tmp/xbxrc-ios-frame-scheduling-wp1ququk: removed; apparent size 933.13 MiB
+/private/var/folders/py/9rf6bdds68140y9lkrhkz__40000gn/T/ResultBundle_2026-09-12_10-35-0059.xcresult: removed; apparent size 0.00 MiB
+可用空间变化 781.25 MiB；清理后可用 40.05 GiB。
+保留：仓库必要探针/日志/构建摘要/源指纹；共享SwiftPM/Xcode依赖缓存供后续构建。

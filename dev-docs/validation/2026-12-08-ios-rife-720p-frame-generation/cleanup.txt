@@ -1,0 +1,14 @@
+本轮清理目录：/private/tmp/xbxrc-ios-rife720-4q6t2unf
+构建/测试/解析与探针进程：对应 exec session 均已收集退出状态，当前活动命令 session 为零。
+清理内容：上游 tarball/源码、SourcePackages、DerivedData、构建日志、探针可执行文件和 Swift/Metal 缓存。
+保留内容：仓库中精简验证、policy-probe.swift、资源及源 SHA-256、工程 Package.resolved 和许可归因。
+清理前占用：881720 KiB，约 861.05 MiB。
+清理后目标路径存在：False。
+清理前磁盘：
+Filesystem   1024-blocks      Used Available Capacity iused     ifree %iused  Mounted on
+/dev/disk3s5   482797652 404000000  45200000    90% 6691966 455916800    1%   /System/Volumes/Data
+
+清理后磁盘：
+Filesystem   1024-blocks      Used Available Capacity iused     ifree %iused  Mounted on
+/dev/disk3s5   482797652 404000000  46400000    90% 6684465 464541480    1%   /System/Volumes/Data
+

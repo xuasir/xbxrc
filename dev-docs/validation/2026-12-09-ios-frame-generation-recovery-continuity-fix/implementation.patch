@@ -1,0 +1,344 @@
+--- a/crates/xbox-streaming/src/session/recovery/display.rs
++++ b/crates/xbox-streaming/src/session/recovery/display.rs
+@@ -73,6 +73,7 @@
+     acknowledged_at: Option<u64>,
+     acknowledged_epoch: Option<u64>,
+     healthy_since: Option<u64>,
++    observed_fresh_frame: bool,
+ }
+ 
+ #[derive(Debug, Clone, Default)]
+@@ -214,6 +215,7 @@
+                     && display.last_frame_id != pending.frame_id
+                     && finite_time(display.last_displayed_at_ms).is_some_and(|n| n >= ack as f64);
+                 if supplied && fresh_frame && age.is_some_and(|n| n < 250) {
++                    pending.observed_fresh_frame = true;
+                     pending.healthy_since = Some(pending.healthy_since.unwrap_or_else(|| {
+                         finite_time(display.first_displayed_at_ms)
+                             .filter(|n| *n >= ack as f64)
+@@ -226,16 +228,34 @@
+                 let improved = pending
+                     .healthy_since
+                     .is_some_and(|since| at.saturating_sub(since) >= SOFT_WINDOW_MS - 1);
+-                if improved || at.saturating_sub(ack) >= SOFT_WINDOW_MS + 1_000 {
++                let elapsed = at.saturating_sub(ack);
++                let observation_window = SOFT_WINDOW_MS + 1_000;
++                // 新代际已经上屏时，给连续改善留出有界窗口；供给中断交还媒体监督。
++                let stabilization_window = observation_window
++                    + if pending.observed_fresh_frame {
++                        SOFT_WINDOW_MS
++                    } else {
++                        0
++                    };
++                if improved {
+                     self.pending = None;
+                     decision.active = false;
+-                    decision.reason = if improved {
+-                        "displayRecovered"
+-                    } else {
+-                        "displayRecoveryFailed"
+-                    }
+-                    .into();
+-                    decision.effect = Some(if improved { "improved" } else { "degraded" }.into());
++                    decision.reason = "displayRecovered".into();
++                    decision.effect = Some("improved".into());
++                } else if !supplied && elapsed >= observation_window {
++                    self.pending = None;
++                    decision.active = false;
++                    decision.reason = "displayRecoverySupplyInterrupted".into();
++                    decision.effect = Some("superseded".into());
++                } else if elapsed >= stabilization_window {
++                    self.pending = None;
++                    decision.active = false;
++                    decision.reason = "displayRecoveryFailed".into();
++                    decision.effect = Some("degraded".into());
++                } else if !supplied {
++                    decision.reason = "displayRecoveryAwaitingSupply".into();
++                } else if pending.observed_fresh_frame {
++                    decision.reason = "displayRecoveryStabilizing".into();
+                 }
+             } else if sample.now_ms.saturating_sub(pending.action.observed_at_ms) >= 1_500 {
+                 self.pending = None;
+@@ -303,6 +323,7 @@
+                 acknowledged_at: None,
+                 acknowledged_epoch: None,
+                 healthy_since: None,
++                observed_fresh_frame: false,
+             });
+             self.budget_used = true;
+             decision.eligible = true;
+--- a/crates/xbox-streaming/src/session/recovery/display.test.rs
++++ b/crates/xbox-streaming/src/session/recovery/display.test.rs
+@@ -152,3 +152,124 @@
+             .eligible
+     );
+ }
++
++fn acknowledged_sample(
++    at: u64,
++    received: u64,
++    displayed: u64,
++    action_id: u64,
++) -> RuntimeSupervisionSample {
++    let mut next = sample(at, received, received, displayed);
++    let display = next.display_observation.as_mut().unwrap();
++    display.render_epoch = 2;
++    display.last_frame_id = (displayed > 0).then_some(1_000 + displayed);
++    display.last_displayed_at_ms = (displayed > 0).then_some((at - 10) as f64);
++    next.display_recovery_completion = Some(RuntimeDisplayRecoveryCompletion {
++        id: action_id,
++        result: "acknowledged".into(),
++        completed_at_ms: 21_010,
++        render_epoch: 2,
++    });
++    next
++}
++
++fn begin_acknowledged_recovery() -> (DisplayRecoveryState, u64) {
++    let mut state = DisplayRecoveryState::default();
++    state.observe(&sample(20_000, 600, 600, 600), true, false);
++    let action = state
++        .observe(&sample(21_000, 660, 660, 600), true, false)
++        .unwrap()
++        .action
++        .unwrap();
++    (state, action.id)
++}
++
++#[test]
++fn late_fresh_frames_receive_bounded_stabilization_before_display_failure() {
++    let (mut state, action_id) = begin_acknowledged_recovery();
++    for at in (22_000..=25_000).step_by(1_000) {
++        let decision = state
++            .observe(&acknowledged_sample(at, 660, 0, action_id), true, false)
++            .unwrap();
++        assert!(decision.active);
++        assert_eq!(decision.reason, "displayRecoveryAwaitingSupply");
++    }
++    // 新日志的恢复首帧落在ack约4.43秒之后，连续改善随后完成。
++    for index in 0..=3 {
++        let at = 25_450 + index * 1_000;
++        let mut next = acknowledged_sample(at, 664 + index * 60, 4 + index * 60, action_id);
++        next.display_observation
++            .as_mut()
++            .unwrap()
++            .first_displayed_at_ms = Some(25_440.0);
++        let decision = state.observe(&next, true, false).unwrap();
++        if index < 3 {
++            assert!(decision.active);
++            assert_eq!(decision.reason, "displayRecoveryStabilizing");
++            assert!(decision.effect.is_none());
++        } else {
++            assert!(!decision.active);
++            assert_eq!(decision.reason, "displayRecovered");
++            assert_eq!(decision.effect.as_deref(), Some("improved"));
++        }
++    }
++}
++
++#[test]
++fn interrupted_frame_supply_returns_display_episode_to_media_supervision() {
++    let (mut state, action_id) = begin_acknowledged_recovery();
++    state.observe(&acknowledged_sample(22_000, 660, 0, action_id), true, false);
++    let decision = state
++        .observe(&acknowledged_sample(25_020, 660, 0, action_id), true, false)
++        .unwrap();
++    assert!(!decision.active);
++    assert_eq!(decision.reason, "displayRecoverySupplyInterrupted");
++    assert_eq!(decision.effect.as_deref(), Some("superseded"));
++    assert!(decision.exhausted);
++    assert!(state.pending.is_none());
++}
++
++#[test]
++fn supplied_frames_with_stalled_display_keep_original_failure_deadline() {
++    let (mut state, action_id) = begin_acknowledged_recovery();
++    for at in (22_000..=25_000).step_by(1_000) {
++        state.observe(
++            &acknowledged_sample(at, 660 + (at - 21_000) * 60 / 1_000, 0, action_id),
++            true,
++            false,
++        );
++    }
++    let decision = state
++        .observe(&acknowledged_sample(25_020, 901, 0, action_id), true, false)
++        .unwrap();
++    assert_eq!(decision.reason, "displayRecoveryFailed");
++    assert_eq!(decision.effect.as_deref(), Some("degraded"));
++    assert!(!decision.active);
++}
++
++#[test]
++fn intermittent_fresh_frame_keeps_stabilization_window_bounded() {
++    let (mut state, action_id) = begin_acknowledged_recovery();
++    state.observe(
++        &acknowledged_sample(22_000, 720, 60, action_id),
++        true,
++        false,
++    );
++    for at in (23_000..=28_000).step_by(1_000) {
++        let mut next = acknowledged_sample(at, 720 + (at - 22_000) * 60 / 1_000, 60, action_id);
++        next.display_observation
++            .as_mut()
++            .unwrap()
++            .last_displayed_at_ms = Some(21_990.0);
++        let decision = state.observe(&next, true, false).unwrap();
++        assert!(decision.active);
++    }
++    let mut next = acknowledged_sample(28_020, 1_081, 60, action_id);
++    next.display_observation
++        .as_mut()
++        .unwrap()
++        .last_displayed_at_ms = Some(21_990.0);
++    let decision = state.observe(&next, true, false).unwrap();
++    assert!(!decision.active);
++    assert_eq!(decision.effect.as_deref(), Some("degraded"));
++}
+--- a/iosapp/XBXRC/Platform/Streaming/StreamingFrameInterpolator.swift
++++ b/iosapp/XBXRC/Platform/Streaming/StreamingFrameInterpolator.swift
+@@ -228,15 +228,21 @@
+     mutating func schedule(
+         previousID: UInt64, sourceID: UInt64, mode: StreamingFrameInterpolationMode,
+         ticks: UInt32, arrivalMs: Double, displayAnchorMs: Double? = nil,
+-        presentationAdvanceMs: Double = 0
++        presentationAdvanceMs: Double = 0,
++        previousOriginal: StreamingFrameInterpolationOriginalSubmission? = nil,
++        generationBudgetMs: Double? = nil
+     ) -> Plan {
+         let interval = Double(ticks) / 90.0
+         let advance =
+             presentationAdvanceMs.isFinite
+             ? min(20, interval / 2, max(0, presentationAdvanceMs)) : 0
+-        // logical target 表示实际上屏；提前请求仍为候选处理保留一个源间隔的预算。
+-        let earliest = arrivalMs + interval + advance
+         let half = interval / 2.0
++        let processingLead = generationBudgetMs.flatMap { budget in
++            budget.isFinite && budget >= 0
++                ? budget + Self.generatedSubmitLeadMs(for: mode) + 1 : nil
++        } ?? half
++        // 实测处理/获取预算加1ms交付余量，原帧前瞻继续受1.5源间隔封顶。
++        let earliest = arrivalMs + half + advance + processingLead
+         let anchor =
+             displayAnchorMs.map { phase in
+                 phase + ceil((earliest - phase) / half) * half
+@@ -250,10 +256,16 @@
+             predicted == nil || abs(predicted! - anchor) > reanchorTolerance || predicted! > upper
+         let target =
+             reanchored ? min(upper, max(anchor, (last?.targetMs ?? 0) + half)) : predicted!
++        let previousTarget = previousOriginal.flatMap { submission in
++            submission.id == previousID && submission.targetMs.isFinite
++                && submission.targetMs < target ? submission.targetMs : nil
++        }
++        // 重锚后的原帧间隔会变化；0.5插值对应两张实际排程原帧目标的中点。
++        let generated = previousTarget.map { $0 + (target - $0) / 2 } ?? target - half
+         last = (sourceID, target, mode)
+         return .init(
+             sourceID: sourceID, mode: mode, originalAtMs: target,
+-            generatedAtMs: target - half, intervalMs: interval, reanchored: reanchored,
++            generatedAtMs: generated, intervalMs: interval, reanchored: reanchored,
+             presentationAdvanceMs: advance)
+     }
+ }
+@@ -472,11 +484,13 @@
+                 return
+             }
+             telemetry.recordFrameInterpolation(.modeChanged(mode), scope: scope)
++            let required = telemetry.frameInterpolationBudget(workHeight: format.workHeight)
+             originalPlan = timeline.schedule(
+                 previousID: before.frame.identifier, sourceID: frame.identifier, mode: mode,
+                 ticks: timestamp &- before.timestamp, arrivalMs: arrivalMs,
+                 displayAnchorMs: displayAnchorMs,
+-                presentationAdvanceMs: telemetry.frameInterpolationPresentationAdvance(mode: mode))
++                presentationAdvanceMs: telemetry.frameInterpolationPresentationAdvance(mode: mode),
++                previousOriginal: previousOriginal, generationBudgetMs: required)
+             guard let plan = originalPlan else { return }
+             let pairing = StreamingFrameInterpolationPairing(
+                 previousID: before.frame.identifier, submitted: previousOriginal,
+@@ -496,7 +510,6 @@
+                 presentationAdvanceMs: plan.presentationAdvanceMs)
+             let enqueuedAt = StreamingFrameFeedbackClock.nowMilliseconds
+             let remaining = deadline.atMs - enqueuedAt
+-            let required = telemetry.frameInterpolationBudget(workHeight: format.workHeight)
+             telemetry.recordFrameInterpolation(
+                 .budgetConsidered(.init(remainingMs: remaining, requiredMs: required)), scope: scope
+             )
+--- a/iosapp/XBXRCTests/StreamingExecutionTests.swift
++++ b/iosapp/XBXRCTests/StreamingExecutionTests.swift
+@@ -302,6 +302,77 @@
+         XCTAssertNil(admitted.rejection)
+     }
+ 
++    func testInterpolationReanchoredPairUsesCommittedOriginalMidpoint() {
++        for mode in [StreamingFrameInterpolationMode.fps30To60, .fps60To120] {
++            var timeline = StreamingFrameInterpolationTimeline()
++            let ticks: UInt32 = mode.isHighFrameRate ? 1_500 : 3_000
++            let interval = Double(ticks) / 90
++            let first = timeline.schedule(
++                previousID: 1, sourceID: 2, mode: mode, ticks: ticks, arrivalMs: 100,
++                presentationAdvanceMs: 16)
++            let submitted = StreamingFrameInterpolationOriginalSubmission(
++                id: 2, targetMs: first.originalAtMs)
++            let plan = timeline.schedule(
++                previousID: 2, sourceID: 3, mode: mode, ticks: ticks,
++                arrivalMs: 100 + interval * 0.2, presentationAdvanceMs: 16,
++                previousOriginal: submitted)
++            // 原固定半间隔把候选放到已提交原帧之前；重锚使用实际目标中点。
++            XCTAssertLessThan(plan.originalAtMs - interval / 2, submitted.targetMs)
++            XCTAssertGreaterThan(plan.generatedAtMs, submitted.targetMs)
++            XCTAssertLessThan(plan.generatedAtMs, plan.originalAtMs)
++            XCTAssertEqual(
++                plan.generatedAtMs, (submitted.targetMs + plan.originalAtMs) / 2, accuracy: 0.001)
++            XCTAssertNil(
++                StreamingFrameInterpolationPairing(
++                    previousID: 2, submitted: submitted,
++                    generatedTargetMs: plan.generatedAtMs).rejection)
++            XCTAssertLessThanOrEqual(
++                plan.originalAtMs - (100 + interval * 0.2), interval * 1.5 + 0.001)
++        }
++    }
++
++    func testInterpolationMidpointKeepsIdentityAndCapacityGates() {
++        var timeline = StreamingFrameInterpolationTimeline()
++        let plan = timeline.schedule(
++            previousID: 3, sourceID: 4, mode: .fps30To60, ticks: 3_000, arrivalMs: 100,
++            previousOriginal: .init(id: 2, targetMs: 110))
++        XCTAssertEqual(plan.originalAtMs - plan.generatedAtMs, 50.0 / 3, accuracy: 0.001)
++        XCTAssertEqual(
++            StreamingFrameInterpolationPairing(
++                previousID: 3, submitted: .init(id: 2, targetMs: 110),
++                generatedTargetMs: plan.generatedAtMs).rejection, .previousOriginalIdentityMismatch)
++        let full = timeline.schedule(
++            previousID: 4, sourceID: 5, mode: .fps30To60, ticks: 3_000, arrivalMs: 101,
++            previousOriginal: .init(id: 4, targetMs: 200))
++        XCTAssertLessThanOrEqual(full.originalAtMs, 151.001)
++        XCTAssertEqual(
++            StreamingFrameInterpolationPairing(
++                previousID: 4, submitted: .init(id: 4, targetMs: 200),
++                generatedTargetMs: full.generatedAtMs).rejection, .previousOriginalTargetUnordered)
++    }
++
++    func testInterpolationMeasuredBudgetReducesLookaheadWithUsableDeadline() {
++        for mode in [StreamingFrameInterpolationMode.fps30To60, .fps60To120] {
++            let ticks: UInt32 = mode.isHighFrameRate ? 1_500 : 3_000
++            let advance = mode.isHighFrameRate ? 6.0 : 12.0
++            let budget = mode.isHighFrameRate ? 2.0 : 4.0
++            var baseline = StreamingFrameInterpolationTimeline()
++            let old = baseline.schedule(
++                previousID: 1, sourceID: 2, mode: mode, ticks: ticks,
++                arrivalMs: 100, presentationAdvanceMs: advance)
++            var measured = StreamingFrameInterpolationTimeline()
++            let plan = measured.schedule(
++                previousID: 1, sourceID: 2, mode: mode, ticks: ticks, arrivalMs: 100,
++                presentationAdvanceMs: advance, generationBudgetMs: budget)
++            let deadline = StreamingFrameInterpolationDeadline(
++                sourceID: 2, targetPresentAtMs: plan.generatedAtMs, mode: mode,
++                presentationAdvanceMs: plan.presentationAdvanceMs)
++            XCTAssertLessThan(plan.originalAtMs, old.originalAtMs)
++            XCTAssertGreaterThan(deadline.atMs - 100, budget)
++            XCTAssertLessThanOrEqual(plan.originalAtMs - 100, Double(ticks) / 90 * 1.5)
++        }
++    }
++
+     func testInterpolationOriginalSubmitWindowSurvivesBurstDelivery() {
+         for mode in [StreamingFrameInterpolationMode.fps30To60, .fps60To120] {
+             var timeline = StreamingFrameInterpolationTimeline()

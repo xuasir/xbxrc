@@ -24,8 +24,39 @@ function primitiveLength(value: unknown): number | undefined {
   return undefined
 }
 
+const MAX_FAST_DEPTH = 8
+
+function arrayLength(value: unknown[], depth: number): number | undefined {
+  if (depth > MAX_FAST_DEPTH)
+    return undefined
+  let size = 2
+  for (let i = 0; i < value.length; i++) {
+    const item = value[i]
+    let length: number | undefined
+    if (item === undefined || typeof item === 'function' || typeof item === 'symbol')
+      length = 4
+    else
+      length = valueLength(item, depth + 1, false)
+    if (length === undefined)
+      return undefined
+    size += length + Number(i > 0)
+  }
+  return size
+}
+
+function valueLength(item: unknown, depth: number, omitResources: boolean): number | undefined {
+  const primitive = primitiveLength(item)
+  if (primitive !== undefined)
+    return primitive
+  if (Array.isArray(item))
+    return arrayLength(item, depth)
+  if (item && typeof item === 'object')
+    return objectLength(item as Record<string, unknown>, depth, omitResources)
+  return undefined
+}
+
 function objectLength(value: Record<string, unknown>, depth: number, omitResources = false): number | undefined {
-  if (depth > 2 || Object.getPrototypeOf(value) !== Object.prototype || 'toJSON' in value)
+  if (depth > MAX_FAST_DEPTH || Object.getPrototypeOf(value) !== Object.prototype || 'toJSON' in value)
     return undefined
   let size = 2
   let fields = 0
@@ -35,14 +66,13 @@ function objectLength(value: Record<string, unknown>, depth: number, omitResourc
     const item = value[key]
     if (item === undefined || typeof item === 'function' || typeof item === 'symbol')
       continue
-    const length = primitiveLength(item) ?? (item && typeof item === 'object' ? objectLength(item as Record<string, unknown>, depth + 1) : undefined)
+    const length = valueLength(item, depth + 1, false)
     if (length === undefined)
       return undefined
     size += stringLength(key, keys) + 1 + length + Number(fields++ > 0)
   }
   return size
 }
-
 /** 精确保持 JSON 元数据 UTF-16 长度×2，复杂扩展继续走原算法。 */
 export function renderMetadataBytes(message: object): number {
   const length = objectLength(message as Record<string, unknown>, 0, true)

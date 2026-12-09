@@ -187,6 +187,7 @@ export class RenderWorkerHost {
     // ACK先释放Worker快照槽，字节诊断继续覆盖本条消息。
     if (message.type === 'snapshot' && !this.stopped && sameFrameScope(message.snapshot.scope, this.scope))
       this.send({ type: 'snapshotAck', scope: { ...this.scope } })
+    // 深层收端快照沿实测更快的原生 JSON 计量，帧/ACK 的浅层快路径保持。
     if (message.type !== 'captureResult')
       this.controlBytesReceived += JSON.stringify(message).length * 2
     if (message.type === 'stopped') {

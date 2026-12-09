@@ -1,0 +1,39 @@
+{
+  "sourceFilename": "runtime-trace-ios-1796793978815-3.jsonl",
+  "sourceSha256": "4d3fb9405108f81843c17f24b86297eefe3c10143f50fa6dbf583b945988ad82",
+  "scope": "log analysis only; no business-code edits or builds in this round",
+  "officialAnalyzer": {
+    "strictRequireFlowAll": {"gate": "FAIL", "exitCode": 2, "missingAnchors": ["app launch", "auth restore start", "auth restore outcome", "library page", "library presentation"]},
+    "strictRequireFlowNone": {"gate": "PASS", "exitCode": 0},
+    "schemaSequencePrivacyPairingViolations": 0,
+    "rawRetentionVerified": false
+  },
+  "summaryConsistency": {"result": "PASS", "assertions": 123, "sourceReadDirectly": true, "command": "python3 -B $PI_SCRATCH_DIR/verify-trace-summary.py"},
+  "correctedVerificationAssumption": "Peer-preserved counters may grow between the epoch-terminal and reset snapshots; mailbox 76 -> 77 is checked as non-regression, not equality.",
+  "documentChecks": {
+    "result": "PASS",
+    "jsonFilesParsed": 2,
+    "markdownFilesChecked": 3,
+    "localLinksChecked": 19,
+    "coreConsistencyAssertions": 39,
+    "taskStatus": "Validation Pending",
+    "gitDiffCheck": "PASS"
+  },
+  "cleanup": {
+    "result": "PASS",
+    "scratchDirectory": "/Users/guo.xu/.pi-desktop/scratch/fa754025-ea3a-4181-8c51-338a7951eadc",
+    "occupancyCheck": "lsof: no open handles for the 8 task files",
+    "removedFiles": ["analyze-streaming.py", "verify-trace-summary.py", "streaming-summary.json", "streaming-windows.tsv", "streaming-analysis-output.txt", "ios-trace-gate.json", "ios-trace-integrity.json", "trace-summary-verification.json"],
+    "removedFileBytes": 174856,
+    "allocatedBytesRemoved": 192512,
+    "diskFreeBytesBefore": 38504394752,
+    "diskFreeBytesAfter": 38504546304,
+    "diskFreeBytesDelta": 151552,
+    "remainingScratchEntries": [],
+    "originalTracePreserved": true,
+    "priorBuildGpuLogicEvidencePreserved": true,
+    "preservedEvidenceFingerprintChecks": 5,
+    "temporaryVerifierRemovedAfterCheck": true
+  }
+  "remainingValidation": ["cadence rejection sub-causes and exact source dimension transition", "controlled same-device SR/interpolation comparison", "60-to-120 and 120Hz SR guard", "image quality and thermal soak"]
+}

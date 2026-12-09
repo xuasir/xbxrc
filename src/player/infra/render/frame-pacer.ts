@@ -6,6 +6,12 @@ export class FramePacer {
   private burstCredit = 2
   lastDropReason?: 'rateLimited' | 'burst'
 
+  reset(): void {
+    this.nextAllowedAtMs = this.previousCandidateAtMs = undefined
+    this.burstCredit = 2
+    this.lastDropReason = undefined
+  }
+
   setTargetFps(fps: number): void {
     const next = Number.isFinite(fps) ? Math.max(0, fps) : 60
     if (next !== this.targetFps) {

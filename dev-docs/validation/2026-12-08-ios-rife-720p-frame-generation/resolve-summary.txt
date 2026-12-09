@@ -1,0 +1,5 @@
+Command line invocation:
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild -resolvePackageDependencies -project iosapp/XBXRC.xcodeproj -scheme XBXRC -clonedSourcePackagesDirPath /private/tmp/xbxrc-ios-rife720-4q6t2unf/SourcePackages -derivedDataPath /private/tmp/xbxrc-ios-rife720-4q6t2unf/DerivedData -skipPackagePluginValidation
+  RifeMetal: https://github.com/cinemore/rife-metal.git @ 0.1.8
+  XBXRCWebRTC: /Users/guo.xu/Documents/code/games/xbxrc/iosapp/Packages/WebRTC @ local
+  swift-argument-parser: https://github.com/apple/swift-argument-parser.git @ 1.8.2

@@ -1,0 +1,9 @@
+2026-12-09 Asia/Shanghai；iPhone MetalFX trace 分析收尾。
+本轮清单：/var/folders/py/9rf6bdds68140y9lkrhkz__40000gn/T/xbxrc-ios-metal4-trace-1796778868929-j5irnf4g，真实路径为 /private/var/folders 下相同子目录。
+分析器与统计工具均同步退出，全部工具调用已返回完成；本轮无后台构建/测试/导出进程。
+临时内容：gate.json, summary.json, windows.json；占用 80 KiB。
+已保留：首轮分析、精简统计/原文件SHA-256、门禁JSON；用户原日志保留在Downloads。
+最小验证：完整JSON/序号、schema/隐私/预算门禁PASS，1687=1004+683，合成提交/实际呈现1004相等，同sampleId原帧差分84。
+清理结果：本轮临时目录删除完成，目标路径已确认消失。
+可用空间：清理前 40591360000 bytes，清理后 40591360000 bytes（约 37.80 GiB）；共享磁盘同期活动影响变化量。
+生产源码、上一轮构建证据与其他聊天产物按原归属保留。

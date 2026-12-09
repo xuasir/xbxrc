@@ -7,12 +7,16 @@
  */
 import {
   CAS_CHROMA_BLEND,
+  CAS_DETAIL_NOISE_FLOOR,
   CAS_EDGE_WEIGHT,
   CAS_GAIN_MAX,
   CAS_GATE_RAMP,
   CAS_NOISE_FLOOR,
   CAS_RING_BLEND,
   CAS_RING_PAD,
+  SHARPEN_DETAIL_GRADIENT_FLOOR,
+  SHARPEN_DETAIL_GRADIENT_FULL,
+  USM_DETAIL_NOISE_FLOOR,
   USM_GAIN_SCALE,
   USM_NOISE_FLOOR,
 } from './sharpening-tuning'
@@ -58,6 +62,14 @@ function smoothstep(edge0: number, edge1: number, x: number): number {
   return t * t * (3 - 2 * t)
 }
 
+/** 定向细节降低软门限；无方向的平坦噪声沿用原保护。 */
+export function resolveSharpenGate(residualLuma: number, directionalContrast: number, localLumaRange: number, noiseFloor: number, detailNoiseFloor: number, gateRamp = CAS_GATE_RAMP): number {
+  const structure = smoothstep(SHARPEN_DETAIL_GRADIENT_FLOOR, SHARPEN_DETAIL_GRADIENT_FULL, directionalContrast)
+    * clamp01(directionalContrast / Math.max(localLumaRange, noiseFloor))
+  const floor = noiseFloor + (detailNoiseFloor - noiseFloor) * structure
+  return smoothstep(floor, floor * gateRamp, Math.abs(residualLuma))
+}
+
 /** CAS 自适应增益：平坦区趋近 `gainMax`，强边缘趋近 0。 */
 export function resolveCasGain(adaptive: number, tuning: SharpenTuning = DEFAULT_SHARPEN_TUNING): number {
   const rootA = Math.sqrt(clamp01(adaptive))
@@ -101,7 +113,10 @@ export function sharpenCasPixel(
   }
   const residual: Rgb = { r: center.r - mean4.r, g: center.g - mean4.g, b: center.b - mean4.b }
   const residualLuma = luma(residual)
-  const gate = smoothstep(tuning.noiseFloor, tuning.noiseFloor * tuning.gateRamp, Math.abs(residualLuma))
+  const directionalContrast = (Math.abs(luma(neighbors.right) - luma(neighbors.left))
+    + Math.abs(luma(neighbors.up) - luma(neighbors.down))) * 0.5
+  const detailFloor = tuning.noiseFloor * (CAS_DETAIL_NOISE_FLOOR / CAS_NOISE_FLOOR)
+  const gate = resolveSharpenGate(residualLuma, directionalContrast, lumaMax - lumaMin, tuning.noiseFloor, detailFloor, tuning.gateRamp)
   const shaped: Rgb = {
     r: residual.r + (residualLuma - residual.r) * tuning.chromaBlend,
     g: residual.g + (residualLuma - residual.g) * tuning.chromaBlend,
@@ -130,10 +145,10 @@ export function sharpenCasPixel(
 }
 
 /** USM参考实现：边界来自同一高斯采样，软门限与邻域约束保护编码噪声及轮廓。 */
-export function sharpenUsmPixel(center: Rgb, blur: Rgb, strength: number, neighborhood: { min: Rgb, max: Rgb }): Rgb {
+export function sharpenUsmPixel(center: Rgb, blur: Rgb, strength: number, neighborhood: { min: Rgb, max: Rgb }, directionalContrast = 0): Rgb {
   const residual: Rgb = { r: center.r - blur.r, g: center.g - blur.g, b: center.b - blur.b }
   const residualLuma = luma(residual)
-  const gate = smoothstep(USM_NOISE_FLOOR, USM_NOISE_FLOOR * CAS_GATE_RAMP, Math.abs(residualLuma))
+  const gate = resolveSharpenGate(residualLuma, directionalContrast, luma(neighborhood.max) - luma(neighborhood.min), USM_NOISE_FLOOR, USM_DETAIL_NOISE_FLOOR)
   const scale = clamp01(strength) * USM_GAIN_SCALE * gate
   const channel = (key: keyof Rgb) => {
     const shaped = residual[key] + (residualLuma - residual[key]) * CAS_CHROMA_BLEND

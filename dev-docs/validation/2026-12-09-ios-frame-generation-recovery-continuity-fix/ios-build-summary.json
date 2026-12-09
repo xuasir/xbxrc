@@ -1,0 +1,34 @@
+{
+  "exitCode": 0,
+  "durationSeconds": 32.262,
+  "command": [
+    "xcodebuild",
+    "-project",
+    "iosapp/XBXRC.xcodeproj",
+    "-scheme",
+    "XBXRC",
+    "-configuration",
+    "Debug",
+    "-destination",
+    "generic/platform=iOS",
+    "-derivedDataPath",
+    "/private/tmp/xbxrc-ios-recovery-continuity-4hiem2nw/DerivedData",
+    "-clonedSourcePackagesDirPath",
+    "/private/tmp/xbxrc-ios-recovery-continuity-4hiem2nw/SourcePackages",
+    "-packageCachePath",
+    "/private/tmp/xbxrc-ios-recovery-continuity-4hiem2nw/SwiftPMCache",
+    "-resultBundlePath",
+    "/private/tmp/xbxrc-ios-recovery-continuity-4hiem2nw/ios-test-build-authorized.xcresult",
+    "-disableAutomaticPackageResolution",
+    "-skipPackageUpdates",
+    "CODE_SIGNING_ALLOWED=NO",
+    "build-for-testing"
+  ],
+  "environmentOverrides": {
+    "CARGO_NET_OFFLINE": "true",
+    "CLANG_MODULE_CACHE_PATH": "/private/tmp/xbxrc-ios-recovery-continuity-4hiem2nw/clang-module-cache",
+    "SWIFTPM_MODULECACHE_OVERRIDE": "/private/tmp/xbxrc-ios-recovery-continuity-4hiem2nw/swiftpm-module-cache"
+  },
+  "testBuildSucceeded": true,
+  "diagnosticLines": 22
+}

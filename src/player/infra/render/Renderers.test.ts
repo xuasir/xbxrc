@@ -2,7 +2,7 @@ import type { RendererRuntimeConfig } from '../../domain/media'
 import type { WebGLFrameProcessor } from './webgl-frame-processor'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { NativeVideoRenderer, SuperResolutionWebGL2Renderer, WebGL2VideoRenderer } from './Renderers'
-import { CAS_GAIN_MAX, CAS_NOISE_FLOOR, CAS_RING_PAD, USM_NOISE_FLOOR } from './sharpening-tuning'
+import { CAS_GAIN_MAX, CAS_NOISE_FLOOR, CAS_RING_PAD } from './sharpening-tuning'
 
 function createRendererConfig(partial?: Partial<RendererRuntimeConfig>): RendererRuntimeConfig {
   return {
@@ -198,14 +198,20 @@ describe('renderers', () => {
       targetFps: 45,
     }))
     await renderer.attach(video)
-    expect(gl.getUniformLocation).toHaveBeenCalledWith(expect.anything(), 'debanding')
+    const processor = Reflect.get(renderer, 'player') as WebGLFrameProcessor<HTMLCanvasElement>
+    expect(processor.snapshotResources().plan).toMatchObject({ passes: 1, programKey: 'main:usm:1to1:deb0:col1', cachedPrograms: 1, intermediateTarget: { precision: 'none', allocatedBytes: 0 } })
     const uniformLookups = gl.getUniformLocation.mock.calls.length
     const frame = await decoded.push()
-    renderer.update({ sharpness: 6, targetFps: 30, brightness: 120, debanding: true })
-    const processor = Reflect.get(renderer, 'player') as WebGLFrameProcessor<HTMLCanvasElement>
+    // 同 variant 仅调整锐度/亮度不触发重编译与 uniform 重查。
+    renderer.update({ sharpness: 6, targetFps: 30, brightness: 120 })
+    expect(gl.getUniformLocation).toHaveBeenCalledTimes(uniformLookups)
+    // 开启去色带按需编译专用 variant，切回原配置命中缓存不重编译。
+    renderer.update({ debanding: true })
+    expect(processor.snapshotResources().plan).toMatchObject({ programKey: 'main:usm:1to1:deb1:col1', cachedPrograms: 2, programCompilations: 2 })
+    renderer.update({ debanding: false })
+    expect(processor.snapshotResources().plan).toMatchObject({ programKey: 'main:usm:1to1:deb0:col1', cachedPrograms: 2, programCompilations: 2 })
     for (let i = 0; i < 10; i++) expect(processor.snapshotContext().contextAttributes?.alpha).toBe(false)
     expect(gl.getContextAttributes).toHaveBeenCalledTimes(1)
-    expect(gl.getUniformLocation).toHaveBeenCalledTimes(uniformLookups)
     const lost = canvasNode.addEventListener.mock.calls.find(([event]) => event === 'webglcontextlost')?.[1] as EventListener
     const restored = canvasNode.addEventListener.mock.calls.find(([event]) => event === 'webglcontextrestored')?.[1] as EventListener
     lost({ preventDefault: vi.fn() } as unknown as Event)
@@ -680,10 +686,11 @@ describe('renderers', () => {
     await renderer.attach(video)
     expect(gl.uniform1f).toHaveBeenCalledWith('sharpenFactor', 0.8)
     const fragment = gl.shaderSource.mock.calls.map(call => call[1] as string).find(source => source.includes('const float CAS_GAIN_MAX'))!
-    for (const [name, expected] of Object.entries({ CAS_GAIN_MAX, CAS_RING_PAD, CAS_NOISE_FLOOR, USM_NOISE_FLOOR })) {
+    for (const [name, expected] of Object.entries({ CAS_GAIN_MAX, CAS_RING_PAD, CAS_NOISE_FLOOR })) {
       const value = fragment.match(new RegExp(`const float ${name} = ([0-9.]+);`))?.[1]
       expect(Number(value), name).toBeCloseTo(expected, 5)
     }
+    expect(fragment).not.toContain('USM_NOISE_FLOOR')
     renderer.destroy()
   })
 

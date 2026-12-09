@@ -228,6 +228,9 @@ struct StreamingDiagnosticsModel {
                 row(
                     "srRuntime", "超分（运行态）",
                     configuration.map { $0.superResolutionActive ? "MetalFX" : "标准缩放" } ?? "--"),
+                row(
+                    "enhancementSize", "增强处理尺寸",
+                    fresh ? dimensions(configuration?.enhancementOutputWidth, configuration?.enhancementOutputHeight) : "--"),
                 row("renderProcessing", "锐化后处理", renderLabel),
                 row(
                     "submitPresent", "提交 / 呈现",
@@ -245,7 +248,35 @@ struct StreamingDiagnosticsModel {
                 ),
                 row("presentDelta", "呈现帧增量", integer(display?.displayedFrameDelta)),
             ] + (picture.frameInterpolation
-                ? [row("generatedFrames", "合成帧呈现", integer(display?.generatedDrawablePresentCount))]
+                ? [
+                    row("frameGenerationEngine", "帧生成引擎", "纯 Metal 光流"),
+                    row(
+                        "frameGenerationMode", "插帧模式",
+                        display?.frameInterpolation?.activeMode?.title ?? "--"),
+                    row(
+                        "frameGenerationWorkSize", "中间帧分辨率",
+                        dimensions(
+                            display?.frameInterpolation?.lastPreparation?.workWidth,
+                            display?.frameInterpolation?.lastPreparation?.workHeight)),
+                    row(
+                        "frameGenerationPreparation", "帧生成准备",
+                        display?.frameInterpolation?.lastPreparation?.stage.rawValue ?? "--"),
+                    row(
+                        "frameGenerationError", "生帧错误",
+                        display?.frameInterpolation?.lastProcessingErrorCode.map {
+                            "\(display?.frameInterpolation?.lastProcessingErrorDomain ?? "--") / \($0)"
+                        } ?? "--"),
+                    row("generatedFrames", "合成帧呈现", integer(display?.generatedDrawablePresentCount)),
+                    row(
+                        "frameGenerationProcessing", "生帧总 GPU P95 / P99",
+                        "\(duration(display?.frameInterpolation?.timings[.totalGPU]?.p95Ms)) / \(duration(display?.frameInterpolation?.timings[.totalGPU]?.p99Ms))"),
+                    row(
+                        "frameGenerationStages", "金字塔 / 光流 / Warp P95",
+                        "\(duration(display?.frameInterpolation?.timings[.pyramidGPU]?.p95Ms)) / \(duration(display?.frameInterpolation?.timings[.opticalFlowGPU]?.p95Ms)) / \(duration(display?.frameInterpolation?.timings[.warpGPU]?.p95Ms))"),
+                    row(
+                        "frameGenerationSceneCuts", "切镜跳过",
+                        integer(display?.frameInterpolation?.discarded[.sceneCut])),
+                ]
                 : [])
         case .recovery:
             result = [

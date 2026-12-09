@@ -1,0 +1,1 @@
+PASS: original JSON migration to MetalFX, RIFE persistence, native trace/planar-depth metadata, timing/error payload, fixed 1080p/compatibility/deadline

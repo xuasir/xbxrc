@@ -1,0 +1,65 @@
+{
+  "result": "PASS",
+  "checks": [
+    {
+      "name": "原文件SHA256一致",
+      "result": "PASS"
+    },
+    {
+      "name": "645行及单会话序列完整",
+      "result": "PASS"
+    },
+    {
+      "name": "重置前原帧和生成帧统计一致",
+      "result": "PASS"
+    },
+    {
+      "name": "cadence及准入计数对齐",
+      "result": "PASS"
+    },
+    {
+      "name": "同周期窗口FPS加权一致",
+      "result": "PASS"
+    },
+    {
+      "name": "供给停滞与恢复失败锚点一致",
+      "result": "PASS"
+    },
+    {
+      "name": "格式序号隐私预算门禁通过",
+      "result": "PASS"
+    },
+    {
+      "name": "全流程门禁覆盖缺口如实保留",
+      "result": "PASS"
+    },
+    {
+      "name": "报告链接对应最终证据文件",
+      "result": "PASS"
+    },
+    {
+      "name": "临时清理范围属于本轮清单",
+      "result": "PASS"
+    },
+    {
+      "name": "本轮临时目录已清理",
+      "result": "PASS"
+    }
+  ],
+  "strictTraceGate": "FAIL",
+  "strictTraceGateExplanation": "缺少5个启动/库页采样锚点及3个图片候选配对终态；分析冒烟与trace覆盖门禁分别记录。",
+  "cleanup": {
+    "temporaryPaths": [
+      "/private/tmp/xbxrc-ios-trace-1796807033750-3-m0uupksl"
+    ],
+    "remainingTemporaryPaths": 0,
+    "removedBytes": 9370,
+    "availableDiskBytes": 32563200000,
+    "availableDiskGiB": 30.32684326171875,
+    "processStatus": "本轮同步分析工具已结束，清理时无本轮后台构建、测试或导出进程",
+    "retained": [
+      "/Users/guo.xu/Downloads/runtime-trace-ios-1796807033750-3.jsonl",
+      "/Users/guo.xu/Documents/code/games/xbxrc/dev-docs/validation/2026-12-09-ios-cloud-1080-sr-frame-generation/trace-1796807033750-3"
+    ]
+  }
+}

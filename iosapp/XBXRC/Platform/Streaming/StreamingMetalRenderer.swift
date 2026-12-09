@@ -71,6 +71,8 @@ struct StreamingDisplayConfiguration: Equatable, Sendable {
     let superResolutionActive: Bool
     let sharpness: Int
     var debandingActive = false
+    var enhancementOutputWidth: Int? = nil
+    var enhancementOutputHeight: Int? = nil
 }
 
 struct StreamingDisplayHealthSnapshot: Equatable, Sendable {
@@ -167,6 +169,12 @@ struct StreamingDisplayHealthSnapshot: Equatable, Sendable {
             "drawablePresentCount": .integer(drawablePresentCount),
             "generatedDrawablePresentCount": .integer(generatedDrawablePresentCount),
             "debandingActive": .bool(configuration?.debandingActive ?? false),
+            "enhancementOutputWidth": configuration?.enhancementOutputWidth.map {
+                .integer(Int64($0))
+            } ?? .null,
+            "enhancementOutputHeight": configuration?.enhancementOutputHeight.map {
+                .integer(Int64($0))
+            } ?? .null,
             "lastDrawablePresentAtMs": lastDrawablePresentAtMs.map(IOSRuntimeTraceValue.double)
                 ?? .null,
             "drawableTimestampSource": .string("drawablePresentedTime"),
@@ -557,6 +565,8 @@ final class StreamingDisplayTelemetry: Sendable {
     private nonisolated(unsafe) var lastDisplayedFrameID: UInt64?
     private nonisolated(unsafe) var generatedDrawablePresentCount: Int64 = 0
     private nonisolated(unsafe) var frameInterpolationTrace: StreamingFrameInterpolationTrace?
+    private nonisolated(unsafe) var interpolationPresentationClock =
+        StreamingFrameInterpolationPresentationClock()
 
     @discardableResult
     func reset(preservePeerCounters: Bool = false) -> StreamingDisplayHealthSnapshot {
@@ -587,6 +597,7 @@ final class StreamingDisplayTelemetry: Sendable {
         lastDisplayedFrameID = nil
         generatedDrawablePresentCount = 0
         frameInterpolationTrace = nil
+        interpolationPresentationClock = .init()
         acquireAtMs = nil
         let result = makeSnapshotLocked()
         lock.unlock()
@@ -662,13 +673,27 @@ final class StreamingDisplayTelemetry: Sendable {
         return (snapshot, isFirstPresent)
     }
 
-    func recordDrawablePresent(submittedAt: Double, presentedAt: Double, frameID: UInt64? = nil)
+    func recordDrawablePresent(
+        submittedAt: Double, presentedAt: Double, frameID: UInt64? = nil, targetAtMs: Double? = nil,
+        requestedAtMs: Double? = nil
+    )
         -> StreamingDisplayHealthSnapshot
     {
         lock.lock()
         defer { lock.unlock() }
         guard presentedAt.isFinite, presentedAt >= submittedAt, submittedAt >= 0 else {
             return makeSnapshotLocked()
+        }
+        frameInterpolationTrace?.record(
+            .displayed(.original, atMs: presentedAt, targetMs: targetAtMs))
+        if let requestedAtMs, let targetAtMs, let frameID {
+            recordInterpolationClock(requestedAtMs: requestedAtMs, presentedAtMs: presentedAt)
+            frameInterpolationTrace?.record(
+                .originalPresentation(
+                    .init(
+                        sourceFrameID: frameID, targetAtMs: targetAtMs,
+                        submittedAtMs: submittedAt, presentedAtMs: presentedAt,
+                        requestedAtMs: requestedAtMs)))
         }
         drawablePresentCount += 1
         if firstDisplayedAtMs == nil { firstDisplayedAtMs = presentedAt }
@@ -694,8 +719,38 @@ final class StreamingDisplayTelemetry: Sendable {
             guard active, scopeEpoch == scope.renderEpoch, surfaceRevision == scope.surfaceRevision
             else { return }
             if frameInterpolationTrace == nil { frameInterpolationTrace = .init() }
-            frameInterpolationTrace?.record(event)
+            if case .presented(let sample) = event, let requested = sample.requestedAtMs {
+                recordInterpolationClock(
+                    requestedAtMs: requested, presentedAtMs: sample.presentedAtMs)
+            }
+            frameInterpolationTrace?.record(
+                event, atMs: StreamingFrameFeedbackClock.nowMilliseconds)
             if case .presented = event { generatedDrawablePresentCount += 1 }
+        }
+    }
+
+    private func recordInterpolationClock(requestedAtMs: Double, presentedAtMs: Double) {
+        interpolationPresentationClock.observe(
+            requestedAtMs: requestedAtMs, presentedAtMs: presentedAtMs)
+        frameInterpolationTrace?.record(
+            .presentationClock(
+                advanceMs: interpolationPresentationClock.advanceMs,
+                sampleCount: interpolationPresentationClock.sampleCount))
+    }
+
+    func frameInterpolationPresentationAdvance(mode: StreamingFrameInterpolationMode) -> Double {
+        lock.withLock { interpolationPresentationClock.advanceMs(for: mode) }
+    }
+
+    func frameInterpolationBudget(workHeight: Int) -> Double {
+        lock.withLock {
+            frameInterpolationTrace?.expireStaleBudgetSamples(
+                atMs: StreamingFrameFeedbackClock.nowMilliseconds)
+            return StreamingFrameInterpolationBudget.requiredMilliseconds(
+                workHeight: workHeight,
+                candidateP95Ms: frameInterpolationTrace?.snapshot.timings[.candidateTotal]?.p95Ms,
+                drawableAcquireP95Ms: frameInterpolationTrace?.snapshot.timings[.drawableAcquire]?
+                    .p95Ms)
         }
     }
 
@@ -769,6 +824,7 @@ final class StreamingDisplayTelemetry: Sendable {
         lock.withLock {
             if scopeEpoch != epoch || self.surfaceRevision != surfaceRevision || !active {
                 frameInterpolationTrace = nil
+                interpolationPresentationClock = .init()
             }
             scopeEpoch = epoch
             self.surfaceRevision = surfaceRevision
@@ -794,17 +850,24 @@ final class StreamingDisplayTelemetry: Sendable {
 
     /// 只由 utility DiagnosticsActor 以 1Hz 重算分位数，排序在短锁外完成。
     func snapshot(at now: Double) -> StreamingDisplayHealthSnapshot {
-        let batch: (
-            epoch: UInt64, surface: UInt64, gpu: [StreamingLatencySample],
-            drawable: [StreamingLatencySample], interpolation: [StreamingFrameInterpolationTrace.Stage: [Double]]?
-        )? = lock.withLock {
-            guard now - lastPercentileAtMs >= 1_000 || lastPercentileAtMs == 0 else { return nil }
-            lastPercentileAtMs = now
-            return (
-                scopeEpoch, surfaceRevision, submitToPresentSamples.values(), drawableSamples.values(),
-                frameInterpolationTrace?.timingSamples()
-            )
-        }
+        let batch:
+            (
+                epoch: UInt64, surface: UInt64, gpu: [StreamingLatencySample],
+                drawable: [StreamingLatencySample],
+                interpolation: [StreamingFrameInterpolationTrace.Stage: [Double]]?,
+                timingRevision: UInt64?
+            )? = lock.withLock {
+                guard now - lastPercentileAtMs >= 1_000 || lastPercentileAtMs == 0 else {
+                    return nil
+                }
+                lastPercentileAtMs = now
+                return (
+                    scopeEpoch, surfaceRevision, submitToPresentSamples.values(),
+                    drawableSamples.values(),
+                    frameInterpolationTrace?.timingSamples(),
+                    frameInterpolationTrace?.snapshot.timingRevision
+                )
+            }
         if let batch {
             let gpu = batch.gpu.map(\.ms).sorted()
             let drawable = batch.drawable.map(\.ms).sorted()
@@ -815,7 +878,10 @@ final class StreamingDisplayTelemetry: Sendable {
                 if scopeEpoch == batch.epoch {
                     gpuPercentiles = gpu
                     drawablePercentiles = drawable
-                    if surfaceRevision == batch.surface, let interpolation {
+                    if surfaceRevision == batch.surface,
+                        frameInterpolationTrace?.snapshot.timingRevision == batch.timingRevision,
+                        let interpolation
+                    {
                         frameInterpolationTrace?.snapshot.timings = interpolation
                     }
                 }

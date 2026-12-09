@@ -1,0 +1,24 @@
+{
+  "tests": [
+    "testInterpolationTimelineUsesDisplayPhaseAndRTPFor30And60",
+    "testInterpolationPairingRequiresSubmittedIdentityAndOrderedTarget",
+    "testInterpolationOriginalSubmitWindowSurvivesBurstDelivery",
+    "testInterpolationPresentationClockLearnsSharedDelayAndRejectsLongTail",
+    "testInterpolationCalibratedRequestHasRealProcessingDeadline",
+    "testInterpolationTelemetrySharesClockAndResetsWithSurface",
+    "testInterpolationTraceCarriesPairingAndRequestedPresentation",
+    "testInterpolationTraceMeasuresOpticalFlowStagesAndSceneCut",
+    "testGeneratedPresentationLeavesOriginalFrameEvidenceUntouched",
+    "testInterpolationReanchoredPairUsesCommittedOriginalMidpoint",
+    "testInterpolationMidpointKeepsIdentityAndCapacityGates",
+    "testInterpolationMeasuredBudgetReducesLookaheadWithUsableDeadline"
+  ],
+  "mode": "依赖桩沿用已验证主机探针；生产纯类型、真实Telemetry与正式测试方法从当前源码逐字提取，仅追加@objc供XCTest发现",
+  "sourceSHA256": {
+    "iosapp/XBXRC/Platform/Streaming/StreamingFrameInterpolator.swift": "a5ea486ada3b77e6c05b910258ebbac6bde749ade8c3a306133a6ad9b3f3fea3",
+    "iosapp/XBXRC/Platform/Streaming/StreamingFrameInterpolationTrace.swift": "7a39f29682140f08d4fa75beec73f0a8264a89b223b2b81c643278bef58971c1",
+    "iosapp/XBXRC/Platform/Streaming/StreamingMetalRenderer.swift": "8ca36944686c93f952234a7fa3196536db03c0bc881e66db7b623a23a2b482e7",
+    "iosapp/XBXRCTests/StreamingExecutionTests.swift": "8453c7b360aa6e2558eda9cf222ec617192fd28b52725b2d706d7b6727fa9ae1"
+  },
+  "probeSHA256": "62285a141e3bb00695ea842a3c4da150acbe96f0a6c909b04aea345c19290d26"
+}

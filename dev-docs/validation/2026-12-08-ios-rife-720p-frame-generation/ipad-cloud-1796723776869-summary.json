@@ -1,0 +1,294 @@
+{
+  "input": {
+    "path": "/Users/guo.xu/Downloads/runtime-trace-ios-1796723776869-1.jsonl",
+    "bytes": 897091,
+    "sha256": "ec7af817f8095f81ef9d8c60cdb339e2317bf78f9cb8515e859f6bf32895fb80",
+    "rows": 889,
+    "sessions": 1,
+    "profile": "dev",
+    "start": "2026-12-08T17:56:16.868000+08:00",
+    "end": "2026-12-08T17:59:26.541000+08:00"
+  },
+  "traceGate": {
+    "gate": "PASS",
+    "schemaViolations": 0,
+    "invalidRows": 0,
+    "sequenceViolations": 0,
+    "privacyViolations": 0,
+    "pairingViolations": 0,
+    "budgetViolations": 0,
+    "coverageViolations": 0,
+    "evaluatedStarts": 26,
+    "pressureNotices": 0,
+    "rawWriterLimitBytes": 33554432,
+    "providedFileCount": 1,
+    "retentionLimit": 6,
+    "retentionQualification": "only provided file; source device directory not inspected"
+  },
+  "preparation": {
+    "seq": 329,
+    "backend": "rifeMetal",
+    "qualityTier": "balanced",
+    "interpolationPhase": 0.5,
+    "sourceWidth": 1280,
+    "sourceHeight": 720,
+    "sourceFourCC": "420f",
+    "generatedPixelFormat": "BGRA",
+    "stage": "ready"
+  },
+  "device": {
+    "deviceModel": "iPad8,6",
+    "osVersion": "版本27.2.1（版号26B131）",
+    "targetVideoWidth": 1280,
+    "targetVideoHeight": 720
+  },
+  "enhancement": {
+    "validSnapshots": 72,
+    "allSnapshots": 75,
+    "width": 1920,
+    "height": 1080
+  },
+  "lastInterpolation": {
+    "attemptedCount": 581,
+    "backend": "rifeMetal",
+    "discardedBeforeSubmitByReason": {
+      "deadline": 577,
+      "newerOriginal": 4
+    },
+    "drawableUnavailableCount": 0,
+    "gpuFailureCount": 0,
+    "lastPreparation": {
+      "backend": "rifeMetal",
+      "generatedPixelFormat": "BGRA",
+      "interpolationPhase": 0.5,
+      "qualityTier": "balanced",
+      "sourceFourCC": "420f",
+      "sourceHeight": 720,
+      "sourcePixelFormatCode": 875704422,
+      "sourceWidth": 1280,
+      "stage": "ready",
+      "supportedSourceFourCCs": [
+        "420f",
+        "420v",
+        "BGRA"
+      ]
+    },
+    "missingPresentationTimeCount": 0,
+    "onTimeOfAttemptRatio": 0,
+    "onTimePresentCount": 0,
+    "onTimeToleranceMs": 1,
+    "preparationCount": 1,
+    "presentedCount": 0,
+    "readyCount": 0,
+    "skippedByReason": {
+      "cadence": 1015,
+      "previousOriginalUnavailable": 4,
+      "processorBusy": 566,
+      "warmingUp": 1
+    },
+    "sourceRequirement": "1280x720@approximately30FPS",
+    "submittedCount": 0,
+    "targetSource": "previousOriginalPresentPlusNominal60HzInterval",
+    "timings": {
+      "colorConversion": {
+        "p95Ms": 3.464583335444331,
+        "p99Ms": 6.6332499999552965,
+        "sampleCount": 120
+      },
+      "processingQueue": {
+        "p95Ms": 0.028208333998918533,
+        "p99Ms": 0.03633333183825016,
+        "sampleCount": 120
+      },
+      "rifeProcessing": {
+        "p95Ms": 49.259458335116506,
+        "p99Ms": 64.0316666662693,
+        "sampleCount": 120
+      }
+    }
+  },
+  "totals": {
+    "framesReceived": 2186,
+    "framesDecoded": 2186,
+    "framesDropped": 1,
+    "packetsReceived": 14699,
+    "packetsLost": 128,
+    "nackCount": 369,
+    "pliCount": 4,
+    "firCount": 0,
+    "freezeCount": 9,
+    "freezeDurationMs": 2037
+  },
+  "displayTotals": {
+    "submitCount": 2158,
+    "presentCount": 2158,
+    "drawablePresentCount": 2155,
+    "generatedDrawablePresentCount": 0,
+    "mailboxOverwriteCount": 10,
+    "dropCountByReason": {
+      "drawableUnavailable": 1
+    }
+  },
+  "packetLossPercent": 0.8632899440210426,
+  "rollingStatistics": {
+    "rtc": {
+      "rttMs": {
+        "count": 66,
+        "min": 111,
+        "median": 122.0,
+        "p95": 132,
+        "p99": 132,
+        "max": 132
+      },
+      "jitterMs": {
+        "count": 75,
+        "min": 0,
+        "median": 5,
+        "p95": 31,
+        "p99": 33,
+        "max": 33
+      },
+      "decodeMs": {
+        "count": 73,
+        "min": 1.8357878787878787,
+        "median": 2.122433333333336,
+        "p95": 2.9747500000000024,
+        "p99": 10.117999999999999,
+        "max": 10.117999999999999
+      },
+      "jitterBufferMs": {
+        "count": 73,
+        "min": 0.017066666666668933,
+        "median": 11.916781250000064,
+        "p95": 54.14705555555551,
+        "p99": 83.91630000000006,
+        "max": 83.91630000000006
+      },
+      "frameSupplyDelta": {
+        "count": 74,
+        "min": 0,
+        "median": 30.0,
+        "p95": 37,
+        "p99": 41,
+        "max": 41
+      }
+    },
+    "display": {
+      "submitToPresentP95Ms": {
+        "count": 72,
+        "min": 2.1353333350270987,
+        "median": 2.7613958343863487,
+        "p95": 3.463875001296401,
+        "p99": 4.644791668280959,
+        "max": 4.644791668280959
+      },
+      "submitToPresentP99Ms": {
+        "count": 72,
+        "min": 2.5013333335518837,
+        "median": 3.464395834133029,
+        "p95": 4.644791668280959,
+        "p99": 4.644791668280959,
+        "max": 4.644791668280959
+      },
+      "submitToDrawablePresentP95Ms": {
+        "count": 72,
+        "min": 24.8065833337605,
+        "median": 30.44606249872595,
+        "p95": 35.04258333146572,
+        "p99": 37.012083334848285,
+        "max": 37.012083334848285
+      },
+      "submitToDrawablePresentP99Ms": {
+        "count": 72,
+        "min": 25.691166665405035,
+        "median": 34.6027916688472,
+        "p95": 38.75395833328366,
+        "p99": 40.553958332166076,
+        "max": 40.553958332166076
+      },
+      "frameIntervalMs": {
+        "count": 72,
+        "min": 18.873102964062955,
+        "median": 31.59939670734437,
+        "p95": 47.05462460132313,
+        "p99": 101.85029583545204,
+        "max": 101.85029583545204
+      },
+      "displayedFrameDelta": {
+        "count": 74,
+        "min": 0,
+        "median": 31.0,
+        "p95": 38,
+        "p99": 42,
+        "max": 42
+      }
+    },
+    "supervision": {
+      "inboundFps": {
+        "count": 72,
+        "min": 17.114417989417987,
+        "median": 29.990328328328328,
+        "p95": 35.60408560311284,
+        "p99": 38.193366500829185,
+        "max": 38.193366500829185
+      },
+      "decodeFps": {
+        "count": 72,
+        "min": 17.114417989417987,
+        "median": 29.990328328328328,
+        "p95": 35.60408560311284,
+        "p99": 38.193366500829185,
+        "max": 38.193366500829185
+      },
+      "presentFps": {
+        "count": 72,
+        "min": 15.917328042328043,
+        "median": 29.913969578647855,
+        "p95": 35.278666666666666,
+        "p99": 36.83880597014925,
+        "max": 36.83880597014925
+      }
+    },
+    "feedback": {
+      "rawDecodeMs": {
+        "count": 71,
+        "min": 1.6020416673272848,
+        "median": 2.102291665971279,
+        "p95": 4.302458332851529,
+        "p99": 4.81320833414793,
+        "max": 4.81320833414793
+      },
+      "rawDecodedToRenderMs": {
+        "count": 71,
+        "min": 1.5324166659265757,
+        "median": 6.693916667252779,
+        "p95": 17.397083332762122,
+        "p99": 18.667791666463017,
+        "max": 18.667791666463017
+      }
+    }
+  },
+  "recovery": {
+    "connectionRecoveryActive": {
+      "False": 73
+    },
+    "decodeRecoveryEligible": {
+      "False": 73
+    },
+    "displayRecoveryActive": {
+      "False": 73
+    },
+    "displayRecoveryEligible": {
+      "False": 73
+    },
+    "networkPressure": {
+      "unknown": 3,
+      "stable": 70
+    },
+    "displayRecoveryReason": {
+      "displayHealthy": 73
+    }
+  },
+  "sourceQualification": "Runtime carries backend/quality/output dimensions matching this implementation; appVersion/buildNumber carry no source SHA.",
+  "smoke": "PASS: row parsing/sequence, preparation and dimensions, zero generated presentation, attempted-discarded conservation, receive/decode counters verified against raw seq 329/861/862."
+}

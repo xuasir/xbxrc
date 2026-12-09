@@ -1,0 +1,89 @@
+{
+  "command": "python3 -B .agents/skills/analyze-ios-runtime-trace/scripts/analyze_ios_runtime_trace.py <input> --strict --require-flow all",
+  "gate": "FAIL",
+  "exitCode": 2,
+  "invalidRows": 0,
+  "schemaViolations": 0,
+  "sequenceViolations": 0,
+  "privacyViolations": 0,
+  "budgetViolations": 0,
+  "coverageViolations": 3,
+  "missingRequiredAnchors": [
+    "appLaunchStarted",
+    "authRestoreStarted",
+    "authRestoreSucceeded|authRestoreFailed"
+  ],
+  "pairingViolations": 16,
+  "evaluatedStarts": 44,
+  "unpairedImageCandidateStarts": [
+    {
+      "seq": 36,
+      "operationId": "50C3DAD1-B0C9-40BE-8C30-F85C3D9E19A1"
+    },
+    {
+      "seq": 38,
+      "operationId": "A5A6B8F4-A22F-4BE7-BE17-B9275DF1213B"
+    },
+    {
+      "seq": 40,
+      "operationId": "924A99B2-56D1-4E12-AD0A-E8D6DE1AE0AE"
+    },
+    {
+      "seq": 42,
+      "operationId": "58CBB4F5-8AE4-4798-96AF-44FF79013472"
+    },
+    {
+      "seq": 48,
+      "operationId": "3AD32E39-4557-49C0-BCF4-96D4CDD5EEC9"
+    },
+    {
+      "seq": 194,
+      "operationId": "1EB906F1-6D68-492A-8C11-0E1C34CDCBB0"
+    },
+    {
+      "seq": 196,
+      "operationId": "1260F5D6-FC1B-486E-864A-41390BCC2919"
+    },
+    {
+      "seq": 198,
+      "operationId": "719D6041-10F7-4159-8477-7CE441B040D6"
+    },
+    {
+      "seq": 200,
+      "operationId": "11159D25-A66B-47D4-BA83-3DD3A5BFE333"
+    },
+    {
+      "seq": 202,
+      "operationId": "F0481D55-0CFC-4846-BAC8-0B5B98B3BFB7"
+    },
+    {
+      "seq": 204,
+      "operationId": "1964127A-8A67-4741-81A2-0FA7824E3086"
+    },
+    {
+      "seq": 206,
+      "operationId": "B86486FF-6C1F-4691-8252-C54DDDC05C48"
+    },
+    {
+      "seq": 208,
+      "operationId": "1C50C8AB-3078-4D8C-A20E-AC66AD4DA954"
+    },
+    {
+      "seq": 210,
+      "operationId": "19E37B09-5445-4EAA-8F19-7A8F09C50FF2"
+    },
+    {
+      "seq": 212,
+      "operationId": "0202F3BE-0DED-469A-B704-E6ABCB598759"
+    },
+    {
+      "seq": 239,
+      "operationId": "68F58287-7200-4788-A2B1-2D07945B5E2E"
+    }
+  ],
+  "notes": [
+    "首行 fileOpened(reason=filesCleared)，启动认证发生在本文件范围之前。",
+    "16 个 imageCandidateStarted 仅有 loading 与 start，同 operationId 终态缺少记录；原因保留为观测缺口。",
+    "单份 Downloads 输入只能核验本文件预算；应用原始日志目录 retention 保留为覆盖缺口。"
+  ]
+}

@@ -15,6 +15,10 @@ export interface ObservedVideoFrameMetadata extends Partial<VideoFrameCallbackMe
   receivedAtMs?: number
   readFinishedAtEpochMs?: number
   clockUncertaintyMs?: number
+  deliveryBudgetMs?: number
+  sourcePeriodMs?: number
+  readerGeneration?: number
+  frameLinkEpoch?: number
 }
 
 type FrameRequest = (atMs: number, metadata?: ObservedVideoFrameMetadata) => void

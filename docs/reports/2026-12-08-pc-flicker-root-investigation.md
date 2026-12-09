@@ -1,5 +1,7 @@
 # Windows 串流画面异常调查
 
+2026-12-09 用户反馈 Z2 Extreme 掌机实测昨天的混帧修复应该已经解决，提供正常合成交接修复的实机体感支持。当前转动视角发糊接续到[画面增强分析](../isu/2026-12-09-pc-motion-clarity-review.md)，其中局域网主机串流 1440p、清晰锐化 + 去色带和停转后较清晰已确认；显示节拍、延迟及具体驱动因果继续由设备证据量化。
+
 诊断页已撤下「主线程 WebGL」手动选项。Windows 画面异常优先查解码纹理导入与同步，然后查 Viz 到 DirectComposition 的画布合成。共享 WebGL 已请求 `desynchronized=false`，避开上游核查到的允许撕裂的低延迟缓冲选择。实机因果继续待设备证据。
 
 首轮调整共享 WebGL 的 context 属性。接续诊断复用现有 WebGL / VideoFrame / Render Worker。实验页面、结果和源码证据已归档。[共享 WebGL 源码](../../src/player/infra/render/webgl-frame-processor.ts) · [验证目录](../../dev-docs/validation/2026-12-08-pc-flicker-root-investigation/README.md)

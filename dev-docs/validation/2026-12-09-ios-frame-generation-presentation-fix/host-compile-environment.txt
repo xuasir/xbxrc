@@ -1,0 +1,3 @@
+首次主机编译只找到XCTest Objective-C framework，Swift断言函数未解析。
+加入MacOSX.platform/Developer/usr/lib的-I/-L及rpath后，生产探针Swift6编译通过，测试执行9项0失败。
+业务源码保持同一版本，首次测试执行未发生。

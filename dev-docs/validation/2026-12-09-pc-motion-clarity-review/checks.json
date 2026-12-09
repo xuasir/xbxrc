@@ -1,0 +1,172 @@
+{
+  "pass": true,
+  "qualification": "单次数学性质、文档链接和工作区保护冒烟；当前Windows GPU、真实编码画质及物理上屏待同场景设备证据。",
+  "links": [
+    {
+      "from": "docs/isu/2026-12-09-pc-motion-clarity-review.md",
+      "target": "../reports/2026-11-10-default-passthrough-render-engine.md",
+      "exists": true
+    },
+    {
+      "from": "docs/isu/2026-12-09-pc-motion-clarity-review.md",
+      "target": "../../dev-docs/validation/2026-11-10-sr-sharpen-sampling-optimization/README.md",
+      "exists": true
+    },
+    {
+      "from": "docs/isu/2026-12-09-pc-motion-clarity-review.md",
+      "target": "../rfcs/2026-12-08-pc-stream-debanding.md",
+      "exists": true
+    },
+    {
+      "from": "docs/isu/2026-12-09-pc-motion-clarity-review.md",
+      "target": "../../dev-docs/validation/2026-12-08-pc-stream-debanding/README.md",
+      "exists": true
+    },
+    {
+      "from": "docs/isu/2026-12-09-pc-motion-clarity-review.md",
+      "target": "../reports/2026-12-08-pc-flicker-root-investigation.md",
+      "exists": true
+    },
+    {
+      "from": "docs/isu/2026-12-09-pc-motion-clarity-review.md",
+      "target": "../../src/player/infra/render/webgl-frame-processor.ts",
+      "exists": true
+    },
+    {
+      "from": "docs/isu/2026-12-09-pc-motion-clarity-review.md",
+      "target": "../../dev-docs/validation/2026-12-09-pc-motion-clarity-review/math-diagnostic.json",
+      "exists": true
+    },
+    {
+      "from": "docs/isu/2026-12-09-pc-motion-clarity-review.md",
+      "target": "../../src/player/infra/render/sharpening-tuning.ts",
+      "exists": true
+    },
+    {
+      "from": "docs/isu/2026-12-09-pc-motion-clarity-review.md",
+      "target": "../../src/player/infra/render/sharpening-math.ts",
+      "exists": true
+    },
+    {
+      "from": "docs/isu/2026-12-09-pc-motion-clarity-review.md",
+      "target": "../../dev-docs/validation/2026-12-09-pc-motion-clarity-review/README.md",
+      "exists": true
+    },
+    {
+      "from": "dev-docs/validation/2026-12-09-pc-motion-clarity-review/README.md",
+      "target": "math-diagnostic.json",
+      "exists": true
+    },
+    {
+      "from": "dev-docs/validation/2026-12-09-pc-motion-clarity-review/README.md",
+      "target": "workspace-baseline.json",
+      "exists": true
+    },
+    {
+      "from": "dev-docs/validation/2026-12-09-pc-motion-clarity-review/README.md",
+      "target": "../../../docs/isu/2026-12-09-pc-motion-clarity-review.md",
+      "exists": true
+    }
+  ],
+  "sourceChecks": [
+    {
+      "path": "src/player/infra/render/webgl-frame-processor.ts",
+      "unchanged": true
+    },
+    {
+      "path": "src/player/infra/render/sharpening-tuning.ts",
+      "unchanged": true
+    },
+    {
+      "path": "src/player/infra/render/sharpening-math.ts",
+      "unchanged": true
+    },
+    {
+      "path": "src/player/infra/render/fsr1-reconstruction-pass.ts",
+      "unchanged": true
+    },
+    {
+      "path": "src/streaming/runtime/browser-render-policy.ts",
+      "unchanged": true
+    },
+    {
+      "path": "src/streaming/runtime/super-resolution-ladder.ts",
+      "unchanged": true
+    },
+    {
+      "path": "src/shared/config/render-controls.ts",
+      "unchanged": true
+    }
+  ],
+  "workspaceChecks": [
+    {
+      "path": "docs/project-task.md",
+      "originalContentPreserved": true
+    },
+    {
+      "path": "iosapp/XBXRC.xcodeproj/project.pbxproj",
+      "originalContentPreserved": true
+    },
+    {
+      "path": "iosapp/XBXRC/Features/Settings/MobileSettingsControls.swift",
+      "originalContentPreserved": true
+    },
+    {
+      "path": "iosapp/XBXRC/Features/Settings/MobileSettingsModels.swift",
+      "originalContentPreserved": true
+    },
+    {
+      "path": "iosapp/XBXRC/Platform/Streaming/StreamingDiagnosticsModel.swift",
+      "originalContentPreserved": true
+    },
+    {
+      "path": "iosapp/XBXRC/Platform/Streaming/StreamingFrameInterpolationTrace.swift",
+      "originalContentPreserved": true
+    },
+    {
+      "path": "iosapp/XBXRC/Platform/Streaming/StreamingFrameInterpolator.swift",
+      "originalContentPreserved": true
+    },
+    {
+      "path": "iosapp/XBXRC/Platform/Streaming/StreamingMetalRenderer.swift",
+      "originalContentPreserved": true
+    },
+    {
+      "path": "iosapp/XBXRC/Platform/Streaming/StreamingRenderWorker.swift",
+      "originalContentPreserved": true
+    },
+    {
+      "path": "iosapp/XBXRC/Resources/Localizable.xcstrings",
+      "originalContentPreserved": true
+    },
+    {
+      "path": "iosapp/XBXRC/Shaders/Streaming.metal",
+      "originalContentPreserved": true
+    },
+    {
+      "path": "iosapp/XBXRCTests/StreamingExecutionTests.swift",
+      "originalContentPreserved": true
+    }
+  ],
+  "mathProperties": {
+    "period2SharpenIncrementRetention": 0.2,
+    "period4TextureAmplitudeRetention": 0.6
+  },
+  "gitDiffCheck": 0,
+  "cleanup": {
+    "temporaryPathsCreated": [],
+    "temporaryFilesCreated": 0,
+    "buildOrBrowserProcessesStarted": 0,
+    "removedBytes": 0,
+    "retained": [
+      "ISU分析",
+      "原调查报告实测反馈",
+      "原任务账本补记",
+      "math-diagnostic.json",
+      "workspace-baseline.json",
+      "README.md",
+      "checks.json"
+    ],
+    "availableDiskGiB": 36.89
+  }
+}

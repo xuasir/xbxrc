@@ -1,0 +1,21 @@
+{
+  "mode": "生产纯类型、真实Telemetry和正式XCTest方法逐字提取；仅追加@objc供主机XCTest发现",
+  "tests": [
+    "testInterpolationTimelineUsesDisplayPhaseAndRTPFor30And60",
+    "testInterpolationPairingRequiresSubmittedIdentityAndOrderedTarget",
+    "testInterpolationOriginalSubmitWindowSurvivesBurstDelivery",
+    "testInterpolationPresentationClockLearnsSharedDelayAndRejectsLongTail",
+    "testInterpolationCalibratedRequestHasRealProcessingDeadline",
+    "testInterpolationTelemetrySharesClockAndResetsWithSurface",
+    "testInterpolationTraceCarriesPairingAndRequestedPresentation",
+    "testInterpolationTraceMeasuresOpticalFlowStagesAndSceneCut",
+    "testGeneratedPresentationLeavesOriginalFrameEvidenceUntouched"
+  ],
+  "sourceSHA256": {
+    "iosapp/XBXRC/Platform/Streaming/StreamingFrameInterpolator.swift": "ab2d9db6588be9433aece17afb164520e0ab0175f23c166fde174b89cd61a7c7",
+    "iosapp/XBXRC/Platform/Streaming/StreamingMetalRenderer.swift": "8ca36944686c93f952234a7fa3196536db03c0bc881e66db7b623a23a2b482e7",
+    "iosapp/XBXRCTests/StreamingExecutionTests.swift": "53d976b313bbcd024d3de8b39e1ca7aa3c54da4608a5f175e33ece475d3def2a",
+    "iosapp/XBXRC/Platform/Streaming/StreamingFrameInterpolationTrace.swift": "7a39f29682140f08d4fa75beec73f0a8264a89b223b2b81c643278bef58971c1"
+  },
+  "probeSHA256": "ee4ea3993e60a90b3bafc1ae3d546ce7fa85b7ce4091c0ac094fd77639b0718d"
+}

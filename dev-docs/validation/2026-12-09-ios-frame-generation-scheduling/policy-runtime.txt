@@ -1,0 +1,1 @@
+PASS: phased A/intermediate/B timeline; RTP wrap; cadence fallback; 500 jitter plans bounded; deadline/source identity; reset; late candidate timings; unified display; bounded diagnostics

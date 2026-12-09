@@ -112,6 +112,34 @@ async function fixture() {
 }
 
 describe('main render Worker facade', () => {
+  it('acknowledges snapshots before native byte accounting and excludes capture payloads', async () => {
+    const f = await fixture()
+    const message: RenderWorkerReply = { type: 'snapshot', snapshot: f.render.snapshot! }
+    const stringify = JSON.stringify
+    const expectedBytes = stringify(message).length * 2
+    const initialBytes = f.host.snapshotResources().execution!.controlBytesReceived!
+    const order: string[] = []
+    const postMessage = f.render.postMessage.getMockImplementation()!
+    f.render.postMessage.mockImplementation((command) => {
+      if (command.type === 'snapshotAck')
+        order.push('ack')
+      postMessage(command)
+    })
+    vi.spyOn(JSON, 'stringify').mockImplementation((value) => {
+      if (value === message)
+        order.push('measure')
+      return stringify(value)
+    })
+    f.render.emit(message)
+    await flush()
+    expect(order).toEqual(['ack', 'measure'])
+    expect(f.host.snapshotResources().execution!.controlBytesReceived).toBe(initialBytes + expectedBytes)
+    f.render.emit({ type: 'captureResult', scope: message.snapshot.scope, renderEpoch: 1, requestId: 0, rgba: { width: 1, height: 1, pixels: new Uint8ClampedArray([1, 2, 3, 255]) } })
+    await flush()
+    expect(f.host.snapshotResources().execution!.controlBytesReceived).toBe(initialBytes + expectedBytes)
+    await f.close()
+  })
+
   it('converts first-upload clocks and retains the final failure snapshot before notifying its owner', async () => {
     const f = await fixture()
     const start = performance.now()
