@@ -4,7 +4,7 @@
 
 ## Status
 
-- Completion: Phase 0–2 工程完成（macOS / Windows 实机验收待验）；Phase 3–5 planned
+- Completion: Phase 0–3 工程完成（macOS / Windows 实机真流验收待验）；Phase 4–5 planned
 - Current State: in-progress
 - Owner: 主窗口（单窗口直接执行）
 - Last Updated: 2026-12-11
@@ -234,7 +234,7 @@
 - [x] Phase 0: 跨平台核心骨架与 macOS 标杆重构（落地于 `codex/macos-hybrid-present`）
 - [x] Phase 1: macOS 单 Pass 画质增强完全体与异步截图（落地于 `codex/macos-hybrid-present`；12 变体真机 Metal GPU 冒烟通过）
 - [x] Phase 2: Windows 三项前置探针脚手架与零 FFmpeg 对称底座落地（`x86_64-pc-windows-msvc` 类型检查 0 错 0 告警；Windows 实机探针与 60s 真流待验）
-- [ ] Phase 3: 离屏准备池与空间超分（Tier 0–1）
+- [x] Phase 3: 离屏准备池与空间超分（Tier 0–1；落地于 `codex/macos-hybrid-present`，含 PSO 无锁/异步预热修复与 Apple M2 Pro MetalFX/FSR1 真机 GPU 冒烟通过）
 - [ ] Phase 4: 帧生成固定前瞻与桌面增强光流（Tier 1）
 - [ ] Phase 5: 接轨 `rust` 线全原生直显、60 载 30 与高级 GPU 阶梯（Tier 2–4）
 
@@ -246,3 +246,7 @@
 - Update: 按用户确认在 `codex/macos-hybrid-present` 完成 Phase 0–2 工程落地：抽离平台无关 Rust `native_video/core/`（执行计划、90 kHz 源节奏、只读刷新时钟、呈现提前量校准、32 槽 O(1) 成本窗、RAII 显存租约、1/4 槽双模式入口、统一调度器）、重构 macOS 后端（`decoder_vt` / `surface_host` 含 `opaque = YES` 与 `set_overlay_visible` / `metal_engine` 单 Pass Function Constants 画质与离屏异步截图）、收敛前端 `native-hybrid/` 并接通实时画质与截图到相册、对称落地 Windows 零 FFmpeg 后端（MF H.264 MFT + D3D11 + DirectComposition + 等效 HLSL）与三项前置探针脚手架。
 - Verification: Rust 223/223 通过（含 `native_video::core` 7 项）、默认非 hybrid 构建通过、Apple Silicon 真机 Metal 12 变体 PSO 编译与 NV12 截图冒烟通过、`present-smoke --receipt-order` 通过、`x86_64-pc-windows-msvc` 隔离类型检查 0 错 0 告警、前端 8 文件定向 Vitest + `eslint --fix` + `vue-tsc --noEmit` 全绿。
 - Risk/Blocker: macOS 1440p60 xHome 60 秒真流、窗口缩放/跨 DPI 与截图相册体验，以及 Windows 主机实机 MSVC 编译与 Probe 1–3 待实机验收。
+- Date: 2026-12-11 | Status: in-progress
+- Update: 在 `codex/macos-hybrid-present` 修复切画质冷编译 PSO 持锁导致的 `compressedQueueFull`（`MacOsBackend` 拆分为 `RwLock + decode_lock`，`metal_engine.m` 改为锁外编译 + `psoWarmQueue` 后台预热 + `lastLivePipeline` 无停顿过渡），并衔接完成 Phase 3 双端空间超分：macOS 落地 `XbxSrPool`（256 MiB 显存硬预算、动态分辨率/关闭即回收）与双 CB 离屏 `MTLFXSpatialScaler`（自动回退 `xbx_fsr1_easu`）及放大后 USM/CAS 锐化/单次抖动、CPU/GPU 超期回退直通；Windows 对称落地 `D3d11Engine` 离屏 `RGBA16F` 池与 HLSL `xbx_fsr1_easu` CS 5.0；前端 `native-hybrid` 接通超分 `auto` 下发与实际后端/显存占用回传。
+- Verification: Rust 225/225（`native_video::core` 9/9）与默认非 hybrid `cargo check` 全绿；`x86_64-pc-windows-msvc` 隔离类型检查 0 错 0 告警；Apple M2 Pro 真机 GPU 冒烟通过（720p→1440p MetalFX 2.521 ms / FSR1 2.528 ms，1080p→4K MetalFX 5.572 ms / FSR1 5.102 ms）；`engine_harness` 并发切 8 个冷画质变体时 `offer:` 最大耗时 0.016 ms 且预算收紧/释放零残留；前端 5 文件 46/46 Vitest + `eslint --fix` + `vue-tsc --noEmit` 全绿。
+- Risk/Blocker: macOS 720p/1080p→1440p/4K xHome 实机真流切画质/动态切分辨率验收，以及 Windows 实机 MSVC 编译与 Probe 1–3 / FSR1 真流待验。

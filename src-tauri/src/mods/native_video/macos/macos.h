@@ -6,7 +6,8 @@ typedef struct {
     uint32_t rtp, ssrc, width, height, decoded_count, replaced_count, submit_count;
     int32_t status;
     double ingress, decode_start, decoded, submitted, gpu_completed, presented, target;
-    uint32_t format_epoch, effect_epoch, display_clock_epoch;
+    uint32_t format_epoch, effect_epoch, display_clock_epoch, sr_active;
+    uint64_t allocated_texture_bytes;
 } XbxPresent;
 
 typedef struct {
@@ -15,7 +16,10 @@ typedef struct {
     uint32_t flags;
     uint32_t effect_epoch;
     float sharpen_strength;
-    float _pad0[3];
+    uint32_t sr_mode;
+    uint32_t sr_output_width;
+    uint32_t sr_output_height;
+    uint64_t sr_budget_bytes;
     float color_row0[4];
     float color_row1[4];
     float color_row2[4];

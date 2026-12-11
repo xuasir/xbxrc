@@ -43,6 +43,7 @@ fn main() {
             "CoreVideo",
             "QuartzCore",
             "Metal",
+            "MetalFX",
         ] {
             println!("cargo:rustc-link-lib=framework={framework}");
         }

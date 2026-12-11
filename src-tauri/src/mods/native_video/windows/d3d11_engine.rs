@@ -1,4 +1,4 @@
-//! Windows D3D11 渲染与异步截图引擎：零拷贝 NV12 SRV + 专用化 HLSL 单 Pass 画质 + Staging 截图。
+//! Windows D3D11 渲染与异步截图引擎：零拷贝 NV12 SRV + 专用化 HLSL 单 Pass 画质 + FSR1 EASU 离屏空间超分 + Staging 截图。
 //!
 //! 预留 Phase 5B D3D11 ↔ D3D12 共享纹理扩展点：当前设备以 `BGRA_SUPPORT | VIDEO_SUPPORT` 与多线程保护初始化，
 //! 后续可通过 `ID3D11Device5::OpenSharedResource1` + `NT Handle` 零拷贝引入 D3D12 DirectML / Motion Estimation。
@@ -13,22 +13,24 @@ use windows::Win32::Graphics::Direct3D::{
     D3D_PRIMITIVE_TOPOLOGY_TRIANGLESTRIP, D3D_SHADER_MACRO, D3D_SRV_DIMENSION_TEXTURE2DARRAY,
 };
 use windows::Win32::Graphics::Direct3D11::{
-    D3D11CreateDevice, ID3D11Buffer, ID3D11Device, ID3D11Device3, ID3D11DeviceContext,
-    ID3D11Multithread, ID3D11PixelShader, ID3D11Query, ID3D11RenderTargetView, ID3D11SamplerState,
-    ID3D11ShaderResourceView1, ID3D11Texture2D, ID3D11VertexShader, D3D11_BIND_CONSTANT_BUFFER,
-    D3D11_BIND_RENDER_TARGET, D3D11_BIND_SHADER_RESOURCE, D3D11_BUFFER_DESC,
-    D3D11_COMPARISON_NEVER, D3D11_CPU_ACCESS_READ, D3D11_CREATE_DEVICE_BGRA_SUPPORT,
-    D3D11_CREATE_DEVICE_VIDEO_SUPPORT, D3D11_FILTER_MIN_MAG_MIP_LINEAR, D3D11_MAPPED_SUBRESOURCE,
-    D3D11_MAP_READ, D3D11_QUERY_DESC, D3D11_QUERY_EVENT, D3D11_SAMPLER_DESC, D3D11_SDK_VERSION,
-    D3D11_SHADER_RESOURCE_VIEW_DESC1, D3D11_SHADER_RESOURCE_VIEW_DESC1_0, D3D11_TEX2D_ARRAY_SRV1,
-    D3D11_TEXTURE2D_DESC, D3D11_TEXTURE_ADDRESS_CLAMP, D3D11_USAGE_DEFAULT, D3D11_USAGE_STAGING,
-    D3D11_VIEWPORT,
+    D3D11CreateDevice, ID3D11Buffer, ID3D11ComputeShader, ID3D11Device, ID3D11Device3,
+    ID3D11DeviceContext, ID3D11Multithread, ID3D11PixelShader, ID3D11Query, ID3D11RenderTargetView,
+    ID3D11SamplerState, ID3D11ShaderResourceView, ID3D11ShaderResourceView1, ID3D11Texture2D,
+    ID3D11UnorderedAccessView, ID3D11VertexShader, D3D11_BIND_CONSTANT_BUFFER,
+    D3D11_BIND_RENDER_TARGET, D3D11_BIND_SHADER_RESOURCE, D3D11_BIND_UNORDERED_ACCESS,
+    D3D11_BUFFER_DESC, D3D11_COMPARISON_NEVER, D3D11_CPU_ACCESS_READ,
+    D3D11_CREATE_DEVICE_BGRA_SUPPORT, D3D11_CREATE_DEVICE_VIDEO_SUPPORT,
+    D3D11_FILTER_MIN_MAG_MIP_LINEAR, D3D11_MAPPED_SUBRESOURCE, D3D11_MAP_READ, D3D11_QUERY_DESC,
+    D3D11_QUERY_EVENT, D3D11_SAMPLER_DESC, D3D11_SDK_VERSION, D3D11_SHADER_RESOURCE_VIEW_DESC1,
+    D3D11_SHADER_RESOURCE_VIEW_DESC1_0, D3D11_TEX2D_ARRAY_SRV1, D3D11_TEXTURE2D_DESC,
+    D3D11_TEXTURE_ADDRESS_CLAMP, D3D11_USAGE_DEFAULT, D3D11_USAGE_STAGING, D3D11_VIEWPORT,
 };
 use windows::Win32::Graphics::Dxgi::Common::{
-    DXGI_FORMAT_R8G8B8A8_UNORM, DXGI_FORMAT_R8G8_UNORM, DXGI_FORMAT_R8_UNORM, DXGI_SAMPLE_DESC,
+    DXGI_FORMAT_R16G16B16A16_FLOAT, DXGI_FORMAT_R8G8B8A8_UNORM, DXGI_FORMAT_R8G8_UNORM,
+    DXGI_FORMAT_R8_UNORM, DXGI_SAMPLE_DESC,
 };
 
-use crate::mods::native_video::core::render_plan::compute_aspect_scale;
+use crate::mods::native_video::core::render_plan::{compute_aspect_scale, resolve_sr_target};
 use crate::mods::native_video::types::{
     CaptureFrame, ShaderRenderParams, VideoFitMode, SHADER_FLAG_COLOR, SHADER_FLAG_DEBANDING,
     SHADER_FLAG_DITHER,
@@ -61,6 +63,36 @@ struct FragmentCBuffer {
     _pad: f32,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct Fsr1CBuffer {
+    src_size: [f32; 2],
+    out_size: [f32; 2],
+    inv_src_size: [f32; 2],
+    inv_out_size: [f32; 2],
+}
+
+/// 单帧呈现结果（回传实际激活的空间超分后端与私有纹理字节占用）。
+#[derive(Clone, Copy, Debug, Default)]
+pub struct RenderOutcome {
+    pub sr_active: u32,
+    pub allocated_texture_bytes: u64,
+}
+
+struct SrPool {
+    src_w: u32,
+    src_h: u32,
+    out_w: u32,
+    out_h: u32,
+    _in_tex: ID3D11Texture2D,
+    in_rtv: ID3D11RenderTargetView,
+    in_srv: ID3D11ShaderResourceView,
+    _out_tex: ID3D11Texture2D,
+    out_uav: ID3D11UnorderedAccessView,
+    out_srv: ID3D11ShaderResourceView,
+    allocated_bytes: u64,
+}
+
 pub struct D3d11Engine {
     pub device: ID3D11Device,
     pub device3: ID3D11Device3,
@@ -69,9 +101,14 @@ pub struct D3d11Engine {
     sampler: ID3D11SamplerState,
     scale_cb: ID3D11Buffer,
     frag_cb: ID3D11Buffer,
+    fsr1_cb: ID3D11Buffer,
     event_query: ID3D11Query,
     ps_cache: HashMap<u32, ID3D11PixelShader>,
     ps_order: VecDeque<u32>,
+    sr_prep_cache: HashMap<u32, ID3D11PixelShader>,
+    sr_present_cache: HashMap<u32, ID3D11PixelShader>,
+    fsr1_cs: Option<ID3D11ComputeShader>,
+    sr_pool: Option<SrPool>,
 }
 
 impl D3d11Engine {
@@ -129,6 +166,7 @@ impl D3d11Engine {
 
             let scale_cb = create_cbuffer(&device, std::mem::size_of::<ScaleCBuffer>() as u32)?;
             let frag_cb = create_cbuffer(&device, std::mem::size_of::<FragmentCBuffer>() as u32)?;
+            let fsr1_cb = create_cbuffer(&device, std::mem::size_of::<Fsr1CBuffer>() as u32)?;
 
             let mut query_opt = None;
             device
@@ -150,11 +188,20 @@ impl D3d11Engine {
                 sampler,
                 scale_cb,
                 frag_cb,
+                fsr1_cb,
                 event_query,
                 ps_cache: HashMap::with_capacity(MAX_CACHED_SHADERS),
                 ps_order: VecDeque::with_capacity(MAX_CACHED_SHADERS),
+                sr_prep_cache: HashMap::with_capacity(MAX_CACHED_SHADERS),
+                sr_present_cache: HashMap::with_capacity(MAX_CACHED_SHADERS),
+                fsr1_cs: None,
+                sr_pool: None,
             })
         }
+    }
+
+    pub fn release_sr_pool(&mut self) {
+        self.sr_pool = None;
     }
 
     fn pixel_shader_for(
@@ -166,44 +213,7 @@ impl D3d11Engine {
             return Ok(existing.clone());
         }
 
-        let use_color = if (params.flags & SHADER_FLAG_COLOR) != 0 {
-            "1"
-        } else {
-            "0"
-        };
-        let use_deband = if (params.flags & SHADER_FLAG_DEBANDING) != 0 {
-            "1"
-        } else {
-            "0"
-        };
-        let use_dither = if (params.flags & SHADER_FLAG_DITHER) != 0 {
-            "1"
-        } else {
-            "0"
-        };
-        let sharp = match params.sharpen_mode {
-            1 => "1",
-            2 => "2",
-            _ => "0",
-        };
-        let blob = compile_hlsl(
-            "xbx_ps",
-            "ps_5_0",
-            &[
-                ("USE_COLOR", use_color),
-                ("USE_DEBANDING", use_deband),
-                ("USE_DITHER", use_dither),
-                ("SHARPEN_MODE", sharp),
-            ],
-        )?;
-        let ps = unsafe {
-            let mut ps_opt = None;
-            self.device
-                .CreatePixelShader(blob_slice(&blob), None, Some(&mut ps_opt))
-                .map_err(|e| format!("CreatePixelShader failed: {e}"))?;
-            ps_opt.ok_or_else(|| "CreatePixelShader returned null".to_owned())?
-        };
-
+        let ps = compile_pixel_shader(&self.device, "xbx_ps", params)?;
         if self.ps_cache.len() >= MAX_CACHED_SHADERS {
             if let Some(evict) = self.ps_order.pop_front() {
                 self.ps_cache.remove(&evict);
@@ -212,6 +222,329 @@ impl D3d11Engine {
         self.ps_cache.insert(key, ps.clone());
         self.ps_order.push_back(key);
         Ok(ps)
+    }
+
+    fn sr_prep_shader_for(
+        &mut self,
+        params: &ShaderRenderParams,
+    ) -> Result<ID3D11PixelShader, String> {
+        let key = params.flags & 0x3;
+        if let Some(existing) = self.sr_prep_cache.get(&key) {
+            return Ok(existing.clone());
+        }
+        let ps = compile_pixel_shader(&self.device, "xbx_sr_prep_ps", params)?;
+        self.sr_prep_cache.insert(key, ps.clone());
+        Ok(ps)
+    }
+
+    fn sr_present_shader_for(
+        &mut self,
+        params: &ShaderRenderParams,
+    ) -> Result<ID3D11PixelShader, String> {
+        let key = (u32::from((params.flags & SHADER_FLAG_DITHER) != 0))
+            | ((params.sharpen_mode & 0x3) << 4);
+        if let Some(existing) = self.sr_present_cache.get(&key) {
+            return Ok(existing.clone());
+        }
+        let ps = compile_pixel_shader(&self.device, "xbx_sr_present_ps", params)?;
+        self.sr_present_cache.insert(key, ps.clone());
+        Ok(ps)
+    }
+
+    fn fsr1_compute_shader(&mut self) -> Result<ID3D11ComputeShader, String> {
+        if let Some(existing) = &self.fsr1_cs {
+            return Ok(existing.clone());
+        }
+        let blob = compile_hlsl("xbx_fsr1_easu", "cs_5_0", &[])?;
+        let cs = unsafe {
+            let mut cs_opt = None;
+            self.device
+                .CreateComputeShader(blob_slice(&blob), None, Some(&mut cs_opt))
+                .map_err(|e| format!("CreateComputeShader failed: {e}"))?;
+            cs_opt.ok_or_else(|| "CreateComputeShader returned null".to_owned())?
+        };
+        self.fsr1_cs = Some(cs.clone());
+        Ok(cs)
+    }
+
+    fn ensure_sr_pool(
+        &mut self,
+        src_w: u32,
+        src_h: u32,
+        out_w: u32,
+        out_h: u32,
+        allocated_bytes: u64,
+    ) -> Result<(), String> {
+        let matches = self.sr_pool.as_ref().is_some_and(|p| {
+            p.src_w == src_w && p.src_h == src_h && p.out_w == out_w && p.out_h == out_h
+        });
+        if matches {
+            return Ok(());
+        }
+        // 格式或目标尺寸变化时先释放旧纹理，防止显存峰值翻倍或泄露。
+        self.sr_pool = None;
+
+        unsafe {
+            let in_desc = D3D11_TEXTURE2D_DESC {
+                Width: src_w,
+                Height: src_h,
+                MipLevels: 1,
+                ArraySize: 1,
+                Format: DXGI_FORMAT_R16G16B16A16_FLOAT,
+                SampleDesc: DXGI_SAMPLE_DESC {
+                    Count: 1,
+                    Quality: 0,
+                },
+                Usage: D3D11_USAGE_DEFAULT,
+                BindFlags: (D3D11_BIND_RENDER_TARGET.0 | D3D11_BIND_SHADER_RESOURCE.0) as u32,
+                CPUAccessFlags: 0,
+                MiscFlags: 0,
+            };
+            let mut in_tex_opt = None;
+            self.device
+                .CreateTexture2D(&in_desc, None, Some(&mut in_tex_opt))
+                .map_err(|e| format!("SR inTex CreateTexture2D failed: {e}"))?;
+            let in_tex = in_tex_opt.ok_or_else(|| "SR inTex is null".to_owned())?;
+
+            let mut in_rtv_opt = None;
+            self.device
+                .CreateRenderTargetView(&in_tex, None, Some(&mut in_rtv_opt))
+                .map_err(|e| format!("SR inRtv failed: {e}"))?;
+            let in_rtv = in_rtv_opt.ok_or_else(|| "SR inRtv is null".to_owned())?;
+
+            let mut in_srv_opt = None;
+            self.device
+                .CreateShaderResourceView(&in_tex, None, Some(&mut in_srv_opt))
+                .map_err(|e| format!("SR inSrv failed: {e}"))?;
+            let in_srv = in_srv_opt.ok_or_else(|| "SR inSrv is null".to_owned())?;
+
+            let out_desc = D3D11_TEXTURE2D_DESC {
+                Width: out_w,
+                Height: out_h,
+                BindFlags: (D3D11_BIND_UNORDERED_ACCESS.0 | D3D11_BIND_SHADER_RESOURCE.0) as u32,
+                ..in_desc
+            };
+            let mut out_tex_opt = None;
+            self.device
+                .CreateTexture2D(&out_desc, None, Some(&mut out_tex_opt))
+                .map_err(|e| format!("SR outTex CreateTexture2D failed: {e}"))?;
+            let out_tex = out_tex_opt.ok_or_else(|| "SR outTex is null".to_owned())?;
+
+            let mut out_uav_opt = None;
+            self.device
+                .CreateUnorderedAccessView(&out_tex, None, Some(&mut out_uav_opt))
+                .map_err(|e| format!("SR outUav failed: {e}"))?;
+            let out_uav = out_uav_opt.ok_or_else(|| "SR outUav is null".to_owned())?;
+
+            let mut out_srv_opt = None;
+            self.device
+                .CreateShaderResourceView(&out_tex, None, Some(&mut out_srv_opt))
+                .map_err(|e| format!("SR outSrv failed: {e}"))?;
+            let out_srv = out_srv_opt.ok_or_else(|| "SR outSrv is null".to_owned())?;
+
+            self.sr_pool = Some(SrPool {
+                src_w,
+                src_h,
+                out_w,
+                out_h,
+                _in_tex: in_tex,
+                in_rtv,
+                in_srv,
+                _out_tex: out_tex,
+                out_uav,
+                out_srv,
+                allocated_bytes,
+            });
+            Ok(())
+        }
+    }
+
+    /// 统一帧渲染入口：按预算决定走离屏 FSR1 空间超分三阶段，或 0 中间纹理单 Pass 直通。
+    /// 若 SR 资源分配或着色器编译失败，自动无感退回单 Pass 直通，不中断帧流。
+    pub fn render_frame_to_rtv(
+        &mut self,
+        frame: &DecodedD3d11Frame,
+        rtv: &ID3D11RenderTargetView,
+        dst_w: u32,
+        dst_h: u32,
+        params: &ShaderRenderParams,
+    ) -> Result<RenderOutcome, String> {
+        let Some((out_w, out_h, required_bytes)) =
+            resolve_sr_target(frame.width, frame.height, dst_w, dst_h, params)
+        else {
+            self.sr_pool = None;
+            self.render_nv12_to_rtv(frame, rtv, dst_w, dst_h, params)?;
+            return Ok(RenderOutcome::default());
+        };
+
+        if self
+            .render_sr_fsr1_to_rtv(
+                frame,
+                rtv,
+                dst_w,
+                dst_h,
+                out_w,
+                out_h,
+                required_bytes,
+                params,
+            )
+            .is_ok()
+        {
+            let bytes = self
+                .sr_pool
+                .as_ref()
+                .map(|p| p.allocated_bytes)
+                .unwrap_or(0);
+            return Ok(RenderOutcome {
+                sr_active: 2,
+                allocated_texture_bytes: bytes,
+            });
+        }
+
+        // SR 失败时立刻回收离屏池并单帧无感回退单 Pass 直通。
+        self.sr_pool = None;
+        self.render_nv12_to_rtv(frame, rtv, dst_w, dst_h, params)?;
+        Ok(RenderOutcome::default())
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn render_sr_fsr1_to_rtv(
+        &mut self,
+        frame: &DecodedD3d11Frame,
+        rtv: &ID3D11RenderTargetView,
+        dst_w: u32,
+        dst_h: u32,
+        out_w: u32,
+        out_h: u32,
+        required_bytes: u64,
+        params: &ShaderRenderParams,
+    ) -> Result<(), String> {
+        let prep_ps = self.sr_prep_shader_for(params)?;
+        let fsr1_cs = self.fsr1_compute_shader()?;
+        let present_ps = self.sr_present_shader_for(params)?;
+        self.ensure_sr_pool(frame.width, frame.height, out_w, out_h, required_bytes)?;
+
+        let (in_rtv, in_srv, out_uav, out_srv) = {
+            let pool = self
+                .sr_pool
+                .as_ref()
+                .ok_or_else(|| "SR pool unavailable".to_owned())?;
+            (
+                pool.in_rtv.clone(),
+                pool.in_srv.clone(),
+                pool.out_uav.clone(),
+                pool.out_srv.clone(),
+            )
+        };
+
+        // Pass 1：NV12 -> 去色带/仿射调色 -> RGBA16F inTex（1:1 原画幅，不提前锐化/抖动）。
+        let mut prep_params = *params;
+        prep_params.fit_mode = VideoFitMode::Stretch.as_u32();
+        self.draw_nv12_pass(
+            frame,
+            &in_rtv,
+            frame.width,
+            frame.height,
+            &prep_params,
+            &prep_ps,
+            false,
+        )?;
+
+        // Pass 2：FSR1 EASU 12-tap Compute Shader（inTex -> outTex）。
+        let fsr_data = Fsr1CBuffer {
+            src_size: [frame.width as f32, frame.height as f32],
+            out_size: [out_w as f32, out_h as f32],
+            inv_src_size: [
+                1.0 / (frame.width.max(1) as f32),
+                1.0 / (frame.height.max(1) as f32),
+            ],
+            inv_out_size: [1.0 / (out_w.max(1) as f32), 1.0 / (out_h.max(1) as f32)],
+        };
+        unsafe {
+            self.context.OMSetRenderTargets(None, None);
+            self.context.UpdateSubresource(
+                &self.fsr1_cb,
+                0,
+                None,
+                (&fsr_data as *const Fsr1CBuffer).cast::<c_void>(),
+                0,
+                0,
+            );
+            self.context.CSSetShader(&fsr1_cs, None);
+            self.context
+                .CSSetConstantBuffers(1, Some(&[Some(self.fsr1_cb.clone())]));
+            self.context.CSSetShaderResources(2, Some(&[Some(in_srv)]));
+            self.context
+                .CSSetUnorderedAccessViews(0, 1, Some(&Some(out_uav)), None);
+            self.context
+                .Dispatch(out_w.div_ceil(16), out_h.div_ceil(16), 1);
+            // 立即解绑 CS UAV/SRV，确保 Pass 3 读取 `out_srv` 无资源冲突。
+            self.context
+                .CSSetUnorderedAccessViews(0, 1, Some(&None), None);
+            self.context.CSSetShaderResources(2, Some(&[None]));
+            self.context.CSSetShader(None, None);
+        }
+
+        // Pass 3：短呈现（outTex -> 放大后 USM/CAS 锐化 -> 单次固定抖动 -> SwapChain RTV）。
+        let fit = match params.fit_mode {
+            1 => VideoFitMode::Cover,
+            2 => VideoFitMode::Stretch,
+            _ => VideoFitMode::Contain,
+        };
+        let scale = compute_aspect_scale(frame.width, frame.height, dst_w, dst_h, fit);
+        let scale_data = ScaleCBuffer {
+            scale,
+            _pad: [0.0; 2],
+        };
+        let mut frag_data = build_fragment_cbuffer(frame, params);
+        frag_data.texel_size = [1.0 / (out_w.max(1) as f32), 1.0 / (out_h.max(1) as f32)];
+
+        unsafe {
+            self.context.UpdateSubresource(
+                &self.scale_cb,
+                0,
+                None,
+                (&scale_data as *const ScaleCBuffer).cast::<c_void>(),
+                0,
+                0,
+            );
+            self.context.UpdateSubresource(
+                &self.frag_cb,
+                0,
+                None,
+                (&frag_data as *const FragmentCBuffer).cast::<c_void>(),
+                0,
+                0,
+            );
+            let vp = D3D11_VIEWPORT {
+                TopLeftX: 0.0,
+                TopLeftY: 0.0,
+                Width: dst_w.max(1) as f32,
+                Height: dst_h.max(1) as f32,
+                MinDepth: 0.0,
+                MaxDepth: 1.0,
+            };
+            self.context.RSSetViewports(Some(&[vp]));
+            self.context
+                .OMSetRenderTargets(Some(&[Some(rtv.clone())]), None);
+            self.context
+                .ClearRenderTargetView(rtv, &[0.0, 0.0, 0.0, 1.0]);
+            self.context
+                .IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLESTRIP);
+            self.context.VSSetShader(&self.vs, None);
+            self.context
+                .VSSetConstantBuffers(0, Some(&[Some(self.scale_cb.clone())]));
+            self.context.PSSetShader(&present_ps, None);
+            self.context
+                .PSSetConstantBuffers(0, Some(&[Some(self.frag_cb.clone())]));
+            self.context
+                .PSSetSamplers(0, Some(&[Some(self.sampler.clone())]));
+            self.context.PSSetShaderResources(2, Some(&[Some(out_srv)]));
+            self.context.Draw(4, 0);
+            self.context.PSSetShaderResources(2, Some(&[None]));
+            self.context.End(&self.event_query);
+        }
+        Ok(())
     }
 
     /// 单 Pass 从零拷贝 NV12 纹理直接渲染到目标 RenderTargetView。
@@ -224,6 +557,20 @@ impl D3d11Engine {
         params: &ShaderRenderParams,
     ) -> Result<(), String> {
         let ps = self.pixel_shader_for(params)?;
+        self.draw_nv12_pass(frame, rtv, dst_w, dst_h, params, &ps, true)
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn draw_nv12_pass(
+        &self,
+        frame: &DecodedD3d11Frame,
+        rtv: &ID3D11RenderTargetView,
+        dst_w: u32,
+        dst_h: u32,
+        params: &ShaderRenderParams,
+        ps: &ID3D11PixelShader,
+        end_query: bool,
+    ) -> Result<(), String> {
         let fit = match params.fit_mode {
             1 => VideoFitMode::Cover,
             2 => VideoFitMode::Stretch,
@@ -277,7 +624,7 @@ impl D3d11Engine {
             self.context.VSSetShader(&self.vs, None);
             self.context
                 .VSSetConstantBuffers(0, Some(&[Some(self.scale_cb.clone())]));
-            self.context.PSSetShader(&ps, None);
+            self.context.PSSetShader(ps, None);
             self.context
                 .PSSetConstantBuffers(0, Some(&[Some(self.frag_cb.clone())]));
             self.context
@@ -290,7 +637,9 @@ impl D3d11Engine {
             self.context.Draw(4, 0);
             // 立即解绑 SRV，避免阻碍 Media Foundation 回收解码表面。
             self.context.PSSetShaderResources(0, Some(&[None, None]));
-            self.context.End(&self.event_query);
+            if end_query {
+                self.context.End(&self.event_query);
+            }
         }
         Ok(())
     }
@@ -370,6 +719,50 @@ impl D3d11Engine {
                 rgba,
             })
         }
+    }
+}
+
+fn compile_pixel_shader(
+    device: &ID3D11Device,
+    entry: &str,
+    params: &ShaderRenderParams,
+) -> Result<ID3D11PixelShader, String> {
+    let use_color = if (params.flags & SHADER_FLAG_COLOR) != 0 {
+        "1"
+    } else {
+        "0"
+    };
+    let use_deband = if (params.flags & SHADER_FLAG_DEBANDING) != 0 {
+        "1"
+    } else {
+        "0"
+    };
+    let use_dither = if (params.flags & SHADER_FLAG_DITHER) != 0 {
+        "1"
+    } else {
+        "0"
+    };
+    let sharp = match params.sharpen_mode {
+        1 => "1",
+        2 => "2",
+        _ => "0",
+    };
+    let blob = compile_hlsl(
+        entry,
+        "ps_5_0",
+        &[
+            ("USE_COLOR", use_color),
+            ("USE_DEBANDING", use_deband),
+            ("USE_DITHER", use_dither),
+            ("SHARPEN_MODE", sharp),
+        ],
+    )?;
+    unsafe {
+        let mut ps_opt = None;
+        device
+            .CreatePixelShader(blob_slice(&blob), None, Some(&mut ps_opt))
+            .map_err(|e| format!("CreatePixelShader({entry}) failed: {e}"))?;
+        ps_opt.ok_or_else(|| format!("CreatePixelShader({entry}) returned null"))
     }
 }
 

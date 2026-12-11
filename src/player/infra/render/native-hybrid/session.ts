@@ -444,6 +444,8 @@ export class NativeHybridSession {
       clockRttMs: this.clock?.rtt,
       audioClock: this.phase.mode,
       clockResets: this.phase.resets,
+      srBackend: this.last?.srActive === 1 ? 'metalfx' : this.last?.srActive === 2 ? 'fsr1' : 'off',
+      allocatedTextureBytes: this.last?.allocatedTextureBytes ?? 0,
       timingMs: this.timingSummary(),
       last: this.last,
     }

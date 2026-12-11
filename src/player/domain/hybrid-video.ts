@@ -17,6 +17,8 @@ export interface NativePresent {
   formatEpoch?: number
   effectEpoch?: number
   displayClockEpoch?: number
+  srActive?: number
+  allocatedTextureBytes?: number
 }
 
 export interface NativeVideoRenderConfigPayload {
@@ -28,6 +30,10 @@ export interface NativeVideoRenderConfigPayload {
   contrast: number
   brightness: number
   debanding: boolean
+  superResolutionEnabled?: boolean
+  superResolutionAlgorithm?: 'auto' | 'fsr1'
+  superResolutionOutputWidth?: number
+  superResolutionOutputHeight?: number
 }
 
 export type HybridMode = 'waiting-idr' | 'native' | 'failed'
@@ -63,6 +69,8 @@ export interface HybridObservation {
   clockRttMs?: number
   audioClock: 'arrival' | 'audio-relative'
   clockResets: number
+  srBackend?: 'off' | 'metalfx' | 'fsr1'
+  allocatedTextureBytes?: number
   timingMs?: HybridTimingSummary
   last?: NativePresent
 }

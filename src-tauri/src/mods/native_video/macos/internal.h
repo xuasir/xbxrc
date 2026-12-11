@@ -5,12 +5,17 @@
 #import <CoreMedia/CoreMedia.h>
 #import <CoreVideo/CoreVideo.h>
 #import <Metal/Metal.h>
+#import <MetalFX/MetalFX.h>
 #import <QuartzCore/CAMetalLayer.h>
 #import <os/lock.h>
 #import "macos.h"
 
 static const NSUInteger kXbxMaxFramesInFlight = 2;
 static const NSUInteger kXbxMaxCachedPipelines = 8;
+static const uint32_t kXbxSrMaxWidth = 3840;
+static const uint32_t kXbxSrMaxHeight = 2160;
+static const uint64_t kXbxDefaultSrBudgetBytes = 256ULL * 1024ULL * 1024ULL;
+static const double kXbxDefaultSrPrepareBudgetMs = 8.0;
 
 typedef struct {
     float scale[2];
@@ -30,6 +35,13 @@ typedef struct {
     float _pad;
 } XbxFragmentUniform;
 
+typedef struct {
+    float srcSize[2];
+    float outSize[2];
+    float invSrcSize[2];
+    float invOutSize[2];
+} XbxFsr1Uniform;
+
 @interface XbxMetalView : NSView
 @property(nonatomic, copy) void (^onDisplayClockReset)(uint32_t maxHz);
 - (void)resizeDrawable;
@@ -45,6 +57,30 @@ typedef struct {
 - (void)releasePixel;
 @end
 
+/// 离屏空间超分纹理池（由 renderQueue 独占访问，按显存硬预算分配并在关闭或尺寸变化时确定性回收）。
+@interface XbxSrPool : NSObject
+@property(nonatomic) uint32_t srcWidth;
+@property(nonatomic) uint32_t srcHeight;
+@property(nonatomic) uint32_t outWidth;
+@property(nonatomic) uint32_t outHeight;
+@property(nonatomic) uint32_t srMode;
+@property(nonatomic) uint32_t activeBackend; // 0 = off, 1 = metalfx, 2 = fsr1
+@property(nonatomic) NSUInteger slotCount;
+@property(nonatomic) NSUInteger slotIndex;
+@property(nonatomic) uint64_t allocatedBytes;
+@property(nonatomic, strong) NSMutableArray<id<MTLTexture>> *inputTextures;
+@property(nonatomic, strong) NSMutableArray<id<MTLTexture>> *outputTextures;
+@property(nonatomic, strong) id<MTLFXSpatialScaler> spatialScaler;
+- (BOOL)ensureForDevice:(id<MTLDevice>)device
+                   srcW:(uint32_t)srcW
+                   srcH:(uint32_t)srcH
+                   outW:(uint32_t)outW
+                   outH:(uint32_t)outH
+                 srMode:(uint32_t)srMode
+            budgetBytes:(uint64_t)budgetBytes;
+- (void)releaseAll;
+@end
+
 @interface XbxMacSession : NSObject {
 @public
     VTDecompressionSessionRef decoder;
@@ -52,7 +88,11 @@ typedef struct {
     CVMetalTextureCacheRef textureCache;
     CVDisplayLinkRef displayLink;
     os_unfair_lock clockLock;
+    os_unfair_lock srBudgetLock;
     XbxDisplayClock displayClock;
+    uint32_t srOverBudgetStreak;
+    uint32_t srLastEffectEpoch;
+    double srBackoffUntilMs;
     CVPixelBufferRef lastDecodedPixel;
     XbxRenderParams renderParams;
     const void *context;
@@ -67,11 +107,21 @@ typedef struct {
 @property(nonatomic, strong) id<MTLCommandQueue> captureCommands;
 @property(nonatomic, strong) id<MTLLibrary> shaderLibrary;
 @property(nonatomic, strong) id<MTLFunction> vertexFunction;
+@property(nonatomic, strong) NSObject *pipelineLock;
 @property(nonatomic, strong) NSMutableDictionary<NSNumber *, id<MTLRenderPipelineState>> *livePipelines;
 @property(nonatomic, strong) NSMutableArray<NSNumber *> *livePipelineOrder;
 @property(nonatomic, strong) NSMutableDictionary<NSNumber *, id<MTLRenderPipelineState>> *capturePipelines;
+@property(nonatomic, strong) NSMutableDictionary<NSNumber *, id<MTLRenderPipelineState>> *srPrepPipelines;
+@property(nonatomic, strong) NSMutableDictionary<NSNumber *, id<MTLRenderPipelineState>> *srPresentPipelines;
+@property(nonatomic, strong) id<MTLComputePipelineState> fsr1Pipeline;
+@property(nonatomic, strong) NSMutableSet<NSNumber *> *warmingKeys;
+@property(nonatomic, strong) id<MTLRenderPipelineState> lastLivePipeline;
+@property(nonatomic) uint32_t lastLiveEffectEpoch;
+@property(nonatomic, strong) XbxSrPool *srPool;
+@property(nonatomic) double srPrepareBudgetMs;
 @property(nonatomic, strong) dispatch_queue_t renderQueue;
 @property(nonatomic, strong) dispatch_queue_t captureQueue;
+@property(nonatomic, strong) dispatch_queue_t psoWarmQueue;
 @property(nonatomic, strong) XbxCandidate *latest;
 @property(nonatomic, strong) NSMutableArray<XbxCandidate *> *inFlight;
 @property(nonatomic, strong) NSData *sps;
@@ -92,6 +142,7 @@ typedef struct {
 - (void)retireReadyLocked;
 - (void)completeGpuFor:(XbxCandidate *)candidate status:(int32_t)status;
 - (int32_t)updateRenderParams:(const XbxRenderParams *)params;
+- (void)warmPipelinesForParams:(XbxRenderParams)params;
 - (int32_t)captureLatestFrame:(XbxCaptureOutput *)out;
 - (void)render;
 @end
