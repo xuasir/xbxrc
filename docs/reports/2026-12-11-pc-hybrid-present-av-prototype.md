@@ -55,7 +55,40 @@ B 在 SDP 协商前接入视频接收器。第一张可解码的 H.264 IDR 直�
 
 ![第 179 帧从应用 GPU 完成到显示换帧的时间线](../../dev-docs/validation/2026-12-11-pc-hybrid-present-av-prototype/metal-system-trace-timeline.png)
 
-原始录制保存在主检出目录的 `target/macos-hybrid-prototype/2026-12-11/metal-system-trace/1440p60-immediate.trace`。下一步可在同一窗口按显示时钟调整提交相位，用同一源帧从供给到实际换帧的耗时验证收益。[测量口径与统计](../../dev-docs/validation/2026-12-11-pc-hybrid-present-av-prototype/metal-system-trace.json) · [150 帧关联记录](../../dev-docs/validation/2026-12-11-pc-hybrid-present-av-prototype/metal-system-trace-frames.jsonl)
+原始录制保存在主检出目录的 `target/macos-hybrid-prototype/2026-12-11/metal-system-trace/1440p60-immediate.trace`。[测量口径与统计](../../dev-docs/validation/2026-12-11-pc-hybrid-present-av-prototype/metal-system-trace.json) · [150 帧关联记录](../../dev-docs/validation/2026-12-11-pc-hybrid-present-av-prototype/metal-system-trace-frames.jsonl)
+
+## 融合窗口与纯 Metal 窗口对照
+
+在同一块 M2 Pro 内置屏上录制了两份 Metal System Trace。每次录制按 A1/B1/A2/B2/A3 交替，窗口位置和尺寸恒定。夹具按同一时钟每秒提供 60 张 2560×1440 的共享 NV12 原帧，使用三个 drawable、两帧在途，立即请求呈现。A 段由 Metal 视频与含静态 148×42 pt 控件的透明 WKWebView 组成。第一份录制的 B 段隐藏该 Web 视图。第二份录制的 B 段将整个 Web 视图层级移出窗口，直接用同一个 Metal 视图作为窗口内容，读回确认 Web 视图已离开窗口且 drawable 尺寸相同。每段预热 30 帧，计量 120 帧，第二份录制在计量后再供给 4 帧才切换布局。
+
+| 同一次录制内的窗口内容 | 原帧确认 | 同帧完整配对 | GPU 完成至呈现 P95 | 原帧可用至呈现 P95 |
+| --- | ---: | ---: | ---: | ---: |
+| 显隐对照，显示静态 Web 控件（3 段） | 360/360 | 356 | 24.26–24.44 ms | 29.45–30.01 ms |
+| 显隐对照，隐藏 Web 视图（2 段） | 240/240 | 237 | 24.23–24.28 ms | 30.23–30.25 ms |
+| 窗口结构对照，融合布局（3 段） | 360/360 | 359 | 23.37–29.26 ms | 25.21–30.99 ms |
+| 窗口结构对照，纯 Metal 内容视图（2 段） | 240/240 | 235 | 24.46–25.11 ms | 25.85–27.43 ms |
+
+表中区间是各段 P95 的最小值至最大值，分母包含该段全部有效呈现回执。两次共 1,200 个原帧获得有效回执，其中 1,187 帧完成命令、源面、WindowServer 合成、目标面和内屏换帧的完整匹配。每个完整匹配帧都经过合成，直接显示标记均为 No。纯 Metal 两段完整匹配的 235 帧中，合成前等待 P95 分别为 15.22、13.94 ms，合成完成至换帧 P95 分别为 14.35、14.50 ms。合成前的时间包含系统准备与调度。各分段 P95 独立计算，同一帧的三段时长才可相加。
+
+隐藏静态控件时，B1 的原帧可用至呈现中位数比前一段短 6.05 ms，B2 与前一段仅差 0.18 ms。纯 Metal 内容视图与融合内容视图都有窗口合成和刷新等待。普通窗口的 P95 随试次波动，移除 Web 视图层级没有带来可重复的降幅。本次在带标题的可见窗口使用静态控件，全屏直显与菜单动画需要单独采样。
+
+## 显示时钟对照
+
+保留融合窗口与同一 60 fps 源，用 Metal 回执单独比较到帧提交（A）与 CAMetalDisplayLink（B）。B 在回调里取系统提供的 drawable，交给相同的渲染队列绘制最新原帧。preferredFrameLatency 读回为 1，刷新率偏好设为 60–120 Hz、优先 120 Hz。两个在途名额均在 GPU 完成且收到呈现回执后归还。各段都用原帧实际可用时刻至有效 presentedTime 衡量帧龄。
+
+| 段与策略 | 原帧确认 | 已供给未提交 | 零时间回执 | 原帧可用至呈现 P95 | GPU 完成至呈现 P95 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| A1 到帧提交 | 84/120 | 0 | 36 | 28.96 ms | 24.04 ms |
+| B1 显示时钟 | 81/120 | 39 | 0 | 55.48 ms | 40.53 ms |
+| A2 到帧提交 | 120/120 | 0 | 0 | 24.09 ms | 20.78 ms |
+| B2 显示时钟 | 80/120 | 40 | 0 | 56.89 ms | 40.47 ms |
+| A3 到帧提交 | 120/120 | 0 | 0 | 29.16 ms | 24.03 ms |
+
+A1 的 36 个零时间回执集中在第 37–72 帧，此段延迟只统计 84 个有效回执。两段 B 各记录 238 次回调，约 120 次/秒。按原帧所属段统计，B1、B2 各有一张末帧在切回 A 后才提交。实际由显示时钟提交的 159 帧中，157 帧在回调给出的目标时刻前后 1 ms 内呈现。该目标比实际提交晚约 41 ms（两段中位数 41.03、40.89 ms）。在这组回调和名额配置下，呈现前长期占用名额，两个 B 段合计有 79 张已供给原帧未提交。
+
+建议保留窗口融合与到帧提交，优先验证音频同步目标的额外等待。较早的同配置离线对照中，限制音频目标的额外等待为一个源帧周期时，提交至呈现 P95 为 32.06 ms，立即呈现为 22.41 ms，两段均确认 150/150 帧。修正版带目标冒烟单独测得 32.60 ms。真实 xHome 流以同源帧龄、确认帧率和声画偏差决定是否收紧音频目标。上述窗口对照的起点在解码之后，信号终点在系统换帧，实流供给和网络见前文。
+
+两份新增原始录制保存在主检出目录的 `target/macos-hybrid-prototype/2026-12-11/metal-system-trace/`，文件名分别为 `wk-overlay-ab.trace` 和 `metal-content-root-ab.trace`。[分段统计与口径](../../dev-docs/validation/2026-12-11-pc-hybrid-present-av-prototype/mac-window-presentation.json) · [全部计量原帧](../../dev-docs/validation/2026-12-11-pc-hybrid-present-av-prototype/mac-window-presentation-frames.jsonl)
 
 ## 本机操作
 

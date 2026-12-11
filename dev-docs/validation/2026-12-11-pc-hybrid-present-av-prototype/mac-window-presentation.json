@@ -1,0 +1,1454 @@
+{
+  "sourceCommit": "e8d2789c",
+  "device": "M2 Pro，内置屏，macOS 27.2.1",
+  "units": "ms。P95 为最近秩，各段独立取分位数。原帧可用以 60 FPS 夹具实际调用解码后供帧入口的时刻计。",
+  "scope": "同一进程的可见、无交互、带标题窗口。静态 148×42 pt Web 控件，固定 2560×1440 NV12 IOSurface、两个提交名额、三个 drawable。计量包括系统换帧或 Metal 实际回执。网络、解码、物理像素发光与声画同步需要另行测量。",
+  "traceMethod": "应用提交 signpost 对齐主机时钟。使用应用命令 ID 与输出 IOSurface、呈现请求、系统显示记录中的 Metal 帧号与源面、唯一读源面写目标面的 WindowServer 命令、目标显示面的 swap ID 与内屏 VSYNC 配对。合成前等待同时包含系统调度和准备工作。WindowServer GPU 一栏涵盖整条合成命令的首末执行区间。按原帧回执计算总延迟，只有完整匹配的合成帧进入三段分解。",
+  "frames": "mac-window-presentation-frames.jsonl",
+  "overlayVisibility": {
+    "recording": {
+      "start": "2026-12-11T15:27:01.820+08:00",
+      "duration": "15.311697",
+      "instruments": "27.2 (27B52)",
+      "template": "Metal System Trace",
+      "fileRelativeToMainCheckout": "target/macos-hybrid-prototype/2026-12-11/metal-system-trace/wk-overlay-ab.trace",
+      "instrumentsAdded": [
+        "Core Animation Server",
+        "Points of Interest"
+      ]
+    },
+    "sourceCommit": "e8d2789c",
+    "method": {
+      "trials": [
+        "A1",
+        "B1",
+        "A2",
+        "B2",
+        "A3"
+      ],
+      "hudLogicalPoints": [
+        148,
+        42
+      ],
+      "warmupFramesPerBlock": 30,
+      "scoredFramesPerBlock": 120,
+      "continuousSourceFps": 60,
+      "maxHz": 120,
+      "drawables": 3,
+      "maxFramesInFlight": 2,
+      "displaySync": true,
+      "targetLeadMs": 0,
+      "endVisible": 1,
+      "A": "融合窗口显示静态 Web 控件。",
+      "B": "仍挂载同一 WKWebView，只隐藏该视图。"
+    },
+    "clock": {
+      "signpostAnchors": 600,
+      "offsetMethod": "median of bracket midpoints",
+      "signedIntersectionWidthNs": -0.03,
+      "maxOutsideBracketNs": 249.296
+    },
+    "trials": [
+      {
+        "configuration": {
+          "screen": 1,
+          "webAttached": 1,
+          "visible": 1,
+          "drawable": [
+            2560,
+            1440
+          ],
+          "webHidden": false,
+          "trial": "A1",
+          "metalAttached": 1
+        },
+        "scored": 120,
+        "confirmed": 120,
+        "distinctInputs": 120,
+        "displayMatched": 118,
+        "compositionMatched": 118,
+        "targetDirect": 0,
+        "directFlags": 0,
+        "unpairedReasons": {
+          "no matching displayed frame and surface at the receipt time": 1,
+          "app command lacks a depth-zero active GPU interval": 1
+        },
+        "detachmentReasons": {
+          "display rejected": 117,
+          "": 1
+        },
+        "vsyncInterval": {
+          "p50": 8.3333,
+          "p95": 8.3333,
+          "n": 237
+        },
+        "sourceAndAppMs": {
+          "readyToPresent": {
+            "p50": 27.8792,
+            "p95": 30.011,
+            "n": 120
+          },
+          "gpuEndToPresent": {
+            "p50": 23.0561,
+            "p95": 24.4405,
+            "n": 120
+          },
+          "sourceScheduleLateness": {
+            "p50": 2.9866,
+            "p95": 3.8718,
+            "n": 120
+          },
+          "gpuWork": {
+            "p50": 2.5934,
+            "p95": 4.5546,
+            "n": 120
+          }
+        },
+        "composedMs": {
+          "preComposition": {
+            "p50": 10.0854,
+            "p95": 11.689,
+            "n": 118
+          },
+          "windowServerGpu": {
+            "p50": 5.4463,
+            "p95": 6.5915,
+            "n": 118
+          },
+          "postComposition": {
+            "p50": 7.6518,
+            "p95": 8.8133,
+            "n": 118
+          },
+          "gpuEndToSwap": {
+            "p50": 23.0559,
+            "p95": 24.4498,
+            "n": 118
+          },
+          "queueToSwap": {
+            "p50": 12.6065,
+            "p95": 13.7524,
+            "n": 118
+          },
+          "systemDesiredToSwap": {
+            "p50": 1.0208,
+            "p95": 1.0209,
+            "n": 118
+          },
+          "readyToSwap": {
+            "p50": 27.879,
+            "p95": 30.2349,
+            "n": 118
+          }
+        }
+      },
+      {
+        "configuration": {
+          "screen": 1,
+          "webAttached": 1,
+          "visible": 1,
+          "drawable": [
+            2560,
+            1440
+          ],
+          "webHidden": true,
+          "trial": "B1",
+          "metalAttached": 1
+        },
+        "scored": 120,
+        "confirmed": 120,
+        "distinctInputs": 120,
+        "displayMatched": 117,
+        "compositionMatched": 117,
+        "targetDirect": 0,
+        "directFlags": 0,
+        "unpairedReasons": {
+          "app command lacks a depth-zero active GPU interval": 2,
+          "no matching displayed frame and surface at the receipt time": 1
+        },
+        "detachmentReasons": {
+          "display rejected": 116,
+          "": 1
+        },
+        "vsyncInterval": {
+          "p50": 8.3332,
+          "p95": 8.3333,
+          "n": 238
+        },
+        "sourceAndAppMs": {
+          "readyToPresent": {
+            "p50": 21.8296,
+            "p95": 30.2516,
+            "n": 120
+          },
+          "gpuEndToPresent": {
+            "p50": 17.9744,
+            "p95": 24.2337,
+            "n": 120
+          },
+          "sourceScheduleLateness": {
+            "p50": 2.9608,
+            "p95": 4.028,
+            "n": 120
+          },
+          "gpuWork": {
+            "p50": 2.0483,
+            "p95": 4.215,
+            "n": 120
+          }
+        },
+        "composedMs": {
+          "preComposition": {
+            "p50": 4.1935,
+            "p95": 11.7382,
+            "n": 117
+          },
+          "windowServerGpu": {
+            "p50": 4.8613,
+            "p95": 6.3922,
+            "n": 117
+          },
+          "postComposition": {
+            "p50": 8.8625,
+            "p95": 10.3372,
+            "n": 117
+          },
+          "gpuEndToSwap": {
+            "p50": 18.0619,
+            "p95": 24.2368,
+            "n": 117
+          },
+          "queueToSwap": {
+            "p50": 13.2088,
+            "p95": 13.583,
+            "n": 117
+          },
+          "systemDesiredToSwap": {
+            "p50": 1.0208,
+            "p95": 1.0209,
+            "n": 117
+          },
+          "readyToSwap": {
+            "p50": 21.848,
+            "p95": 30.2711,
+            "n": 117
+          }
+        }
+      },
+      {
+        "configuration": {
+          "screen": 1,
+          "webAttached": 1,
+          "visible": 1,
+          "drawable": [
+            2560,
+            1440
+          ],
+          "webHidden": false,
+          "trial": "A2",
+          "metalAttached": 1
+        },
+        "scored": 120,
+        "confirmed": 120,
+        "distinctInputs": 120,
+        "displayMatched": 119,
+        "compositionMatched": 119,
+        "targetDirect": 0,
+        "directFlags": 0,
+        "unpairedReasons": {
+          "app command lacks a depth-zero active GPU interval": 1
+        },
+        "detachmentReasons": {
+          "display rejected": 119
+        },
+        "vsyncInterval": {
+          "p50": 8.3332,
+          "p95": 8.3333,
+          "n": 238
+        },
+        "sourceAndAppMs": {
+          "readyToPresent": {
+            "p50": 27.8674,
+            "p95": 29.7665,
+            "n": 120
+          },
+          "gpuEndToPresent": {
+            "p50": 23.1546,
+            "p95": 24.267,
+            "n": 120
+          },
+          "sourceScheduleLateness": {
+            "p50": 2.9392,
+            "p95": 3.8062,
+            "n": 120
+          },
+          "gpuWork": {
+            "p50": 2.3977,
+            "p95": 4.9685,
+            "n": 120
+          }
+        },
+        "composedMs": {
+          "preComposition": {
+            "p50": 9.921,
+            "p95": 11.3013,
+            "n": 119
+          },
+          "windowServerGpu": {
+            "p50": 5.4367,
+            "p95": 6.628,
+            "n": 119
+          },
+          "postComposition": {
+            "p50": 7.6792,
+            "p95": 9.0173,
+            "n": 119
+          },
+          "gpuEndToSwap": {
+            "p50": 23.1465,
+            "p95": 24.284,
+            "n": 119
+          },
+          "queueToSwap": {
+            "p50": 12.6529,
+            "p95": 13.8362,
+            "n": 119
+          },
+          "systemDesiredToSwap": {
+            "p50": 1.0208,
+            "p95": 1.0209,
+            "n": 119
+          },
+          "readyToSwap": {
+            "p50": 27.8216,
+            "p95": 29.7718,
+            "n": 119
+          }
+        }
+      },
+      {
+        "configuration": {
+          "screen": 1,
+          "webAttached": 1,
+          "visible": 1,
+          "drawable": [
+            2560,
+            1440
+          ],
+          "webHidden": true,
+          "trial": "B2",
+          "metalAttached": 1
+        },
+        "scored": 120,
+        "confirmed": 120,
+        "distinctInputs": 120,
+        "displayMatched": 120,
+        "compositionMatched": 120,
+        "targetDirect": 0,
+        "directFlags": 0,
+        "unpairedReasons": {},
+        "detachmentReasons": {
+          "display rejected": 119,
+          "": 1
+        },
+        "vsyncInterval": {
+          "p50": 8.3332,
+          "p95": 8.3333,
+          "n": 238
+        },
+        "sourceAndAppMs": {
+          "readyToPresent": {
+            "p50": 27.6875,
+            "p95": 30.2319,
+            "n": 120
+          },
+          "gpuEndToPresent": {
+            "p50": 22.5579,
+            "p95": 24.2807,
+            "n": 120
+          },
+          "sourceScheduleLateness": {
+            "p50": 3.325,
+            "p95": 3.9173,
+            "n": 120
+          },
+          "gpuWork": {
+            "p50": 2.9465,
+            "p95": 5.205,
+            "n": 120
+          }
+        },
+        "composedMs": {
+          "preComposition": {
+            "p50": 9.4431,
+            "p95": 11.652,
+            "n": 120
+          },
+          "windowServerGpu": {
+            "p50": 5.2781,
+            "p95": 6.8003,
+            "n": 120
+          },
+          "postComposition": {
+            "p50": 7.9669,
+            "p95": 9.7378,
+            "n": 120
+          },
+          "gpuEndToSwap": {
+            "p50": 22.5576,
+            "p95": 24.2805,
+            "n": 120
+          },
+          "queueToSwap": {
+            "p50": 13.15,
+            "p95": 13.814,
+            "n": 120
+          },
+          "systemDesiredToSwap": {
+            "p50": 1.0208,
+            "p95": 1.0209,
+            "n": 120
+          },
+          "readyToSwap": {
+            "p50": 27.6873,
+            "p95": 30.2316,
+            "n": 120
+          }
+        }
+      },
+      {
+        "configuration": {
+          "screen": 1,
+          "webAttached": 1,
+          "visible": 1,
+          "drawable": [
+            2560,
+            1440
+          ],
+          "webHidden": false,
+          "trial": "A3",
+          "metalAttached": 1
+        },
+        "scored": 120,
+        "confirmed": 120,
+        "distinctInputs": 120,
+        "displayMatched": 119,
+        "compositionMatched": 119,
+        "targetDirect": 0,
+        "directFlags": 0,
+        "unpairedReasons": {
+          "no matching displayed frame and surface at the receipt time": 1
+        },
+        "detachmentReasons": {
+          "display rejected": 117,
+          "": 2
+        },
+        "vsyncInterval": {
+          "p50": 8.3332,
+          "p95": 8.3333,
+          "n": 240
+        },
+        "sourceAndAppMs": {
+          "readyToPresent": {
+            "p50": 24.827,
+            "p95": 29.4483,
+            "n": 120
+          },
+          "gpuEndToPresent": {
+            "p50": 21.662,
+            "p95": 24.2553,
+            "n": 120
+          },
+          "sourceScheduleLateness": {
+            "p50": 2.8907,
+            "p95": 3.8228,
+            "n": 120
+          },
+          "gpuWork": {
+            "p50": 2.2337,
+            "p95": 4.5663,
+            "n": 120
+          }
+        },
+        "composedMs": {
+          "preComposition": {
+            "p50": 8.5872,
+            "p95": 11.1933,
+            "n": 119
+          },
+          "windowServerGpu": {
+            "p50": 5.2282,
+            "p95": 6.8498,
+            "n": 119
+          },
+          "postComposition": {
+            "p50": 8.3028,
+            "p95": 9.5108,
+            "n": 119
+          },
+          "gpuEndToSwap": {
+            "p50": 22.3618,
+            "p95": 24.292,
+            "n": 119
+          },
+          "queueToSwap": {
+            "p50": 12.959,
+            "p95": 13.6204,
+            "n": 119
+          },
+          "systemDesiredToSwap": {
+            "p50": 1.0208,
+            "p95": 1.0209,
+            "n": 119
+          },
+          "readyToSwap": {
+            "p50": 27.0021,
+            "p95": 29.735,
+            "n": 119
+          }
+        }
+      }
+    ],
+    "totals": {
+      "scored": 600,
+      "confirmed": 600,
+      "composited": 593,
+      "direct": 0,
+      "unpaired": 7,
+      "receiptVsMatchedSwapAbsMs": {
+        "n": 593,
+        "p50": 0.0003,
+        "p95": 0.0003
+      }
+    }
+  },
+  "metalContentRoot": {
+    "recording": {
+      "start": "2026-12-11T15:42:17.279+08:00",
+      "duration": "15.616067",
+      "instruments": "27.2 (27B52)",
+      "template": "Metal System Trace",
+      "fileRelativeToMainCheckout": "target/macos-hybrid-prototype/2026-12-11/metal-system-trace/metal-content-root-ab.trace",
+      "instrumentsAdded": [
+        "Core Animation Server",
+        "Points of Interest"
+      ]
+    },
+    "sourceCommit": "e8d2789c",
+    "method": {
+      "trials": [
+        "A1",
+        "B1",
+        "A2",
+        "B2",
+        "A3"
+      ],
+      "hudLogicalPoints": [
+        148,
+        42
+      ],
+      "guardAfterScoredPerBlock": 4,
+      "warmupFramesPerBlock": 30,
+      "scoredFramesPerBlock": 120,
+      "continuousSourceFps": 60,
+      "maxHz": 120,
+      "drawables": 3,
+      "maxFramesInFlight": 2,
+      "displaySync": true,
+      "targetLeadMs": 0,
+      "endVisible": 1,
+      "A": "窗口包含独立 Metal 内容层和可见 WKWebView。",
+      "B": "同一窗口使用原 Metal 视图直接作为 contentView。原 Web 视图所在层级整体脱离该窗口，Metal 视图没有子视图。"
+    },
+    "clock": {
+      "signpostAnchors": 600,
+      "offsetMethod": "intersection midpoint",
+      "signedIntersectionWidthNs": 40.948,
+      "maxOutsideBracketNs": 0.0
+    },
+    "trials": [
+      {
+        "configuration": {
+          "screen": 1,
+          "webAttached": 1,
+          "visible": 1,
+          "drawable": [
+            2560,
+            1440
+          ],
+          "metalContentRoot": 0,
+          "webHidden": false,
+          "trial": "A1",
+          "metalAttached": 1
+        },
+        "scored": 120,
+        "confirmed": 120,
+        "distinctInputs": 120,
+        "displayMatched": 119,
+        "compositionMatched": 119,
+        "targetDirect": 0,
+        "directFlags": 0,
+        "unpairedReasons": {
+          "app command lacks a depth-zero active GPU interval": 1
+        },
+        "detachmentReasons": {
+          "display rejected": 118,
+          "": 1
+        },
+        "vsyncInterval": {
+          "p50": 8.3333,
+          "p95": 16.6665,
+          "n": 196
+        },
+        "sourceAndAppMs": {
+          "readyToPresent": {
+            "p50": 22.7398,
+            "p95": 25.2134,
+            "n": 120
+          },
+          "gpuEndToPresent": {
+            "p50": 21.0111,
+            "p95": 23.3693,
+            "n": 120
+          },
+          "sourceScheduleLateness": {
+            "p50": 3.3286,
+            "p95": 3.7712,
+            "n": 120
+          },
+          "gpuWork": {
+            "p50": 0.6144,
+            "p95": 1.0264,
+            "n": 120
+          }
+        },
+        "composedMs": {
+          "preComposition": {
+            "p50": 7.5364,
+            "p95": 12.3357,
+            "n": 119
+          },
+          "windowServerGpu": {
+            "p50": 0.9043,
+            "p95": 1.4825,
+            "n": 119
+          },
+          "postComposition": {
+            "p50": 12.5308,
+            "p95": 14.0054,
+            "n": 119
+          },
+          "gpuEndToSwap": {
+            "p50": 21.0199,
+            "p95": 23.3988,
+            "n": 119
+          },
+          "queueToSwap": {
+            "p50": 13.48,
+            "p95": 14.9045,
+            "n": 119
+          },
+          "systemDesiredToSwap": {
+            "p50": 1.0208,
+            "p95": 1.021,
+            "n": 119
+          },
+          "readyToSwap": {
+            "p50": 22.7395,
+            "p95": 25.4228,
+            "n": 119
+          }
+        }
+      },
+      {
+        "configuration": {
+          "screen": 1,
+          "webAttached": 0,
+          "visible": 1,
+          "drawable": [
+            2560,
+            1440
+          ],
+          "metalContentRoot": 1,
+          "webHidden": true,
+          "trial": "B1",
+          "metalAttached": 1
+        },
+        "scored": 120,
+        "confirmed": 120,
+        "distinctInputs": 120,
+        "displayMatched": 116,
+        "compositionMatched": 116,
+        "targetDirect": 0,
+        "directFlags": 0,
+        "unpairedReasons": {
+          "no matching displayed frame and surface at the receipt time": 4
+        },
+        "detachmentReasons": {
+          "display rejected": 115,
+          "": 1
+        },
+        "vsyncInterval": {
+          "p50": 8.3332,
+          "p95": 16.6665,
+          "n": 191
+        },
+        "sourceAndAppMs": {
+          "readyToPresent": {
+            "p50": 22.7334,
+            "p95": 25.85,
+            "n": 120
+          },
+          "gpuEndToPresent": {
+            "p50": 21.1859,
+            "p95": 24.4593,
+            "n": 120
+          },
+          "sourceScheduleLateness": {
+            "p50": 3.299,
+            "p95": 3.8675,
+            "n": 120
+          },
+          "gpuWork": {
+            "p50": 0.6131,
+            "p95": 1.1904,
+            "n": 120
+          }
+        },
+        "composedMs": {
+          "preComposition": {
+            "p50": 8.4557,
+            "p95": 15.22,
+            "n": 116
+          },
+          "windowServerGpu": {
+            "p50": 0.6759,
+            "p95": 1.3503,
+            "n": 116
+          },
+          "postComposition": {
+            "p50": 12.2287,
+            "p95": 14.3531,
+            "n": 116
+          },
+          "gpuEndToSwap": {
+            "p50": 21.1788,
+            "p95": 29.0589,
+            "n": 116
+          },
+          "queueToSwap": {
+            "p50": 12.9779,
+            "p95": 14.8517,
+            "n": 116
+          },
+          "systemDesiredToSwap": {
+            "p50": 1.0208,
+            "p95": 1.0212,
+            "n": 116
+          },
+          "readyToSwap": {
+            "p50": 22.7262,
+            "p95": 30.5795,
+            "n": 116
+          }
+        }
+      },
+      {
+        "configuration": {
+          "screen": 1,
+          "webAttached": 1,
+          "visible": 1,
+          "drawable": [
+            2560,
+            1440
+          ],
+          "metalContentRoot": 0,
+          "webHidden": false,
+          "trial": "A2",
+          "metalAttached": 1
+        },
+        "scored": 120,
+        "confirmed": 120,
+        "distinctInputs": 120,
+        "displayMatched": 120,
+        "compositionMatched": 120,
+        "targetDirect": 0,
+        "directFlags": 0,
+        "unpairedReasons": {},
+        "detachmentReasons": {
+          "display rejected": 117,
+          "": 3
+        },
+        "vsyncInterval": {
+          "p50": 8.3332,
+          "p95": 16.6665,
+          "n": 187
+        },
+        "sourceAndAppMs": {
+          "readyToPresent": {
+            "p50": 22.8651,
+            "p95": 30.9884,
+            "n": 120
+          },
+          "gpuEndToPresent": {
+            "p50": 21.167,
+            "p95": 29.2631,
+            "n": 120
+          },
+          "sourceScheduleLateness": {
+            "p50": 3.2254,
+            "p95": 3.8989,
+            "n": 120
+          },
+          "gpuWork": {
+            "p50": 0.613,
+            "p95": 1.2185,
+            "n": 120
+          }
+        },
+        "composedMs": {
+          "preComposition": {
+            "p50": 8.2599,
+            "p95": 15.1975,
+            "n": 120
+          },
+          "windowServerGpu": {
+            "p50": 0.7959,
+            "p95": 1.507,
+            "n": 120
+          },
+          "postComposition": {
+            "p50": 12.4103,
+            "p95": 13.964,
+            "n": 120
+          },
+          "gpuEndToSwap": {
+            "p50": 21.1669,
+            "p95": 29.2631,
+            "n": 120
+          },
+          "queueToSwap": {
+            "p50": 13.1042,
+            "p95": 14.7505,
+            "n": 120
+          },
+          "systemDesiredToSwap": {
+            "p50": 1.0208,
+            "p95": 1.021,
+            "n": 120
+          },
+          "readyToSwap": {
+            "p50": 22.8651,
+            "p95": 30.9884,
+            "n": 120
+          }
+        }
+      },
+      {
+        "configuration": {
+          "screen": 1,
+          "webAttached": 0,
+          "visible": 1,
+          "drawable": [
+            2560,
+            1440
+          ],
+          "metalContentRoot": 1,
+          "webHidden": true,
+          "trial": "B2",
+          "metalAttached": 1
+        },
+        "scored": 120,
+        "confirmed": 120,
+        "distinctInputs": 120,
+        "displayMatched": 119,
+        "compositionMatched": 119,
+        "targetDirect": 0,
+        "directFlags": 0,
+        "unpairedReasons": {
+          "no matching displayed frame and surface at the receipt time": 1
+        },
+        "detachmentReasons": {
+          "display rejected": 106,
+          "": 13
+        },
+        "vsyncInterval": {
+          "p50": 8.3332,
+          "p95": 16.6665,
+          "n": 188
+        },
+        "sourceAndAppMs": {
+          "readyToPresent": {
+            "p50": 20.8028,
+            "p95": 27.4327,
+            "n": 120
+          },
+          "gpuEndToPresent": {
+            "p50": 18.8617,
+            "p95": 25.1097,
+            "n": 120
+          },
+          "sourceScheduleLateness": {
+            "p50": 2.0005,
+            "p95": 3.8556,
+            "n": 120
+          },
+          "gpuWork": {
+            "p50": 0.6022,
+            "p95": 1.0835,
+            "n": 120
+          }
+        },
+        "composedMs": {
+          "preComposition": {
+            "p50": 6.0389,
+            "p95": 13.9382,
+            "n": 119
+          },
+          "windowServerGpu": {
+            "p50": 0.6713,
+            "p95": 2.9563,
+            "n": 119
+          },
+          "postComposition": {
+            "p50": 12.6472,
+            "p95": 14.4966,
+            "n": 119
+          },
+          "gpuEndToSwap": {
+            "p50": 18.8902,
+            "p95": 25.1444,
+            "n": 119
+          },
+          "queueToSwap": {
+            "p50": 13.4782,
+            "p95": 14.9919,
+            "n": 119
+          },
+          "systemDesiredToSwap": {
+            "p50": 1.0208,
+            "p95": 1.021,
+            "n": 119
+          },
+          "readyToSwap": {
+            "p50": 20.8205,
+            "p95": 27.5989,
+            "n": 119
+          }
+        }
+      },
+      {
+        "configuration": {
+          "screen": 1,
+          "webAttached": 1,
+          "visible": 1,
+          "drawable": [
+            2560,
+            1440
+          ],
+          "metalContentRoot": 0,
+          "webHidden": false,
+          "trial": "A3",
+          "metalAttached": 1
+        },
+        "scored": 120,
+        "confirmed": 120,
+        "distinctInputs": 120,
+        "displayMatched": 120,
+        "compositionMatched": 120,
+        "targetDirect": 0,
+        "directFlags": 0,
+        "unpairedReasons": {},
+        "detachmentReasons": {
+          "display rejected": 110,
+          "": 10
+        },
+        "vsyncInterval": {
+          "p50": 8.3333,
+          "p95": 16.6665,
+          "n": 179
+        },
+        "sourceAndAppMs": {
+          "readyToPresent": {
+            "p50": 20.5825,
+            "p95": 27.5175,
+            "n": 120
+          },
+          "gpuEndToPresent": {
+            "p50": 18.2991,
+            "p95": 25.0423,
+            "n": 120
+          },
+          "sourceScheduleLateness": {
+            "p50": 2.0023,
+            "p95": 3.6793,
+            "n": 120
+          },
+          "gpuWork": {
+            "p50": 0.5947,
+            "p95": 1.0597,
+            "n": 120
+          }
+        },
+        "composedMs": {
+          "preComposition": {
+            "p50": 5.2563,
+            "p95": 12.0378,
+            "n": 120
+          },
+          "windowServerGpu": {
+            "p50": 2.9553,
+            "p95": 3.2161,
+            "n": 120
+          },
+          "postComposition": {
+            "p50": 10.8837,
+            "p95": 11.7097,
+            "n": 120
+          },
+          "gpuEndToSwap": {
+            "p50": 18.299,
+            "p95": 25.0423,
+            "n": 120
+          },
+          "queueToSwap": {
+            "p50": 13.1795,
+            "p95": 14.2459,
+            "n": 120
+          },
+          "systemDesiredToSwap": {
+            "p50": 1.0208,
+            "p95": 1.021,
+            "n": 120
+          },
+          "readyToSwap": {
+            "p50": 20.5825,
+            "p95": 27.5175,
+            "n": 120
+          }
+        }
+      }
+    ],
+    "totals": {
+      "scored": 600,
+      "confirmed": 600,
+      "composited": 594,
+      "direct": 0,
+      "unpaired": 6,
+      "receiptVsMatchedSwapAbsMs": {
+        "n": 594,
+        "p50": 0.0,
+        "p95": 0.0003
+      }
+    }
+  },
+  "displayLink": {
+    "endTime": "2026-12-11T15:35:58+08:00",
+    "method": {
+      "A": "最新候选在空闲名额上立即提交。",
+      "B": "CAMetalDisplayLink 略过无候选或两个名额都在途的回调，用 update.drawable 在相同渲染队列提交最新候选。preferredFrameLatency=1，帧率偏好范围 60–120 Hz、偏好 120 Hz。两组均调用 presentDrawable，请求立即呈现。",
+      "target": "linkTarget 单位为 ms，对应 update.targetPresentationTimestamp，作为测点记录。",
+      "timingSource": "原帧实供时刻、MTLCommandBuffer.GPUEndTime、MTLDrawable.presentedTime。单独运行，此次呈现策略对照只有应用侧与 Metal 回执。",
+      "source": "60 fps，固定大小 2560×1440，静态 Web 控件一直可见，每段跳过 30 帧并计量 120 帧。",
+      "frameAssignment": "以原帧供给所属段计数。linkTarget 为零的段末跨界帧单列。",
+      "unsubmitted": "offeredWithoutSubmit 表示已供给且未提交的原帧。在途满时保留一个最新候选，后到原帧可覆盖候选。"
+    },
+    "endVisible": 1,
+    "displaySync": true,
+    "drawables": 3,
+    "maxFramesInFlight": 2,
+    "trials": [
+      {
+        "configuration": {
+          "screen": 1,
+          "latencyPreferenceReadback": 0,
+          "displayDriven": false,
+          "webAttached": 1,
+          "preferredFps": 0,
+          "visible": 1,
+          "drawable": [
+            2560,
+            1440
+          ],
+          "webHidden": false,
+          "trial": "A1",
+          "metalAttached": 1
+        },
+        "scored": 120,
+        "offered": 120,
+        "submitted": 120,
+        "confirmed": 84,
+        "zeroPresentedTime": 36,
+        "otherError": 0,
+        "offeredWithoutSubmit": 0,
+        "submittedWithoutCallback": 0,
+        "validWithLinkTarget": 0,
+        "edgePresentedInImmediateMode": [],
+        "wallMsBetweenFirstAndLastOfferMarks": 1984.2475,
+        "processCpuOneCorePercent": 12.28,
+        "displayLinkUpdates": 0,
+        "updatesPerSecond": 0.0,
+        "confirmedFpsBetweenFirstAndLastPresentation": 41.67,
+        "appMs": {
+          "readyToPresent": {
+            "n": 84,
+            "p50": 21.5827,
+            "p95": 28.9619
+          },
+          "submitToPresent": {
+            "n": 84,
+            "p50": 20.8395,
+            "p95": 28.245
+          },
+          "gpuEndToPresent": {
+            "n": 84,
+            "p50": 18.5688,
+            "p95": 24.0424
+          },
+          "readyToSubmit": {
+            "n": 84,
+            "p50": 0.8296,
+            "p95": 2.1591
+          },
+          "gpuWork": {
+            "n": 84,
+            "p50": 0.7914,
+            "p95": 3.62
+          },
+          "interval": {
+            "n": 83,
+            "p50": 16.6665,
+            "p95": 24.9997
+          }
+        },
+        "displayLinkFramesOnlyMs": {
+          "submitToTarget": null,
+          "targetToPresent": null,
+          "readyToPresent": null,
+          "gpuEndToPresent": null
+        },
+        "confirmedWithin1msOfLinkTarget": 0
+      },
+      {
+        "configuration": {
+          "screen": 1,
+          "latencyPreferenceReadback": 1,
+          "displayDriven": true,
+          "webAttached": 1,
+          "preferredFps": 120,
+          "visible": 1,
+          "drawable": [
+            2560,
+            1440
+          ],
+          "webHidden": false,
+          "trial": "B1",
+          "metalAttached": 1
+        },
+        "scored": 120,
+        "offered": 120,
+        "submitted": 81,
+        "confirmed": 81,
+        "zeroPresentedTime": 0,
+        "otherError": 0,
+        "offeredWithoutSubmit": 39,
+        "submittedWithoutCallback": 0,
+        "validWithLinkTarget": 80,
+        "edgePresentedInImmediateMode": [
+          300
+        ],
+        "wallMsBetweenFirstAndLastOfferMarks": 1984.0275,
+        "processCpuOneCorePercent": 10.23,
+        "displayLinkUpdates": 238,
+        "updatesPerSecond": 119.96,
+        "confirmedFpsBetweenFirstAndLastPresentation": 40.51,
+        "appMs": {
+          "readyToPresent": {
+            "n": 81,
+            "p50": 46.6255,
+            "p95": 55.4757
+          },
+          "submitToPresent": {
+            "n": 81,
+            "p50": 41.0198,
+            "p95": 41.3371
+          },
+          "gpuEndToPresent": {
+            "n": 81,
+            "p50": 39.808,
+            "p95": 40.5262
+          },
+          "readyToSubmit": {
+            "n": 81,
+            "p50": 5.6999,
+            "p95": 14.816
+          },
+          "gpuWork": {
+            "n": 81,
+            "p50": 0.5932,
+            "p95": 2.4979
+          },
+          "interval": {
+            "n": 80,
+            "p50": 24.9997,
+            "p95": 33.333
+          }
+        },
+        "displayLinkFramesOnlyMs": {
+          "submitToTarget": {
+            "n": 80,
+            "p50": 41.0304,
+            "p95": 41.3438
+          },
+          "targetToPresent": {
+            "n": 80,
+            "p50": -0.0185,
+            "p95": -0.008
+          },
+          "readyToPresent": {
+            "n": 80,
+            "p50": 46.6365,
+            "p95": 55.4757
+          },
+          "gpuEndToPresent": {
+            "n": 80,
+            "p50": 39.8089,
+            "p95": 40.5262
+          }
+        },
+        "confirmedWithin1msOfLinkTarget": 80
+      },
+      {
+        "configuration": {
+          "screen": 1,
+          "latencyPreferenceReadback": 0,
+          "displayDriven": false,
+          "webAttached": 1,
+          "preferredFps": 0,
+          "visible": 1,
+          "drawable": [
+            2560,
+            1440
+          ],
+          "webHidden": false,
+          "trial": "A2",
+          "metalAttached": 1
+        },
+        "scored": 120,
+        "offered": 120,
+        "submitted": 120,
+        "confirmed": 120,
+        "zeroPresentedTime": 0,
+        "otherError": 0,
+        "offeredWithoutSubmit": 0,
+        "submittedWithoutCallback": 0,
+        "validWithLinkTarget": 0,
+        "edgePresentedInImmediateMode": [],
+        "wallMsBetweenFirstAndLastOfferMarks": 1982.2325,
+        "processCpuOneCorePercent": 14.36,
+        "displayLinkUpdates": 0,
+        "updatesPerSecond": 0.0,
+        "confirmedFpsBetweenFirstAndLastPresentation": 60.0,
+        "appMs": {
+          "readyToPresent": {
+            "n": 120,
+            "p50": 21.0776,
+            "p95": 24.0941
+          },
+          "submitToPresent": {
+            "n": 120,
+            "p50": 20.3776,
+            "p95": 23.5445
+          },
+          "gpuEndToPresent": {
+            "n": 120,
+            "p50": 18.6199,
+            "p95": 20.775
+          },
+          "readyToSubmit": {
+            "n": 120,
+            "p50": 0.887,
+            "p95": 2.2516
+          },
+          "gpuWork": {
+            "n": 120,
+            "p50": 0.5932,
+            "p95": 3.1823
+          },
+          "interval": {
+            "n": 119,
+            "p50": 16.6665,
+            "p95": 24.9997
+          }
+        },
+        "displayLinkFramesOnlyMs": {
+          "submitToTarget": null,
+          "targetToPresent": null,
+          "readyToPresent": null,
+          "gpuEndToPresent": null
+        },
+        "confirmedWithin1msOfLinkTarget": 0
+      },
+      {
+        "configuration": {
+          "screen": 1,
+          "latencyPreferenceReadback": 1,
+          "displayDriven": true,
+          "webAttached": 1,
+          "preferredFps": 120,
+          "visible": 1,
+          "drawable": [
+            2560,
+            1440
+          ],
+          "webHidden": false,
+          "trial": "B2",
+          "metalAttached": 1
+        },
+        "scored": 120,
+        "offered": 120,
+        "submitted": 80,
+        "confirmed": 80,
+        "zeroPresentedTime": 0,
+        "otherError": 0,
+        "offeredWithoutSubmit": 40,
+        "submittedWithoutCallback": 0,
+        "validWithLinkTarget": 79,
+        "edgePresentedInImmediateMode": [
+          600
+        ],
+        "wallMsBetweenFirstAndLastOfferMarks": 1984.0432,
+        "processCpuOneCorePercent": 11.09,
+        "displayLinkUpdates": 238,
+        "updatesPerSecond": 119.96,
+        "confirmedFpsBetweenFirstAndLastPresentation": 40.0,
+        "appMs": {
+          "readyToPresent": {
+            "n": 80,
+            "p50": 47.8864,
+            "p95": 56.8946
+          },
+          "submitToPresent": {
+            "n": 80,
+            "p50": 40.8711,
+            "p95": 41.303
+          },
+          "gpuEndToPresent": {
+            "n": 80,
+            "p50": 39.4485,
+            "p95": 40.4712
+          },
+          "readyToSubmit": {
+            "n": 80,
+            "p50": 7.2685,
+            "p95": 16.1491
+          },
+          "gpuWork": {
+            "n": 80,
+            "p50": 0.5945,
+            "p95": 3.541
+          },
+          "interval": {
+            "n": 79,
+            "p50": 24.9997,
+            "p95": 33.3331
+          }
+        },
+        "displayLinkFramesOnlyMs": {
+          "submitToTarget": {
+            "n": 79,
+            "p50": 40.8886,
+            "p95": 41.3137
+          },
+          "targetToPresent": {
+            "n": 79,
+            "p50": -0.0182,
+            "p95": -0.007
+          },
+          "readyToPresent": {
+            "n": 79,
+            "p50": 47.8886,
+            "p95": 56.905
+          },
+          "gpuEndToPresent": {
+            "n": 79,
+            "p50": 39.4583,
+            "p95": 40.5395
+          }
+        },
+        "confirmedWithin1msOfLinkTarget": 77
+      },
+      {
+        "configuration": {
+          "screen": 1,
+          "latencyPreferenceReadback": 0,
+          "displayDriven": false,
+          "webAttached": 1,
+          "preferredFps": 0,
+          "visible": 1,
+          "drawable": [
+            2560,
+            1440
+          ],
+          "webHidden": false,
+          "trial": "A3",
+          "metalAttached": 1
+        },
+        "scored": 120,
+        "offered": 120,
+        "submitted": 120,
+        "confirmed": 120,
+        "zeroPresentedTime": 0,
+        "otherError": 0,
+        "offeredWithoutSubmit": 0,
+        "submittedWithoutCallback": 0,
+        "validWithLinkTarget": 0,
+        "edgePresentedInImmediateMode": [],
+        "wallMsBetweenFirstAndLastOfferMarks": 1982.9035,
+        "processCpuOneCorePercent": 13.44,
+        "displayLinkUpdates": 0,
+        "updatesPerSecond": 0.0,
+        "confirmedFpsBetweenFirstAndLastPresentation": 60.0,
+        "appMs": {
+          "readyToPresent": {
+            "n": 120,
+            "p50": 21.2527,
+            "p95": 29.1641
+          },
+          "submitToPresent": {
+            "n": 120,
+            "p50": 20.5347,
+            "p95": 28.4948
+          },
+          "gpuEndToPresent": {
+            "n": 120,
+            "p50": 18.8121,
+            "p95": 24.027
+          },
+          "readyToSubmit": {
+            "n": 120,
+            "p50": 0.8876,
+            "p95": 3.3733
+          },
+          "gpuWork": {
+            "n": 120,
+            "p50": 0.4618,
+            "p95": 3.2915
+          },
+          "interval": {
+            "n": 119,
+            "p50": 16.6665,
+            "p95": 24.9997
+          }
+        },
+        "displayLinkFramesOnlyMs": {
+          "submitToTarget": null,
+          "targetToPresent": null,
+          "readyToPresent": null,
+          "gpuEndToPresent": null
+        },
+        "confirmedWithin1msOfLinkTarget": 0
+      }
+    ]
+  }
+}
