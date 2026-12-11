@@ -8,6 +8,7 @@
 
 | ID | Task | Status | Started On | Notes |
 | --- | --- | --- | --- | --- |
+| 2026-12-11-hybrid-dev-script-cross-platform | 修复 hybrid 开发脚本在 Windows 无法启动 | Done | 2026-12-11 | pnpm 在 Windows 经 cmd.exe 执行脚本，`VITE_*=1 tauri ...` 前缀被当成命令。新增 `scripts/run-with-env.mjs` 注入环境变量并直接调用本地 Tauri CLI，5 个 hybrid dev/build 脚本统一改走该启动器；不引入依赖。验证：`cargo check/build --features mac-hybrid` 通过；`pnpm dev:mac-hybrid` 已运行至 `xbxrc.exe`。 |
 | 2026-12-11-pc-hybrid-present-av-prototype | macOS 首帧原生独占、上屏节奏与声画验证 | Validation Pending | 2026-12-11 | xHome 旧版确认 1,731 次候选替换，修正版 1440p60 可见窗口呈现 150/150 帧。融合、隐藏 Web 及纯 Metal 内容对照中完整匹配的 1,187 帧均经系统合成。显示时钟两段仅呈现约 40 FPS。xHome 帧率、实际按键与同源光声对照待验。[RFC](rfcs/2026-12-11-pc-hybrid-present-av-prototype.md) · [实施报告](reports/2026-12-11-pc-hybrid-present-av-prototype.md)。 |
 | 2026-12-11-ios-fusion-thumb-spacing | 调整融合触屏双侧间距、摇杆提示和系统键显隐 | Done | 2026-12-11 | 方向键与 ABXY 同宽，双侧内收。移除固定 L/R 与编辑拖点，保留跟手及 L3/R3 反馈。右上三键空闲 3 秒收起，首次点按唤回。7 项模拟器冒烟通过，含 63 组几何组合，临时构建已清理。[证据](../dev-docs/validation/2026-12-11-ios-fusion-thumb-spacing/README.md)。 |
 | 2026-12-11-ios-stream-controls-psrc | iOS 串流控制中心、原位子页与横屏编辑返回 | Done | 2026-12-11 | 快捷操作固定底排，子页共用渐变与关闭键，两类全屏编辑器沿用入口方向。16 项单元及 5 项交互测试通过。[报告](reports/2026-12-11-ios-stream-controls-psrc.md) · [证据](../dev-docs/validation/2026-12-11-ios-stream-controls-psrc/README.md)。 |
