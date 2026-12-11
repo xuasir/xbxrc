@@ -38,6 +38,25 @@ B 在 SDP 协商前接入视频接收器。第一张可解码的 H.264 IDR 直�
 
 使用修正版呈现代码进行整窗冒烟，锁屏时 150 个 drawable 均返回零呈现时间。解锁后窗口在计量开始和结束时均可见，2560×1440 实际确认 150/150 帧，60.01 FPS，提交至呈现 P95 为 32.60 ms。零时间回执、GPU 错误和回执顺序错误均为 0。修正版的 xHome 帧率与实际声画偏差待实机采集。
 
+## Metal System Trace 的逐帧对齐
+
+14:58 在 M2 Pro 内置屏上，以 Instruments 27.2 的 Metal System Trace、Core Animation Server 和 Points of Interest 录制一次可见窗口。采用 `f43d4ae4` 的呈现器，夹具额外标记帧号、GPU 命令、drawable 和 IOSurface。输入为 1440p60 的共享 NV12，保留透明 WKWebView、三个 drawable 和两帧在途，逐帧请求立即呈现。预热 48 帧后的 150 帧全部收到有效回执，呈现 60.00 FPS。应用 GPU 完成至 Metal 呈现的 P50 为 18.94 ms，P95 为 25.06 ms。上次同类试次的 P95 为 21.06 ms。
+
+在 146 帧上，应用命令写入的 IOSurface、系统显示记录中的应用帧号、WindowServer 合成命令的输入和输出、输出面的 swap ID 和内屏 VSYNC 能逐项对应。146 帧的 `direct-to-display` 均为 No，Metal 呈现时刻和对应系统换帧时刻相差最多 0.00057 ms。第 82、83 帧在回执时刻缺少显示面交换记录，第 84、85 帧的同刻显示记录标注了较早的原帧。分段统计采用已配对的 146 帧。
+
+| GPU 完成后的阶段 | 146 帧 P50 | 146 帧 P95 | 第 179 帧 |
+| --- | ---: | ---: | ---: |
+| 应用 GPU 完成至 WindowServer 合成命令开始在 GPU 执行 | 5.25 ms | 12.24 ms | 11.32 ms |
+| WindowServer 合成命令首个至末个 GPU 执行区间的跨度 | 1.18 ms | 2.44 ms | 0.84 ms |
+| 合成 GPU 完成至显示面实际换帧 | 12.46 ms | 14.06 ms | 12.90 ms |
+| 应用 GPU 完成至实际换帧 | 18.94 ms | 25.06 ms | 25.06 ms |
+
+第 179 帧恰好位于整组回执和已配对样本的总 P95，末列按同一帧连续分段。以应用 GPU 完成为零点，该 swap 的 generation 在 +9.57 ms，显示队列入队在 +11.28 ms，合成 GPU 执行从 +11.32 到 +12.15 ms。显示队列记录的目标时刻为 +24.04 ms，实际换帧在 +25.06 ms。+16.72 ms 时已经发生过一次刷新。显示队列等待与合成 GPU 执行有重叠。Core Animation Server 的 CPU 记录使用未指定的 swap ID，第一段保留了调度和 CPU 准备的合计耗时。
+
+![第 179 帧从应用 GPU 完成到显示换帧的时间线](../../dev-docs/validation/2026-12-11-pc-hybrid-present-av-prototype/metal-system-trace-timeline.png)
+
+原始录制保存在主检出目录的 `target/macos-hybrid-prototype/2026-12-11/metal-system-trace/1440p60-immediate.trace`。下一步可在同一窗口按显示时钟调整提交相位，用同一源帧从供给到实际换帧的耗时验证收益。[测量口径与统计](../../dev-docs/validation/2026-12-11-pc-hybrid-present-av-prototype/metal-system-trace.json) · [150 帧关联记录](../../dev-docs/validation/2026-12-11-pc-hybrid-present-av-prototype/metal-system-trace-frames.jsonl)
+
 ## 本机操作
 
 双击本地构建的 `xbxrc Native WIP.app`，进入 xHome。用约一分钟观察启动、游玩中打开和关闭菜单、手柄输入和声音，再退出串流。在诊断面板确认 `VideoToolbox / Metal`。开发运行从本实验工作树执行以下命令，`pnpm dev:mac-baseline` 可单独启动 A。

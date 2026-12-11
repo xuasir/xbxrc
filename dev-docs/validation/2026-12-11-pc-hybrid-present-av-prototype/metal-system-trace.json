@@ -1,0 +1,261 @@
+{
+  "date": "2026-12-11",
+  "sourceCommit": "f43d4ae4",
+  "configuration": {
+    "template": "Metal System Trace",
+    "addedInstruments": [
+      "Core Animation Server",
+      "Points of Interest"
+    ],
+    "targetLeadMs": 0,
+    "framesInFlight": 2,
+    "drawables": 3,
+    "sourceFps": 60,
+    "sourceSize": [
+      2560,
+      1440
+    ],
+    "visibleAtBothEnds": true,
+    "screenMaximumFps": 120,
+    "displayGranularityMs": 4.1666669999999995
+  },
+  "probe": {
+    "offered": 150,
+    "confirmed": 150,
+    "rateFps": 60.00233409042989,
+    "submitToPresentedP95Ms": 26.8892083466053,
+    "gpuEndToPresentedMs": {
+      "min": 16.220625,
+      "p50": 18.937708,
+      "p95": 25.058,
+      "max": 27.389417
+    }
+  },
+  "alignment": {
+    "anchorCount": 150,
+    "clockOffsetIntersectionWidthMs": 4.100799560546875e-05,
+    "matched": 146,
+    "unmatched": [
+      {
+        "sourceFrame": 82,
+        "reason": "no display swap at Metal presented time"
+      },
+      {
+        "sourceFrame": 83,
+        "reason": "no display swap at Metal presented time"
+      },
+      {
+        "sourceFrame": 84,
+        "reason": "displayed surface labelled with an earlier Metal frame at this time"
+      },
+      {
+        "sourceFrame": 85,
+        "reason": "displayed surface labelled with an earlier Metal frame at this time"
+      }
+    ],
+    "vsyncEventCountDistribution": {
+      "2": 49,
+      "3": 93,
+      "4": 4
+    },
+    "vsyncIntervalsMs": {
+      "min": 8.328625,
+      "p50": 8.33325,
+      "p95": 16.666541,
+      "max": 16.666583
+    },
+    "directToDisplayFrames": 0,
+    "detachmentReasons": {
+      "display rejected": 60,
+      "": 8,
+      "layer geometry isn't defined in screen space": 78
+    },
+    "displayCompositorIntervalCount": 0,
+    "coreAnimationServerSwapIds": [
+      "4294967295"
+    ]
+  },
+  "durationsMs": {
+    "gpuEndToWindowServerGpuStart": {
+      "min": 2.439729,
+      "p50": 5.250667,
+      "p95": 12.240687,
+      "max": 17.824229
+    },
+    "windowServerGpuSpan": {
+      "min": 0.424625,
+      "p50": 1.181938,
+      "p95": 2.435625,
+      "max": 2.490208
+    },
+    "windowServerGpuEndToSwap": {
+      "min": 2.033375,
+      "p50": 12.462854,
+      "p95": 14.058625,
+      "max": 14.228042
+    },
+    "gpuEndToSwap": {
+      "min": 16.220563,
+      "p50": 18.937688,
+      "p95": 25.057646,
+      "max": 27.389354
+    },
+    "displayQueueToSwap": {
+      "min": 3.127333,
+      "p50": 13.537501,
+      "p95": 14.897458,
+      "max": 15.131416
+    },
+    "gpuEndToGeneration": {
+      "min": 0.766896,
+      "p50": 3.774979,
+      "p95": 9.757521,
+      "max": 16.551062
+    },
+    "generationToDisplayQueue": {
+      "min": 0.629625,
+      "p50": 1.80675,
+      "p95": 4.552,
+      "max": 12.07675
+    },
+    "displayQueueToWindowServerGpuStart": {
+      "min": -1.124167,
+      "p50": -0.140063,
+      "p95": 0.163417,
+      "max": 0.326125
+    },
+    "swapDesiredToActual": {
+      "min": 1.016458,
+      "p50": 1.020834,
+      "p95": 1.022334,
+      "max": 9.35425
+    },
+    "compositorGpuEndToSwapDesired": {
+      "min": -2.785458,
+      "p50": 11.441938,
+      "p95": 13.037667,
+      "max": 13.207167
+    },
+    "generationToCompositorGpuStart": {
+      "min": 0.552667,
+      "p50": 1.685146,
+      "p95": 3.835375,
+      "max": 11.92725
+    },
+    "gpuEndToNextVsync": {
+      "min": 0.026396,
+      "p50": 2.245958,
+      "p95": 8.270313,
+      "max": 16.534562
+    },
+    "nextVsyncToSwap": {
+      "min": 8.333208,
+      "p50": 16.6665,
+      "p95": 24.995792,
+      "max": 24.999792
+    },
+    "clientGpuSpan": {
+      "min": 0.28325,
+      "p50": 0.609208,
+      "p95": 0.982875,
+      "max": 1.586583
+    },
+    "commitToSwap": {
+      "min": 18.036563,
+      "p50": 20.075563,
+      "p95": 26.889146,
+      "max": 29.269771
+    },
+    "appPresentedVsSwapError": {
+      "min": 2e-05,
+      "p50": 6.2e-05,
+      "p95": 0.000312,
+      "max": 0.000563
+    },
+    "appGpuEndVsTraceActiveEndError": {
+      "min": 2.1e-05,
+      "p50": 2.1e-05,
+      "p95": 2.1e-05,
+      "max": 2.1e-05
+    },
+    "displayLastUpdateVsSwapError": {
+      "min": 2e-05,
+      "p50": 2.1e-05,
+      "p95": 6.3e-05,
+      "max": 6.3e-05
+    }
+  },
+  "p95Example": {
+    "sourceFrame": 179,
+    "metalFrame": 173,
+    "drawableID": 172,
+    "sourceSurface": 1026,
+    "outputSurface": 29,
+    "appCommand": "6920565897",
+    "compositorCommand": "4244087954",
+    "swapID": "10982821",
+    "framebufferIndex": "21",
+    "compositorJoin": "sameGPUWorkItem",
+    "directToDisplay": false,
+    "detachmentReason": "display rejected",
+    "refreshEventsThroughSwap": 4,
+    "traceMs": {
+      "appGpuEnd": 7263.533604,
+      "appGpuEndTrace": 7263.533583,
+      "generation": 7273.108333,
+      "queued": 7274.809958,
+      "compositorGpuStart": 7274.848625,
+      "compositorGpuEnd": 7275.688125,
+      "desiredSwap": 7287.574416,
+      "swap": 7288.59125,
+      "vsyncEvents": [
+        7263.595458,
+        7271.92475,
+        7280.258,
+        7288.59125
+      ]
+    },
+    "ms": {
+      "gpuEndToWindowServerGpuStart": 11.315021,
+      "windowServerGpuSpan": 0.8395,
+      "windowServerGpuEndToSwap": 12.903125,
+      "gpuEndToSwap": 25.057646,
+      "displayQueueToSwap": 13.781292,
+      "gpuEndToGeneration": 9.574729,
+      "generationToDisplayQueue": 1.701625,
+      "displayQueueToWindowServerGpuStart": 0.038667,
+      "swapDesiredToActual": 1.016834,
+      "compositorGpuEndToSwapDesired": 11.886291,
+      "generationToCompositorGpuStart": 1.740292,
+      "gpuEndToNextVsync": 0.061854,
+      "nextVsyncToSwap": 24.995792,
+      "clientGpuSpan": 0.496625,
+      "commitToSwap": 26.704605,
+      "appPresentedVsSwapError": 0.000354,
+      "appGpuEndVsTraceActiveEndError": 2.1e-05,
+      "displayLastUpdateVsSwapError": 2e-05
+    }
+  },
+  "joinCounts": {
+    "sameGPUWorkItem": 68,
+    "sameCommandBuffer": 78
+  },
+  "allReceiptsP95SourceFrame": 179,
+  "recording": {
+    "start": "2026-12-11T14:58:50.018+08:00",
+    "seconds": 8.008886,
+    "instruments": "27.2 (27B52)",
+    "macOS": "27.2.1",
+    "gpu": "Apple M2 Pro",
+    "display": "Built-in",
+    "rawTraceRelativeToMainCheckout": "target/macos-hybrid-prototype/2026-12-11/metal-system-trace/1440p60-immediate.trace",
+    "allFrames": "metal-system-trace-frames.jsonl"
+  },
+  "method": {
+    "probe": "基于 f43d4ae4 的呈现器使用三个共享 NV12 输入，预热 48 帧后计量 150 帧。诊断夹具记录 GPUStartTime、GPUEndTime、drawableID、输出 IOSurface、presentedTime 及带主机时钟前后界的 XBXSubmit 标记。每帧立即请求呈现，同时每 2 ms 采样 NSScreen.lastDisplayUpdateTimestamp 交叉核对。",
+    "clock": "取 150 个主机时钟标记前后界与 Instruments 时间差的共同交集，使用交集中点映射时钟。逐帧文件的 traceMs 单位是从录制开始计的毫秒。",
+    "join": "按应用命令标签获得源帧、Metal 帧号、命令 ID 与输出 IOSurface。用进程、Metal 帧号、IOSurface 和 0.1 ms 呈现时间容差匹配系统显示记录，再用目标显示面和时间匹配 swap，按 swap ID 与 framebuffer index 取入队记录。在该 swap 的 generation 与实际换帧之间，要求唯一 WindowServer 命令读源面且写目标面，核对同代其余输出写者。以该命令深度零的 Active GPU 区间确定合成起止，并把 swap 与内屏 VSYNC 对齐。",
+    "scope": "合成跨度覆盖整条桌面合成命令及其中 GPU 区间之间的空隙。合成前的区间包含系统调度和 CPU 准备，本次 Core Animation Server 的 CPU 行缺少有效的逐帧 swap ID。显示终点为系统记录的换帧。",
+    "p95": "全体回执和完整配对帧分别按升序取最近秩。示例原帧在 150 条回执中排第 143，在 146 条匹配记录中排第 139，三段连续时长之和等于该帧 GPU 完成至换帧的时间。"
+  }
+}
