@@ -1,0 +1,135 @@
+{
+  "source": "runtime-logs/runtime-trace-1797002793402-1.jsonl",
+  "runtimeProcessId": 28260,
+  "snapshot": {
+    "completeRows": 1224,
+    "firstSeq": 1,
+    "lastSeq": 1224,
+    "firstTsMs": 1797002793403,
+    "lastTsMs": 1797003235121
+  },
+  "latestTailCheck": {
+    "completeRows": 1380,
+    "lastSeq": 1380,
+    "lastTsMs": 1797003395236,
+    "addedGamepadSamplingRows": 156,
+    "newStreamingAttemptsOrRenderingOutcomes": 0
+  },
+  "commonError": "CreateShaderResourceView1(plane=0) failed: 参数错误。 (0x80070057)",
+  "sessions": [
+    {
+      "attempt": 1,
+      "sessionId": "C7DABF88-4AFE-43E4-895C-A3BE91AF3F2F",
+      "connectedSeq": 578,
+      "firstErrorSeq": 595,
+      "firstErrorTsMs": 1797003026283,
+      "connectedToFirstErrorMs": 885,
+      "nativeTerminalSeq": 614,
+      "executionFailedSeq": 619,
+      "native": {
+        "received": 31,
+        "successfulFrameCalls": 0,
+        "submitted": 0,
+        "presented": 0,
+        "skipped": 27,
+        "recoveries": 1
+      },
+      "webRtcSampleSeq": 607,
+      "webRtc": {
+        "rttMs": 2,
+        "packetsReceived": 1307,
+        "packetsLost": 0,
+        "bytesReceived": 1422046,
+        "jitterMs": 2,
+        "keepaliveFrameWidth": 16,
+        "keepaliveFrameHeight": 16,
+        "keepaliveFramesDecoded": 25,
+        "keepaliveKeyFramesDecoded": 3,
+        "pli": 5,
+        "nack": 0,
+        "fir": 0
+      }
+    },
+    {
+      "attempt": 2,
+      "sessionId": "7DDAABC8-293A-45CC-90AD-24595B54AE35",
+      "connectedSeq": 781,
+      "firstErrorSeq": 791,
+      "firstErrorTsMs": 1797003050722,
+      "connectedToFirstErrorMs": 374,
+      "nativeTerminalSeq": 796,
+      "executionFailedSeq": 801,
+      "native": {
+        "received": 6,
+        "successfulFrameCalls": 0,
+        "submitted": 0,
+        "presented": 0,
+        "skipped": 2,
+        "recoveries": 1
+      },
+      "webRtcSampleSeq": 808,
+      "webRtc": {
+        "rttMs": 2,
+        "packetsReceived": 656,
+        "packetsLost": 0,
+        "bytesReceived": 712240,
+        "jitterMs": 9,
+        "keepaliveFrameWidth": 16,
+        "keepaliveFrameHeight": 16,
+        "keepaliveFramesDecoded": 6,
+        "keepaliveKeyFramesDecoded": 3,
+        "pli": 2,
+        "nack": 0,
+        "fir": 0
+      }
+    },
+    {
+      "attempt": 3,
+      "sessionId": "E293DF35-6B31-41AE-A8CA-A45895C493D2",
+      "connectedSeq": 1020,
+      "firstErrorSeq": 1030,
+      "firstErrorTsMs": 1797003121605,
+      "connectedToFirstErrorMs": 441,
+      "nativeTerminalSeq": 1048,
+      "executionFailedSeq": 1053,
+      "native": {
+        "received": 27,
+        "successfulFrameCalls": 0,
+        "submitted": 0,
+        "presented": 0,
+        "skipped": 23,
+        "recoveries": 1
+      },
+      "webRtcSampleSeq": 1041,
+      "webRtc": {
+        "rttMs": 2,
+        "packetsReceived": 1340,
+        "packetsLost": 0,
+        "bytesReceived": 1407920,
+        "jitterMs": 2,
+        "keepaliveFrameWidth": 16,
+        "keepaliveFrameHeight": 16,
+        "keepaliveFramesDecoded": 23,
+        "keepaliveKeyFramesDecoded": 3,
+        "pli": 4,
+        "nack": 0,
+        "fir": 0
+      }
+    }
+  ],
+  "checks": {
+    "schemaVersion": 3,
+    "traceProfile": "dev",
+    "snapshotSequenceContinuous": true,
+    "traceBudgetNotices": 0,
+    "browserFirstPresentedEvents": 0,
+    "browserBehaviorExitCode": 2,
+    "browserBehaviorGate": "FAIL",
+    "browserBehaviorFailures": [
+      "missing browser firstPresented timeline event"
+    ],
+    "realNativeSteadyPlaybackEvidence": "INSUFFICIENT_EVIDENCE",
+    "nativeReferenceChainEvidence": "INSUFFICIENT_EVIDENCE",
+    "physicalPresentationChecked": false
+  }
+}

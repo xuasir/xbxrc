@@ -8,6 +8,8 @@
 
 | ID | Task | Status | Started On | Notes |
 | --- | --- | --- | --- | --- |
+| 2026-12-11-windows-hybrid-srv-failure | 排查最新 dev 串流的 Windows 原生渲染失败 | Done | 2026-12-11 | simple只读；最新日志3局均在MFT输出后创建NV12 plane0 SRV时报0x80070057，重试1次后终止，原生提交/呈现均0。错误附近WebRTC connected、RTT约2ms、丢包0；16×16浏览器解码为保活哑帧。1224行快照/1380行尾扫与独立锚点审计通过，行为gate因缺firstPresented保持FAIL；BindFlags/格式/切片描述待取证。业务源码与dev进程保持，证据归档、本轮临时清理。[证据](../dev-docs/validation/2026-12-11-windows-hybrid-srv-failure/README.md)。 |
+| 2026-12-11-dev-login-timeout | 排查 Windows dev 启动后的登录失败 | Done | 2026-12-11 | simple只读诊断；最新867行trace与终端输出确认两次OAuth前置握手network timeout（5009/9338ms、无HTTP状态码），尚未进入登录窗口。当前直连/系统代理八次无凭据HTTP探测可达，不能据此判定历史故障修复或代理根因；Device/SISU具体接口待分段证据。业务源码与原始日志保持，汇总归档并清理。[证据](../dev-docs/validation/2026-12-11-dev-login-timeout/README.md)。 |
 | 2026-12-11-hybrid-dev-script-cross-platform | 修复 hybrid 开发脚本在 Windows 无法启动 | Done | 2026-12-11 | pnpm 在 Windows 经 cmd.exe 执行脚本，`VITE_*=1 tauri ...` 前缀被当成命令。新增 `scripts/run-with-env.mjs` 注入环境变量并直接调用本地 Tauri CLI，5 个 hybrid dev/build 脚本统一改走该启动器；不引入依赖。验证：`cargo check/build --features mac-hybrid` 通过；`pnpm dev:mac-hybrid` 已运行至 `xbxrc.exe`。 |
 | 2026-12-11-pc-hybrid-present-av-prototype | macOS 首帧原生独占、上屏节奏与声画验证 | Validation Pending | 2026-12-11 | xHome 旧版确认 1,731 次候选替换，修正版 1440p60 可见窗口呈现 150/150 帧。融合、隐藏 Web 及纯 Metal 内容对照中完整匹配的 1,187 帧均经系统合成。显示时钟两段仅呈现约 40 FPS。xHome 帧率、实际按键与同源光声对照待验。[RFC](rfcs/2026-12-11-pc-hybrid-present-av-prototype.md) · [实施报告](reports/2026-12-11-pc-hybrid-present-av-prototype.md)。 |
 | 2026-12-11-ios-fusion-thumb-spacing | 调整融合触屏双侧间距、摇杆提示和系统键显隐 | Done | 2026-12-11 | 方向键与 ABXY 同宽，双侧内收。移除固定 L/R 与编辑拖点，保留跟手及 L3/R3 反馈。右上三键空闲 3 秒收起，首次点按唤回。7 项模拟器冒烟通过，含 63 组几何组合，临时构建已清理。[证据](../dev-docs/validation/2026-12-11-ios-fusion-thumb-spacing/README.md)。 |
