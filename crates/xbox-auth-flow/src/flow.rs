@@ -411,11 +411,12 @@ impl AuthFlow {
 
         let mut stream_tokens = Map::new();
         if scope.includes_home() {
+            // xHome 属于用户本地主机串流，不能使用云游戏地区代理 IP（x-cosmos-ip），
+            // 否则 xHomeToken 默认区域会被偏置到异地 GSSV 节点，导致主机注册超时。
             let xhome_token = observe_request(
                 observer,
                 "homeToken",
-                self.auth_api
-                    .get_streaming_token(&gssv_token, "xhome", force_region_ip),
+                self.auth_api.get_streaming_token(&gssv_token, "xhome", ""),
             )
             .await?;
             stream_tokens.insert(

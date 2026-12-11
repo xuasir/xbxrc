@@ -57,6 +57,10 @@ where
     Ok(consoles)
 }
 
+pub(super) async fn invalidate_console_ready_cache(cache: &ConsoleReadyCache) {
+    *cache.lock().await = None;
+}
+
 pub(super) async fn resolve_fallback_turn() -> Option<xbox_streaming::TurnServer> {
     FALLBACK_TURN
         .get_or_init(|| tokio::sync::Mutex::new(xbox_streaming::FallbackTurnProvider::new()))
@@ -71,7 +75,6 @@ fn discovery_scope(access: &StreamingAccessContext) -> u64 {
     let mut hash = std::collections::hash_map::DefaultHasher::new();
     access.account_id.hash(&mut hash);
     access.bearer_token.hash(&mut hash);
-    access.force_region_ip.hash(&mut hash);
     hash.finish()
 }
 
@@ -115,7 +118,7 @@ pub(super) async fn resolve_home_context(
                 |region| {
                     let mut config = Config::new_home_config(
                         super::normalize_game_locale(&settings.preferred_game_locale),
-                        access.force_region_ip.clone(),
+                        String::new(),
                         settings.home_resolution,
                     );
                     config.session.preferred_region_name = Some(region.name.clone());
@@ -440,5 +443,31 @@ mod tests {
             merged.remote_console.ready_source.as_deref(),
             Some("console-list")
         );
+    }
+
+    #[tokio::test]
+    async fn invalidate_console_ready_cache_forces_fresh_smartglass_fetch() {
+        let cache = ConsoleReadyCache::new(None);
+        let first = load_consoles_for_ready(&cache, || async {
+            Ok(vec![RemoteConsoleSnapshot {
+                id: Some("console-1".into()),
+                power_state: Some("ConnectedStandby".into()),
+                ..Default::default()
+            }])
+        })
+        .await
+        .unwrap();
+        assert_eq!(first[0].power_state.as_deref(), Some("ConnectedStandby"));
+        invalidate_console_ready_cache(&cache).await;
+        let second = load_consoles_for_ready(&cache, || async {
+            Ok(vec![RemoteConsoleSnapshot {
+                id: Some("console-1".into()),
+                power_state: Some("On".into()),
+                ..Default::default()
+            }])
+        })
+        .await
+        .unwrap();
+        assert_eq!(second[0].power_state.as_deref(), Some("On"));
     }
 }

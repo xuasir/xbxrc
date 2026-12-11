@@ -215,7 +215,11 @@ async fn prepare_stream_access(
     target: Target,
     auth_provider: Option<Arc<dyn XboxStreamingAuthProvider>>,
 ) -> Result<PreparedAccess, XboxBridgeError> {
-    let force_region_ip = normalize_force_region_ip(force_region_ip);
+    let force_region_ip = if target.is_home() {
+        String::new()
+    } else {
+        normalize_force_region_ip(force_region_ip)
+    };
     let scope = if target.is_home() {
         DownstreamTokenScope::Home
     } else {
@@ -739,7 +743,11 @@ async fn renew_bound_access(
             )?;
             Box::pin(renew_auth_session(
                 session,
-                context.force_region_ip.clone(),
+                if scope == DownstreamTokenScope::Home {
+                    String::new()
+                } else {
+                    context.force_region_ip.clone()
+                },
                 scope,
                 force_core_refresh,
                 if persist_checkpoint {

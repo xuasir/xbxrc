@@ -638,10 +638,10 @@ final class AuthStore: ObservableObject {
         do {
             let result = try await performAccessPreparation(
                 ownerGeneration: requestOwnerGeneration,
-                prepare: { [cloudClient, settings] currentSession, checkpoint in
+                prepare: { [cloudClient] currentSession, checkpoint in
                     try await cloudClient.prepareHomeAccess(
                         session: currentSession,
-                        forceRegionIP: settings.cloudRegionPreset.forceRegionIP,
+                        forceRegionIP: "",
                         checkpoint: checkpoint,
                         authProvider: authProvider,
                         startup: startup
@@ -841,7 +841,7 @@ final class AuthStore: ObservableObject {
             else { throw AuthStoreError.staleOperation }
             let auth = try await self.client.renewLogin(
                 session: current,
-                forceRegionIP: self.settings.cloudRegionPreset.forceRegionIP, scope: scope,
+                forceRegionIP: scope == .home ? "" : self.settings.cloudRegionPreset.forceRegionIP, scope: scope,
                 forceCoreRefresh: false, rejectedToken: rejectedToken,
                 checkpoint: self.makeCredentialCheckpoint(
                     revision: revision,
@@ -1010,7 +1010,7 @@ final class AuthStore: ObservableObject {
                 do {
                     let bridgeSession = try await self.client.renewLogin(
                         session: current,
-                        forceRegionIP: self.settings.cloudRegionPreset.forceRegionIP,
+                        forceRegionIP: scope == .home ? "" : self.settings.cloudRegionPreset.forceRegionIP,
                         scope: scope,
                         forceCoreRefresh: forceCoreRefresh,
                         rejectedToken: nil,
