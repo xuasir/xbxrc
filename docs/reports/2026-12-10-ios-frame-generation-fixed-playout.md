@@ -2,6 +2,14 @@
 
 2026-12-10。固定播放调度和串流横条已接入 iPhone、iPad 的现有 Metal 路径。首版通过 9 项定向 XCTest 后，实机暴露原帧饥饿。本轮修复通过 8 项定向 XCTest 和真机目标编译，修复后的实际帧率与延迟待新包采样。[设计 RFC](../rfcs/2026-12-10-ios-frame-generation-fixed-playout.md) · [首版验收记录](../../dev-docs/validation/2026-12-10-ios-frame-generation-fixed-playout/validation.json) · [实机原帧饥饿修复](#实机原帧饥饿修复)
 
+## 手动与自动中间帧分辨率
+
+2026-12-11。设置页和串流内画面调节共用四个分辨率选项。选择 540p、720p 或 1080p 时，光流按所选高度和实际源图像中较小的高度计算，保持宽高比。原帧交付抖动、播放时间校正与候选超期均保持手动尺寸。超期仅跳过对应中间帧，持续 GPU 超预算时优先显示原帧。“自动”档从 540p 建立播放时间轴，之后按现有压力和恢复规则在三档间调节。现有设置读取为同名手动档，默认仍为 720p。
+
+新日志在 `videoPipeline.resolutionPreference` 记录 `540p`、`720p`、`1080p` 或 `automatic`，可与同一快照的 `workHeight` 及 `frameInterpolation.currentSource` 工作宽高核对。上次移动网络实测中，127 份有效尺寸快照均为 1440p 原帧、540p 中间帧。这份旧记录作为改动前基线。[移动网络实测](../../dev-docs/validation/2026-12-10-ios-frame-generation-fixed-playout/cloud-mobile-1796959275997-2.md)
+
+iPhone 18 Pro 模拟器（iOS 27.2）一次冒烟通过 7 项串流 XCTest 和 12 项设计合同 XCTest。回归覆盖旧值回读、自动档升降范围、源尺寸封顶，以及三种手动档在 450 ms 交付停顿后重新定锚、候选错过时隙和持续 GPU 超预算时的行为。通用 iOS 设备 Debug 编译和串流会话边界检查通过。已清理约 1.05 GiB 临时 DerivedData、xcresult 和日志，清理后可用 25.3 GiB。新包的实际画质与生成帧率待同场景真机采样。[验收摘要](../../dev-docs/validation/2026-12-10-ios-frame-generation-fixed-playout/manual-resolution-smoke.json)
+
 ## 12 月 11 日横条时延修订
 
 帧生成开启和关闭时均并列显示 RTT 与本地视频时延。RTT 取视频 ICE 路径的当前往返时延。优先读取 transport 指向的候选对，旧版统计按唯一的显式选中或已提名路径取值。样本有歧义时 RTT 显示 `--`。

@@ -8,6 +8,7 @@
 
 | ID | Task | Status | Started On | Notes |
 | --- | --- | --- | --- | --- |
+| 2026-12-11-ios-frame-generation-resolution | iOS 帧生成手动分辨率锁定与独立自动档 | Validation Pending | 2026-12-11 | 工程完成。手动档以源尺寸封顶，超期跳过中间帧。旧数值偏好沿用，自动档独立调节。19 项 XCTest、通用 iOS 编译与串流边界检查通过，待同场景新包实测。[报告](reports/2026-12-10-ios-frame-generation-fixed-playout.md#手动与自动中间帧分辨率) · [验收](../dev-docs/validation/2026-12-10-ios-frame-generation-fixed-playout/manual-resolution-smoke.json)。 |
 | 2026-12-11-pc-hybrid-present-av-prototype | 验证 Windows 混合串流原帧上屏与声画同步 | Planned | 2026-12-11 | RFC 就绪。Z2E 单平台，固定编码素材 A–B–A 光学同帧与同期声画对照，另做一次 xHome 集成冒烟。工程与实机取证待执行。[RFC](rfcs/2026-12-11-pc-hybrid-present-av-prototype.md)。 |
 | 2026-12-11-ios-fusion-thumb-spacing | 调整融合触屏双侧间距、摇杆提示和系统键显隐 | Done | 2026-12-11 | 方向键与 ABXY 同宽，双侧内收。移除固定 L/R 与编辑拖点，保留跟手及 L3/R3 反馈。右上三键空闲 3 秒收起，首次点按唤回。7 项模拟器冒烟通过，含 63 组几何组合，临时构建已清理。[证据](../dev-docs/validation/2026-12-11-ios-fusion-thumb-spacing/README.md)。 |
 | 2026-12-11-ios-stream-controls-psrc | iOS 串流控制中心、原位子页与横屏编辑返回 | Done | 2026-12-11 | 快捷操作固定底排，子页共用渐变与关闭键，两类全屏编辑器沿用入口方向。16 项单元及 5 项交互测试通过。[报告](reports/2026-12-11-ios-stream-controls-psrc.md) · [证据](../dev-docs/validation/2026-12-11-ios-stream-controls-psrc/README.md)。 |

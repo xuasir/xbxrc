@@ -503,10 +503,9 @@ final class StreamingRenderWorker: Sendable {
         updateRuntimeBudget()
         let previousPendingID = mailbox.pendingFrameIdentifier()
         _ = mailbox.submit(decoded)
-        let workPreference = scheduler.workResolution(picture.frameInterpolationResolution)
         scheduler.observeSource(
             decoded.timing, replaced: replaced,
-            workHeight: min(storageSize.y, workPreference.maxHeight))
+            workHeight: min(storageSize.y, scheduler.workResolution.maxHeight))
         if picture.frameInterpolation, !picture.compatibilityMode {
             #if targetEnvironment(simulator)
                 telemetry.recordFrameInterpolation(.skipped(.unsupportedDevice), scope: scope)
@@ -877,14 +876,13 @@ final class StreamingRenderWorker: Sendable {
             }
             let originalCost = scheduler.originalGpuBudgetMs
             let refresh = scheduler.actualRefreshHz
-            let work = scheduler.workResolution(picture.frameInterpolationResolution)
             interpolator.offer(
                 frame, timestamp: frame.timing.rtpTimestamp,
                 arrivalMs: frame.timing.deliveredAtMs, scope: scope,
                 previousPendingID: previousPendingID,
                 scheduler: &scheduler, originalGpuBudgetMs: originalCost,
                 maxDisplayRefreshHz: refresh,
-                pipelines: pipelines, resolutionPreference: work,
+                pipelines: pipelines,
                 wake: { [weak self] in self?.requestRender() })
             if scheduler.originalPlan?.reanchored == true {
                 for old in mailbox.retireBefore(frame.identifier, keeping: scheduler.hasOriginalPlan) {
@@ -1465,7 +1463,8 @@ final class StreamingRenderWorker: Sendable {
         // 快照读取之后取时间，避免较新的DisplayLink样本被旧帧接受时间判成失效。
         let nowMs = StreamingFrameFeedbackClock.nowMilliseconds
         let changed = scheduler.updateDisplay(
-            clock, at: nowMs, profile: picture.enhancementLatencyPolicy)
+            clock, at: nowMs, profile: picture.enhancementLatencyPolicy,
+            resolution: picture.frameInterpolationResolution)
         if nowMs - environmentSampleAtMs >= 1_000 {
             environmentSampleAtMs = nowMs
             scheduler.updateEnvironment(
