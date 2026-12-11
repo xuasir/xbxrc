@@ -1,0 +1,1024 @@
+{
+  "telemetryWindows": [
+    {
+      "seq": 1019,
+      "tsMs": 1797006870822,
+      "fps": 59.00865460263182,
+      "maxGap": 52.35319999977946,
+      "native": {
+        "received": 2019,
+        "decoded": 2018,
+        "presented": 2018,
+        "skipped": 1,
+        "clockResets": 0,
+        "timingMs": {
+          "decodeP50": 0.39,
+          "decodeP95": 0.53,
+          "decodeToSubmitP50": 0.13,
+          "decodeToSubmitP95": 0.18,
+          "ingressToDecodeStartP50": 2.48,
+          "ingressToDecodeStartP95": 10.71,
+          "ingressToPresentP50": 3.07,
+          "ingressToPresentP95": 11.22,
+          "samples": 120,
+          "submitToPresentP50": 0.04,
+          "submitToPresentP95": 0.05
+        }
+      },
+      "lastFrame": {
+        "ingress": 101147.79990234412,
+        "decodeStart": 101150.25499999987,
+        "decoded": 101150.61560000014,
+        "submitted": 101150.73469999991,
+        "presented": 101150.7706000004
+      },
+      "trace": {
+        "ackWaitMaxMs": 228.79999999981376,
+        "pending": 4,
+        "inFlight": 0,
+        "constructionCpuMaxMs": 0.8000000007450581,
+        "ipcTimedOut": 0,
+        "ipcFailed": 0
+      }
+    },
+    {
+      "seq": 1043,
+      "tsMs": 1797006871825,
+      "fps": 60,
+      "maxGap": 47.64209999982267,
+      "native": {
+        "received": 2078,
+        "decoded": 2077,
+        "presented": 2077,
+        "skipped": 1,
+        "clockResets": 0,
+        "timingMs": {
+          "decodeP50": 0.39,
+          "decodeP95": 0.48,
+          "decodeToSubmitP50": 0.13,
+          "decodeToSubmitP95": 0.18,
+          "ingressToDecodeStartP50": 2.54,
+          "ingressToDecodeStartP95": 10.05,
+          "ingressToPresentP50": 3.12,
+          "ingressToPresentP95": 10.59,
+          "samples": 120,
+          "submitToPresentP50": 0.04,
+          "submitToPresentP95": 0.06
+        }
+      },
+      "lastFrame": {
+        "ingress": 102131.79990234412,
+        "decodeStart": 102138.82780000009,
+        "decoded": 102139.1233000001,
+        "submitted": 102139.22259999998,
+        "presented": 102139.2522
+      },
+      "trace": {
+        "ackWaitMaxMs": 228.79999999981376,
+        "pending": 3,
+        "inFlight": 1,
+        "constructionCpuMaxMs": 0.8000000007450581,
+        "ipcTimedOut": 0,
+        "ipcFailed": 0
+      }
+    },
+    {
+      "seq": 1092,
+      "tsMs": 1797006872823,
+      "fps": 23.8663484487404,
+      "maxGap": 574.4380999999121,
+      "native": {
+        "received": 2103,
+        "decoded": 2101,
+        "presented": 2101,
+        "skipped": 1,
+        "clockResets": 1,
+        "timingMs": {
+          "decodeP50": 0.39,
+          "decodeP95": 0.47,
+          "decodeToSubmitP50": 0.13,
+          "decodeToSubmitP95": 0.18,
+          "ingressToDecodeStartP50": 2.54,
+          "ingressToDecodeStartP95": 9.97,
+          "ingressToPresentP50": 3.12,
+          "ingressToPresentP95": 10.58,
+          "samples": 120,
+          "submitToPresentP50": 0.04,
+          "submitToPresentP95": 0.06
+        }
+      },
+      "lastFrame": {
+        "ingress": 103148.49990234432,
+        "decodeStart": 103151.20660000017,
+        "decoded": 103151.6699000001,
+        "submitted": 103151.78949999996,
+        "presented": 103151.83040000033
+      },
+      "trace": {
+        "ackWaitMaxMs": 228.79999999981376,
+        "pending": 5,
+        "inFlight": 0,
+        "constructionCpuMaxMs": 0.8000000007450581,
+        "ipcTimedOut": 0,
+        "ipcFailed": 0
+      }
+    },
+    {
+      "seq": 1120,
+      "tsMs": 1797006873821,
+      "fps": 72.11538461522316,
+      "maxGap": 258.31369999982417,
+      "native": {
+        "received": 2149,
+        "decoded": 2148,
+        "presented": 2148,
+        "skipped": 1,
+        "clockResets": 1,
+        "timingMs": {
+          "decodeP50": 0.39,
+          "decodeP95": 0.47,
+          "decodeToSubmitP50": 0.13,
+          "decodeToSubmitP95": 0.18,
+          "ingressToDecodeStartP50": 2.71,
+          "ingressToDecodeStartP95": 10.39,
+          "ingressToPresentP50": 3.3,
+          "ingressToPresentP95": 10.98,
+          "samples": 120,
+          "submitToPresentP50": 0.04,
+          "submitToPresentP95": 0.06
+        }
+      },
+      "lastFrame": {
+        "ingress": 104132.59990234394,
+        "decodeStart": 104135.88989999983,
+        "decoded": 104136.34860000014,
+        "submitted": 104136.48319999968,
+        "presented": 104136.52830000035
+      },
+      "trace": {
+        "ackWaitMaxMs": 228.79999999981376,
+        "pending": 5,
+        "inFlight": 0,
+        "constructionCpuMaxMs": 0.8000000007450581,
+        "ipcTimedOut": 0,
+        "ipcFailed": 0
+      }
+    },
+    {
+      "seq": 1148,
+      "tsMs": 1797006874826,
+      "fps": 61.1246943766673,
+      "maxGap": 32.85730000026524,
+      "native": {
+        "received": 2211,
+        "decoded": 2208,
+        "presented": 2208,
+        "skipped": 1,
+        "clockResets": 1,
+        "timingMs": {
+          "decodeP50": 0.39,
+          "decodeP95": 0.49,
+          "decodeToSubmitP50": 0.13,
+          "decodeToSubmitP95": 0.18,
+          "ingressToDecodeStartP50": 2.67,
+          "ingressToDecodeStartP95": 10.49,
+          "ingressToPresentP50": 3.25,
+          "ingressToPresentP95": 11.11,
+          "samples": 120,
+          "submitToPresentP50": 0.04,
+          "submitToPresentP95": 0.05
+        }
+      },
+      "lastFrame": {
+        "ingress": 105132.29990234412,
+        "decodeStart": 105144.58019999972,
+        "decoded": 105145.07969999964,
+        "submitted": 105145.2045,
+        "presented": 105145.24930000026
+      },
+      "trace": {
+        "ackWaitMaxMs": 228.79999999981376,
+        "pending": 2,
+        "inFlight": 1,
+        "constructionCpuMaxMs": 0.8000000007450581,
+        "ipcTimedOut": 0,
+        "ipcFailed": 0
+      }
+    },
+    {
+      "seq": 1437,
+      "tsMs": 1797006886824,
+      "fps": 60.09615384624354,
+      "maxGap": 33.041999999433756,
+      "native": {
+        "received": 2927,
+        "decoded": 2926,
+        "presented": 2926,
+        "skipped": 1,
+        "clockResets": 1,
+        "timingMs": {
+          "decodeP50": 0.4,
+          "decodeP95": 0.5,
+          "decodeToSubmitP50": 0.13,
+          "decodeToSubmitP95": 0.18,
+          "ingressToDecodeStartP50": 2.7,
+          "ingressToDecodeStartP95": 11.46,
+          "ingressToPresentP50": 3.3,
+          "ingressToPresentP95": 11.97,
+          "samples": 120,
+          "submitToPresentP50": 0.04,
+          "submitToPresentP95": 0.06
+        }
+      },
+      "lastFrame": {
+        "ingress": 117147.59990234394,
+        "decodeStart": 117149.96270000003,
+        "decoded": 117150.35080000012,
+        "submitted": 117150.45770000014,
+        "presented": 117150.49770000018
+      },
+      "trace": {
+        "ackWaitMaxMs": 228.79999999981376,
+        "pending": 5,
+        "inFlight": 0,
+        "constructionCpuMaxMs": 0.8000000007450581,
+        "ipcTimedOut": 0,
+        "ipcFailed": 0
+      }
+    },
+    {
+      "seq": 1461,
+      "tsMs": 1797006887824,
+      "fps": 84.40514469459696,
+      "maxGap": 108.80789999943228,
+      "native": {
+        "received": 2985,
+        "decoded": 2984,
+        "presented": 2984,
+        "skipped": 1,
+        "clockResets": 1,
+        "timingMs": {
+          "decodeP50": 0.4,
+          "decodeP95": 0.5,
+          "decodeToSubmitP50": 0.13,
+          "decodeToSubmitP95": 0.18,
+          "ingressToDecodeStartP50": 2.77,
+          "ingressToDecodeStartP95": 26.15,
+          "ingressToPresentP50": 3.35,
+          "ingressToPresentP95": 26.69,
+          "samples": 120,
+          "submitToPresentP50": 0.04,
+          "submitToPresentP95": 0.05
+        }
+      },
+      "lastFrame": {
+        "ingress": 118148.09990234394,
+        "decodeStart": 118150.7566999998,
+        "decoded": 118151.2100999998,
+        "submitted": 118151.3412999995,
+        "presented": 118151.53539999948
+      },
+      "trace": {
+        "ackWaitMaxMs": 228.79999999981376,
+        "pending": 4,
+        "inFlight": 0,
+        "constructionCpuMaxMs": 0.8000000007450581,
+        "ipcTimedOut": 0,
+        "ipcFailed": 0
+      }
+    },
+    {
+      "seq": 1482,
+      "tsMs": 1797006888823,
+      "fps": 61.174551386576695,
+      "maxGap": 38.92509999964386,
+      "native": {
+        "received": 3045,
+        "decoded": 3044,
+        "presented": 3044,
+        "skipped": 1,
+        "clockResets": 1,
+        "timingMs": {
+          "decodeP50": 0.4,
+          "decodeP95": 0.5,
+          "decodeToSubmitP50": 0.13,
+          "decodeToSubmitP95": 0.19,
+          "ingressToDecodeStartP50": 3,
+          "ingressToDecodeStartP95": 26.15,
+          "ingressToPresentP50": 3.66,
+          "ingressToPresentP95": 26.69,
+          "samples": 120,
+          "submitToPresentP50": 0.04,
+          "submitToPresentP95": 0.05
+        }
+      },
+      "lastFrame": {
+        "ingress": 119147.59990234394,
+        "decodeStart": 119150.33249999955,
+        "decoded": 119150.76599999984,
+        "submitted": 119150.89850000013,
+        "presented": 119150.94159999955
+      },
+      "trace": {
+        "ackWaitMaxMs": 228.79999999981376,
+        "pending": 4,
+        "inFlight": 0,
+        "constructionCpuMaxMs": 0.8000000007450581,
+        "ipcTimedOut": 0,
+        "ipcFailed": 0
+      }
+    }
+  ],
+  "networkWindows": [
+    {
+      "seq": 1001,
+      "tsMs": 1797006870069,
+      "rtt": 0.001,
+      "delta": {
+        "elapsedMs": 248.20000000018624,
+        "bytesReceivedDelta": 906482,
+        "packetsReceivedDelta": 823,
+        "packetsLostDelta": 0,
+        "framesDecodedDelta": 16
+      },
+      "arrival": {
+        "videoIdleMs": 0,
+        "videoPacketAgeMs": 11.951904296875
+      }
+    },
+    {
+      "seq": 1007,
+      "tsMs": 1797006870320,
+      "rtt": 0.001,
+      "delta": {
+        "elapsedMs": 250.59999999962747,
+        "bytesReceivedDelta": 579161,
+        "packetsReceivedDelta": 529,
+        "packetsLostDelta": 0,
+        "framesDecodedDelta": 14
+      },
+      "arrival": {
+        "videoIdleMs": 0,
+        "videoPacketAgeMs": 4.8330078125
+      }
+    },
+    {
+      "seq": 1010,
+      "tsMs": 1797006870574,
+      "rtt": 0.001,
+      "delta": {
+        "elapsedMs": 254.20000000018624,
+        "bytesReceivedDelta": 886116,
+        "packetsReceivedDelta": 805,
+        "packetsLostDelta": 0,
+        "framesDecodedDelta": 16
+      },
+      "arrival": {
+        "videoIdleMs": 0,
+        "videoPacketAgeMs": 15.22998046875
+      }
+    },
+    {
+      "seq": 1017,
+      "tsMs": 1797006870822,
+      "rtt": 0.001,
+      "delta": {
+        "elapsedMs": 248.29999999981376,
+        "bytesReceivedDelta": 794870,
+        "packetsReceivedDelta": 725,
+        "packetsLostDelta": 0,
+        "framesDecodedDelta": 15
+      },
+      "arrival": {
+        "videoIdleMs": 0,
+        "videoPacketAgeMs": 13.406005859375
+      }
+    },
+    {
+      "seq": 1022,
+      "tsMs": 1797006871078,
+      "rtt": 0.001,
+      "delta": {
+        "elapsedMs": 252.59999999962747,
+        "bytesReceivedDelta": 857918,
+        "packetsReceivedDelta": 781,
+        "packetsLostDelta": 0,
+        "framesDecodedDelta": 14
+      },
+      "arrival": {
+        "videoIdleMs": 0,
+        "videoPacketAgeMs": 10.028076171875
+      }
+    },
+    {
+      "seq": 1030,
+      "tsMs": 1797006871322,
+      "rtt": 0.005,
+      "delta": {
+        "elapsedMs": 247,
+        "bytesReceivedDelta": 786562,
+        "packetsReceivedDelta": 716,
+        "packetsLostDelta": 0,
+        "framesDecodedDelta": 14
+      },
+      "arrival": {
+        "videoIdleMs": 0,
+        "videoPacketAgeMs": 3.920166015625
+      }
+    },
+    {
+      "seq": 1033,
+      "tsMs": 1797006871569,
+      "rtt": 0.005,
+      "delta": {
+        "elapsedMs": 247.6000000005588,
+        "bytesReceivedDelta": 850014,
+        "packetsReceivedDelta": 772,
+        "packetsLostDelta": 0,
+        "framesDecodedDelta": 16
+      },
+      "arrival": {
+        "videoIdleMs": 0,
+        "videoPacketAgeMs": 1.845947265625
+      }
+    },
+    {
+      "seq": 1039,
+      "tsMs": 1797006871822,
+      "rtt": 0.005,
+      "delta": {
+        "elapsedMs": 250,
+        "bytesReceivedDelta": 416552,
+        "packetsReceivedDelta": 383,
+        "packetsLostDelta": 0,
+        "framesDecodedDelta": 15
+      },
+      "arrival": {
+        "videoIdleMs": 0,
+        "videoPacketAgeMs": 22.266845703125
+      }
+    },
+    {
+      "seq": 1069,
+      "tsMs": 1797006872076,
+      "rtt": 0.005,
+      "delta": {
+        "elapsedMs": 250.79999999981376,
+        "bytesReceivedDelta": 550,
+        "packetsReceivedDelta": 5,
+        "packetsLostDelta": 0,
+        "framesDecodedDelta": 5
+      },
+      "arrival": {
+        "videoIdleMs": 0,
+        "videoPacketAgeMs": 174.3759765625
+      }
+    },
+    {
+      "seq": 1076,
+      "tsMs": 1797006872319,
+      "rtt": 0.005,
+      "delta": {
+        "elapsedMs": 249.40000000037253,
+        "bytesReceivedDelta": 0,
+        "packetsReceivedDelta": 0,
+        "packetsLostDelta": 0,
+        "framesDecodedDelta": 0
+      },
+      "arrival": {
+        "videoIdleMs": 249.40000000037253,
+        "videoPacketAgeMs": 423.77587890625
+      }
+    },
+    {
+      "seq": 1083,
+      "tsMs": 1797006872571,
+      "rtt": 0.005,
+      "delta": {
+        "elapsedMs": 251.3999999994412,
+        "bytesReceivedDelta": 347216,
+        "packetsReceivedDelta": 316,
+        "packetsLostDelta": 0,
+        "framesDecodedDelta": 6
+      },
+      "arrival": {
+        "videoIdleMs": 0,
+        "videoPacketAgeMs": 2.656982421875
+      }
+    },
+    {
+      "seq": 1090,
+      "tsMs": 1797006872823,
+      "rtt": 0.005,
+      "delta": {
+        "elapsedMs": 252.29999999981376,
+        "bytesReceivedDelta": 806813,
+        "packetsReceivedDelta": 733,
+        "packetsLostDelta": 0,
+        "framesDecodedDelta": 14
+      },
+      "arrival": {
+        "videoIdleMs": 0,
+        "videoPacketAgeMs": 8.817138671875
+      }
+    },
+    {
+      "seq": 1096,
+      "tsMs": 1797006873071,
+      "rtt": 0.005,
+      "delta": {
+        "elapsedMs": 247.40000000037253,
+        "bytesReceivedDelta": 211794,
+        "packetsReceivedDelta": 193,
+        "packetsLostDelta": 0,
+        "framesDecodedDelta": 5
+      },
+      "arrival": {
+        "videoIdleMs": 0,
+        "videoPacketAgeMs": 115.880126953125
+      }
+    },
+    {
+      "seq": 1105,
+      "tsMs": 1797006873323,
+      "rtt": 0.005,
+      "delta": {
+        "elapsedMs": 251.79999999981376,
+        "bytesReceivedDelta": 516568,
+        "packetsReceivedDelta": 470,
+        "packetsLostDelta": 0,
+        "framesDecodedDelta": 10
+      },
+      "arrival": {
+        "videoIdleMs": 0,
+        "videoPacketAgeMs": 8.18701171875
+      }
+    },
+    {
+      "seq": 1110,
+      "tsMs": 1797006873572,
+      "rtt": 0.005,
+      "delta": {
+        "elapsedMs": 249.6000000005588,
+        "bytesReceivedDelta": 890672,
+        "packetsReceivedDelta": 811,
+        "packetsLostDelta": 0,
+        "framesDecodedDelta": 17
+      },
+      "arrival": {
+        "videoIdleMs": 0,
+        "videoPacketAgeMs": 9.35595703125
+      }
+    },
+    {
+      "seq": 1118,
+      "tsMs": 1797006873821,
+      "rtt": 0.005,
+      "delta": {
+        "elapsedMs": 248.69999999925497,
+        "bytesReceivedDelta": 947170,
+        "packetsReceivedDelta": 861,
+        "packetsLostDelta": 0,
+        "framesDecodedDelta": 14
+      },
+      "arrival": {
+        "videoIdleMs": 0,
+        "videoPacketAgeMs": 5.114013671875
+      }
+    },
+    {
+      "seq": 1126,
+      "tsMs": 1797006874071,
+      "rtt": 0.001,
+      "delta": {
+        "elapsedMs": 249.6000000005588,
+        "bytesReceivedDelta": 754105,
+        "packetsReceivedDelta": 688,
+        "packetsLostDelta": 0,
+        "framesDecodedDelta": 16
+      },
+      "arrival": {
+        "videoIdleMs": 0,
+        "videoPacketAgeMs": 13.197998046875
+      }
+    },
+    {
+      "seq": 1133,
+      "tsMs": 1797006874321,
+      "rtt": 0.001,
+      "delta": {
+        "elapsedMs": 250.79999999981376,
+        "bytesReceivedDelta": 654751,
+        "packetsReceivedDelta": 597,
+        "packetsLostDelta": 0,
+        "framesDecodedDelta": 15
+      },
+      "arrival": {
+        "videoIdleMs": 0,
+        "videoPacketAgeMs": 10.6650390625
+      }
+    },
+    {
+      "seq": 1138,
+      "tsMs": 1797006874571,
+      "rtt": 0.001,
+      "delta": {
+        "elapsedMs": 252.20000000018624,
+        "bytesReceivedDelta": 778494,
+        "packetsReceivedDelta": 708,
+        "packetsLostDelta": 0,
+        "framesDecodedDelta": 15
+      },
+      "arrival": {
+        "videoIdleMs": 0,
+        "videoPacketAgeMs": 12.141845703125
+      }
+    },
+    {
+      "seq": 1145,
+      "tsMs": 1797006874820,
+      "rtt": 0.001,
+      "delta": {
+        "elapsedMs": 245.3999999994412,
+        "bytesReceivedDelta": 877777,
+        "packetsReceivedDelta": 800,
+        "packetsLostDelta": 0,
+        "framesDecodedDelta": 14
+      },
+      "arrival": {
+        "videoIdleMs": 0,
+        "videoPacketAgeMs": 6.210205078125
+      }
+    },
+    {
+      "seq": 1152,
+      "tsMs": 1797006875072,
+      "rtt": 0.001,
+      "delta": {
+        "elapsedMs": 253.90000000037253,
+        "bytesReceivedDelta": 762121,
+        "packetsReceivedDelta": 696,
+        "packetsLostDelta": 0,
+        "framesDecodedDelta": 16
+      },
+      "arrival": {
+        "videoIdleMs": 0,
+        "videoPacketAgeMs": 9.384033203125
+      }
+    },
+    {
+      "seq": 1162,
+      "tsMs": 1797006875321,
+      "rtt": 0.001,
+      "delta": {
+        "elapsedMs": 247.79999999981376,
+        "bytesReceivedDelta": 809786,
+        "packetsReceivedDelta": 737,
+        "packetsLostDelta": 0,
+        "framesDecodedDelta": 14
+      },
+      "arrival": {
+        "videoIdleMs": 0,
+        "videoPacketAgeMs": 6.2080078125
+      }
+    },
+    {
+      "seq": 1421,
+      "tsMs": 1797006886078,
+      "rtt": 0.002,
+      "delta": {
+        "elapsedMs": 250.5,
+        "bytesReceivedDelta": 868843,
+        "packetsReceivedDelta": 790,
+        "packetsLostDelta": 0,
+        "framesDecodedDelta": 15
+      },
+      "arrival": {
+        "videoIdleMs": 0,
+        "videoPacketAgeMs": 5.22900390625
+      }
+    },
+    {
+      "seq": 1425,
+      "tsMs": 1797006886326,
+      "rtt": 0.002,
+      "delta": {
+        "elapsedMs": 249.70000000018624,
+        "bytesReceivedDelta": 922531,
+        "packetsReceivedDelta": 839,
+        "packetsLostDelta": 0,
+        "framesDecodedDelta": 15
+      },
+      "arrival": {
+        "videoIdleMs": 0,
+        "videoPacketAgeMs": 3.099853515625
+      }
+    },
+    {
+      "seq": 1429,
+      "tsMs": 1797006886573,
+      "rtt": 0.002,
+      "delta": {
+        "elapsedMs": 249.59999999962747,
+        "bytesReceivedDelta": 833416,
+        "packetsReceivedDelta": 758,
+        "packetsLostDelta": 0,
+        "framesDecodedDelta": 15
+      },
+      "arrival": {
+        "videoIdleMs": 0,
+        "videoPacketAgeMs": 4.2060546875
+      }
+    },
+    {
+      "seq": 1434,
+      "tsMs": 1797006886823,
+      "rtt": 0.002,
+      "delta": {
+        "elapsedMs": 250.70000000018624,
+        "bytesReceivedDelta": 952577,
+        "packetsReceivedDelta": 866,
+        "packetsLostDelta": 0,
+        "framesDecodedDelta": 15
+      },
+      "arrival": {
+        "videoIdleMs": 0,
+        "videoPacketAgeMs": 2.66796875
+      }
+    },
+    {
+      "seq": 1441,
+      "tsMs": 1797006887072,
+      "rtt": 0.002,
+      "delta": {
+        "elapsedMs": 249.70000000018624,
+        "bytesReceivedDelta": 837753,
+        "packetsReceivedDelta": 762,
+        "packetsLostDelta": 0,
+        "framesDecodedDelta": 15
+      },
+      "arrival": {
+        "videoIdleMs": 0,
+        "videoPacketAgeMs": 19.076904296875
+      }
+    },
+    {
+      "seq": 1448,
+      "tsMs": 1797006887324,
+      "rtt": 0.002,
+      "delta": {
+        "elapsedMs": 250.79999999981376,
+        "bytesReceivedDelta": 711744,
+        "packetsReceivedDelta": 647,
+        "packetsLostDelta": 0,
+        "framesDecodedDelta": 9
+      },
+      "arrival": {
+        "videoIdleMs": 0,
+        "videoPacketAgeMs": 6.177978515625
+      }
+    },
+    {
+      "seq": 1452,
+      "tsMs": 1797006887572,
+      "rtt": 0.002,
+      "delta": {
+        "elapsedMs": 248.79999999981376,
+        "bytesReceivedDelta": 956419,
+        "packetsReceivedDelta": 870,
+        "packetsLostDelta": 0,
+        "framesDecodedDelta": 19
+      },
+      "arrival": {
+        "videoIdleMs": 0,
+        "videoPacketAgeMs": 0.85302734375
+      }
+    },
+    {
+      "seq": 1459,
+      "tsMs": 1797006887824,
+      "rtt": 0.001,
+      "delta": {
+        "elapsedMs": 251.40000000037253,
+        "bytesReceivedDelta": 929007,
+        "packetsReceivedDelta": 844,
+        "packetsLostDelta": 0,
+        "framesDecodedDelta": 15
+      },
+      "arrival": {
+        "videoIdleMs": 0,
+        "videoPacketAgeMs": 16.488037109375
+      }
+    },
+    {
+      "seq": 1465,
+      "tsMs": 1797006888080,
+      "rtt": 0.001,
+      "delta": {
+        "elapsedMs": 250,
+        "bytesReceivedDelta": 803240,
+        "packetsReceivedDelta": 730,
+        "packetsLostDelta": 0,
+        "framesDecodedDelta": 15
+      },
+      "arrival": {
+        "videoIdleMs": 0,
+        "videoPacketAgeMs": 1.00390625
+      }
+    },
+    {
+      "seq": 1468,
+      "tsMs": 1797006888324,
+      "rtt": 0.001,
+      "delta": {
+        "elapsedMs": 250,
+        "bytesReceivedDelta": 924882,
+        "packetsReceivedDelta": 841,
+        "packetsLostDelta": 0,
+        "framesDecodedDelta": 15
+      },
+      "arrival": {
+        "videoIdleMs": 0,
+        "videoPacketAgeMs": 15.52001953125
+      }
+    },
+    {
+      "seq": 1473,
+      "tsMs": 1797006888568,
+      "rtt": 0.001,
+      "delta": {
+        "elapsedMs": 245.20000000018624,
+        "bytesReceivedDelta": 829440,
+        "packetsReceivedDelta": 757,
+        "packetsLostDelta": 0,
+        "framesDecodedDelta": 14
+      },
+      "arrival": {
+        "videoIdleMs": 0,
+        "videoPacketAgeMs": 2.864990234375
+      }
+    },
+    {
+      "seq": 1480,
+      "tsMs": 1797006888823,
+      "rtt": 0.001,
+      "delta": {
+        "elapsedMs": 255.29999999981376,
+        "bytesReceivedDelta": 788481,
+        "packetsReceivedDelta": 718,
+        "packetsLostDelta": 0,
+        "framesDecodedDelta": 16
+      },
+      "arrival": {
+        "videoIdleMs": 0,
+        "videoPacketAgeMs": 11.072021484375
+      }
+    }
+  ],
+  "nearbyStateEvents": [
+    {
+      "seq": 1018,
+      "tsMs": 1797006870822,
+      "event": "recoveryCauseClassified",
+      "payload": {
+        "cause": "unknown"
+      }
+    },
+    {
+      "seq": 1041,
+      "tsMs": 1797006871825,
+      "event": "audioPlaybackStateObserved",
+      "payload": {
+        "state": "ready"
+      }
+    },
+    {
+      "seq": 1042,
+      "tsMs": 1797006871825,
+      "event": "recoveryCauseClassified",
+      "payload": {
+        "cause": "unknown"
+      }
+    },
+    {
+      "seq": 1046,
+      "tsMs": 1797006872071,
+      "event": "browserPlaybackAnomalyObserved",
+      "payload": {
+        "reason": "submitDelayed"
+      }
+    },
+    {
+      "seq": 1047,
+      "tsMs": 1797006872071,
+      "event": "browserPlaybackAnomalyObserved",
+      "payload": {
+        "reason": "submitDelayed"
+      }
+    },
+    {
+      "seq": 1075,
+      "tsMs": 1797006872319,
+      "event": "browserPlaybackAnomalyObserved",
+      "payload": {
+        "reason": "arrivalGap"
+      }
+    },
+    {
+      "seq": 1081,
+      "tsMs": 1797006872571,
+      "event": "browserPlaybackAnomalyObserved",
+      "payload": {
+        "reason": "freeze"
+      }
+    },
+    {
+      "seq": 1082,
+      "tsMs": 1797006872571,
+      "event": "browserPlaybackAnomalyObserved",
+      "payload": {
+        "reason": "callbackGap"
+      }
+    },
+    {
+      "seq": 1091,
+      "tsMs": 1797006872823,
+      "event": "recoveryCauseClassified",
+      "payload": {
+        "cause": "unknown"
+      }
+    },
+    {
+      "seq": 1119,
+      "tsMs": 1797006873821,
+      "event": "recoveryCauseClassified",
+      "payload": {
+        "cause": "unknown"
+      }
+    },
+    {
+      "seq": 1136,
+      "tsMs": 1797006874571,
+      "event": "browserPlaybackAnomalyObserved",
+      "payload": {
+        "reason": "recovered"
+      }
+    },
+    {
+      "seq": 1147,
+      "tsMs": 1797006874826,
+      "event": "recoveryCauseClassified",
+      "payload": {
+        "cause": "unknown"
+      }
+    },
+    {
+      "seq": 1435,
+      "tsMs": 1797006886824,
+      "event": "audioPlaybackStateObserved",
+      "payload": {
+        "state": "ready"
+      }
+    },
+    {
+      "seq": 1436,
+      "tsMs": 1797006886824,
+      "event": "recoveryCauseClassified",
+      "payload": {
+        "cause": "unknown"
+      }
+    },
+    {
+      "seq": 1447,
+      "tsMs": 1797006887324,
+      "event": "browserPlaybackAnomalyObserved",
+      "payload": {
+        "reason": "callbackGap"
+      }
+    },
+    {
+      "seq": 1460,
+      "tsMs": 1797006887824,
+      "event": "recoveryCauseClassified",
+      "payload": {
+        "cause": "unknown"
+      }
+    },
+    {
+      "seq": 1472,
+      "tsMs": 1797006888568,
+      "event": "browserPlaybackAnomalyObserved",
+      "payload": {
+        "reason": "recovered"
+      }
+    },
+    {
+      "seq": 1481,
+      "tsMs": 1797006888823,
+      "event": "recoveryCauseClassified",
+      "payload": {
+        "cause": "unknown"
+      }
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-//! Windows D3D11 渲染与异步截图引擎：零拷贝 NV12 SRV + 专用化 HLSL 单 Pass 画质 + Staging 截图。
+//! Windows D3D11 渲染与异步截图引擎：NV12 GPU 采样适配 + 专用化 HLSL 单 Pass 画质 + Staging 截图。
 //!
 //! 预留 Phase 5B D3D11 ↔ D3D12 共享纹理扩展点：当前设备以 `BGRA_SUPPORT | VIDEO_SUPPORT` 与多线程保护初始化，
 //! 后续可通过 `ID3D11Device5::OpenSharedResource1` + `NT Handle` 零拷贝引入 D3D12 DirectML / Motion Estimation。
@@ -10,22 +10,23 @@ use windows::core::{Interface, PCSTR};
 use windows::Win32::Graphics::Direct3D::Fxc::D3DCompile;
 use windows::Win32::Graphics::Direct3D::{
     ID3DBlob, D3D_DRIVER_TYPE_HARDWARE, D3D_FEATURE_LEVEL_11_0, D3D_FEATURE_LEVEL_11_1,
-    D3D_PRIMITIVE_TOPOLOGY_TRIANGLESTRIP, D3D_SHADER_MACRO, D3D_SRV_DIMENSION_TEXTURE2DARRAY,
+    D3D_PRIMITIVE_TOPOLOGY_TRIANGLESTRIP, D3D_SHADER_MACRO, D3D_SRV_DIMENSION_TEXTURE2D,
 };
 use windows::Win32::Graphics::Direct3D11::{
     D3D11CreateDevice, ID3D11Buffer, ID3D11Device, ID3D11Device3, ID3D11DeviceContext,
     ID3D11Multithread, ID3D11PixelShader, ID3D11Query, ID3D11RenderTargetView, ID3D11SamplerState,
     ID3D11ShaderResourceView1, ID3D11Texture2D, ID3D11VertexShader, D3D11_BIND_CONSTANT_BUFFER,
-    D3D11_BIND_RENDER_TARGET, D3D11_BIND_SHADER_RESOURCE, D3D11_BUFFER_DESC,
-    D3D11_COMPARISON_NEVER, D3D11_CPU_ACCESS_READ, D3D11_CREATE_DEVICE_BGRA_SUPPORT,
-    D3D11_CREATE_DEVICE_VIDEO_SUPPORT, D3D11_FILTER_MIN_MAG_MIP_LINEAR, D3D11_MAPPED_SUBRESOURCE,
-    D3D11_MAP_READ, D3D11_QUERY_DESC, D3D11_QUERY_EVENT, D3D11_SAMPLER_DESC, D3D11_SDK_VERSION,
-    D3D11_SHADER_RESOURCE_VIEW_DESC1, D3D11_SHADER_RESOURCE_VIEW_DESC1_0, D3D11_TEX2D_ARRAY_SRV1,
-    D3D11_TEXTURE2D_DESC, D3D11_TEXTURE_ADDRESS_CLAMP, D3D11_USAGE_DEFAULT, D3D11_USAGE_STAGING,
-    D3D11_VIEWPORT,
+    D3D11_BIND_DECODER, D3D11_BIND_RENDER_TARGET, D3D11_BIND_SHADER_RESOURCE, D3D11_BOX,
+    D3D11_BUFFER_DESC, D3D11_COMPARISON_NEVER, D3D11_CPU_ACCESS_READ,
+    D3D11_CREATE_DEVICE_BGRA_SUPPORT, D3D11_CREATE_DEVICE_VIDEO_SUPPORT,
+    D3D11_FILTER_MIN_MAG_MIP_LINEAR, D3D11_MAPPED_SUBRESOURCE, D3D11_MAP_READ, D3D11_QUERY_DESC,
+    D3D11_QUERY_EVENT, D3D11_SAMPLER_DESC, D3D11_SDK_VERSION, D3D11_SHADER_RESOURCE_VIEW_DESC1,
+    D3D11_SHADER_RESOURCE_VIEW_DESC1_0, D3D11_TEX2D_SRV1, D3D11_TEXTURE2D_DESC,
+    D3D11_TEXTURE_ADDRESS_CLAMP, D3D11_USAGE_DEFAULT, D3D11_USAGE_STAGING, D3D11_VIEWPORT,
 };
 use windows::Win32::Graphics::Dxgi::Common::{
-    DXGI_FORMAT_R8G8B8A8_UNORM, DXGI_FORMAT_R8G8_UNORM, DXGI_FORMAT_R8_UNORM, DXGI_SAMPLE_DESC,
+    DXGI_FORMAT_NV12, DXGI_FORMAT_R8G8B8A8_UNORM, DXGI_FORMAT_R8G8_UNORM, DXGI_FORMAT_R8_UNORM,
+    DXGI_SAMPLE_DESC,
 };
 
 use crate::mods::native_video::core::render_plan::compute_aspect_scale;
@@ -61,6 +62,14 @@ struct FragmentCBuffer {
     _pad: f32,
 }
 
+struct Nv12SamplingTexture {
+    texture: ID3D11Texture2D,
+    y_srv: ID3D11ShaderResourceView1,
+    uv_srv: ID3D11ShaderResourceView1,
+    width: u32,
+    height: u32,
+}
+
 pub struct D3d11Engine {
     pub device: ID3D11Device,
     pub device3: ID3D11Device3,
@@ -72,6 +81,7 @@ pub struct D3d11Engine {
     event_query: ID3D11Query,
     ps_cache: HashMap<u32, ID3D11PixelShader>,
     ps_order: VecDeque<u32>,
+    nv12_copy: Option<Nv12SamplingTexture>,
 }
 
 impl D3d11Engine {
@@ -153,7 +163,99 @@ impl D3d11Engine {
                 event_query,
                 ps_cache: HashMap::with_capacity(MAX_CACHED_SHADERS),
                 ps_order: VecDeque::with_capacity(MAX_CACHED_SHADERS),
+                nv12_copy: None,
             })
+        }
+    }
+
+    fn nv12_plane_views(
+        &mut self,
+        frame: &DecodedD3d11Frame,
+    ) -> Result<(ID3D11ShaderResourceView1, ID3D11ShaderResourceView1), String> {
+        unsafe {
+            let mut desc = D3D11_TEXTURE2D_DESC::default();
+            frame.texture.GetDesc(&mut desc);
+            validate_nv12_source(frame, &desc)?;
+
+            // 解码器纹理数组不可直接创建 SRV；仅完整、可采样的单张纹理保留直采。
+            let direct = desc.ArraySize == 1
+                && desc.BindFlags & D3D11_BIND_SHADER_RESOURCE.0 as u32 != 0
+                && desc.BindFlags & D3D11_BIND_DECODER.0 as u32 == 0
+                && frame.width == desc.Width
+                && frame.height == desc.Height;
+            if direct {
+                let y_srv = create_nv12_plane_srv(&self.device3, &frame.texture, 0)
+                    .map_err(|error| format!("{error}; {}", nv12_source_summary(frame, &desc)))?;
+                let uv_srv = create_nv12_plane_srv(&self.device3, &frame.texture, 1)
+                    .map_err(|error| format!("{error}; {}", nv12_source_summary(frame, &desc)))?;
+                return Ok((y_srv, uv_srv));
+            }
+
+            if self
+                .nv12_copy
+                .as_ref()
+                .is_none_or(|copy| copy.width != frame.width || copy.height != frame.height)
+            {
+                let copy_desc = D3D11_TEXTURE2D_DESC {
+                    Width: frame.width,
+                    Height: frame.height,
+                    MipLevels: 1,
+                    ArraySize: 1,
+                    Format: DXGI_FORMAT_NV12,
+                    SampleDesc: DXGI_SAMPLE_DESC {
+                        Count: 1,
+                        Quality: 0,
+                    },
+                    Usage: D3D11_USAGE_DEFAULT,
+                    BindFlags: D3D11_BIND_SHADER_RESOURCE.0 as u32,
+                    ..Default::default()
+                };
+                let mut texture = None;
+                self.device
+                    .CreateTexture2D(&copy_desc, None, Some(&mut texture))
+                    .map_err(|error| {
+                        format!(
+                            "NV12 sampling texture creation failed: {error}; {}",
+                            nv12_source_summary(frame, &desc)
+                        )
+                    })?;
+                let texture = texture.ok_or_else(|| "NV12 sampling texture is null".to_owned())?;
+                let y_srv = create_nv12_plane_srv(&self.device3, &texture, 0)
+                    .map_err(|error| format!("{error}; {}", nv12_source_summary(frame, &desc)))?;
+                let uv_srv = create_nv12_plane_srv(&self.device3, &texture, 1)
+                    .map_err(|error| format!("{error}; {}", nv12_source_summary(frame, &desc)))?;
+                self.nv12_copy = Some(Nv12SamplingTexture {
+                    texture,
+                    y_srv,
+                    uv_srv,
+                    width: frame.width,
+                    height: frame.height,
+                });
+            }
+            let copy = self
+                .nv12_copy
+                .as_ref()
+                .expect("NV12 sampling texture initialized");
+            let visible = D3D11_BOX {
+                left: 0,
+                top: 0,
+                front: 0,
+                right: frame.width,
+                bottom: frame.height,
+                back: 1,
+            };
+            // 同一 immediate context 保证 Copy → Draw 顺序；按有效画幅裁掉 MFT 对齐 padding。
+            self.context.CopySubresourceRegion(
+                &copy.texture,
+                0,
+                0,
+                0,
+                0,
+                &frame.texture,
+                frame.subresource_index,
+                Some(&visible),
+            );
+            Ok((copy.y_srv.clone(), copy.uv_srv.clone()))
         }
     }
 
@@ -214,7 +316,7 @@ impl D3d11Engine {
         Ok(ps)
     }
 
-    /// 单 Pass 从零拷贝 NV12 纹理直接渲染到目标 RenderTargetView。
+    /// 单 Pass 从可采样 NV12 纹理直接渲染到目标 RenderTargetView。
     pub fn render_nv12_to_rtv(
         &mut self,
         frame: &DecodedD3d11Frame,
@@ -237,10 +339,7 @@ impl D3d11Engine {
         let frag_data = build_fragment_cbuffer(frame, params);
 
         unsafe {
-            let y_srv =
-                create_nv12_plane_srv(&self.device3, &frame.texture, frame.subresource_index, 0)?;
-            let uv_srv =
-                create_nv12_plane_srv(&self.device3, &frame.texture, frame.subresource_index, 1)?;
+            let (y_srv, uv_srv) = self.nv12_plane_views(frame)?;
 
             self.context.UpdateSubresource(
                 &self.scale_cb,
@@ -390,10 +489,47 @@ unsafe fn create_cbuffer(device: &ID3D11Device, byte_width: u32) -> Result<ID3D1
     out.ok_or_else(|| "CreateBuffer returned null".to_owned())
 }
 
+fn nv12_source_summary(frame: &DecodedD3d11Frame, desc: &D3D11_TEXTURE2D_DESC) -> String {
+    format!(
+        "NV12 source format={} size={}x{} visible={}x{} mips={} array={} bind=0x{:x} sample={}/{} subresource={}",
+        desc.Format.0, desc.Width, desc.Height, frame.width, frame.height,
+        desc.MipLevels, desc.ArraySize, desc.BindFlags,
+        desc.SampleDesc.Count, desc.SampleDesc.Quality, frame.subresource_index,
+    )
+}
+
+fn validate_nv12_source(
+    frame: &DecodedD3d11Frame,
+    desc: &D3D11_TEXTURE2D_DESC,
+) -> Result<(), String> {
+    let invalid = if desc.Format != DXGI_FORMAT_NV12
+        || desc.MipLevels != 1
+        || desc.SampleDesc.Count != 1
+        || desc.SampleDesc.Quality != 0
+    {
+        Some("unsupported NV12 texture layout")
+    } else if frame.subresource_index >= desc.ArraySize {
+        Some("NV12 subresource is out of range")
+    } else if frame.width == 0
+        || frame.height == 0
+        || frame.width % 2 != 0
+        || frame.height % 2 != 0
+        || frame.width > desc.Width
+        || frame.height > desc.Height
+    {
+        Some("NV12 visible extent is invalid")
+    } else {
+        None
+    };
+    match invalid {
+        Some(reason) => Err(format!("{reason}; {}", nv12_source_summary(frame, desc))),
+        None => Ok(()),
+    }
+}
+
 unsafe fn create_nv12_plane_srv(
     device3: &ID3D11Device3,
     texture: &ID3D11Texture2D,
-    array_slice: u32,
     plane_slice: u32,
 ) -> Result<ID3D11ShaderResourceView1, String> {
     let desc = D3D11_SHADER_RESOURCE_VIEW_DESC1 {
@@ -402,13 +538,11 @@ unsafe fn create_nv12_plane_srv(
         } else {
             DXGI_FORMAT_R8G8_UNORM
         },
-        ViewDimension: D3D_SRV_DIMENSION_TEXTURE2DARRAY,
+        ViewDimension: D3D_SRV_DIMENSION_TEXTURE2D,
         Anonymous: D3D11_SHADER_RESOURCE_VIEW_DESC1_0 {
-            Texture2DArray: D3D11_TEX2D_ARRAY_SRV1 {
+            Texture2D: D3D11_TEX2D_SRV1 {
                 MostDetailedMip: 0,
                 MipLevels: 1,
-                FirstArraySlice: array_slice,
-                ArraySize: 1,
                 PlaneSlice: plane_slice,
             },
         },
@@ -516,3 +650,7 @@ fn build_fragment_cbuffer(
         _pad: 0.0,
     }
 }
+
+#[cfg(test)]
+#[path = "d3d11_engine.test.rs"]
+mod tests;

@@ -1,0 +1,420 @@
+Windows NV12 SRV fix validation - 2026-12-12 +08:00
+GPU readback only; no live game stream or physical presentation acceptance.
+
+=== baseline-gpu-tests.log === Old implementation: expected RED, 0 passed / 3 failed
+cargo :    Compiling xbxrc v0.1.0 (D:\Code\xbxrc\src-tauri)
+所在位置 行:1 字符: 343
++ ... tests.log'; cargo test -p xbxrc --lib --features mac-hybrid native_vi ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (   Compiling xb...bxrc\src-tauri):String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+warning: unused import: `tauri::Manager`
+ --> src-tauri\src\shell\window.rs:1:5
+  |
+1 | use tauri::Manager;
+  |     ^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `window`
+   --> src-tauri\src\lib.rs:196:27
+    |
+196 |         .on_window_event(|window, event| {
+    |                           ^^^^^^ help: if this is intentional, prefix it with an underscore: `_window`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `event`
+   --> src-tauri\src\lib.rs:196:35
+    |
+196 |         .on_window_event(|window, event| {
+    |                                   ^^^^^ help: if this is intentional, prefix it with an underscore: `_event`
+
+warning: `xbxrc` (lib test) generated 3 warnings (run `cargo fix --lib -p xbxrc --tests` to apply 3 suggestions)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 25.44s
+     Running unittests src\lib.rs (target/browser\debug\deps\xbxrc_lib-11bc1c039b5777df.exe)
+
+running 3 tests
+
+thread 'mods::native_video::windows::d3d11_engine::tests::nv12_decoder_array_uses_selected_subresource_without_shader_b
+inding' (32204) panicked at src-tauri\src\mods\native_video\windows\d3d11_engine.test.rs:76:10:
+decoder array must render through shader-readable NV12 adaptation: "CreateShaderResourceView1(plane=0) failed: 参数错误。 (0
+x80070057)"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test mods::native_video::windows::d3d11_engine::tests::nv12_decoder_array_uses_selected_subresource_without_shader_binding ... FAILED
+
+thread 'mods::native_video::windows::d3d11_engine::tests::nv12_invalid_subresource_is_rejected_before_view_creation' (2
+0956) panicked at src-tauri\src\mods\native_video\windows\d3d11_engine.test.rs:97:5:
+unsafe or vague error: CreateShaderResourceView1(plane=0) failed: 参数错误。 (0x80070057)
+test mods::native_video::windows::d3d11_engine::tests::nv12_invalid_subresource_is_rejected_before_view_creation ... FAILED
+
+thread 'mods::native_video::windows::d3d11_engine::tests::nv12_single_shader_resource_uses_two_dimensional_plane_views'
+ (14120) panicked at src-tauri\src\mods\native_video\windows\d3d11_engine.test.rs:63:5:
+wrong NV12 slice or plane sampling: [0, 0, 0, 255]
+test mods::native_video::windows::d3d11_engine::tests::nv12_single_shader_resource_uses_two_dimensional_plane_views ... FAILED
+
+failures:
+
+failures:
+    mods::native_video::windows::d3d11_engine::tests::nv12_decoder_array_uses_selected_subresource_without_shader_binding
+    mods::native_video::windows::d3d11_engine::tests::nv12_invalid_subresource_is_rejected_before_view_creation
+    mods::native_video::windows::d3d11_engine::tests::nv12_single_shader_resource_uses_two_dimensional_plane_views
+
+test result: FAILED. 0 passed; 3 failed; 0 ignored; 0 measured; 223 filtered out; finished in 0.26s
+
+error: test failed, to rerun pass `-p xbxrc --lib`
+
+
+=== first-fix-gpu-tests.log === Sampling adaptation only: RED, 2 passed / 5 failed
+cargo :    Compiling xbxrc v0.1.0 (D:\Code\xbxrc\src-tauri)
+所在位置 行:1 字符: 404
++ ... rectory' }; cargo test -p xbxrc --lib --features mac-hybrid native_vi ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (   Compiling xb...bxrc\src-tauri):String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+warning: unused import: `tauri::Manager`
+ --> src-tauri\src\shell\window.rs:1:5
+  |
+1 | use tauri::Manager;
+  |     ^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `window`
+   --> src-tauri\src\lib.rs:196:27
+    |
+196 |         .on_window_event(|window, event| {
+    |                           ^^^^^^ help: if this is intentional, prefix it with an underscore: `_window`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `event`
+   --> src-tauri\src\lib.rs:196:35
+    |
+196 |         .on_window_event(|window, event| {
+    |                                   ^^^^^ help: if this is intentional, prefix it with an underscore: `_event`
+
+warning: `xbxrc` (lib test) generated 3 warnings (run `cargo fix --lib -p xbxrc --tests` to apply 3 suggestions)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 26.01s
+     Running unittests src\lib.rs (target/browser\debug\deps\xbxrc_lib-11bc1c039b5777df.exe)
+
+running 7 tests
+
+thread 'mods::native_video::windows::d3d11_engine::tests::nv12_copy_texture_is_reused_and_resized_without_stale_pixels'
+ (3256) panicked at src-tauri\src\mods\native_video\windows\d3d11_engine.test.rs:63:5:
+wrong NV12 slice or plane sampling: [0, 0, 0, 255]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test mods::native_video::windows::d3d11_engine::tests::nv12_copy_texture_is_reused_and_resized_without_stale_pixels ... FAILED
+
+thread 'mods::native_video::windows::d3d11_engine::tests::nv12_decoder_array_uses_selected_subresource_without_shader_b
+inding' (1124) panicked at src-tauri\src\mods\native_video\windows\d3d11_engine.test.rs:63:5:
+wrong NV12 slice or plane sampling: [0, 0, 0, 255]
+test mods::native_video::windows::d3d11_engine::tests::nv12_decoder_array_uses_selected_subresource_without_shader_binding ... FAILED
+test mods::native_video::windows::d3d11_engine::tests::nv12_invalid_subresource_is_rejected_before_view_creation ... ok
+test mods::native_video::windows::d3d11_engine::tests::nv12_invalid_visible_extent_reports_safe_source_descriptor ... ok
+
+thread 'mods::native_video::windows::d3d11_engine::tests::nv12_single_shader_resource_uses_two_dimensional_plane_views'
+ (10868) panicked at src-tauri\src\mods\native_video\windows\d3d11_engine.test.rs:63:5:
+wrong NV12 slice or plane sampling: [0, 0, 0, 255]
+test mods::native_video::windows::d3d11_engine::tests::nv12_single_shader_resource_uses_two_dimensional_plane_views ... FAILED
+
+thread 'mods::native_video::windows::d3d11_engine::tests::nv12_two_dimensional_sampling_preserves_all_shader_variants' 
+(23460) panicked at src-tauri\src\mods\native_video\windows\d3d11_engine.test.rs:63:5:
+wrong NV12 slice or plane sampling: [0, 0, 0, 255]
+test mods::native_video::windows::d3d11_engine::tests::nv12_two_dimensional_sampling_preserves_all_shader_variants ... FAILED
+
+thread 'mods::native_video::windows::d3d11_engine::tests::nv12_visible_extent_excludes_decoder_alignment_padding' (1187
+6) panicked at src-tauri\src\mods\native_video\windows\d3d11_engine.test.rs:63:5:
+wrong NV12 slice or plane sampling: [0, 0, 0, 255]
+test mods::native_video::windows::d3d11_engine::tests::nv12_visible_extent_excludes_decoder_alignment_padding ... FAILED
+
+failures:
+
+failures:
+    mods::native_video::windows::d3d11_engine::tests::nv12_copy_texture_is_reused_and_resized_without_stale_pixels
+    mods::native_video::windows::d3d11_engine::tests::nv12_decoder_array_uses_selected_subresource_without_shader_binding
+    mods::native_video::windows::d3d11_engine::tests::nv12_single_shader_resource_uses_two_dimensional_plane_views
+    mods::native_video::windows::d3d11_engine::tests::nv12_two_dimensional_sampling_preserves_all_shader_variants
+    mods::native_video::windows::d3d11_engine::tests::nv12_visible_extent_excludes_decoder_alignment_padding
+
+test result: FAILED. 2 passed; 5 failed; 0 ignored; 0 measured; 223 filtered out; finished in 0.53s
+
+error: test failed, to rerun pass `-p xbxrc --lib`
+
+
+=== cull-diagnostic-test.log === Temporary CULL_NONE diagnostic only: 1 passed / 0 failed; temporary test change removed
+cargo :    Compiling xbxrc v0.1.0 (D:\Code\xbxrc\src-tauri)
+所在位置 行:1 字符: 320
++ ... -20261212'; cargo test -p xbxrc --lib --features mac-hybrid native_vi ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (   Compiling xb...bxrc\src-tauri):String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+warning: unused import: `tauri::Manager`
+ --> src-tauri\src\shell\window.rs:1:5
+  |
+1 | use tauri::Manager;
+  |     ^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `window`
+   --> src-tauri\src\lib.rs:196:27
+    |
+196 |         .on_window_event(|window, event| {
+    |                           ^^^^^^ help: if this is intentional, prefix it with an underscore: `_window`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `event`
+   --> src-tauri\src\lib.rs:196:35
+    |
+196 |         .on_window_event(|window, event| {
+    |                                   ^^^^^ help: if this is intentional, prefix it with an underscore: `_event`
+
+warning: `xbxrc` (lib test) generated 3 warnings (run `cargo fix --lib -p xbxrc --tests` to apply 3 suggestions)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 24.04s
+     Running unittests src\lib.rs (target/browser\debug\deps\xbxrc_lib-11bc1c039b5777df.exe)
+
+running 1 test
+test mods::native_video::windows::d3d11_engine::tests::nv12_single_shader_resource_uses_two_dimensional_plane_views ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 229 filtered out; finished in 0.09s
+
+
+
+=== fixed-gpu-tests.log === Final hardware GPU tests: exit 0, 7 passed / 0 failed
+cargo :    Compiling xbxrc v0.1.0 (D:\Code\xbxrc\src-tauri)
+所在位置 行:1 字符: 530
++ ... -20261212'; cargo test -p xbxrc --lib --features mac-hybrid native_vi ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (   Compiling xb...bxrc\src-tauri):String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+warning: unused import: `tauri::Manager`
+ --> src-tauri\src\shell\window.rs:1:5
+  |
+1 | use tauri::Manager;
+  |     ^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `window`
+   --> src-tauri\src\lib.rs:196:27
+    |
+196 |         .on_window_event(|window, event| {
+    |                           ^^^^^^ help: if this is intentional, prefix it with an underscore: `_window`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `event`
+   --> src-tauri\src\lib.rs:196:35
+    |
+196 |         .on_window_event(|window, event| {
+    |                                   ^^^^^ help: if this is intentional, prefix it with an underscore: `_event`
+
+warning: `xbxrc` (lib test) generated 3 warnings (run `cargo fix --lib -p xbxrc --tests` to apply 3 suggestions)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 24.07s
+     Running unittests src\lib.rs (target/browser\debug\deps\xbxrc_lib-11bc1c039b5777df.exe)
+
+running 7 tests
+test mods::native_video::windows::d3d11_engine::tests::nv12_copy_texture_is_reused_and_resized_without_stale_pixels ... ok
+test mods::native_video::windows::d3d11_engine::tests::nv12_decoder_array_uses_selected_subresource_without_shader_binding ... ok
+test mods::native_video::windows::d3d11_engine::tests::nv12_invalid_subresource_is_rejected_before_view_creation ... ok
+test mods::native_video::windows::d3d11_engine::tests::nv12_invalid_visible_extent_reports_safe_source_descriptor ... ok
+test mods::native_video::windows::d3d11_engine::tests::nv12_single_shader_resource_uses_two_dimensional_plane_views ... ok
+test mods::native_video::windows::d3d11_engine::tests::nv12_two_dimensional_sampling_preserves_all_shader_variants ... ok
+test mods::native_video::windows::d3d11_engine::tests::nv12_visible_extent_excludes_decoder_alignment_padding ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 223 filtered out; finished in 1.34s
+
+
+
+=== native-video-tests.log === Native video module tests: exit 0, 14 passed / 0 failed
+cargo :    Compiling xbxrc v0.1.0 (D:\Code\xbxrc\src-tauri)
+所在位置 行:1 字符: 320
++ ... -20261212'; cargo test -p xbxrc --lib --features mac-hybrid native_vi ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (   Compiling xb...bxrc\src-tauri):String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+warning: unused import: `tauri::Manager`
+ --> src-tauri\src\shell\window.rs:1:5
+  |
+1 | use tauri::Manager;
+  |     ^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `window`
+   --> src-tauri\src\lib.rs:196:27
+    |
+196 |         .on_window_event(|window, event| {
+    |                           ^^^^^^ help: if this is intentional, prefix it with an underscore: `_window`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `event`
+   --> src-tauri\src\lib.rs:196:35
+    |
+196 |         .on_window_event(|window, event| {
+    |                                   ^^^^^ help: if this is intentional, prefix it with an underscore: `_event`
+
+warning: `xbxrc` (lib test) generated 3 warnings (run `cargo fix --lib -p xbxrc --tests` to apply 3 suggestions)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 24.82s
+     Running unittests src\lib.rs (target/browser\debug\deps\xbxrc_lib-11bc1c039b5777df.exe)
+
+running 14 tests
+test mods::native_video::core::tests::color_affine_matches_scalar_formula ... ok
+test mods::native_video::core::tests::cost_window_retains_confirmed_value_on_staleness_and_memory_budget_releases_on_drop ... ok
+test mods::native_video::core::tests::display_clock_requires_3_samples_and_presentation_clock_calibrates_both_modes ... ok
+test mods::native_video::core::tests::ingress_window_supports_latest_only_and_pinned_4_slot_rtp_window ... ok
+test mods::native_video::core::tests::render_plan_compiles_specialization_flags_and_aspect_modes ... ok
+test mods::native_video::core::tests::scheduler_tracks_epochs_overlay_switch_and_receipts ... ok
+test mods::native_video::core::tests::source_descriptor_handles_32bit_rtp_wraparound_and_cadence ... ok
+test mods::native_video::windows::d3d11_engine::tests::nv12_copy_texture_is_reused_and_resized_without_stale_pixels ... ok
+test mods::native_video::windows::d3d11_engine::tests::nv12_decoder_array_uses_selected_subresource_without_shader_binding ... ok
+test mods::native_video::windows::d3d11_engine::tests::nv12_invalid_subresource_is_rejected_before_view_creation ... ok
+test mods::native_video::windows::d3d11_engine::tests::nv12_invalid_visible_extent_reports_safe_source_descriptor ... ok
+test mods::native_video::windows::d3d11_engine::tests::nv12_single_shader_resource_uses_two_dimensional_plane_views ... ok
+test mods::native_video::windows::d3d11_engine::tests::nv12_two_dimensional_sampling_preserves_all_shader_variants ... ok
+test mods::native_video::windows::d3d11_engine::tests::nv12_visible_extent_excludes_decoder_alignment_padding ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 216 filtered out; finished in 1.00s
+
+
+
+=== windows-check.log === cargo check -p xbxrc --features mac-hybrid: exit 0
+cargo :    Compiling xbxrc v0.1.0 (D:\Code\xbxrc\src-tauri)
+所在位置 行:1 字符: 590
++ ... exit $code }; cargo check -p xbxrc --features mac-hybrid 2>&1 | Tee-O ...
++                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (   Compiling xb...bxrc\src-tauri):String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+warning: unused import: `tauri::Manager`
+ --> src-tauri\src\shell\window.rs:1:5
+  |
+1 | use tauri::Manager;
+  |     ^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `window`
+   --> src-tauri\src\lib.rs:196:27
+    |
+196 |         .on_window_event(|window, event| {
+    |                           ^^^^^^ help: if this is intentional, prefix it with an underscore: `_window`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `event`
+   --> src-tauri\src\lib.rs:196:35
+    |
+196 |         .on_window_event(|window, event| {
+    |                                   ^^^^^ help: if this is intentional, prefix it with an underscore: `_event`
+
+warning: field `missing_product_ids` is never read
+  --> src-tauri\src\mods\data\cache_repository.rs:76:9
+   |
+71 | pub(crate) struct LoadedXcloudCatalogSnapshot {
+   |                   --------------------------- field in this struct
+...
+76 |     pub missing_product_ids: Vec<String>,
+   |         ^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `LoadedXcloudCatalogSnapshot` has derived impls for the traits `Clone` and `Debug`, but these are intentiona
+lly ignored during dead code analysis
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `describe_json_value` is never used
+   --> src-tauri\src\mods\data\services\streaming_query_service.rs:492:4
+    |
+492 | fn describe_json_value(value: Option<&Value>) -> String {
+    |    ^^^^^^^^^^^^^^^^^^^
+
+warning: function `needs_remote_play_capability_review` is never used
+   --> src-tauri\src\mods\data\services\streaming_query_service.rs:504:4
+    |
+504 | fn needs_remote_play_capability_review(value: &Value) -> bool {
+    |    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: `xbxrc` (lib) generated 6 warnings (run `cargo fix --lib -p xbxrc` to apply 3 suggestions)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 16.19s
+
+
+=== windows-build.log === cargo build -p xbxrc --features mac-hybrid: exit 0
+cargo :    Compiling xbxrc v0.1.0 (D:\Code\xbxrc\src-tauri)
+所在位置 行:1 字符: 801
++ ... exit $code }; cargo build -p xbxrc --features mac-hybrid 2>&1 | Tee-O ...
++                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (   Compiling xb...bxrc\src-tauri):String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+warning: unused import: `tauri::Manager`
+ --> src-tauri\src\shell\window.rs:1:5
+  |
+1 | use tauri::Manager;
+  |     ^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `window`
+   --> src-tauri\src\lib.rs:196:27
+    |
+196 |         .on_window_event(|window, event| {
+    |                           ^^^^^^ help: if this is intentional, prefix it with an underscore: `_window`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `event`
+   --> src-tauri\src\lib.rs:196:35
+    |
+196 |         .on_window_event(|window, event| {
+    |                                   ^^^^^ help: if this is intentional, prefix it with an underscore: `_event`
+
+warning: field `missing_product_ids` is never read
+  --> src-tauri\src\mods\data\cache_repository.rs:76:9
+   |
+71 | pub(crate) struct LoadedXcloudCatalogSnapshot {
+   |                   --------------------------- field in this struct
+...
+76 |     pub missing_product_ids: Vec<String>,
+   |         ^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `LoadedXcloudCatalogSnapshot` has derived impls for the traits `Clone` and `Debug`, but these are intentiona
+lly ignored during dead code analysis
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `describe_json_value` is never used
+   --> src-tauri\src\mods\data\services\streaming_query_service.rs:492:4
+    |
+492 | fn describe_json_value(value: Option<&Value>) -> String {
+    |    ^^^^^^^^^^^^^^^^^^^
+
+warning: function `needs_remote_play_capability_review` is never used
+   --> src-tauri\src\mods\data\services\streaming_query_service.rs:504:4
+    |
+504 | fn needs_remote_play_capability_review(value: &Value) -> bool {
+    |    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: `xbxrc` (lib) generated 6 warnings (run `cargo fix --lib -p xbxrc` to apply 3 suggestions)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 28.03s
+
+=== EXTERNALLY REBUILT DEV IDENTITY OBSERVED DURING ARCHIVING (NOT THE EARLIER CARGO BUILD ARTIFACT) ===
+cargo:rustc-env=XBX_BUILD_EDITION=native-wip
+cargo:rustc-env=XBX_APP_IDENTIFIER=com.xuasir.xbxrc.native-wip
+cargo:rustc-env=XBX_BUILD_SOURCE_SHA256=72198280d773e13fa01585b29319425cfe3c9e3ae335929ca9f2145c04417489
+cargo:rustc-env=XBX_BUILD_GIT_COMMIT_SHORT=08abc62a
+cargo:rustc-env=XBX_BUILD_WORKSPACE_DIRTY=true
+cargo:rustc-env=XBX_BUILD_TIMESTAMP_UNIX_MS=1797006739877
+cargo:rustc-env=XBX_BUILD_CARGO_PROFILE=debug
+host=x86_64-pc-windows-msvc; rustc=1.93.1
+src-tauri\src\mods\native_video\windows\d3d11_engine.rs SHA256=bc0cceabeb7e23ebb6c374593f2340a31fdf23d91b8b0314cdf3f095a5bb0c0c
+src-tauri\src\mods\native_video\windows\d3d11_engine.test.rs SHA256=ade0a91a19b868ec879d9636d886177e52de0f0cc5f6774cf795ceef4e284896
+src-tauri\src\mods\native_video\windows\shaders\streaming.hlsl SHA256=91e571513fa0f123eef7e1d019868e3a41df33dd9e550df7b88c6a3179a2b083
+target\browser\debug\xbxrc.exe SHA256=2c90583155f2e3995213d2e91eb2bd50f1214ce6f4be99dfcadcde5418d559ca
+cargo fmt --all and cargo fmt --all -- --check: exit 0
+git diff --check: exit 0

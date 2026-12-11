@@ -1,0 +1,47 @@
+{
+    "command":  "python -B .agents/skills/analyze-runtime-logs/scripts/trace_browser_webrtc_behavior_report.py \u003ctrace-prefix\u003e --require-stability",
+    "exitCode":  2,
+    "browserWebRtcBehaviorGate":  "FAIL",
+    "stabilityGate":  "INSUFFICIENT_EVIDENCE",
+    "failures":  [
+                     "browser runtime stability evidence is INSUFFICIENT_EVIDENCE"
+                 ],
+    "firstFrameLatencies":  {
+                                "connectedToFirstInboundPacketMs":  500.4000000003726,
+                                "connectedToFirstDecodedMs":  753.2000000001863,
+                                "connectedToFirstKeyframeDecodedMs":  753.2000000001863,
+                                "connectedToFirstPresentedMs":  854.7000000001863,
+                                "bindToRemoteAnswerSetMs":  951.7000000001864
+                            },
+    "qualification":  "Native MFT/D3D11; browser 16x16 decoded frames are keepalive only; no physical scanout/ReferenceChain acceptance.",
+    "segments":  [
+                     {
+                         "gate":  "INSUFFICIENT_EVIDENCE",
+                         "durationMs":  250.09999999962747,
+                         "publicationRatio":  0.9996,
+                         "mediaValidRatio":  1,
+                         "maxPublicationGapMs":  0.09999999962747097
+                     },
+                     {
+                         "gate":  "INSUFFICIENT_EVIDENCE",
+                         "durationMs":  73003.69999999925,
+                         "publicationRatio":  0.3648,
+                         "mediaValidRatio":  0.3659,
+                         "maxPublicationGapMs":  1001.699999999284
+                     },
+                     {
+                         "gate":  "INSUFFICIENT_EVIDENCE",
+                         "durationMs":  1000.1000000000058,
+                         "publicationRatio":  0.9999,
+                         "mediaValidRatio":  0.0,
+                         "maxPublicationGapMs":  0.10000000000582077
+                     },
+                     {
+                         "gate":  "INSUFFICIENT_EVIDENCE",
+                         "durationMs":  75386.10000000018,
+                         "publicationRatio":  0.9974,
+                         "mediaValidRatio":  0.8889,
+                         "maxPublicationGapMs":  130.10000000018044
+                     }
+                 ]
+}

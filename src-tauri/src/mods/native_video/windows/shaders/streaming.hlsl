@@ -33,8 +33,8 @@ cbuffer FragmentUniform : register(b0) {
     float _padFrag;
 };
 
-Texture2DArray<float> yTex : register(t0);
-Texture2DArray<float2> uvTex : register(t1);
+Texture2D<float> yTex : register(t0);
+Texture2D<float2> uvTex : register(t1);
 SamplerState linearSampler : register(s0);
 
 struct VertexOut {
@@ -58,17 +58,18 @@ static const float kDetailGradFloor = 0.5 / 255.0;
 static const float kDetailGradFull = 2.0 / 255.0;
 
 VertexOut xbx_vs(uint vid : SV_VertexID) {
+    // D3D11 默认剔除背面：按屏幕顺时针排列，并同步 UV，避免整幅被剔除或翻转。
     static const float2 positions[4] = {
-        float2(-1.0, -1.0),
-        float2( 1.0, -1.0),
         float2(-1.0,  1.0),
-        float2( 1.0,  1.0)
+        float2( 1.0,  1.0),
+        float2(-1.0, -1.0),
+        float2( 1.0, -1.0)
     };
     static const float2 uvs[4] = {
-        float2(0.0, 1.0),
-        float2(1.0, 1.0),
         float2(0.0, 0.0),
-        float2(1.0, 0.0)
+        float2(1.0, 0.0),
+        float2(0.0, 1.0),
+        float2(1.0, 1.0)
     };
     VertexOut o;
     o.pos = float4(positions[vid] * uScale, 0.0, 1.0);
@@ -77,8 +78,8 @@ VertexOut xbx_vs(uint vid : SV_VertexID) {
 }
 
 float3 sampleNv12Rgb(float2 uv) {
-    float y = yTex.Sample(linearSampler, float3(uv, 0.0));
-    float2 cbcr = uvTex.Sample(linearSampler, float3(uv, 0.0));
+    float y = yTex.Sample(linearSampler, uv);
+    float2 cbcr = uvTex.Sample(linearSampler, uv);
     float3 yuv = float3(y, cbcr.x, cbcr.y) - uYuvOffset.xyz;
     float3 rgb = float3(
         dot(uYuvRow0.xyz, yuv),
