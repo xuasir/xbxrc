@@ -38,6 +38,8 @@ pub struct UnifiedPresentationScheduler {
     pub present_tail: CostWindow,
     pub memory_budget: MemoryBudget,
     last_dimensions: Option<(u32, u32)>,
+    last_sr_active: u32,
+    last_allocated_texture_bytes: u64,
 }
 
 impl UnifiedPresentationScheduler {
@@ -63,6 +65,8 @@ impl UnifiedPresentationScheduler {
             present_tail: CostWindow::default(),
             memory_budget: MemoryBudget::default(),
             last_dimensions: None,
+            last_sr_active: 0,
+            last_allocated_texture_bytes: 0,
         }
     }
 
@@ -135,6 +139,8 @@ impl UnifiedPresentationScheduler {
         if receipt.display_clock_epoch == 0 {
             receipt.display_clock_epoch = self.epochs.display_clock;
         }
+        self.last_sr_active = receipt.sr_active;
+        self.last_allocated_texture_bytes = receipt.allocated_texture_bytes;
     }
 
     pub fn diagnostics(&self, now_ms: f64) -> PipelineDiagnosticsSnapshot {
@@ -142,13 +148,21 @@ impl UnifiedPresentationScheduler {
             epochs: self.epochs,
             overlay_visible: self.overlay_visible,
             render_plan_key: self.render_plan.program_key.clone(),
+            sr_active_backend: match self.last_sr_active {
+                1 => "metalfx",
+                2 => "fsr1",
+                _ => "off",
+            },
             source_fps_estimate: self.source.estimated_fps,
             source_gap_count: self.source.source_gap_count,
             display_refresh_hz: self.display_clock.refresh_hz(now_ms),
             presentation_advance_ms: self.presentation_clock.advance_ms(),
             present_tail_p95_ms: self.present_tail.estimate(now_ms, 0.0, 1_000.0),
             prepare_cost_p95_ms: self.prepare_cost.estimate(now_ms, 0.0, 1_000.0),
-            allocated_texture_bytes: self.memory_budget.allocated_bytes(),
+            allocated_texture_bytes: self
+                .memory_budget
+                .allocated_bytes()
+                .max(self.last_allocated_texture_bytes),
             texture_budget_bytes: self.memory_budget.capacity(),
         }
     }

@@ -1,9 +1,9 @@
-//! 跨平台原生视频公共数据类型：帧身份、代际、画质配置、双回执与诊断快照。
+//! 跨平台原生视频公共数据类型：帧身份、代际、画质与空间超分配置、双回执与诊断快照。
 
 use serde::{Deserialize, Serialize};
 
 /// 跨 FFI 与前端 IPC 复用的单帧呈现回执。
-/// 保留原有字段布局并追加 GPU 完成时刻与三类运行时代际，向后兼容既有统计逻辑。
+/// 保留原有字段布局并追加 GPU 完成时刻、三类代际及空间超分实际运行态。
 #[repr(C)]
 #[derive(Clone, Copy, Debug, Default, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -26,6 +26,9 @@ pub struct PresentReceipt {
     pub format_epoch: u32,
     pub effect_epoch: u32,
     pub display_clock_epoch: u32,
+    /// 0 = 关闭/直通, 1 = MetalFX Spatial, 2 = FSR1 EASU
+    pub sr_active: u32,
+    pub allocated_texture_bytes: u64,
 }
 
 /// 画面缩放/填充模式。
@@ -61,7 +64,7 @@ impl VideoFitMode {
     }
 }
 
-/// 单 Pass 锐化算法选择（与 PC WebGL2 对齐）。
+/// 锐化算法选择（与 PC WebGL2 对齐）。
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub enum SharpeningAlgorithm {
@@ -89,7 +92,42 @@ impl SharpeningAlgorithm {
     }
 }
 
-/// 前端下发的原生画质与画幅配置。
+/// 空间超分后端偏好：Auto 在 Apple Silicon 优先 MetalFX、失败或 Windows 端自动走 FSR1 EASU。
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum SuperResolutionMode {
+    #[default]
+    Off,
+    Auto,
+    Fsr1,
+}
+
+impl SuperResolutionMode {
+    pub fn from_wire(enabled: bool, algorithm: Option<&str>) -> Self {
+        if !enabled {
+            return Self::Off;
+        }
+        match algorithm
+            .unwrap_or("auto")
+            .trim()
+            .to_ascii_lowercase()
+            .as_str()
+        {
+            "fsr1" => Self::Fsr1,
+            _ => Self::Auto,
+        }
+    }
+
+    pub fn as_u32(self) -> u32 {
+        match self {
+            Self::Off => 0,
+            Self::Auto => 1,
+            Self::Fsr1 => 2,
+        }
+    }
+}
+
+/// 前端下发的原生画质、画幅与空间超分配置。
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct NativeVideoRenderConfig {
@@ -111,6 +149,14 @@ pub struct NativeVideoRenderConfig {
     pub brightness: i16,
     #[serde(default)]
     pub debanding: bool,
+    #[serde(default)]
+    pub super_resolution_enabled: bool,
+    #[serde(default)]
+    pub super_resolution_algorithm: Option<String>,
+    #[serde(default)]
+    pub super_resolution_output_width: Option<u32>,
+    #[serde(default)]
+    pub super_resolution_output_height: Option<u32>,
 }
 
 fn default_percent() -> i16 {
@@ -128,6 +174,10 @@ impl Default for NativeVideoRenderConfig {
             contrast: 100,
             brightness: 100,
             debanding: false,
+            super_resolution_enabled: false,
+            super_resolution_algorithm: None,
+            super_resolution_output_width: None,
+            super_resolution_output_height: None,
         }
     }
 }
@@ -154,6 +204,13 @@ impl NativeVideoRenderConfig {
             SharpeningAlgorithm::None => SharpeningAlgorithm::Usm,
             algo => algo,
         }
+    }
+
+    pub fn super_resolution_mode(&self) -> SuperResolutionMode {
+        SuperResolutionMode::from_wire(
+            self.super_resolution_enabled,
+            self.super_resolution_algorithm.as_deref(),
+        )
     }
 }
 
@@ -211,7 +268,7 @@ pub struct DisplayClockSnapshot {
     pub interval_ms: f64,
 }
 
-/// 跨 FFI 传递给 Metal / D3D11 着色器的编译后参数（单 Pass 零多余分支）。
+/// 跨 FFI 传递给 Metal / D3D11 着色器的编译后参数（含单 Pass 与离屏空间超分配置）。
 #[repr(C)]
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct ShaderRenderParams {
@@ -219,11 +276,17 @@ pub struct ShaderRenderParams {
     pub fit_mode: u32,
     /// 0 = None, 1 = USM, 2 = CAS
     pub sharpen_mode: u32,
-    /// bit0 = color, bit1 = debanding, bit2 = dither
+    /// bit0 = color, bit1 = debanding, bit2 = dither, bit3 = srRequested
     pub flags: u32,
     pub effect_epoch: u32,
     pub sharpen_strength: f32,
-    pub _pad0: [f32; 3],
+    /// 0 = Off, 1 = Auto (MetalFX 优先 / FSR1 回退), 2 = FSR1
+    pub sr_mode: u32,
+    /// 目标超分尺寸（0 表示按实际 drawable/backbuffer 尺寸且不超过 4K，并要求严格大于源尺寸）
+    pub sr_output_width: u32,
+    pub sr_output_height: u32,
+    /// 私有增强纹理硬字节预算（默认 256 MiB）
+    pub sr_budget_bytes: u64,
     /// CPU 预计算的 3×3 色彩仿射矩阵（按行存储，每行 4 个 float 对齐 float3/float4）。
     pub color_row0: [f32; 4],
     pub color_row1: [f32; 4],
@@ -234,6 +297,7 @@ pub struct ShaderRenderParams {
 pub const SHADER_FLAG_COLOR: u32 = 1 << 0;
 pub const SHADER_FLAG_DEBANDING: u32 = 1 << 1;
 pub const SHADER_FLAG_DITHER: u32 = 1 << 2;
+pub const SHADER_FLAG_SR: u32 = 1 << 3;
 
 impl Default for ShaderRenderParams {
     fn default() -> Self {
@@ -243,7 +307,11 @@ impl Default for ShaderRenderParams {
             flags: 0,
             effect_epoch: 0,
             sharpen_strength: 0.0,
-            _pad0: [0.0; 3],
+            sr_mode: SuperResolutionMode::Off.as_u32(),
+            sr_output_width: 0,
+            sr_output_height: 0,
+            sr_budget_bytes:
+                crate::mods::native_video::core::budget::DEFAULT_DESKTOP_TEXTURE_BUDGET_BYTES,
             color_row0: [1.0, 0.0, 0.0, 0.0],
             color_row1: [0.0, 1.0, 0.0, 0.0],
             color_row2: [0.0, 0.0, 1.0, 0.0],
@@ -259,6 +327,7 @@ pub struct PipelineDiagnosticsSnapshot {
     pub epochs: PipelineEpochs,
     pub overlay_visible: bool,
     pub render_plan_key: String,
+    pub sr_active_backend: &'static str,
     pub source_fps_estimate: Option<f64>,
     pub source_gap_count: u64,
     pub display_refresh_hz: u32,

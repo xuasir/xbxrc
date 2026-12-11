@@ -176,6 +176,7 @@ void *xbx_mac_open(
 
     XbxMacSession *p = [XbxMacSession new];
     p->clockLock = OS_UNFAIR_LOCK_INIT;
+    p->srBudgetLock = OS_UNFAIR_LOCK_INIT;
     p.device = device;
     p.web = web;
     p.overlayVisible = YES;
@@ -184,6 +185,8 @@ void *xbx_mac_open(
     p->renderParams.sharpen_mode = 0;
     p->renderParams.flags = 0;
     p->renderParams.effect_epoch = 1;
+    p->renderParams.sr_mode = 0;
+    p->renderParams.sr_budget_bytes = kXbxDefaultSrBudgetBytes;
     p->renderParams.color_row0[0] = 1.0f;
     p->renderParams.color_row1[1] = 1.0f;
     p->renderParams.color_row2[2] = 1.0f;
@@ -202,9 +205,15 @@ void *xbx_mac_open(
     p.vertexFunction = [p.shaderLibrary newFunctionWithName:@"xbx_vs"];
     if (!p.shaderLibrary || !p.vertexFunction) return NULL;
 
+    p.pipelineLock = [NSObject new];
     p.livePipelines = [NSMutableDictionary dictionaryWithCapacity:kXbxMaxCachedPipelines];
     p.livePipelineOrder = [NSMutableArray arrayWithCapacity:kXbxMaxCachedPipelines];
     p.capturePipelines = [NSMutableDictionary dictionaryWithCapacity:kXbxMaxCachedPipelines];
+    p.srPrepPipelines = [NSMutableDictionary dictionaryWithCapacity:kXbxMaxCachedPipelines];
+    p.srPresentPipelines = [NSMutableDictionary dictionaryWithCapacity:kXbxMaxCachedPipelines];
+    p.warmingKeys = [NSMutableSet set];
+    p.srPool = [XbxSrPool new];
+    p.srPrepareBudgetMs = kXbxDefaultSrPrepareBudgetMs;
 
     if (CVMetalTextureCacheCreate(kCFAllocatorDefault, NULL, device, NULL, &p->textureCache) != kCVReturnSuccess) {
         return NULL;
@@ -235,6 +244,10 @@ void *xbx_mac_open(
 
     p.renderQueue = dispatch_queue_create("xbxrc.native_video.metal", DISPATCH_QUEUE_SERIAL);
     p.captureQueue = dispatch_queue_create("xbxrc.native_video.capture", DISPATCH_QUEUE_SERIAL);
+    dispatch_queue_attr_t warmAttr = dispatch_queue_attr_make_with_qos_class(
+        DISPATCH_QUEUE_SERIAL, QOS_CLASS_USER_INITIATED, 0
+    );
+    p.psoWarmQueue = dispatch_queue_create("xbxrc.native_video.pso_warm", warmAttr);
     p.inFlight = [NSMutableArray arrayWithCapacity:kXbxMaxFramesInFlight];
 
     XbxMacSession *previous = objc_getAssociatedObject(web, &kSurfaceOwnerKey);
@@ -271,6 +284,8 @@ void *xbx_mac_open(
     p->context = context;
     p->receipt = receipt;
     p->releaseContext = release;
+    // 在首帧到达前即异步预热默认 PSO，避免冷编译占用首个呈现周期。
+    [p warmPipelinesForParams:p->renderParams];
     return (__bridge_retained void *)p;
 }
 
@@ -297,6 +312,11 @@ void xbx_mac_close(void *session) {
             CVPixelBufferRelease(p->lastDecodedPixel);
             p->lastDecodedPixel = NULL;
         }
+    }
+    if (p.renderQueue) {
+        dispatch_async(p.renderQueue, ^{
+            [p.srPool releaseAll];
+        });
     }
     dispatch_async(dispatch_get_main_queue(), ^{
         [p.surface removeFromSuperview];

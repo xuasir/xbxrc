@@ -244,3 +244,114 @@ it('页面隐藏或窗口被遮挡持续返回零呈现回执(-203)时不会误�
     vi.useRealTimers()
   }
 })
+
+it('空间超分配置以 auto 下发给原生后端，并从呈现回执投影 MetalFX/FSR1 激活态与显存占用', async () => {
+  const commands = vi.fn()
+  const workers: Array<{ onmessage?: (event: { data: unknown }) => void }> = []
+  vi.stubGlobal('Worker', class {
+    onmessage?: (event: { data: unknown }) => void
+    postMessage = commands
+    terminate = vi.fn()
+    constructor() {
+      workers.push(this)
+    }
+  })
+  vi.stubGlobal('RTCRtpScriptTransform', class {})
+  vi.stubGlobal('window', new EventTarget())
+  vi.stubGlobal('navigator', { mediaDevices: new EventTarget() })
+  vi.stubGlobal('document', { createElement: vi.fn() })
+  bridge.call.mockImplementation(async (cmd: string) => cmd === 'native_video_clock' ? performance.now() : undefined)
+
+  const config: RendererRuntimeConfig = {
+    enabled: true,
+    pipelineType: 'webgl2',
+    mode: 'webgl2',
+    processing: 'cas',
+    processingMode: 'quality',
+    sharpness: 2,
+    targetFps: 60,
+    format: 'Contain',
+    brightness: 100,
+    contrast: 100,
+    saturation: 100,
+    debanding: false,
+  }
+  const bus = new TypedEventEmitter<PlayerEvents>()
+  const input = { observeFrameFeedbackAvailability: vi.fn(), addProcessedFrame: vi.fn() }
+  const playback = new PlaybackService(() => ({} as HTMLElement), input as unknown as InputService, bus, config, deriveRendererAttachSpec(config))
+  try {
+    playback.bindHybridReceiver('video', {} as RTCRtpReceiver, vi.fn())
+    await vi.waitFor(() => expect(commands).toHaveBeenCalledWith('ready'))
+
+    playback.updateRendererConfig({
+      superResolutionEnabled: true,
+      superResolutionAlgorithm: 'fsr1',
+      superResolutionOutputWidth: 2560,
+      superResolutionOutputHeight: 1440,
+    })
+    expect(bridge.call).toHaveBeenCalledWith('native_video_config', expect.objectContaining({
+      config: expect.objectContaining({
+        superResolutionEnabled: true,
+        superResolutionAlgorithm: 'auto',
+        superResolutionOutputWidth: 2560,
+        superResolutionOutputHeight: 1440,
+      }),
+    }))
+
+    const openCall = bridge.call.mock.calls.find(([cmd]) => cmd === 'native_video_open')
+    const eventsChannel = (openCall?.[1] as { events?: { onmessage?: (frame: unknown) => void } } | undefined)?.events
+    workers[0]?.onmessage?.({ data: { kind: 'key', ssrc: 77 } })
+    const now = performance.now()
+    eventsChannel?.onmessage?.({
+      rtp: 90000,
+      ssrc: 77,
+      width: 1280,
+      height: 720,
+      decodedCount: 1,
+      replacedCount: 0,
+      submitCount: 1,
+      status: 0,
+      ingress: now - 10,
+      decodeStart: now - 9,
+      decoded: now - 8,
+      submitted: now - 6,
+      gpuCompleted: now - 3,
+      presented: now,
+      target: now,
+      srActive: 1,
+      allocatedTextureBytes: 73_728_000,
+    })
+
+    const resources = playback.snapshotResources()
+    expect(resources.actualSuperResolutionActive).toBe(true)
+    expect(resources.rendererObservation?.hybrid?.srBackend).toBe('metalfx')
+    expect(resources.rendererObservation?.hybrid?.allocatedTextureBytes).toBe(73_728_000)
+
+    eventsChannel?.onmessage?.({
+      rtp: 91500,
+      ssrc: 77,
+      width: 2560,
+      height: 1440,
+      decodedCount: 2,
+      replacedCount: 0,
+      submitCount: 2,
+      status: 0,
+      ingress: now + 6,
+      decodeStart: now + 7,
+      decoded: now + 8,
+      submitted: now + 10,
+      gpuCompleted: now + 13,
+      presented: now + 16,
+      target: now + 16,
+      srActive: 0,
+      allocatedTextureBytes: 0,
+    })
+    const afterOff = playback.snapshotResources()
+    expect(afterOff.actualSuperResolutionActive).toBe(false)
+    expect(afterOff.rendererObservation?.hybrid?.srBackend).toBe('off')
+    expect(afterOff.rendererObservation?.hybrid?.allocatedTextureBytes).toBe(0)
+  }
+  finally {
+    playback.destroy()
+  }
+})

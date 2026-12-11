@@ -136,6 +136,7 @@ export class PlaybackService {
   }
 
   private toNativeRenderConfig(config: RendererRuntimeConfig): NativeVideoRenderConfigPayload {
+    const srEnabled = config.superResolutionEnabled === true
     return {
       format: config.format,
       sharpness: config.sharpness,
@@ -145,6 +146,10 @@ export class PlaybackService {
       contrast: config.contrast,
       brightness: config.brightness,
       debanding: config.debanding === true,
+      superResolutionEnabled: srEnabled,
+      superResolutionAlgorithm: srEnabled ? 'auto' : undefined,
+      superResolutionOutputWidth: srEnabled ? config.superResolutionOutputWidth : undefined,
+      superResolutionOutputHeight: srEnabled ? config.superResolutionOutputHeight : undefined,
     }
   }
 
@@ -373,7 +378,7 @@ export class PlaybackService {
       actualBrightness: native ? this.rendererConfig.brightness : this.current?.config.brightness,
       actualContrast: native ? this.rendererConfig.contrast : this.current?.config.contrast,
       actualSaturation: native ? this.rendererConfig.saturation : this.current?.config.saturation,
-      actualSuperResolutionActive: native ? false : rendererResources?.superResolutionActive,
+      actualSuperResolutionActive: native ? ((native.hybrid?.last?.srActive ?? 0) > 0) : rendererResources?.superResolutionActive,
       actualFallbackReason: this.current?.config.renderFallbackReason ?? (this.current?.fallbackReason ? 'failed' : undefined),
       rendererGeneration: native?.generation ?? current?.generation,
       rendererObservation: native ?? (current ? this.projectRendererObservation(current, rendererResources) : undefined),

@@ -1,10 +1,10 @@
-//! macOS 原生视频硬件后端：封装 VideoToolbox + Metal 单 Pass 画质增强 + 异步截图 + 只读显示时钟。
+//! macOS 原生视频硬件后端：封装 VideoToolbox + Metal 单 Pass 画质增强 + MetalFX/FSR1 空间超分 + 异步截图 + 只读显示时钟。
 
 use crate::mods::native_video::backend::NativeVideoBackend;
 use crate::mods::native_video::types::{
     CaptureFrame, DisplayClockSnapshot, EncodedAccessUnit, PresentReceipt, ShaderRenderParams,
 };
-use parking_lot::Mutex;
+use parking_lot::{Mutex, RwLock};
 use std::ffi::c_void;
 use std::slice;
 
@@ -48,8 +48,10 @@ pub fn clock_ms() -> f64 {
 }
 
 struct RawSession(*mut c_void);
-// SAFETY: `MacOsBackend` 内部锁串行化 VideoToolbox 解码与关闭；Metal/AppKit 各自在专用队列上调度。
+// SAFETY: `MacOsBackend` 使用 `RwLock` 保证关闭时等待所有在途 FFI 返回，`decode_lock` 串行化 VideoToolbox 解码；
+// Metal 渲染、PSO 预热与离屏截图各自在专用 GCD 队列上调度。
 unsafe impl Send for RawSession {}
+unsafe impl Sync for RawSession {}
 impl Drop for RawSession {
     fn drop(&mut self) {
         unsafe { xbx_mac_close(self.0) };
@@ -57,7 +59,8 @@ impl Drop for RawSession {
 }
 
 pub struct MacOsBackend {
-    session: Mutex<Option<RawSession>>,
+    session: RwLock<Option<RawSession>>,
+    decode_lock: Mutex<()>,
 }
 
 impl MacOsBackend {
@@ -80,7 +83,8 @@ impl MacOsBackend {
             Err("macOS Metal surface unavailable".to_owned())
         } else {
             Ok(Self {
-                session: Mutex::new(Some(RawSession(ptr))),
+                session: RwLock::new(Some(RawSession(ptr))),
+                decode_lock: Mutex::new(()),
             })
         }
     }
@@ -88,7 +92,8 @@ impl MacOsBackend {
 
 impl NativeVideoBackend for MacOsBackend {
     fn decode_frame(&self, au: &EncodedAccessUnit, seed: &PresentReceipt) -> Result<(), String> {
-        let guard = self.session.lock();
+        let _decode_guard = self.decode_lock.lock();
+        let guard = self.session.read();
         let Some(session) = guard.as_ref() else {
             return Err("native video session closed".to_owned());
         };
@@ -109,7 +114,7 @@ impl NativeVideoBackend for MacOsBackend {
     }
 
     fn update_render_params(&self, params: &ShaderRenderParams) -> Result<(), String> {
-        let guard = self.session.lock();
+        let guard = self.session.read();
         let Some(session) = guard.as_ref() else {
             return Err("native video session closed".to_owned());
         };
@@ -122,7 +127,7 @@ impl NativeVideoBackend for MacOsBackend {
     }
 
     fn set_overlay_visible(&self, visible: bool) -> Result<bool, String> {
-        let guard = self.session.lock();
+        let guard = self.session.read();
         let Some(session) = guard.as_ref() else {
             return Err("native video session closed".to_owned());
         };
@@ -135,7 +140,7 @@ impl NativeVideoBackend for MacOsBackend {
     }
 
     fn capture_frame(&self) -> Result<CaptureFrame, String> {
-        let guard = self.session.lock();
+        let guard = self.session.read();
         let Some(session) = guard.as_ref() else {
             return Err("native video session closed".to_owned());
         };
@@ -162,7 +167,7 @@ impl NativeVideoBackend for MacOsBackend {
     }
 
     fn display_clock_snapshot(&self) -> DisplayClockSnapshot {
-        let guard = self.session.lock();
+        let guard = self.session.read();
         let Some(session) = guard.as_ref() else {
             return DisplayClockSnapshot::default();
         };
@@ -172,6 +177,6 @@ impl NativeVideoBackend for MacOsBackend {
     }
 
     fn close(&self) {
-        self.session.lock().take();
+        self.session.write().take();
     }
 }

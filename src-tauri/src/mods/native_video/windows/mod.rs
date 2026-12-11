@@ -118,8 +118,11 @@ impl NativeVideoBackend for WindowsBackend {
             let params = st.params;
             let device = st.engine.device.clone();
             let (rtv, dst_w, dst_h) = st.surface.ensure_size_and_rtv(&device)?;
-            st.engine
-                .render_nv12_to_rtv(&frame, &rtv, dst_w, dst_h, &params)?;
+            let outcome = st
+                .engine
+                .render_frame_to_rtv(&frame, &rtv, dst_w, dst_h, &params)?;
+            receipt.sr_active = outcome.sr_active;
+            receipt.allocated_texture_bytes = outcome.allocated_texture_bytes;
             receipt.submitted = clock_ms();
             st.submit_count = st.submit_count.wrapping_add(1);
             receipt.submit_count = st.submit_count;
@@ -184,6 +187,7 @@ impl NativeVideoBackend for WindowsBackend {
         }
         st.closed = true;
         st.last_frame = None;
+        st.engine.release_sr_pool();
         st.decoder.flush();
         st.surface.restore_webview();
     }

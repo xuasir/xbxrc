@@ -2,13 +2,15 @@ use super::{
     budget::{CostWindow, MemoryBudget},
     clock::{DisplayClockBridge, PresentationClock},
     ingress::{FrameHistoryWindow, IngressWindowMode},
-    render_plan::{compute_aspect_scale, precompute_color_affine, FrameExecutionPlan},
+    render_plan::{
+        compute_aspect_scale, precompute_color_affine, resolve_sr_target, FrameExecutionPlan,
+    },
     scheduler::UnifiedPresentationScheduler,
     source_descriptor::{SourceDescriptor, TransportCadence},
 };
 use crate::mods::native_video::types::{
-    NativeVideoRenderConfig, PresentReceipt, SharpeningAlgorithm, VideoFitMode, SHADER_FLAG_COLOR,
-    SHADER_FLAG_DEBANDING, SHADER_FLAG_DITHER,
+    NativeVideoRenderConfig, PresentReceipt, ShaderRenderParams, SharpeningAlgorithm, VideoFitMode,
+    SHADER_FLAG_COLOR, SHADER_FLAG_DEBANDING, SHADER_FLAG_DITHER,
 };
 
 #[test]
@@ -65,6 +67,7 @@ fn render_plan_compiles_specialization_flags_and_aspect_modes() {
         contrast: 100,
         brightness: 100,
         debanding: true,
+        ..Default::default()
     };
     let plan2 = FrameExecutionPlan::compile(&enhanced, 2);
     assert_eq!(plan2.fit_mode, VideoFitMode::Cover);
@@ -214,4 +217,74 @@ fn scheduler_tracks_epochs_overlay_switch_and_receipts() {
     sch.observe_receipt(&mut r2);
     assert_eq!(r2.format_epoch, 2);
     assert_eq!(sch.epochs.format, 2);
+}
+
+#[test]
+fn sr_target_activates_only_on_upscale_within_budget() {
+    let mut cfg = NativeVideoRenderConfig::default();
+    cfg.super_resolution_enabled = true;
+    cfg.super_resolution_output_width = Some(2560);
+    cfg.super_resolution_output_height = Some(1440);
+    let plan = FrameExecutionPlan::compile(&cfg, 3);
+    assert_eq!(plan.passes, 3);
+
+    // 720p -> 1440p 允许激活，RGBA16F 占用 = (1280*720 + 2560*1440)*8 = 36,864,000 B
+    let (w, h, bytes) = resolve_sr_target(1280, 720, 2560, 1440, &plan.params).expect("sr active");
+    assert_eq!((w, h), (2560, 1440));
+    assert_eq!(bytes, (1280 * 720 + 2560 * 1440) * 8);
+
+    // 1440p 源播在 1440p 目标（无需放大）自动跳过 SR，保持 0 中间纹理单 Pass
+    assert!(resolve_sr_target(2560, 1440, 2560, 1440, &plan.params).is_none());
+
+    // 超出硬显存预算自动退回单 Pass
+    let tight = FrameExecutionPlan::compile_with_budget(&cfg, 4, 8 * 1024 * 1024);
+    assert!(resolve_sr_target(1280, 720, 2560, 1440, &tight.params).is_none());
+}
+
+#[test]
+fn sr_auto_fit_preserves_aspect_and_caps_at_4k_and_projects_diagnostics() {
+    let mut cfg = NativeVideoRenderConfig::default();
+    cfg.super_resolution_enabled = true;
+    // 未指定固定输出宽高时按目标 drawable 与画幅模式保持源纵横比
+    let plan = FrameExecutionPlan::compile(&cfg, 5);
+    let (w, h, _) = resolve_sr_target(1280, 720, 3000, 1440, &plan.params).expect("contain fit");
+    assert_eq!((w, h), (2560, 1440));
+
+    // 超大 5K 窗口自动封顶 4K (3840x2160)
+    let (w4k, h4k, _) = resolve_sr_target(1920, 1080, 5120, 2880, &plan.params).expect("4k cap");
+    assert_eq!((w4k, h4k), (3840, 2160));
+
+    // 校验跨 FFI 布局字节数与 macos.h 对齐
+    assert_eq!(std::mem::size_of::<PresentReceipt>(), 112);
+    assert_eq!(std::mem::size_of::<ShaderRenderParams>(), 104);
+
+    // 校验调度器投影 sr_active_backend 与显存占用
+    let mut sch = UnifiedPresentationScheduler::new(1);
+    let mut r = PresentReceipt {
+        rtp: 90_000,
+        ssrc: 1,
+        width: 1280,
+        height: 720,
+        submitted: 100.0,
+        gpu_completed: 102.0,
+        presented: 108.0,
+        sr_active: 1,
+        allocated_texture_bytes: 73_728_000,
+        ..Default::default()
+    };
+    sch.observe_receipt(&mut r);
+    let diag = sch.diagnostics(110.0);
+    assert_eq!(diag.sr_active_backend, "metalfx");
+    assert_eq!(diag.allocated_texture_bytes, 73_728_000);
+
+    r.sr_active = 2;
+    sch.observe_receipt(&mut r);
+    assert_eq!(sch.diagnostics(115.0).sr_active_backend, "fsr1");
+
+    r.sr_active = 0;
+    r.allocated_texture_bytes = 0;
+    sch.observe_receipt(&mut r);
+    let diag_off = sch.diagnostics(120.0);
+    assert_eq!(diag_off.sr_active_backend, "off");
+    assert_eq!(diag_off.allocated_texture_bytes, 0);
 }
