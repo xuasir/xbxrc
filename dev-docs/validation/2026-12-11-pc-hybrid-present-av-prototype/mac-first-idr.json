@@ -34,7 +34,56 @@
       "executableSha256": "3fb650b5fba11dfa34ef3507ede0a9a4f8e1340e08475d63be2b6b470f289fa3"
     },
     "windowLoopback": "not executed: automatic approval review failed before launch",
-    "xHome": "pending",
+    "xHome": {
+      "log": "runtime-trace-1796968267046-1.jsonl",
+      "traceProfile": "production",
+      "renderer": "VideoToolbox / Metal",
+      "ui": "WKWebView above CAMetalLayer",
+      "videoElementsAtAudioAttach": 0,
+      "audioElementsAtAudioAttach": 1,
+      "dimensions": [
+        2560,
+        1440
+      ],
+      "evidenceSeq": {
+        "attached": 254,
+        "firstMetalPresented": 331,
+        "lastInputSnapshot": 558,
+        "nativeFinal": 573
+      },
+      "firstPresentedAfterConnectedMs": 5019,
+      "native": {
+        "received": 3716,
+        "decoded": 3665,
+        "presented": 1685,
+        "undisplayed": 207,
+        "recoveries": 4,
+        "skipped": 51
+      },
+      "nativeCandidateReplacementsAtLastPresented": 1771,
+      "visibleFullWindowsAfterFirstPresent": 58,
+      "medianBucketFps": {
+        "receivedFps": 59.52,
+        "decodeFps": 59.03,
+        "videoPresentFps": 28.16
+      },
+      "lastInputSnapshot": {
+        "dataChannel": "open",
+        "frameFeedbackSent": 1673,
+        "expired": 0,
+        "keyboardButtonsReceivedByXbox": "unobserved"
+      },
+      "keyboard": {
+        "prototypeEffectiveInputSourceDuringTrial": "gamepad (stored value absent, product default)",
+        "browserSavedInputSource": "keyboard",
+        "savedBrowserBindingsMatchPrototypeDefaults": true,
+        "postEnableXboxCheck": "pending",
+        "postTrialSettingsReadback": {
+          "source": "keyboard",
+          "storeLastSavedAt": "2026-12-11T14:04:32+08:00"
+        }
+      }
+    },
     "physicalSameFrameComparison": "pending",
     "physicalAudioVideoOffset": "pending"
   },

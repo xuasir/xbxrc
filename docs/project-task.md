@@ -8,7 +8,7 @@
 
 | ID | Task | Status | Started On | Notes |
 | --- | --- | --- | --- | --- |
-| 2026-12-11-pc-hybrid-present-av-prototype | macOS 首帧原生独占、上屏节奏与声画验证 | Validation Pending | 2026-12-11 | 硬解首个 1440p IDR 和定向回归通过。冷启动整窗回环、Xbox 真流与同源光声采集待验。[RFC](rfcs/2026-12-11-pc-hybrid-present-av-prototype.md) · [实施报告](reports/2026-12-11-pc-hybrid-present-av-prototype.md)。 |
+| 2026-12-11-pc-hybrid-present-av-prototype | macOS 首帧原生独占、上屏节奏与声画验证 | Validation Pending | 2026-12-11 | xHome 真流已确认 1440p 硬解 3,665 帧、Metal 呈现 1,685 帧。原型键盘模式已启用，实际按键与同源光声对照待验。[RFC](rfcs/2026-12-11-pc-hybrid-present-av-prototype.md) · [实施报告](reports/2026-12-11-pc-hybrid-present-av-prototype.md)。 |
 | 2026-12-11-ios-fusion-thumb-spacing | 调整融合触屏双侧间距、摇杆提示和系统键显隐 | Done | 2026-12-11 | 方向键与 ABXY 同宽，双侧内收。移除固定 L/R 与编辑拖点，保留跟手及 L3/R3 反馈。右上三键空闲 3 秒收起，首次点按唤回。7 项模拟器冒烟通过，含 63 组几何组合，临时构建已清理。[证据](../dev-docs/validation/2026-12-11-ios-fusion-thumb-spacing/README.md)。 |
 | 2026-12-11-ios-stream-controls-psrc | iOS 串流控制中心、原位子页与横屏编辑返回 | Done | 2026-12-11 | 快捷操作固定底排，子页共用渐变与关闭键，两类全屏编辑器沿用入口方向。16 项单元及 5 项交互测试通过。[报告](reports/2026-12-11-ios-stream-controls-psrc.md) · [证据](../dev-docs/validation/2026-12-11-ios-stream-controls-psrc/README.md)。 |
 | 2026-12-11-ios-fusion-psrc-alignment | 对齐 PSRC 的融合触屏按键、双区反馈和初始可见性 | Done | 2026-12-11 | 左下方向键十字、右下 ABXY 菱形，保留 XBX 圆形外观、四色字母和原透明度。L/R 初始可见，双指分别跟手与释放。最终 7 项模拟器冒烟通过，含 63 组几何组合，临时构建已清理。[证据](../dev-docs/validation/2026-12-11-ios-fusion-psrc-alignment/README.md)。 |
