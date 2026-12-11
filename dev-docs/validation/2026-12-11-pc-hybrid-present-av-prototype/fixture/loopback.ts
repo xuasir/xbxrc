@@ -15,9 +15,14 @@ async function gather(peer: RTCPeerConnection) {
   for (let n = 0; peer.iceGatheringState !== 'complete' && n < 200; n++) await wait(15)
 }
 async function stats(peer: RTCPeerConnection) {
-  const state = { browserDecoded: 0, audioPackets: 0 }
+  const state = { browserDecoded: 0, browserWidth: 0, browserHeight: 0, pliCount: 0, audioPackets: 0 }
   ;(await peer.getStats()).forEach(row => {
-    if (row.type === 'inbound-rtp' && row.kind === 'video') state.browserDecoded = row.framesDecoded ?? 0
+    if (row.type === 'inbound-rtp' && row.kind === 'video') {
+      state.browserDecoded = row.framesDecoded ?? 0
+      state.browserWidth = row.frameWidth ?? 0
+      state.browserHeight = row.frameHeight ?? 0
+      state.pliCount = row.pliCount ?? 0
+    }
     if (row.type === 'inbound-rtp' && row.kind === 'audio') state.audioPackets = row.packetsReceived ?? 0
   })
   return state
@@ -131,16 +136,21 @@ async function run() {
     const untilRetry = performance.now() + 5000
     while (performance.now() < untilRetry && frames.length - beforeRetry < 5) await wait(100)
     const resumed = await stats(rx)
+    const steadyPliDelta = b.pliCount - a.pliCount
+    const browserKeepaliveOnly = (s: { browserWidth: number, browserHeight: number }) => s.browserWidth <= 16 && s.browserHeight <= 16
     const recovery = { nativeFrames: frames.length - beforeRetry, browserDecoded: resumed.browserDecoded,
+      browserWidth: resumed.browserWidth, browserHeight: resumed.browserHeight, pliDelta: resumed.pliCount - b.pliCount,
       audioPackets: resumed.audioPackets - b.audioPackets, recoveries: playback.snapshotDiagnostics().hybridVideo!.recoveries - native!.recoveries, mode: playback.snapshotDiagnostics().hybridVideo?.mode,
       peer: rx.connectionState, channel: command.readyState }
     return {
-      ok: noBrowserSurface && overlayHitTest && recovery.nativeFrames >= 5 && recovery.browserDecoded === 0 && recovery.mode === 'native'
+      ok: noBrowserSurface && overlayHitTest && recovery.nativeFrames >= 5 && browserKeepaliveOnly(resumed) && recovery.mode === 'native'
         && recovery.recoveries >= 1 && recovery.audioPackets > 0 && recovery.peer === 'connected' && recovery.channel === 'open' && native?.mode === 'native'
-        && beforeRetry - first >= 20 && b.browserDecoded === 0 && b.audioPackets > a.audioPackets && audioB! > audioA!
+        && beforeRetry - first >= 20 && browserKeepaliveOnly(b) && steadyPliDelta === 0 && b.audioPackets > a.audioPackets && audioB! > audioA!
         && new Set(matched).size >= 16 && new Set(matched).size === matched.length,
       source: '640x360 canvas 30 FPS, local H.264/Opus, two WKWebView peers in one Tauri window',
-      native, recovery, feedback, dataChannel: [command.readyState, hostChannel?.readyState, packets], browserDecodeDelta: b.browserDecoded - a.browserDecoded, audioPacketDelta: b.audioPackets - a.audioPackets,
+      native, recovery, feedback, dataChannel: [command.readyState, hostChannel?.readyState, packets],
+      steadyPliDelta, totalPliCount: resumed.pliCount, browserWidth: b.browserWidth, browserHeight: b.browserHeight,
+      browserDecodeDelta: b.browserDecoded - a.browserDecoded, audioPacketDelta: b.audioPackets - a.audioPackets,
       audioElementTimeDeltaSec: audioB! - audioA!, nativePresentedInWindow: beforeRetry - first,
       nativeFrames: beforeRetry, uniqueNativeRtp: unique.size, feedbackKeysMatched: matched.length,
       uniqueFeedbackKeysMatched: new Set(matched).size, intervalP95Ms: percentile(intervals), presentMinusTargetP95Ms: percentile(lateness),

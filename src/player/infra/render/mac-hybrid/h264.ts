@@ -1,18 +1,26 @@
 // WebKit 可交付 Annex B 或四字节长度前缀。只在 Worker 内重排压缩字节。
+function hasAnnexBStartCode(bytes: Uint8Array): boolean {
+  return (bytes.length >= 4 && bytes[0] === 0 && bytes[1] === 0 && (bytes[2] === 1 || (bytes[2] === 0 && bytes[3] === 1)))
+    || (bytes.length >= 3 && bytes[0] === 0 && bytes[1] === 0 && bytes[2] === 1)
+}
+
 function nalUnits(bytes: Uint8Array): Uint8Array[] {
   const units: Uint8Array[] = []
-  const lengths = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
   let i = 0
-  while (i + 4 < bytes.length) {
-    const size = lengths.getUint32(i)
-    if (!size || size > bytes.length - i - 4 || bytes[i + 4] & 0x80)
-      break
-    units.push(bytes.subarray(i + 4, i + 4 + size))
-    i += 4 + size
+  // 优先识别 Annex B 起始码，避免极短 5 字节 Annex B 包被误判为 4 字节 AVCC 长度前缀。
+  if (!hasAnnexBStartCode(bytes)) {
+    const lengths = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
+    while (i + 4 < bytes.length) {
+      const size = lengths.getUint32(i)
+      if (!size || size > bytes.length - i - 4 || bytes[i + 4] & 0x80)
+        break
+      units.push(bytes.subarray(i + 4, i + 4 + size))
+      i += 4 + size
+    }
+    if (i === bytes.length && units.length)
+      return units
+    units.length = 0
   }
-  if (i === bytes.length && units.length)
-    return units
-  units.length = 0
   let start = -1
   let zeros = 0
   for (i = 0; i < bytes.length; i++) {

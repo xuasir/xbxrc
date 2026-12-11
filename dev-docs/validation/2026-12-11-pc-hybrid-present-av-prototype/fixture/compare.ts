@@ -78,7 +78,7 @@ async function trial(name: string) {
     return { name, renderer: renderer?.kind, execution: renderer?.resources?.execution?.mode,
       rtpBase: base, firstNative, lastId: current, observed: frames.size, expected: 1800,
       audioSeconds: audio?.currentTime, stats, state, frames: Array.from(frames, ([id, row]) => [id, ...row]),
-      ok: current >= 2280 && frames.size > 0 && (audio?.currentTime ?? 0) > 25 && (hybrid ? state?.mode === 'native' && firstNative! < 480 && !container.querySelector('video,canvas') && stats.some(s => s.kind === 'video' && s.decoded === 0) : renderer?.kind === 'webgl2') }
+      ok: current >= 2280 && frames.size > 0 && (audio?.currentTime ?? 0) > 25 && (hybrid ? state?.mode === 'native' && firstNative! < 480 && !container.querySelector('video,canvas') && stats.some(s => s.kind === 'video' && (s.width ?? 0) <= 16 && (s.height ?? 0) <= 16) : renderer?.kind === 'webgl2') }
   } finally { playback.destroy(); input.stop(); rx.close(); await request('stop') }
 }
 

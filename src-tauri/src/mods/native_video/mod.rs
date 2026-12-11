@@ -2,6 +2,7 @@
 use parking_lot::Mutex;
 use serde::Serialize;
 use std::ffi::c_void;
+use std::sync::Arc;
 use tauri::{
     ipc::{Channel, InvokeBody, Request},
     Manager, State, WebviewWindow,
@@ -55,7 +56,7 @@ extern "C" fn release(context: *const c_void) {
 }
 
 struct Session(*mut c_void);
-// SAFETY: Sessions 的锁串行化 VT 输入，Metal 和 AppKit 各自使用指定队列。
+// SAFETY: SessionHandle 内部锁串行化 VT 输入与关闭，Metal 和 AppKit 各自使用指定队列。
 unsafe impl Send for Session {}
 impl Drop for Session {
     fn drop(&mut self) {
@@ -63,11 +64,44 @@ impl Drop for Session {
     }
 }
 
+/// 将全局会话表锁与 VideoToolbox 阻塞解码锁分离，避免阻塞 Tokio worker 与 AppKit 主线程。
+struct SessionHandle {
+    session: Mutex<Option<Session>>,
+}
+
+impl SessionHandle {
+    fn new(session: Session) -> Arc<Self> {
+        Arc::new(Self {
+            session: Mutex::new(Some(session)),
+        })
+    }
+
+    fn decode(&self, data: &[u8], frame: &Present, key: u32) -> Result<(), String> {
+        let guard = self.session.lock();
+        let Some(session) = guard.as_ref() else {
+            return Err("hybrid session closed".into());
+        };
+        let status = unsafe { xbx_mac_frame(session.0, data.as_ptr(), data.len(), frame, key) };
+        if status == 0 {
+            Ok(())
+        } else {
+            Err(format!("VideoToolbox status {status}"))
+        }
+    }
+
+    fn close(&self) {
+        self.session.lock().take();
+    }
+}
+
 #[derive(Default)]
-pub struct Sessions(Mutex<Option<(u32, Option<Session>)>>);
+pub struct Sessions(Mutex<Option<(u32, Option<Arc<SessionHandle>>)>>);
 impl Sessions {
     pub fn reset(&self) {
-        self.0.lock().take();
+        let previous = self.0.lock().take();
+        if let Some((_, Some(handle))) = previous {
+            handle.close();
+        }
     }
 }
 
@@ -93,7 +127,10 @@ pub async fn mac_hybrid_open(
 ) -> Result<(), String> {
     require_main(&window)?;
     let app = window.app_handle().clone();
-    app.state::<Sessions>().0.lock().replace((epoch, None));
+    let previous = app.state::<Sessions>().0.lock().replace((epoch, None));
+    if let Some((_, Some(handle))) = previous {
+        let _ = tokio::task::spawn_blocking(move || handle.close()).await;
+    }
     let (tx, rx) = tokio::sync::oneshot::channel();
     window
         .with_webview(move |web| {
@@ -107,7 +144,7 @@ pub async fn mac_hybrid_open(
                         release(context);
                         Err("macOS Metal surface unavailable".to_owned())
                     } else {
-                        *slot = Some(Session(pointer));
+                        *slot = Some(SessionHandle::new(Session(pointer)));
                         Ok(())
                     }
                 }
@@ -135,6 +172,7 @@ pub async fn mac_hybrid_frame(
     }
     let word = |i: usize| u32::from_le_bytes(bytes[i..i + 4].try_into().unwrap());
     let time = |i: usize| f64::from_le_bytes(bytes[i..i + 8].try_into().unwrap());
+    let key = word(12);
     let frame = Present {
         rtp: word(4),
         ssrc: word(8),
@@ -142,23 +180,23 @@ pub async fn mac_hybrid_frame(
         target: time(24),
         ..Default::default()
     };
-    if !frame.ingress.is_finite() || !frame.target.is_finite() || word(12) > 1 {
+    if !frame.ingress.is_finite() || !frame.target.is_finite() || key > 1 {
         return Err("invalid access unit header".into());
     }
-    let active = state.0.lock();
-    let Some((epoch, Some(session))) = active.as_ref() else {
-        return Err("hybrid session closed".into());
+    let handle = {
+        let active = state.0.lock();
+        let Some((epoch, Some(handle))) = active.as_ref() else {
+            return Err("hybrid session closed".into());
+        };
+        if *epoch != word(0) {
+            return Err("expired access unit".into());
+        }
+        Arc::clone(handle)
     };
-    if *epoch != word(0) {
-        return Err("expired access unit".into());
-    }
-    let data = &bytes[32..];
-    let status = unsafe { xbx_mac_frame(session.0, data.as_ptr(), data.len(), &frame, word(12)) };
-    if status == 0 {
-        Ok(())
-    } else {
-        Err(format!("VideoToolbox status {status}"))
-    }
+    let data = bytes[32..].to_vec();
+    tokio::task::spawn_blocking(move || handle.decode(&data, &frame, key))
+        .await
+        .map_err(|e| format!("decode task failed: {e}"))?
 }
 
 #[tauri::command]
@@ -168,12 +206,19 @@ pub async fn mac_hybrid_close(
     epoch: u32,
 ) -> Result<(), String> {
     require_main(&window)?;
-    let mut active = state.0.lock();
-    if active
-        .as_ref()
-        .is_some_and(|(current, _)| *current == epoch)
-    {
-        active.take();
+    let removed = {
+        let mut active = state.0.lock();
+        if active
+            .as_ref()
+            .is_some_and(|(current, _)| *current == epoch)
+        {
+            active.take()
+        } else {
+            None
+        }
+    };
+    if let Some((_, Some(handle))) = removed {
+        let _ = tokio::task::spawn_blocking(move || handle.close()).await;
     }
     Ok(())
 }

@@ -12,10 +12,15 @@ fn main() {
         let source = "src/mods/native_video/macos.m";
         println!("cargo:rerun-if-changed={source}");
         println!("cargo:rerun-if-changed=src/mods/native_video/macos.h");
+        let min_os = std::env::var("MACOSX_DEPLOYMENT_TARGET")
+            .ok()
+            .filter(|v| !v.trim().is_empty())
+            .unwrap_or_else(|| "26.0".to_owned());
         cc::Build::new()
             .file(source)
             .flag("-fobjc-arc")
             .flag("-fblocks")
+            .flag(format!("-mmacosx-version-min={min_os}"))
             .compile("hybrid_video");
         for framework in [
             "AppKit",
@@ -25,7 +30,6 @@ fn main() {
             "CoreVideo",
             "QuartzCore",
             "Metal",
-            "CoreImage",
         ] {
             println!("cargo:rustc-link-lib=framework={framework}");
         }

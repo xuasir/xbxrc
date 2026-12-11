@@ -435,7 +435,7 @@ export class StatsService {
       const projected = hybrid && sample.inboundVideo
         ? {
             ...sample,
-            inboundVideo: { ...sample.inboundVideo, framesReceived: hybrid.received, framesDecoded: hybrid.decoded, frameWidth: hybrid.last?.width, frameHeight: hybrid.last?.height, framesPerSecond: undefined },
+            inboundVideo: { ...sample.inboundVideo, framesReceived: hybrid.received, framesDecoded: hybrid.decoded, frameWidth: hybrid.sourceWidth ?? hybrid.last?.width, frameHeight: hybrid.sourceHeight ?? hybrid.last?.height, framesPerSecond: undefined },
             delta: sample.delta
               ? { ...sample.delta, framesReceivedDelta: comparable ? hybrid.received - previous.received : undefined, framesDecodedDelta: comparable ? hybrid.decoded - previous.decoded : undefined, totalDecodeTimeDelta: undefined, totalProcessingDelayDelta: undefined }
               : undefined,

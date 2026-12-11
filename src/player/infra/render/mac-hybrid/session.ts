@@ -1,7 +1,17 @@
-import type { HybridMode, HybridObservation, NativePresent } from '../../../domain/hybrid-video'
+import type { HybridMode, HybridObservation, HybridTimingSummary, NativePresent } from '../../../domain/hybrid-video'
 import type { WorkerNotice } from './worker'
 import { Channel, invoke } from '@tauri-apps/api/core'
 import { alignHostClock, HybridClock, readAudioAnchor } from './clock'
+
+const TIMING_WINDOW = 120
+
+function percentile(values: number[], ratio: number): number | undefined {
+  if (!values.length)
+    return undefined
+  const sorted = [...values].sort((a, b) => a - b)
+  const index = Math.min(sorted.length - 1, Math.max(0, Math.ceil(sorted.length * ratio) - 1))
+  return Number(sorted[index]!.toFixed(2))
+}
 
 interface HybridHooks {
   audio: () => RTCRtpReceiver | undefined
@@ -32,12 +42,24 @@ export class MacHybridSession {
   private recoveries = 0
   private presented = 0
   private undisplayed = 0
+  private sourceWidth?: number
+  private sourceHeight?: number
+  private submittedCount = 0
+  private replacedCount = 0
   private decodeErrors = 0
+  private readonly ingressToDecodeStartMs: number[] = []
+  private readonly decodeMs: number[] = []
+  private readonly decodeToSubmitMs: number[] = []
+  private readonly submitToPresentMs: number[] = []
+  private readonly ingressToPresentMs: number[] = []
   private last?: NativePresent
   private reason?: string
   private busy = false
   private disposed = false
   private resetPending = false
+  private hidden = typeof document !== 'undefined' && document.visibilityState === 'hidden'
+  private lastUndisplayedDecoded = 0
+  private clockAligning = false
 
   constructor(receiver: RTCRtpReceiver, private readonly hooks: HybridHooks) {
     this.worker.onmessage = (event: MessageEvent<WorkerNotice>) => this.notice(event.data)
@@ -53,11 +75,44 @@ export class MacHybridSession {
     this.timer = setInterval(() => this.watch(), 500)
     navigator.mediaDevices?.addEventListener('devicechange', this.audioChanged)
     window.addEventListener('pagehide', this.onHide)
+    if (typeof document !== 'undefined' && typeof document.addEventListener === 'function')
+      document.addEventListener('visibilitychange', this.onVisibility)
     void this.open()
   }
 
   audioChanged = () => this.phase.reset()
   private onHide = () => this.destroy()
+  private onVisibility = () => {
+    const nextHidden = typeof document !== 'undefined' && document.visibilityState === 'hidden'
+    const wasHidden = this.hidden
+    this.hidden = nextHidden
+    if (wasHidden && !nextHidden && !this.disposed && this.mode !== 'failed') {
+      if (this.lastProgress !== undefined || this.firstInput !== undefined)
+        this.lastProgress = performance.now()
+      void this.realignClock()
+    }
+  }
+
+  private isAlive() {
+    return !this.disposed && this.mode !== 'failed'
+  }
+
+  private async realignClock() {
+    if (this.clockAligning || !this.isAlive() || !this.clock)
+      return
+    this.clockAligning = true
+    try {
+      const next = await alignHostClock(() => invoke<number>('mac_hybrid_clock'))
+      if (this.isAlive())
+        this.clock = next
+    }
+    catch {
+      // 保留上一次有效时钟偏移，不因单次恢复重校准失败中断串流。
+    }
+    finally {
+      this.clockAligning = false
+    }
+  }
 
   connected() {
     this.connectedAt ??= performance.now()
@@ -186,8 +241,19 @@ export class MacHybridSession {
   private onPresent(native: NativePresent) {
     if (this.disposed || this.mode === 'failed' || !this.clock || native.ssrc !== this.source)
       return
+    if (native.width > 0 && native.height > 0) {
+      this.sourceWidth = native.width
+      this.sourceHeight = native.height
+    }
+    this.submittedCount = Math.max(this.submittedCount, native.submitCount)
+    this.replacedCount = Math.max(this.replacedCount, native.replacedCount)
     if (native.status === -203) {
       this.undisplayed++
+      // 窗口遮挡、切桌面或锁屏期间 Metal 返回零呈现时间；只要页面不可见或硬解仍在推进，不按停滞判死。
+      if (this.hidden || native.decodedCount > this.lastUndisplayedDecoded) {
+        this.lastUndisplayedDecoded = Math.max(this.lastUndisplayedDecoded, native.decodedCount)
+        this.lastProgress = performance.now()
+      }
       return
     }
     if (native.status || !Number.isFinite(native.presented) || native.presented <= 0) {
@@ -207,6 +273,7 @@ export class MacHybridSession {
       target: native.target - offset,
     }
     const interval = this.last ? frame.presented - this.last.presented : undefined
+    this.recordTiming(frame)
     this.last = frame
     this.lastProgress = performance.now()
     this.presented++
@@ -216,6 +283,8 @@ export class MacHybridSession {
   }
 
   private watch() {
+    if (this.hidden)
+      return
     const start = this.lastProgress ?? this.firstInput ?? this.connectedAt
     if (this.mode === 'failed' || start === undefined)
       return
@@ -249,6 +318,41 @@ export class MacHybridSession {
     return invoke('mac_hybrid_close', { epoch: this.epoch }).catch(() => {})
   }
 
+  private pushWindow(bucket: number[], value: number) {
+    if (!Number.isFinite(value))
+      return
+    bucket.push(Math.max(0, value))
+    if (bucket.length > TIMING_WINDOW)
+      bucket.shift()
+  }
+
+  private recordTiming(frame: NativePresent) {
+    this.pushWindow(this.ingressToDecodeStartMs, frame.decodeStart - frame.ingress)
+    this.pushWindow(this.decodeMs, frame.decoded - frame.decodeStart)
+    this.pushWindow(this.decodeToSubmitMs, frame.submitted - frame.decoded)
+    this.pushWindow(this.submitToPresentMs, frame.presented - frame.submitted)
+    this.pushWindow(this.ingressToPresentMs, frame.presented - frame.ingress)
+  }
+
+  private timingSummary(): HybridTimingSummary | undefined {
+    const samples = this.ingressToPresentMs.length
+    if (!samples)
+      return undefined
+    return {
+      samples,
+      ingressToDecodeStartP50: percentile(this.ingressToDecodeStartMs, 0.5),
+      ingressToDecodeStartP95: percentile(this.ingressToDecodeStartMs, 0.95),
+      decodeP50: percentile(this.decodeMs, 0.5),
+      decodeP95: percentile(this.decodeMs, 0.95),
+      decodeToSubmitP50: percentile(this.decodeToSubmitMs, 0.5),
+      decodeToSubmitP95: percentile(this.decodeToSubmitMs, 0.95),
+      submitToPresentP50: percentile(this.submitToPresentMs, 0.5),
+      submitToPresentP95: percentile(this.submitToPresentMs, 0.95),
+      ingressToPresentP50: percentile(this.ingressToPresentMs, 0.5),
+      ingressToPresentP95: percentile(this.ingressToPresentMs, 0.95),
+    }
+  }
+
   snapshot(): HybridObservation {
     return {
       epoch: this.epoch,
@@ -259,10 +363,15 @@ export class MacHybridSession {
       recoveries: this.recoveries,
       presented: this.presented,
       undisplayed: this.undisplayed,
+      sourceWidth: this.sourceWidth ?? this.last?.width,
+      sourceHeight: this.sourceHeight ?? this.last?.height,
+      submittedCount: this.submittedCount,
+      replacedCount: this.replacedCount,
       reason: this.reason,
       clockRttMs: this.clock?.rtt,
       audioClock: this.phase.mode,
       clockResets: this.phase.resets,
+      timingMs: this.timingSummary(),
       last: this.last,
     }
   }
@@ -274,6 +383,8 @@ export class MacHybridSession {
     clearInterval(this.timer)
     navigator.mediaDevices?.removeEventListener('devicechange', this.audioChanged)
     window.removeEventListener('pagehide', this.onHide)
+    if (typeof document !== 'undefined' && typeof document.removeEventListener === 'function')
+      document.removeEventListener('visibilitychange', this.onVisibility)
     this.worker.terminate()
     this.packets.length = 0
     this.hooks.trace(this.snapshot())
