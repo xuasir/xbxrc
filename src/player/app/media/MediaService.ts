@@ -1,6 +1,7 @@
 import type { PlayerEvents, TypedEventEmitter } from '../../api/events'
 import type { AudioPlaybackFormat, AudioRuntimeConfig, MediaDiagnosticsOptions, RendererAttachSpec, RendererRuntimeConfig } from '../../domain/media'
 import type { InputService } from '../input/InputService'
+import { isNativeHybridEnabled } from '../../domain/hybrid-video'
 import { AudioEffectsService } from './AudioEffectsService'
 import { MicrophoneService } from './MicrophoneService'
 import { PlaybackService } from './PlaybackService'
@@ -81,7 +82,7 @@ export class MediaService {
     if (format)
       this.audioConfig.requestedChannelCount = format.requestedChannelCount
     const selectedTrack = track ?? stream.getAudioTracks?.()[0]
-    const audioStream = selectedTrack && (import.meta.env.VITE_MAC_HYBRID === '1' || (stream.getAudioTracks?.().length ?? 0) > 1) && typeof MediaStream !== 'undefined'
+    const audioStream = selectedTrack && (isNativeHybridEnabled() || (stream.getAudioTracks?.().length ?? 0) > 1) && typeof MediaStream !== 'undefined'
       ? new MediaStream([selectedTrack])
       : stream
     const audioElement = this.playbackService.attachAudioStream(audioStream)

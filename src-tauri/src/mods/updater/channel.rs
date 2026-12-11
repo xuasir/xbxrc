@@ -5,7 +5,7 @@ use serde::{Deserialize, Serialize};
 pub enum UpdateChannel {
     Stable,
     Beta,
-    #[cfg(feature = "mac-hybrid")]
+    #[cfg(feature = "native-hybrid")]
     #[serde(rename = "native-wip")]
     NativeWip,
 }
@@ -15,17 +15,17 @@ impl UpdateChannel {
         match self {
             Self::Stable => "stable",
             Self::Beta => "beta",
-            #[cfg(feature = "mac-hybrid")]
+            #[cfg(feature = "native-hybrid")]
             Self::NativeWip => "native-wip",
         }
     }
 
     pub fn parse(value: &str) -> Option<Self> {
-        #[cfg(feature = "mac-hybrid")]
+        #[cfg(feature = "native-hybrid")]
         {
             (value == "native-wip").then_some(Self::NativeWip)
         }
-        #[cfg(not(feature = "mac-hybrid"))]
+        #[cfg(not(feature = "native-hybrid"))]
         match value {
             "stable" => Some(Self::Stable),
             "beta" => Some(Self::Beta),
@@ -34,11 +34,11 @@ impl UpdateChannel {
     }
 
     pub fn default_channel() -> Self {
-        #[cfg(feature = "mac-hybrid")]
+        #[cfg(feature = "native-hybrid")]
         {
             Self::NativeWip
         }
-        #[cfg(not(feature = "mac-hybrid"))]
+        #[cfg(not(feature = "native-hybrid"))]
         {
             Self::Stable
         }

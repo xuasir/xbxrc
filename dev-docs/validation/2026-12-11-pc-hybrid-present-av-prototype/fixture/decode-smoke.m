@@ -1,5 +1,5 @@
 // 无窗口冒烟。复用产品的 VT 会话，截取解码输出，验证首个 IDR 的实际像素和 IOSurface。
-#import "../../../../src-tauri/src/mods/native_video/macos.m"
+#import "../../../../src-tauri/src/mods/native_video/macos/unity.m"
 
 @interface DecodeProbe : XbxMacSession
 @property(nonatomic) size_t width, height;

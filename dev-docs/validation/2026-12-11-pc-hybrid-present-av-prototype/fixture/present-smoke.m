@@ -1,5 +1,5 @@
 // 直接驱动产品呈现器。三个只读 NV12 IOSurface 循环供帧，计量只使用真实 Metal 回执。
-#import "../../../../src-tauri/src/mods/native_video/macos.m"
+#import "../../../../src-tauri/src/mods/native_video/macos/unity.m"
 #import <mach/mach_time.h>
 
 enum { warmupFrames = 48, sampleFrames = 150 };
@@ -79,7 +79,10 @@ static int report(unsigned offered, double elapsed, CGSize drawable, NSInteger s
 }
 
 static void run(NSPanel *panel, WKWebView *web) {
-    void *handle = xbx_mac_open((__bridge void *)web, NULL, record, NULL);
+    NSString *shaderPath = [NSString stringWithUTF8String:__FILE__].stringByDeletingLastPathComponent;
+    shaderPath = [shaderPath stringByAppendingPathComponent:@"../../../../src-tauri/src/mods/native_video/macos/shaders/streaming.metal"];
+    NSData *shaderData = [NSData dataWithContentsOfFile:shaderPath];
+    void *handle = xbx_mac_open((__bridge void *)web, (const char *)shaderData.bytes, shaderData.length, NULL, record, NULL);
     if (!handle) exit(2);
     XbxMacSession *session = (__bridge XbxMacSession *)handle;
     [panel.contentView layoutSubtreeIfNeeded];

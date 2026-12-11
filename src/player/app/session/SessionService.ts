@@ -20,6 +20,7 @@ import type {
 import type { InputWorkerHost } from '../input/input-worker-host'
 import type { InputService } from '../input/InputService'
 import type { MediaService } from '../media/MediaService'
+import { isNativeHybridEnabled } from '../../domain/hybrid-video'
 import { resolveAudioPlaybackFormat } from '../../infra/webrtc/audio-sdp'
 import { DataChannelHub } from '../../infra/webrtc/DataChannelHub'
 import { parseSdpImageAttributes } from '../../infra/webrtc/sdp-image-attributes'
@@ -62,7 +63,7 @@ export class SessionService {
         connectionState: state,
       })
       if (state === 'connected') {
-        if (import.meta.env.VITE_MAC_HYBRID === '1')
+        if (isNativeHybridEnabled())
           this.mediaService.hybridConnected()
         this.transition('connected')
       }
@@ -77,10 +78,10 @@ export class SessionService {
         trackKind: kind,
         peerSnapshot: this.resolvePeerSnapshot(),
       })
-      if (import.meta.env.VITE_MAC_HYBRID === '1' && receiver)
+      if (isNativeHybridEnabled() && receiver)
         this.mediaService.bindHybridReceiver(kind, receiver, () => this.requestVideoKeyframe())
       if (kind === 'video') {
-        if (import.meta.env.VITE_MAC_HYBRID !== '1')
+        if (!isNativeHybridEnabled())
           this.mediaService.attachVideoStream(stream)
       }
       else {
@@ -113,7 +114,7 @@ export class SessionService {
     this.transport.configureTurnServer(turnServer)
     this.bindObservedAtMs = nowMs()
     const peer = this.transport.bind()
-    if (import.meta.env.VITE_MAC_HYBRID === '1') {
+    if (isNativeHybridEnabled()) {
       try {
         const video = peer.getTransceivers().find(t => t.receiver.track.kind === 'video')
         if (!video)

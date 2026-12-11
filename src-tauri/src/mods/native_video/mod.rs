@@ -1,101 +1,141 @@
-//! macOS 原画实验。一个窗口只有一位消费者，Rust 持有解码会话和二进制入口。
+//! 跨平台原生视频入口：一份平台无关 Rust 调度核心，对称驱动 macOS (VideoToolbox/Metal)
+//! 与 Windows (Media Foundation H.264 MFT / D3D11 / DirectComposition)。
+
+pub mod backend;
+pub mod core;
+pub mod types;
+
+#[cfg(target_os = "macos")]
+pub mod macos;
+
+#[cfg(target_os = "windows")]
+pub mod windows;
+
+use backend::NativeVideoBackend;
+use core::scheduler::UnifiedPresentationScheduler;
 use parking_lot::Mutex;
-use serde::Serialize;
-use std::ffi::c_void;
 use std::sync::Arc;
 use tauri::{
-    ipc::{Channel, InvokeBody, Request},
+    ipc::{Channel, InvokeBody, Request, Response},
     Manager, State, WebviewWindow,
 };
+use types::{
+    EncodedAccessUnit, NativeVideoRenderConfig, PipelineDiagnosticsSnapshot, PresentReceipt,
+};
 
-#[repr(C)]
-#[derive(Clone, Copy, Default, Serialize)]
-#[serde(rename_all = "camelCase")]
-pub struct Present {
-    rtp: u32,
-    ssrc: u32,
-    width: u32,
-    height: u32,
-    decoded_count: u32,
-    replaced_count: u32,
-    submit_count: u32,
-    status: i32,
-    ingress: f64,
-    decode_start: f64,
-    decoded: f64,
-    submitted: f64,
-    presented: f64,
-    target: f64,
-}
-
-extern "C" {
-    fn xbx_mac_clock() -> f64;
-    fn xbx_mac_open(
-        webview: *mut c_void,
-        context: *const c_void,
-        receipt: extern "C" fn(*const c_void, &Present),
-        release: extern "C" fn(*const c_void),
-    ) -> *mut c_void;
-    fn xbx_mac_frame(
-        session: *mut c_void,
-        data: *const u8,
-        size: usize,
-        frame: &Present,
-        key: u32,
-    ) -> i32;
-    fn xbx_mac_close(session: *mut c_void);
-}
-
-extern "C" fn receipt(context: *const c_void, event: &Present) {
-    // 原生对象保留 context 至最后一个 Metal 回调完成。
-    let channel = unsafe { &*context.cast::<Channel<Present>>() };
-    let _ = channel.send(*event);
-}
-extern "C" fn release(context: *const c_void) {
-    drop(unsafe { Box::from_raw(context.cast_mut().cast::<Channel<Present>>()) });
-}
-
-struct Session(*mut c_void);
-// SAFETY: SessionHandle 内部锁串行化 VT 输入与关闭，Metal 和 AppKit 各自使用指定队列。
-unsafe impl Send for Session {}
-impl Drop for Session {
-    fn drop(&mut self) {
-        unsafe { xbx_mac_close(self.0) };
+/// 跨平台高精单调时钟（毫秒）。
+pub fn clock_ms() -> f64 {
+    #[cfg(target_os = "macos")]
+    {
+        macos::clock_ms()
+    }
+    #[cfg(target_os = "windows")]
+    {
+        windows::clock_ms()
+    }
+    #[cfg(not(any(target_os = "macos", target_os = "windows")))]
+    {
+        0.0
     }
 }
 
-/// 将全局会话表锁与 VideoToolbox 阻塞解码锁分离，避免阻塞 Tokio worker 与 AppKit 主线程。
+/// 回执上下文：所有平台回执统一先经过 `UnifiedPresentationScheduler` 补齐代际与成本学习，再发往前端 Channel。
+struct ReceiptBridge {
+    scheduler: Arc<Mutex<UnifiedPresentationScheduler>>,
+    channel: Channel<PresentReceipt>,
+}
+
+impl ReceiptBridge {
+    fn emit(&self, receipt: &PresentReceipt) {
+        let mut enriched = *receipt;
+        self.scheduler.lock().observe_receipt(&mut enriched);
+        let _ = self.channel.send(enriched);
+    }
+}
+
+#[cfg(target_os = "macos")]
+extern "C" fn mac_receipt_trampoline(context: *const std::ffi::c_void, event: &PresentReceipt) {
+    let bridge = unsafe { &*context.cast::<ReceiptBridge>() };
+    bridge.emit(event);
+}
+
+#[cfg(target_os = "macos")]
+extern "C" fn mac_release_trampoline(context: *const std::ffi::c_void) {
+    drop(unsafe { Box::from_raw(context.cast_mut().cast::<ReceiptBridge>()) });
+}
+
 struct SessionHandle {
-    session: Mutex<Option<Session>>,
+    backend: Arc<dyn NativeVideoBackend>,
+    scheduler: Arc<Mutex<UnifiedPresentationScheduler>>,
 }
 
 impl SessionHandle {
-    fn new(session: Session) -> Arc<Self> {
-        Arc::new(Self {
-            session: Mutex::new(Some(session)),
-        })
+    fn new(
+        backend: Arc<dyn NativeVideoBackend>,
+        scheduler: Arc<Mutex<UnifiedPresentationScheduler>>,
+    ) -> Arc<Self> {
+        Arc::new(Self { backend, scheduler })
     }
 
-    fn decode(&self, data: &[u8], frame: &Present, key: u32) -> Result<(), String> {
-        let guard = self.session.lock();
-        let Some(session) = guard.as_ref() else {
-            return Err("hybrid session closed".into());
+    fn decode(&self, au: &EncodedAccessUnit) -> Result<(), String> {
+        let (epochs, seed) = {
+            let mut sch = self.scheduler.lock();
+            sch.sync_display_clock(self.backend.display_clock_snapshot());
+            let epochs = sch.epochs;
+            let seed = PresentReceipt {
+                rtp: au.rtp,
+                ssrc: au.ssrc,
+                ingress: au.ingress_ms,
+                target: au.target_ms,
+                format_epoch: epochs.format,
+                effect_epoch: epochs.effect,
+                display_clock_epoch: epochs.display_clock,
+                ..Default::default()
+            };
+            (epochs, seed)
         };
-        let status = unsafe { xbx_mac_frame(session.0, data.as_ptr(), data.len(), frame, key) };
-        if status == 0 {
-            Ok(())
-        } else {
-            Err(format!("VideoToolbox status {status}"))
+        let _ = epochs;
+        self.backend.decode_frame(au, &seed)
+    }
+
+    fn update_config(&self, config: NativeVideoRenderConfig) -> Result<(), String> {
+        let params = {
+            let mut sch = self.scheduler.lock();
+            sch.update_config(config).map(|plan| plan.params)
+        };
+        if let Some(params) = params {
+            self.backend.update_render_params(&params)?;
         }
+        Ok(())
+    }
+
+    fn set_overlay_visible(&self, visible: bool) -> Result<bool, String> {
+        let changed = self.backend.set_overlay_visible(visible)?;
+        if changed {
+            self.scheduler.lock().set_overlay_visible(visible);
+        }
+        Ok(changed)
+    }
+
+    fn capture(&self) -> Result<Vec<u8>, String> {
+        let frame = self.backend.capture_frame()?;
+        Ok(frame.into_ipc_bytes())
+    }
+
+    fn diagnostics(&self) -> PipelineDiagnosticsSnapshot {
+        let mut sch = self.scheduler.lock();
+        sch.sync_display_clock(self.backend.display_clock_snapshot());
+        sch.diagnostics(clock_ms())
     }
 
     fn close(&self) {
-        self.session.lock().take();
+        self.backend.close();
     }
 }
 
 #[derive(Default)]
 pub struct Sessions(Mutex<Option<(u32, Option<Arc<SessionHandle>>)>>);
+
 impl Sessions {
     pub fn reset(&self) {
         let previous = self.0.lock().take();
@@ -103,27 +143,39 @@ impl Sessions {
             handle.close();
         }
     }
+
+    fn active_handle(&self, epoch: u32) -> Result<Arc<SessionHandle>, String> {
+        let guard = self.0.lock();
+        let Some((current, Some(handle))) = guard.as_ref() else {
+            return Err("native video session closed".to_owned());
+        };
+        if *current != epoch {
+            return Err("expired native video session".to_owned());
+        }
+        Ok(Arc::clone(handle))
+    }
 }
 
 fn require_main(window: &WebviewWindow) -> Result<(), String> {
     if window.label() == "main" {
         Ok(())
     } else {
-        Err("hybrid video requires main webview".into())
+        Err("native video requires main webview".to_owned())
     }
 }
 
 #[tauri::command]
-pub fn mac_hybrid_clock(window: WebviewWindow) -> Result<f64, String> {
+pub fn native_video_clock(window: WebviewWindow) -> Result<f64, String> {
     require_main(&window)?;
-    Ok(unsafe { xbx_mac_clock() })
+    Ok(clock_ms())
 }
 
 #[tauri::command]
-pub async fn mac_hybrid_open(
+pub async fn native_video_open(
     window: WebviewWindow,
     epoch: u32,
-    events: Channel<Present>,
+    events: Channel<PresentReceipt>,
+    config: Option<NativeVideoRenderConfig>,
 ) -> Result<(), String> {
     require_main(&window)?;
     let app = window.app_handle().clone();
@@ -131,76 +183,182 @@ pub async fn mac_hybrid_open(
     if let Some((_, Some(handle))) = previous {
         let _ = tokio::task::spawn_blocking(move || handle.close()).await;
     }
-    let (tx, rx) = tokio::sync::oneshot::channel();
-    window
-        .with_webview(move |web| {
-            let state = app.state::<Sessions>();
-            let mut active = state.0.lock();
-            let result = match active.as_mut() {
-                Some((current, slot)) if *current == epoch => {
-                    let context = Box::into_raw(Box::new(events)).cast();
-                    let pointer = unsafe { xbx_mac_open(web.inner(), context, receipt, release) };
-                    if pointer.is_null() {
-                        release(context);
-                        Err("macOS Metal surface unavailable".to_owned())
-                    } else {
-                        *slot = Some(SessionHandle::new(Session(pointer)));
-                        Ok(())
+
+    let scheduler = Arc::new(Mutex::new(UnifiedPresentationScheduler::new(epoch)));
+    if let Some(initial) = config {
+        scheduler.lock().update_config(initial);
+    }
+    let initial_params = scheduler.lock().render_plan.params;
+
+    #[cfg(target_os = "macos")]
+    {
+        let (tx, rx) = tokio::sync::oneshot::channel();
+        let scheduler_clone = Arc::clone(&scheduler);
+        window
+            .with_webview(move |web| {
+                let state = app.state::<Sessions>();
+                let mut active = state.0.lock();
+                let result = match active.as_mut() {
+                    Some((current, slot)) if *current == epoch => {
+                        let bridge = Box::into_raw(Box::new(ReceiptBridge {
+                            scheduler: Arc::clone(&scheduler_clone),
+                            channel: events,
+                        }))
+                        .cast();
+                        match unsafe {
+                            macos::MacOsBackend::open(
+                                web.inner(),
+                                bridge,
+                                mac_receipt_trampoline,
+                                mac_release_trampoline,
+                            )
+                        } {
+                            Ok(backend) => {
+                                let _ = backend.update_render_params(&initial_params);
+                                *slot =
+                                    Some(SessionHandle::new(Arc::new(backend), scheduler_clone));
+                                Ok(())
+                            }
+                            Err(err) => {
+                                mac_release_trampoline(bridge);
+                                Err(err)
+                            }
+                        }
                     }
-                }
-                _ => Err("expired hybrid session".to_owned()),
-            };
-            let _ = tx.send(result);
-        })
-        .map_err(|e| e.to_string())?;
-    rx.await.map_err(|e| e.to_string())?
+                    _ => Err("expired native video session".to_owned()),
+                };
+                let _ = tx.send(result);
+            })
+            .map_err(|e| e.to_string())?;
+        rx.await.map_err(|e| e.to_string())?
+    }
+
+    #[cfg(target_os = "windows")]
+    {
+        let bridge = Arc::new(ReceiptBridge {
+            scheduler: Arc::clone(&scheduler),
+            channel: events,
+        });
+        let backend = windows::WindowsBackend::open(&window, move |receipt| {
+            bridge.emit(&receipt);
+        })?;
+        let _ = backend.update_render_params(&initial_params);
+        let state = app.state::<Sessions>();
+        let mut active = state.0.lock();
+        match active.as_mut() {
+            Some((current, slot)) if *current == epoch => {
+                *slot = Some(SessionHandle::new(Arc::new(backend), scheduler));
+                Ok(())
+            }
+            _ => {
+                backend.close();
+                Err("expired native video session".to_owned())
+            }
+        }
+    }
+
+    #[cfg(not(any(target_os = "macos", target_os = "windows")))]
+    {
+        let _ = (events, initial_params);
+        Err("native video backend is unsupported on this platform".to_owned())
+    }
 }
 
-// Worker 先限流，前端按序等待每次调用。32 字节小端头后跟四字节大端长度的 H.264 NAL。
+/// 32 字节小端帧头 + 4 字节大端长度前缀的 H.264 NAL 访问单元。
 #[tauri::command]
-pub async fn mac_hybrid_frame(
+pub async fn native_video_frame(
     window: WebviewWindow,
     state: State<'_, Sessions>,
     request: Request<'_>,
 ) -> Result<(), String> {
     require_main(&window)?;
     let InvokeBody::Raw(bytes) = request.body() else {
-        return Err("expected binary access unit".into());
+        return Err("expected binary access unit".to_owned());
     };
     if !(37..=8_388_608).contains(&bytes.len()) {
-        return Err("invalid access unit size".into());
+        return Err("invalid access unit size".to_owned());
     }
     let word = |i: usize| u32::from_le_bytes(bytes[i..i + 4].try_into().unwrap());
     let time = |i: usize| f64::from_le_bytes(bytes[i..i + 8].try_into().unwrap());
+    let epoch = word(0);
+    let rtp = word(4);
+    let ssrc = word(8);
     let key = word(12);
-    let frame = Present {
-        rtp: word(4),
-        ssrc: word(8),
-        ingress: time(16),
-        target: time(24),
-        ..Default::default()
-    };
-    if !frame.ingress.is_finite() || !frame.target.is_finite() || key > 1 {
-        return Err("invalid access unit header".into());
+    let ingress_ms = time(16);
+    let target_ms = time(24);
+    if !ingress_ms.is_finite() || !target_ms.is_finite() || key > 1 {
+        return Err("invalid access unit header".to_owned());
     }
-    let handle = {
-        let active = state.0.lock();
-        let Some((epoch, Some(handle))) = active.as_ref() else {
-            return Err("hybrid session closed".into());
-        };
-        if *epoch != word(0) {
-            return Err("expired access unit".into());
-        }
-        Arc::clone(handle)
+    let handle = state.active_handle(epoch)?;
+    let au = EncodedAccessUnit {
+        epoch,
+        rtp,
+        ssrc,
+        is_key: key == 1,
+        ingress_ms,
+        target_ms,
+        data: bytes[32..].to_vec(),
     };
-    let data = bytes[32..].to_vec();
-    tokio::task::spawn_blocking(move || handle.decode(&data, &frame, key))
+    tokio::task::spawn_blocking(move || handle.decode(&au))
         .await
         .map_err(|e| format!("decode task failed: {e}"))?
 }
 
 #[tauri::command]
-pub async fn mac_hybrid_close(
+pub async fn native_video_config(
+    window: WebviewWindow,
+    state: State<'_, Sessions>,
+    epoch: u32,
+    config: NativeVideoRenderConfig,
+) -> Result<(), String> {
+    require_main(&window)?;
+    let handle = state.active_handle(epoch)?;
+    tokio::task::spawn_blocking(move || handle.update_config(config))
+        .await
+        .map_err(|e| format!("config task failed: {e}"))?
+}
+
+#[tauri::command]
+pub async fn native_video_overlay(
+    window: WebviewWindow,
+    state: State<'_, Sessions>,
+    epoch: u32,
+    visible: bool,
+) -> Result<bool, String> {
+    require_main(&window)?;
+    let handle = state.active_handle(epoch)?;
+    tokio::task::spawn_blocking(move || handle.set_overlay_visible(visible))
+        .await
+        .map_err(|e| format!("overlay task failed: {e}"))?
+}
+
+#[tauri::command]
+pub async fn native_video_capture(
+    window: WebviewWindow,
+    state: State<'_, Sessions>,
+    epoch: u32,
+) -> Result<Response, String> {
+    require_main(&window)?;
+    let handle = state.active_handle(epoch)?;
+    let bytes = tokio::task::spawn_blocking(move || handle.capture())
+        .await
+        .map_err(|e| format!("capture task failed: {e}"))??;
+    Ok(Response::new(bytes))
+}
+
+#[tauri::command]
+pub fn native_video_diagnostics(
+    window: WebviewWindow,
+    state: State<'_, Sessions>,
+    epoch: u32,
+) -> Result<PipelineDiagnosticsSnapshot, String> {
+    require_main(&window)?;
+    let handle = state.active_handle(epoch)?;
+    Ok(handle.diagnostics())
+}
+
+#[tauri::command]
+pub async fn native_video_close(
     window: WebviewWindow,
     state: State<'_, Sessions>,
     epoch: u32,

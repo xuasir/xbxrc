@@ -1,4 +1,5 @@
 import type { PlayerEvents, TypedEventEmitter } from '../../api/events'
+import type { NativeVideoRenderConfigPayload } from '../../domain/hybrid-video'
 import type { MediaDiagnosticsOptions, PresentedVideoFrameMetadata, RendererAttachSpec, RendererRuntimeConfig } from '../../domain/media'
 import type { RendererLifecycleObservation, RendererObservationSnapshot, RendererResources } from '../../infra/render/render-observation'
 import type { VideoRenderer } from '../../infra/render/Renderers'
@@ -6,7 +7,7 @@ import type { ObservedVideoFrameMetadata } from '../../infra/render/video-frame-
 import type { InputService } from '../input/InputService'
 import { recordStreamTrace } from '../../../services/runtime-trace'
 import { deriveRendererAttachSpec, mergeRendererConfigWithAttachSpec } from '../../domain/media'
-import { MacHybridSession } from '../../infra/render/mac-hybrid/session'
+import { NativeHybridSession } from '../../infra/render/native-hybrid/session'
 import { NativeVideoRenderer, SuperResolutionWebGL2Renderer, WebGL2VideoRenderer } from '../../infra/render/Renderers'
 import { getVideoFrameSource } from '../../infra/render/video-frame-source'
 
@@ -24,7 +25,7 @@ interface RendererResource {
 }
 
 export class PlaybackService {
-  private hybrid?: MacHybridSession
+  private hybrid?: NativeHybridSession
   private audioReceiver?: RTCRtpReceiver
   private videoReceiver?: RTCRtpReceiver
   private videoElement: HTMLVideoElement | null = null
@@ -69,7 +70,8 @@ export class PlaybackService {
     try {
       if (typeof RTCRtpScriptTransform === 'undefined')
         throw new Error('此 WebView 缺少接收端编码帧接口')
-      this.hybrid = new MacHybridSession(receiver, {
+      this.hybrid = new NativeHybridSession(receiver, {
+        initialConfig: this.toNativeRenderConfig(this.rendererConfig),
         audio: () => this.audioReceiver,
         requestKey,
         trace,
@@ -133,11 +135,28 @@ export class PlaybackService {
       this.beginRenderer(this.videoElement, this.effectiveSpec())
   }
 
+  private toNativeRenderConfig(config: RendererRuntimeConfig): NativeVideoRenderConfigPayload {
+    return {
+      format: config.format,
+      sharpness: config.sharpness,
+      sharpenStrength: config.sharpenStrength,
+      processing: config.processing,
+      saturation: config.saturation,
+      contrast: config.contrast,
+      brightness: config.brightness,
+      debanding: config.debanding === true,
+    }
+  }
+
   updateRendererState(config: Partial<RendererRuntimeConfig>, spec: RendererAttachSpec): void {
     if (this.rendererAttach.kind !== spec.kind)
       this.fallbackKind = undefined
     this.rendererAttach = spec
     this.rendererConfig = mergeRendererConfigWithAttachSpec({ ...this.rendererConfig, ...config }, spec)
+    if (this.hybrid) {
+      this.hybrid.updateConfig(this.toNativeRenderConfig(this.rendererConfig))
+      this.reportResources('rendererUpdated')
+    }
     const video = this.videoElement
     if (!video)
       return
@@ -347,13 +366,13 @@ export class PlaybackService {
       framePreparationRequests: frameSource?.framePreparationRequests ?? 0,
       videoGeneration: frameSource?.videoGeneration,
       actualPipeline: native?.kind ?? current?.renderer.kind,
-      actualProcessing: this.current?.config.processing,
-      actualProcessingMode: this.current?.config.processingMode,
-      actualTargetFps: this.current?.config.targetFps,
-      actualSharpness: native ? 0 : current?.config.sharpness,
-      actualBrightness: this.current?.config.brightness,
-      actualContrast: this.current?.config.contrast,
-      actualSaturation: this.current?.config.saturation,
+      actualProcessing: native ? this.rendererConfig.processing : this.current?.config.processing,
+      actualProcessingMode: native ? this.rendererConfig.processingMode : this.current?.config.processingMode,
+      actualTargetFps: native ? this.rendererConfig.targetFps : this.current?.config.targetFps,
+      actualSharpness: native ? this.rendererConfig.sharpness : current?.config.sharpness,
+      actualBrightness: native ? this.rendererConfig.brightness : this.current?.config.brightness,
+      actualContrast: native ? this.rendererConfig.contrast : this.current?.config.contrast,
+      actualSaturation: native ? this.rendererConfig.saturation : this.current?.config.saturation,
       actualSuperResolutionActive: native ? false : rendererResources?.superResolutionActive,
       actualFallbackReason: this.current?.config.renderFallbackReason ?? (this.current?.fallbackReason ? 'failed' : undefined),
       rendererGeneration: native?.generation ?? current?.generation,
@@ -462,6 +481,9 @@ export class PlaybackService {
   }
 
   async captureRenderedFrame(signal?: AbortSignal): Promise<HTMLCanvasElement | null> {
+    if (this.hybrid) {
+      return await this.hybrid.captureRenderedFrame(signal)
+    }
     const resource = this.current
     const frame = await resource?.renderer.captureRenderedFrame(signal)
     return resource === this.current && !signal?.aborted ? frame ?? null : null

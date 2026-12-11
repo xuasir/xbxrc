@@ -62,7 +62,7 @@ export function formatPanelDimensions(width?: number, height?: number): string {
 
 export function formatRenderPipelineType(value?: 'video' | 'webgl2' | 'webgl2_sr' | 'metal'): string {
   if (value === 'metal')
-    return 'VideoToolbox / Metal'
+    return typeof navigator !== 'undefined' && /windows/i.test(navigator.userAgent) ? 'Media Foundation / D3D11' : 'VideoToolbox / Metal'
   if (value === 'video') {
     return 'Video'
   }

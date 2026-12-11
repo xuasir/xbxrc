@@ -39,7 +39,7 @@ it('同一接收器从绑定到失败只创建原生视频，Xbox 反馈只接�
   vi.stubGlobal('navigator', { mediaDevices: new EventTarget() })
   const createElement = vi.fn()
   vi.stubGlobal('document', { createElement })
-  bridge.call.mockImplementation(async (cmd: string) => cmd === 'mac_hybrid_clock' ? performance.now() : undefined)
+  bridge.call.mockImplementation(async (cmd: string) => cmd === 'native_video_clock' ? performance.now() : undefined)
 
   const config: RendererRuntimeConfig = { enabled: true, pipelineType: 'video', mode: 'native', processing: 'usm', processingMode: 'quality', sharpness: 0, targetFps: 60, format: 'Contain', brightness: 100, contrast: 100, saturation: 100 }
   const bus = new TypedEventEmitter<PlayerEvents>()
@@ -92,6 +92,83 @@ it('同一接收器从绑定到失败只创建原生视频，Xbox 反馈只接�
   }
 })
 
+it('实时画质参数更新会同步下发 native_video_config，且原生截图返回包含正确像素的 canvas', async () => {
+  const commands = vi.fn()
+  vi.stubGlobal('Worker', class {
+    onmessage: unknown
+    postMessage = commands
+    terminate = vi.fn()
+  })
+  vi.stubGlobal('RTCRtpScriptTransform', class {})
+  vi.stubGlobal('window', new EventTarget())
+  vi.stubGlobal('navigator', { mediaDevices: new EventTarget() })
+
+  const putImageData = vi.fn()
+  const fakeCanvas = { width: 0, height: 0, getContext: () => ({ putImageData }) } as unknown as HTMLCanvasElement
+  vi.stubGlobal('document', { createElement: vi.fn(() => fakeCanvas) })
+  vi.stubGlobal('ImageData', class {
+    constructor(public data: Uint8ClampedArray, public width: number, public height: number) {}
+  })
+
+  // 构造 2x2 RGBA8 二进制截图载荷（8 字节小端宽高头 + 16 字节像素）
+  const captureBuf = new ArrayBuffer(8 + 2 * 2 * 4)
+  const view = new DataView(captureBuf)
+  view.setUint32(0, 2, true)
+  view.setUint32(4, 2, true)
+  new Uint8Array(captureBuf, 8).set([10, 20, 30, 255, 40, 50, 60, 255, 70, 80, 90, 255, 100, 110, 120, 255])
+
+  bridge.call.mockImplementation(async (cmd: string) => {
+    if (cmd === 'native_video_clock')
+      return performance.now()
+    if (cmd === 'native_video_capture')
+      return captureBuf
+    return undefined
+  })
+
+  const config: RendererRuntimeConfig = {
+    enabled: true,
+    pipelineType: 'webgl2',
+    mode: 'webgl2',
+    processing: 'cas',
+    processingMode: 'quality',
+    sharpness: 5,
+    debanding: true,
+    targetFps: 60,
+    format: 'Contain',
+    brightness: 105,
+    contrast: 110,
+    saturation: 115,
+  }
+  const bus = new TypedEventEmitter<PlayerEvents>()
+  const input = { observeFrameFeedbackAvailability: vi.fn(), addProcessedFrame: vi.fn() }
+  const playback = new PlaybackService(() => ({} as HTMLElement), input as unknown as InputService, bus, config, deriveRendererAttachSpec(config))
+  try {
+    playback.bindHybridReceiver('video', {} as RTCRtpReceiver, vi.fn())
+    await vi.waitFor(() => expect(commands).toHaveBeenCalledWith('ready'))
+
+    playback.updateRendererConfig({ format: 'Zoom', sharpness: 7, debanding: true, processing: 'usm', saturation: 120 })
+    expect(bridge.call).toHaveBeenCalledWith('native_video_config', expect.objectContaining({
+      config: expect.objectContaining({
+        format: 'Zoom',
+        sharpness: 7,
+        debanding: true,
+        processing: 'usm',
+        saturation: 120,
+      }),
+    }))
+    expect(playback.snapshotResources().actualSharpness).toBe(7)
+
+    const canvas = await playback.captureRenderedFrame()
+    expect(canvas).toBe(fakeCanvas)
+    expect(canvas?.width).toBe(2)
+    expect(canvas?.height).toBe(2)
+    expect(putImageData).toHaveBeenCalledTimes(1)
+  }
+  finally {
+    playback.destroy()
+  }
+})
+
 it('页面隐藏或窗口被遮挡持续返回零呈现回执(-203)时不会误判停滞中止，恢复可见后重校准时钟', async () => {
   vi.useFakeTimers()
   try {
@@ -113,7 +190,7 @@ it('页面隐藏或窗口被遮挡持续返回零呈现回执(-203)时不会误�
     vi.stubGlobal('document', doc)
     let clockCalls = 0
     bridge.call.mockImplementation(async (cmd: string) => {
-      if (cmd === 'mac_hybrid_clock') {
+      if (cmd === 'native_video_clock') {
         clockCalls++
         return performance.now()
       }
@@ -135,7 +212,6 @@ it('页面隐藏或窗口被遮挡持续返回零呈现回执(-203)时不会误�
       notice({ data: { kind: 'firstInput' } })
       notice({ data: { kind: 'key', ssrc: 42 } })
 
-      // 窗口被遮挡（页面仍 visible，但持续返回 -203 且 decodedCount 推进）超过 8 秒不判死。
       for (let i = 1; i <= 16; i++) {
         bridge.event!({ ssrc: 42, rtp: i * 1500, width: 1280, height: 720, decodedCount: i, submitCount: i, replacedCount: 0, status: -203, ingress: i * 500, decodeStart: i * 500, decoded: i * 500, target: i * 500, submitted: i * 500, presented: 0 })
         await vi.advanceTimersByTimeAsync(500)
@@ -148,7 +224,6 @@ it('页面隐藏或窗口被遮挡持续返回零呈现回执(-203)时不会误�
       expect(obs?.sourceHeight).toBe(720)
       expect(obs?.resources.realtimeDrawCount).toBe(16)
 
-      // 切换为隐藏 10 秒，同样不判死；切回可见后触发时钟重校准。
       doc.visibilityState = 'hidden'
       doc.dispatchEvent(new Event('visibilitychange'))
       await vi.advanceTimersByTimeAsync(10000)

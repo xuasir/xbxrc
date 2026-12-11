@@ -11,10 +11,27 @@ export interface NativePresent {
   decodeStart: number
   decoded: number
   submitted: number
+  gpuCompleted?: number
   presented: number
   target: number
+  formatEpoch?: number
+  effectEpoch?: number
+  displayClockEpoch?: number
 }
+
+export interface NativeVideoRenderConfigPayload {
+  format?: string
+  sharpness: number
+  sharpenStrength?: number
+  processing?: 'usm' | 'cas'
+  saturation: number
+  contrast: number
+  brightness: number
+  debanding: boolean
+}
+
 export type HybridMode = 'waiting-idr' | 'native' | 'failed'
+
 export interface HybridTimingSummary {
   samples: number
   ingressToDecodeStartP50?: number
@@ -28,6 +45,7 @@ export interface HybridTimingSummary {
   ingressToPresentP50?: number
   ingressToPresentP95?: number
 }
+
 export interface HybridObservation {
   epoch: number
   mode: HybridMode
@@ -47,4 +65,9 @@ export interface HybridObservation {
   clockResets: number
   timingMs?: HybridTimingSummary
   last?: NativePresent
+}
+
+/** 统一跨平台原生混合视频开关（同时兼容旧环境变量 `VITE_MAC_HYBRID`）。 */
+export function isNativeHybridEnabled(): boolean {
+  return import.meta.env.VITE_NATIVE_HYBRID === '1' || import.meta.env.VITE_MAC_HYBRID === '1'
 }

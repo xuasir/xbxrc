@@ -7,17 +7,30 @@ fn main() {
     println!("cargo:rerun-if-changed=.git/HEAD");
     println!("cargo:rerun-if-changed=build.rs");
     emit_build_metadata();
-    #[cfg(feature = "mac-hybrid")]
+    #[cfg(feature = "native-hybrid")]
     if std::env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("macos") {
-        let source = "src/mods/native_video/macos.m";
-        println!("cargo:rerun-if-changed={source}");
-        println!("cargo:rerun-if-changed=src/mods/native_video/macos.h");
+        let sources = [
+            "src/mods/native_video/macos/surface_host.m",
+            "src/mods/native_video/macos/decoder_vt.m",
+            "src/mods/native_video/macos/metal_engine.m",
+        ];
+        for path in [
+            "src/mods/native_video/macos/macos.h",
+            "src/mods/native_video/macos/internal.h",
+            "src/mods/native_video/macos/shaders/streaming.metal",
+        ] {
+            println!("cargo:rerun-if-changed={path}");
+        }
         let min_os = std::env::var("MACOSX_DEPLOYMENT_TARGET")
             .ok()
             .filter(|v| !v.trim().is_empty())
             .unwrap_or_else(|| "26.0".to_owned());
-        cc::Build::new()
-            .file(source)
+        let mut build = cc::Build::new();
+        for source in sources {
+            println!("cargo:rerun-if-changed={source}");
+            build.file(source);
+        }
+        build
             .flag("-fobjc-arc")
             .flag("-fblocks")
             .flag(format!("-mmacosx-version-min={min_os}"))
@@ -55,7 +68,7 @@ fn emit_build_metadata() {
             .expect("valid app edition manifest");
     println!(
         "cargo:rustc-env=XBX_BUILD_EDITION={}",
-        if cfg!(feature = "mac-hybrid") {
+        if cfg!(feature = "native-hybrid") {
             "native-wip"
         } else {
             edition["edition"].as_str().expect("edition")
@@ -67,7 +80,7 @@ fn emit_build_metadata() {
     .expect("valid app config");
     println!(
         "cargo:rustc-env=XBX_APP_IDENTIFIER={}",
-        if cfg!(feature = "mac-hybrid") {
+        if cfg!(feature = "native-hybrid") {
             "com.xuasir.xbxrc.native-wip"
         } else {
             app["identifier"].as_str().expect("app identifier")

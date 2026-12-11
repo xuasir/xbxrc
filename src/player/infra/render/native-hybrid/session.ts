@@ -1,4 +1,4 @@
-import type { HybridMode, HybridObservation, HybridTimingSummary, NativePresent } from '../../../domain/hybrid-video'
+import type { HybridMode, HybridObservation, HybridTimingSummary, NativePresent, NativeVideoRenderConfigPayload } from '../../../domain/hybrid-video'
 import type { WorkerNotice } from './worker'
 import { Channel, invoke } from '@tauri-apps/api/core'
 import { alignHostClock, HybridClock, readAudioAnchor } from './clock'
@@ -19,9 +19,33 @@ interface HybridHooks {
   requestKey: () => void
   trace: (snapshot: HybridObservation) => void
   failed: (reason: string) => void
+  initialConfig?: NativeVideoRenderConfigPayload
 }
 
-export class MacHybridSession {
+function decodeCaptureToCanvas(payload: ArrayBuffer | Uint8Array): HTMLCanvasElement | null {
+  const bytes = payload instanceof Uint8Array ? payload : new Uint8Array(payload)
+  if (bytes.byteLength < 8)
+    return null
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
+  const width = view.getUint32(0, true)
+  const height = view.getUint32(4, true)
+  const expected = width * height * 4
+  if (width < 1 || height < 1 || bytes.byteLength < 8 + expected)
+    return null
+  if (typeof document === 'undefined' || typeof ImageData === 'undefined')
+    return null
+  const canvas = document.createElement('canvas')
+  canvas.width = width
+  canvas.height = height
+  const ctx = canvas.getContext('2d')
+  if (!ctx)
+    return null
+  const pixels = new Uint8ClampedArray(bytes.buffer, bytes.byteOffset + 8, expected)
+  ctx.putImageData(new ImageData(pixels.slice(), width, height), 0, 0)
+  return canvas
+}
+
+export class NativeHybridSession {
   private readonly epoch = crypto.getRandomValues(new Uint32Array(1))[0]
   private readonly phase = new HybridClock()
   private readonly worker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' })
@@ -30,6 +54,9 @@ export class MacHybridSession {
   private readonly timer: ReturnType<typeof setInterval>
   private mode: HybridMode = 'waiting-idr'
   private clock?: { offset: number, rtt: number }
+  private nativeReady = false
+  private pendingConfig?: NativeVideoRenderConfigPayload
+  private lastConfigDigest?: string
   private connectedAt?: number
   private firstInput?: number
   private lastKey = 0
@@ -62,6 +89,9 @@ export class MacHybridSession {
   private clockAligning = false
 
   constructor(receiver: RTCRtpReceiver, private readonly hooks: HybridHooks) {
+    this.pendingConfig = hooks.initialConfig
+    if (hooks.initialConfig)
+      this.lastConfigDigest = JSON.stringify(hooks.initialConfig)
     this.worker.onmessage = (event: MessageEvent<WorkerNotice>) => this.notice(event.data)
     this.worker.onerror = () => this.fail('编码帧 Worker 已停止')
     this.channel.onmessage = frame => this.onPresent(frame)
@@ -102,7 +132,7 @@ export class MacHybridSession {
       return
     this.clockAligning = true
     try {
-      const next = await alignHostClock(() => invoke<number>('mac_hybrid_clock'))
+      const next = await alignHostClock(() => invoke<number>('native_video_clock'))
       if (this.isAlive())
         this.clock = next
     }
@@ -118,14 +148,55 @@ export class MacHybridSession {
     this.connectedAt ??= performance.now()
   }
 
+  updateConfig(config: NativeVideoRenderConfigPayload): void {
+    if (!this.isAlive())
+      return
+    const digest = JSON.stringify(config)
+    if (digest === this.lastConfigDigest)
+      return
+    this.lastConfigDigest = digest
+    this.pendingConfig = config
+    if (!this.nativeReady)
+      return
+    void invoke('native_video_config', { epoch: this.epoch, config }).catch(() => {})
+  }
+
+  setOverlayVisible(visible: boolean): Promise<boolean> {
+    if (!this.isAlive() || !this.nativeReady)
+      return Promise.resolve(false)
+    return invoke<boolean>('native_video_overlay', { epoch: this.epoch, visible }).catch(() => false)
+  }
+
+  async captureRenderedFrame(signal?: AbortSignal): Promise<HTMLCanvasElement | null> {
+    if (!this.isAlive() || !this.nativeReady || signal?.aborted)
+      return null
+    try {
+      const raw = await invoke<ArrayBuffer | Uint8Array>('native_video_capture', { epoch: this.epoch })
+      if (signal?.aborted || !this.isAlive())
+        return null
+      return decodeCaptureToCanvas(raw)
+    }
+    catch {
+      return null
+    }
+  }
+
   private async open() {
     try {
-      await invoke('mac_hybrid_open', { epoch: this.epoch, events: this.channel })
-      this.clock = await alignHostClock(() => invoke<number>('mac_hybrid_clock'))
+      const initial = this.pendingConfig
+      await invoke('native_video_open', {
+        epoch: this.epoch,
+        events: this.channel,
+        ...(initial ? { config: initial } : {}),
+      })
+      this.clock = await alignHostClock(() => invoke<number>('native_video_clock'))
       if (this.disposed || this.mode === 'failed') {
         await this.closeNative()
         return
       }
+      this.nativeReady = true
+      if (this.pendingConfig && this.pendingConfig !== initial)
+        void invoke('native_video_config', { epoch: this.epoch, config: this.pendingConfig }).catch(() => {})
       this.worker.postMessage('ready')
       this.hooks.trace(this.snapshot())
     }
@@ -202,14 +273,14 @@ export class MacHybridSession {
         view.setFloat64(16, ingress + this.clock.offset, true)
         view.setFloat64(24, target + this.clock.offset, true)
         try {
-          await invoke('mac_hybrid_frame', new Uint8Array(packet))
+          await invoke('native_video_frame', new Uint8Array(packet))
           this.decoded++
           this.decodeErrors = 0
         }
         catch (error) {
           if (++this.decodeErrors >= 2)
             this.fail(String(error))
-          else this.retry(`VideoToolbox: ${String(error)}`)
+          else this.retry(`NativeDecoder: ${String(error)}`)
         }
         finally {
           if (!this.disposed)
@@ -249,7 +320,7 @@ export class MacHybridSession {
     this.replacedCount = Math.max(this.replacedCount, native.replacedCount)
     if (native.status === -203) {
       this.undisplayed++
-      // 窗口遮挡、切桌面或锁屏期间 Metal 返回零呈现时间；只要页面不可见或硬解仍在推进，不按停滞判死。
+      // 窗口遮挡、切桌面或锁屏期间原生层返回零呈现时间；只要页面不可见或硬解仍在推进，不按停滞判死。
       if (this.hidden || native.decodedCount > this.lastUndisplayedDecoded) {
         this.lastUndisplayedDecoded = Math.max(this.lastUndisplayedDecoded, native.decodedCount)
         this.lastProgress = performance.now()
@@ -257,18 +328,19 @@ export class MacHybridSession {
       return
     }
     if (native.status || !Number.isFinite(native.presented) || native.presented <= 0) {
-      this.fail(`Metal 呈现失败 ${native.status}`)
+      this.fail(`原生视频呈现失败 ${native.status}`)
       return
     }
     if (this.last && native.submitCount <= this.last.submitCount)
       return
     const { offset } = this.clock
-    const frame = {
+    const frame: NativePresent = {
       ...native,
       ingress: native.ingress - offset,
       decodeStart: native.decodeStart - offset,
       decoded: native.decoded - offset,
       submitted: native.submitted - offset,
+      gpuCompleted: native.gpuCompleted ? native.gpuCompleted - offset : undefined,
       presented: native.presented - offset,
       target: native.target - offset,
     }
@@ -307,6 +379,7 @@ export class MacHybridSession {
       return
     this.mode = 'failed'
     this.reason = reason
+    this.nativeReady = false
     this.packets.length = 0
     this.worker.postMessage('stop')
     this.hooks.trace(this.snapshot())
@@ -315,7 +388,7 @@ export class MacHybridSession {
   }
 
   private closeNative() {
-    return invoke('mac_hybrid_close', { epoch: this.epoch }).catch(() => {})
+    return invoke('native_video_close', { epoch: this.epoch }).catch(() => {})
   }
 
   private pushWindow(bucket: number[], value: number) {
@@ -380,6 +453,7 @@ export class MacHybridSession {
     if (this.disposed)
       return
     this.disposed = true
+    this.nativeReady = false
     clearInterval(this.timer)
     navigator.mediaDevices?.removeEventListener('devicechange', this.audioChanged)
     window.removeEventListener('pagehide', this.onHide)
