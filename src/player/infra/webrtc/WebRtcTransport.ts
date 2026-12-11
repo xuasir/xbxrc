@@ -13,7 +13,7 @@ function debugLog(..._args: Array<unknown>): void {}
 export interface WebRtcTransportEvents {
   iceCandidate: IceCandidateLike
   connectionState: { state: RTCPeerConnectionState }
-  track: { kind: 'audio' | 'video', stream: MediaStream, track?: MediaStreamTrack, mid?: string }
+  track: { kind: 'audio' | 'video', stream: MediaStream, track?: MediaStreamTrack, mid?: string, receiver?: RTCRtpReceiver }
 }
 
 export class WebRtcTransport {
@@ -79,7 +79,7 @@ export class WebRtcTransport {
         trackId: event.track.id,
         streamId: stream.id,
       })
-      this.emitter.emit('track', { kind: event.track.kind as 'audio' | 'video', stream, track: event.track, mid: event.transceiver?.mid ?? undefined })
+      this.emitter.emit('track', { kind: event.track.kind as 'audio' | 'video', stream, track: event.track, mid: event.transceiver?.mid ?? undefined, receiver: event.receiver })
     }
     peer.addEventListener('icecandidate', (event) => {
       if (this.peer !== peer || !event.candidate) {

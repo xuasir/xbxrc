@@ -158,7 +158,21 @@ pub fn run() {
     init_logger();
     install_panic_hook();
 
-    let app = tauri::Builder::default()
+    let builder = tauri::Builder::default();
+    #[cfg(all(target_os = "macos", feature = "mac-hybrid"))]
+    let builder = builder
+        .manage(mods::native_video::Sessions::default())
+        .invoke_handler(tauri::generate_handler![
+            greet,
+            shell::rpc::rpc_invoke,
+            mods::native_video::mac_hybrid_open,
+            mods::native_video::mac_hybrid_frame,
+            mods::native_video::mac_hybrid_close,
+            mods::native_video::mac_hybrid_clock,
+        ]);
+    #[cfg(not(all(target_os = "macos", feature = "mac-hybrid")))]
+    let builder = builder.invoke_handler(tauri::generate_handler![greet, shell::rpc::rpc_invoke]);
+    let app = builder
         .plugin(tauri_plugin_store::Builder::new().build())
         .plugin(tauri_plugin_shell::init())
         .plugin(tauri_plugin_fs::init())
@@ -167,6 +181,12 @@ pub fn run() {
         .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_process::init())
         .on_page_load(|webview, _payload| {
+            #[cfg(all(target_os = "macos", feature = "mac-hybrid"))]
+            if webview.label() == "main"
+                && matches!(_payload.event(), tauri::webview::PageLoadEvent::Started)
+            {
+                webview.state::<mods::native_video::Sessions>().reset();
+            }
             let _ = webview.eval(shell::build_external_link_patch_script());
         })
         .on_window_event(|window, event| {
@@ -180,7 +200,6 @@ pub fn run() {
                 |code| app.handle().exit(code),
             )
         })
-        .invoke_handler(tauri::generate_handler![greet, shell::rpc::rpc_invoke])
         .build(tauri::generate_context!());
 
     let app = match app {

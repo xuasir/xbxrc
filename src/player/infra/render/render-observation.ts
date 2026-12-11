@@ -106,8 +106,9 @@ export interface RendererLifecycleObservation {
 }
 
 export interface RendererObservationSnapshot {
+  hybrid?: import('../../domain/hybrid-video').HybridObservation
   generation: number
-  kind: 'video' | 'webgl2' | 'webgl2_sr'
+  kind: 'video' | 'webgl2' | 'webgl2_sr' | 'metal'
   targetFps: number
   latestVideoSequence?: number
   sourceWidth?: number

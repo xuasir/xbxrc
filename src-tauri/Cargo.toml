@@ -18,7 +18,11 @@ crate-type = [
   "rlib"
 ]
 
+[features]
+mac-hybrid = ["dep:cc"]
+
 [build-dependencies]
+cc = { version = "1", optional = true }
 serde_json.workspace = true
 tauri-build = { version = "2", features = [] }
 sha2.workspace = true

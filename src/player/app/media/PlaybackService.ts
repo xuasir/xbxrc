@@ -4,7 +4,9 @@ import type { RendererLifecycleObservation, RendererObservationSnapshot, Rendere
 import type { VideoRenderer } from '../../infra/render/Renderers'
 import type { ObservedVideoFrameMetadata } from '../../infra/render/video-frame-source'
 import type { InputService } from '../input/InputService'
+import { recordStreamTrace } from '../../../services/runtime-trace'
 import { deriveRendererAttachSpec, mergeRendererConfigWithAttachSpec } from '../../domain/media'
+import { MacHybridSession } from '../../infra/render/mac-hybrid/session'
 import { NativeVideoRenderer, SuperResolutionWebGL2Renderer, WebGL2VideoRenderer } from '../../infra/render/Renderers'
 import { getVideoFrameSource } from '../../infra/render/video-frame-source'
 
@@ -22,6 +24,9 @@ interface RendererResource {
 }
 
 export class PlaybackService {
+  private hybrid?: MacHybridSession
+  private audioReceiver?: RTCRtpReceiver
+  private videoReceiver?: RTCRtpReceiver
   private videoElement: HTMLVideoElement | null = null
   private videoStream: MediaStream | null = null
   private audioElement: HTMLAudioElement | null = null
@@ -43,6 +48,70 @@ export class PlaybackService {
     this.rendererConfig = mergeRendererConfigWithAttachSpec(rendererConfig, rendererAttach)
   }
 
+  bindHybridReceiver(kind: 'video' | 'audio', receiver: RTCRtpReceiver, requestKey: () => void) {
+    if (kind === 'audio') {
+      if (this.audioReceiver && this.audioReceiver !== receiver)
+        this.hybrid?.audioChanged()
+      this.audioReceiver = receiver
+      return
+    }
+    if (this.videoReceiver === receiver)
+      return
+    this.hybrid?.destroy()
+    this.hybrid = undefined
+    this.videoReceiver = receiver
+    const trace = (payload: unknown) => {
+      void recordStreamTrace('execution', { event: 'macHybridVideo', dimension: 'native_video', importance: 'key', payload })
+    }
+    let size = ''
+    const generation = ++this.rendererGeneration
+    const failed = (reason: string) => this.emitter.emit('error', { error: new Error(`原生视频中止 · ${reason}`) })
+    try {
+      if (typeof RTCRtpScriptTransform === 'undefined')
+        throw new Error('此 WebView 缺少接收端编码帧接口')
+      this.hybrid = new MacHybridSession(receiver, {
+        audio: () => this.audioReceiver,
+        requestKey,
+        trace,
+        failed,
+        present: (frame, interval) => {
+          const next = `${frame.width}x${frame.height}`
+          if (size !== next) {
+            size = next
+            this.emitter.emit('media.videoReady', { width: frame.width, height: frame.height })
+          }
+          this.inputService.observeFrameFeedbackAvailability(true)
+          this.inputService.addProcessedFrame({
+            serverDataKey: frame.rtp,
+            firstFramePacketArrivalTimeMs: frame.ingress,
+            frameSubmittedTimeMs: frame.decodeStart,
+            frameDecodedTimeMs: frame.decoded,
+            frameRenderedTimeMs: frame.presented,
+            feedbackEligible: true,
+          })
+          this.emitter.emit('media.videoFramePresented', {
+            videoGeneration: generation,
+            observedAtMs: frame.presented,
+            trackingSource: 'metalPresented',
+            newFrame: true,
+            presentedFramesDelta: 1,
+            callbackIntervalMs: interval,
+            droppedLike: (interval ?? 0) > 90,
+          })
+        },
+      })
+    }
+    catch (error) {
+      trace({ mode: 'failed', reason: String(error) })
+      failed(String(error))
+      throw error
+    }
+  }
+
+  hybridConnected() {
+    this.hybrid?.connected()
+  }
+
   updateRendererConfig(config: Partial<RendererRuntimeConfig>): void {
     this.updateRendererState(config, deriveRendererAttachSpec({ ...this.rendererConfig, ...config }))
   }
@@ -52,6 +121,10 @@ export class PlaybackService {
   }
 
   retryRendering(): void {
+    if (this.videoReceiver) {
+      this.hybrid?.retry()
+      return
+    }
     this.fallbackKind = undefined
     this.fallbackExecution = undefined
     if (this.pending)
@@ -107,6 +180,8 @@ export class PlaybackService {
 
   /** 把当前媒体流挂到新播放元素；解码与呈现效果独立取证。 */
   rebuildVideoPlayback(): boolean {
+    if (this.videoReceiver)
+      return this.hybrid?.retry() ?? false
     const stream = this.videoStream
     if (!stream)
       return false
@@ -115,6 +190,8 @@ export class PlaybackService {
   }
 
   attachVideoStream(stream: MediaStream): void {
+    if (this.videoReceiver)
+      return
     this.releaseVideo()
     this.videoStream = stream
     const video = document.createElement('video')
@@ -225,6 +302,9 @@ export class PlaybackService {
   }
 
   destroy(): void {
+    this.hybrid?.destroy()
+    this.hybrid = undefined
+    this.audioReceiver = this.videoReceiver = undefined
     this.releaseVideo()
     this.releaseAudio()
     this.fallbackKind = undefined
@@ -236,10 +316,11 @@ export class PlaybackService {
     const current = this.current
     const frameSource = video ? getVideoFrameSource(video).snapshotResources() : undefined
     const rendererResources = current?.renderer.snapshotResources()
+    const native = this.hybrid ? this.snapshotRendererObservation() : undefined
     return {
       videoElements: Number(video !== null),
       audioElements: Number(this.audioElement !== null),
-      currentRenderers: Number(this.current !== undefined),
+      currentRenderers: Number(native ? native.hybrid?.mode !== 'failed' : current !== undefined),
       pendingRenderers: Number(this.pending !== undefined),
       readyTimers: [this.current, this.pending].filter(r => r?.readyTimer !== undefined).length,
       nativeFrameCallbacks: frameSource?.nativeFrameCallbacks ?? 0,
@@ -265,28 +346,48 @@ export class PlaybackService {
       frameRequests: frameSource?.frameRequests ?? 0,
       framePreparationRequests: frameSource?.framePreparationRequests ?? 0,
       videoGeneration: frameSource?.videoGeneration,
-      actualPipeline: this.current?.renderer.kind,
+      actualPipeline: native?.kind ?? current?.renderer.kind,
       actualProcessing: this.current?.config.processing,
       actualProcessingMode: this.current?.config.processingMode,
       actualTargetFps: this.current?.config.targetFps,
-      actualSharpness: this.current?.config.sharpness,
+      actualSharpness: native ? 0 : current?.config.sharpness,
       actualBrightness: this.current?.config.brightness,
       actualContrast: this.current?.config.contrast,
       actualSaturation: this.current?.config.saturation,
-      actualSuperResolutionActive: rendererResources?.superResolutionActive,
+      actualSuperResolutionActive: native ? false : rendererResources?.superResolutionActive,
       actualFallbackReason: this.current?.config.renderFallbackReason ?? (this.current?.fallbackReason ? 'failed' : undefined),
-      rendererGeneration: this.current?.generation,
-      rendererObservation: current ? this.projectRendererObservation(current, rendererResources) : undefined,
+      rendererGeneration: native?.generation ?? current?.generation,
+      rendererObservation: native ?? (current ? this.projectRendererObservation(current, rendererResources) : undefined),
       renderers: [current, this.pending].filter((r): r is RendererResource => r !== undefined).map(r => ({ generation: r.generation, kind: r.renderer.kind, ready: r.ready, lifecycle: { ...r.lifecycle }, ...(r === current ? rendererResources : r.renderer.snapshotResources()) ?? { gpuObjects: 0, frameRequests: 0, animationCallbacks: 0, captureWaiters: 0, domNodes: 0 } })),
     }
   }
 
   /** 当前已提交管线的数值事实随既有统计时钟采集。 */
   snapshotRendererObservation(): RendererObservationSnapshot | undefined {
+    const hybrid = this.hybrid?.snapshot()
+    if (hybrid) {
+      const last = hybrid.last
+      return {
+        kind: 'metal',
+        generation: this.rendererGeneration,
+        targetFps: 60,
+        hybrid,
+        sourceWidth: last?.width,
+        sourceHeight: last?.height,
+        resources: {
+          gpuObjects: Number(hybrid.clockRttMs !== undefined && hybrid.mode !== 'failed'),
+          domNodes: 0,
+          frameRequests: 0,
+          animationCallbacks: 0,
+          captureWaiters: 0,
+          realtimeDrawCount: last?.submitCount ?? 0,
+          latestOverwriteCount: last?.replacedCount ?? 0,
+          lastDrawAtMs: last?.submitted,
+        },
+      }
+    }
     const resource = this.current
-    if (!resource)
-      return undefined
-    return this.projectRendererObservation(resource, resource.renderer.snapshotResources())
+    return resource && this.projectRendererObservation(resource, resource.renderer.snapshotResources())
   }
 
   /** 同次采样复用当前renderer事实，避免面板、观察和资源列表重复读取。 */
@@ -313,12 +414,14 @@ export class PlaybackService {
   snapshotDiagnostics(options?: MediaDiagnosticsOptions) {
     const current = this.current
     const pending = this.pending
+    const native = this.hybrid?.snapshot()
     return {
       observedAtMs: performance.now(),
+      hybridVideo: native,
       frameIdentity: this.videoElement ? getVideoFrameSource(this.videoElement).snapshotDiagnostics(options) : undefined,
-      rendererGeneration: current?.generation,
-      rendererKind: current?.renderer.kind,
-      submittedFramesTotal: current?.renderer.snapshotResources()?.realtimeDrawCount,
+      rendererGeneration: native ? this.rendererGeneration : current?.generation,
+      rendererKind: native ? 'metal' as const : current?.renderer.kind,
+      submittedFramesTotal: native?.last?.submitCount ?? current?.renderer.snapshotResources()?.realtimeDrawCount,
       surface: current?.renderer.snapshotDiagnostics?.(),
       pendingRenderer: pending ? { generation: pending.generation, kind: pending.renderer.kind, ready: pending.ready, surface: pending.renderer.snapshotDiagnostics?.() } : undefined,
     }

@@ -12,8 +12,8 @@ export function buildLocalSupervisionFacts(stats: StreamStats, sample: BrowserWe
     hasPresentedMedia,
     localCounters: video
       ? {
-          received: counter(video.framesReceived),
-          decoded: counter(video.framesDecoded),
+          received: counter(stats.hybridVideo?.received ?? video.framesReceived),
+          decoded: counter(stats.hybridVideo ? stats.hybridVideo.decoded : video.framesDecoded),
           packetsReceived: counter(video.packetsReceived),
           presented: counter(stats.videoPresentFramesTotal),
         }

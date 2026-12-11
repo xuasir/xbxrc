@@ -1,0 +1,79 @@
+{
+  "date": "2026-12-11",
+  "platform": "macOS 27.2.1 arm64",
+  "sourceBaseline": "48acdfdf",
+  "coldNative": {
+    "sampleSha256": "81f7a491bd041280454c760a35a05f966d58db726a99d65b6356d3385804f98a",
+    "hardwareProbe": {
+      "input": "first H.264 IDR with SPS and PPS, product packer and xbx_mac_frame; intercept decoded output before rendering",
+      "ok": true,
+      "status": 0,
+      "width": 2560,
+      "height": 1440,
+      "nv12": true,
+      "ioSurface": true,
+      "hardware": true
+    },
+    "vitest": {
+      "suites": 8,
+      "passed": 59,
+      "failed": 0
+    },
+    "checks": [
+      "vue-tsc --noEmit",
+      "fixture typecheck",
+      "pnpm lint:fix",
+      "cargo fmt -p xbxrc",
+      "pnpm build:mac-hybrid",
+      "codesign --verify --strict"
+    ],
+    "app": {
+      "identifier": "com.xuasir.xbxrc.native-wip",
+      "arch": "arm64",
+      "minimumSystemVersion": "26.0",
+      "executableSha256": "3fb650b5fba11dfa34ef3507ede0a9a4f8e1340e08475d63be2b6b470f289fa3"
+    },
+    "windowLoopback": "not executed: automatic approval review failed before launch",
+    "xHome": "pending",
+    "physicalSameFrameComparison": "pending",
+    "physicalAudioVideoOffset": "pending"
+  },
+  "historicalWarmupOnly": {
+    "loopback": {
+      "nativeFrames": 61,
+      "uniqueFeedbackKeysMatched": 61,
+      "browserDecodeDelta": 0,
+      "audioPacketDelta": 90,
+      "audioElementTimeDeltaSec": 1.8012352916703094
+    },
+    "comparison": [
+      {
+        "name": "A1",
+        "observed": 1048,
+        "expected": 1800,
+        "firstNative": null,
+        "lastId": 2320,
+        "loss": 1429,
+        "reason": null
+      },
+      {
+        "name": "B",
+        "observed": 0,
+        "expected": 1800,
+        "firstNative": 185,
+        "lastId": 309,
+        "loss": 0,
+        "reason": "compressedQueueFull"
+      },
+      {
+        "name": "A2",
+        "observed": 1171,
+        "expected": 1800,
+        "firstNative": null,
+        "lastId": 2305,
+        "loss": 0,
+        "reason": null
+      }
+    ]
+  }
+}

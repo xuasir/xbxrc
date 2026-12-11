@@ -62,21 +62,26 @@ export class SessionService {
         connectionState: state,
       })
       if (state === 'connected') {
+        if (import.meta.env.VITE_MAC_HYBRID === '1')
+          this.mediaService.hybridConnected()
         this.transition('connected')
       }
       else if (state === 'failed') {
         this.transition('failed')
       }
     })
-    this.transport.on('track', ({ kind, stream, track, mid }) => {
+    this.transport.on('track', ({ kind, stream, track, mid, receiver }) => {
       this.emitter.emit('transport.track', { kind, stream })
       this.emitWebRtcTimeline({
         kind: 'trackReceived',
         trackKind: kind,
         peerSnapshot: this.resolvePeerSnapshot(),
       })
+      if (import.meta.env.VITE_MAC_HYBRID === '1' && receiver)
+        this.mediaService.bindHybridReceiver(kind, receiver, () => this.requestVideoKeyframe())
       if (kind === 'video') {
-        this.mediaService.attachVideoStream(stream)
+        if (import.meta.env.VITE_MAC_HYBRID !== '1')
+          this.mediaService.attachVideoStream(stream)
       }
       else {
         if (this.audioTrack && this.audioTrack !== track)
@@ -108,6 +113,24 @@ export class SessionService {
     this.transport.configureTurnServer(turnServer)
     this.bindObservedAtMs = nowMs()
     const peer = this.transport.bind()
+    if (import.meta.env.VITE_MAC_HYBRID === '1') {
+      try {
+        const video = peer.getTransceivers().find(t => t.receiver.track.kind === 'video')
+        if (!video)
+          throw new Error('缺少 WebRTC 视频接收器')
+        const codecs = RTCRtpReceiver.getCapabilities('video')?.codecs ?? []
+        const supported = codecs.filter(codec => /^video\/(?:h264|rtx|red|ulpfec|flexfec-03)$/i.test(codec.mimeType))
+        if (!supported.some(codec => codec.mimeType.toLowerCase() === 'video/h264'))
+          throw new Error('原生原型需要 H.264')
+        video.setCodecPreferences(supported)
+        this.mediaService.bindHybridReceiver('video', video.receiver, () => this.requestVideoKeyframe())
+      }
+      catch (error) {
+        this.transport.close()
+        this.mediaService.destroy()
+        throw error
+      }
+    }
     this.emitWebRtcTimeline({
       kind: 'peerBound',
       peerSnapshot: summarizePeerForTrace(peer),

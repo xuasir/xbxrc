@@ -36,6 +36,14 @@ export class MediaService {
     })
   }
 
+  bindHybridReceiver(kind: 'video' | 'audio', receiver: RTCRtpReceiver, requestKey: () => void) {
+    this.playbackService.bindHybridReceiver(kind, receiver, requestKey)
+  }
+
+  hybridConnected() {
+    this.playbackService.hybridConnected()
+  }
+
   updateAudioConfig(config: Partial<AudioRuntimeConfig>): void {
     this.audioConfig = { ...this.audioConfig, ...config }
     this.audioEffectsService.updateConfig(this.audioConfig)
@@ -73,7 +81,7 @@ export class MediaService {
     if (format)
       this.audioConfig.requestedChannelCount = format.requestedChannelCount
     const selectedTrack = track ?? stream.getAudioTracks?.()[0]
-    const audioStream = selectedTrack && (stream.getAudioTracks?.().length ?? 0) > 1 && typeof MediaStream !== 'undefined'
+    const audioStream = selectedTrack && (import.meta.env.VITE_MAC_HYBRID === '1' || (stream.getAudioTracks?.().length ?? 0) > 1) && typeof MediaStream !== 'undefined'
       ? new MediaStream([selectedTrack])
       : stream
     const audioElement = this.playbackService.attachAudioStream(audioStream)

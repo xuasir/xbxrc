@@ -2616,7 +2616,7 @@ export function createBrowserRuntime(options: {
       const observedPolicySource = plan?.source ?? rendererProjection.renderPolicySource
       const observedProcessing = resources.actualProcessing ?? (plan ? projectRenderProcessingFromPlan(plan) : rendererProjection.renderProcessing)
       const observedProcessingMode = resources.actualProcessingMode ?? plan?.sharpening.processingMode ?? rendererProjection.renderProcessingMode
-      const observedShaderPath = observedPipelineType === 'video' || resources.actualSharpness === 0
+      const observedShaderPath = observedPipelineType === 'video' || observedPipelineType === 'metal' || resources.actualSharpness === 0
         ? 'none'
         : resources.actualProcessing === 'usm' || resources.actualProcessing === 'cas'
           ? resources.actualProcessing

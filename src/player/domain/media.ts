@@ -172,7 +172,7 @@ export interface PresentedVideoFrameMetadata {
   sourceFpsClock?: 'mediaTime' | 'rtpTimestamp'
   sourceFrameIntervalMs?: number
   sourceFpsUnavailableReason?: VideoFrameSourceFpsUnavailableReason
-  trackingSource?: VideoFrameTrackingSource
+  trackingSource?: VideoFrameTrackingSource | 'metalPresented'
   droppedLike: boolean
 }
 
@@ -417,6 +417,7 @@ export interface RendererRuntimeConfig {
 
 /** 浏览器共享快照与五段帧链；控制、面板与导出使用同一合同。 */
 export interface BrowserPlaybackStats {
+  hybridVideo?: import('./hybrid-video').HybridObservation
   rendererExecution?: RenderExecutionObservation
   rendererObservationSkewMs?: number
   audioPlayback?: AudioPlaybackObservation
@@ -454,7 +455,7 @@ export interface BrowserPlaybackStats {
   rendererSubmitAgeMs?: number
   rendererSubmitAgeObservedAtMs?: number
   rendererGeneration?: number
-  rendererKind?: 'video' | 'webgl2' | 'webgl2_sr'
+  rendererKind?: 'video' | 'webgl2' | 'webgl2_sr' | 'metal'
   rendererFrameSource?: 'initializing' | 'main-thread' | 'worker' | 'presentation'
   rendererDecodedFrameSupply?: DecodedFrameSupplyObservation
   rendererTargetFps?: number
@@ -580,7 +581,7 @@ export interface StreamStats extends BrowserPlaybackStats {
   renderFrameCallbackIntervalMs?: number
   renderCallbackCountLastSample?: number
   renderCallbackGapCountLastSample?: number
-  renderFrameTrackingSource?: VideoFrameTrackingSource
+  renderFrameTrackingSource?: VideoFrameTrackingSource | 'metalPresented'
   renderPresentedFramesDelta?: number
   renderPresentedFramesJumpCount?: number
   renderPresentedFramesAdvancedLastSample?: number
@@ -686,7 +687,7 @@ export interface StreamStats extends BrowserPlaybackStats {
   renderSharpenMode?: string
   /** 策略层下发的锐化强度百分比（0..100），用于复盘颗粒感来源。 */
   renderSharpenStrength?: number
-  renderPipelineType?: 'video' | 'webgl2' | 'webgl2_sr'
+  renderPipelineType?: 'video' | 'webgl2' | 'webgl2_sr' | 'metal'
   renderPolicySource?: 'auto' | 'userOverride' | 'capabilityFallback' | 'srFallback' | 'localFallback'
   renderProcessing?: 'usm' | 'cas'
   renderProcessingMode?: 'quality' | 'performance'

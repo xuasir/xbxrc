@@ -117,6 +117,8 @@ export function observationIdentity(observation: PlaybackObservation): string {
 }
 
 export function counterIdentity(counter: Counter, observation: PlaybackObservation): string {
+  if (observation.stats.hybridVideo && ['received', 'decoded', 'videoPresent', 'callbacks', 'rendererSubmit', 'overwrites'].includes(counter))
+    return `metal:${observation.stats.hybridVideo.epoch}`
   if (['pressureDrops', 'candidateStaleDrops', 'identityDrops'].includes(counter))
     return `${observation.sample.peerGeneration}:${observation.stats.rendererGeneration}:${observation.stats.rendererAdmission?.generation}`
   if (['read', 'delivered', 'readerOverwrites', 'staleDrops'].includes(counter))
@@ -131,8 +133,8 @@ export function counterIdentity(counter: Counter, observation: PlaybackObservati
 export function readCounters({ sample, stats }: PlaybackObservation): Counters {
   const video = sample.inboundVideo
   return {
-    received: measured(video?.framesReceived, 0),
-    decoded: measured(video?.framesDecoded, 0),
+    received: measured(stats.hybridVideo?.received ?? video?.framesReceived, 0),
+    decoded: measured(stats.hybridVideo ? stats.hybridVideo.decoded : video?.framesDecoded, 0),
     read: measured(stats.rendererExecution?.link?.readFrames ?? (stats.rendererDecodedFrameSupply?.workerReadFrames || stats.rendererDecodedFrameSupply?.receivedMessages), 0),
     delivered: measured(stats.rendererExecution?.link?.deliveredFrames ?? stats.rendererDecodedFrameSupply?.deliveredFrames, 0),
     readerOverwrites: measured(stats.rendererExecution?.link?.overwrittenFrames ?? stats.rendererDecodedFrameSupply?.workerOverwriteCount, 0),

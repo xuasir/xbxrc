@@ -60,7 +60,9 @@ export function formatPanelDimensions(width?: number, height?: number): string {
   return width && height ? `${Math.round(width)}×${Math.round(height)}` : '--'
 }
 
-export function formatRenderPipelineType(value?: 'video' | 'webgl2' | 'webgl2_sr'): string {
+export function formatRenderPipelineType(value?: 'video' | 'webgl2' | 'webgl2_sr' | 'metal'): string {
+  if (value === 'metal')
+    return 'VideoToolbox / Metal'
   if (value === 'video') {
     return 'Video'
   }

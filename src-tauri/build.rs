@@ -7,6 +7,29 @@ fn main() {
     println!("cargo:rerun-if-changed=.git/HEAD");
     println!("cargo:rerun-if-changed=build.rs");
     emit_build_metadata();
+    #[cfg(feature = "mac-hybrid")]
+    if std::env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("macos") {
+        let source = "src/mods/native_video/macos.m";
+        println!("cargo:rerun-if-changed={source}");
+        println!("cargo:rerun-if-changed=src/mods/native_video/macos.h");
+        cc::Build::new()
+            .file(source)
+            .flag("-fobjc-arc")
+            .flag("-fblocks")
+            .compile("hybrid_video");
+        for framework in [
+            "AppKit",
+            "WebKit",
+            "VideoToolbox",
+            "CoreMedia",
+            "CoreVideo",
+            "QuartzCore",
+            "Metal",
+            "CoreImage",
+        ] {
+            println!("cargo:rustc-link-lib=framework={framework}");
+        }
+    }
     // Windows版本字符串从实际应用版本读取，预览版本与安装包保持一致。
     let config: serde_json::Value =
         serde_json::from_slice(&std::fs::read("tauri.conf.json").expect("app config"))
@@ -28,7 +51,11 @@ fn emit_build_metadata() {
             .expect("valid app edition manifest");
     println!(
         "cargo:rustc-env=XBX_BUILD_EDITION={}",
-        edition["edition"].as_str().expect("edition")
+        if cfg!(feature = "mac-hybrid") {
+            "native-wip"
+        } else {
+            edition["edition"].as_str().expect("edition")
+        }
     );
     let app: serde_json::Value = serde_json::from_slice(
         &std::fs::read(manifest_dir.join("tauri.conf.json")).expect("app config"),
@@ -36,7 +63,11 @@ fn emit_build_metadata() {
     .expect("valid app config");
     println!(
         "cargo:rustc-env=XBX_APP_IDENTIFIER={}",
-        app["identifier"].as_str().expect("app identifier")
+        if cfg!(feature = "mac-hybrid") {
+            "com.xuasir.xbxrc.native-wip"
+        } else {
+            app["identifier"].as_str().expect("app identifier")
+        }
     );
     println!(
         "cargo:rustc-env=XBX_BUILD_SOURCE_SHA256={}",
@@ -75,6 +106,7 @@ fn source_fingerprint() -> Option<String> {
         "src-tauri/src",
         "src-tauri/build.rs",
         "src-tauri/tauri.conf.json",
+        "src-tauri/tauri.hybrid.json",
         "src-tauri/Cargo.toml",
         "crates",
         "Cargo.toml",

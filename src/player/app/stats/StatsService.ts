@@ -428,9 +428,23 @@ export class StatsService {
       this.lastRendererObservation = renderer ? { ...renderer, resources: { ...renderer.resources } } : undefined
       const audioStats = summarizeAudioStats(sample)
       audioStats.recoveryWindow = this.audioRecoveryWindow.observe(sample)
+      // 浏览器 RTC 原始 sample 留作对照；健康窗口采用当前消费者的帧供给。
+      const hybrid = renderer?.hybrid
+      const previous = previousRenderer?.hybrid
+      const comparable = hybrid && previous?.epoch === hybrid.epoch
+      const projected = hybrid && sample.inboundVideo
+        ? {
+            ...sample,
+            inboundVideo: { ...sample.inboundVideo, framesReceived: hybrid.received, framesDecoded: hybrid.decoded, frameWidth: hybrid.last?.width, frameHeight: hybrid.last?.height, framesPerSecond: undefined },
+            delta: sample.delta
+              ? { ...sample.delta, framesReceivedDelta: comparable ? hybrid.received - previous.received : undefined, framesDecodedDelta: comparable ? hybrid.decoded - previous.decoded : undefined, totalDecodeTimeDelta: undefined, totalProcessingDelayDelta: undefined }
+              : undefined,
+          }
+        : sample
       this.latest = {
         ...emptyStats(),
-        ...this.projection.observe(sample, presentation),
+        hybridVideo: hybrid,
+        ...this.projection.observe(projected, presentation),
         ...presentation,
         audioPlayback: audioObservation,
         audioStats,

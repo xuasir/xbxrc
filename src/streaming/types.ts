@@ -208,7 +208,7 @@ export interface StreamPerformanceSnapshot extends BrowserPlaybackStats {
   renderFrameCallbackIntervalMs?: number
   renderCallbackCountLastSample?: number
   renderCallbackGapCountLastSample?: number
-  renderFrameTrackingSource?: VideoFrameTrackingSource
+  renderFrameTrackingSource?: VideoFrameTrackingSource | 'metalPresented'
   renderPresentedFramesDelta?: number
   renderPresentedFramesJumpCount?: number
   renderPresentedFramesAdvancedLastSample?: number
@@ -226,7 +226,7 @@ export interface StreamPerformanceSnapshot extends BrowserPlaybackStats {
   renderAdaptiveProfileDigest?: string
   renderHysteresisState?: 'steady' | 'holdDown' | 'holdUp'
   renderUpshiftBlockedReason?: string
-  renderPipelineType?: 'video' | 'webgl2' | 'webgl2_sr'
+  renderPipelineType?: 'video' | 'webgl2' | 'webgl2_sr' | 'metal'
   renderPolicySource?: 'auto' | 'userOverride' | 'capabilityFallback' | 'srFallback' | 'localFallback'
   /** 浏览器端锐化后处理类型；当前口径统一为 USM/CAS，不表示 FSR 超分。 */
   renderProcessing?: 'usm' | 'cas'
@@ -358,7 +358,7 @@ export interface StreamSessionDiagnosticsSnapshot extends BrowserPlaybackStats {
   renderFrameCallbackIntervalMs?: number
   renderCallbackCountLastSample?: number
   renderCallbackGapCountLastSample?: number
-  renderFrameTrackingSource?: VideoFrameTrackingSource
+  renderFrameTrackingSource?: VideoFrameTrackingSource | 'metalPresented'
   renderPresentedFramesDelta?: number
   renderPresentedFramesJumpCount?: number
   renderPresentedFramesAdvancedLastSample?: number
@@ -376,7 +376,7 @@ export interface StreamSessionDiagnosticsSnapshot extends BrowserPlaybackStats {
   renderAdaptiveProfileDigest?: string
   renderHysteresisState?: 'steady' | 'holdDown' | 'holdUp'
   renderUpshiftBlockedReason?: string
-  renderPipelineType?: 'video' | 'webgl2' | 'webgl2_sr'
+  renderPipelineType?: 'video' | 'webgl2' | 'webgl2_sr' | 'metal'
   renderPolicySource?: 'auto' | 'userOverride' | 'capabilityFallback' | 'srFallback' | 'localFallback'
   /** 浏览器端锐化后处理类型；当前口径统一为 USM/CAS，不表示 FSR 超分。 */
   renderProcessing?: 'usm' | 'cas'
