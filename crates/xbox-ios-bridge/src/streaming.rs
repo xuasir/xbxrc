@@ -412,14 +412,21 @@ impl SessionFlowProvider for IosSessionFlowProvider {
             .credentials
             .access(self.target.as_str(), None, None)
             .await?;
-        let facts = find_home_host_facts(&access.account_id, console_id)
-            .map_err(|error| SessionFlowError::message(error.to_string()))?
-            .ok_or_else(|| SessionFlowError::message("homeTargetContextMissing"))?;
+        // 若内存主机事实缺失或未含命令身份，对齐 PC 实时回源 Smartglass 主机列表再解析。
+        let mut facts = find_home_host_facts(&access.account_id, console_id)
+            .map_err(|error| SessionFlowError::message(error.to_string()))?;
+        if facts.as_ref().and_then(HomeHostFacts::command_id).is_none() {
+            let _ = self.get_remote_consoles().await?;
+            facts = find_home_host_facts(&access.account_id, console_id)
+                .map_err(|error| SessionFlowError::message(error.to_string()))?;
+        }
+        let facts = facts.ok_or_else(|| SessionFlowError::message("homeTargetContextMissing"))?;
         let command_id = facts
             .command_id()
             .ok_or_else(|| SessionFlowError::message("homeCommandIdentityMissing"))?;
         let command_id = command_id.to_owned();
-        self.credentials
+        let accepted = self
+            .credentials
             .run_web_query(|access| {
                 let command_id = command_id.clone();
                 async move {
@@ -430,7 +437,11 @@ impl SessionFlowProvider for IosSessionFlowProvider {
                 }
             })
             .await
-            .map_err(SessionFlowError::from)
+            .map_err(SessionFlowError::from)?;
+        if accepted {
+            home_context::invalidate_console_ready_cache(&self.console_ready_cache).await;
+        }
+        Ok(accepted)
     }
 
     async fn get_remote_consoles(
@@ -1294,7 +1305,7 @@ fn control_plan(
         Target::Cloud => Config::default(),
         Target::Home => Config::new_home_config(
             normalize_game_locale(&settings.preferred_game_locale),
-            access.force_region_ip.clone(),
+            String::new(),
             settings.home_resolution,
         ),
     };
@@ -1353,7 +1364,7 @@ fn control_plan(
         parse_video_bitrate_preference(&settings.cloud_bitrate_mode, settings.cloud_bitrate_mbps);
     config.negotiation.audio_bitrate =
         parse_audio_bitrate_preference(&settings.audio_bitrate_mode, settings.audio_bitrate_kbps);
-    if !access.force_region_ip.trim().is_empty() {
+    if access.target == Target::Cloud && !access.force_region_ip.trim().is_empty() {
         config.session.force_region_ip = Some(access.force_region_ip.clone());
     }
     if access.target == Target::Home
@@ -2427,5 +2438,31 @@ mod tests {
         session.mark_connected(1).await.expect("first callback");
         session.mark_connected(1).await.expect("duplicate callback");
         assert_eq!(session.state.lock().await.phase, SessionPhase::Connected);
+    }
+
+    #[test]
+    fn home_control_plan_ignores_cloud_force_region_ip() {
+        let mut access = test_access(Target::Home);
+        access.force_region_ip = "nondefault".into();
+        access.session_access.regions = vec![
+            Region {
+                name: "DefaultRegion".into(),
+                base_uri: "https://default.core.gssv-play-prodxhome.xboxlive.com".into(),
+                is_default: true,
+                ..Default::default()
+            },
+            Region {
+                name: "CloudOverrideRegion".into(),
+                base_uri: "https://nondefault.core.gssv-play-prodxhome.xboxlive.com".into(),
+                is_default: false,
+                ..Default::default()
+            },
+        ];
+        let plan = control_plan(&access, "console-1", &XboxStreamSettings::default())
+            .expect("home plan should compile");
+        assert_eq!(
+            plan.session.base_url,
+            "https://default.core.gssv-play-prodxhome.xboxlive.com"
+        );
     }
 }

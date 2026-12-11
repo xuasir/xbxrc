@@ -97,6 +97,8 @@ pub(crate) struct AuthTokenCache {
     pub(crate) sisu_token: Option<FlowSisuTokenData>,
     pub(crate) stream_tokens: Value,
     pub(crate) cloud_force_region_ip: String,
+    #[serde(default)]
+    pub(crate) home_route_isolated: bool,
     pub(crate) force_core_refresh: bool,
     #[serde(default)]
     pub(crate) core_refresh_scopes: Vec<String>,
@@ -110,6 +112,7 @@ impl AuthTokenCache {
             sisu_token: None,
             stream_tokens: json!({}),
             cloud_force_region_ip: String::new(),
+            home_route_isolated: false,
             force_core_refresh: false,
             core_refresh_scopes: Vec::new(),
         }
@@ -167,6 +170,7 @@ pub(crate) fn session_from_bundle(
         sisu_token: Some(bundle.sisu_token),
         stream_tokens: bundle.stream_tokens,
         cloud_force_region_ip,
+        home_route_isolated: true,
         force_core_refresh: false,
         core_refresh_scopes: Vec::new(),
     };
@@ -285,7 +289,12 @@ async fn renew_auth_session_with<B: AuthRenewalBackend>(
         && cache
             .as_ref()
             .is_some_and(|cache| cache.cloud_force_region_ip != force_region_ip);
-    if !force_core_refresh && !region_changed {
+    // 兼容升级前的旧缓存：若历史上在配置了云游戏地区 IP 时获取过 xHomeToken，强制重签一次干净的 Home 令牌。
+    let home_route_stale = scope == DownstreamTokenScope::Home
+        && cache.as_ref().is_some_and(|cache| {
+            !cache.home_route_isolated && !cache.cloud_force_region_ip.trim().is_empty()
+        });
+    if !force_core_refresh && !region_changed && !home_route_stale {
         let empty_streams = json!({});
         if let Some(snapshot) = resolve_valid_session_for(
             &web,
@@ -325,7 +334,11 @@ async fn renew_auth_session_with<B: AuthRenewalBackend>(
             user_token: cache.as_ref().and_then(|cache| cache.user_token.clone()),
             sisu_token: cache.as_ref().and_then(|cache| cache.sisu_token.clone()),
             seed: seed.clone(),
-            force_region_ip: force_region_ip.clone(),
+            force_region_ip: if scope == DownstreamTokenScope::Home {
+                String::new()
+            } else {
+                force_region_ip.clone()
+            },
             scope,
             force_core_refresh,
             refresh_token_rejected: false,
@@ -364,6 +377,10 @@ async fn renew_auth_session_with<B: AuthRenewalBackend>(
     if same_account {
         let mut renewed_cache =
             AuthTokenCache::from_session(&session)?.expect("bundle cache is present");
+        renewed_cache.home_route_isolated = scope.includes_home()
+            || cache
+                .as_ref()
+                .is_some_and(|cache| cache.home_route_isolated);
         renewed_cache.core_refresh_scopes = cache
             .as_ref()
             .map(|cache| {

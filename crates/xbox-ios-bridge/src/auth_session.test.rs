@@ -60,6 +60,7 @@ impl XboxAuthObserver for Observer {
 #[derive(Default)]
 struct Backend {
     requests: Mutex<Vec<String>>,
+    downstream_force_region_ips: Mutex<Vec<String>>,
     fail_finalization: bool,
 }
 #[async_trait]
@@ -74,6 +75,10 @@ impl AuthRenewalBackend for Backend {
             .lock()
             .unwrap()
             .push(format!("downstream:{}", scope.as_str()));
+        self.downstream_force_region_ips
+            .lock()
+            .unwrap()
+            .push(input.force_region_ip.clone());
         let mut bundle = fixture_bundle(&input.user_token.refresh_token);
         bundle.stream_tokens = scope
             .stream_key()
@@ -470,4 +475,47 @@ async fn rejected_scope_checkpoint_failure_prevents_oauth_requests() {
     .await
     .is_err());
     assert!(backend.requests.lock().unwrap().is_empty());
+}
+
+#[tokio::test]
+async fn legacy_home_token_cached_with_cloud_region_ip_is_renewed_without_force_region_ip() {
+    let mut session = fixture_session();
+    let mut cache = AuthTokenCache::from_session(&session).unwrap().unwrap();
+    cache.cloud_force_region_ip = "210.131.113.123".into();
+    cache.home_route_isolated = false;
+    let cloud = cache.stream_tokens["xCloudToken"].clone();
+    session.token_cache_json = Some(serialize(&cache).unwrap());
+
+    let backend = Backend::default();
+    let observer = Observer::default();
+    let renewed = renew_auth_session_with(
+        &backend,
+        session,
+        "210.131.113.123".into(),
+        DownstreamTokenScope::Home,
+        false,
+        &observer,
+    )
+    .await
+    .unwrap();
+    assert_eq!(*backend.requests.lock().unwrap(), ["downstream:home"]);
+    assert_eq!(*backend.downstream_force_region_ips.lock().unwrap(), [""]);
+    let renewed_cache = AuthTokenCache::from_session(&renewed).unwrap().unwrap();
+    assert!(renewed_cache.home_route_isolated);
+    assert_eq!(renewed_cache.cloud_force_region_ip, "210.131.113.123");
+    assert_eq!(renewed_cache.stream_tokens["xCloudToken"], cloud);
+
+    let reuse_backend = Backend::default();
+    let reuse_observer = Observer::default();
+    renew_auth_session_with(
+        &reuse_backend,
+        renewed,
+        "210.131.113.123".into(),
+        DownstreamTokenScope::Home,
+        false,
+        &reuse_observer,
+    )
+    .await
+    .unwrap();
+    assert!(reuse_backend.requests.lock().unwrap().is_empty());
 }
