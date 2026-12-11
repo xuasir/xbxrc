@@ -29,11 +29,13 @@ double xbx_mac_clock(void) { return CACurrentMediaTime() * 1000.0; }
 @interface XbxCandidate : NSObject
 @property(nonatomic, strong) CIImage *image;
 @property(nonatomic) XbxPresent fact;
+@property(nonatomic) BOOL gpuCompleted;
 @end
 @implementation XbxCandidate
 @end
 
 static char surfaceOwner;
+static const NSUInteger maxFramesInFlight = 2;
 @interface XbxMacSession : NSObject {
 @public
     VTDecompressionSessionRef decoder;
@@ -49,12 +51,13 @@ static char surfaceOwner;
 @property(nonatomic, strong) id<MTLCommandQueue> commands;
 @property(nonatomic, strong) dispatch_queue_t renderQueue;
 @property(nonatomic, strong) XbxCandidate *latest;
+@property(nonatomic, strong) NSMutableArray<XbxCandidate *> *inFlight;
 @property(nonatomic, strong) NSData *sps;
 @property(nonatomic, strong) NSData *pps;
 @property(nonatomic, strong) NSColor *oldColor;
 @property(nonatomic, strong) NSNumber *oldDraws;
 @property(atomic) BOOL stopped;
-@property(nonatomic) BOOL busy;
+@property(nonatomic) BOOL renderQueued;
 @property(nonatomic) uint32_t decodedCount, replacedCount, submitCount;
 @end
 
@@ -93,8 +96,8 @@ static char surfaceOwner;
     return noErr;
 }
 - (void)scheduleLocked {
-    if (_busy || !_latest || self.stopped) return;
-    _busy = YES;
+    if (_renderQueued || _inFlight.count >= maxFramesInFlight || !_latest || self.stopped) return;
+    _renderQueued = YES;
     dispatch_async(_renderQueue, ^{ @autoreleasepool { [self render]; } });
 }
 - (void)offer:(CVPixelBufferRef)pixel fact:(XbxPresent)fact {
@@ -110,25 +113,42 @@ static char surfaceOwner;
         [self scheduleLocked];
     }
 }
-- (void)finish:(XbxPresent)fact {
+- (void)retireReadyLocked {
+    // GPU 完成和系统呈现分别回调。按提交顺序交付，保证前端收到每个有效原帧的反馈。
+    XbxCandidate *first;
+    while ((first = _inFlight.firstObject) && first.gpuCompleted) {
+        XbxPresent fact = first.fact;
+        if (!fact.status && fact.presented <= 0) break;
+        [_inFlight removeObjectAtIndex:0];
+        if (!self.stopped) receipt(context, &fact);
+    }
+    [self scheduleLocked];
+}
+- (void)completeGpuFor:(XbxCandidate *)candidate status:(int32_t)status {
     @synchronized (self) {
-        if (self.stopped) return;
-        _busy = NO;
-        receipt(context, &fact);
-        [self scheduleLocked];
+        candidate.image = nil;
+        candidate.gpuCompleted = YES;
+        if (status) {
+            XbxPresent fact = candidate.fact;
+            fact.status = status;
+            candidate.fact = fact;
+        }
+        [self retireReadyLocked];
     }
 }
 - (void)render {
     XbxCandidate *candidate;
     XbxPresent fact;
     @synchronized (self) {
+        _renderQueued = NO;
         if (self.stopped || !_latest) return;
         candidate = _latest; _latest = nil;
+        [_inFlight addObject:candidate];
         fact = candidate.fact; fact.replaced_count = _replacedCount;
     }
     id<CAMetalDrawable> drawable = [_metal nextDrawable];
     id<MTLCommandBuffer> buffer = [_commands commandBuffer];
-    if (!drawable || !buffer) { fact.status = -202; [self finish:fact]; return; }
+    if (!drawable || !buffer) { [self completeGpuFor:candidate status:-202]; return; }
     id<MTLTexture> texture = drawable.texture;
     CGRect bounds = CGRectMake(0, 0, texture.width, texture.height);
     CGRect extent = candidate.image.extent;
@@ -142,20 +162,21 @@ static char surfaceOwner;
         commandBuffer:buffer bounds:bounds colorSpace:_metal.colorspace];
     fact.submit_count = ++_submitCount;
     fact.submitted = xbx_mac_clock();
-    // 单个在途 drawable；远期目标最多额外等待一个 60 Hz 周期。
+    candidate.fact = fact;
+    // 音频给出的远期目标最多额外等待一个 60 Hz 周期。
     double deadline = MIN(fact.target, fact.submitted + 1000.0 / 60);
     [drawable addPresentedHandler:^(id<MTLDrawable> shown) {
-        XbxPresent result = fact;
-        result.presented = shown.presentedTime * 1000;
-        if (result.presented <= 0) result.status = -203;
-        [self finish:result];
+        @synchronized (self) {
+            XbxPresent result = candidate.fact;
+            if (result.status) return;
+            result.presented = shown.presentedTime * 1000;
+            if (result.presented <= 0) result.status = -203;
+            candidate.fact = result;
+            [self retireReadyLocked];
+        }
     }];
     [buffer addCompletedHandler:^(id<MTLCommandBuffer> done) {
-        // 保留解码纹理直到 GPU 完成读取。GPU 错误经现有串流界面上报。
-        (void)candidate.image;
-        if (done.status == MTLCommandBufferStatusError && !self.stopped) {
-            XbxPresent error = fact; error.status = -204; self->receipt(self->context, &error);
-        }
+        [self completeGpuFor:candidate status:done.status == MTLCommandBufferStatusError ? -204 : 0];
     }];
     if (deadline > fact.submitted) [buffer presentDrawable:drawable atTime:deadline / 1000.0];
     else [buffer presentDrawable:drawable];
@@ -180,10 +201,12 @@ void *xbx_mac_open(void *webview, const void *context, XbxReceipt receipt, XbxRe
     p.metal.device = device;
     p.metal.pixelFormat = MTLPixelFormatBGRA8Unorm;
     p.metal.framebufferOnly = NO;
-    p.metal.maximumDrawableCount = 2;
+    // 一个 drawable 可由合成器持有，另外两个可服务相邻的原帧。
+    p.metal.maximumDrawableCount = maxFramesInFlight + 1;
     p.metal.displaySyncEnabled = YES;
     p.metal.colorspace = NSColorSpace.sRGBColorSpace.CGColorSpace;
     p.renderQueue = dispatch_queue_create("xbxrc.hybrid.metal", DISPATCH_QUEUE_SERIAL);
+    p.inFlight = [NSMutableArray arrayWithCapacity:maxFramesInFlight];
     XbxMacSession *previous = objc_getAssociatedObject(web, &surfaceOwner);
     // 开发版沿用 WKWebView 的 drawsBackground 开关，结束后恢复原值。
     @try {

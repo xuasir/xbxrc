@@ -10,7 +10,7 @@
 | --- | --- |
 | 入口与恢复 | Worker 独占读取接收器的 readable。启动只接受带有效参数集的 IDR，随后依次提交原帧。坏帧、队列过载、SSRC 更换或用户重试均在当前 Peer 请求关键帧，丢弃失效参考链。持续无帧、硬解或呈现故障走现有错误界面。 |
 | 跨界成本 | 每个完整压缩帧一次 Tauri 二进制请求，附 epoch、SSRC、原始 32 位 RTP 和入口时间。Worker 与页面以转移所有权交付 ArrayBuffer。串行 VT 请求归还额度，冷启动最多 8 个、稳态最多 3 个未确认请求。可见帧每帧一次呈现回执。 |
-| 解码与呈现 | 强制 VideoToolbox 硬解，NV12 IOSurface 经 Core Image / Metal 等比绘制到 CAMetalLayer。一个在途 drawable 加一个最新候选。显示目标比提交时间晚时最多额外等待一个 60 Hz 周期。drawable 的正 presentedTime 产生呈现事实。 |
+| 解码与呈现 | 强制 VideoToolbox 硬解，Core Image 持有 NV12 IOSurface 引用，Metal 在 GPU 上等比绘制。CAMetalLayer 提供三个 drawable，最多两帧在途，另保留一个最新候选。显示目标比提交时间晚时最多额外等待一个 60 Hz 周期。按提交顺序发回回执，GPU 成功且 drawable 的 presentedTime 为正时产生呈现事实。 |
 | 窗口和功能范围 | WKWebView 在原生视图上层接收焦点、菜单和手柄交互，视频视图随窗口布局。本轮试验配置为全窗口 Contain、SDR、原画。超分、帧生成、原生截图及更多画面设置另行验证。 |
 | 声画时钟 | 首个有效视频帧以本地入口定相。利用 Opus 48 kHz、视频 90 kHz 的相对 RTP 和浏览器音轨交付时刻推进目标。两条 RTP 独立处理 32 位回绕。音频锚过期使用当前入口，设备、流或相位变化触发重锚。用五次往返中的最低 RTT 映射 JS 和原生单调时钟。 |
 | Xbox 反馈 | 实际呈现的原帧以原始 RTP 填入 serverDataKey。入口时间是完整压缩帧到达的代理。送解、解码完成及呈现分别取 VT / Metal 对应时刻。沿用原有 Input Worker、合批与发送年龄观测，跳过 drawable 和重复回执均不产生新反馈。 |

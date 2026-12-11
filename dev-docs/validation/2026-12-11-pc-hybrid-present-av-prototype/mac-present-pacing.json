@@ -1,0 +1,288 @@
+{
+  "date": "2026-12-11",
+  "xHomeBefore": {
+    "trace": "runtime-trace-1796968267046-1.jsonl",
+    "firstAndLastReceiptSeq": [
+      331,
+      573
+    ],
+    "delta": {
+      "decodedAtReceipt": 3415,
+      "submittedAtReceipt": 1684,
+      "confirmed": 1684,
+      "replacedAtReceipt": 1731,
+      "zeroPresentTime": 0
+    },
+    "visibleFullWindows": 58,
+    "targetFps": [
+      60
+    ],
+    "medianBucketFps": {
+      "receivedFps": 59.52,
+      "decodeFps": 59.03,
+      "rendererSubmitFps": 28.16,
+      "videoPresentFps": 28.16
+    },
+    "medianNetwork": {
+      "rttMs": 13,
+      "jitterMs": 6.0,
+      "packetLossRatio": 0.0
+    },
+    "secondsFromVisibilityResumeToFirstReceipt": 0.06,
+    "zeroTimeBeforeFirstReceipt": 207,
+    "recoveries": [
+      {
+        "reason": "presentStalled",
+        "recoveries": 1,
+        "seq": 317
+      },
+      {
+        "reason": "presentStalled",
+        "recoveries": 2,
+        "seq": 324
+      },
+      {
+        "reason": "compressedQueueFull",
+        "recoveries": 3,
+        "seq": 374
+      },
+      {
+        "reason": "compressedQueueFull",
+        "recoveries": 4,
+        "seq": 449
+      }
+    ],
+    "retainedFrameTimingsMs": [
+      {
+        "seq": 331,
+        "ingressToDecodeStart": 1.242,
+        "decode": 6.183,
+        "decodedToSubmit": 0.358,
+        "submitToPresented": 22.875
+      },
+      {
+        "seq": 374,
+        "ingressToDecodeStart": 0.27,
+        "decode": 2.28,
+        "decodedToSubmit": 5.471,
+        "submitToPresented": 32.495
+      },
+      {
+        "seq": 449,
+        "ingressToDecodeStart": 0.669,
+        "decode": 2.613,
+        "decodedToSubmit": 24.547,
+        "submitToPresented": 32.156
+      },
+      {
+        "seq": 573,
+        "ingressToDecodeStart": 0.785,
+        "decode": 2.672,
+        "decodedToSubmit": 15.403,
+        "submitToPresented": 24.184
+      }
+    ]
+  },
+  "controlledSurfaceComparison": {
+    "input": "2560x1440 NV12 60 Hz",
+    "drawablePixels": [
+      2560,
+      1440
+    ],
+    "screenMaximumFps": 120,
+    "basePresenterBlob": "ddc8a03de0c344cb99526dc1caeb475c08addb0a",
+    "warmupPerTrial": 48,
+    "scoredPerTrial": 150,
+    "scope": "离线窗口使用预先填充的共享 NV12 像素，入口为解码后的 offer。CPU 百分比以测试进程单核为 100%，命令编码耗时为墙钟。",
+    "trials": [
+      {
+        "name": "A1/current/capped-target",
+        "slots": 1,
+        "drawables": 2,
+        "targetLeadMsBeforeCap": 50,
+        "offered": 150,
+        "submitted": 122,
+        "confirmed": 24,
+        "zeroPresentTime": 98,
+        "unconfirmed": 0,
+        "confirmedFps": 9.61,
+        "testProcessCpuOneCorePct": 9.54,
+        "p95Ms": {
+          "nextDrawable": 0.211,
+          "cpuEncode": 1.326,
+          "gpuExecution": 3.122,
+          "gpuEndToPresented": 39.625,
+          "submitToPresented": 40.81,
+          "offerToPresented": 53.444,
+          "presentIntervals": 99.999
+        }
+      },
+      {
+        "name": "pool-only/capped-target",
+        "slots": 1,
+        "drawables": 3,
+        "targetLeadMsBeforeCap": 50,
+        "offered": 150,
+        "submitted": 87,
+        "confirmed": 87,
+        "zeroPresentTime": 0,
+        "unconfirmed": 0,
+        "confirmedFps": 34.81,
+        "testProcessCpuOneCorePct": 4.45,
+        "p95Ms": {
+          "nextDrawable": 0.081,
+          "cpuEncode": 0.712,
+          "gpuExecution": 0.597,
+          "gpuEndToPresented": 31.834,
+          "submitToPresented": 32.819,
+          "offerToPresented": 44.837,
+          "presentIntervals": 33.333
+        }
+      },
+      {
+        "name": "two-in-flight/capped-target",
+        "slots": 2,
+        "drawables": 3,
+        "targetLeadMsBeforeCap": 50,
+        "offered": 150,
+        "submitted": 150,
+        "confirmed": 150,
+        "zeroPresentTime": 0,
+        "unconfirmed": 0,
+        "confirmedFps": 59.97,
+        "testProcessCpuOneCorePct": 8.12,
+        "p95Ms": {
+          "nextDrawable": 0.078,
+          "cpuEncode": 0.532,
+          "gpuExecution": 3.151,
+          "gpuEndToPresented": 30.998,
+          "submitToPresented": 32.06,
+          "offerToPresented": 32.405,
+          "presentIntervals": 16.667
+        }
+      },
+      {
+        "name": "two-in-flight/immediate",
+        "slots": 2,
+        "drawables": 3,
+        "targetLeadMsBeforeCap": 0,
+        "offered": 150,
+        "submitted": 150,
+        "confirmed": 150,
+        "zeroPresentTime": 0,
+        "unconfirmed": 0,
+        "confirmedFps": 59.98,
+        "testProcessCpuOneCorePct": 13.15,
+        "p95Ms": {
+          "nextDrawable": 0.173,
+          "cpuEncode": 1.017,
+          "gpuExecution": 1.538,
+          "gpuEndToPresented": 21.059,
+          "submitToPresented": 22.41,
+          "offerToPresented": 23.058,
+          "presentIntervals": 16.667
+        }
+      },
+      {
+        "name": "current/immediate",
+        "slots": 1,
+        "drawables": 2,
+        "targetLeadMsBeforeCap": 0,
+        "offered": 150,
+        "submitted": 120,
+        "confirmed": 45,
+        "zeroPresentTime": 75,
+        "unconfirmed": 0,
+        "confirmedFps": 17.99,
+        "testProcessCpuOneCorePct": 7.57,
+        "p95Ms": {
+          "nextDrawable": 0.11,
+          "cpuEncode": 2.022,
+          "gpuExecution": 2.212,
+          "gpuEndToPresented": 27.28,
+          "submitToPresented": 28.042,
+          "offerToPresented": 42.686,
+          "presentIntervals": 29.166
+        }
+      },
+      {
+        "name": "A2/current/capped-target",
+        "slots": 1,
+        "drawables": 2,
+        "targetLeadMsBeforeCap": 50,
+        "offered": 150,
+        "submitted": 132,
+        "confirmed": 16,
+        "zeroPresentTime": 116,
+        "unconfirmed": 0,
+        "confirmedFps": 6.4,
+        "testProcessCpuOneCorePct": 9.08,
+        "p95Ms": {
+          "nextDrawable": 0.113,
+          "cpuEncode": 2.122,
+          "gpuExecution": 4.271,
+          "gpuEndToPresented": 32.255,
+          "submitToPresented": 32.762,
+          "offerToPresented": 48.54,
+          "presentIntervals": 33.333
+        }
+      }
+    ]
+  },
+  "revisedBuild": {
+    "baselineCommit": "ad53cb01",
+    "presenterSha256": "2ec23014e46cc9877f54892305f297d5014f7713801729d9c46f24199caf77de",
+    "arm64ExecutableSha256": "30fa7c7191bdedd836d35a8f942502ebd092e8749be11070fa63da8f55e9abf2",
+    "macOSMinimum": "26.0",
+    "strictCodesignVerified": true,
+    "receiptOrder": {
+      "ok": true,
+      "orderedReceipts": 4,
+      "slotsInUseAtEnd": 0
+    },
+    "lockedSessionProbe": {
+      "output": {
+        "dimensions": [
+          2560,
+          1440
+        ],
+        "targetLeadMs": 50,
+        "submitToPresentedP95Ms": null,
+        "expected": 150,
+        "confirmed": 0,
+        "feedbackOrderErrors": 0,
+        "zeroTime": 150,
+        "ok": false,
+        "offered": 150,
+        "screenMaximumFps": 120,
+        "rateFps": 0,
+        "errors": 0
+      },
+      "hostLockFlagsCheckedAfterRun": {
+        "IOConsoleLocked": true,
+        "CGSSessionScreenIsLocked": true
+      }
+    },
+    "visibleSurfaceProbe": {
+      "dimensions": [
+        2560,
+        1440
+      ],
+      "windowVisibleAtStart": true,
+      "targetLeadMs": 50,
+      "windowVisibleAtEnd": true,
+      "submitToPresentedP95Ms": 32.597166657447815,
+      "expected": 150,
+      "confirmed": 150,
+      "feedbackOrderErrors": 0,
+      "zeroTime": 0,
+      "ok": true,
+      "offered": 150,
+      "screenMaximumFps": 120,
+      "rateFps": 60.013487030714465,
+      "errors": 0
+    },
+    "revisedBuildVisibleXHome": "pending",
+    "physicalAVComparison": "pending"
+  }
+}
