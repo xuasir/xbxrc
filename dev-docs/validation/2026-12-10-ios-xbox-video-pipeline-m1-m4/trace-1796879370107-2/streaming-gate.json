@@ -1,0 +1,2889 @@
+{
+  "budget": {
+    "aggregateExports": [],
+    "pressureNotices": 0,
+    "rawFiles": [
+      {
+        "actualBytes": 1048727,
+        "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+        "maxFileBytes": 33554432,
+        "maxFiles": 6,
+        "profile": "dev",
+        "withinBudget": true
+      }
+    ],
+    "retention": [
+      {
+        "directory": "/Users/guo.xu/Downloads",
+        "files": 1,
+        "maxFiles": 6,
+        "withinBudget": true
+      }
+    ],
+    "violations": []
+  },
+  "failures": {
+    "budgetViolations": 0,
+    "invalidRows": 0,
+    "noRows": 0,
+    "privacyViolations": 0,
+    "schemaViolations": 0,
+    "sequenceViolations": 0,
+    "streamingCoreViolations": 7
+  },
+  "gate": "FAIL",
+  "privacy": {
+    "violations": []
+  },
+  "schema": {
+    "invalidRows": [],
+    "truncatedTails": [],
+    "violations": []
+  },
+  "scope": {
+    "files": [
+      "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl"
+    ],
+    "firstTsMs": 1796879370109,
+    "lastTsMs": 1796879514345,
+    "profiles": {
+      "dev": 766
+    },
+    "rows": 766,
+    "sessions": [
+      "EAD3FEF1-6FFB-4EF8-9E45-DCD84B33672F"
+    ]
+  },
+  "sequence": {
+    "sessions": {
+      "EAD3FEF1-6FFB-4EF8-9E45-DCD84B33672F": {
+        "duplicates": 0,
+        "firstSeq": 29,
+        "lastSeq": 794,
+        "regressions": 0,
+        "rows": 766
+      }
+    },
+    "violations": []
+  },
+  "streamingCore": {
+    "attempts": [
+      {
+        "attemptId": "EB86F6CE-DDCC-406B-AE7F-56B0A731E4D2",
+        "cleanup": {
+          "accessReleased": [],
+          "iceTasksCancelled": [],
+          "peerClosed": [],
+          "remoteSessionClosed": []
+        },
+        "completePeerEpochs": [],
+        "contextViolations": [],
+        "generation": 1,
+        "passed": false,
+        "peerEpochs": [
+          {
+            "backgroundSupplyBeforeFirstPresent": [],
+            "checks": {
+              "answerApplied": {
+                "observed": [
+                  {
+                    "event": "answerApplied",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 175,
+                    "seq": 203,
+                    "tsMs": 1796879434917
+                  }
+                ],
+                "passed": true
+              },
+              "controlBootstrapCompleted": {
+                "details": {
+                  "count": 1,
+                  "preHandshakeObserved": [
+                    {
+                      "event": "controlBootstrapPreHandshakeCompleted",
+                      "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                      "line": 213,
+                      "seq": 241,
+                      "tsMs": 1796879441391
+                    }
+                  ]
+                },
+                "observed": [
+                  {
+                    "event": "controlBootstrapCompleted",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 247,
+                    "seq": 275,
+                    "tsMs": 1796879442278
+                  }
+                ],
+                "passed": true
+              },
+              "controlReady": {
+                "details": {
+                  "count": 1,
+                  "events": [
+                    "controlReady"
+                  ],
+                  "ignoredLegacyCount": 1,
+                  "legacyFallback": false
+                },
+                "observed": [
+                  {
+                    "event": "controlReady",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 249,
+                    "seq": 277,
+                    "tsMs": 1796879442278
+                  }
+                ],
+                "passed": true
+              },
+              "displayFirstPresent": {
+                "details": {
+                  "count": 0
+                },
+                "observed": [],
+                "passed": false
+              },
+              "displayHealthSnapshot": {
+                "details": {
+                  "observedCount": 78,
+                  "positivePresentSnapshots": [
+                    {
+                      "event": "displayHealthSnapshot",
+                      "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                      "line": 261,
+                      "seq": 289,
+                      "tsMs": 1796879443075
+                    },
+                    {
+                      "event": "displayHealthSnapshot",
+                      "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                      "line": 267,
+                      "seq": 295,
+                      "tsMs": 1796879444079
+                    },
+                    {
+                      "event": "displayHealthSnapshot",
+                      "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                      "line": 278,
+                      "seq": 306,
+                      "tsMs": 1796879445124
+                    },
+                    {
+                      "event": "displayHealthSnapshot",
+                      "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                      "line": 283,
+                      "seq": 311,
+                      "tsMs": 1796879446135
+                    },
+                    {
+                      "event": "displayHealthSnapshot",
+                      "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                      "line": 288,
+                      "seq": 316,
+                      "tsMs": 1796879447150
+                    },
+                    {
+                      "event": "displayHealthSnapshot",
+                      "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                      "line": 296,
+                      "seq": 324,
+                      "tsMs": 1796879448161
+                    },
+                    {
+                      "event": "displayHealthSnapshot",
+                      "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                      "line": 303,
+                      "seq": 331,
+                      "tsMs": 1796879449174
+                    },
+                    {
+                      "event": "displayHealthSnapshot",
+                      "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                      "line": 308,
+                      "seq": 336,
+                      "tsMs": 1796879450175
+                    },
+                    {
+                      "event": "displayHealthSnapshot",
+                      "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                      "line": 313,
+                      "seq": 341,
+                      "tsMs": 1796879451176
+                    },
+                    {
+                      "event": "displayHealthSnapshot",
+                      "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                      "line": 318,
+                      "seq": 346,
+                      "tsMs": 1796879452208
+                    },
+                    {
+                      "event": "displayHealthSnapshot",
+                      "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                      "line": 323,
+                      "seq": 351,
+                      "tsMs": 1796879453225
+                    },
+                    {
+                      "event": "displayHealthSnapshot",
+                      "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                      "line": 339,
+                      "seq": 367,
+                      "tsMs": 1796879454229
+                    },
+                    {
+                      "event": "displayHealthSnapshot",
+                      "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                      "line": 344,
+                      "seq": 372,
+                      "tsMs": 1796879455247
+                    },
+                    {
+                      "event": "displayHealthSnapshot",
+                      "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                      "line": 352,
+                      "seq": 380,
+                      "tsMs": 1796879456247
+                    },
+                    {
+                      "event": "displayHealthSnapshot",
+                      "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                      "line": 357,
+                      "seq": 385,
+                      "tsMs": 1796879457252
+                    },
+                    {
+                      "event": "displayHealthSnapshot",
+                      "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                      "line": 365,
+                      "seq": 393,
+                      "tsMs": 1796879458274
+                    },
+                    {
+                      "event": "displayHealthSnapshot",
+                      "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                      "line": 370,
+                      "seq": 398,
+                      "tsMs": 1796879459282
+                    },
+                    {
+                      "event": "displayHealthSnapshot",
+                      "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                      "line": 380,
+                      "seq": 408,
+                      "tsMs": 1796879460287
+                    },
+                    {
+                      "event": "displayHealthSnapshot",
+                      "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                      "line": 385,
+                      "seq": 413,
+                      "tsMs": 1796879461305
+                    },
+                    {
+                      "event": "displayHealthSnapshot",
+                      "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                      "line": 393,
+                      "seq": 421,
+                      "tsMs": 1796879462313
+                    },
+                    {
+                      "event": "displayHealthSnapshot",
+                      "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                      "line": 398,
+                      "seq": 426,
+                      "tsMs": 1796879463323
+                    },
+                    {
+                      "event": "displayHealthSnapshot",
+                      "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                      "line": 406,
+                      "seq": 434,
+                      "tsMs": 1796879464323
+                    },
+                    {
+                      "event": "displayHealthSnapshot",
+                      "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                      "line": 411,
+                      "seq": 439,
+                      "tsMs": 1796879465347
+                    },
+                    {
+                      "event": "displayHealthSnapshot",
+                      "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                      "line": 421,
+                      "seq": 449,
+                      "tsMs": 1796879466349
+                    },
+                    {
+                      "event": "displayHealthSnapshot",
+                      "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                      "line": 427,
+                      "seq": 455,
+                      "tsMs": 1796879467375
+                    },
+                    {
+                      "event": "displayHealthSnapshot",
+                      "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                      "line": 434,
+                      "seq": 462,
+                      "tsMs": 1796879468380
+                    },
+                    {
+                      "event": "displayHealthSnapshot",
+                      "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                      "line": 440,
+                      "seq": 468,
+                      "tsMs": 1796879469394
+                    },
+                    {
+                      "event": "displayHealthSnapshot",
+                      "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                      "line": 448,
+                      "seq": 476,
+                      "tsMs": 1796879470416
+                    },
+                    {
+                      "event": "displayHealthSnapshot",
+                      "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                      "line": 453,
+                      "seq": 481,
+                      "tsMs": 1796879471419
+                    },
+                    {
+                      "event": "displayHealthSnapshot",
+                      "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                      "line": 461,
+                      "seq": 489,
+                      "tsMs": 1796879472423
+                    },
+                    {
+                      "event": "displayHealthSnapshot",
+                      "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                      "line": 466,
+                      "seq": 494,
+                      "tsMs": 1796879473423
+                    },
+                    {
+                      "event": "displayHealthSnapshot",
+                      "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                      "line": 474,
+                      "seq": 502,
+                      "tsMs": 1796879474423
+                    },
+                    {
+                      "event": "displayHealthSnapshot",
+                      "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                      "line": 479,
+                      "seq": 507,
+                      "tsMs": 1796879475430
+                    },
+                    {
+                      "event": "displayHealthSnapshot",
+                      "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                      "line": 487,
+                      "seq": 515,
+                      "tsMs": 1796879476440
+                    },
+                    {
+                      "event": "displayHealthSnapshot",
+                      "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                      "line": 492,
+                      "seq": 520,
+                      "tsMs": 1796879477447
+                    },
+                    {
+                      "event": "displayHealthSnapshot",
+                      "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                      "line": 500,
+                      "seq": 528,
+                      "tsMs": 1796879478453
+                    },
+                    {
+                      "event": "displayHealthSnapshot",
+                      "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                      "line": 505,
+                      "seq": 533,
+                      "tsMs": 1796879479454
+                    },
+                    {
+                      "event": "displayHealthSnapshot",
+                      "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                      "line": 511,
+                      "seq": 539,
+                      "tsMs": 1796879480461
+                    },
+                    {
+                      "event": "displayHealthSnapshot",
+                      "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                      "line": 518,
+                      "seq": 546,
+                      "tsMs": 1796879481471
+                    },
+                    {
+                      "event": "displayHealthSnapshot",
+                      "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                      "line": 526,
+                      "seq": 554,
+                      "tsMs": 1796879482504
+                    },
+                    {
+                      "event": "displayHealthSnapshot",
+                      "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                      "line": 531,
+                      "seq": 559,
+                      "tsMs": 1796879483509
+                    },
+                    {
+                      "event": "displayHealthSnapshot",
+                      "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                      "line": 539,
+                      "seq": 567,
+                      "tsMs": 1796879484521
+                    },
+                    {
+                      "event": "displayHealthSnapshot",
+                      "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                      "line": 545,
+                      "seq": 573,
+                      "tsMs": 1796879485523
+                    },
+                    {
+                      "event": "displayHealthSnapshot",
+                      "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                      "line": 552,
+                      "seq": 580,
+                      "tsMs": 1796879486532
+                    },
+                    {
+                      "event": "displayHealthSnapshot",
+                      "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                      "line": 558,
+                      "seq": 586,
+                      "tsMs": 1796879487538
+                    },
+                    {
+                      "event": "displayHealthSnapshot",
+                      "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                      "line": 565,
+                      "seq": 593,
+                      "tsMs": 1796879488571
+                    },
+                    {
+                      "event": "displayHealthSnapshot",
+                      "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                      "line": 571,
+                      "seq": 599,
+                      "tsMs": 1796879489571
+                    },
+                    {
+                      "event": "displayHealthSnapshot",
+                      "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                      "line": 578,
+                      "seq": 606,
+                      "tsMs": 1796879490575
+                    },
+                    {
+                      "event": "displayHealthSnapshot",
+                      "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                      "line": 584,
+                      "seq": 612,
+                      "tsMs": 1796879491595
+                    },
+                    {
+                      "event": "displayHealthSnapshot",
+                      "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                      "line": 591,
+                      "seq": 619,
+                      "tsMs": 1796879492603
+                    },
+                    {
+                      "event": "displayHealthSnapshot",
+                      "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                      "line": 597,
+                      "seq": 625,
+                      "tsMs": 1796879493608
+                    },
+                    {
+                      "event": "displayHealthSnapshot",
+                      "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                      "line": 604,
+                      "seq": 632,
+                      "tsMs": 1796879494661
+                    },
+                    {
+                      "event": "displayHealthSnapshot",
+                      "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                      "line": 610,
+                      "seq": 638,
+                      "tsMs": 1796879495667
+                    },
+                    {
+                      "event": "displayHealthSnapshot",
+                      "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                      "line": 617,
+                      "seq": 645,
+                      "tsMs": 1796879496669
+                    },
+                    {
+                      "event": "displayHealthSnapshot",
+                      "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                      "line": 623,
+                      "seq": 651,
+                      "tsMs": 1796879497671
+                    },
+                    {
+                      "event": "displayHealthSnapshot",
+                      "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                      "line": 630,
+                      "seq": 658,
+                      "tsMs": 1796879498704
+                    },
+                    {
+                      "event": "displayHealthSnapshot",
+                      "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                      "line": 636,
+                      "seq": 664,
+                      "tsMs": 1796879499715
+                    },
+                    {
+                      "event": "displayHealthSnapshot",
+                      "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                      "line": 643,
+                      "seq": 671,
+                      "tsMs": 1796879500721
+                    },
+                    {
+                      "event": "displayHealthSnapshot",
+                      "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                      "line": 649,
+                      "seq": 677,
+                      "tsMs": 1796879501742
+                    },
+                    {
+                      "event": "displayHealthSnapshot",
+                      "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                      "line": 656,
+                      "seq": 684,
+                      "tsMs": 1796879502743
+                    },
+                    {
+                      "event": "displayHealthSnapshot",
+                      "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                      "line": 662,
+                      "seq": 690,
+                      "tsMs": 1796879503771
+                    },
+                    {
+                      "event": "displayHealthSnapshot",
+                      "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                      "line": 669,
+                      "seq": 697,
+                      "tsMs": 1796879504781
+                    },
+                    {
+                      "event": "displayHealthSnapshot",
+                      "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                      "line": 676,
+                      "seq": 704,
+                      "tsMs": 1796879505784
+                    },
+                    {
+                      "event": "displayHealthSnapshot",
+                      "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                      "line": 691,
+                      "seq": 719,
+                      "tsMs": 1796879506785
+                    },
+                    {
+                      "event": "displayHealthSnapshot",
+                      "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                      "line": 701,
+                      "seq": 729,
+                      "tsMs": 1796879507787
+                    },
+                    {
+                      "event": "displayHealthSnapshot",
+                      "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                      "line": 712,
+                      "seq": 740,
+                      "tsMs": 1796879508787
+                    },
+                    {
+                      "event": "displayHealthSnapshot",
+                      "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                      "line": 721,
+                      "seq": 749,
+                      "tsMs": 1796879509794
+                    },
+                    {
+                      "event": "displayHealthSnapshot",
+                      "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                      "line": 732,
+                      "seq": 760,
+                      "tsMs": 1796879510794
+                    },
+                    {
+                      "event": "displayHealthSnapshot",
+                      "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                      "line": 742,
+                      "seq": 770,
+                      "tsMs": 1796879511799
+                    },
+                    {
+                      "event": "displayHealthSnapshot",
+                      "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                      "line": 752,
+                      "seq": 780,
+                      "tsMs": 1796879512806
+                    },
+                    {
+                      "event": "displayHealthSnapshot",
+                      "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                      "line": 762,
+                      "seq": 790,
+                      "tsMs": 1796879513816
+                    }
+                  ]
+                },
+                "observed": [
+                  {
+                    "event": "displayHealthSnapshot",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 182,
+                    "seq": 210,
+                    "tsMs": 1796879435927
+                  },
+                  {
+                    "event": "displayHealthSnapshot",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 188,
+                    "seq": 216,
+                    "tsMs": 1796879436972
+                  },
+                  {
+                    "event": "displayHealthSnapshot",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 191,
+                    "seq": 219,
+                    "tsMs": 1796879438024
+                  },
+                  {
+                    "event": "displayHealthSnapshot",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 193,
+                    "seq": 221,
+                    "tsMs": 1796879439024
+                  },
+                  {
+                    "event": "displayHealthSnapshot",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 201,
+                    "seq": 229,
+                    "tsMs": 1796879440026
+                  },
+                  {
+                    "event": "displayHealthSnapshot",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 204,
+                    "seq": 232,
+                    "tsMs": 1796879441050
+                  },
+                  {
+                    "event": "displayHealthSnapshot",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 221,
+                    "seq": 249,
+                    "tsMs": 1796879442062
+                  },
+                  {
+                    "event": "displayHealthSnapshot",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 261,
+                    "seq": 289,
+                    "tsMs": 1796879443075
+                  },
+                  {
+                    "event": "displayHealthSnapshot",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 267,
+                    "seq": 295,
+                    "tsMs": 1796879444079
+                  },
+                  {
+                    "event": "displayHealthSnapshot",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 278,
+                    "seq": 306,
+                    "tsMs": 1796879445124
+                  },
+                  {
+                    "event": "displayHealthSnapshot",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 283,
+                    "seq": 311,
+                    "tsMs": 1796879446135
+                  },
+                  {
+                    "event": "displayHealthSnapshot",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 288,
+                    "seq": 316,
+                    "tsMs": 1796879447150
+                  },
+                  {
+                    "event": "displayHealthSnapshot",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 296,
+                    "seq": 324,
+                    "tsMs": 1796879448161
+                  },
+                  {
+                    "event": "displayHealthSnapshot",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 303,
+                    "seq": 331,
+                    "tsMs": 1796879449174
+                  },
+                  {
+                    "event": "displayHealthSnapshot",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 308,
+                    "seq": 336,
+                    "tsMs": 1796879450175
+                  },
+                  {
+                    "event": "displayHealthSnapshot",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 313,
+                    "seq": 341,
+                    "tsMs": 1796879451176
+                  },
+                  {
+                    "event": "displayHealthSnapshot",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 318,
+                    "seq": 346,
+                    "tsMs": 1796879452208
+                  },
+                  {
+                    "event": "displayHealthSnapshot",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 323,
+                    "seq": 351,
+                    "tsMs": 1796879453225
+                  },
+                  {
+                    "event": "displayHealthSnapshot",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 339,
+                    "seq": 367,
+                    "tsMs": 1796879454229
+                  },
+                  {
+                    "event": "displayHealthSnapshot",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 344,
+                    "seq": 372,
+                    "tsMs": 1796879455247
+                  },
+                  {
+                    "event": "displayHealthSnapshot",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 352,
+                    "seq": 380,
+                    "tsMs": 1796879456247
+                  },
+                  {
+                    "event": "displayHealthSnapshot",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 357,
+                    "seq": 385,
+                    "tsMs": 1796879457252
+                  },
+                  {
+                    "event": "displayHealthSnapshot",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 365,
+                    "seq": 393,
+                    "tsMs": 1796879458274
+                  },
+                  {
+                    "event": "displayHealthSnapshot",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 370,
+                    "seq": 398,
+                    "tsMs": 1796879459282
+                  },
+                  {
+                    "event": "displayHealthSnapshot",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 380,
+                    "seq": 408,
+                    "tsMs": 1796879460287
+                  },
+                  {
+                    "event": "displayHealthSnapshot",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 385,
+                    "seq": 413,
+                    "tsMs": 1796879461305
+                  },
+                  {
+                    "event": "displayHealthSnapshot",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 393,
+                    "seq": 421,
+                    "tsMs": 1796879462313
+                  },
+                  {
+                    "event": "displayHealthSnapshot",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 398,
+                    "seq": 426,
+                    "tsMs": 1796879463323
+                  },
+                  {
+                    "event": "displayHealthSnapshot",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 406,
+                    "seq": 434,
+                    "tsMs": 1796879464323
+                  },
+                  {
+                    "event": "displayHealthSnapshot",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 411,
+                    "seq": 439,
+                    "tsMs": 1796879465347
+                  },
+                  {
+                    "event": "displayHealthSnapshot",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 421,
+                    "seq": 449,
+                    "tsMs": 1796879466349
+                  },
+                  {
+                    "event": "displayHealthSnapshot",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 427,
+                    "seq": 455,
+                    "tsMs": 1796879467375
+                  },
+                  {
+                    "event": "displayHealthSnapshot",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 434,
+                    "seq": 462,
+                    "tsMs": 1796879468380
+                  },
+                  {
+                    "event": "displayHealthSnapshot",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 440,
+                    "seq": 468,
+                    "tsMs": 1796879469394
+                  },
+                  {
+                    "event": "displayHealthSnapshot",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 448,
+                    "seq": 476,
+                    "tsMs": 1796879470416
+                  },
+                  {
+                    "event": "displayHealthSnapshot",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 453,
+                    "seq": 481,
+                    "tsMs": 1796879471419
+                  },
+                  {
+                    "event": "displayHealthSnapshot",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 461,
+                    "seq": 489,
+                    "tsMs": 1796879472423
+                  },
+                  {
+                    "event": "displayHealthSnapshot",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 466,
+                    "seq": 494,
+                    "tsMs": 1796879473423
+                  },
+                  {
+                    "event": "displayHealthSnapshot",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 474,
+                    "seq": 502,
+                    "tsMs": 1796879474423
+                  },
+                  {
+                    "event": "displayHealthSnapshot",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 479,
+                    "seq": 507,
+                    "tsMs": 1796879475430
+                  },
+                  {
+                    "event": "displayHealthSnapshot",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 487,
+                    "seq": 515,
+                    "tsMs": 1796879476440
+                  },
+                  {
+                    "event": "displayHealthSnapshot",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 492,
+                    "seq": 520,
+                    "tsMs": 1796879477447
+                  },
+                  {
+                    "event": "displayHealthSnapshot",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 500,
+                    "seq": 528,
+                    "tsMs": 1796879478453
+                  },
+                  {
+                    "event": "displayHealthSnapshot",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 505,
+                    "seq": 533,
+                    "tsMs": 1796879479454
+                  },
+                  {
+                    "event": "displayHealthSnapshot",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 511,
+                    "seq": 539,
+                    "tsMs": 1796879480461
+                  },
+                  {
+                    "event": "displayHealthSnapshot",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 518,
+                    "seq": 546,
+                    "tsMs": 1796879481471
+                  },
+                  {
+                    "event": "displayHealthSnapshot",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 526,
+                    "seq": 554,
+                    "tsMs": 1796879482504
+                  },
+                  {
+                    "event": "displayHealthSnapshot",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 531,
+                    "seq": 559,
+                    "tsMs": 1796879483509
+                  },
+                  {
+                    "event": "displayHealthSnapshot",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 539,
+                    "seq": 567,
+                    "tsMs": 1796879484521
+                  },
+                  {
+                    "event": "displayHealthSnapshot",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 545,
+                    "seq": 573,
+                    "tsMs": 1796879485523
+                  },
+                  {
+                    "event": "displayHealthSnapshot",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 552,
+                    "seq": 580,
+                    "tsMs": 1796879486532
+                  },
+                  {
+                    "event": "displayHealthSnapshot",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 558,
+                    "seq": 586,
+                    "tsMs": 1796879487538
+                  },
+                  {
+                    "event": "displayHealthSnapshot",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 565,
+                    "seq": 593,
+                    "tsMs": 1796879488571
+                  },
+                  {
+                    "event": "displayHealthSnapshot",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 571,
+                    "seq": 599,
+                    "tsMs": 1796879489571
+                  },
+                  {
+                    "event": "displayHealthSnapshot",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 578,
+                    "seq": 606,
+                    "tsMs": 1796879490575
+                  },
+                  {
+                    "event": "displayHealthSnapshot",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 584,
+                    "seq": 612,
+                    "tsMs": 1796879491595
+                  },
+                  {
+                    "event": "displayHealthSnapshot",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 591,
+                    "seq": 619,
+                    "tsMs": 1796879492603
+                  },
+                  {
+                    "event": "displayHealthSnapshot",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 597,
+                    "seq": 625,
+                    "tsMs": 1796879493608
+                  },
+                  {
+                    "event": "displayHealthSnapshot",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 604,
+                    "seq": 632,
+                    "tsMs": 1796879494661
+                  },
+                  {
+                    "event": "displayHealthSnapshot",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 610,
+                    "seq": 638,
+                    "tsMs": 1796879495667
+                  },
+                  {
+                    "event": "displayHealthSnapshot",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 617,
+                    "seq": 645,
+                    "tsMs": 1796879496669
+                  },
+                  {
+                    "event": "displayHealthSnapshot",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 623,
+                    "seq": 651,
+                    "tsMs": 1796879497671
+                  },
+                  {
+                    "event": "displayHealthSnapshot",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 630,
+                    "seq": 658,
+                    "tsMs": 1796879498704
+                  },
+                  {
+                    "event": "displayHealthSnapshot",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 636,
+                    "seq": 664,
+                    "tsMs": 1796879499715
+                  },
+                  {
+                    "event": "displayHealthSnapshot",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 643,
+                    "seq": 671,
+                    "tsMs": 1796879500721
+                  },
+                  {
+                    "event": "displayHealthSnapshot",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 649,
+                    "seq": 677,
+                    "tsMs": 1796879501742
+                  },
+                  {
+                    "event": "displayHealthSnapshot",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 656,
+                    "seq": 684,
+                    "tsMs": 1796879502743
+                  },
+                  {
+                    "event": "displayHealthSnapshot",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 662,
+                    "seq": 690,
+                    "tsMs": 1796879503771
+                  },
+                  {
+                    "event": "displayHealthSnapshot",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 669,
+                    "seq": 697,
+                    "tsMs": 1796879504781
+                  },
+                  {
+                    "event": "displayHealthSnapshot",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 676,
+                    "seq": 704,
+                    "tsMs": 1796879505784
+                  },
+                  {
+                    "event": "displayHealthSnapshot",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 691,
+                    "seq": 719,
+                    "tsMs": 1796879506785
+                  },
+                  {
+                    "event": "displayHealthSnapshot",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 701,
+                    "seq": 729,
+                    "tsMs": 1796879507787
+                  },
+                  {
+                    "event": "displayHealthSnapshot",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 712,
+                    "seq": 740,
+                    "tsMs": 1796879508787
+                  },
+                  {
+                    "event": "displayHealthSnapshot",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 721,
+                    "seq": 749,
+                    "tsMs": 1796879509794
+                  },
+                  {
+                    "event": "displayHealthSnapshot",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 732,
+                    "seq": 760,
+                    "tsMs": 1796879510794
+                  },
+                  {
+                    "event": "displayHealthSnapshot",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 742,
+                    "seq": 770,
+                    "tsMs": 1796879511799
+                  },
+                  {
+                    "event": "displayHealthSnapshot",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 752,
+                    "seq": 780,
+                    "tsMs": 1796879512806
+                  },
+                  {
+                    "event": "displayHealthSnapshot",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 762,
+                    "seq": 790,
+                    "tsMs": 1796879513816
+                  }
+                ],
+                "passed": true
+              },
+              "displayPipelineReady": {
+                "observed": [
+                  {
+                    "event": "displayPipelineReady",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 171,
+                    "seq": 199,
+                    "tsMs": 1796879434870
+                  }
+                ],
+                "passed": true
+              },
+              "displayPresent": {
+                "details": {
+                  "count": 33
+                },
+                "observed": [
+                  {
+                    "event": "displayPresent",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 227,
+                    "seq": 255,
+                    "tsMs": 1796879442116
+                  },
+                  {
+                    "event": "displayPresent",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 334,
+                    "seq": 362,
+                    "tsMs": 1796879453956
+                  },
+                  {
+                    "event": "displayPresent",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 337,
+                    "seq": 365,
+                    "tsMs": 1796879454166
+                  },
+                  {
+                    "event": "displayPresent",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 347,
+                    "seq": 375,
+                    "tsMs": 1796879455498
+                  },
+                  {
+                    "event": "displayPresent",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 360,
+                    "seq": 388,
+                    "tsMs": 1796879457483
+                  },
+                  {
+                    "event": "displayPresent",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 373,
+                    "seq": 401,
+                    "tsMs": 1796879459585
+                  },
+                  {
+                    "event": "displayPresent",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 388,
+                    "seq": 416,
+                    "tsMs": 1796879461597
+                  },
+                  {
+                    "event": "displayPresent",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 401,
+                    "seq": 429,
+                    "tsMs": 1796879463576
+                  },
+                  {
+                    "event": "displayPresent",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 414,
+                    "seq": 442,
+                    "tsMs": 1796879465676
+                  },
+                  {
+                    "event": "displayPresent",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 429,
+                    "seq": 457,
+                    "tsMs": 1796879467801
+                  },
+                  {
+                    "event": "displayPresent",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 446,
+                    "seq": 474,
+                    "tsMs": 1796879470119
+                  },
+                  {
+                    "event": "displayPresent",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 456,
+                    "seq": 484,
+                    "tsMs": 1796879471899
+                  },
+                  {
+                    "event": "displayPresent",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 472,
+                    "seq": 500,
+                    "tsMs": 1796879474219
+                  },
+                  {
+                    "event": "displayPresent",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 484,
+                    "seq": 512,
+                    "tsMs": 1796879476111
+                  },
+                  {
+                    "event": "displayPresent",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 498,
+                    "seq": 526,
+                    "tsMs": 1796879478370
+                  },
+                  {
+                    "event": "displayPresent",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 513,
+                    "seq": 541,
+                    "tsMs": 1796879480463
+                  },
+                  {
+                    "event": "displayPresent",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 524,
+                    "seq": 552,
+                    "tsMs": 1796879482338
+                  },
+                  {
+                    "event": "displayPresent",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 534,
+                    "seq": 562,
+                    "tsMs": 1796879484034
+                  },
+                  {
+                    "event": "displayPresent",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 547,
+                    "seq": 575,
+                    "tsMs": 1796879485945
+                  },
+                  {
+                    "event": "displayPresent",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 560,
+                    "seq": 588,
+                    "tsMs": 1796879488080
+                  },
+                  {
+                    "event": "displayPresent",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 573,
+                    "seq": 601,
+                    "tsMs": 1796879489966
+                  },
+                  {
+                    "event": "displayPresent",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 586,
+                    "seq": 614,
+                    "tsMs": 1796879491960
+                  },
+                  {
+                    "event": "displayPresent",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 599,
+                    "seq": 627,
+                    "tsMs": 1796879494045
+                  },
+                  {
+                    "event": "displayPresent",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 612,
+                    "seq": 640,
+                    "tsMs": 1796879496046
+                  },
+                  {
+                    "event": "displayPresent",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 625,
+                    "seq": 653,
+                    "tsMs": 1796879498070
+                  },
+                  {
+                    "event": "displayPresent",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 638,
+                    "seq": 666,
+                    "tsMs": 1796879500073
+                  },
+                  {
+                    "event": "displayPresent",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 651,
+                    "seq": 679,
+                    "tsMs": 1796879502173
+                  },
+                  {
+                    "event": "displayPresent",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 664,
+                    "seq": 692,
+                    "tsMs": 1796879504252
+                  },
+                  {
+                    "event": "displayPresent",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 684,
+                    "seq": 712,
+                    "tsMs": 1796879506145
+                  },
+                  {
+                    "event": "displayPresent",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 704,
+                    "seq": 732,
+                    "tsMs": 1796879508145
+                  },
+                  {
+                    "event": "displayPresent",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 725,
+                    "seq": 753,
+                    "tsMs": 1796879510240
+                  },
+                  {
+                    "event": "displayPresent",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 745,
+                    "seq": 773,
+                    "tsMs": 1796879512242
+                  },
+                  {
+                    "event": "displayPresent",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 766,
+                    "seq": 794,
+                    "tsMs": 1796879514345
+                  }
+                ],
+                "passed": true
+              },
+              "displaySubmit": {
+                "details": {
+                  "count": 33
+                },
+                "observed": [
+                  {
+                    "event": "displaySubmit",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 226,
+                    "seq": 254,
+                    "tsMs": 1796879442116
+                  },
+                  {
+                    "event": "displaySubmit",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 333,
+                    "seq": 361,
+                    "tsMs": 1796879453956
+                  },
+                  {
+                    "event": "displaySubmit",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 336,
+                    "seq": 364,
+                    "tsMs": 1796879454166
+                  },
+                  {
+                    "event": "displaySubmit",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 346,
+                    "seq": 374,
+                    "tsMs": 1796879455498
+                  },
+                  {
+                    "event": "displaySubmit",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 359,
+                    "seq": 387,
+                    "tsMs": 1796879457483
+                  },
+                  {
+                    "event": "displaySubmit",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 372,
+                    "seq": 400,
+                    "tsMs": 1796879459585
+                  },
+                  {
+                    "event": "displaySubmit",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 387,
+                    "seq": 415,
+                    "tsMs": 1796879461597
+                  },
+                  {
+                    "event": "displaySubmit",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 400,
+                    "seq": 428,
+                    "tsMs": 1796879463576
+                  },
+                  {
+                    "event": "displaySubmit",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 413,
+                    "seq": 441,
+                    "tsMs": 1796879465676
+                  },
+                  {
+                    "event": "displaySubmit",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 428,
+                    "seq": 456,
+                    "tsMs": 1796879467801
+                  },
+                  {
+                    "event": "displaySubmit",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 445,
+                    "seq": 473,
+                    "tsMs": 1796879470119
+                  },
+                  {
+                    "event": "displaySubmit",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 455,
+                    "seq": 483,
+                    "tsMs": 1796879471899
+                  },
+                  {
+                    "event": "displaySubmit",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 471,
+                    "seq": 499,
+                    "tsMs": 1796879474219
+                  },
+                  {
+                    "event": "displaySubmit",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 483,
+                    "seq": 511,
+                    "tsMs": 1796879476111
+                  },
+                  {
+                    "event": "displaySubmit",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 497,
+                    "seq": 525,
+                    "tsMs": 1796879478370
+                  },
+                  {
+                    "event": "displaySubmit",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 512,
+                    "seq": 540,
+                    "tsMs": 1796879480463
+                  },
+                  {
+                    "event": "displaySubmit",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 523,
+                    "seq": 551,
+                    "tsMs": 1796879482338
+                  },
+                  {
+                    "event": "displaySubmit",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 533,
+                    "seq": 561,
+                    "tsMs": 1796879484034
+                  },
+                  {
+                    "event": "displaySubmit",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 546,
+                    "seq": 574,
+                    "tsMs": 1796879485944
+                  },
+                  {
+                    "event": "displaySubmit",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 559,
+                    "seq": 587,
+                    "tsMs": 1796879488080
+                  },
+                  {
+                    "event": "displaySubmit",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 572,
+                    "seq": 600,
+                    "tsMs": 1796879489966
+                  },
+                  {
+                    "event": "displaySubmit",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 585,
+                    "seq": 613,
+                    "tsMs": 1796879491960
+                  },
+                  {
+                    "event": "displaySubmit",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 598,
+                    "seq": 626,
+                    "tsMs": 1796879494045
+                  },
+                  {
+                    "event": "displaySubmit",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 611,
+                    "seq": 639,
+                    "tsMs": 1796879496046
+                  },
+                  {
+                    "event": "displaySubmit",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 624,
+                    "seq": 652,
+                    "tsMs": 1796879498070
+                  },
+                  {
+                    "event": "displaySubmit",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 637,
+                    "seq": 665,
+                    "tsMs": 1796879500073
+                  },
+                  {
+                    "event": "displaySubmit",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 650,
+                    "seq": 678,
+                    "tsMs": 1796879502173
+                  },
+                  {
+                    "event": "displaySubmit",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 663,
+                    "seq": 691,
+                    "tsMs": 1796879504252
+                  },
+                  {
+                    "event": "displaySubmit",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 683,
+                    "seq": 711,
+                    "tsMs": 1796879506145
+                  },
+                  {
+                    "event": "displaySubmit",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 703,
+                    "seq": 731,
+                    "tsMs": 1796879508145
+                  },
+                  {
+                    "event": "displaySubmit",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 724,
+                    "seq": 752,
+                    "tsMs": 1796879510240
+                  },
+                  {
+                    "event": "displaySubmit",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 744,
+                    "seq": 772,
+                    "tsMs": 1796879512242
+                  },
+                  {
+                    "event": "displaySubmit",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 765,
+                    "seq": 793,
+                    "tsMs": 1796879514345
+                  }
+                ],
+                "passed": true
+              },
+              "firstVideoFrame": {
+                "details": {
+                  "count": 1
+                },
+                "observed": [
+                  {
+                    "event": "firstVideoFrame",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 222,
+                    "seq": 250,
+                    "tsMs": 1796879442068
+                  }
+                ],
+                "passed": true
+              },
+              "fourChannelProfile": {
+                "details": {
+                  "snapshots": [
+                    {
+                      "errors": [],
+                      "profiles": {
+                        "chat": {
+                          "ordered": true,
+                          "protocol": "chatV1"
+                        },
+                        "control": {
+                          "ordered": true,
+                          "protocol": "controlV1"
+                        },
+                        "input": {
+                          "ordered": true,
+                          "protocol": "1.0"
+                        },
+                        "message": {
+                          "ordered": true,
+                          "protocol": "messageV1"
+                        }
+                      },
+                      "reference": {
+                        "event": "dataChannelProfilesCreated",
+                        "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                        "line": 195,
+                        "seq": 223,
+                        "tsMs": 1796879439558
+                      },
+                      "valid": true
+                    }
+                  ]
+                },
+                "observed": [
+                  {
+                    "event": "dataChannelProfilesCreated",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 195,
+                    "seq": 223,
+                    "tsMs": 1796879439558
+                  }
+                ],
+                "passed": true
+              },
+              "localIceCompleted": {
+                "observed": [
+                  {
+                    "event": "localIceCompleted",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 198,
+                    "seq": 226,
+                    "tsMs": 1796879439562
+                  }
+                ],
+                "passed": true
+              },
+              "localIcePaired": {
+                "details": {
+                  "completed": 1,
+                  "started": 1
+                },
+                "observed": [
+                  {
+                    "event": "localIceStarted",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 176,
+                    "seq": 204,
+                    "tsMs": 1796879434917
+                  },
+                  {
+                    "event": "localIceCompleted",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 198,
+                    "seq": 226,
+                    "tsMs": 1796879439562
+                  }
+                ],
+                "passed": true
+              },
+              "localIceStarted": {
+                "observed": [
+                  {
+                    "event": "localIceStarted",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 176,
+                    "seq": 204,
+                    "tsMs": 1796879434917
+                  }
+                ],
+                "passed": true
+              },
+              "messageHandshakeAcked": {
+                "details": {
+                  "count": 1
+                },
+                "observed": [
+                  {
+                    "event": "messageHandshakeAcked",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 230,
+                    "seq": 258,
+                    "tsMs": 1796879442275
+                  }
+                ],
+                "passed": true
+              },
+              "messageHandshakeSent": {
+                "details": {
+                  "count": 1
+                },
+                "observed": [
+                  {
+                    "event": "messageHandshakeSent",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 218,
+                    "seq": 246,
+                    "tsMs": 1796879441392
+                  }
+                ],
+                "passed": true
+              },
+              "messagePostHandshakeCompleted": {
+                "details": {
+                  "count": 1
+                },
+                "observed": [
+                  {
+                    "event": "messagePostHandshakeCompleted",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 242,
+                    "seq": 270,
+                    "tsMs": 1796879442277
+                  }
+                ],
+                "passed": true
+              },
+              "negotiationPaired": {
+                "details": {
+                  "answers": 1,
+                  "localIceCompleted": 1,
+                  "localIceStarted": 1
+                },
+                "observed": [
+                  {
+                    "event": "answerApplied",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 175,
+                    "seq": 203,
+                    "tsMs": 1796879434917
+                  },
+                  {
+                    "event": "localIceStarted",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 176,
+                    "seq": 204,
+                    "tsMs": 1796879434917
+                  },
+                  {
+                    "event": "localIceCompleted",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 198,
+                    "seq": 226,
+                    "tsMs": 1796879439562
+                  }
+                ],
+                "passed": true
+              },
+              "peerConnected": {
+                "observed": [
+                  {
+                    "event": "peerConnected",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 194,
+                    "seq": 222,
+                    "tsMs": 1796879439558
+                  }
+                ],
+                "passed": true
+              },
+              "remoteIceApplied": {
+                "details": {
+                  "sources": [
+                    "remoteIceBatchApplied",
+                    "selectedRemoteCandidate"
+                  ]
+                },
+                "observed": [
+                  {
+                    "event": "remoteIceBatchApplied",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 185,
+                    "seq": 213,
+                    "tsMs": 1796879436693
+                  },
+                  {
+                    "event": "rtcHealthSnapshot",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 190,
+                    "seq": 218,
+                    "tsMs": 1796879438023
+                  },
+                  {
+                    "event": "rtcHealthSnapshot",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 200,
+                    "seq": 228,
+                    "tsMs": 1796879440026
+                  },
+                  {
+                    "event": "rtcHealthSnapshot",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 203,
+                    "seq": 231,
+                    "tsMs": 1796879441050
+                  },
+                  {
+                    "event": "rtcHealthSnapshot",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 260,
+                    "seq": 288,
+                    "tsMs": 1796879443075
+                  },
+                  {
+                    "event": "rtcHealthSnapshot",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 295,
+                    "seq": 323,
+                    "tsMs": 1796879448161
+                  },
+                  {
+                    "event": "rtcHealthSnapshot",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 302,
+                    "seq": 330,
+                    "tsMs": 1796879449174
+                  },
+                  {
+                    "event": "rtcHealthSnapshot",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 312,
+                    "seq": 340,
+                    "tsMs": 1796879451175
+                  },
+                  {
+                    "event": "rtcHealthSnapshot",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 317,
+                    "seq": 345,
+                    "tsMs": 1796879452207
+                  },
+                  {
+                    "event": "rtcHealthSnapshot",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 322,
+                    "seq": 350,
+                    "tsMs": 1796879453225
+                  },
+                  {
+                    "event": "rtcHealthSnapshot",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 338,
+                    "seq": 366,
+                    "tsMs": 1796879454229
+                  },
+                  {
+                    "event": "rtcHealthSnapshot",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 343,
+                    "seq": 371,
+                    "tsMs": 1796879455246
+                  },
+                  {
+                    "event": "rtcHealthSnapshot",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 351,
+                    "seq": 379,
+                    "tsMs": 1796879456246
+                  },
+                  {
+                    "event": "rtcHealthSnapshot",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 356,
+                    "seq": 384,
+                    "tsMs": 1796879457252
+                  },
+                  {
+                    "event": "rtcHealthSnapshot",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 364,
+                    "seq": 392,
+                    "tsMs": 1796879458274
+                  },
+                  {
+                    "event": "rtcHealthSnapshot",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 369,
+                    "seq": 397,
+                    "tsMs": 1796879459282
+                  },
+                  {
+                    "event": "rtcHealthSnapshot",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 379,
+                    "seq": 407,
+                    "tsMs": 1796879460287
+                  },
+                  {
+                    "event": "rtcHealthSnapshot",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 384,
+                    "seq": 412,
+                    "tsMs": 1796879461305
+                  },
+                  {
+                    "event": "rtcHealthSnapshot",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 392,
+                    "seq": 420,
+                    "tsMs": 1796879462313
+                  },
+                  {
+                    "event": "rtcHealthSnapshot",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 397,
+                    "seq": 425,
+                    "tsMs": 1796879463323
+                  },
+                  {
+                    "event": "rtcHealthSnapshot",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 405,
+                    "seq": 433,
+                    "tsMs": 1796879464323
+                  },
+                  {
+                    "event": "rtcHealthSnapshot",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 410,
+                    "seq": 438,
+                    "tsMs": 1796879465347
+                  },
+                  {
+                    "event": "rtcHealthSnapshot",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 420,
+                    "seq": 448,
+                    "tsMs": 1796879466349
+                  },
+                  {
+                    "event": "rtcHealthSnapshot",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 426,
+                    "seq": 454,
+                    "tsMs": 1796879467374
+                  },
+                  {
+                    "event": "rtcHealthSnapshot",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 433,
+                    "seq": 461,
+                    "tsMs": 1796879468380
+                  },
+                  {
+                    "event": "rtcHealthSnapshot",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 439,
+                    "seq": 467,
+                    "tsMs": 1796879469394
+                  },
+                  {
+                    "event": "rtcHealthSnapshot",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 447,
+                    "seq": 475,
+                    "tsMs": 1796879470416
+                  },
+                  {
+                    "event": "rtcHealthSnapshot",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 452,
+                    "seq": 480,
+                    "tsMs": 1796879471419
+                  },
+                  {
+                    "event": "rtcHealthSnapshot",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 460,
+                    "seq": 488,
+                    "tsMs": 1796879472422
+                  },
+                  {
+                    "event": "rtcHealthSnapshot",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 465,
+                    "seq": 493,
+                    "tsMs": 1796879473422
+                  },
+                  {
+                    "event": "rtcHealthSnapshot",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 473,
+                    "seq": 501,
+                    "tsMs": 1796879474423
+                  },
+                  {
+                    "event": "rtcHealthSnapshot",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 478,
+                    "seq": 506,
+                    "tsMs": 1796879475430
+                  },
+                  {
+                    "event": "rtcHealthSnapshot",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 486,
+                    "seq": 514,
+                    "tsMs": 1796879476440
+                  },
+                  {
+                    "event": "rtcHealthSnapshot",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 491,
+                    "seq": 519,
+                    "tsMs": 1796879477447
+                  },
+                  {
+                    "event": "rtcHealthSnapshot",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 499,
+                    "seq": 527,
+                    "tsMs": 1796879478453
+                  },
+                  {
+                    "event": "rtcHealthSnapshot",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 504,
+                    "seq": 532,
+                    "tsMs": 1796879479454
+                  },
+                  {
+                    "event": "rtcHealthSnapshot",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 510,
+                    "seq": 538,
+                    "tsMs": 1796879480461
+                  },
+                  {
+                    "event": "rtcHealthSnapshot",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 517,
+                    "seq": 545,
+                    "tsMs": 1796879481471
+                  },
+                  {
+                    "event": "rtcHealthSnapshot",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 525,
+                    "seq": 553,
+                    "tsMs": 1796879482504
+                  },
+                  {
+                    "event": "rtcHealthSnapshot",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 530,
+                    "seq": 558,
+                    "tsMs": 1796879483509
+                  },
+                  {
+                    "event": "rtcHealthSnapshot",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 538,
+                    "seq": 566,
+                    "tsMs": 1796879484521
+                  },
+                  {
+                    "event": "rtcHealthSnapshot",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 544,
+                    "seq": 572,
+                    "tsMs": 1796879485522
+                  },
+                  {
+                    "event": "rtcHealthSnapshot",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 551,
+                    "seq": 579,
+                    "tsMs": 1796879486532
+                  },
+                  {
+                    "event": "rtcHealthSnapshot",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 557,
+                    "seq": 585,
+                    "tsMs": 1796879487538
+                  },
+                  {
+                    "event": "rtcHealthSnapshot",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 564,
+                    "seq": 592,
+                    "tsMs": 1796879488571
+                  },
+                  {
+                    "event": "rtcHealthSnapshot",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 570,
+                    "seq": 598,
+                    "tsMs": 1796879489571
+                  },
+                  {
+                    "event": "rtcHealthSnapshot",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 583,
+                    "seq": 611,
+                    "tsMs": 1796879491595
+                  },
+                  {
+                    "event": "rtcHealthSnapshot",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 590,
+                    "seq": 618,
+                    "tsMs": 1796879492603
+                  },
+                  {
+                    "event": "rtcHealthSnapshot",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 596,
+                    "seq": 624,
+                    "tsMs": 1796879493608
+                  },
+                  {
+                    "event": "rtcHealthSnapshot",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 603,
+                    "seq": 631,
+                    "tsMs": 1796879494661
+                  },
+                  {
+                    "event": "rtcHealthSnapshot",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 609,
+                    "seq": 637,
+                    "tsMs": 1796879495667
+                  },
+                  {
+                    "event": "rtcHealthSnapshot",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 616,
+                    "seq": 644,
+                    "tsMs": 1796879496669
+                  },
+                  {
+                    "event": "rtcHealthSnapshot",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 622,
+                    "seq": 650,
+                    "tsMs": 1796879497671
+                  },
+                  {
+                    "event": "rtcHealthSnapshot",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 629,
+                    "seq": 657,
+                    "tsMs": 1796879498704
+                  },
+                  {
+                    "event": "rtcHealthSnapshot",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 635,
+                    "seq": 663,
+                    "tsMs": 1796879499714
+                  },
+                  {
+                    "event": "rtcHealthSnapshot",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 642,
+                    "seq": 670,
+                    "tsMs": 1796879500721
+                  },
+                  {
+                    "event": "rtcHealthSnapshot",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 648,
+                    "seq": 676,
+                    "tsMs": 1796879501741
+                  },
+                  {
+                    "event": "rtcHealthSnapshot",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 655,
+                    "seq": 683,
+                    "tsMs": 1796879502743
+                  },
+                  {
+                    "event": "rtcHealthSnapshot",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 661,
+                    "seq": 689,
+                    "tsMs": 1796879503771
+                  },
+                  {
+                    "event": "rtcHealthSnapshot",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 668,
+                    "seq": 696,
+                    "tsMs": 1796879504781
+                  },
+                  {
+                    "event": "rtcHealthSnapshot",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 675,
+                    "seq": 703,
+                    "tsMs": 1796879505784
+                  },
+                  {
+                    "event": "rtcHealthSnapshot",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 690,
+                    "seq": 718,
+                    "tsMs": 1796879506784
+                  },
+                  {
+                    "event": "rtcHealthSnapshot",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 700,
+                    "seq": 728,
+                    "tsMs": 1796879507787
+                  },
+                  {
+                    "event": "rtcHealthSnapshot",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 711,
+                    "seq": 739,
+                    "tsMs": 1796879508787
+                  },
+                  {
+                    "event": "rtcHealthSnapshot",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 720,
+                    "seq": 748,
+                    "tsMs": 1796879509794
+                  },
+                  {
+                    "event": "rtcHealthSnapshot",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 731,
+                    "seq": 759,
+                    "tsMs": 1796879510794
+                  },
+                  {
+                    "event": "rtcHealthSnapshot",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 741,
+                    "seq": 769,
+                    "tsMs": 1796879511799
+                  },
+                  {
+                    "event": "rtcHealthSnapshot",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 751,
+                    "seq": 779,
+                    "tsMs": 1796879512806
+                  },
+                  {
+                    "event": "rtcHealthSnapshot",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 761,
+                    "seq": 789,
+                    "tsMs": 1796879513816
+                  }
+                ],
+                "passed": true
+              },
+              "remoteIceBatchReceived": {
+                "observed": [
+                  {
+                    "event": "remoteIceBatchReceived",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 180,
+                    "seq": 208,
+                    "tsMs": 1796879435467
+                  },
+                  {
+                    "event": "remoteIceBatchReceived",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 183,
+                    "seq": 211,
+                    "tsMs": 1796879436692
+                  }
+                ],
+                "passed": true
+              },
+              "remoteIceCompleted": {
+                "observed": [
+                  {
+                    "event": "remoteIceCompleted",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 186,
+                    "seq": 214,
+                    "tsMs": 1796879436693
+                  }
+                ],
+                "passed": true
+              },
+              "simulatorI420Evidence": {
+                "details": {
+                  "active": false
+                },
+                "observed": [],
+                "passed": true
+              },
+              "steadyMediaObserved": {
+                "observed": [
+                  {
+                    "event": "steadyMediaObserved",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 262,
+                    "seq": 290,
+                    "tsMs": 1796879443076
+                  }
+                ],
+                "passed": true
+              },
+              "videoFrameAcceptedToMailbox": {
+                "details": {
+                  "count": 33
+                },
+                "observed": [
+                  {
+                    "event": "videoFrameAcceptedToMailbox",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 225,
+                    "seq": 253,
+                    "tsMs": 1796879442116
+                  },
+                  {
+                    "event": "videoFrameAcceptedToMailbox",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 332,
+                    "seq": 360,
+                    "tsMs": 1796879453956
+                  },
+                  {
+                    "event": "videoFrameAcceptedToMailbox",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 335,
+                    "seq": 363,
+                    "tsMs": 1796879454057
+                  },
+                  {
+                    "event": "videoFrameAcceptedToMailbox",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 345,
+                    "seq": 373,
+                    "tsMs": 1796879455287
+                  },
+                  {
+                    "event": "videoFrameAcceptedToMailbox",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 358,
+                    "seq": 386,
+                    "tsMs": 1796879457377
+                  },
+                  {
+                    "event": "videoFrameAcceptedToMailbox",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 371,
+                    "seq": 399,
+                    "tsMs": 1796879459379
+                  },
+                  {
+                    "event": "videoFrameAcceptedToMailbox",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 386,
+                    "seq": 414,
+                    "tsMs": 1796879461384
+                  },
+                  {
+                    "event": "videoFrameAcceptedToMailbox",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 399,
+                    "seq": 427,
+                    "tsMs": 1796879463366
+                  },
+                  {
+                    "event": "videoFrameAcceptedToMailbox",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 412,
+                    "seq": 440,
+                    "tsMs": 1796879465364
+                  },
+                  {
+                    "event": "videoFrameAcceptedToMailbox",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 425,
+                    "seq": 453,
+                    "tsMs": 1796879467373
+                  },
+                  {
+                    "event": "videoFrameAcceptedToMailbox",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 441,
+                    "seq": 469,
+                    "tsMs": 1796879469814
+                  },
+                  {
+                    "event": "videoFrameAcceptedToMailbox",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 454,
+                    "seq": 482,
+                    "tsMs": 1796879471470
+                  },
+                  {
+                    "event": "videoFrameAcceptedToMailbox",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 467,
+                    "seq": 495,
+                    "tsMs": 1796879473674
+                  },
+                  {
+                    "event": "videoFrameAcceptedToMailbox",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 480,
+                    "seq": 508,
+                    "tsMs": 1796879475584
+                  },
+                  {
+                    "event": "videoFrameAcceptedToMailbox",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 493,
+                    "seq": 521,
+                    "tsMs": 1796879477833
+                  },
+                  {
+                    "event": "videoFrameAcceptedToMailbox",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 506,
+                    "seq": 534,
+                    "tsMs": 1796879479925
+                  },
+                  {
+                    "event": "videoFrameAcceptedToMailbox",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 519,
+                    "seq": 547,
+                    "tsMs": 1796879481802
+                  },
+                  {
+                    "event": "videoFrameAcceptedToMailbox",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 532,
+                    "seq": 560,
+                    "tsMs": 1796879483610
+                  },
+                  {
+                    "event": "videoFrameAcceptedToMailbox",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 543,
+                    "seq": 571,
+                    "tsMs": 1796879485422
+                  },
+                  {
+                    "event": "videoFrameAcceptedToMailbox",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 556,
+                    "seq": 584,
+                    "tsMs": 1796879487426
+                  },
+                  {
+                    "event": "videoFrameAcceptedToMailbox",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 569,
+                    "seq": 597,
+                    "tsMs": 1796879489431
+                  },
+                  {
+                    "event": "videoFrameAcceptedToMailbox",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 582,
+                    "seq": 610,
+                    "tsMs": 1796879491438
+                  },
+                  {
+                    "event": "videoFrameAcceptedToMailbox",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 595,
+                    "seq": 623,
+                    "tsMs": 1796879493416
+                  },
+                  {
+                    "event": "videoFrameAcceptedToMailbox",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 608,
+                    "seq": 636,
+                    "tsMs": 1796879495421
+                  },
+                  {
+                    "event": "videoFrameAcceptedToMailbox",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 620,
+                    "seq": 648,
+                    "tsMs": 1796879497422
+                  },
+                  {
+                    "event": "videoFrameAcceptedToMailbox",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 634,
+                    "seq": 662,
+                    "tsMs": 1796879499549
+                  },
+                  {
+                    "event": "videoFrameAcceptedToMailbox",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 646,
+                    "seq": 674,
+                    "tsMs": 1796879501435
+                  },
+                  {
+                    "event": "videoFrameAcceptedToMailbox",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 660,
+                    "seq": 688,
+                    "tsMs": 1796879503523
+                  },
+                  {
+                    "event": "videoFrameAcceptedToMailbox",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 672,
+                    "seq": 700,
+                    "tsMs": 1796879505416
+                  },
+                  {
+                    "event": "videoFrameAcceptedToMailbox",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 697,
+                    "seq": 725,
+                    "tsMs": 1796879507508
+                  },
+                  {
+                    "event": "videoFrameAcceptedToMailbox",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 717,
+                    "seq": 745,
+                    "tsMs": 1796879509506
+                  },
+                  {
+                    "event": "videoFrameAcceptedToMailbox",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 737,
+                    "seq": 765,
+                    "tsMs": 1796879511505
+                  },
+                  {
+                    "event": "videoFrameAcceptedToMailbox",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 757,
+                    "seq": 785,
+                    "tsMs": 1796879513501
+                  }
+                ],
+                "passed": true
+              },
+              "videoSurfaceAttached": {
+                "observed": [
+                  {
+                    "event": "videoSurfaceAttached",
+                    "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+                    "line": 172,
+                    "seq": 200,
+                    "tsMs": 1796879434870
+                  }
+                ],
+                "passed": true
+              },
+              "videoSurfaceRendererReady": {
+                "details": {
+                  "observedCount": 0,
+                  "positiveFrames": []
+                },
+                "observed": [],
+                "passed": false
+              },
+              "videoSurfaceSized": {
+                "details": {
+                  "observedCount": 0,
+                  "positiveSizes": []
+                },
+                "observed": [],
+                "passed": false
+              }
+            },
+            "failedChecks": [
+              "displayFirstPresent",
+              "videoSurfaceRendererReady",
+              "videoSurfaceSized"
+            ],
+            "firstSeq": 173,
+            "lastSeq": 794,
+            "orderingViolations": [],
+            "passed": false,
+            "peerEpoch": 1,
+            "rows": 377,
+            "toleratedReorders": []
+          }
+        ],
+        "playingStates": [],
+        "rows": 395,
+        "sessionId": "EAD3FEF1-6FFB-4EF8-9E45-DCD84B33672F",
+        "sessionReady": [
+          {
+            "event": "sessionReady",
+            "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+            "line": 143,
+            "seq": 171,
+            "tsMs": 1796879432553
+          }
+        ],
+        "targets": [
+          "cloud"
+        ],
+        "terminal": [],
+        "toleratedReorders": [],
+        "violations": [
+          {
+            "peerEpochs": [
+              {
+                "failedChecks": [
+                  "displayFirstPresent",
+                  "videoSurfaceRendererReady",
+                  "videoSurfaceSized"
+                ],
+                "orderingViolations": 0,
+                "peerEpoch": 1
+              }
+            ],
+            "type": "no-complete-peer-epoch"
+          },
+          {
+            "peerEpochs": [
+              {
+                "missing": [
+                  "displayFirstPresent"
+                ],
+                "peerEpoch": 1
+              }
+            ],
+            "playing": {
+              "event": "streamingStateChanged",
+              "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+              "line": 256,
+              "seq": 284,
+              "tsMs": 1796879442299
+            },
+            "reorderWindowRows": 2,
+            "type": "playing-prerequisites"
+          },
+          {
+            "anchor": "terminalSelected",
+            "expected": 1,
+            "observed": 0,
+            "type": "streaming-anchor-count"
+          },
+          {
+            "anchor": "iceTasksCancelled",
+            "expected": 1,
+            "observed": 0,
+            "type": "streaming-cleanup-count"
+          },
+          {
+            "anchor": "peerClosed",
+            "expected": 1,
+            "observed": 0,
+            "type": "streaming-cleanup-count"
+          },
+          {
+            "anchor": "remoteSessionClosed",
+            "expected": 1,
+            "observed": 0,
+            "type": "streaming-cleanup-count"
+          },
+          {
+            "anchor": "accessReleased",
+            "expected": 1,
+            "observed": 0,
+            "type": "streaming-cleanup-count"
+          }
+        ]
+      }
+    ],
+    "contextViolations": [],
+    "gate": "FAIL",
+    "generationViolations": [],
+    "rows": 636,
+    "violations": [
+      {
+        "attemptId": "EB86F6CE-DDCC-406B-AE7F-56B0A731E4D2",
+        "generation": 1,
+        "peerEpochs": [
+          {
+            "failedChecks": [
+              "displayFirstPresent",
+              "videoSurfaceRendererReady",
+              "videoSurfaceSized"
+            ],
+            "orderingViolations": 0,
+            "peerEpoch": 1
+          }
+        ],
+        "sessionId": "EAD3FEF1-6FFB-4EF8-9E45-DCD84B33672F",
+        "type": "no-complete-peer-epoch"
+      },
+      {
+        "attemptId": "EB86F6CE-DDCC-406B-AE7F-56B0A731E4D2",
+        "generation": 1,
+        "peerEpochs": [
+          {
+            "missing": [
+              "displayFirstPresent"
+            ],
+            "peerEpoch": 1
+          }
+        ],
+        "playing": {
+          "event": "streamingStateChanged",
+          "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+          "line": 256,
+          "seq": 284,
+          "tsMs": 1796879442299
+        },
+        "reorderWindowRows": 2,
+        "sessionId": "EAD3FEF1-6FFB-4EF8-9E45-DCD84B33672F",
+        "type": "playing-prerequisites"
+      },
+      {
+        "anchor": "terminalSelected",
+        "attemptId": "EB86F6CE-DDCC-406B-AE7F-56B0A731E4D2",
+        "expected": 1,
+        "generation": 1,
+        "observed": 0,
+        "sessionId": "EAD3FEF1-6FFB-4EF8-9E45-DCD84B33672F",
+        "type": "streaming-anchor-count"
+      },
+      {
+        "anchor": "iceTasksCancelled",
+        "attemptId": "EB86F6CE-DDCC-406B-AE7F-56B0A731E4D2",
+        "expected": 1,
+        "generation": 1,
+        "observed": 0,
+        "sessionId": "EAD3FEF1-6FFB-4EF8-9E45-DCD84B33672F",
+        "type": "streaming-cleanup-count"
+      },
+      {
+        "anchor": "peerClosed",
+        "attemptId": "EB86F6CE-DDCC-406B-AE7F-56B0A731E4D2",
+        "expected": 1,
+        "generation": 1,
+        "observed": 0,
+        "sessionId": "EAD3FEF1-6FFB-4EF8-9E45-DCD84B33672F",
+        "type": "streaming-cleanup-count"
+      },
+      {
+        "anchor": "remoteSessionClosed",
+        "attemptId": "EB86F6CE-DDCC-406B-AE7F-56B0A731E4D2",
+        "expected": 1,
+        "generation": 1,
+        "observed": 0,
+        "sessionId": "EAD3FEF1-6FFB-4EF8-9E45-DCD84B33672F",
+        "type": "streaming-cleanup-count"
+      },
+      {
+        "anchor": "accessReleased",
+        "attemptId": "EB86F6CE-DDCC-406B-AE7F-56B0A731E4D2",
+        "expected": 1,
+        "generation": 1,
+        "observed": 0,
+        "sessionId": "EAD3FEF1-6FFB-4EF8-9E45-DCD84B33672F",
+        "type": "streaming-cleanup-count"
+      }
+    ]
+  }
+}

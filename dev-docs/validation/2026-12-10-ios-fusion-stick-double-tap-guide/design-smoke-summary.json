@@ -1,0 +1,9 @@
+{
+  "exitCode": 0,
+  "cases": [
+    "testPaletteMeetsWCAGAAAcrossDarkAndLightSurfaces",
+    "testLocalizableStringCatalogHasCompleteEnglishTranslationsForAllCJKKeys"
+  ],
+  "testCount": 2,
+  "scope": "生产UIDesignContractTests对比度与全CJK英文覆盖方法主机执行；#filePath适配回原测试目录。"
+}

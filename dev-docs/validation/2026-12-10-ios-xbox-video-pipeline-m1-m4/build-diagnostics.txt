@@ -1,0 +1,6 @@
+/Users/guo.xu/Documents/code/games/xbxrc/iosapp/XBXRC/Platform/Streaming/StreamingRenderWorker.swift:1106:65: warning: capture of 'effect' with non-Sendable type '(texture: (any MTLTexture)?, retained: [AnyObject])' in a '@Sendable' closure [#SendableClosureCaptures]
+/Users/guo.xu/Documents/code/games/xbxrc/iosapp/XBXRC/Platform/Streaming/StreamingRenderWorker.swift:1126:84: warning: capture of 'effect' with non-Sendable type '(texture: (any MTLTexture)?, retained: [AnyObject])' in a '@Sendable' closure [#SendableClosureCaptures]
+/Users/guo.xu/Documents/code/games/xbxrc/iosapp/XBXRC/Platform/Streaming/StreamingFrameInterpolator.swift:612:46: warning: capture 'self' was never used [#NoUsage]
+2026-12-10 12:36:56.458 appintentsmetadataprocessor[45270:3117997] warning: Metadata extraction skipped, no AppIntents.framework dependency found
+2026-12-10 12:36:57.643 appintentsmetadataprocessor[45275:3118039] warning: Metadata extraction skipped, no AppIntents.framework dependency found
+** TEST BUILD SUCCEEDED **

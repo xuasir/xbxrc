@@ -112,7 +112,7 @@ struct StreamingDiagnosticsModel {
     let diagnostics: StreamingSessionDiagnostics
     let state: StreamingFeatureState
     let picture: MobilePicturePreferences
-    var nowMilliseconds = ProcessInfo.processInfo.systemUptime * 1_000
+    var nowMilliseconds = StreamingFrameFeedbackClock.nowMilliseconds
 
     var observation: String {
         guard diagnostics.peerStats != nil, diagnostics.metrics.sampledAtMilliseconds > 0 else {
@@ -128,7 +128,41 @@ struct StreamingDiagnosticsModel {
     var resolution: String {
         fresh ? dimensions(configuration?.sourceWidth, configuration?.sourceHeight) : "--"
     }
-    var presentFps: String { fresh ? decimal(diagnostics.metrics.presentedFps, digits: 0) : "--" }
+    var showsFrameGeneration: Bool { picture.frameInterpolation }
+    private var playout: StreamingPlayoutWindow? {
+        guard let display = diagnostics.displayHealth, display.presentationActive,
+            display.surfaceReady,
+            display.presentationTimestampSource == "drawablePresented",
+            let window = display.playoutWindow,
+            window.end.renderEpoch == display.renderEpoch,
+            window.end.surface == display.surfaceRevision,
+            window.end.playoutEpoch == display.videoPipeline.playoutEpoch,
+            window.isFresh(at: nowMilliseconds)
+        else { return nil }
+        return window
+    }
+    var presentFps: String {
+        if showsFrameGeneration,
+            diagnostics.displayHealth?.presentationTimestampSource == "drawablePresented"
+        {
+            return decimal(playout?.originalFPS, digits: 0)
+        }
+        return fresh ? decimal(diagnostics.metrics.presentedFps, digits: 0) : "--"
+    }
+    var outputFps: String { decimal(playout?.outputFPS, digits: 0) }
+    private var localVideoLatency: StreamingLocalVideoLatency? {
+        guard let window = diagnostics.peerStats?.localVideoLatency,
+            (0...3_000).contains(nowMilliseconds - window.endMs),
+            let display = diagnostics.displayHealth, display.presentationActive, display.surfaceReady,
+            display.presentationTimestampSource == "drawablePresented",
+            display.renderEpoch == window.renderEpoch, display.surfaceRevision == window.surfaceRevision
+        else { return nil }
+        return window
+    }
+    var localLatency: String {
+        guard let window = localVideoLatency else { return "--" }
+        return "≈\(decimal(window.estimatedMeanMs, digits: 0)) ms"
+    }
     var videoBitrate: String { fresh ? bitrate(diagnostics.peerStats?.receiveBitrateBps) : "--" }
     var rtt: String {
         fresh ? duration(diagnostics.peerStats?.roundTripTimeSeconds.map { $0 * 1_000 }) : "--"
@@ -201,83 +235,118 @@ struct StreamingDiagnosticsModel {
                 ),
             ]
         case .display:
-            result = [
-                row(
-                    "receivedFps", "接收帧 / 秒",
-                    fresh ? decimal(diagnostics.metrics.receivedFps) : "--"),
-                row(
-                    "decodedFps", "解码帧 / 秒", fresh ? decimal(diagnostics.metrics.decodedFps) : "--"),
-                row(
-                    "rendererSubmitFps", "渲染提交 / 秒",
-                    fresh ? decimal(diagnostics.metrics.submittedFps) : "--"),
-                row(
-                    "videoAdvancementFps", "视频推进 / 秒",
-                    fresh ? decimal(diagnostics.metrics.presentedFps) : "--"),
-                row("sourceSize", "实际源尺寸", resolution),
-                row(
-                    "decodeTime", "单帧解码耗时",
-                    fresh ? duration(stats?.videoTiming.decodeMilliseconds) : "--"),
-                row(
-                    "outputSize", "实际输出尺寸",
-                    fresh
-                        ? dimensions(configuration?.outputWidth, configuration?.outputHeight) : "--"
-                ),
-                row("submitAge", "最新提交距今", age(display?.lastSubmitAtMilliseconds)),
-                row("renderPipelineType", "渲染管线", configuration == nil ? "--" : "Metal"),
-                row("srSetting", "超分（设置）", picture.superResolution ? "开启" : "关闭"),
-                row(
-                    "srRuntime", "超分（运行态）",
-                    configuration.map { $0.superResolutionActive ? "MetalFX" : "标准缩放" } ?? "--"),
-                row(
-                    "enhancementSize", "增强处理尺寸",
-                    fresh ? dimensions(configuration?.enhancementOutputWidth, configuration?.enhancementOutputHeight) : "--"),
-                row("renderProcessing", "锐化后处理", renderLabel),
-                row(
-                    "submitPresent", "提交 / 呈现",
-                    "\(integer(display?.submitCount)) / \(integer(display?.presentCount))"),
-                row(
-                    "submitPresentP50", "提交到呈现 P50",
-                    duration(display?.submitToPresentP50Milliseconds)),
-                row(
-                    "submitPresentTail", "提交到呈现 P95 / P99",
-                    "\(duration(display?.submitToPresentP95Milliseconds)) / \(duration(display?.submitToPresentP99Milliseconds))"
-                ),
-                row(
-                    "frameCauses", "累计覆盖 / 呈现丢弃",
-                    "\(integer(display?.mailboxOverwriteCount)) / \(integer(display.map { $0.dropCountByReason.values.reduce(0, +) }))"
-                ),
-                row("presentDelta", "呈现帧增量", integer(display?.displayedFrameDelta)),
-            ] + (picture.frameInterpolation
-                ? [
-                    row("frameGenerationEngine", "帧生成引擎", "纯 Metal 光流"),
+            result =
+                [
                     row(
-                        "frameGenerationMode", "插帧模式",
-                        display?.frameInterpolation?.activeMode?.title ?? "--"),
+                        "receivedFps", "接收帧 / 秒",
+                        fresh ? decimal(diagnostics.metrics.receivedFps) : "--"),
                     row(
-                        "frameGenerationWorkSize", "中间帧分辨率",
-                        dimensions(
-                            display?.frameInterpolation?.lastPreparation?.workWidth,
-                            display?.frameInterpolation?.lastPreparation?.workHeight)),
+                        "decodedFps", "解码帧 / 秒",
+                        fresh ? decimal(diagnostics.metrics.decodedFps) : "--"),
                     row(
-                        "frameGenerationPreparation", "帧生成准备",
-                        display?.frameInterpolation?.lastPreparation?.stage.rawValue ?? "--"),
+                        "rendererSubmitFps", "渲染提交 / 秒",
+                        fresh ? decimal(diagnostics.metrics.submittedFps) : "--"),
                     row(
-                        "frameGenerationError", "生帧错误",
-                        display?.frameInterpolation?.lastProcessingErrorCode.map {
-                            "\(display?.frameInterpolation?.lastProcessingErrorDomain ?? "--") / \($0)"
-                        } ?? "--"),
-                    row("generatedFrames", "合成帧呈现", integer(display?.generatedDrawablePresentCount)),
+                        "videoAdvancementFps", "视频推进 / 秒",
+                        fresh ? decimal(diagnostics.metrics.presentedFps) : "--"),
+                    row("sourceSize", "实际源尺寸", resolution),
+                    row("localVideoLatency", "帧延迟（本地估算）", localLatency),
+                    row("localVideoBuffer", "视频接收缓冲", duration(localVideoLatency?.jitterBufferMeanMs)),
+                    row("decodeToPresent", "原帧解码提交到上屏（均值）", duration(localVideoLatency?.decodeToPresentMeanMs)),
+                    row("localLatencySamples", "帧延迟原帧样本", integer(localVideoLatency?.originalSampleCount)),
                     row(
-                        "frameGenerationProcessing", "生帧总 GPU P95 / P99",
-                        "\(duration(display?.frameInterpolation?.timings[.totalGPU]?.p95Ms)) / \(duration(display?.frameInterpolation?.timings[.totalGPU]?.p99Ms))"),
+                        "decodeTime", "单帧解码耗时",
+                        fresh ? duration(stats?.videoTiming.decodeMilliseconds) : "--"),
                     row(
-                        "frameGenerationStages", "金字塔 / 光流 / Warp P95",
-                        "\(duration(display?.frameInterpolation?.timings[.pyramidGPU]?.p95Ms)) / \(duration(display?.frameInterpolation?.timings[.opticalFlowGPU]?.p95Ms)) / \(duration(display?.frameInterpolation?.timings[.warpGPU]?.p95Ms))"),
+                        "outputSize", "实际输出尺寸",
+                        fresh
+                            ? dimensions(configuration?.outputWidth, configuration?.outputHeight)
+                            : "--"
+                    ),
+                    row("submitAge", "最新提交距今", age(display?.lastSubmitAtMilliseconds)),
+                    row("renderPipelineType", "渲染管线", configuration == nil ? "--" : "Metal"),
+                    row("srSetting", "超分（设置）", picture.superResolution ? "开启" : "关闭"),
                     row(
-                        "frameGenerationSceneCuts", "切镜跳过",
-                        integer(display?.frameInterpolation?.discarded[.sceneCut])),
+                        "srRuntime", "超分（运行态）",
+                        configuration.map { $0.superResolutionActive ? "MetalFX" : "标准缩放" } ?? "--"),
+                    row(
+                        "enhancementSize", "增强处理尺寸",
+                        fresh
+                            ? dimensions(
+                                configuration?.enhancementOutputWidth,
+                                configuration?.enhancementOutputHeight)
+                            : "--"),
+                    row("renderProcessing", "锐化后处理", renderLabel),
+                    row(
+                        "submitPresent", "提交 / 呈现",
+                        "\(integer(display?.submitCount)) / \(integer(display?.presentCount))"),
+                    row(
+                        "submitPresentP50", "提交到呈现 P50",
+                        duration(display?.submitToPresentP50Milliseconds)),
+                    row(
+                        "submitPresentTail", "提交到呈现 P95 / P99",
+                        "\(duration(display?.submitToPresentP95Milliseconds)) / \(duration(display?.submitToPresentP99Milliseconds))"
+                    ),
+                    row(
+                        "frameCauses", "累计覆盖 / 呈现丢弃",
+                        "\(integer(display?.mailboxOverwriteCount)) / \(integer(display.map { $0.dropCountByReason.values.reduce(0, +) }))"
+                    ),
+                    row("presentDelta", "呈现帧增量", integer(display?.displayedFrameDelta)),
+                    row(
+                        "actualRefresh", "实际刷新率",
+                        display.map { "\($0.videoPipeline.actualRefreshHz) Hz" } ?? "--"),
+                    row("enhancementPolicy", "增强调度", picture.enhancementLatencyPolicy.title),
+                    row("enhancementRuntime", "增强状态", display?.videoPipeline.stateTitle ?? "--"),
+                    row(
+                        "enhancementQuality", "增强降级档位",
+                        display.map { String($0.videoPipeline.qualityLevel) } ?? "--"),
+                    row(
+                        "clientVideoAge", "客户端视频年龄 / 上限",
+                        "\(duration(display?.videoPipeline.clientAgeMs)) / \(duration(display?.videoPipeline.clientAgeCapMs))"
+                    ),
                 ]
-                : [])
+                + (picture.frameInterpolation
+                    ? [
+                        row("outputFPS", "Gen FPS", outputFps),
+                        row(
+                            "frameLatency", "渲染交付到上屏 P50 / P95 / P99",
+                            [playout?.p50Ms, playout?.p95Ms, playout?.p99Ms].map(duration).joined(
+                                separator: " / ")),
+                        row("frameLatencySamples", "渲染交付到上屏样本", integer(playout?.sampleCount)),
+                        row("enhancementHold", "固定前瞻", duration(playout?.lookaheadMs)),
+                        row("frameGenerationEngine", "帧生成引擎", "纯 Metal 光流"),
+                        row(
+                            "frameGenerationMode", "插帧模式",
+                            display?.frameInterpolation?.activeMode?.title ?? "--"),
+                        row(
+                            "frameGenerationWorkSize", "中间帧分辨率",
+                            dimensions(
+                                display?.frameInterpolation?.lastPreparation?.workWidth,
+                                display?.frameInterpolation?.lastPreparation?.workHeight)),
+                        row(
+                            "frameGenerationPreparation", "帧生成准备",
+                            display?.frameInterpolation?.lastPreparation?.stage.rawValue ?? "--"),
+                        row(
+                            "frameGenerationError", "生帧错误",
+                            display?.frameInterpolation?.lastProcessingErrorCode.map {
+                                "\(display?.frameInterpolation?.lastProcessingErrorDomain ?? "--") / \($0)"
+                            } ?? "--"),
+                        row(
+                            "generatedFrames", "合成帧呈现",
+                            integer(display?.generatedDrawablePresentCount)),
+                        row(
+                            "frameGenerationProcessing", "生帧总 GPU P95 / P99",
+                            "\(duration(display?.frameInterpolation?.timings[.totalGPU]?.p95Ms)) / \(duration(display?.frameInterpolation?.timings[.totalGPU]?.p99Ms))"
+                        ),
+                        row(
+                            "frameGenerationStages", "金字塔 / 光流 / Warp P95",
+                            "\(duration(display?.frameInterpolation?.timings[.pyramidGPU]?.p95Ms)) / \(duration(display?.frameInterpolation?.timings[.opticalFlowGPU]?.p95Ms)) / \(duration(display?.frameInterpolation?.timings[.warpGPU]?.p95Ms))"
+                        ),
+                        row(
+                            "frameGenerationSceneCuts", "切镜跳过",
+                            integer(display?.frameInterpolation?.discarded[.sceneCut])),
+                    ]
+                    : [])
         case .recovery:
             result = [
                 row("presentationMilestone", "呈现阶段", state.traceCode),

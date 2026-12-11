@@ -1,0 +1,18 @@
+{
+  "temporaryRoot": "/private/tmp/xbxrc-ios-audio-catchup-g9o4o2g2",
+  "paths": [
+    "/private/tmp/xbxrc-ios-audio-catchup-g9o4o2g2"
+  ],
+  "retainedEvidence": "/Users/guo.xu/Documents/code/games/xbxrc/dev-docs/validation/2026-12-10-ios-audio-fast-catchup-observation",
+  "hostTests": 5,
+  "testMethods": [
+    "testAudioPlayoutWeightsCompleteWindowAndKeepsPacketRecoverySigned",
+    "testAudioPlayoutWeightsStreamsAndResetsReplacementGapAndRollback",
+    "testAudioPlayoutMissingSilentAndOverflowCountersStayUnknown",
+    "testSDKPlayoutClocksPreserveNTPMillisecondsAndSignedEstimate",
+    "testSDKPlayoutClocksMissingInvalidAndMultipleStreamsStayExplicit"
+  ],
+  "productionSourceVerbatim": true,
+  "traceValueSourceVerbatim": true,
+  "sourceSha256": "1bf96d2b06f14f64cfbf683d87fd179c32ed02ef6f4d11294d51001cf3f024a5"
+}

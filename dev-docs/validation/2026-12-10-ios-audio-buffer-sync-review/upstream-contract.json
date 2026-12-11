@@ -1,0 +1,1815 @@
+{
+  "commit": "cec4daea7ed5da94fc38d790bd12694c86865447",
+  "version": "137.7151.04",
+  "sources": [
+    {
+      "path": "sdk/objc/api/peerconnection/RTCConfiguration.mm",
+      "url": "https://webrtc.googlesource.com/src/+/cec4daea7ed5da94fc38d790bd12694c86865447/sdk/objc/api/peerconnection/RTCConfiguration.mm?format=TEXT",
+      "sha256": "f439c1db87b9626b62ab919fd9550c6eae39289948581edb8b151527bf897051",
+      "lineCount": 566,
+      "excerpts": [
+        {
+          "line": 35,
+          "text": "@synthesize disableIPV6OnWiFi = _disableIPV6OnWiFi;"
+        },
+        {
+          "line": 36,
+          "text": "@synthesize maxIPv6Networks = _maxIPv6Networks;"
+        },
+        {
+          "line": 37,
+          "text": "@synthesize disableLinkLocalNetworks = _disableLinkLocalNetworks;"
+        },
+        {
+          "line": 38,
+          "text": "@synthesize audioJitterBufferMaxPackets = _audioJitterBufferMaxPackets;"
+        },
+        {
+          "line": 39,
+          "text": "@synthesize audioJitterBufferFastAccelerate = _audioJitterBufferFastAccelerate;"
+        },
+        {
+          "line": 40,
+          "text": "@synthesize iceConnectionReceivingTimeout = _iceConnectionReceivingTimeout;"
+        },
+        {
+          "line": 41,
+          "text": "@synthesize iceBackupCandidatePairPingInterval ="
+        },
+        {
+          "line": 42,
+          "text": "    _iceBackupCandidatePairPingInterval;"
+        },
+        {
+          "line": 43,
+          "text": "@synthesize keyType = _keyType;"
+        },
+        {
+          "line": 44,
+          "text": "@synthesize iceCandidatePoolSize = _iceCandidatePoolSize;"
+        },
+        {
+          "line": 45,
+          "text": "@synthesize shouldPruneTurnPorts = _shouldPruneTurnPorts;"
+        },
+        {
+          "line": 110,
+          "text": "    _disableIPV6OnWiFi = config.disable_ipv6_on_wifi;"
+        },
+        {
+          "line": 111,
+          "text": "    _maxIPv6Networks = config.max_ipv6_networks;"
+        },
+        {
+          "line": 112,
+          "text": "    _disableLinkLocalNetworks = config.disable_link_local_networks;"
+        },
+        {
+          "line": 113,
+          "text": "    _audioJitterBufferMaxPackets = config.audio_jitter_buffer_max_packets;"
+        },
+        {
+          "line": 114,
+          "text": "    _audioJitterBufferFastAccelerate ="
+        },
+        {
+          "line": 115,
+          "text": "        config.audio_jitter_buffer_fast_accelerate;"
+        },
+        {
+          "line": 116,
+          "text": "    _iceConnectionReceivingTimeout = config.ice_connection_receiving_timeout;"
+        },
+        {
+          "line": 117,
+          "text": "    _iceBackupCandidatePairPingInterval ="
+        },
+        {
+          "line": 118,
+          "text": "        config.ice_backup_candidate_pair_ping_interval;"
+        },
+        {
+          "line": 119,
+          "text": "    _keyType = RTCEncryptionKeyTypeECDSA;"
+        },
+        {
+          "line": 120,
+          "text": "    _iceCandidatePoolSize = config.ice_candidate_pool_size;"
+        },
+        {
+          "line": 121,
+          "text": "    _shouldPruneTurnPorts = config.prune_turn_ports;"
+        },
+        {
+          "line": 189,
+          "text": "          [[self class]"
+        },
+        {
+          "line": 190,
+          "text": "              stringForContinualGatheringPolicy:_continualGatheringPolicy],"
+        },
+        {
+          "line": 191,
+          "text": "          [[self class] stringForSdpSemantics:_sdpSemantics],"
+        },
+        {
+          "line": 192,
+          "text": "          _audioJitterBufferMaxPackets,"
+        },
+        {
+          "line": 193,
+          "text": "          _audioJitterBufferFastAccelerate,"
+        },
+        {
+          "line": 194,
+          "text": "          _iceConnectionReceivingTimeout,"
+        },
+        {
+          "line": 195,
+          "text": "          _iceBackupCandidatePairPingInterval,"
+        },
+        {
+          "line": 196,
+          "text": "          _iceCandidatePoolSize,"
+        },
+        {
+          "line": 197,
+          "text": "          _shouldPruneTurnPorts,"
+        },
+        {
+          "line": 198,
+          "text": "          _shouldPresumeWritableWhenFullyRelayed,"
+        },
+        {
+          "line": 199,
+          "text": "          _shouldSurfaceIceCandidatesOnIceTransportTypeChanged,"
+        },
+        {
+          "line": 233,
+          "text": "  nativeConfig->disable_ipv6_on_wifi = _disableIPV6OnWiFi;"
+        },
+        {
+          "line": 234,
+          "text": "  nativeConfig->max_ipv6_networks = _maxIPv6Networks;"
+        },
+        {
+          "line": 235,
+          "text": "  nativeConfig->disable_link_local_networks = _disableLinkLocalNetworks;"
+        },
+        {
+          "line": 236,
+          "text": "  nativeConfig->audio_jitter_buffer_max_packets = _audioJitterBufferMaxPackets;"
+        },
+        {
+          "line": 237,
+          "text": "  nativeConfig->audio_jitter_buffer_fast_accelerate ="
+        },
+        {
+          "line": 238,
+          "text": "      _audioJitterBufferFastAccelerate ? true : false;"
+        },
+        {
+          "line": 239,
+          "text": "  nativeConfig->ice_connection_receiving_timeout ="
+        },
+        {
+          "line": 240,
+          "text": "      _iceConnectionReceivingTimeout;"
+        },
+        {
+          "line": 241,
+          "text": "  nativeConfig->ice_backup_candidate_pair_ping_interval ="
+        },
+        {
+          "line": 242,
+          "text": "      _iceBackupCandidatePairPingInterval;"
+        },
+        {
+          "line": 243,
+          "text": "  webrtc::KeyType keyType ="
+        },
+        {
+          "line": 244,
+          "text": "      [[self class] nativeEncryptionKeyTypeForKeyType:_keyType];"
+        }
+      ]
+    },
+    {
+      "path": "modules/audio_coding/neteq/neteq_impl.cc",
+      "url": "https://webrtc.googlesource.com/src/+/cec4daea7ed5da94fc38d790bd12694c86865447/modules/audio_coding/neteq/neteq_impl.cc?format=TEXT",
+      "sha256": "6b0003f639217ef86ad65965f39d23a59cd54f499357c5fb53e8297f6526ce94",
+      "lineCount": 2093,
+      "excerpts": [
+        {
+          "line": 267,
+          "text": "  decoder_database_->RemoveAll();"
+        },
+        {
+          "line": 268,
+          "text": "}"
+        },
+        {
+          "line": 269,
+          "text": ""
+        },
+        {
+          "line": 270,
+          "text": "bool NetEqImpl::SetMinimumDelay(int delay_ms) {"
+        },
+        {
+          "line": 271,
+          "text": "  MutexLock lock(&mutex_);"
+        },
+        {
+          "line": 272,
+          "text": "  if (delay_ms >= 0 && delay_ms <= 10000) {"
+        },
+        {
+          "line": 273,
+          "text": "    RTC_DCHECK(controller_.get());"
+        },
+        {
+          "line": 274,
+          "text": "    return controller_->SetMinimumDelay(delay_ms);"
+        },
+        {
+          "line": 275,
+          "text": "  }"
+        },
+        {
+          "line": 276,
+          "text": "  return false;"
+        },
+        {
+          "line": 277,
+          "text": "}"
+        },
+        {
+          "line": 278,
+          "text": ""
+        },
+        {
+          "line": 279,
+          "text": "bool NetEqImpl::SetMaximumDelay(int delay_ms) {"
+        },
+        {
+          "line": 280,
+          "text": "  MutexLock lock(&mutex_);"
+        },
+        {
+          "line": 821,
+          "text": "      break;"
+        },
+        {
+          "line": 822,
+          "text": "    }"
+        },
+        {
+          "line": 823,
+          "text": "    case Operation::kAccelerate:"
+        },
+        {
+          "line": 824,
+          "text": "    case Operation::kFastAccelerate: {"
+        },
+        {
+          "line": 825,
+          "text": "      const bool fast_accelerate ="
+        },
+        {
+          "line": 826,
+          "text": "          enable_fast_accelerate_ && (operation == Operation::kFastAccelerate);"
+        },
+        {
+          "line": 827,
+          "text": "      return_value = DoAccelerate(decoded_buffer_.get(), length, speech_type,"
+        },
+        {
+          "line": 828,
+          "text": "                                  play_dtmf, fast_accelerate);"
+        },
+        {
+          "line": 829,
+          "text": "      break;"
+        },
+        {
+          "line": 830,
+          "text": "    }"
+        },
+        {
+          "line": 831,
+          "text": "    case Operation::kPreemptiveExpand: {"
+        },
+        {
+          "line": 832,
+          "text": "      return_value = DoPreemptiveExpand(decoded_buffer_.get(), length,"
+        },
+        {
+          "line": 1082,
+          "text": "  if (packet && packet->frame && packet->frame->IsDtxPacket() &&"
+        },
+        {
+          "line": 1083,
+          "text": "      (*operation == Operation::kMerge ||"
+        },
+        {
+          "line": 1084,
+          "text": "       *operation == Operation::kAccelerate ||"
+        },
+        {
+          "line": 1085,
+          "text": "       *operation == Operation::kFastAccelerate ||"
+        },
+        {
+          "line": 1086,
+          "text": "       *operation == Operation::kPreemptiveExpand)) {"
+        },
+        {
+          "line": 1087,
+          "text": "    *operation = Operation::kNormal;"
+        },
+        {
+          "line": 1088,
+          "text": "  }"
+        },
+        {
+          "line": 1089,
+          "text": ""
+        },
+        {
+          "line": 1090,
+          "text": "  if (action_override) {"
+        },
+        {
+          "line": 1091,
+          "text": "    // Use the provided action instead of the decision NetEq decided on."
+        },
+        {
+          "line": 1096,
+          "text": "  // preemptive expand."
+        },
+        {
+          "line": 1097,
+          "text": "  if (samples_left >= dchecked_cast<int>(output_size_samples_) &&"
+        },
+        {
+          "line": 1098,
+          "text": "      *operation != Operation::kMerge && *operation != Operation::kAccelerate &&"
+        },
+        {
+          "line": 1099,
+          "text": "      *operation != Operation::kFastAccelerate &&"
+        },
+        {
+          "line": 1100,
+          "text": "      *operation != Operation::kPreemptiveExpand) {"
+        },
+        {
+          "line": 1101,
+          "text": "    *operation = Operation::kNormal;"
+        },
+        {
+          "line": 1102,
+          "text": "    return 0;"
+        },
+        {
+          "line": 1103,
+          "text": "  }"
+        },
+        {
+          "line": 1104,
+          "text": ""
+        },
+        {
+          "line": 1105,
+          "text": "  controller_->ExpandDecision(*operation);"
+        },
+        {
+          "line": 1173,
+          "text": "      return 0;"
+        },
+        {
+          "line": 1174,
+          "text": "    }"
+        },
+        {
+          "line": 1175,
+          "text": "    case Operation::kAccelerate:"
+        },
+        {
+          "line": 1176,
+          "text": "    case Operation::kFastAccelerate: {"
+        },
+        {
+          "line": 1177,
+          "text": "      // In order to do an accelerate we need at least 30 ms of audio data."
+        },
+        {
+          "line": 1178,
+          "text": "      if (samples_left >= static_cast<int>(samples_30_ms)) {"
+        },
+        {
+          "line": 1179,
+          "text": "        // Already have enough data, so we do not need to extract any more."
+        },
+        {
+          "line": 1180,
+          "text": "        controller_->set_sample_memory(samples_left);"
+        },
+        {
+          "line": 1181,
+          "text": "        controller_->set_prev_time_scale(true);"
+        },
+        {
+          "line": 1182,
+          "text": "        return 0;"
+        },
+        {
+          "line": 1243,
+          "text": "  }"
+        },
+        {
+          "line": 1244,
+          "text": ""
+        },
+        {
+          "line": 1245,
+          "text": "  if (*operation == Operation::kAccelerate ||"
+        },
+        {
+          "line": 1246,
+          "text": "      *operation == Operation::kFastAccelerate ||"
+        },
+        {
+          "line": 1247,
+          "text": "      *operation == Operation::kPreemptiveExpand) {"
+        },
+        {
+          "line": 1248,
+          "text": "    controller_->set_sample_memory(samples_left + extracted_samples);"
+        },
+        {
+          "line": 1249,
+          "text": "    controller_->set_prev_time_scale(true);"
+        },
+        {
+          "line": 1250,
+          "text": "  }"
+        },
+        {
+          "line": 1251,
+          "text": ""
+        },
+        {
+          "line": 1252,
+          "text": "  if (*operation == Operation::kAccelerate ||"
+        },
+        {
+          "line": 1253,
+          "text": "      *operation == Operation::kFastAccelerate) {"
+        },
+        {
+          "line": 1254,
+          "text": "    // Check that we have enough data (30ms) to do accelerate."
+        },
+        {
+          "line": 1255,
+          "text": "    if (extracted_samples + samples_left < static_cast<int>(samples_30_ms)) {"
+        },
+        {
+          "line": 1256,
+          "text": "      // TODO(hlundin): Write test for this."
+        },
+        {
+          "line": 1257,
+          "text": "      // Not enough, do normal operation instead."
+        },
+        {
+          "line": 1258,
+          "text": "      *operation = Operation::kNormal;"
+        },
+        {
+          "line": 1259,
+          "text": "    }"
+        },
+        {
+          "line": 1420,
+          "text": "    RTC_DCHECK_GE(decoded_buffer_length_, kMaxFrameSize * decoder->Channels());"
+        },
+        {
+          "line": 1421,
+          "text": "    RTC_DCHECK(operation == Operation::kNormal ||"
+        },
+        {
+          "line": 1422,
+          "text": "               operation == Operation::kAccelerate ||"
+        },
+        {
+          "line": 1423,
+          "text": "               operation == Operation::kFastAccelerate ||"
+        },
+        {
+          "line": 1424,
+          "text": "               operation == Operation::kMerge ||"
+        },
+        {
+          "line": 1425,
+          "text": "               operation == Operation::kPreemptiveExpand);"
+        },
+        {
+          "line": 1426,
+          "text": ""
+        },
+        {
+          "line": 1427,
+          "text": "    auto opt_result = packet_list->front().frame->Decode("
+        },
+        {
+          "line": 1428,
+          "text": "        ArrayView<int16_t>(&decoded_buffer_[*decoded_length],"
+        },
+        {
+          "line": 1429,
+          "text": "                           decoded_buffer_length_ - *decoded_length));"
+        }
+      ]
+    },
+    {
+      "path": "modules/audio_coding/neteq/decision_logic.cc",
+      "url": "https://webrtc.googlesource.com/src/+/cec4daea7ed5da94fc38d790bd12694c86865447/modules/audio_coding/neteq/decision_logic.cc?format=TEXT",
+      "sha256": "802b19101d5a21743c727d61a521e04a0192df3e0dc52bc98950821f315c8851",
+      "lineCount": 375,
+      "excerpts": [
+        {
+          "line": 88,
+          "text": "      tick_timer_(config.tick_timer),"
+        },
+        {
+          "line": 89,
+          "text": "      disallow_time_stretching_(!config.allow_time_stretching),"
+        },
+        {
+          "line": 90,
+          "text": "      timescale_countdown_("
+        },
+        {
+          "line": 91,
+          "text": "          tick_timer_->GetNewCountdown(kMinTimescaleInterval + 1)) {}"
+        },
+        {
+          "line": 92,
+          "text": ""
+        },
+        {
+          "line": 93,
+          "text": "DecisionLogic::~DecisionLogic() = default;"
+        },
+        {
+          "line": 94,
+          "text": ""
+        },
+        {
+          "line": 95,
+          "text": "void DecisionLogic::SoftReset() {"
+        },
+        {
+          "line": 96,
+          "text": "  packet_length_samples_ = 0;"
+        },
+        {
+          "line": 97,
+          "text": "  sample_memory_ = 0;"
+        },
+        {
+          "line": 98,
+          "text": "  prev_time_scale_ = false;"
+        },
+        {
+          "line": 99,
+          "text": "  timescale_countdown_ ="
+        },
+        {
+          "line": 100,
+          "text": "      tick_timer_->GetNewCountdown(kMinTimescaleInterval + 1);"
+        },
+        {
+          "line": 101,
+          "text": "  time_stretched_cn_samples_ = 0;"
+        },
+        {
+          "line": 102,
+          "text": "  delay_manager_->Reset();"
+        },
+        {
+          "line": 103,
+          "text": "  buffer_level_filter_->Reset();"
+        },
+        {
+          "line": 104,
+          "text": "  packet_arrival_history_->Reset();"
+        },
+        {
+          "line": 105,
+          "text": "}"
+        },
+        {
+          "line": 106,
+          "text": ""
+        },
+        {
+          "line": 107,
+          "text": "void DecisionLogic::SetSampleRate(int fs_hz, size_t output_size_samples) {"
+        },
+        {
+          "line": 117,
+          "text": "                                            bool* /* reset_decoder */) {"
+        },
+        {
+          "line": 118,
+          "text": "  prev_time_scale_ = prev_time_scale_ && IsTimestretch(status.last_mode);"
+        },
+        {
+          "line": 119,
+          "text": "  if (prev_time_scale_) {"
+        },
+        {
+          "line": 120,
+          "text": "    timescale_countdown_ = tick_timer_->GetNewCountdown(kMinTimescaleInterval);"
+        },
+        {
+          "line": 121,
+          "text": "  }"
+        },
+        {
+          "line": 122,
+          "text": "  if (!IsCng(status.last_mode) && !IsExpand(status.last_mode)) {"
+        },
+        {
+          "line": 123,
+          "text": "    FilterBufferLevel(status.packet_buffer_info.span_samples);"
+        },
+        {
+          "line": 124,
+          "text": "  }"
+        },
+        {
+          "line": 125,
+          "text": ""
+        },
+        {
+          "line": 126,
+          "text": "  // Guard for errors, to avoid getting stuck in error mode."
+        },
+        {
+          "line": 127,
+          "text": "  if (status.last_mode == NetEq::Mode::kError) {"
+        },
+        {
+          "line": 162,
+          "text": "  return NetEq::Operation::kUndefined;"
+        },
+        {
+          "line": 163,
+          "text": "}"
+        },
+        {
+          "line": 164,
+          "text": ""
+        },
+        {
+          "line": 165,
+          "text": "int DecisionLogic::TargetLevelMs() const {"
+        },
+        {
+          "line": 166,
+          "text": "  return delay_constraints_.Clamp(UnlimitedTargetLevelMs());"
+        },
+        {
+          "line": 167,
+          "text": "}"
+        },
+        {
+          "line": 168,
+          "text": ""
+        },
+        {
+          "line": 169,
+          "text": "int DecisionLogic::UnlimitedTargetLevelMs() const {"
+        },
+        {
+          "line": 170,
+          "text": "  return delay_manager_->TargetDelayMs();"
+        },
+        {
+          "line": 171,
+          "text": "}"
+        },
+        {
+          "line": 172,
+          "text": ""
+        },
+        {
+          "line": 173,
+          "text": "int DecisionLogic::GetFilteredBufferLevel() const {"
+        },
+        {
+          "line": 174,
+          "text": "  return buffer_level_filter_->filtered_current_level();"
+        },
+        {
+          "line": 175,
+          "text": "}"
+        },
+        {
+          "line": 176,
+          "text": ""
+        },
+        {
+          "line": 202,
+          "text": "}"
+        },
+        {
+          "line": 203,
+          "text": ""
+        },
+        {
+          "line": 204,
+          "text": "void DecisionLogic::FilterBufferLevel(size_t buffer_size_samples) {"
+        },
+        {
+          "line": 205,
+          "text": "  buffer_level_filter_->SetTargetBufferLevel(TargetLevelMs());"
+        },
+        {
+          "line": 206,
+          "text": ""
+        },
+        {
+          "line": 207,
+          "text": "  int time_stretched_samples = time_stretched_cn_samples_;"
+        },
+        {
+          "line": 208,
+          "text": "  if (prev_time_scale_) {"
+        },
+        {
+          "line": 209,
+          "text": "    time_stretched_samples += sample_memory_;"
+        },
+        {
+          "line": 210,
+          "text": "  }"
+        },
+        {
+          "line": 211,
+          "text": ""
+        },
+        {
+          "line": 212,
+          "text": "  if (buffer_flush_) {"
+        },
+        {
+          "line": 226,
+          "text": "      static_cast<uint32_t>(status.generated_noise_samples +"
+        },
+        {
+          "line": 227,
+          "text": "                            status.target_timestamp) -"
+        },
+        {
+          "line": 228,
+          "text": "      status.next_packet->timestamp);"
+        },
+        {
+          "line": 229,
+          "text": "  int optimal_level_samp = TargetLevelMs() * sample_rate_khz_;"
+        },
+        {
+          "line": 230,
+          "text": "  const int64_t excess_waiting_time_samp ="
+        },
+        {
+          "line": 231,
+          "text": "      -static_cast<int64_t>(timestamp_diff) - optimal_level_samp;"
+        },
+        {
+          "line": 232,
+          "text": ""
+        },
+        {
+          "line": 233,
+          "text": "  if (excess_waiting_time_samp > optimal_level_samp / 2) {"
+        },
+        {
+          "line": 234,
+          "text": "    // The waiting time for this packet will be longer than 1.5"
+        },
+        {
+          "line": 235,
+          "text": "    // times the wanted buffer delay. Apply fast-forward to cut the"
+        },
+        {
+          "line": 236,
+          "text": "    // waiting time down to the optimal."
+        },
+        {
+          "line": 273,
+          "text": "  if (!disallow_time_stretching_ && status.last_mode != NetEq::Mode::kExpand &&"
+        },
+        {
+          "line": 274,
+          "text": "      !status.play_dtmf) {"
+        },
+        {
+          "line": 275,
+          "text": "    const int playout_delay_ms = GetPlayoutDelayMs(status);"
+        },
+        {
+          "line": 276,
+          "text": "    const int64_t low_limit = TargetLevelMs();"
+        },
+        {
+          "line": 277,
+          "text": "    const int64_t high_limit = low_limit +"
+        },
+        {
+          "line": 278,
+          "text": "                               packet_arrival_history_->GetMaxDelayMs() +"
+        },
+        {
+          "line": 279,
+          "text": "                               kDelayAdjustmentGranularityMs;"
+        },
+        {
+          "line": 280,
+          "text": "    if (playout_delay_ms >= high_limit * 4) {"
+        },
+        {
+          "line": 281,
+          "text": "      return NetEq::Operation::kFastAccelerate;"
+        },
+        {
+          "line": 282,
+          "text": "    }"
+        },
+        {
+          "line": 283,
+          "text": "    if (TimescaleAllowed()) {"
+        },
+        {
+          "line": 284,
+          "text": "      if (playout_delay_ms >= high_limit) {"
+        },
+        {
+          "line": 285,
+          "text": "        return NetEq::Operation::kAccelerate;"
+        },
+        {
+          "line": 286,
+          "text": "      }"
+        },
+        {
+          "line": 287,
+          "text": "      if (playout_delay_ms < low_limit) {"
+        },
+        {
+          "line": 288,
+          "text": "        return NetEq::Operation::kPreemptiveExpand;"
+        },
+        {
+          "line": 289,
+          "text": "      }"
+        },
+        {
+          "line": 290,
+          "text": "    }"
+        },
+        {
+          "line": 291,
+          "text": "  }"
+        },
+        {
+          "line": 292,
+          "text": "  return NetEq::Operation::kNormal;"
+        },
+        {
+          "line": 293,
+          "text": "}"
+        },
+        {
+          "line": 294,
+          "text": ""
+        },
+        {
+          "line": 300,
+          "text": "  const int buffer_delay_samples ="
+        },
+        {
+          "line": 301,
+          "text": "      status.packet_buffer_info.span_samples_wait_time;"
+        },
+        {
+          "line": 302,
+          "text": "  const int buffer_delay_ms = buffer_delay_samples / sample_rate_khz_;"
+        },
+        {
+          "line": 303,
+          "text": "  const int high_limit = TargetLevelMs() + kTargetLevelWindowMs / 2;"
+        },
+        {
+          "line": 304,
+          "text": "  const bool above_target_delay = buffer_delay_ms > high_limit;"
+        },
+        {
+          "line": 305,
+          "text": "  if ((PacketTooEarly(status) && !above_target_delay)) {"
+        },
+        {
+          "line": 306,
+          "text": "    return NoPacket(status);"
+        },
+        {
+          "line": 307,
+          "text": "  }"
+        },
+        {
+          "line": 308,
+          "text": "  uint32_t timestamp_leap ="
+        },
+        {
+          "line": 309,
+          "text": "      status.next_packet->timestamp - status.target_timestamp;"
+        },
+        {
+          "line": 310,
+          "text": "  if (timestamp_leap != status.generated_noise_samples) {"
+        },
+        {
+          "line": 311,
+          "text": "    // The delay was adjusted, reinitialize the buffer level filter."
+        },
+        {
+          "line": 328,
+          "text": ""
+        },
+        {
+          "line": 329,
+          "text": "bool DecisionLogic::UnderTargetLevel() const {"
+        },
+        {
+          "line": 330,
+          "text": "  return buffer_level_filter_->filtered_current_level() <"
+        },
+        {
+          "line": 331,
+          "text": "         TargetLevelMs() * sample_rate_khz_;"
+        },
+        {
+          "line": 332,
+          "text": "}"
+        },
+        {
+          "line": 333,
+          "text": ""
+        },
+        {
+          "line": 334,
+          "text": "bool DecisionLogic::PostponeDecode(NetEqController::NetEqStatus status) const {"
+        },
+        {
+          "line": 335,
+          "text": "  // Make sure we don't restart audio too soon after CNG or expand to avoid"
+        },
+        {
+          "line": 336,
+          "text": "  // running out of data right away again."
+        },
+        {
+          "line": 337,
+          "text": "  const size_t min_buffer_level_samples ="
+        },
+        {
+          "line": 338,
+          "text": "      TargetLevelMs() * sample_rate_khz_ * kPostponeDecodingLevel / 100;"
+        },
+        {
+          "line": 339,
+          "text": "  const size_t buffer_level_samples ="
+        },
+        {
+          "line": 340,
+          "text": "      status.packet_buffer_info.span_samples_wait_time;"
+        },
+        {
+          "line": 341,
+          "text": "  if (buffer_level_samples >= min_buffer_level_samples) {"
+        },
+        {
+          "line": 342,
+          "text": "    return false;"
+        },
+        {
+          "line": 343,
+          "text": "  }"
+        },
+        {
+          "line": 344,
+          "text": "  // Don't postpone decoding if there is a future DTX packet in the packet"
+        },
+        {
+          "line": 345,
+          "text": "  // buffer."
+        }
+      ]
+    },
+    {
+      "path": "api/peer_connection_interface.h",
+      "url": "https://webrtc.googlesource.com/src/+/cec4daea7ed5da94fc38d790bd12694c86865447/api/peer_connection_interface.h?format=TEXT",
+      "sha256": "d8fda940f9928b3087f205382fad4931a8a746d542af0b75dc28084d626d96f3",
+      "lineCount": 1708,
+      "excerpts": [
+        {
+          "line": 479,
+          "text": ""
+        },
+        {
+          "line": 480,
+          "text": "    // The maximum number of packets that can be stored in the NetEq audio"
+        },
+        {
+          "line": 481,
+          "text": "    // jitter buffer. Can be reduced to lower tolerated audio latency."
+        },
+        {
+          "line": 482,
+          "text": "    int audio_jitter_buffer_max_packets = kAudioJitterBufferMaxPackets;"
+        },
+        {
+          "line": 483,
+          "text": ""
+        },
+        {
+          "line": 484,
+          "text": "    // Whether to use the NetEq \"fast mode\" which will accelerate audio quicker"
+        },
+        {
+          "line": 485,
+          "text": "    // if it falls behind."
+        },
+        {
+          "line": 486,
+          "text": "    bool audio_jitter_buffer_fast_accelerate = false;"
+        },
+        {
+          "line": 487,
+          "text": ""
+        },
+        {
+          "line": 488,
+          "text": "    // The minimum delay in milliseconds for the audio jitter buffer."
+        },
+        {
+          "line": 489,
+          "text": "    int audio_jitter_buffer_min_delay_ms = 0;"
+        },
+        {
+          "line": 490,
+          "text": ""
+        },
+        {
+          "line": 491,
+          "text": "    // Timeout in milliseconds before an ICE candidate pair is considered to be"
+        },
+        {
+          "line": 492,
+          "text": "    // \"not receiving\", after which a lower priority candidate pair may be"
+        },
+        {
+          "line": 493,
+          "text": "    // selected."
+        }
+      ]
+    },
+    {
+      "path": "modules/audio_coding/neteq/accelerate.cc",
+      "url": "https://webrtc.googlesource.com/src/+/cec4daea7ed5da94fc38d790bd12694c86865447/modules/audio_coding/neteq/accelerate.cc?format=TEXT",
+      "sha256": "26671cf2719fce72cafc0ab2a81d043868769c38bc4872a2e9505c6933483c05",
+      "lineCount": 103,
+      "excerpts": [
+        {
+          "line": 17,
+          "text": ""
+        },
+        {
+          "line": 18,
+          "text": "Accelerate::ReturnCodes Accelerate::Process(const int16_t* input,"
+        },
+        {
+          "line": 19,
+          "text": "                                            size_t input_length,"
+        },
+        {
+          "line": 20,
+          "text": "                                            bool fast_accelerate,"
+        },
+        {
+          "line": 21,
+          "text": "                                            AudioMultiVector* output,"
+        },
+        {
+          "line": 22,
+          "text": "                                            size_t* length_change_samples) {"
+        },
+        {
+          "line": 23,
+          "text": "  // Input length must be (almost) 30 ms."
+        },
+        {
+          "line": 24,
+          "text": "  static const size_t k15ms = 120;  // 15 ms = 120 samples at 8 kHz sample rate."
+        },
+        {
+          "line": 25,
+          "text": "  if (num_channels_ == 0 ||"
+        },
+        {
+          "line": 26,
+          "text": "      input_length / num_channels_ < (2 * k15ms - 1) * fs_mult_) {"
+        },
+        {
+          "line": 27,
+          "text": "    // Length of input data too short to do accelerate. Simply move all data"
+        },
+        {
+          "line": 28,
+          "text": "    // from input to output."
+        },
+        {
+          "line": 29,
+          "text": "    output->PushBackInterleaved(ArrayView<const int16_t>(input, input_length));"
+        },
+        {
+          "line": 30,
+          "text": "    return kError;"
+        },
+        {
+          "line": 31,
+          "text": "  }"
+        },
+        {
+          "line": 32,
+          "text": "  return TimeStretch::Process(input, input_length, fast_accelerate, output,"
+        },
+        {
+          "line": 33,
+          "text": "                              length_change_samples);"
+        },
+        {
+          "line": 34,
+          "text": "}"
+        },
+        {
+          "line": 35,
+          "text": ""
+        },
+        {
+          "line": 36,
+          "text": "void Accelerate::SetParametersForPassiveSpeech(size_t /*len*/,"
+        },
+        {
+          "line": 37,
+          "text": "                                               int16_t* best_correlation,"
+        },
+        {
+          "line": 38,
+          "text": "                                               size_t* /*peak_index*/) const {"
+        },
+        {
+          "line": 39,
+          "text": "  // When the signal does not contain any active speech, the correlation does"
+        },
+        {
+          "line": 40,
+          "text": "  // not matter. Simply set it to zero."
+        },
+        {
+          "line": 41,
+          "text": "  *best_correlation = 0;"
+        },
+        {
+          "line": 42,
+          "text": "}"
+        },
+        {
+          "line": 43,
+          "text": ""
+        },
+        {
+          "line": 44,
+          "text": "Accelerate::ReturnCodes Accelerate::CheckCriteriaAndStretch("
+        },
+        {
+          "line": 45,
+          "text": "    const int16_t* input,"
+        },
+        {
+          "line": 46,
+          "text": "    size_t input_length,"
+        },
+        {
+          "line": 47,
+          "text": "    size_t peak_index,"
+        },
+        {
+          "line": 48,
+          "text": "    int16_t best_correlation,"
+        },
+        {
+          "line": 49,
+          "text": "    bool active_speech,"
+        },
+        {
+          "line": 50,
+          "text": "    bool fast_mode,"
+        },
+        {
+          "line": 51,
+          "text": "    AudioMultiVector* output) const {"
+        },
+        {
+          "line": 52,
+          "text": "  // Check for strong correlation or passive speech."
+        },
+        {
+          "line": 53,
+          "text": "  // Use 8192 (0.5 in Q14) in fast mode."
+        },
+        {
+          "line": 54,
+          "text": "  const int correlation_threshold = fast_mode ? 8192 : kCorrelationThreshold;"
+        },
+        {
+          "line": 60,
+          "text": "    size_t fs_mult_120 = fs_mult_ * 120;"
+        },
+        {
+          "line": 61,
+          "text": ""
+        },
+        {
+          "line": 62,
+          "text": "    if (fast_mode) {"
+        },
+        {
+          "line": 63,
+          "text": "      // Fit as many multiples of `peak_index` as possible in fs_mult_120."
+        },
+        {
+          "line": 64,
+          "text": "      // TODO(henrik.lundin) Consider finding multiple correlation peaks and"
+        },
+        {
+          "line": 65,
+          "text": "      // pick the one with the longest correlation lag in this case."
+        },
+        {
+          "line": 66,
+          "text": "      peak_index = (fs_mult_120 / peak_index) * peak_index;"
+        },
+        {
+          "line": 67,
+          "text": "    }"
+        },
+        {
+          "line": 68,
+          "text": ""
+        },
+        {
+          "line": 69,
+          "text": "    RTC_DCHECK_GE(fs_mult_120, peak_index);  // Should be handled in Process()."
+        },
+        {
+          "line": 70,
+          "text": "    // Copy first part; 0 to 15 ms."
+        },
+        {
+          "line": 71,
+          "text": "    output->PushBackInterleaved("
+        },
+        {
+          "line": 72,
+          "text": "        ArrayView<const int16_t>(input, fs_mult_120 * num_channels_));"
+        },
+        {
+          "line": 73,
+          "text": "    // Copy the `peak_index` starting at 15 ms to `temp_vector`."
+        },
+        {
+          "line": 74,
+          "text": "    AudioMultiVector temp_vector(num_channels_);"
+        },
+        {
+          "line": 75,
+          "text": "    temp_vector.PushBackInterleaved(ArrayView<const int16_t>("
+        },
+        {
+          "line": 76,
+          "text": "        &input[fs_mult_120 * num_channels_], peak_index * num_channels_));"
+        },
+        {
+          "line": 77,
+          "text": "    // Cross-fade `temp_vector` onto the end of `output`."
+        },
+        {
+          "line": 78,
+          "text": "    output->CrossFade(temp_vector, peak_index);"
+        },
+        {
+          "line": 79,
+          "text": "    // Copy the last unmodified part, 15 ms + pitch period until the end."
+        },
+        {
+          "line": 80,
+          "text": "    output->PushBackInterleaved(ArrayView<const int16_t>("
+        },
+        {
+          "line": 81,
+          "text": "        &input[(fs_mult_120 + peak_index) * num_channels_],"
+        },
+        {
+          "line": 82,
+          "text": "        input_length - (fs_mult_120 + peak_index) * num_channels_));"
+        },
+        {
+          "line": 83,
+          "text": ""
+        },
+        {
+          "line": 84,
+          "text": "    if (active_speech) {"
+        },
+        {
+          "line": 85,
+          "text": "      return kSuccess;"
+        },
+        {
+          "line": 86,
+          "text": "    } else {"
+        },
+        {
+          "line": 87,
+          "text": "      return kSuccessLowEnergy;"
+        },
+        {
+          "line": 88,
+          "text": "    }"
+        },
+        {
+          "line": 89,
+          "text": "  } else {"
+        },
+        {
+          "line": 90,
+          "text": "    // Accelerate not allowed. Simply move all data from decoded to outData."
+        },
+        {
+          "line": 91,
+          "text": "    output->PushBackInterleaved(ArrayView<const int16_t>(input, input_length));"
+        },
+        {
+          "line": 92,
+          "text": "    return kNoStretch;"
+        },
+        {
+          "line": 93,
+          "text": "  }"
+        },
+        {
+          "line": 94,
+          "text": "}"
+        },
+        {
+          "line": 95,
+          "text": ""
+        },
+        {
+          "line": 96,
+          "text": "Accelerate* AccelerateFactory::Create("
+        },
+        {
+          "line": 97,
+          "text": "    int sample_rate_hz,"
+        },
+        {
+          "line": 98,
+          "text": "    size_t num_channels,"
+        },
+        {
+          "line": 99,
+          "text": "    const BackgroundNoise& background_noise) const {"
+        }
+      ]
+    },
+    {
+      "path": "video/rtp_streams_synchronizer2.cc",
+      "url": "https://webrtc.googlesource.com/src/+/cec4daea7ed5da94fc38d790bd12694c86865447/video/rtp_streams_synchronizer2.cc?format=TEXT",
+      "sha256": "c5aa1282b12bf7a3d57d1d43f5ccdbc866744d9bc989990cc57bce1bcc19c0b4",
+      "lineCount": 220,
+      "excerpts": [
+        {
+          "line": 138,
+          "text": "                 audio_info->current_delay_ms);"
+        },
+        {
+          "line": 139,
+          "text": "  TRACE_COUNTER1(\"webrtc\", \"SyncRelativeDelay\", relative_delay_ms);"
+        },
+        {
+          "line": 140,
+          "text": ""
+        },
+        {
+          "line": 141,
+          "text": "  int target_audio_delay_ms = 0;"
+        },
+        {
+          "line": 142,
+          "text": "  int target_video_delay_ms = video_info->current_delay_ms;"
+        },
+        {
+          "line": 143,
+          "text": "  // Calculate the necessary extra audio delay and desired total video"
+        },
+        {
+          "line": 144,
+          "text": "  // delay to get the streams in sync."
+        },
+        {
+          "line": 145,
+          "text": "  if (!sync_->ComputeDelays(relative_delay_ms, audio_info->current_delay_ms,"
+        },
+        {
+          "line": 146,
+          "text": "                            &target_audio_delay_ms, &target_video_delay_ms)) {"
+        },
+        {
+          "line": 147,
+          "text": "    return;"
+        },
+        {
+          "line": 148,
+          "text": "  }"
+        },
+        {
+          "line": 149,
+          "text": ""
+        },
+        {
+          "line": 150,
+          "text": "  if (log_stats) {"
+        },
+        {
+          "line": 151,
+          "text": "    RTC_LOG(LS_INFO) << \"Sync delay stats: \" << now_ms"
+        },
+        {
+          "line": 152,
+          "text": "                     << \", {ssrc: \" << sync_->audio_stream_id() << \", \""
+        },
+        {
+          "line": 153,
+          "text": "                     << \"target_delay_ms: \" << target_audio_delay_ms"
+        },
+        {
+          "line": 154,
+          "text": "                     << \"} {ssrc: \" << sync_->video_stream_id() << \", \""
+        },
+        {
+          "line": 155,
+          "text": "                     << \"target_delay_ms: \" << target_video_delay_ms << \"} \";"
+        },
+        {
+          "line": 156,
+          "text": "  }"
+        },
+        {
+          "line": 157,
+          "text": ""
+        },
+        {
+          "line": 158,
+          "text": "  if (!syncable_audio_->SetMinimumPlayoutDelay(target_audio_delay_ms)) {"
+        },
+        {
+          "line": 159,
+          "text": "    sync_->ReduceAudioDelay();"
+        },
+        {
+          "line": 160,
+          "text": "  }"
+        },
+        {
+          "line": 161,
+          "text": "  if (!syncable_video_->SetMinimumPlayoutDelay(target_video_delay_ms)) {"
+        },
+        {
+          "line": 162,
+          "text": "    sync_->ReduceVideoDelay();"
+        },
+        {
+          "line": 163,
+          "text": "  }"
+        },
+        {
+          "line": 164,
+          "text": "}"
+        },
+        {
+          "line": 165,
+          "text": ""
+        },
+        {
+          "line": 166,
+          "text": "// TODO(https://bugs.webrtc.org/7065): Move RtpToNtpEstimator out of"
+        },
+        {
+          "line": 167,
+          "text": "// RtpStreamsSynchronizer and into respective receive stream to always populate"
+        },
+        {
+          "line": 168,
+          "text": "// the estimated playout timestamp."
+        }
+      ]
+    },
+    {
+      "path": "modules/audio_coding/neteq/statistics_calculator.cc",
+      "url": "https://webrtc.googlesource.com/src/+/cec4daea7ed5da94fc38d790bd12694c86865447/modules/audio_coding/neteq/statistics_calculator.cc?format=TEXT",
+      "sha256": "4dcf5a4fed6d5128d075c6de4b6be8a2fce65ee61b6c796998a3eaee2bf6c054",
+      "lineCount": 443,
+      "excerpts": [
+        {
+          "line": 146,
+          "text": "  expanded_noise_samples_ = 0;"
+        },
+        {
+          "line": 147,
+          "text": "  secondary_decoded_samples_ = 0;"
+        },
+        {
+          "line": 148,
+          "text": "  discarded_secondary_packets_ = 0;"
+        },
+        {
+          "line": 149,
+          "text": "  waiting_times_.clear();"
+        },
+        {
+          "line": 150,
+          "text": "}"
+        },
+        {
+          "line": 151,
+          "text": ""
+        },
+        {
+          "line": 152,
+          "text": "void StatisticsCalculator::ResetMcu() {"
+        },
+        {
+          "line": 153,
+          "text": "  timestamps_since_last_report_ = 0;"
+        },
+        {
+          "line": 154,
+          "text": "}"
+        },
+        {
+          "line": 155,
+          "text": ""
+        },
+        {
+          "line": 156,
+          "text": "void StatisticsCalculator::ExpandedVoiceSamples(size_t num_samples,"
+        },
+        {
+          "line": 309,
+          "text": "}"
+        },
+        {
+          "line": 310,
+          "text": ""
+        },
+        {
+          "line": 311,
+          "text": "void StatisticsCalculator::JitterBufferDelay(size_t num_samples,"
+        },
+        {
+          "line": 312,
+          "text": "                                             uint64_t waiting_time_ms,"
+        },
+        {
+          "line": 313,
+          "text": "                                             uint64_t target_delay_ms,"
+        },
+        {
+          "line": 314,
+          "text": "                                             uint64_t unlimited_target_delay_ms,"
+        },
+        {
+          "line": 315,
+          "text": "                                             uint64_t processing_delay_us) {"
+        },
+        {
+          "line": 316,
+          "text": "  lifetime_stats_.jitter_buffer_delay_ms += waiting_time_ms * num_samples;"
+        },
+        {
+          "line": 317,
+          "text": "  lifetime_stats_.jitter_buffer_target_delay_ms +="
+        },
+        {
+          "line": 318,
+          "text": "      target_delay_ms * num_samples;"
+        },
+        {
+          "line": 319,
+          "text": "  lifetime_stats_.jitter_buffer_minimum_delay_ms +="
+        },
+        {
+          "line": 320,
+          "text": "      unlimited_target_delay_ms * num_samples;"
+        },
+        {
+          "line": 321,
+          "text": "  lifetime_stats_.jitter_buffer_emitted_count += num_samples;"
+        },
+        {
+          "line": 322,
+          "text": "  lifetime_stats_.total_processing_delay_us +="
+        },
+        {
+          "line": 323,
+          "text": "      num_samples * processing_delay_us;"
+        },
+        {
+          "line": 324,
+          "text": "}"
+        },
+        {
+          "line": 325,
+          "text": ""
+        },
+        {
+          "line": 326,
+          "text": "void StatisticsCalculator::SecondaryDecodedSamples(int num_samples) {"
+        },
+        {
+          "line": 327,
+          "text": "  secondary_decoded_samples_ += num_samples;"
+        },
+        {
+          "line": 351,
+          "text": "  ++lifetime_stats_.delayed_packet_outage_events;"
+        },
+        {
+          "line": 352,
+          "text": "}"
+        },
+        {
+          "line": 353,
+          "text": ""
+        },
+        {
+          "line": 354,
+          "text": "void StatisticsCalculator::StoreWaitingTime(int waiting_time_ms) {"
+        },
+        {
+          "line": 355,
+          "text": "  excess_buffer_delay_.RegisterSample(waiting_time_ms);"
+        },
+        {
+          "line": 356,
+          "text": "  RTC_DCHECK_LE(waiting_times_.size(), kLenWaitingTimes);"
+        },
+        {
+          "line": 357,
+          "text": "  if (waiting_times_.size() == kLenWaitingTimes) {"
+        },
+        {
+          "line": 358,
+          "text": "    // Erase first value."
+        },
+        {
+          "line": 359,
+          "text": "    waiting_times_.pop_front();"
+        },
+        {
+          "line": 360,
+          "text": "  }"
+        },
+        {
+          "line": 361,
+          "text": "  waiting_times_.push_back(waiting_time_ms);"
+        },
+        {
+          "line": 362,
+          "text": "  operations_and_state_.last_waiting_time_ms = waiting_time_ms;"
+        },
+        {
+          "line": 363,
+          "text": "}"
+        },
+        {
+          "line": 364,
+          "text": ""
+        },
+        {
+          "line": 365,
+          "text": "void StatisticsCalculator::GetNetworkStatistics(size_t samples_per_packet,"
+        },
+        {
+          "line": 366,
+          "text": "                                                NetEqNetworkStatistics* stats) {"
+        },
+        {
+          "line": 367,
+          "text": "  RTC_DCHECK(stats);"
+        },
+        {
+          "line": 368,
+          "text": ""
+        },
+        {
+          "line": 369,
+          "text": "  stats->accelerate_rate ="
+        },
+        {
+          "line": 389,
+          "text": "                        static_cast<uint32_t>(discarded_secondary_samples +"
+        },
+        {
+          "line": 390,
+          "text": "                                              secondary_decoded_samples_));"
+        },
+        {
+          "line": 391,
+          "text": ""
+        },
+        {
+          "line": 392,
+          "text": "  if (waiting_times_.size() == 0) {"
+        },
+        {
+          "line": 393,
+          "text": "    stats->mean_waiting_time_ms = -1;"
+        },
+        {
+          "line": 394,
+          "text": "    stats->median_waiting_time_ms = -1;"
+        },
+        {
+          "line": 395,
+          "text": "    stats->min_waiting_time_ms = -1;"
+        },
+        {
+          "line": 396,
+          "text": "    stats->max_waiting_time_ms = -1;"
+        },
+        {
+          "line": 397,
+          "text": "  } else {"
+        },
+        {
+          "line": 398,
+          "text": "    std::sort(waiting_times_.begin(), waiting_times_.end());"
+        },
+        {
+          "line": 399,
+          "text": "    // Find mid-point elements. If the size is odd, the two values"
+        },
+        {
+          "line": 400,
+          "text": "    // `middle_left` and `middle_right` will both be the one middle element; if"
+        },
+        {
+          "line": 401,
+          "text": "    // the size is even, they will be the the two neighboring elements at the"
+        },
+        {
+          "line": 402,
+          "text": "    // middle of the list."
+        }
+      ]
+    }
+  ],
+  "retrievalDiagnostics": {
+    "status": "resolved",
+    "steps": [
+      "Sandbox network restriction: read-only public source retrieval allowed through escalation.",
+      "Python CA lookup failed; system curl certificate verification succeeded.",
+      "Historical synchronizer path returned404; rtp_streams_synchronizer2.cc retrieved from the fixed commit."
+    ],
+    "temporaryFilesCreated": 0
+  }
+}

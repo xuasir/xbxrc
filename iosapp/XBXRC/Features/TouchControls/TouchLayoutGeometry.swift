@@ -17,6 +17,12 @@ struct TouchControlSocket: Equatable, Sendable {
   var inputRegion: CGRect? = nil
   var usesRectangularHitArea = false
   var id: String { control.id }
+  var isSystemButton: Bool {
+    switch control.action {
+    case .gamepad("view"), .gamepad("menu"), .gamepad("guide"): true
+    default: false
+    }
+  }
   var collisionRadius: CGFloat { max(22, diameter / 2) }
   var hitFrame: CGRect {
     CGRect(
@@ -30,7 +36,7 @@ struct TouchControlSocket: Equatable, Sendable {
   }
 
   func contains(_ point: CGPoint, includeRegion: Bool = true) -> Bool {
-    if includeRegion, let inputRegion { return inputRegion.contains(point) }
+    if let inputRegion { return includeRegion && inputRegion.contains(point) }
     if usesRectangularHitArea { return hitFrame.contains(point) }
     if control.kind == .touchpad && !control.renderAsButton {
       return CGPath(
@@ -110,6 +116,8 @@ enum TouchLayoutGeometry {
     let source = fusion ? fusionSockets(sockets, available: available, scale: configuredScale) : sockets
     let scale = fusion ? 1 : configuredScale
     return source.map { socket in
+      // 触屏分区由画布决定，旧模板中的 L/R 标记坐标仅保留在存档内。
+      if socket.inputRegion != nil { return socket }
       let diameter = min(socket.diameter * scale, min(available.width, available.height))
       let radius = max(22, diameter / 2)
       var center = socket.center
@@ -255,13 +263,7 @@ enum TouchLayoutGeometry {
     let candidates = sockets.filter {
       $0.control.visible && $0.contains(point, includeRegion: includeRegions)
     }
-    let selectsRegionMarker = !includeRegions && candidates.contains { $0.inputRegion != nil }
     return candidates.min {
-      if selectsRegionMarker {
-        let first = hypot(point.x - $0.center.x, point.y - $0.center.y)
-        let second = hypot(point.x - $1.center.x, point.y - $1.center.y)
-        if first != second { return first < second }
-      }
       // 融合仅排除当前按钮命中，不用整侧背景屏蔽其他指针。
       if ($0.inputRegion == nil) != ($1.inputRegion == nil) { return $0.inputRegion == nil }
       if $0.regionOrder != $1.regionOrder { return $0.regionOrder < $1.regionOrder }
@@ -282,39 +284,44 @@ enum TouchLayoutGeometry {
     let available = available.insetBy(dx: 0.5, dy: 0.5)
     guard available.width >= 44, available.height >= 44 else { return [] }
     let diameter = max(44, min(56, CGFloat(48 * scale),
-                               (available.width - 18) / 5, (available.height - 12) / 4))
+                               (available.width - 20) / 6, (available.height - 12) / 4))
     let radius = diameter / 2
     let column = diameter + 4
     let row = min(column, max(diameter, (available.height - diameter) / 3))
-    let narrow = available.width < diameter + column * 5
     let bottomY = available.height - radius
-    let shoulderY = bottomY - row * 2
-    // 低矮窗口把内侧肩键放进下方空位，为系统三键留出独立顶行。
-    let bumperY = shoulderY - row >= radius + diameter ? shoulderY - row : bottomY - row
-    let leftX = radius + column
+    let middleY = bottomY - row
+    let upperY = middleY - row
+    // 优先给两个菱形留出六列，剩余空间用于两侧内收。窄屏两组同步缩短横向间距。
+    let extraWidth = max(0, available.width - diameter - 5 * column)
+    let thumbInset = min(36, available.width * 0.04, extraWidth / 2)
+    let leftX = radius + thumbInset
     let rightX = available.width - leftX
-    let regionWidth = min(available.width * 0.44, available.width / 2 - 12, 260)
-    let regionTop = min(diameter + 12, available.height - 1)
+    let padX = leftX + column
+    let faceX = rightX - column
+    let spread = min(column, max(diameter / 2, (faceX - padX - column) / 2))
+    let shoulderY = max(radius, upperY - row)
+    // 低矮视口将 RB 收到 Y 左侧，为右上系统键和菱形中心留出空间。
+    let rightBumper = shoulderY >= radius + diameter
+      ? CGPoint(x: faceX, y: shoulderY) : CGPoint(x: faceX - column, y: upperY)
+    let regionWidth = min(available.width * 0.46, 260)
+    let regionTop = min(diameter + 8, available.height - 1)
     let leftRegion = CGRect(x: available.minX, y: available.minY + regionTop,
                             width: regionWidth, height: max(1, available.height - regionTop))
     let rightRegion = CGRect(x: available.maxX - regionWidth, y: leftRegion.minY,
                              width: regionWidth, height: leftRegion.height)
     let positions: [String: CGPoint] = [
-      "left/outer/0": .init(x: radius, y: shoulderY),
-      "left/outer/1": .init(x: leftX, y: bumperY),
-      "left/outer/2": .init(x: radius, y: bottomY),
-      "left/outer/3": .init(x: leftX, y: shoulderY),
-      "left/outer/4": .init(x: leftX, y: bottomY),
-      "left/outer/5": .init(x: radius, y: bottomY - row),
-      "left/outer/6": .init(x: leftX + column, y: bottomY - row),
-      "right/outer/0": .init(x: available.width - radius, y: shoulderY),
-      "right/outer/1": .init(x: rightX, y: bumperY),
-      "right/outer/2": .init(x: available.width - radius, y: bottomY),
-      "right/outer/3": .init(x: rightX, y: bottomY),
-      "right/outer/4": .init(x: rightX + column, y: bottomY - row),
-      // 窄竖屏把 X 提到 Y 同行，避开左侧方向键的真实 44pt 命中。
-      "right/outer/5": .init(x: rightX - column, y: narrow ? shoulderY : bottomY - row),
-      "right/outer/6": .init(x: rightX, y: shoulderY),
+      "left/outer/0": .init(x: leftX, y: shoulderY),
+      "left/outer/1": .init(x: padX, y: max(radius, shoulderY - row / 2)),
+      "left/outer/3": .init(x: padX, y: upperY),
+      "left/outer/4": .init(x: padX, y: bottomY),
+      "left/outer/5": .init(x: padX - spread, y: middleY),
+      "left/outer/6": .init(x: padX + spread, y: middleY),
+      "right/outer/0": .init(x: rightX, y: upperY),
+      "right/outer/1": rightBumper,
+      "right/outer/3": .init(x: faceX, y: bottomY),
+      "right/outer/4": .init(x: faceX + spread, y: middleY),
+      "right/outer/5": .init(x: faceX - spread, y: middleY),
+      "right/outer/6": .init(x: faceX, y: upperY),
       "upper/right/0": .init(x: available.width - radius, y: radius),
       "upper/right/1": .init(x: available.width - radius - column, y: radius),
       "upper/right/2": .init(x: available.width - radius - column * 2, y: radius),
@@ -322,13 +329,12 @@ enum TouchLayoutGeometry {
     return sockets.map { socket in
       let region = socket.id == "left/inner/0" ? leftRegion
         : (socket.id == "right/inner/0" ? rightRegion : nil)
-      let point = positions[socket.id] ?? CGPoint(
-        x: socket.id.hasPrefix("left/") ? regionWidth / 2 : available.width - regionWidth / 2,
-        y: max(regionTop + 22, available.height * 0.42))
+      let point = positions[socket.id] ?? .zero
+      let center = region.map { CGPoint(x: $0.midX, y: $0.midY) }
+        ?? CGPoint(x: available.minX + point.x, y: available.minY + point.y)
       return .init(control: socket.control,
-                   center: .init(x: available.minX + point.x, y: available.minY + point.y),
-                   diameter: region == nil ? diameter : 44,
-                   unitSize: region == nil ? diameter : 88,
+                   center: center, diameter: region == nil ? diameter : 44,
+                   unitSize: region == nil ? diameter : 84,
                    regionOrder: socket.regionOrder, inputRegion: region,
                    usesRectangularHitArea: socket.control.kind == .button)
     }

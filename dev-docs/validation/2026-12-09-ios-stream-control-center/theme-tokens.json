@@ -1,0 +1,60 @@
+{
+  "source": "iosapp/XBXRC/App/AppRootView.swift",
+  "sourceSha256": "ac4811845477907a874b486f189bf89d9751a274fe3de3d456b4a2cf4a12a288",
+  "appearance": "streaming forceDark",
+  "tokens": {
+    "ink": {
+      "AppThemePalette": "textPrimary",
+      "hex": "#FFFFFF"
+    },
+    "secondary": {
+      "AppThemePalette": "textSecondary",
+      "hex": "#B9BEC6"
+    },
+    "brand": {
+      "AppThemePalette": "brand",
+      "hex": "#007738"
+    },
+    "accent": {
+      "AppThemePalette": "brandAccent",
+      "hex": "#2BC24A"
+    },
+    "danger": {
+      "AppThemePalette": "danger",
+      "hex": "#FF6B6B"
+    },
+    "success": {
+      "AppThemePalette": "success",
+      "hex": "#73D9B2"
+    },
+    "panel": {
+      "AppThemePalette": "panel",
+      "hex": "#17191B"
+    },
+    "info": {
+      "AppThemePalette": "info",
+      "hex": "#52AAFF"
+    },
+    "warning": {
+      "AppThemePalette": "warning",
+      "hex": "#FDB900"
+    },
+    "canvas": {
+      "AppThemePalette": "canvas",
+      "hex": "#07090B"
+    },
+    "filter-track": {
+      "AppThemePalette": "filterTrack",
+      "hex": "#16191D"
+    },
+    "filter-selection": {
+      "AppThemePalette": "filterSelection",
+      "hex": "#2B3038"
+    },
+    "icon": {
+      "AppThemePalette": "icon",
+      "hex": "#D7DBE0"
+    }
+  },
+  "customUiHexRemaining": []
+}

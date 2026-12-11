@@ -1,0 +1,1259 @@
+--- before/iosapp/XBXRC/Platform/Streaming/StreamingVideoPipeline.swift
++++ after/iosapp/XBXRC/Platform/Streaming/StreamingVideoPipeline.swift
+@@ -16,14 +16,18 @@
+ struct StreamingDisplayClockSnapshot: Equatable, Sendable {
+     var epoch: UInt64 = 0
+     var sampledAtMs: Double = 0
++    var receivedAtMs: Double?
+     var nextDisplayAtMs: Double = 0
+     var intervalMs: Double = 0
+     var sampleCount = 0
+     var maximumHz = 60
+ 
++    var freshnessAtMs: Double { receivedAtMs ?? sampledAtMs }
++
+     func refreshHz(at nowMs: Double) -> Int {
+-        guard sampleCount >= 3, intervalMs > 0, nowMs >= sampledAtMs,
+-            nowMs - sampledAtMs < 250
++        guard sampleCount >= 3, intervalMs > 0, intervalMs.isFinite,
++            nowMs.isFinite, freshnessAtMs.isFinite, nowMs >= freshnessAtMs,
++            nowMs - freshnessAtMs < 250
+         else { return 0 }
+         return min(maximumHz, Int((1_000 / intervalMs).rounded()))
+     }
+@@ -44,9 +48,12 @@
+         }
+     }
+ 
+-    func observe(timestampMs: Double, targetMs: Double) {
++    func observe(timestampMs: Double, targetMs: Double, receivedAtMs: Double? = nil) {
+         let interval = targetMs - timestampMs
+-        guard timestampMs.isFinite, targetMs.isFinite, (4...50).contains(interval) else { return }
++        let received = receivedAtMs ?? timestampMs
++        guard timestampMs.isFinite, targetMs.isFinite, received.isFinite,
++            (4...50).contains(interval)
++        else { return }
+         lock.withLock {
+             guard timestampMs > value.sampledAtMs else { return }
+             if value.intervalMs > 0, abs(interval - value.intervalMs) < value.intervalMs * 0.08 {
+@@ -67,6 +74,7 @@
+                 }
+             }
+             value.sampledAtMs = timestampMs
++            value.receivedAtMs = received
+             value.nextDisplayAtMs = targetMs
+         }
+     }
+@@ -122,12 +130,21 @@
+     }
+ 
+     func estimate(at nowMs: Double, initial: Double, maxAgeMs: Double = 1_000) -> Double {
+-        count > 0 && nowMs >= lastAtMs && nowMs - lastAtMs <= maxAgeMs ? p95 : initial
+-    }
++        isFresh(at: nowMs, maxAgeMs: maxAgeMs) ? p95 : initial
++    }
++
++    func isFresh(at nowMs: Double, maxAgeMs: Double = 1_000) -> Bool {
++        count > 0 && nowMs >= lastAtMs && nowMs - lastAtMs <= maxAgeMs
++    }
++
++    func confirmedEstimate(initial: Double) -> Double { count > 0 ? p95 : initial }
+ }
+ 
+ /// 质量按完整秒窗降档/恢复；帧 deadline 独立即时生效。
+ struct StreamingEnhancementGovernor: Sendable {
++    enum Denial: String, Sendable {
++        case none, thermal, memoryCooldown, sourceOnly, probeCooldown
++    }
+     private(set) var level = 0
+     private(set) var thermalLevel = 0
+     private var windowAtMs: Double = 0
+@@ -137,6 +154,10 @@
+     private var healthyWindows = 0
+     private var suppressedUntilMs: Double = 0
+     private var nextProbeAtMs: Double = 0
++    private var probeUntilMs: Double = 0
++    private var probeRemaining = 0
++    private var healthyWarmProbes = 0
++    private var levelChangedAtMs: Double = 0
+ 
+     var allowsGeneratedSR: Bool { level == 0 && thermalLevel < 1 }
+     var allowsOriginalSR: Bool { thermalLevel < 3 }
+@@ -161,16 +182,19 @@
+             if pressureCount * 4 >= observedCount {
+                 pressureWindows += 1
+                 healthyWindows = 0
+-                if pressureWindows >= 3 {
+-                    level = min(4, level + 1)
++                if pressureWindows >= 3, level < 4 {
++                    level += 1
++                    levelChangedAtMs = nowMs
++                    healthyWarmProbes = 0
+                     pressureWindows = 0
+                     if level == 4 { nextProbeAtMs = nowMs + 1_000 }
+                 }
+-            } else if pressureCount == 0 {
++            } else if pressureCount == 0, level < 4 {
+                 healthyWindows += 1
+                 pressureWindows = 0
+                 if healthyWindows >= 5 {
+                     level = max(0, level - 1)
++                    levelChangedAtMs = nowMs
+                     healthyWindows = 0
+                 }
+             } else {
+@@ -189,17 +213,58 @@
+     }
+ 
+     mutating func mayGenerate(at nowMs: Double) -> Bool {
++        denial(at: nowMs) == .none
++    }
++
++    func denial(at nowMs: Double) -> Denial {
++        if thermalLevel >= 2 { return .thermal }
++        if nowMs < suppressedUntilMs { return .memoryCooldown }
++        return level == 4 ? .sourceOnly : .none
++    }
++
++    func canProbe(at nowMs: Double) -> Bool {
+         guard thermalLevel < 2, nowMs >= suppressedUntilMs else { return false }
+-        if level < 4 { return true }
+-        guard nowMs >= nextProbeAtMs else { return false }
+-        nextProbeAtMs = nowMs + 1_000
++        return (probeRemaining > 0 && nowMs <= probeUntilMs) || nowMs >= nextProbeAtMs
++    }
++
++    /// 只在候选真正开始时消费额度；3对短窗给金字塔连续复用一次机会。
++    mutating func startProbe(at nowMs: Double) -> Bool {
++        guard canProbe(at: nowMs) else { return false }
++        if probeRemaining > 0 && nowMs <= probeUntilMs {
++            probeRemaining -= 1
++        } else {
++            probeRemaining = 2
++            probeUntilMs = nowMs + 125
++            nextProbeAtMs = probeUntilMs + 2_000
++        }
+         return true
++    }
++
++    mutating func observeProbe(healthy: Bool, reused: Bool, at nowMs: Double) {
++        guard reused else { return }
++        healthyWarmProbes = healthy ? min(8, healthyWarmProbes + 1) : 0
++        if level == 4, healthyWarmProbes >= 2, nowMs - levelChangedAtMs >= 5_000 {
++            level = 3
++            levelChangedAtMs = nowMs
++            pressureWindows = 0
++            healthyWindows = 0
++            healthyWarmProbes = 0
++        }
++    }
++
++    mutating func resetProbes() {
++        probeRemaining = 0
++        probeUntilMs = 0
++        nextProbeAtMs = 0
++        healthyWarmProbes = 0
+     }
+ 
+     mutating func memoryPressure(at nowMs: Double) {
+         level = max(3, level)
++        levelChangedAtMs = nowMs
+         suppressedUntilMs = nowMs + 3_000
+         healthyWindows = 0
++        resetProbes()
+     }
+ }
+ 
+@@ -211,6 +276,7 @@
+     var confirmedRefreshHz = 0
+     var clockSampleCount = 0
+     var clockSampleAgeMs: Double?
++    var clockPhaseSampleAgeMs: Double?
+     var sourceFPS = 0
+     var profile = MobileEnhancementLatencyPolicy.balanced
+     var state = "warming"
+@@ -225,6 +291,23 @@
+     var originalGpuMs: Double = 0
+     var generatedGpuMs: Double = 0
+     var candidateMs: Double = 0
++    var candidateEstimateMs: Double = 0
++    var candidateSampleAgeMs: Double?
++    var candidateEvidence = "none"
++    var candidateWarmSampleCount = 0
++    var candidateEncodeMs: Double = 0
++    var candidateGpuQueueMs: Double = 0
++    var candidateCompletionDispatchMs: Double = 0
++    var admissionReason = "warming"
++    var requiredAgeMs: Double = 0
++    var admissionCapMs: Double = 0
++    var thermalLevel = 0
++    var governorReason = "none"
++    var probeActive = false
++    var probeAttemptCount: Int64 = 0
++    var probeCompletedCount: Int64 = 0
++    var probeQualifiedCount: Int64 = 0
++    var candidateCostDiscardCount: Int64 = 0
+     var drawableAcquireMs: Double = 0
+     var clientAgeMs: Double = 0
+     var decodeToDeliveryMs: Double = 0
+@@ -264,6 +347,8 @@
+             "confirmedRefreshHz": .integer(Int64(confirmedRefreshHz)),
+             "clockSampleCount": .integer(Int64(clockSampleCount)),
+             "clockSampleAgeMs": clockSampleAgeMs.map(IOSRuntimeTraceValue.double) ?? .null,
++            "clockPhaseSampleAgeMs": clockPhaseSampleAgeMs.map(IOSRuntimeTraceValue.double)
++                ?? .null,
+             "transportFPS": .integer(Int64(sourceFPS)),
+             "contentCadence": .string("unclassified"),
+             "profile": .string(profile.rawValue), "state": .string(state),
+@@ -277,6 +362,21 @@
+             "criticalPathMs": .double(criticalPathMs),
+             "originalGpuMs": .double(originalGpuMs), "generatedGpuMs": .double(generatedGpuMs),
+             "candidateMs": .double(candidateMs), "drawableAcquireMs": .double(drawableAcquireMs),
++            "candidateEstimateMs": .double(candidateEstimateMs),
++            "candidateSampleAgeMs": candidateSampleAgeMs.map(IOSRuntimeTraceValue.double) ?? .null,
++            "candidateEvidence": .string(candidateEvidence),
++            "candidateWarmSampleCount": .integer(Int64(candidateWarmSampleCount)),
++            "candidateEncodeMs": .double(candidateEncodeMs),
++            "candidateGpuQueueMs": .double(candidateGpuQueueMs),
++            "candidateCompletionDispatchMs": .double(candidateCompletionDispatchMs),
++            "admissionReason": .string(admissionReason),
++            "requiredAgeMs": .double(requiredAgeMs), "admissionCapMs": .double(admissionCapMs),
++            "thermalLevel": .integer(Int64(thermalLevel)),
++            "governorReason": .string(governorReason),
++            "probeActive": .bool(probeActive), "probeAttemptCount": .integer(probeAttemptCount),
++            "probeCompletedCount": .integer(probeCompletedCount),
++            "probeQualifiedCount": .integer(probeQualifiedCount),
++            "candidateCostDiscardCount": .integer(candidateCostDiscardCount),
+             "clientAgeMs": .double(clientAgeMs),
+             "decodeToDeliveryMs": .double(decodeToDeliveryMs),
+             "deliveryToAcceptMs": .double(deliveryToAcceptMs),
+--- before/iosapp/XBXRC/Platform/Streaming/StreamingPresentationScheduler.swift
++++ after/iosapp/XBXRC/Platform/Streaming/StreamingPresentationScheduler.swift
+@@ -198,6 +198,28 @@
+     struct Timing: Sendable {
+         let targetMs: Double?
+         let requestedMs: Double
++    }
++
++    struct CandidateReceipt: Equatable, Sendable {
++        let budgetEpoch: UInt64
++        let sourceID: UInt64
++        let workHeight: Int
++        let probing: Bool
++        let maximumCostMs: Double
++    }
++
++    struct CandidateCost: Sendable {
++        let receipt: CandidateReceipt
++        let ms: Double
++        let gpuMs: Double
++        let atMs: Double
++        var reusedPyramid = false
++        var succeeded = true
++        var outputAvailable = true
++        var deadlineMet = true
++        var encodeMs: Double = 0
++        var gpuQueueMs: Double = 0
++        var completionDispatchMs: Double = 0
+     }
+ 
+     struct Snapshot: Equatable, Sendable {
+@@ -250,11 +272,14 @@
+     private var originalPreparation = StreamingPipelineCostWindow()
+     private var generatedPreparation = StreamingPipelineCostWindow()
+     private var candidate = StreamingPipelineCostWindow()
++    private var candidateWarm = StreamingPipelineCostWindow()
+     private var candidateGpu = StreamingPipelineCostWindow()
+     private var acquire = StreamingPipelineCostWindow()
+     private var governor = StreamingEnhancementGovernor()
+     private var nowMs: Double = 0
+     private var generationPermitted = false
++    private var qualifiedProbeSourceID: UInt64?
++    private var candidateStartedSourceID: UInt64?
+     private var pipeline = StreamingVideoPipelineSnapshot()
+ 
+     var actualRefreshHz: Int { pipeline.actualRefreshHz }
+@@ -270,6 +295,12 @@
+     var allowsOriginalSR: Bool { governor.allowsOriginalSR }
+     var canStartGeneration: Bool { generationPermitted }
+     var hasBaseline: Bool { baselineFrozenMs > 0 }
++    var candidateProcessingBudgetMs: Double { pipeline.candidateEstimateMs }
++    var isProbing: Bool { pipeline.probeActive }
++
++    private var selectedCandidateCost: StreamingPipelineCostWindow {
++        candidateWarm.count >= 2 ? candidateWarm : candidate
++    }
+ 
+     func workResolution(_ preferred: MobileFrameInterpolationResolution)
+         -> MobileFrameInterpolationResolution
+@@ -293,9 +324,15 @@
+         if epochChanged || rate > 0 { confirmedRefreshHz = rate }
+         pipeline.confirmedRefreshHz = confirmedRefreshHz
+         pipeline.clockSampleCount = next.sampleCount
+-        pipeline.clockSampleAgeMs = next.sampledAtMs > 0 ? now - next.sampledAtMs : nil
++        pipeline.clockSampleAgeMs = next.freshnessAtMs > 0 ? now - next.freshnessAtMs : nil
++        pipeline.clockPhaseSampleAgeMs = next.sampledAtMs > 0 ? now - next.sampledAtMs : nil
+         // 短暂失鲜只暂停生成；物理刷新/profile变化才重建预算与基线。
+-        if rate == 0 { generationPermitted = false }
++        if rate == 0 {
++            generationPermitted = false
++            pipeline.probeActive = false
++            pipeline.state = "clock-unavailable"
++            pipeline.admissionReason = "clock-unavailable"
++        }
+         if changed {
+             generation &+= 1
+             beginSource()
+@@ -309,8 +346,7 @@
+     }
+ 
+     mutating func resetEffectCosts() {
+-        candidate = .init()
+-        candidateGpu = .init()
++        resetCandidateCosts()
+         originalPreparation = .init()
+         generatedPreparation = .init()
+         originalGpu = .init()
+@@ -325,8 +361,7 @@
+         resetTimeline()
+         baseline = .init()
+         baselineFrozenMs = 0
+-        candidate = .init()
+-        candidateGpu = .init()
++        resetCandidateCosts()
+         originalPreparation = .init()
+         generatedPreparation = .init()
+         originalGpu = .init()
+@@ -336,6 +371,8 @@
+     mutating func updateEnvironment(at now: Double, thermalLevel: Int) {
+         governor.update(at: now, thermalLevel: thermalLevel)
+         pipeline.qualityLevel = governor.level
++        pipeline.thermalLevel = thermalLevel
++        pipeline.governorReason = governor.denial(at: now).rawValue
+     }
+ 
+     mutating func missedCandidateDeadline() {
+@@ -346,9 +383,59 @@
+     mutating func memoryPressure(at now: Double) { governor.memoryPressure(at: now) }
+ 
+     mutating func observeCandidate(_ costMs: Double, gpuMs: Double, at now: Double) {
+-        candidate.observe(costMs, at: now)
+-        pipeline.candidateMs = candidate.p95
+-        if gpuMs > 0 { candidateGpu.observe(gpuMs, at: now) }
++        observeCandidate(
++            .init(
++                receipt: .init(
++                    budgetEpoch: generation, sourceID: originalPlan?.sourceID ?? 0,
++                    workHeight: pipeline.workHeight, probing: false,
++                    maximumCostMs: .greatestFiniteMagnitude),
++                ms: costMs, gpuMs: gpuMs, atMs: now))
++    }
++
++    mutating func observeCandidate(_ cost: CandidateCost) {
++        guard cost.receipt.budgetEpoch == generation,
++            cost.receipt.workHeight == pipeline.workHeight,
++            cost.ms.isFinite, cost.ms >= 0, cost.atMs.isFinite
++        else {
++            pipeline.candidateCostDiscardCount += 1
++            return
++        }
++        if cost.succeeded {
++            candidate.observe(cost.ms, at: cost.atMs)
++            if cost.reusedPyramid {
++                candidateWarm.observe(cost.ms, at: cost.atMs)
++            }
++            if cost.gpuMs > 0 { candidateGpu.observe(cost.gpuMs, at: cost.atMs) }
++        }
++        pipeline.candidateMs = selectedCandidateCost.p95
++        pipeline.candidateWarmSampleCount = candidateWarm.count
++        pipeline.candidateEncodeMs = cost.encodeMs
++        pipeline.candidateGpuQueueMs = cost.gpuQueueMs
++        pipeline.candidateCompletionDispatchMs = cost.completionDispatchMs
++        let healthy =
++            cost.succeeded && cost.deadlineMet && cost.ms <= cost.receipt.maximumCostMs
++        if cost.receipt.probing {
++            pipeline.probeCompletedCount += 1
++            let qualified = healthy && cost.outputAvailable
++            if originalPlan?.sourceID == cost.receipt.sourceID {
++                qualifiedProbeSourceID = qualified ? cost.receipt.sourceID : nil
++            }
++            if qualified {
++                pipeline.probeQualifiedCount += 1
++            }
++            governor.observeProbe(healthy: qualified, reused: cost.reusedPyramid, at: cost.atMs)
++        }
++        governor.observe(overBudget: !healthy)
++        pipeline.qualityLevel = governor.level
++    }
++
++    private mutating func resetCandidateCosts() {
++        candidate = .init()
++        candidateWarm = .init()
++        candidateGpu = .init()
++        qualifiedProbeSourceID = nil
++        candidateStartedSourceID = nil
++        governor.resetProbes()
+     }
+ 
+     mutating func observeSource(
+@@ -366,8 +453,7 @@
+         }
+         if pipeline.workHeight != workHeight {
+             pipeline.workHeight = workHeight
+-            candidate = .init()
+-            candidateGpu = .init()
++            resetCandidateCosts()
+             generatedPreparation = .init()
+         }
+     }
+@@ -399,7 +485,9 @@
+             generatedGpu.observe(total, at: now)
+             pipeline.generatedGpuMs = generatedGpu.p95
+             pipeline.generatedGpuQueueMs = max(0, queueMs)
+-            governor.observe(overBudget: total > max(2, displayClock.intervalMs * 0.7))
++            if total > max(2, displayClock.intervalMs * 0.7) {
++                governor.observe(overBudget: true)
++            }
+         }
+     }
+ 
+@@ -461,12 +549,16 @@
+         baseline = .init()
+         baselineFrozenMs = 0
+         generationPermitted = false
++        resetCandidateCosts()
+         // 已提交的 SDK 票据继续持有实际资源，旧回调仅归还对应票据。
+     }
+ 
+     mutating func beginSource() {
+         originalPlan = nil
+         generationPermitted = false
++        qualifiedProbeSourceID = nil
++        candidateStartedSourceID = nil
++        pipeline.probeActive = false
+     }
+     mutating func resetTimeline() { timeline = .init() }
+ 
+@@ -476,7 +568,7 @@
+         ticks: UInt32, arrivalMs: Double, generationBudgetMs: Double,
+         originalGpuBudgetMs: Double
+     ) -> StreamingFrameInterpolationTimeline.Plan {
+-        nowMs = arrivalMs
++        nowMs = max(nowMs, arrivalMs)
+         let interval = Double(ticks) / 90
+         let advance = clock.advanceMs(for: mode)
+         let displayInterval = displayClock.intervalMs > 0 ? displayClock.intervalMs : interval / 2
+@@ -485,19 +577,35 @@
+             baselineFrozenMs > 0
+             ? baselineFrozenMs : originalGpuBudgetMs + advance + displayInterval
+         let cap = base + additional
+-        let compute = candidate.estimate(
+-            at: arrivalMs, initial: max(0.25, generationBudgetMs - 0.75))
++        let initialCompute = max(0.25, generationBudgetMs - 0.75)
++        let evidence = selectedCandidateCost
++        let confirmedCompute = evidence.confirmedEstimate(initial: initialCompute)
++        let costFresh = evidence.count == 0 || evidence.isFresh(at: nowMs)
+         let spatial =
+             allowsGeneratedSR ? generatedPreparation.estimate(at: arrivalMs, initial: 0) : 0
+         let postGpu = generatedGpu.estimate(at: arrivalMs, initial: 1.5)
+         let post = postGpu + acquire.estimate(at: arrivalMs, initial: 0.5) + 0.25
+         generatedPostLeadMs = post
++        let gpuCompute = candidateGpu.confirmedEstimate(initial: initialCompute)
++        let commonCost = spatial + post + advance
++        let maximumCompute = cap - interval / 2 - commonCost - 1
++        let physicalEligible =
++            actualRefreshHz >= mode.requiredDisplayRefreshHz && baselineFrozenMs > 0
++        let throughput = sourceFPSCost(
++            interval: interval, candidateGpuMs: gpuCompute,
++            originalGpuBudgetMs: originalGpuBudgetMs, postGpu: postGpu, spatial: spatial)
++        let denial = governor.denial(at: nowMs)
++        let regular =
++            physicalEligible && costFresh && confirmedCompute <= maximumCompute
++            && throughput <= 800 && denial == .none
++        // 失鲜成本保留为事实；探测单独使用有界启动估计，最终提交再校验本次实测。
++        let probeCompute = max(initialCompute, gpuCompute)
++        let probing =
++            !regular && physicalEligible && probeCompute <= maximumCompute
++            && throughput <= 800 && governor.canProbe(at: nowMs)
++        let compute = probing ? probeCompute : confirmedCompute
+         let required = compute + spatial + post
+-        let sourceFPS = 1_000 / interval
+-        let gpuThroughput =
+-            sourceFPS
+-            * (candidateGpu.estimate(at: arrivalMs, initial: compute) + originalGpuBudgetMs
+-                + originalPreparation.estimate(at: arrivalMs, initial: 0) + postGpu + spatial)
++        let gpuThroughput = throughput
+         pipeline.estimatedGpuMsPerSecond = gpuThroughput
+         let necessary = interval / 2 + required + advance + 1
+         pipeline.sourceFPS = mode.isHighFrameRate ? 60 : 30
+@@ -505,20 +613,48 @@
+         pipeline.additionalHoldMs = additional
+         pipeline.clientAgeCapMs = cap + displayInterval
+         pipeline.criticalPathMs = required + advance
+-        generationPermitted =
+-            actualRefreshHz >= mode.requiredDisplayRefreshHz
+-            && baselineFrozenMs > 0 && necessary <= cap
+-            && gpuThroughput <= 800
+-            && governor.mayGenerate(at: arrivalMs)
++        pipeline.candidateEstimateMs = compute
++        pipeline.candidateSampleAgeMs = evidence.count > 0 ? max(0, nowMs - evidence.lastAtMs) : nil
++        pipeline.candidateEvidence =
++            evidence.count == 0
++            ? "none"
++            : !costFresh
++                ? "stale"
++                : candidateWarm.count >= 2 ? "warm" : "cold"
++        pipeline.requiredAgeMs = necessary
++        pipeline.admissionCapMs = cap
++        pipeline.governorReason = denial.rawValue
++        pipeline.probeActive = probing
++        generationPermitted = regular || probing
++        pipeline.admissionReason =
++            probing
++            ? "probe"
++            : regular
++                ? "eligible"
++                : actualRefreshHz == 0
++                    ? "clock-unavailable"
++                    : actualRefreshHz < mode.requiredDisplayRefreshHz
++                        ? "display-limited"
++                        : baselineFrozenMs == 0
++                            ? "warming"
++                            : gpuThroughput > 800
++                                ? "gpu-throughput"
++                                : !costFresh
++                                    ? "cost-stale"
++                                    : confirmedCompute > maximumCompute
++                                        ? "latency-budget"
++                                        : denial.rawValue
+         if !generationPermitted {
+             pipeline.state =
+                 actualRefreshHz == 0
+                 ? "clock-unavailable"
+                 : actualRefreshHz < mode.requiredDisplayRefreshHz
+                     ? "display-limited"
+-                    : baselineFrozenMs == 0 ? "warming" : "budget-limited"
+-            if baselineFrozenMs > 0 {
+-                governor.observe(overBudget: necessary > cap || gpuThroughput > 800)
++                    : baselineFrozenMs == 0
++                        ? "warming"
++                        : governor.level == 4 ? "source-only" : "budget-limited"
++            if baselineFrozenMs > 0, (costFresh && necessary > cap) || gpuThroughput > 800 {
++                governor.observe(overBudget: true)
+             }
+             let target = arrivalMs + originalGpuBudgetMs + advance
+             let plan = StreamingFrameInterpolationTimeline.Plan(
+@@ -530,7 +666,7 @@
+             originalSubmitByMs = arrivalMs
+             return plan
+         }
+-        pipeline.state = "active"
++        pipeline.state = probing ? "probing" : "active"
+         let plan = timeline.schedule(
+             previousID: previousID, sourceID: sourceID, mode: mode, ticks: ticks,
+             arrivalMs: arrivalMs, displayAnchorMs: displayAnchorMs,
+@@ -551,6 +687,47 @@
+         return plan
+     }
+ 
++    private func sourceFPSCost(
++        interval: Double, candidateGpuMs: Double, originalGpuBudgetMs: Double,
++        postGpu: Double, spatial: Double
++    ) -> Double {
++        1_000 / interval
++            * (candidateGpuMs + originalGpuBudgetMs
++                + originalPreparation.estimate(at: nowMs, initial: 0) + postGpu + spatial)
++    }
++
++    mutating func startCandidate(sourceID: UInt64, at now: Double? = nil) -> CandidateReceipt? {
++        guard generationPermitted, let plan = originalPlan, plan.sourceID == sourceID,
++            candidateStartedSourceID != sourceID
++        else {
++            return nil
++        }
++        candidateStartedSourceID = sourceID
++        if pipeline.probeActive {
++            guard governor.startProbe(at: now ?? nowMs) else {
++                generationPermitted = false
++                pipeline.probeActive = false
++                pipeline.admissionReason = "probe-cooldown"
++                return nil
++            }
++            pipeline.probeAttemptCount += 1
++        }
++        return .init(
++            budgetEpoch: generation, sourceID: sourceID, workHeight: pipeline.workHeight,
++            probing: pipeline.probeActive,
++            maximumCostMs: pipeline.admissionCapMs - plan.intervalMs / 2
++                - (pipeline.criticalPathMs - pipeline.candidateEstimateMs) - 1)
++    }
++
++    func acceptsCandidatePresentation(_ receipt: CandidateReceipt) -> Bool {
++        let denial = governor.denial(at: nowMs)
++        let environmentAllows = denial == .none || (receipt.probing && denial == .sourceOnly)
++        return environmentAllows && receipt.budgetEpoch == generation
++            && receipt.workHeight == pipeline.workHeight
++            && originalPlan?.sourceID == receipt.sourceID && generationPermitted
++            && (!receipt.probing || qualifiedProbeSourceID == receipt.sourceID)
++    }
++
+     func generatedDeadline(for plan: StreamingFrameInterpolationTimeline.Plan)
+         -> StreamingFrameInterpolationDeadline
+     {
+@@ -611,6 +788,8 @@
+         guard !generationConfigured else { return }
+         generationPermitted = false
+         pipeline.state = spatialConfigured ? "spatial-only" : "source-only"
++        pipeline.probeActive = false
++        pipeline.admissionReason = pipeline.state
+         pipeline.additionalHoldMs = 0
+         pipeline.clientAgeCapMs = 50
+     }
+@@ -637,6 +816,7 @@
+                 timing.requestedMs < (originalPlan?.originalRequestAtMs ?? 0),
+                 allowsGenerated(using: reservation)
+             else { return nil }
++            if pipeline.probeActive, qualifiedProbeSourceID != sourceID { return nil }
+         }
+         let ticket = Ticket(
+             reservation: reservation, presentationEpoch: presentationEpoch,
+--- before/iosapp/XBXRC/Platform/Streaming/StreamingFrameInterpolator.swift
++++ after/iosapp/XBXRC/Platform/Streaming/StreamingFrameInterpolator.swift
+@@ -177,6 +177,7 @@
+         }
+ 
+         struct Attempt: Sendable {
++            let receipt: StreamingPresentationScheduler.CandidateReceipt
+             let scope: StreamExecutionScope
+             let mode: StreamingFrameInterpolationMode
+             let deadline: StreamingFrameInterpolationDeadline
+@@ -231,9 +232,9 @@
+         private nonisolated(unsafe) var session: Session?
+         private nonisolated(unsafe) var lastSourceTraceAtMs: Double = 0
+         private nonisolated(unsafe) var lastCandidateCost:
+-            (ms: Double, gpuMs: Double, atMs: Double)?
+-
+-        func takeCandidateCost() -> (ms: Double, gpuMs: Double, atMs: Double)? {
++            StreamingPresentationScheduler.CandidateCost?
++
++        func takeCandidateCost() -> StreamingPresentationScheduler.CandidateCost? {
+             dispatchPrecondition(condition: .onQueue(renderQueue))
+             defer { lastCandidateCost = nil }
+             return lastCandidateCost
+@@ -375,11 +376,12 @@
+                 return
+             }
+             telemetry.recordFrameInterpolation(.modeChanged(mode), scope: scope)
+-            let required = telemetry.frameInterpolationBudget(workHeight: format.workHeight)
++            let initial = StreamingFrameInterpolationBudget.requiredMilliseconds(
++                workHeight: format.workHeight, candidateP95Ms: nil, drawableAcquireP95Ms: nil)
+             let plan = scheduler.schedule(
+                 previousID: before.frame.identifier, sourceID: frame.identifier, mode: mode,
+                 ticks: timestamp &- before.timestamp, arrivalMs: arrivalMs,
+-                generationBudgetMs: required, originalGpuBudgetMs: originalGpuBudgetMs)
++                generationBudgetMs: initial, originalGpuBudgetMs: originalGpuBudgetMs)
+             guard scheduler.canStartGeneration else {
+                 telemetry.recordFrameInterpolation(.skipped(.latencyBudget), scope: scope)
+                 return
+@@ -398,6 +400,7 @@
+                 return
+             }
+             let deadline = scheduler.generatedDeadline(for: plan)
++            let required = scheduler.candidateProcessingBudgetMs
+             let enqueuedAt = StreamingFrameFeedbackClock.nowMilliseconds
+             let remaining = deadline.atMs - enqueuedAt
+             telemetry.recordFrameInterpolation(
+@@ -411,8 +414,14 @@
+                 telemetry.recordFrameInterpolation(.skipped(.budgetInsufficient), scope: scope)
+                 return
+             }
++            guard let receipt = scheduler.startCandidate(sourceID: frame.identifier, at: enqueuedAt)
++            else {
++                telemetry.recordFrameInterpolation(.skipped(.latencyBudget), scope: scope)
++                return
++            }
+             let attempt = Attempt(
+-                scope: scope, mode: mode, deadline: deadline, arrivalMs: arrivalMs,
++                receipt: receipt, scope: scope, mode: mode, deadline: deadline,
++                arrivalMs: arrivalMs,
+                 enqueuedAtMs: enqueuedAt, targetPresentAtMs: plan.generatedAtMs,
+                 requestedPresentAtMs: plan.generatedRequestAtMs)
+             pending = .init(
+@@ -582,26 +591,14 @@
+                 switch result {
+                 case .success(let generated):
+                     let timing = generated.timing
+-                    if timing.stageTimingsAvailable {
+-                        telemetry.recordFrameInterpolation(
+-                            .timing(.pyramidGPU, timing.pyramidMs), scope: attempt.scope)
+-                        telemetry.recordFrameInterpolation(
+-                            .timing(.opticalFlowGPU, timing.opticalFlowMs), scope: attempt.scope)
+-                        telemetry.recordFrameInterpolation(
+-                            .timing(.warpGPU, timing.warpMs), scope: attempt.scope)
+-                    }
+-                    telemetry.recordFrameInterpolation(
+-                        .timing(.totalGPU, timing.totalGPUMs), scope: attempt.scope)
+-                    telemetry.recordFrameInterpolation(
+-                        .pyramidReused(timing.reusedPyramid), scope: attempt.scope)
+                     if timing.sceneCut || generated.output == nil {
+                         finish(
+                             attempt, output: nil, failure: .sceneCut,
+-                            expectedRevision: expectedRevision, wake: wake)
++                            expectedRevision: expectedRevision, wake: wake, timing: timing)
+                     } else {
+                         finish(
+                             attempt, output: generated.output, failure: .processorError,
+-                            expectedRevision: expectedRevision, wake: wake, gpuMs: timing.totalGPUMs
++                            expectedRevision: expectedRevision, wake: wake, timing: timing
+                         )
+                     }
+                 case .failure(let error):
+@@ -620,19 +617,24 @@
+         private func finish(
+             _ attempt: Attempt, output: StreamingGeneratedTextureLease?,
+             failure: StreamingFrameInterpolationTrace.Reason, expectedRevision: UInt64,
+-            wake: @escaping @Sendable () -> Void, gpuMs: Double = 0
++            wake: @escaping @Sendable () -> Void, timing: StreamingFrameGenerationTiming? = nil
+         ) {
++            let completedAt = StreamingFrameFeedbackClock.nowMilliseconds
+             renderQueue.async { [self] in
+                 defer { wake() }
+                 guard self.revision == expectedRevision else { return }
+                 working = false
+                 let finishedAt = StreamingFrameFeedbackClock.nowMilliseconds
+-                lastCandidateCost = (finishedAt - attempt.enqueuedAtMs, gpuMs, finishedAt)
+-                telemetry.recordFrameInterpolation(
+-                    .timing(
+-                        .candidateTotal,
+-                        finishedAt - attempt.enqueuedAtMs),
+-                    scope: attempt.scope)
++                let cost = StreamingPresentationScheduler.CandidateCost(
++                    receipt: attempt.receipt, ms: finishedAt - attempt.enqueuedAtMs,
++                    gpuMs: timing?.totalGPUMs ?? 0, atMs: finishedAt,
++                    reusedPyramid: timing?.reusedPyramid ?? false, succeeded: timing != nil,
++                    outputAvailable: output != nil,
++                    deadlineMet: finishedAt < attempt.deadline.atMs,
++                    encodeMs: timing?.cpuEncodeMs ?? 0, gpuQueueMs: timing?.gpuQueueMs ?? 0,
++                    completionDispatchMs: max(0, finishedAt - completedAt))
++                lastCandidateCost = cost
++                telemetry.recordCandidateCompletion(cost, timing: timing, scope: attempt.scope)
+                 let id = attempt.deadline.sourceID
+                 guard pending?.attempt.deadline.sourceID == id,
+                     pending?.attempt.scope == attempt.scope
+--- before/iosapp/XBXRC/Platform/Streaming/StreamingOpticalFlowFrameProcessor.swift
++++ after/iosapp/XBXRC/Platform/Streaming/StreamingOpticalFlowFrameProcessor.swift
+@@ -1,6 +1,7 @@
+ import CoreVideo
+ import Foundation
+ @preconcurrency import Metal
++import QuartzCore
+ import simd
+ 
+ struct StreamingFrameGenerationTiming: Sendable {
+@@ -11,6 +12,8 @@
+     let sceneCut: Bool
+     var gpuTotalMs: Double? = nil
+     var stageTimingsAvailable = true
++    var cpuEncodeMs: Double = 0
++    var gpuQueueMs: Double = 0
+ 
+     var totalGPUMs: Double { gpuTotalMs ?? (pyramidMs + opticalFlowMs + warpMs) }
+ }
+@@ -36,19 +39,24 @@
+     final class StreamingGeneratedTexturePool: @unchecked Sendable {
+         private let lock = NSLock()
+         private let textures: [any MTLTexture]
+-        private var occupied: Set<Int> = []
+-
+-        init(textures: [any MTLTexture]) { self.textures = textures }
++        private var occupied: UInt8 = 0
++
++        init(textures: [any MTLTexture]) {
++            precondition(textures.count <= 8)
++            self.textures = textures
++        }
+ 
+         func acquire() -> StreamingGeneratedTextureLease? {
+             lock.withLock {
+-                guard let index = textures.indices.first(where: { !occupied.contains($0) }) else {
+-                    return nil
+-                }
+-                occupied.insert(index)
+-                return StreamingGeneratedTextureLease(texture: textures[index]) { [self] in
+-                    _ = lock.withLock { occupied.remove(index) }
+-                }
++                for index in textures.indices {
++                    let bit: UInt8 = 1 << index
++                    guard occupied & bit == 0 else { continue }
++                    occupied |= bit
++                    return StreamingGeneratedTextureLease(texture: textures[index]) { [self] in
++                        lock.withLock { occupied &= ~bit }
++                    }
++                }
++                return nil
+             }
+         }
+     }
+@@ -93,6 +101,15 @@
+             var flowToUvScale: SIMD2<Float>
+             var isBgra: UInt32
+             var padding: UInt32
++        }
++
++        /// 最多缓存一张解码源映射；CV引用与帧共同持有IOSurface，连续对直接复用。
++        private struct ImportedSource: @unchecked Sendable {
++            let frame: StreamingDecodedFrameRef
++            let primary: any MTLTexture
++            let chroma: (any MTLTexture)?
++            let isBgra: Bool
++            let references: [CVMetalTexture]
+         }
+ 
+         let workWidth: Int
+@@ -116,6 +133,7 @@
+         private let sceneCutBuffer: any MTLBuffer
+         private let outputPool: StreamingGeneratedTexturePool
+         private var cachedFrameID: UInt64?
++        private var cachedSource: ImportedSource?
+ 
+         init(device: any MTLDevice, workWidth: Int, workHeight: Int) throws {
+             self.workWidth = workWidth
+@@ -196,7 +214,10 @@
+             outputPool = StreamingGeneratedTexturePool(textures: outputs)
+         }
+ 
+-        func invalidateHistory() { cachedFrameID = nil }
++        func invalidateHistory() {
++            cachedFrameID = nil
++            cachedSource = nil
++        }
+ 
+         /// 异步编码并在单一专用 Metal 队列提交一个 CommandBuffer，零阻塞等待 GPU。
+         func generateAsync(
+@@ -206,6 +227,7 @@
+             phase: Float = 0.5,
+             completion: @escaping @Sendable (Result<StreamingFrameGenerationResult, Error>) -> Void
+         ) {
++            let encodeStartedAt = CACurrentMediaTime() * 1_000
+             guard let output = outputPool.acquire() else {
+                 completion(.failure(Failure.outputPoolExhausted))
+                 return
+@@ -213,10 +235,14 @@
+             let reused = cachedFrameID == previous.identifier
+             if reused { swap(&prevPyramid, &currPyramid) }
+ 
+-            var retained: [CVMetalTexture] = []
+             do {
+-                let prevImported = try importPlanes(previous, retained: &retained)
+-                let currImported = try importPlanes(current, retained: &retained)
++                let prevImported: ImportedSource
++                if reused, let cachedSource {
++                    prevImported = cachedSource
++                } else {
++                    prevImported = try importPlanes(previous)
++                }
++                let currImported = try importPlanes(current)
+ 
+                 guard let pyramidCB = commandQueue.makeCommandBuffer()
+                 else { throw Failure.commandBuffer }
+@@ -241,12 +267,10 @@
+                 pyrEncoder.dispatchThreadgroups(
+                     MTLSize(width: 1, height: 1, depth: 1),
+                     threadsPerThreadgroup: MTLSize(width: 8, height: 8, depth: 1))
+-                pyrEncoder.endEncoding()
++                pyrEncoder.memoryBarrier(scope: [.textures, .buffers])
+ 
+                 // 2. 双向粗到细光流估计 + L0 双边空间平滑（单 ComputeEncoder 顺序编码）
+-                guard let flowEncoder = pyramidCB.makeComputeCommandEncoder() else {
+-                    throw Failure.encoder
+-                }
++                let flowEncoder = pyrEncoder
+                 // 60->120 帧间位移减半，粗层搜索半径收缩以进一步压低 GPU 耗时。
+                 let coarseRadii: [Int32] = isHighFrameRate ? [0, 1, 1, 2] : [0, 1, 2, 3]
+                 // Forward: curr -> prev
+@@ -257,12 +281,10 @@
+                 encodeFlowDirection(
+                     encoder: flowEncoder, sourceLevels: prevPyramid, targetLevels: currPyramid,
+                     flowLevels: flowBwd, smoothOutput: flowBwdSmooth, coarseRadii: coarseRadii)
+-                flowEncoder.endEncoding()
++                flowEncoder.memoryBarrier(scope: [.textures, .buffers])
+ 
+                 // 3. 单 Pass 双向 NV12/BGRA 直接 Warp + 遮挡融合 + 静态 HUD 保护
+-                guard let warpEncoder = pyramidCB.makeComputeCommandEncoder() else {
+-                    throw Failure.encoder
+-                }
++                let warpEncoder = flowEncoder
+                 let conversion = current.colorConfiguration.conversion
+                 var uniforms = OpticalFlowWarpUniforms(
+                     colorMatrix: conversion.matrix,
+@@ -287,9 +309,10 @@
+                 warpEncoder.endEncoding()
+ 
+                 cachedFrameID = current.identifier
+-                let sceneCutPtr = sceneCutBuffer.contents()
+-                    .assumingMemoryBound(to: OpticalFlowSceneCutState.self)
+-                let retainedRefs = (previous, current, retained)
++                cachedSource = currImported
++                let retainedRefs = (prevImported, currImported)
++                let submittedAt = CACurrentMediaTime() * 1_000
++                let encodeMs = submittedAt - encodeStartedAt
+ 
+                 pyramidCB.addCompletedHandler { [self] finalBuffer in
+                     withExtendedLifetime(retainedRefs) {}
+@@ -301,11 +324,17 @@
+                         completion(.failure(error))
+                         return
+                     }
+-                    let isSceneCut = sceneCutPtr.pointee.isSceneCut != 0
++                    let isSceneCut =
++                        sceneCutBuffer.contents()
++                        .assumingMemoryBound(to: OpticalFlowSceneCutState.self).pointee.isSceneCut
++                        != 0
+                     let timing = StreamingFrameGenerationTiming(
+                         pyramidMs: 0, opticalFlowMs: 0, warpMs: 0,
+                         reusedPyramid: reused, sceneCut: isSceneCut,
+-                        gpuTotalMs: Self.gpuDurationMs(finalBuffer), stageTimingsAvailable: false)
++                        gpuTotalMs: Self.gpuDurationMs(finalBuffer), stageTimingsAvailable: false,
++                        cpuEncodeMs: encodeMs,
++                        gpuQueueMs: finalBuffer.gpuStartTime > 0
++                            ? max(0, finalBuffer.gpuStartTime * 1_000 - submittedAt) : 0)
+                     completion(
+                         .success(
+                             .init(output: isSceneCut ? nil : output, timing: timing)))
+@@ -313,7 +342,7 @@
+ 
+                 pyramidCB.commit()
+             } catch {
+-                cachedFrameID = nil
++                invalidateHistory()
+                 completion(.failure(error))
+             }
+         }
+@@ -394,20 +423,24 @@
+         }
+ 
+         private func importPlanes(
+-            _ frame: StreamingDecodedFrameRef, retained: inout [CVMetalTexture]
+-        ) throws -> (primary: any MTLTexture, chroma: (any MTLTexture)?, isBgra: Bool) {
++            _ frame: StreamingDecodedFrameRef
++        ) throws -> ImportedSource {
+             guard case .pixelBuffer(let buffer) = frame.storage else {
+                 throw Failure.invalidStorage
+             }
+             let pixelFormat = CVPixelBufferGetPixelFormatType(buffer)
+             let isBgra = pixelFormat == kCVPixelFormatType_32BGRA
++            var retained: [CVMetalTexture] = []
++            retained.reserveCapacity(isBgra ? 1 : 2)
+             let primary = try importTexture(
+                 buffer, format: isBgra ? .bgra8Unorm : .r8Unorm, plane: 0, retained: &retained)
+             let chroma =
+                 isBgra
+                 ? nil
+                 : try importTexture(buffer, format: .rg8Unorm, plane: 1, retained: &retained)
+-            return (primary, chroma, isBgra)
++            return .init(
++                frame: frame, primary: primary, chroma: chroma, isBgra: isBgra, references: retained
++            )
+         }
+ 
+         private func importTexture(
+--- before/iosapp/XBXRC/Platform/Streaming/StreamingRenderWorker.swift
++++ after/iosapp/XBXRC/Platform/Streaming/StreamingRenderWorker.swift
+@@ -539,7 +539,7 @@
+         updateRuntimeBudget()
+         #if !targetEnvironment(simulator)
+             if let cost = interpolator.takeCandidateCost() {
+-                scheduler.observeCandidate(cost.ms, gpuMs: cost.gpuMs, at: cost.atMs)
++                scheduler.observeCandidate(cost)
+             }
+             if active, !stopped, mailbox.hasPendingFrame(), let pipelines,
+                 surface?.isDrawableReady == true
+@@ -872,6 +872,9 @@
+             guard scheduler.canSubmitGenerated else {
+                 return discard(.renderBusy)
+             }
++            guard scheduler.acceptsCandidatePresentation(attempt.receipt) else {
++                return discard(.probeBudgetExceeded)
++            }
+             let pairing = scheduler.pairing(
+                 previousID: generated.previousID, targetMs: attempt.targetPresentAtMs,
+                 requestedMs: attempt.requestedPresentAtMs)
+--- before/iosapp/XBXRC/Platform/Streaming/StreamingMetalRenderer.swift
++++ after/iosapp/XBXRC/Platform/Streaming/StreamingMetalRenderer.swift
+@@ -745,6 +745,32 @@
+         }
+     }
+ 
++    /// 一次候选完成只取一次锁；成本采样先于诊断写入，保留真实回派等待。
++    func recordCandidateCompletion(
++        _ cost: StreamingPresentationScheduler.CandidateCost,
++        timing: StreamingFrameGenerationTiming?, scope: StreamExecutionScope
++    ) {
++        lock.withLock {
++            guard active, scopeEpoch == scope.renderEpoch, surfaceRevision == scope.surfaceRevision
++            else { return }
++            if frameInterpolationTrace == nil { frameInterpolationTrace = .init() }
++            if let timing {
++                if timing.stageTimingsAvailable {
++                    frameInterpolationTrace?.record(.timing(.pyramidGPU, timing.pyramidMs))
++                    frameInterpolationTrace?.record(.timing(.opticalFlowGPU, timing.opticalFlowMs))
++                    frameInterpolationTrace?.record(.timing(.warpGPU, timing.warpMs))
++                }
++                frameInterpolationTrace?.record(.timing(.totalGPU, timing.totalGPUMs))
++                frameInterpolationTrace?.record(.pyramidReused(timing.reusedPyramid))
++            }
++            frameInterpolationTrace?.record(.timing(.candidateTotal, cost.ms), atMs: cost.atMs)
++            frameInterpolationTrace?.record(.timing(.candidateEncode, cost.encodeMs))
++            frameInterpolationTrace?.record(.timing(.candidateGpuQueue, cost.gpuQueueMs))
++            frameInterpolationTrace?.record(
++                .timing(.candidateCompletionDispatch, cost.completionDispatchMs))
++        }
++    }
++
+     func cancelSubmit(identifier: UInt64) {
+         lock.lock()
+         pendingSubmissionAtMilliseconds.removeValue(forKey: identifier)
+--- before/iosapp/XBXRC/Platform/Streaming/StreamingMetalVideoSurfaceView.swift
++++ after/iosapp/XBXRC/Platform/Streaming/StreamingMetalVideoSurfaceView.swift
+@@ -30,7 +30,8 @@
+         init(clock: StreamingDisplayClockBridge) { self.clock = clock }
+         @objc func tick(_ link: CADisplayLink) {
+             clock.observe(
+-                timestampMs: link.timestamp * 1_000, targetMs: link.targetTimestamp * 1_000)
++                timestampMs: link.timestamp * 1_000, targetMs: link.targetTimestamp * 1_000,
++                receivedAtMs: StreamingFrameFeedbackClock.nowMilliseconds)
+         }
+     }
+ 
+--- before/iosapp/XBXRC/Platform/Streaming/StreamingFrameInterpolationTrace.swift
++++ after/iosapp/XBXRC/Platform/Streaming/StreamingFrameInterpolationTrace.swift
+@@ -20,6 +20,7 @@
+         case previousOriginalRequestUnordered
+         case originalSubmissionProtected
+         case displayClockChanged, latencyBudget, thermalPressure
++        case probeBudgetExceeded
+     }
+ 
+     enum Stage: String, Sendable {
+@@ -27,6 +28,7 @@
+         case drawableAcquire, submitToPresent, targetOffset
+         case candidateTotal, allDisplayInterval, originalTargetOffset
+         case sourceInterval, deliveryInterval
++        case candidateEncode, candidateGpuQueue, candidateCompletionDispatch
+     }
+ 
+     struct Presentation: Equatable, Sendable {
+@@ -388,6 +390,7 @@
+             for stage in [
+                 Stage.candidateTotal, .sourceToReady, .drawableAcquire,
+                 .pyramidGPU, .opticalFlowGPU, .warpGPU, .totalGPU,
++                .candidateEncode, .candidateGpuQueue, .candidateCompletionDispatch,
+             ] {
+                 samples.removeValue(forKey: stage)
+                 snapshot.timings.removeValue(forKey: stage)
+--- before/iosapp/XBXRCTests/StreamingExecutionTests.swift
++++ after/iosapp/XBXRCTests/StreamingExecutionTests.swift
+@@ -229,6 +229,203 @@
+         XCTAssertEqual(costs.count, 32)
+         XCTAssertEqual(costs.estimate(at: 2_000, initial: 8), 3)
+         XCTAssertEqual(costs.estimate(at: 4_000, initial: 8), 8)
++    }
++
++    func testPipelineClockFreshnessUsesCallbackReceiptWithFuturePhysicalTimestamp() {
++        let bridge = StreamingDisplayClockBridge()
++        bridge.reset(maximumHz: 120)
++        for index in 0..<3 {
++            let received = 1_000 + Double(index) * 8.333
++            bridge.observe(
++                timestampMs: received + 0.819, targetMs: received + 9.152,
++                receivedAtMs: received)
++        }
++        let snapshot = bridge.snapshot
++        XCTAssertEqual(snapshot.refreshHz(at: snapshot.freshnessAtMs), 120)
++        XCTAssertGreaterThan(snapshot.sampledAtMs, snapshot.freshnessAtMs)
++        XCTAssertEqual(snapshot.refreshHz(at: snapshot.freshnessAtMs + 251), 0)
++        XCTAssertEqual(snapshot.refreshHz(at: snapshot.freshnessAtMs - 1), 0)
++    }
++
++    func testPipelineStaleCandidateKeepsMeasuredCostAndUsesExplicitProbe() throws {
++        var scheduler = StreamingPresentationScheduler()
++        try warmPipeline(&scheduler, baseAgeMs: 25.885)
++        scheduler.observeCandidate(9.83, gpuMs: 2.43, at: 500)
++        _ = scheduler.updateDisplay(
++            .init(
++                epoch: 1, sampledAtMs: 1_600, nextDisplayAtMs: 1_608.333,
++                intervalMs: 8.333, sampleCount: 8, maximumHz: 120),
++            at: 1_600, profile: .balanced)
++        _ = scheduler.schedule(
++            previousID: 1, sourceID: 2, mode: .fps30To60, ticks: 3_000,
++            arrivalMs: 1_600, generationBudgetMs: 2.75, originalGpuBudgetMs: 2)
++        let snapshot = scheduler.pipelineSnapshot
++        XCTAssertEqual(snapshot.candidateMs, 9.83)
++        XCTAssertEqual(snapshot.candidateEvidence, "stale")
++        XCTAssertEqual(snapshot.candidateSampleAgeMs, 1_100)
++        XCTAssertTrue(snapshot.probeActive)
++        XCTAssertEqual(snapshot.admissionReason, "probe")
++        XCTAssertEqual(snapshot.state, "probing")
++        XCTAssertLessThan(snapshot.candidateEstimateMs, snapshot.candidateMs)
++        XCTAssertEqual(snapshot.baselineFrozenAgeMs, 25.885, accuracy: 0.001)
++        XCTAssertEqual(snapshot.additionalHoldMs, 16.667, accuracy: 0.001)
++        XCTAssertLessThanOrEqual(snapshot.requiredAgeMs, snapshot.admissionCapMs)
++    }
++
++    func testPipelineProbeBurstIsBoundedAndRequiresActualRecoveryEvidence() {
++        var governor = StreamingEnhancementGovernor()
++        for second in 0...12 {
++            governor.update(at: 100 + Double(second) * 1_000, thermalLevel: 0)
++            for _ in 0..<30 { governor.observe(overBudget: true) }
++        }
++        XCTAssertEqual(governor.level, 4)
++        for second in 13...19 {
++            governor.update(at: 100 + Double(second) * 1_000, thermalLevel: 0)
++            for _ in 0..<30 { governor.observe(overBudget: true) }
++        }
++        XCTAssertEqual(governor.level, 4)
++        XCTAssertFalse(governor.mayGenerate(at: 19_100))
++        XCTAssertTrue(governor.startProbe(at: 19_100))
++        XCTAssertTrue(governor.startProbe(at: 19_133))
++        XCTAssertTrue(governor.startProbe(at: 19_166))
++        XCTAssertFalse(governor.startProbe(at: 19_199))
++        XCTAssertFalse(governor.startProbe(at: 21_000))
++        XCTAssertTrue(governor.startProbe(at: 21_225))
++        governor.observeProbe(healthy: true, reused: false, at: 21_226)
++        XCTAssertEqual(governor.level, 4)
++        governor.observeProbe(healthy: true, reused: true, at: 21_260)
++        XCTAssertEqual(governor.level, 4)
++        governor.observeProbe(healthy: true, reused: true, at: 21_294)
++        XCTAssertEqual(governor.level, 3)
++        governor.memoryPressure(at: 22_000)
++        XCTAssertFalse(governor.startProbe(at: 24_999))
++        governor.update(at: 25_000, thermalLevel: 2)
++        XCTAssertFalse(governor.startProbe(at: 25_000))
++    }
++
++    func testPipelineWarmCostsSeparateColdSamplesAndPreserveAdmission() throws {
++        var scheduler = StreamingPresentationScheduler()
++        try warmPipeline(&scheduler, baseAgeMs: 25.885)
++        scheduler.observeCandidate(9.83, gpuMs: 2.43, at: 500)
++        let receipt = StreamingPresentationScheduler.CandidateReceipt(
++            budgetEpoch: scheduler.pipelineSnapshot.budgetEpoch, sourceID: 1,
++            workHeight: scheduler.pipelineSnapshot.workHeight, probing: false, maximumCostMs: 4)
++        for index in 0..<2 {
++            scheduler.observeCandidate(
++                .init(
++                    receipt: receipt, ms: 3, gpuMs: 1, atMs: 533 + Double(index) * 33,
++                    reusedPyramid: true))
++        }
++        _ = scheduler.updateDisplay(
++            .init(
++                epoch: 1, sampledAtMs: 600, nextDisplayAtMs: 608.333,
++                intervalMs: 8.333, sampleCount: 8, maximumHz: 120), at: 600, profile: .balanced)
++        _ = scheduler.schedule(
++            previousID: 1, sourceID: 2, mode: .fps30To60, ticks: 3_000,
++            arrivalMs: 600, generationBudgetMs: 2.75, originalGpuBudgetMs: 2)
++        XCTAssertEqual(scheduler.pipelineSnapshot.candidateWarmSampleCount, 2)
++        XCTAssertEqual(scheduler.pipelineSnapshot.candidateEstimateMs, 3)
++        XCTAssertEqual(scheduler.pipelineSnapshot.candidateEvidence, "warm")
++        XCTAssertEqual(scheduler.pipelineSnapshot.state, "active")
++        XCTAssertFalse(scheduler.isProbing)
++        scheduler.observeCandidate(
++            .init(
++                receipt: receipt, ms: 9.83, gpuMs: 2.43, atMs: 633,
++                reusedPyramid: true, deadlineMet: false))
++        _ = scheduler.updateDisplay(
++            .init(
++                epoch: 1, sampledAtMs: 650, nextDisplayAtMs: 658.333,
++                intervalMs: 8.333, sampleCount: 8, maximumHz: 120), at: 650, profile: .balanced)
++        _ = scheduler.schedule(
++            previousID: 2, sourceID: 3, mode: .fps30To60, ticks: 3_000,
++            arrivalMs: 650, generationBudgetMs: 2.75, originalGpuBudgetMs: 2)
++        XCTAssertEqual(scheduler.pipelineSnapshot.candidateMs, 9.83)
++        XCTAssertTrue(scheduler.isProbing)
++    }
++
++    func testPipelineCandidateCostEpochAndWorkSizeRejectOldEvidence() throws {
++        var scheduler = StreamingPresentationScheduler()
++        let old = StreamingPresentationScheduler.CandidateReceipt(
++            budgetEpoch: scheduler.pipelineSnapshot.budgetEpoch, sourceID: 1,
++            workHeight: scheduler.pipelineSnapshot.workHeight, probing: true, maximumCostMs: 4)
++        scheduler.updateFormat(epoch: 2)
++        scheduler.observeCandidate(
++            .init(receipt: old, ms: 1, gpuMs: 0.5, atMs: 100, reusedPyramid: true))
++        let wrongSize = StreamingPresentationScheduler.CandidateReceipt(
++            budgetEpoch: scheduler.pipelineSnapshot.budgetEpoch, sourceID: 1,
++            workHeight: 540, probing: true, maximumCostMs: 4)
++        scheduler.observeCandidate(
++            .init(receipt: wrongSize, ms: 1, gpuMs: 0.5, atMs: 100, reusedPyramid: true))
++        XCTAssertEqual(scheduler.pipelineSnapshot.candidateCostDiscardCount, 2)
++        XCTAssertEqual(scheduler.pipelineSnapshot.candidateWarmSampleCount, 0)
++        XCTAssertEqual(scheduler.pipelineSnapshot.probeQualifiedCount, 0)
++    }
++
++    func testPipelineProbePresentationRequiresMeasuredBudgetAndDeadline() throws {
++        var scheduler = StreamingPresentationScheduler()
++        try warmPipeline(&scheduler, baseAgeMs: 25.885)
++        scheduler.observeCandidate(9.83, gpuMs: 2.43, at: 500)
++        _ = scheduler.updateDisplay(
++            .init(
++                epoch: 1, sampledAtMs: 1_600, nextDisplayAtMs: 1_608.333,
++                intervalMs: 8.333, sampleCount: 8, maximumHz: 120),
++            at: 1_600, profile: .balanced)
++        _ = scheduler.schedule(
++            previousID: 1, sourceID: 2, mode: .fps30To60, ticks: 3_000,
++            arrivalMs: 1_600, generationBudgetMs: 2.75, originalGpuBudgetMs: 2)
++        let receipt = try XCTUnwrap(scheduler.startCandidate(sourceID: 2))
++        XCTAssertNil(scheduler.startCandidate(sourceID: 2))
++        scheduler.observeCandidate(
++            .init(receipt: receipt, ms: 9.83, gpuMs: 2.43, atMs: 1_610))
++        XCTAssertFalse(scheduler.acceptsCandidatePresentation(receipt))
++        scheduler.observeCandidate(
++            .init(receipt: receipt, ms: 3, gpuMs: 1, atMs: 1_611, deadlineMet: false))
++        XCTAssertFalse(scheduler.acceptsCandidatePresentation(receipt))
++        scheduler.observeCandidate(
++            .init(
++                receipt: receipt, ms: 3, gpuMs: 1, atMs: 1_611,
++                reusedPyramid: true, outputAvailable: false))
++        XCTAssertFalse(scheduler.acceptsCandidatePresentation(receipt))
++        scheduler.observeCandidate(
++            .init(receipt: receipt, ms: 3, gpuMs: 1, atMs: 1_612, reusedPyramid: true))
++        XCTAssertTrue(scheduler.acceptsCandidatePresentation(receipt))
++        XCTAssertEqual(scheduler.pipelineSnapshot.probeAttemptCount, 1)
++        var hot = scheduler
++        hot.updateEnvironment(at: 1_612, thermalLevel: 2)
++        XCTAssertFalse(hot.acceptsCandidatePresentation(receipt))
++        var pressured = scheduler
++        pressured.memoryPressure(at: 1_612)
++        XCTAssertFalse(pressured.acceptsCandidatePresentation(receipt))
++        scheduler.beginSource()
++        XCTAssertFalse(scheduler.acceptsCandidatePresentation(receipt))
++    }
++
++    func testPipelineThermalAndLatencyBudgetDisableProbeHolding() throws {
++        var scheduler = StreamingPresentationScheduler()
++        try warmPipeline(&scheduler, baseAgeMs: 25.885)
++        _ = scheduler.updateDisplay(
++            .init(
++                epoch: 1, sampledAtMs: 500, nextDisplayAtMs: 508.333,
++                intervalMs: 8.333, sampleCount: 8, maximumHz: 120), at: 500, profile: .balanced)
++        scheduler.updateEnvironment(at: 500, thermalLevel: 2)
++        _ = scheduler.schedule(
++            previousID: 1, sourceID: 2, mode: .fps30To60, ticks: 3_000,
++            arrivalMs: 500, generationBudgetMs: 2.75, originalGpuBudgetMs: 2)
++        XCTAssertFalse(scheduler.canStartGeneration)
++        XCTAssertEqual(scheduler.pipelineSnapshot.admissionReason, "thermal")
++        XCTAssertEqual(scheduler.pipelineSnapshot.thermalLevel, 2)
++        XCTAssertEqual(scheduler.originalWaitMs(for: 2, nowMs: 500), 0)
++        scheduler.updateEnvironment(at: 600, thermalLevel: 0)
++        _ = scheduler.updateDisplay(
++            .init(
++                epoch: 1, sampledAtMs: 600, nextDisplayAtMs: 608.333,
++                intervalMs: 8.333, sampleCount: 8, maximumHz: 120), at: 600, profile: .lowLatency)
++        _ = scheduler.schedule(
++            previousID: 2, sourceID: 3, mode: .fps30To60, ticks: 3_000,
++            arrivalMs: 600, generationBudgetMs: 2.75, originalGpuBudgetMs: 2)
++        XCTAssertFalse(scheduler.isProbing)
++        XCTAssertEqual(scheduler.pipelineSnapshot.additionalHoldMs, 0)
++        XCTAssertEqual(scheduler.originalWaitMs(for: 3, nowMs: 600), 0)
+     }
+ 
+     func testPipelineGovernorUsesWindowsAndThermalMemoryLimits() {

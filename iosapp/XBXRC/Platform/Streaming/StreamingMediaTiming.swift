@@ -1,5 +1,43 @@
 import Foundation
 
+struct StreamingOriginalDisplayTiming: Sendable {
+    let presentedAtMs: Double
+    let decodeToPresentMs: Double
+
+    init?(frame: StreamingVideoFrameTiming, submittedAtMs: Double, presentedAtMs: Double) {
+        guard let start = frame.decodeSubmittedAtMs, let decoded = frame.decodedAtMs,
+            start > 0, start <= decoded, decoded <= frame.deliveredAtMs,
+            frame.deliveredAtMs <= submittedAtMs, submittedAtMs <= presentedAtMs,
+            presentedAtMs.isFinite
+        else { return nil }
+        self.presentedAtMs = presentedAtMs
+        decodeToPresentMs = presentedAtMs - start
+    }
+}
+
+struct StreamingLocalVideoLatency: Equatable, Sendable {
+    let startMs: Double
+    let endMs: Double
+    let renderEpoch: UInt64
+    let surfaceRevision: UInt64
+    let jitterBufferMeanMs: Double
+    let decodeToPresentMeanMs: Double
+    let originalSampleCount: Int
+    var estimatedMeanMs: Double { jitterBufferMeanMs + decodeToPresentMeanMs }
+
+    func tracePayload() -> [String: IOSRuntimeTraceValue] {
+        [
+            "startMonotonicMs": .double(startMs), "endMonotonicMs": .double(endMs),
+            "renderEpoch": .integer(Int64(clamping: renderEpoch)),
+            "surfaceRevision": .integer(Int64(clamping: surfaceRevision)),
+            "jitterBufferMeanMs": .double(jitterBufferMeanMs),
+            "decodeToPresentMeanMs": .double(decodeToPresentMeanMs),
+            "originalSampleCount": .integer(Int64(originalSampleCount)),
+            "estimatedMeanMs": .double(estimatedMeanMs),
+        ]
+    }
+}
+
 struct StreamingMediaTimingCounters: Equatable, Sendable {
     var jitterBufferDelaySeconds: Double?
     var jitterBufferEmittedCount: UInt64?

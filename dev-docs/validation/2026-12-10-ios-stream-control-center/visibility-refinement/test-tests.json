@@ -1,0 +1,212 @@
+{
+  "devices" : [
+    {
+      "architecture" : "arm64",
+      "deviceId" : "BC445E76-02C7-4B6A-997F-8EFE30B15E80",
+      "deviceName" : "iPhone 18 Pro",
+      "modelName" : "iPhone 18 Pro",
+      "osBuildNumber" : "24B8117",
+      "osVersion" : "27.2",
+      "platform" : "iOS Simulator"
+    }
+  ],
+  "testNodes" : [
+    {
+      "children" : [
+        {
+          "children" : [
+            {
+              "children" : [
+                {
+                  "duration" : "0.0038s",
+                  "durationInSeconds" : 0.003849029541015625,
+                  "name" : "testControlCenterLargeTextKeepsAllActionsAndExitReachable()",
+                  "nodeIdentifier" : "StreamingControlsStateTests/testControlCenterLargeTextKeepsAllActionsAndExitReachable()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/XBXRC/XBXRCTests/StreamingControlsStateTests/testControlCenterLargeTextKeepsAllActionsAndExitReachable",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.0022s",
+                  "durationInSeconds" : 0.00221407413482666,
+                  "name" : "testControlCenterShowsCompleteHomeAndCloudActionsInThreeRows()",
+                  "nodeIdentifier" : "StreamingControlsStateTests/testControlCenterShowsCompleteHomeAndCloudActionsInThreeRows()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/XBXRC/XBXRCTests/StreamingControlsStateTests/testControlCenterShowsCompleteHomeAndCloudActionsInThreeRows",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.00042s",
+                  "durationInSeconds" : 0.00042498111724853516,
+                  "name" : "testControlsStateReturnsToDockAfterEveryFunctionAndKeepsEntryAvailable()",
+                  "nodeIdentifier" : "StreamingControlsStateTests/testControlsStateReturnsToDockAfterEveryFunctionAndKeepsEntryAvailable()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/XBXRC/XBXRCTests/StreamingControlsStateTests/testControlsStateReturnsToDockAfterEveryFunctionAndKeepsEntryAvailable",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                }
+              ],
+              "name" : "StreamingControlsStateTests",
+              "nodeIdentifierURL" : "test://com.apple.xcode/XBXRC/XBXRCTests/StreamingControlsStateTests",
+              "nodeType" : "Test Suite",
+              "result" : "Passed"
+            },
+            {
+              "children" : [
+                {
+                  "duration" : "0.0039s",
+                  "durationInSeconds" : 0.0039299726486206055,
+                  "name" : "testCloudCatalogFilterEngineSupportsPopularLeavingAndMouseKeyboard()",
+                  "nodeIdentifier" : "UIDesignContractTests/testCloudCatalogFilterEngineSupportsPopularLeavingAndMouseKeyboard()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/XBXRC/XBXRCTests/UIDesignContractTests/testCloudCatalogFilterEngineSupportsPopularLeavingAndMouseKeyboard",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.0028s",
+                  "durationInSeconds" : 0.00282895565032959,
+                  "name" : "testCloudLanguageSupportSorterPrioritizesPreferredAndAppLocale()",
+                  "nodeIdentifier" : "UIDesignContractTests/testCloudLanguageSupportSorterPrioritizesPreferredAndAppLocale()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/XBXRC/XBXRCTests/UIDesignContractTests/testCloudLanguageSupportSorterPrioritizesPreferredAndAppLocale",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.0021s",
+                  "durationInSeconds" : 0.0021458864212036133,
+                  "name" : "testCloudShelfAndBrowserTitlesStayConsistent()",
+                  "nodeIdentifier" : "UIDesignContractTests/testCloudShelfAndBrowserTitlesStayConsistent()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/XBXRC/XBXRCTests/UIDesignContractTests/testCloudShelfAndBrowserTitlesStayConsistent",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.054s",
+                  "durationInSeconds" : 0.05402696132659912,
+                  "name" : "testGroupedRequestPlannerEmitsAtMostOneLoadingWhilePreservingAllFailures()",
+                  "nodeIdentifier" : "UIDesignContractTests/testGroupedRequestPlannerEmitsAtMostOneLoadingWhilePreservingAllFailures()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/XBXRC/XBXRCTests/UIDesignContractTests/testGroupedRequestPlannerEmitsAtMostOneLoadingWhilePreservingAllFailures",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.0092s",
+                  "durationInSeconds" : 0.009204983711242676,
+                  "name" : "testGroupedRequestPlannerSuppressesLoadingForSnapshotsPullRefreshAndSilentSources()",
+                  "nodeIdentifier" : "UIDesignContractTests/testGroupedRequestPlannerSuppressesLoadingForSnapshotsPullRefreshAndSilentSources()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/XBXRC/XBXRCTests/UIDesignContractTests/testGroupedRequestPlannerSuppressesLoadingForSnapshotsPullRefreshAndSilentSources",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.0032s",
+                  "durationInSeconds" : 0.0031720399856567383,
+                  "name" : "testHostSummaryExposesReadinessAndNetworkWarnings()",
+                  "nodeIdentifier" : "UIDesignContractTests/testHostSummaryExposesReadinessAndNetworkWarnings()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/XBXRC/XBXRCTests/UIDesignContractTests/testHostSummaryExposesReadinessAndNetworkWarnings",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.0039s",
+                  "durationInSeconds" : 0.003859996795654297,
+                  "name" : "testLibraryPresentationMetadataLocalizesForEnglishLocale()",
+                  "nodeIdentifier" : "UIDesignContractTests/testLibraryPresentationMetadataLocalizesForEnglishLocale()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/XBXRC/XBXRCTests/UIDesignContractTests/testLibraryPresentationMetadataLocalizesForEnglishLocale",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.16s",
+                  "durationInSeconds" : 0.15570104122161865,
+                  "name" : "testLocalizableStringCatalogHasCompleteEnglishTranslationsForAllCJKKeys()",
+                  "nodeIdentifier" : "UIDesignContractTests/testLocalizableStringCatalogHasCompleteEnglishTranslationsForAllCJKKeys()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/XBXRC/XBXRCTests/UIDesignContractTests/testLocalizableStringCatalogHasCompleteEnglishTranslationsForAllCJKKeys",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.0013s",
+                  "durationInSeconds" : 0.0012509822845458984,
+                  "name" : "testPaletteMeetsWCAGAAAcrossDarkAndLightSurfaces()",
+                  "nodeIdentifier" : "UIDesignContractTests/testPaletteMeetsWCAGAAAcrossDarkAndLightSurfaces()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/XBXRC/XBXRCTests/UIDesignContractTests/testPaletteMeetsWCAGAAAcrossDarkAndLightSurfaces",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.0061s",
+                  "durationInSeconds" : 0.006134986877441406,
+                  "name" : "testSettingsRowHintSpacingAndLocalizedHintComposition()",
+                  "nodeIdentifier" : "UIDesignContractTests/testSettingsRowHintSpacingAndLocalizedHintComposition()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/XBXRC/XBXRCTests/UIDesignContractTests/testSettingsRowHintSpacingAndLocalizedHintComposition",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.014s",
+                  "durationInSeconds" : 0.013965010643005371,
+                  "name" : "testSettingsSearchCatalogFindsItemsAcrossGroups()",
+                  "nodeIdentifier" : "UIDesignContractTests/testSettingsSearchCatalogFindsItemsAcrossGroups()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/XBXRC/XBXRCTests/UIDesignContractTests/testSettingsSearchCatalogFindsItemsAcrossGroups",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.0011s",
+                  "durationInSeconds" : 0.0010900497436523438,
+                  "name" : "testStartupPagePreferenceResolvesCorrectPrimarySection()",
+                  "nodeIdentifier" : "UIDesignContractTests/testStartupPagePreferenceResolvesCorrectPrimarySection()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/XBXRC/XBXRCTests/UIDesignContractTests/testStartupPagePreferenceResolvesCorrectPrimarySection",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                }
+              ],
+              "name" : "UIDesignContractTests",
+              "nodeIdentifierURL" : "test://com.apple.xcode/XBXRC/XBXRCTests/UIDesignContractTests",
+              "nodeType" : "Test Suite",
+              "result" : "Passed"
+            }
+          ],
+          "name" : "XBXRCTests",
+          "nodeIdentifierURL" : "test://com.apple.xcode/XBXRC/XBXRCTests",
+          "nodeType" : "Unit test bundle",
+          "result" : "Passed"
+        },
+        {
+          "children" : [
+            {
+              "children" : [
+                {
+                  "duration" : "45秒",
+                  "durationInSeconds" : 45.38359999656677,
+                  "name" : "testControlCenterEntryStaysAvailableAndGameGesturesKeepGameplayOwnership()",
+                  "nodeIdentifier" : "TouchLayoutInteractionTests/testControlCenterEntryStaysAvailableAndGameGesturesKeepGameplayOwnership()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/XBXRC/XBXRCUITests/TouchLayoutInteractionTests/testControlCenterEntryStaysAvailableAndGameGesturesKeepGameplayOwnership",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                }
+              ],
+              "name" : "TouchLayoutInteractionTests",
+              "nodeIdentifierURL" : "test://com.apple.xcode/XBXRC/XBXRCUITests/TouchLayoutInteractionTests",
+              "nodeType" : "Test Suite",
+              "result" : "Passed"
+            }
+          ],
+          "name" : "XBXRCUITests",
+          "nodeIdentifierURL" : "test://com.apple.xcode/XBXRC/XBXRCUITests",
+          "nodeType" : "UI test bundle",
+          "result" : "Passed"
+        }
+      ],
+      "name" : "XBXRC",
+      "nodeType" : "Test Plan",
+      "result" : "Passed"
+    }
+  ],
+  "testPlanConfigurations" : [
+    {
+      "configurationId" : "1",
+      "configurationName" : "Test Scheme Action"
+    }
+  ]
+}

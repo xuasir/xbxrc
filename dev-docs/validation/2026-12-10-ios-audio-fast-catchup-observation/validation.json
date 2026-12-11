@@ -1,0 +1,27 @@
+{
+  "gate": "PASS",
+  "checks": {
+    "ios_build_once": true,
+    "host_tests": true,
+    "changed_files_warnings_zero": true,
+    "production_source_matches_test": true,
+    "native_audio_lifecycle_preserved": true,
+    "project_registration": true,
+    "configuration_applied": true,
+    "configuration_readback": true,
+    "stats_integrated": true,
+    "no_additional_tasks": true,
+    "swift_format": true,
+    "project_plist": true,
+    "temporary_cleanup": true,
+    "document_links": true,
+    "diff_check": true
+  },
+  "brokenLinks": [],
+  "diffDiagnostics": "",
+  "deviceValidation": "pending same-scene90-second physical audio/video check",
+  "nativeConfigurationTest": "compiled into iOS test bundle; device execution pending",
+  "sourceSha256": "1bf96d2b06f14f64cfbf683d87fd179c32ed02ef6f4d11294d51001cf3f024a5",
+  "failureDiagnostics": "host framework/Apple runner/SwiftSupport loader failures resolved; summaries retained",
+  "formatAndProjectChecks": "swift-format lint and plutil passed before build; unchanged thereafter"
+}

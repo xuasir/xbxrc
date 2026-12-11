@@ -1,0 +1,146 @@
+{
+  "date": "2026-12-10",
+  "scope": "本轮圆形和图标样式；Swift 静态检查与浏览器原型冒烟。",
+  "checks": {
+    "swiftSyntaxParse": "passed",
+    "swiftFormatStrictLint": "passed",
+    "streamingSessionBoundary": "passed",
+    "prototypeJavaScriptSyntax": "passed",
+    "diffCheck": "passed"
+  },
+  "savedStateRestoration": {
+    "passed": 4,
+    "cases": [
+      {
+        "name": "empty state",
+        "coverage": 16,
+        "result": "passed"
+      },
+      {
+        "name": "legacy coverage 12",
+        "coverage": 16,
+        "result": "passed"
+      },
+      {
+        "name": "current coverage 16",
+        "coverage": 16,
+        "result": "passed"
+      },
+      {
+        "name": "current edited coverage 22",
+        "coverage": 22,
+        "result": "passed"
+      }
+    ]
+  },
+  "browser": {
+    "normal": {
+      "coverage": ".16",
+      "rows": [
+        6,
+        5,
+        3
+      ],
+      "styles": [
+        {
+          "background": "color(srgb 0.027451 0.0352941 0.0431373 / 0.16)",
+          "border": "0px",
+          "iconOpacity": "0.64",
+          "shadow": "none"
+        },
+        {
+          "background": "color(srgb 0.027451 0.0352941 0.0431373 / 0.16)",
+          "border": "0px",
+          "iconOpacity": "0.64",
+          "shadow": "none"
+        },
+        {
+          "background": "color(srgb 0.027451 0.0352941 0.0431373 / 0.16)",
+          "border": "0px",
+          "iconOpacity": "0.64",
+          "shadow": "none"
+        },
+        {
+          "background": "color(srgb 0.027451 0.0352941 0.0431373 / 0.16)",
+          "border": "0px",
+          "iconOpacity": "0.64",
+          "shadow": "none"
+        },
+        {
+          "background": "color(srgb 0.027451 0.0352941 0.0431373 / 0.16)",
+          "border": "0px",
+          "iconOpacity": "0.64",
+          "shadow": "none"
+        },
+        {
+          "background": "color(srgb 0.027451 0.0352941 0.0431373 / 0.16)",
+          "border": "0px",
+          "iconOpacity": "0.64",
+          "shadow": "none"
+        },
+        {
+          "background": "color(srgb 0.027451 0.0352941 0.0431373 / 0.16)",
+          "border": "0px",
+          "iconOpacity": "0.64",
+          "shadow": "none"
+        },
+        {
+          "background": "color(srgb 0.027451 0.0352941 0.0431373 / 0.16)",
+          "border": "0px",
+          "iconOpacity": "0.64",
+          "shadow": "none"
+        },
+        {
+          "background": "color(srgb 0.027451 0.0352941 0.0431373 / 0.16)",
+          "border": "0px",
+          "iconOpacity": "0.64",
+          "shadow": "none"
+        },
+        {
+          "background": "color(srgb 0.027451 0.0352941 0.0431373 / 0.16)",
+          "border": "0px",
+          "iconOpacity": "0.64",
+          "shadow": "none"
+        },
+        {
+          "background": "color(srgb 0.027451 0.0352941 0.0431373 / 0.16)",
+          "border": "0px",
+          "iconOpacity": "0.64",
+          "shadow": "none"
+        },
+        {
+          "background": "color(srgb 0.027451 0.0352941 0.0431373 / 0.16)",
+          "border": "0px",
+          "iconOpacity": "0.64",
+          "shadow": "none"
+        },
+        {
+          "background": "color(srgb 0.027451 0.0352941 0.0431373 / 0.16)",
+          "border": "0px",
+          "iconOpacity": "0.64",
+          "shadow": "none"
+        },
+        {
+          "background": "color(srgb 0.027451 0.0352941 0.0431373 / 0.16)",
+          "border": "0px",
+          "iconOpacity": "0.64",
+          "shadow": "none"
+        }
+      ]
+    },
+    "active": {
+      "background": "color(srgb 0.027451 0.0352941 0.0431373 / 0.16)",
+      "border": "0px",
+      "iconOpacity": "0.8",
+      "pressed": "true"
+    },
+    "entry": {
+      "background": "color(srgb 0.027451 0.0352941 0.0431373 / 0.16)",
+      "border": "0px",
+      "iconOpacity": "0.64"
+    },
+    "consoleErrors": [],
+    "visualInspection": "圆形无边框、轻底色，图标柔和；声音切换与独立入口通过。"
+  },
+  "runtimeAcceptance": "本轮原生运行体验由真机验收承接，首次实施的 29 项测试按原轮次保留。"
+}

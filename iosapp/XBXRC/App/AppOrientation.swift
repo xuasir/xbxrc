@@ -9,6 +9,7 @@ enum AppOrientationMode: Equatable {
 
 final class XBXRCAppDelegate: NSObject, UIApplicationDelegate {
     static var orientationMode: AppOrientationMode = .application
+    static var streamEditorMask: UIInterfaceOrientationMask?
 
     func application(
         _: UIApplication,
@@ -21,7 +22,8 @@ final class XBXRCAppDelegate: NSObject, UIApplicationDelegate {
     }
 
     static func supportedMask(for idiom: UIUserInterfaceIdiom) -> UIInterfaceOrientationMask {
-        switch orientationMode {
+        if idiom == .phone, let streamEditorMask { return streamEditorMask }
+        return switch orientationMode {
         case .application:
             idiom == .pad ? .all : .allButUpsideDown
         case .streaming:
@@ -47,12 +49,15 @@ final class AppOrientationCoordinator {
     static let shared = AppOrientationCoordinator()
 
     private var mode: AppOrientationMode = .application
+    private var editorEntryMask: UIInterfaceOrientationMask?
 
     private init() {}
 
     func sync(streamingPresented: Bool) {
         let nextMode: AppOrientationMode = streamingPresented ? .streaming : .application
         guard nextMode != mode else { return }
+        editorEntryMask = nil
+        XBXRCAppDelegate.streamEditorMask = nil
         mode = nextMode
         XBXRCAppDelegate.orientationMode = nextMode
         applyCurrentGeometry()
@@ -60,11 +65,39 @@ final class AppOrientationCoordinator {
 
     func refresh() {
         XBXRCAppDelegate.orientationMode = mode
-        applyCurrentGeometry()
+        applyCurrentGeometry(requesting: XBXRCAppDelegate.streamEditorMask)
+    }
+
+    /// 全屏编辑沿用串流窗口的实际方向；编辑器内的方向选择仅在本次呈现生效。
+    func beginStreamEditor(orientation: TouchLayoutOrientation) {
+        guard UIDevice.current.userInterfaceIdiom == .phone, editorEntryMask == nil else { return }
+        let scene = connectedWindowScenes().first { $0.windows.contains(where: \.isKeyWindow) }
+        let mask: UIInterfaceOrientationMask
+        switch (orientation, scene?.effectiveGeometry.interfaceOrientation) {
+        case (.landscape, .landscapeLeft): mask = .landscapeLeft
+        case (.landscape, .landscapeRight): mask = .landscapeRight
+        case (.landscape, _): mask = .landscape
+        case (.portrait, _): mask = .portrait
+        }
+        editorEntryMask = mask
+        XBXRCAppDelegate.streamEditorMask = orientation == .landscape ? .landscape : .portrait
+        applyCurrentGeometry(requesting: mask)
+    }
+
+    func endStreamEditor() {
+        guard let mask = editorEntryMask else { return }
+        editorEntryMask = nil
+        XBXRCAppDelegate.streamEditorMask = nil
+        applyCurrentGeometry(requesting: mask)
     }
 
     /// 手机编辑器请求系统旋转实际窗口，iPad 方向继续由窗口管理。
     func requestInterfaceOrientation(_ mask: UIInterfaceOrientationMask) {
+        if editorEntryMask != nil {
+            XBXRCAppDelegate.streamEditorMask = mask
+            applyCurrentGeometry(requesting: mask)
+            return
+        }
         guard mode == .application else { return }
         for scene in connectedWindowScenes() {
             guard scene.traitCollection.userInterfaceIdiom == .phone else { continue }
@@ -72,16 +105,20 @@ final class AppOrientationCoordinator {
         }
     }
 
-    private func applyCurrentGeometry() {
+    private func applyCurrentGeometry(requesting requested: UIInterfaceOrientationMask? = nil) {
         let scenes = connectedWindowScenes()
         guard !scenes.isEmpty else { return }
         for scene in scenes {
             for window in scene.windows {
-                window.rootViewController?.setNeedsUpdateOfSupportedInterfaceOrientations()
+                var controller = window.rootViewController
+                while let visible = controller {
+                    visible.setNeedsUpdateOfSupportedInterfaceOrientations()
+                    controller = visible.presentedViewController
+                }
             }
             // iPad 保持当前窗口几何，由分屏和台前调度管理方向。
             guard scene.traitCollection.userInterfaceIdiom != .pad else { continue }
-            let mask = XBXRCAppDelegate.requestedGeometryMask(
+            let mask = requested ?? XBXRCAppDelegate.requestedGeometryMask(
                 for: scene.traitCollection.userInterfaceIdiom,
                 mode: mode
             )

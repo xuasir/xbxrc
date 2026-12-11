@@ -43,7 +43,309 @@ private final class InputWireRecorder: Sendable {
 
 @MainActor
 final class StreamingExecutionTests: XCTestCase {
-    func testFrameInterpolationResolutionPreferenceAndOpticalFlowTrace() throws {
+    private func warmPipeline(
+        _ scheduler: inout StreamingPresentationScheduler, refreshHz: Int = 120,
+        baseAgeMs: Double = 32
+    ) throws {
+        for index in 0..<8 {
+            let arrival = 10 + Double(index) * 35
+            _ = scheduler.updateDisplay(
+                .init(
+                    epoch: 1, sampledAtMs: arrival,
+                    nextDisplayAtMs: arrival + 1_000 / Double(refreshHz),
+                    intervalMs: 1_000 / Double(refreshHz),
+                    sampleCount: 8, maximumHz: 120), at: arrival, profile: .balanced)
+            let reservation = try XCTUnwrap(scheduler.reserveDrawable(capacity: 3))
+            let ticket = try XCTUnwrap(
+                scheduler.commit(
+                    reservation, kind: .original,
+                    sourceID: UInt64(10_000 + index),
+                    timing: .init(
+                        targetMs: arrival + baseAgeMs, requestedMs: arrival + baseAgeMs - 18),
+                    submittedMs: arrival, deliveredAtMs: arrival, baselineEligible: true))
+            scheduler.completed(ticket, succeeded: true, atMs: arrival + 2)
+            scheduler.presented(ticket, atMs: arrival + baseAgeMs)
+        }
+    }
+
+    func testPipelineRetiredEpochReleasesResourcesAndIsolatesCosts() throws {
+        var scheduler = StreamingPresentationScheduler()
+        let reservation = try XCTUnwrap(scheduler.reserveDrawable(capacity: 3))
+        let old = try XCTUnwrap(
+            scheduler.commit(
+                reservation, kind: .original, sourceID: 1,
+                timing: .init(targetMs: 130, requestedMs: 112), submittedMs: 100,
+                deliveredAtMs: 100, baselineEligible: true))
+        scheduler.updateFormat(epoch: 2)
+        XCTAssertFalse(scheduler.acceptsCost(old))
+        scheduler.completed(old, succeeded: true, atMs: 105)
+        XCTAssertTrue(scheduler.presented(old, atMs: 130))
+        XCTAssertEqual(scheduler.snapshot, .init())
+        XCTAssertFalse(scheduler.hasBaseline)
+        XCTAssertEqual(scheduler.pipelineSnapshot.retiredBudgetPresentCount, 1)
+        XCTAssertEqual(scheduler.pipelineSnapshot.baselineSampleCount, 0)
+        XCTAssertEqual(scheduler.clock.sampleCount, 0)
+    }
+
+    func testPipelineClockFreshnessPreservesBaselineAndPresentationTicket() throws {
+        var scheduler = StreamingPresentationScheduler()
+        try warmPipeline(&scheduler)
+        let clock = StreamingDisplayClockSnapshot(
+            epoch: 1, sampledAtMs: 500, nextDisplayAtMs: 508.333,
+            intervalMs: 8.333, sampleCount: 8, maximumHz: 120)
+        XCTAssertFalse(scheduler.updateDisplay(clock, at: 500, profile: .balanced))
+        let budgetEpoch = scheduler.pipelineSnapshot.budgetEpoch
+        let reservation = try XCTUnwrap(scheduler.reserveDrawable(capacity: 3))
+        let ticket = try XCTUnwrap(
+            scheduler.commit(
+                reservation, kind: .original, sourceID: 1,
+                timing: .init(targetMs: 532, requestedMs: 514), submittedMs: 500,
+                deliveredAtMs: 500, baselineEligible: true))
+        scheduler.completed(ticket, succeeded: true, atMs: 502)
+        XCTAssertFalse(scheduler.updateDisplay(clock, at: 800, profile: .balanced))
+        XCTAssertEqual(scheduler.actualRefreshHz, 0)
+        XCTAssertEqual(scheduler.pipelineSnapshot.confirmedRefreshHz, 120)
+        XCTAssertEqual(scheduler.pipelineSnapshot.clockSampleAgeMs, 300)
+        XCTAssertEqual(scheduler.pipelineSnapshot.budgetEpoch, budgetEpoch)
+        XCTAssertTrue(scheduler.hasBaseline)
+        _ = scheduler.schedule(
+            sourceID: 2, timestamp: 3_000, mode: .fps30To60,
+            arrivalMs: 800, generationBudgetMs: 8, originalGpuBudgetMs: 2)
+        XCTAssertFalse(scheduler.canStartGeneration)
+        XCTAssertEqual(scheduler.pipelineSnapshot.state, "clock-unavailable")
+        XCTAssertEqual(scheduler.originalWaitMs(for: 2, nowMs: 800), 0)
+        XCTAssertTrue(scheduler.presented(ticket, atMs: 532))
+        XCTAssertTrue(scheduler.acceptsCost(ticket))
+        XCTAssertEqual(scheduler.snapshot, .init())
+        var recovered = clock
+        recovered.sampledAtMs = 810
+        XCTAssertFalse(scheduler.updateDisplay(recovered, at: 810, profile: .balanced))
+        _ = scheduler.schedule(
+            sourceID: 3, timestamp: 6_000, mode: .fps30To60,
+            arrivalMs: 810, generationBudgetMs: 8, originalGpuBudgetMs: 2)
+        XCTAssertTrue(scheduler.hasOriginalPlan(3))
+        XCTAssertEqual(scheduler.pipelineSnapshot.baselineFrozenAgeMs, 32)
+        XCTAssertEqual(scheduler.pipelineSnapshot.baselineSampleCount, 8)
+        XCTAssertEqual(scheduler.pipelineSnapshot.budgetEpoch, budgetEpoch)
+    }
+
+    func testPipelineConfirmedRefreshAndProfileRetireBudgetPreservingActualPresent() throws {
+        for changeProfile in [false, true] {
+            var scheduler = StreamingPresentationScheduler()
+            try warmPipeline(&scheduler)
+            let reservation = try XCTUnwrap(scheduler.reserveDrawable(capacity: 3))
+            let ticket = try XCTUnwrap(
+                scheduler.commit(
+                    reservation, kind: .original, sourceID: 1,
+                    timing: .init(targetMs: 532, requestedMs: 514), submittedMs: 500,
+                    deliveredAtMs: 500, baselineEligible: true))
+            let budgetEpoch = scheduler.pipelineSnapshot.budgetEpoch
+            let lastClientAge = scheduler.pipelineSnapshot.clientAgeMs
+            XCTAssertTrue(
+                scheduler.updateDisplay(
+                    .init(
+                        epoch: 1, sampledAtMs: 510, nextDisplayAtMs: 526.667,
+                        intervalMs: changeProfile ? 8.333 : 16.667,
+                        sampleCount: 8, maximumHz: 120),
+                    at: 510, profile: changeProfile ? .smooth : .balanced))
+            XCTAssertGreaterThan(scheduler.pipelineSnapshot.budgetEpoch, budgetEpoch)
+            XCTAssertFalse(scheduler.acceptsCost(ticket))
+            scheduler.completed(ticket, succeeded: true, atMs: 502)
+            XCTAssertTrue(scheduler.presented(ticket, atMs: 534))
+            XCTAssertEqual(scheduler.pipelineSnapshot.retiredBudgetPresentCount, 1)
+            XCTAssertEqual(scheduler.pipelineSnapshot.baselineSampleCount, 0)
+            XCTAssertEqual(scheduler.clock.sampleCount, 0)
+            XCTAssertEqual(scheduler.pipelineSnapshot.clientAgeMs, lastClientAge)
+            XCTAssertEqual(scheduler.snapshot, .init())
+            XCTAssertFalse(scheduler.presented(ticket, atMs: 532))
+        }
+    }
+
+    func testPipelineRetiredScopeAndInvalidTimeHaveSeparateCounters() throws {
+        var scheduler = StreamingPresentationScheduler()
+        let reservation = try XCTUnwrap(scheduler.reserveDrawable(capacity: 3))
+        let ticket = try XCTUnwrap(
+            scheduler.commit(
+                reservation, kind: .original, sourceID: 1,
+                timing: .init(targetMs: 30, requestedMs: 12), submittedMs: 2))
+        scheduler.reset()
+        XCTAssertFalse(scheduler.presented(ticket, atMs: 30))
+        scheduler.completed(ticket, succeeded: true, atMs: 4)
+        XCTAssertEqual(scheduler.pipelineSnapshot.retiredScopePresentCount, 1)
+        XCTAssertEqual(scheduler.pipelineSnapshot.invalidPresentationTimeCount, 0)
+        let current = try XCTUnwrap(scheduler.reserveDrawable(capacity: 3))
+        let invalid = try XCTUnwrap(
+            scheduler.commit(
+                current, kind: .original, sourceID: 2,
+                timing: .init(targetMs: 60, requestedMs: 42), submittedMs: 32))
+        scheduler.completed(invalid, succeeded: true, atMs: 34)
+        XCTAssertFalse(scheduler.presented(invalid, atMs: nil))
+        XCTAssertEqual(scheduler.pipelineSnapshot.invalidPresentationTimeCount, 1)
+        XCTAssertEqual(scheduler.snapshot, .init())
+    }
+
+    func testPipelineFormatChangeRenewsAcquiredDrawableWithoutRetry() throws {
+        var scheduler = StreamingPresentationScheduler()
+        let old = try XCTUnwrap(scheduler.reserveDrawable(capacity: 2))
+        scheduler.updateFormat(epoch: 2)
+        let current = try XCTUnwrap(scheduler.renewAcquisition(old))
+        XCTAssertEqual(current.identifier, old.identifier)
+        XCTAssertNotEqual(current.generation, old.generation)
+        let ticket = try XCTUnwrap(
+            scheduler.commit(
+                current, kind: .original, sourceID: 2,
+                timing: .init(targetMs: 10, requestedMs: 10), submittedMs: 1))
+        scheduler.completed(ticket, succeeded: true, atMs: 3)
+        scheduler.presented(ticket, atMs: 10)
+        XCTAssertEqual(scheduler.snapshot, .init())
+        scheduler.updateOriginalPolicy(generationConfigured: false, spatialConfigured: true)
+        XCTAssertEqual(scheduler.pipelineSnapshot.state, "spatial-only")
+        XCTAssertEqual(scheduler.pipelineSnapshot.clientAgeCapMs, 50)
+    }
+
+    func testPipelineDisplayClockUsesActualRateAndExpires() {
+        let bridge = StreamingDisplayClockBridge()
+        bridge.reset(maximumHz: 120)
+        for index in 0..<3 {
+            bridge.observe(
+                timestampMs: 100 + Double(index) * 8.333, targetMs: 108.333 + Double(index) * 8.333)
+        }
+        XCTAssertEqual(bridge.snapshot.refreshHz(at: 125), 120)
+        let epoch = bridge.snapshot.epoch
+        for index in 0..<3 {
+            bridge.observe(
+                timestampMs: 150 + Double(index) * 16.667,
+                targetMs: 166.667 + Double(index) * 16.667)
+        }
+        XCTAssertEqual(bridge.snapshot.refreshHz(at: 190), 60)
+        XCTAssertGreaterThan(bridge.snapshot.epoch, epoch)
+        XCTAssertEqual(bridge.snapshot.refreshHz(at: 500), 0)
+    }
+
+    func testPipelineCostWindowBoundsAndExpiresSamples() {
+        var costs = StreamingPipelineCostWindow()
+        for index in 0..<200 { costs.observe(3, at: Double(index) * 10) }
+        costs.observe(.infinity, at: 2_000)
+        XCTAssertEqual(costs.count, 32)
+        XCTAssertEqual(costs.estimate(at: 2_000, initial: 8), 3)
+        XCTAssertEqual(costs.estimate(at: 4_000, initial: 8), 8)
+    }
+
+    func testPipelineClockFreshnessUsesCallbackReceiptWithFuturePhysicalTimestamp() {
+        let bridge = StreamingDisplayClockBridge()
+        bridge.reset(maximumHz: 120)
+        for index in 0..<3 {
+            let received = 1_000 + Double(index) * 8.333
+            bridge.observe(
+                timestampMs: received + 0.819, targetMs: received + 9.152,
+                receivedAtMs: received)
+        }
+        let snapshot = bridge.snapshot
+        XCTAssertEqual(snapshot.refreshHz(at: snapshot.freshnessAtMs), 120)
+        XCTAssertGreaterThan(snapshot.sampledAtMs, snapshot.freshnessAtMs)
+        XCTAssertEqual(snapshot.refreshHz(at: snapshot.freshnessAtMs + 251), 0)
+        XCTAssertEqual(snapshot.refreshHz(at: snapshot.freshnessAtMs - 1), 0)
+    }
+
+    func testPipelineCandidateCostEpochAndWorkSizeRejectOldEvidence() throws {
+        var scheduler = StreamingPresentationScheduler()
+        let old = StreamingPresentationScheduler.CandidateReceipt(
+            budgetEpoch: scheduler.pipelineSnapshot.budgetEpoch, sourceID: 1,
+            workHeight: scheduler.pipelineSnapshot.workHeight, maximumCostMs: 4)
+        scheduler.updateFormat(epoch: 2)
+        scheduler.observeCandidate(
+            .init(receipt: old, ms: 1, gpuMs: 0.5, atMs: 100, reusedPyramid: true))
+        let wrongSize = StreamingPresentationScheduler.CandidateReceipt(
+            budgetEpoch: scheduler.pipelineSnapshot.budgetEpoch, sourceID: 1,
+            workHeight: 540, maximumCostMs: 4)
+        scheduler.observeCandidate(
+            .init(receipt: wrongSize, ms: 1, gpuMs: 0.5, atMs: 100, reusedPyramid: true))
+        XCTAssertEqual(scheduler.pipelineSnapshot.candidateCostDiscardCount, 2)
+        XCTAssertEqual(scheduler.pipelineSnapshot.candidateWarmSampleCount, 0)
+    }
+
+    func testReviewPresentationClockLearnsEitherCallbackOrder() throws {
+        var gpuFirst = StreamingPresentationScheduler()
+        var displayFirst = StreamingPresentationScheduler()
+        for index in 0..<3 {
+            let at = 100 + Double(index) * 35
+            for order in 0..<2 {
+                var scheduler = order == 0 ? gpuFirst : displayFirst
+                _ = scheduler.updateDisplay(
+                    .init(
+                        epoch: 1, sampledAtMs: at, nextDisplayAtMs: at + 8.333,
+                        intervalMs: 8.333, sampleCount: 8, maximumHz: 120),
+                    at: at, profile: .balanced)
+                let reservation = try XCTUnwrap(scheduler.reserveDrawable(capacity: 3))
+                let ticket = try XCTUnwrap(
+                    scheduler.commit(
+                        reservation, kind: .original, sourceID: UInt64(index),
+                        timing: .init(targetMs: at + 10, requestedMs: at), submittedMs: at))
+                if order == 0 {
+                    scheduler.completed(ticket, succeeded: true, atMs: at + 2)
+                    XCTAssertTrue(scheduler.presented(ticket, atMs: at + 10))
+                    gpuFirst = scheduler
+                } else {
+                    XCTAssertTrue(scheduler.presented(ticket, atMs: at + 10))
+                    scheduler.completed(ticket, succeeded: true, atMs: at + 2)
+                    displayFirst = scheduler
+                }
+                XCTAssertEqual(scheduler.snapshot, .init())
+            }
+        }
+        XCTAssertEqual(gpuFirst.clock.sampleCount, 3)
+        XCTAssertEqual(displayFirst.clock.sampleCount, 3)
+        XCTAssertEqual(displayFirst.clock.advanceMs, gpuFirst.clock.advanceMs)
+    }
+
+    func testPipelineGovernorUsesWindowsAndThermalMemoryLimits() {
+        var governor = StreamingEnhancementGovernor()
+        for second in 0..<4 {
+            governor.update(at: 100 + Double(second) * 1_000, thermalLevel: 0)
+            for _ in 0..<60 { governor.observe(overBudget: true) }
+        }
+        XCTAssertEqual(governor.level, 1)
+        XCTAssertFalse(governor.allowsGeneratedSR)
+        governor.update(at: 5_100, thermalLevel: 2)
+        XCTAssertFalse(governor.mayGenerate(at: 5_100))
+        governor.memoryPressure(at: 5_100)
+        governor.update(at: 6_100, thermalLevel: 0)
+        XCTAssertFalse(governor.mayGenerate(at: 6_100))
+        XCTAssertTrue(governor.mayGenerate(at: 8_200))
+        XCTAssertEqual(governor.workResolution(.p1080), .p540)
+    }
+
+    func testPipelineSpatialMemoryIncludesRetiredLeases() {
+        let memory = StreamingSpatialMemoryBudget(capacity: 100)
+        var original: StreamingSpatialMemoryLease? = memory.reserve(60)
+        var generated: StreamingSpatialMemoryLease? = memory.reserve(40)
+        XCTAssertNotNil(original)
+        XCTAssertNotNil(generated)
+        XCTAssertNil(memory.reserve(1))
+        XCTAssertEqual(memory.allocatedBytes, 100)
+        original = nil
+        XCTAssertEqual(memory.allocatedBytes, 40)
+        generated = nil
+        XCTAssertEqual(memory.allocatedBytes, 0)
+    }
+
+    func testPipelineLatencyPolicyPersistenceAndBudget() throws {
+        let legacy = try JSONDecoder().decode(MobilePicturePreferences.self, from: Data("{}".utf8))
+        XCTAssertEqual(legacy.enhancementLatencyPolicy, .balanced)
+        var value = legacy
+        value.enhancementLatencyPolicy = .smooth
+        XCTAssertEqual(
+            try JSONDecoder().decode(
+                MobilePicturePreferences.self, from: JSONEncoder().encode(value)),
+            value)
+        for fps in [60, 120] {
+            for (index, policy) in MobileEnhancementLatencyPolicy.allCases.enumerated() {
+                XCTAssertEqual(policy.fixedLookaheadMs(targetFPS: fps), Double(index + 1) * 1_000 / Double(fps), accuracy: 0.0001)
+            }
+        }
+    }
+
+   func testFrameInterpolationResolutionPreferenceAndOpticalFlowTrace() throws {
         var picture = try JSONDecoder().decode(
             MobilePicturePreferences.self,
             from: Data(
@@ -262,31 +564,6 @@ final class StreamingExecutionTests: XCTestCase {
         XCTAssertEqual(trace.snapshot.cadenceObservationCount, 4)
     }
 
-    func testInterpolationTimelineUsesDisplayPhaseAndRTPFor30And60() {
-        var timeline = StreamingFrameInterpolationTimeline()
-        let first = timeline.schedule(
-            previousID: 1, sourceID: 2, mode: .fps30To60, ticks: 3_000,
-            arrivalMs: 100, displayAnchorMs: 90)
-        XCTAssertEqual(first.originalAtMs, 140, accuracy: 0.001)
-        XCTAssertEqual(first.generatedAtMs, 123.333333, accuracy: 0.001)
-        XCTAssertTrue(first.reanchored)
-        let second = timeline.schedule(
-            previousID: 2, sourceID: 3, mode: .fps30To60, ticks: 3_000,
-            arrivalMs: 135, displayAnchorMs: 123.333333)
-        XCTAssertFalse(second.reanchored)
-        XCTAssertEqual(second.originalAtMs - first.originalAtMs, 100.0 / 3, accuracy: 0.001)
-        XCTAssertEqual(second.generatedAtMs - first.originalAtMs, 50.0 / 3, accuracy: 0.001)
-        XCTAssertLessThan(second.originalAtMs - 135, 50)
-
-        // 60->120 模式：前瞻有界在 1.5 * 16.67ms = 25ms 内，中间帧位于 +8.33ms。
-        var timeline60 = StreamingFrameInterpolationTimeline()
-        let p1 = timeline60.schedule(
-            previousID: 10, sourceID: 11, mode: .fps60To120, ticks: 1_500,
-            arrivalMs: 200, displayAnchorMs: 195)
-        XCTAssertEqual(p1.originalAtMs - p1.generatedAtMs, 25.0 / 3, accuracy: 0.001)
-        XCTAssertLessThanOrEqual(p1.originalAtMs - 200, 25.001)
-    }
-
     func testInterpolationPairingRequiresSubmittedIdentityAndOrderedTarget() {
         let missing = StreamingFrameInterpolationPairing(
             previousID: 3, submitted: nil, generatedTargetMs: 120)
@@ -302,99 +579,6 @@ final class StreamingExecutionTests: XCTestCase {
         XCTAssertNil(admitted.rejection)
     }
 
-    func testInterpolationReanchoredPairUsesCommittedOriginalMidpoint() {
-        for mode in [StreamingFrameInterpolationMode.fps30To60, .fps60To120] {
-            var timeline = StreamingFrameInterpolationTimeline()
-            let ticks: UInt32 = mode.isHighFrameRate ? 1_500 : 3_000
-            let interval = Double(ticks) / 90
-            let first = timeline.schedule(
-                previousID: 1, sourceID: 2, mode: mode, ticks: ticks, arrivalMs: 100,
-                presentationAdvanceMs: 16)
-            let submitted = StreamingFrameInterpolationOriginalSubmission(
-                id: 2, targetMs: first.originalAtMs)
-            let plan = timeline.schedule(
-                previousID: 2, sourceID: 3, mode: mode, ticks: ticks,
-                arrivalMs: 100 + interval * 0.2, presentationAdvanceMs: 16,
-                previousOriginal: submitted)
-            // 原固定半间隔把候选放到已提交原帧之前；重锚使用实际目标中点。
-            XCTAssertLessThan(plan.originalAtMs - interval / 2, submitted.targetMs)
-            XCTAssertGreaterThan(plan.generatedAtMs, submitted.targetMs)
-            XCTAssertLessThan(plan.generatedAtMs, plan.originalAtMs)
-            XCTAssertEqual(
-                plan.generatedAtMs, (submitted.targetMs + plan.originalAtMs) / 2, accuracy: 0.001)
-            XCTAssertNil(
-                StreamingFrameInterpolationPairing(
-                    previousID: 2, submitted: submitted,
-                    generatedTargetMs: plan.generatedAtMs).rejection)
-            XCTAssertLessThanOrEqual(
-                plan.originalAtMs - (100 + interval * 0.2), interval * 1.5 + 0.001)
-        }
-    }
-
-    func testInterpolationMidpointKeepsIdentityAndCapacityGates() {
-        var timeline = StreamingFrameInterpolationTimeline()
-        let plan = timeline.schedule(
-            previousID: 3, sourceID: 4, mode: .fps30To60, ticks: 3_000, arrivalMs: 100,
-            previousOriginal: .init(id: 2, targetMs: 110))
-        XCTAssertEqual(plan.originalAtMs - plan.generatedAtMs, 50.0 / 3, accuracy: 0.001)
-        XCTAssertEqual(
-            StreamingFrameInterpolationPairing(
-                previousID: 3, submitted: .init(id: 2, targetMs: 110),
-                generatedTargetMs: plan.generatedAtMs).rejection, .previousOriginalIdentityMismatch)
-        let full = timeline.schedule(
-            previousID: 4, sourceID: 5, mode: .fps30To60, ticks: 3_000, arrivalMs: 101,
-            previousOriginal: .init(id: 4, targetMs: 200))
-        XCTAssertLessThanOrEqual(full.originalAtMs, 151.001)
-        XCTAssertEqual(
-            StreamingFrameInterpolationPairing(
-                previousID: 4, submitted: .init(id: 4, targetMs: 200),
-                generatedTargetMs: full.generatedAtMs).rejection, .previousOriginalTargetUnordered)
-    }
-
-    func testInterpolationMeasuredBudgetReducesLookaheadWithUsableDeadline() {
-        for mode in [StreamingFrameInterpolationMode.fps30To60, .fps60To120] {
-            let ticks: UInt32 = mode.isHighFrameRate ? 1_500 : 3_000
-            let advance = mode.isHighFrameRate ? 6.0 : 12.0
-            let budget = mode.isHighFrameRate ? 2.0 : 4.0
-            var baseline = StreamingFrameInterpolationTimeline()
-            let old = baseline.schedule(
-                previousID: 1, sourceID: 2, mode: mode, ticks: ticks,
-                arrivalMs: 100, presentationAdvanceMs: advance)
-            var measured = StreamingFrameInterpolationTimeline()
-            let plan = measured.schedule(
-                previousID: 1, sourceID: 2, mode: mode, ticks: ticks, arrivalMs: 100,
-                presentationAdvanceMs: advance, generationBudgetMs: budget)
-            let deadline = StreamingFrameInterpolationDeadline(
-                sourceID: 2, targetPresentAtMs: plan.generatedAtMs, mode: mode,
-                presentationAdvanceMs: plan.presentationAdvanceMs)
-            XCTAssertLessThan(plan.originalAtMs, old.originalAtMs)
-            XCTAssertGreaterThan(deadline.atMs - 100, budget)
-            XCTAssertLessThanOrEqual(plan.originalAtMs - 100, Double(ticks) / 90 * 1.5)
-        }
-    }
-
-    func testInterpolationOriginalSubmitWindowSurvivesBurstDelivery() {
-        for mode in [StreamingFrameInterpolationMode.fps30To60, .fps60To120] {
-            var timeline = StreamingFrameInterpolationTimeline()
-            let ticks: UInt32 = mode.isHighFrameRate ? 1_500 : 3_000
-            let interval = Double(ticks) / 90
-            var arrival = 100.0
-            for index in 1...120 {
-                arrival += index.isMultiple(of: 2) ? interval * 2 - 1 : 1
-                let plan = timeline.schedule(
-                    previousID: UInt64(index), sourceID: UInt64(index + 1), mode: mode,
-                    ticks: ticks, arrivalMs: arrival, presentationAdvanceMs: 16)
-                XCTAssertLessThanOrEqual(plan.originalAtMs - arrival, interval * 1.5 + 0.001)
-                XCTAssertLessThanOrEqual(
-                    plan.originalAtMs
-                        - StreamingFrameInterpolationTimeline.originalSubmitLeadMs(for: interval)
-                        - arrival, 0.001)
-                XCTAssertGreaterThan(plan.generatedAtMs - plan.presentationAdvanceMs, arrival)
-                XCTAssertLessThanOrEqual(plan.presentationAdvanceMs, interval / 2)
-            }
-        }
-    }
-
     func testInterpolationPresentationClockLearnsSharedDelayAndRejectsLongTail() {
         var clock = StreamingFrameInterpolationPresentationClock()
         for index in 0..<12 {
@@ -403,7 +587,7 @@ final class StreamingExecutionTests: XCTestCase {
         }
         XCTAssertEqual(clock.sampleCount, 8)
         XCTAssertEqual(clock.advanceMs(for: .fps30To60), 16, accuracy: 0.001)
-        XCTAssertEqual(clock.advanceMs(for: .fps60To120), 100.0 / 12, accuracy: 0.001)
+        XCTAssertEqual(clock.advanceMs(for: .fps60To120), 16, accuracy: 0.001)
         clock.observe(requestedAtMs: 400, presentedAtMs: 900)
         clock.observe(requestedAtMs: 10, presentedAtMs: 26)
         clock.observe(requestedAtMs: .nan, presentedAtMs: 1_000)
@@ -411,32 +595,7 @@ final class StreamingExecutionTests: XCTestCase {
         XCTAssertEqual(clock.advanceMs, 16, accuracy: 0.001)
     }
 
-    func testInterpolationCalibratedRequestHasRealProcessingDeadline() {
-        for mode in [StreamingFrameInterpolationMode.fps30To60, .fps60To120] {
-            var clock = StreamingFrameInterpolationPresentationClock()
-            let delay = mode.isHighFrameRate ? 6.0 : 16.0
-            for index in 0..<3 {
-                let requested = Double(index) * 100
-                clock.observe(requestedAtMs: requested, presentedAtMs: requested + delay)
-            }
-            var timeline = StreamingFrameInterpolationTimeline()
-            let ticks: UInt32 = mode.isHighFrameRate ? 1_500 : 3_000
-            let plan = timeline.schedule(
-                previousID: 1, sourceID: 2, mode: mode, ticks: ticks, arrivalMs: 400,
-                presentationAdvanceMs: clock.advanceMs(for: mode))
-            let request = plan.generatedAtMs - plan.presentationAdvanceMs
-            let deadline = StreamingFrameInterpolationDeadline(
-                sourceID: 2, targetPresentAtMs: plan.generatedAtMs, mode: mode,
-                presentationAdvanceMs: plan.presentationAdvanceMs)
-            XCTAssertGreaterThan(deadline.atMs - 400, 5)
-            XCTAssertTrue(deadline.allows(2, nowMs: 405))
-            XCTAssertFalse(deadline.allows(2, nowMs: request))
-            XCTAssertFalse(deadline.allows(3, nowMs: 405))
-            XCTAssertEqual(request + delay, plan.generatedAtMs, accuracy: 0.001)
-        }
-    }
-
-    func testInterpolationTelemetrySharesClockAndResetsWithSurface() throws {
+    func testInterpolationTelemetryProjectsClockAndResetsWithSurface() throws {
         let telemetry = StreamingDisplayTelemetry()
         let scope = StreamExecutionScope(renderEpoch: 1, surfaceRevision: 2)
         telemetry.setPresentationScope(
@@ -451,7 +610,8 @@ final class StreamingExecutionTests: XCTestCase {
                     presentedAtMs: 117, requestedAtMs: 101)), scope: scope)
         _ = telemetry.recordDrawablePresent(
             submittedAt: 102, presentedAt: 133, frameID: 2, targetAtMs: 133, requestedAtMs: 117)
-        XCTAssertEqual(telemetry.frameInterpolationPresentationAdvance(mode: .fps30To60), 16)
+        telemetry.recordFrameInterpolation(
+            .presentationClock(advanceMs: 16, sampleCount: 3), scope: scope)
         let snapshot = telemetry.currentSnapshot()
         XCTAssertEqual(snapshot.drawablePresentCount, 2)
         XCTAssertEqual(snapshot.generatedDrawablePresentCount, 1)
@@ -459,8 +619,502 @@ final class StreamingExecutionTests: XCTestCase {
         XCTAssertEqual(snapshot.frameInterpolation?.presentationClockSampleCount, 3)
         telemetry.setPresentationScope(
             epoch: 1, surfaceRevision: 3, active: true, surfaceReady: true)
-        XCTAssertEqual(telemetry.frameInterpolationPresentationAdvance(mode: .fps30To60), 0)
         XCTAssertNil(telemetry.currentSnapshot().frameInterpolation)
+    }
+
+    func testFixedPlayoutPaysTargetSlotsAndPreservesRTPThroughBurstAndWrap() {
+        for mode in [StreamingFrameInterpolationMode.fps30To60, .fps60To120] {
+            let step = 1_000 / Double(mode.requiredDisplayRefreshHz)
+            let ticks: UInt32 = mode.isHighFrameRate ? 1_500 : 3_000
+            for policy in MobileEnhancementLatencyPolicy.allCases {
+                var timeline = StreamingFrameInterpolationTimeline()
+                let base = UInt32.max - ticks
+                let hold = policy.fixedLookaheadMs(targetFPS: mode.requiredDisplayRefreshHz)
+                for n in 0..<120 {
+                    let jitter = n.isMultiple(of: 2) ? 0.0 : -0.75 * step
+                    let arrival = Double(n) * 2 * step + jitter
+                    let plan = timeline.schedule(
+                        sourceID: UInt64(n + 1),
+                        timestamp: base &+ (UInt32(n) * ticks), mode: mode,
+                        arrivalMs: arrival, directEarliestMs: arrival + 25, holdMs: hold,
+                        earliestRequestMs: arrival + 2, lastCommittedTargetMs: nil,
+                        latestTargetMs: arrival + 25 + hold + step + 1_000 / 120,
+                        display: .init(intervalMs: 1_000 / 120), presentationAdvanceMs: 0)
+                    let expected = 25 + hold + Double(n) * 2 * step
+                    XCTAssertEqual(plan.originalAtMs, expected, accuracy: 0.001)
+                    XCTAssertEqual(plan.generatedAtMs, expected - step, accuracy: 0.001)
+                    XCTAssertEqual(plan.reanchored, n == 0)
+                }
+            }
+        }
+    }
+
+    func testFixedPlayoutComputesBeforeAAndRetiresOnlyMissedSlot() throws {
+        var scheduler = StreamingPresentationScheduler()
+        let tick = 1_000.0 / 120
+        _ = scheduler.updateDisplay(
+            .init(
+                epoch: 1, sampledAtMs: 100,
+                nextDisplayAtMs: 100 + tick, intervalMs: tick, sampleCount: 3, maximumHz: 120),
+            at: 100, profile: .balanced)
+        func plan(_ n: Int, _ at: Double) throws -> StreamingFrameInterpolationTimeline.Plan {
+            try XCTUnwrap(
+                scheduler.schedule(
+                    sourceID: UInt64(n), timestamp: UInt32(3_000 * n),
+                    mode: .fps30To60, arrivalMs: at, generationBudgetMs: 2, originalGpuBudgetMs: 2))
+        }
+        let a = try plan(1, 100)
+        let b = try plan(2, 133)
+        XCTAssertFalse(scheduler.canReplaceExpiredOriginal(1, with: 2, at: a.originalRequestAtMs + 1))
+        XCTAssertTrue(scheduler.canReplaceExpiredOriginal(1, with: 2, at: b.originalRequestAtMs))
+        XCTAssertFalse(scheduler.hasBaseline)
+        XCTAssertEqual(a.originalAtMs, 158.333, accuracy: 0.001)
+        XCTAssertEqual(b.generatedAtMs, 175, accuracy: 0.001)
+        XCTAssertEqual(b.originalAtMs, 191.667, accuracy: 0.001)
+        let candidate = try XCTUnwrap(scheduler.startCandidate(sourceID: 2, at: 133))
+        let reservation = try XCTUnwrap(scheduler.reserveDrawable(capacity: 3))
+        let g = StreamingPresentationScheduler.Timing(
+            targetMs: b.generatedAtMs, requestedMs: b.generatedRequestAtMs)
+        XCTAssertNil(
+            scheduler.commit(
+                reservation, kind: .generated, sourceID: 2, timing: g, submittedMs: 138))
+        let original = try XCTUnwrap(
+            scheduler.commit(
+                reservation, kind: .original, sourceID: 1,
+                timing: scheduler.originalTiming(for: 1, nowMs: 150), submittedMs: 150))
+        scheduler.completed(original, succeeded: true, atMs: 152)
+        let resource = try XCTUnwrap(scheduler.reserveDrawable(capacity: 3))
+        var onTime = scheduler
+        XCTAssertNotNil(
+            onTime.commit(resource, kind: .generated, sourceID: 2, timing: g, submittedMs: 170))
+        let deadline = scheduler.generatedDeadline(for: b).atMs
+        XCTAssertNil(
+            scheduler.commit(
+                resource, kind: .generated, sourceID: 2, timing: g, submittedMs: deadline))
+        scheduler.cancelGeneration(for: 2, reason: "deadline")
+        scheduler.cancelGeneration(for: 2, reason: "candidate-unavailable")
+        XCTAssertEqual(scheduler.pipelineSnapshot.skippedSlotReason, "deadline")
+        XCTAssertFalse(scheduler.acceptsCandidatePresentation(candidate))
+        XCTAssertGreaterThan(scheduler.originalWaitMs(for: 2, nowMs: deadline), 0)
+        XCTAssertEqual(scheduler.originalTiming(for: 2, nowMs: deadline).targetMs, b.originalAtMs)
+        scheduler.updateFormat(epoch: 2)
+        let c = try plan(3, 166.667)
+        XCTAssertFalse(c.reanchored)
+        XCTAssertEqual(c.generatedAtMs, 208.333, accuracy: 0.001)
+        XCTAssertEqual(c.originalAtMs, 225, accuracy: 0.001)
+        scheduler.observeCandidate(
+            .init(
+                receipt: candidate, ms: 20, gpuMs: 2, atMs: 180,
+                succeeded: false, outputAvailable: false))
+        XCTAssertTrue(scheduler.canStartGeneration)
+    }
+
+    func testFixedPlayoutRecoversColdThenWarmWithinAbsoluteDeadlines() throws {
+        var scheduler = StreamingPresentationScheduler()
+        func clock(
+            _ at: Double, _ hz: Int = 120, _ policy: MobileEnhancementLatencyPolicy = .balanced
+        ) {
+            let tick = 1_000 / Double(hz)
+            _ = scheduler.updateDisplay(
+                .init(
+                    epoch: 1, sampledAtMs: at, nextDisplayAtMs: at + tick,
+                    intervalMs: tick, sampleCount: 4, maximumHz: 120), at: at, profile: policy)
+        }
+        func offer(_ n: Int, _ at: Double, _ warm: Bool = false) {
+            scheduler.schedule(
+                sourceID: UInt64(n), timestamp: UInt32(n * 1_500),
+                mode: .fps60To120, arrivalMs: at, generationBudgetMs: 2,
+                originalGpuBudgetMs: 2, reusingPyramid: warm)
+        }
+        clock(100)
+        scheduler.observeCandidate(45, gpuMs: 19, at: 100)
+        clock(1_500)
+        scheduler.updateEnvironment(at: 1_500, thermalLevel: 0)
+        XCTAssertEqual(scheduler.workResolution(.p1080), .p540)
+        offer(1, 1_500)
+        clock(1_516.667)
+        offer(2, 1_516.667)
+        XCTAssertEqual(scheduler.pipelineSnapshot.candidateEvidence, "stale")
+        let cold = try XCTUnwrap(scheduler.startCandidate(sourceID: 2))
+        scheduler.observeCandidate(.init(receipt: cold, ms: 5, gpuMs: 2, atMs: 1_522))
+        clock(1_533.333)
+        offer(3, 1_533.333, true)
+        XCTAssertNotNil(scheduler.startCandidate(sourceID: 3))
+        XCTAssertEqual(scheduler.pipelineSnapshot.additionalHoldMs, 1_000 / 60, accuracy: 0.001)
+        scheduler.observeCandidate(35, gpuMs: 20, at: 1_534)
+        clock(1_550)
+        offer(4, 1_550)
+        XCTAssertFalse(scheduler.canStartGeneration)
+        XCTAssertEqual(scheduler.pipelineSnapshot.admissionReason, "gpu-throughput")
+        scheduler.updateEnvironment(at: 1_551, thermalLevel: 2)
+        XCTAssertFalse(scheduler.canUsePlayout)
+        XCTAssertEqual(scheduler.originalWaitMs(for: 4, nowMs: 1_551), 0)
+        scheduler.updateEnvironment(at: 1_552, thermalLevel: 0)
+        scheduler.memoryPressure(at: 1_552)
+        clock(1_600)
+        offer(5, 1_600)
+        XCTAssertEqual(scheduler.pipelineSnapshot.admissionReason, "memoryCooldown")
+        clock(4_600, 60)
+        offer(6, 4_600)
+        XCTAssertEqual(scheduler.pipelineSnapshot.admissionReason, "display-limited")
+    }
+
+    func testFixedPlayoutSustainsOrderedTicketsAcrossBothCadences() throws {
+        for mode in [StreamingFrameInterpolationMode.fps30To60, .fps60To120] {
+            var scheduler = StreamingPresentationScheduler()
+            let sourceInterval = 2_000 / Double(mode.requiredDisplayRefreshHz)
+            let tick = 1_000.0 / 120
+            var previous: StreamingPresentationScheduler.Ticket?
+            var generated = 0
+            for i in 0..<120 {
+                let id = UInt64(i + 1)
+                let at = 100 + Double(i) * sourceInterval
+                _ = scheduler.updateDisplay(
+                    .init(
+                        epoch: 1, sampledAtMs: at, nextDisplayAtMs: at + tick,
+                        intervalMs: tick, sampleCount: 4, maximumHz: 120), at: at,
+                    profile: .balanced)
+                let plan = try XCTUnwrap(
+                    scheduler.schedule(
+                        sourceID: id,
+                        timestamp: UInt32(i * (mode.isHighFrameRate ? 1_500 : 3_000)),
+                        mode: mode, arrivalMs: at, generationBudgetMs: 2, originalGpuBudgetMs: 2))
+                if let previous {
+                    XCTAssertNotNil(scheduler.startCandidate(sourceID: id, at: at))
+                    let g = try XCTUnwrap(scheduler.reserveDrawable(capacity: 3))
+                    let submit = scheduler.generatedDeadline(for: plan).atMs - 1
+                    let ticket = try XCTUnwrap(
+                        scheduler.commit(
+                            g, kind: .generated, sourceID: id,
+                            timing: .init(
+                                targetMs: plan.generatedAtMs, requestedMs: plan.generatedRequestAtMs
+                            ),
+                            submittedMs: submit))
+                    XCTAssertGreaterThan(ticket.requestedMs, previous.requestedMs)
+                    scheduler.completed(ticket, succeeded: true, atMs: submit + 0.5)
+                    scheduler.presented(ticket, atMs: ticket.targetMs)
+                    generated += 1
+                }
+                let original = try XCTUnwrap(scheduler.reserveDrawable(capacity: 3))
+                let submit = plan.originalRequestAtMs - 3
+                let ticket = try XCTUnwrap(
+                    scheduler.commit(
+                        original, kind: .original, sourceID: id,
+                        timing: scheduler.originalTiming(for: id, nowMs: submit),
+                        submittedMs: submit))
+                scheduler.completed(ticket, succeeded: true, atMs: submit + 1)
+                scheduler.presented(ticket, atMs: plan.originalAtMs)
+                previous = ticket
+            }
+            XCTAssertEqual(generated, 119)
+            XCTAssertEqual(scheduler.snapshot, .init())
+        }
+    }
+
+    func testFixedPlayoutResumesOriginalCadenceAfterPhaseJumps() throws {
+        typealias Plan = StreamingFrameInterpolationTimeline.Plan
+        let tick = 1_000.0 / 120
+        for mode in [StreamingFrameInterpolationMode.fps30To60, .fps60To120] {
+            let fps = mode.requiredDisplayRefreshHz / 2
+            let period = 1_000 / Double(fps)
+            let ticks = UInt32(90_000 / fps)
+            for mediaAhead in [true, false] {
+                var scheduler = StreamingPresentationScheduler()
+                // RTP 在一次交付间隔内多走 450 ms，或交付停顿 450 ms 而 RTP 只走一帧。
+                let restart = mediaAhead ? 100 + period : 550.0
+                let secondRTP: UInt32 = mediaAhead ? 40_500 : ticks
+                var inputs = [(rtp: UInt32(0), at: 100.0)]
+                for i in 0...fps {
+                    inputs.append((secondRTP + UInt32(i) * ticks, restart + Double(i) * period))
+                }
+                var next = 0
+                var originals: [Plan] = []
+                var candidate: (id: UInt64, ready: Double)?
+                var inFlight: [StreamingPresentationScheduler.Ticket] = []
+                var originalTimes: [Double] = []
+                var firstOriginalPresented = false
+                var generated = 0
+                // 交付、候选计算、GPU 完成和物理刷新共用一个向前推进的时钟。
+                for ms in 100...Int(restart + 1_100) {
+                    let now = Double(ms)
+                    for ticket in inFlight where ticket.submittedMs + 1 <= now {
+                        scheduler.completed(ticket, succeeded: true, atMs: ticket.submittedMs + 1)
+                    }
+                    while let ticket = inFlight.first, let target = ticket.targetMs, target <= now {
+                        XCTAssertTrue(scheduler.presented(ticket, atMs: target))
+                        if ticket.sourceID >= 2 {
+                            if ticket.kind == .original { originalTimes.append(target) } else { generated += 1 }
+                        } else if ticket.kind == .original {
+                            firstOriginalPresented = true
+                        }
+                        inFlight.removeFirst()
+                    }
+                    if next < inputs.count, inputs[next].at <= now, originals.count < 2, candidate == nil {
+                        let input = inputs[next]
+                        let id = UInt64(next + 1)
+                        let phase = (floor(now / tick) + 1) * tick
+                        _ = scheduler.updateDisplay(
+                            .init(epoch: 1, sampledAtMs: now, nextDisplayAtMs: phase,
+                                intervalMs: tick, sampleCount: 4, maximumHz: 120),
+                            at: now, profile: .balanced)
+                        let plan = try XCTUnwrap(scheduler.schedule(
+                            sourceID: id, timestamp: input.rtp, mode: mode, arrivalMs: input.at,
+                            generationBudgetMs: 2, originalGpuBudgetMs: 2))
+                        XCTAssertLessThanOrEqual(plan.originalAtMs - input.at, scheduler.pipelineSnapshot.clientAgeCapMs)
+                        XCTAssertGreaterThan(plan.originalRequestAtMs, now)
+                        if plan.reanchored { originals.removeAll { !scheduler.hasOriginalPlan($0.sourceID) } }
+                        originals.append(plan)
+                        if scheduler.startCandidate(sourceID: id, at: now) != nil { candidate = (id, now + 2) }
+                        next += 1
+                    }
+                    guard let head = originals.first else { continue }
+                    let id = head.sourceID
+                    let timing: StreamingPresentationScheduler.Timing
+                    let kind: StreamingPresentationScheduler.Kind
+                    if let work = candidate, work.id == id {
+                        guard work.ready <= now, scheduler.generatedWaitMs(for: id, nowMs: now) == 0 else { continue }
+                        kind = .generated
+                        timing = .init(targetMs: head.generatedAtMs, requestedMs: head.generatedRequestAtMs)
+                        candidate = nil
+                    } else {
+                        guard scheduler.originalWaitMs(for: id, nowMs: now) == 0 else { continue }
+                        kind = .original
+                        timing = scheduler.originalTiming(for: id, nowMs: now)
+                        originals.removeFirst()
+                    }
+                    let reservation = try XCTUnwrap(scheduler.reserveDrawable(capacity: 3))
+                    let ticket = try XCTUnwrap(scheduler.commit(
+                        reservation, kind: kind, sourceID: id, timing: timing, submittedMs: now))
+                    if let previous = inFlight.last { XCTAssertGreaterThan(ticket.requestedMs, previous.requestedMs) }
+                    inFlight.append(ticket)
+                }
+                XCTAssertEqual(scheduler.pipelineSnapshot.phaseAheadReanchorCount, mediaAhead ? 1 : 0)
+                XCTAssertEqual(scheduler.pipelineSnapshot.phaseBehindReanchorCount, mediaAhead ? 0 : 1)
+                XCTAssertTrue(firstOriginalPresented)
+                XCTAssertEqual(originalTimes.count, fps + 1)
+                XCTAssertEqual(generated, fps)
+                let elapsed = try XCTUnwrap(originalTimes.last) - XCTUnwrap(originalTimes.first)
+                XCTAssertEqual(elapsed, 1_000, accuracy: tick + 0.001)
+                XCTAssertEqual(scheduler.snapshot, .init())
+            }
+        }
+    }
+
+    func testFixedPlayoutLateOriginalUsesNextSlotWithoutPayingHoldTwice() throws {
+        var scheduler = StreamingPresentationScheduler()
+        let tick = 1_000.0 / 120
+        _ = scheduler.updateDisplay(
+            .init(epoch: 1, sampledAtMs: 400, nextDisplayAtMs: 400 + tick,
+                intervalMs: tick, sampleCount: 4, maximumHz: 120), at: 400, profile: .balanced)
+        let first = try XCTUnwrap(scheduler.reserveDrawable(capacity: 3))
+        let prior = try XCTUnwrap(scheduler.commit(first, kind: .original, sourceID: 1,
+            timing: .init(targetMs: 425, requestedMs: 420), submittedMs: 390))
+        scheduler.completed(prior, succeeded: true, atMs: 391)
+        let plan = try XCTUnwrap(scheduler.schedule(sourceID: 2, timestamp: 3_000,
+            mode: .fps30To60, arrivalMs: 130, generationBudgetMs: 2, originalGpuBudgetMs: 2))
+        XCTAssertGreaterThan(plan.originalAtMs, 425)
+        XCTAssertLessThanOrEqual(plan.originalAtMs, 425 + tick + 0.001)
+        XCTAssertTrue(scheduler.presented(prior, atMs: 425))
+        let late = plan.originalRequestAtMs + 35
+        let resource = try XCTUnwrap(scheduler.reserveDrawable(capacity: 3))
+        XCTAssertNil(scheduler.commit(resource, kind: .original, sourceID: 2,
+            timing: .init(targetMs: plan.originalAtMs, requestedMs: plan.originalRequestAtMs), submittedMs: late))
+        let timing = scheduler.originalTiming(for: 2, nowMs: late)
+        XCTAssertGreaterThan(timing.requestedMs, late)
+        XCTAssertLessThanOrEqual(timing.requestedMs, late + 2 + tick)
+        let saved = try XCTUnwrap(scheduler.commit(resource, kind: .original, sourceID: 2,
+            timing: timing, submittedMs: late, deliveredAtMs: 130))
+        scheduler.completed(saved, succeeded: true, atMs: late + 1)
+        XCTAssertTrue(scheduler.presented(saved, atMs: saved.targetMs))
+        XCTAssertEqual(scheduler.pipelineSnapshot.lateOriginalSubmitCount, 1)
+        XCTAssertEqual(scheduler.snapshot, .init())
+    }
+
+    func testFixedPlayoutIngressSharesFourCreditsAndKeepsNextPair() throws {
+        let slot = StreamingLatestIngressSlot<UInt32>()
+        slot.setPaired(true)
+        let ticket = try XCTUnwrap(slot.submit(1, scheduledAtMs: 100, timestamp: 1))
+        _ = slot.submit(3, scheduledAtMs: 101, timestamp: 3)
+        _ = slot.submit(2, scheduledAtMs: 102, timestamp: 2)
+        let a = try XCTUnwrap(slot.take(ticket))
+        let b = try XCTUnwrap(slot.take(ticket))
+        XCTAssertEqual([a.value, b.value], [1, 2])
+        XCTAssertNil(slot.finishDelivery(ticket, canContinue: false))
+        _ = slot.submit(4, scheduledAtMs: 103, timestamp: 4)
+        var dropped: UInt32?
+        let wake = try XCTUnwrap(slot.submit(5, scheduledAtMs: 104, timestamp: 5) { rtp, reason in
+            dropped = rtp
+            XCTAssertEqual(reason, .playoutWindowFull)
+        })
+        XCTAssertEqual(dropped, 3)
+        XCTAssertNil(slot.takePending())
+        XCTAssertNil(slot.drain(wake, canConsume: { false }, consume: { _ in XCTFail() }))
+        // 渲染器仍持有 1/2。持续过载后入口可以恢复到最新一对。
+        let nextWake = try XCTUnwrap(slot.submit(6, scheduledAtMs: 105, timestamp: 6))
+        for n: UInt32 in 7...20 {
+            XCTAssertNil(slot.submit(n, scheduledAtMs: 100 + Double(n), timestamp: n))
+        }
+        XCTAssertEqual(slot.pendingCount, 2)
+        a.credit?.finish()
+        XCTAssertEqual(slot.take(nextWake)?.value, 19)
+        XCTAssertEqual(slot.take(nextWake)?.value, 20)
+        b.credit?.finish()
+        _ = slot.submit(2, scheduledAtMs: 121, timestamp: 2) { _, reason in
+            XCTAssertEqual(reason, .playoutSourceOrder)
+        }
+        XCTAssertNil(slot.take(nextWake))
+    }
+
+    func testFixedPlayoutMetricsUseOneDrawableWindowAndInvalidateBoundaries() throws {
+        typealias Boundary = StreamingPlayoutWindow.Boundary
+        func boundary(
+            _ at: Double, _ originals: Int64, _ generated: Int64,
+            _ epoch: UInt64 = 1, _ observable: Bool = true
+        ) -> Boundary {
+            .init(
+                atMs: at, session: nil, renderEpoch: 1, surface: 1, playoutEpoch: epoch,
+                originals: originals, generated: generated, observable: observable)
+        }
+        let start = boundary(1_000, 2, 0)
+        func window(_ end: Boundary, ages: [Double] = []) -> StreamingPlayoutWindow? {
+            .init(start: start, end: end, lookaheadMs: 1_000 / 30, ages: ages)
+        }
+        let output = try XCTUnwrap(window(boundary(2_000, 32, 28), ages: [60, 50, 58]))
+        XCTAssertEqual(output.originalFPS, 30)
+        XCTAssertEqual(output.outputFPS, 58)
+        XCTAssertEqual(output.sampleCount, 3)
+        XCTAssertEqual(output.p50Ms, 58)
+        XCTAssertEqual(output.p95Ms, 60)
+        XCTAssertEqual(output.p99Ms, 60)
+        XCTAssertEqual(output.tracePayload()["outputFPS"], .double(58))
+        XCTAssertEqual(window(boundary(2_000, 32, 0))?.outputFPS, 30)
+        XCTAssertEqual(window(boundary(2_000, 2, 0))?.outputFPS, 0)
+        XCTAssertNil(window(boundary(2_000, 2, 0))?.p50Ms)
+        XCTAssertNil(window(boundary(2_000, 1, 0)))
+        XCTAssertNil(window(boundary(2_000, 2, 0, 2)))
+        XCTAssertNil(window(boundary(2_000, 2, 0, 1, false)))
+        XCTAssertNil(window(boundary(4_001, 2, 0)))
+        XCTAssertNil(StreamingPlayoutWindow(start: nil, end: start, lookaheadMs: 0, ages: []))
+    }
+
+    func testPresentationSchedulerSeparatesGpuAndDrawableCapacity() throws {
+        var scheduler = StreamingPresentationScheduler()
+        let first = try XCTUnwrap(scheduler.reserveDrawable(capacity: 2))
+        let ticket = try XCTUnwrap(
+            scheduler.commit(
+                first, kind: .original, sourceID: 1,
+                timing: .init(targetMs: 30, requestedMs: 12), submittedMs: 2))
+        let acquiring = try XCTUnwrap(scheduler.reserveDrawable(capacity: 2))
+        XCTAssertNil(scheduler.reserveDrawable(capacity: 2))
+        scheduler.completed(ticket, succeeded: true)
+        XCTAssertEqual(scheduler.snapshot.originalGpuInFlight, 0)
+        XCTAssertEqual(scheduler.snapshot.drawableReservations, 2)
+        scheduler.presented(ticket, atMs: 30)
+        XCTAssertEqual(scheduler.snapshot.drawableReservations, 1)
+        scheduler.cancelAcquisition(acquiring)
+        XCTAssertEqual(scheduler.snapshot, .init())
+    }
+
+    func testPresentationSchedulerReservesOriginalOpportunityAtCapacity() throws {
+        var scheduler = StreamingPresentationScheduler()
+        let reservation = try XCTUnwrap(scheduler.reserveDrawable(capacity: 2))
+        let original = try XCTUnwrap(
+            scheduler.commit(
+                reservation, kind: .original, sourceID: 1,
+                timing: .init(targetMs: 130, requestedMs: 112), submittedMs: 100))
+        scheduler.completed(original, succeeded: true)
+        let candidate = try XCTUnwrap(scheduler.reserveDrawable(capacity: 2))
+        XCTAssertFalse(scheduler.allowsGenerated(using: candidate))
+        XCTAssertNil(
+            scheduler.commit(
+                candidate, kind: .generated, sourceID: 2,
+                timing: .init(targetMs: 138, requestedMs: 120),
+                submittedMs: 117))
+        XCTAssertNotNil(
+            scheduler.commit(
+                candidate, kind: .original, sourceID: 2,
+                timing: scheduler.originalTiming(for: 2, nowMs: 117), submittedMs: 117))
+        XCTAssertEqual(scheduler.snapshot.drawableReservations, 2)
+        XCTAssertEqual(scheduler.lastOriginalSubmission?.id, 2)
+    }
+
+    func testPresentationSchedulerPresentedBeforeCompletionAndFailure() throws {
+        var scheduler = StreamingPresentationScheduler()
+        let reservation = try XCTUnwrap(scheduler.reserveDrawable(capacity: 3))
+        let ticket = try XCTUnwrap(
+            scheduler.commit(
+                reservation, kind: .original, sourceID: 1,
+                timing: .init(targetMs: 30, requestedMs: 12), submittedMs: 2))
+        scheduler.presented(ticket, atMs: 30)
+        XCTAssertEqual(scheduler.snapshot.drawableReservations, 0)
+        XCTAssertEqual(scheduler.snapshot.originalGpuInFlight, 1)
+        scheduler.completed(ticket, succeeded: true)
+        scheduler.completed(ticket, succeeded: true)
+        XCTAssertEqual(scheduler.snapshot, .init())
+        let failed = try XCTUnwrap(scheduler.reserveDrawable(capacity: 3))
+        let failedTicket = try XCTUnwrap(
+            scheduler.commit(
+                failed, kind: .original, sourceID: 2,
+                timing: .init(targetMs: 60, requestedMs: 42), submittedMs: 32))
+        scheduler.completed(failedTicket, succeeded: false)
+        XCTAssertNil(scheduler.lastOriginalSubmission)
+        XCTAssertFalse(scheduler.presented(failedTicket, atMs: 60))
+        XCTAssertEqual(scheduler.snapshot, .init())
+    }
+
+    func testPresentationSchedulerResetKeepsOldResourcesAndIsolatesClock() throws {
+        var scheduler = StreamingPresentationScheduler()
+        let reservation = try XCTUnwrap(scheduler.reserveDrawable(capacity: 2))
+        let old = try XCTUnwrap(
+            scheduler.commit(
+                reservation, kind: .original, sourceID: 1,
+                timing: .init(targetMs: 30, requestedMs: 12), submittedMs: 2))
+        scheduler.reset()
+        XCTAssertEqual(scheduler.snapshot.retiredDrawableReservations, 1)
+        let current = try XCTUnwrap(scheduler.reserveDrawable(capacity: 2))
+        let new = try XCTUnwrap(
+            scheduler.commit(
+                current, kind: .original, sourceID: 2,
+                timing: scheduler.originalTiming(for: 2, nowMs: 15), submittedMs: 15))
+        scheduler.completed(old, succeeded: false)
+        XCTAssertFalse(scheduler.presented(old, atMs: 30))
+        XCTAssertEqual(scheduler.lastOriginalSubmission?.id, 2)
+        XCTAssertEqual(scheduler.clock.sampleCount, 0)
+        XCTAssertEqual(scheduler.snapshot.originalGpuInFlight, 1)
+        scheduler.presented(new, atMs: 32)
+        scheduler.completed(new, succeeded: true)
+        XCTAssertEqual(scheduler.snapshot, .init())
+    }
+
+    func testPresentationSchedulerRequestOrderAndImmutableTicket() throws {
+        var scheduler = StreamingPresentationScheduler()
+        let first = try XCTUnwrap(scheduler.reserveDrawable(capacity: 3))
+        let original = try XCTUnwrap(
+            scheduler.commit(
+                first, kind: .original, sourceID: 1,
+                timing: .init(targetMs: 120, requestedMs: 102), submittedMs: 95))
+        let reservation = try XCTUnwrap(scheduler.reserveDrawable(capacity: 3))
+        XCTAssertNil(
+            scheduler.commit(
+                reservation, kind: .generated, sourceID: 2,
+                timing: .init(targetMs: 130, requestedMs: 101), submittedMs: 111))
+        scheduler.beginSource()
+        XCTAssertNil(
+            scheduler.commit(
+                reservation, kind: .generated, sourceID: 2,
+                timing: .init(targetMs: 130, requestedMs: 121), submittedMs: 111))
+        let next = scheduler.originalTiming(for: 3, nowMs: 100)
+        XCTAssertGreaterThan(next.requestedMs, original.requestedMs)
+        XCTAssertEqual(original.targetMs, 120)
+        XCTAssertEqual(original.requestedMs, 102)
+        scheduler.cancelAcquisition(reservation)
+    }
+
+    func testInterpolationPairingChecksActualRequestOrder() {
+        let pairing = StreamingFrameInterpolationPairing(
+            previousID: 1, submitted: .init(id: 1, targetMs: 100, requestedMs: 92),
+            generatedTargetMs: 110, generatedRequestedMs: 91)
+        XCTAssertEqual(pairing.rejection, .previousOriginalRequestUnordered)
     }
 
     func testInterpolationTraceCarriesPairingAndRequestedPresentation() throws {
@@ -561,14 +1215,14 @@ final class StreamingExecutionTests: XCTestCase {
 
     func testFrameInterpolationRejectsNewerCandidatesAndExpiredWork() {
         let deadline30 = StreamingFrameInterpolationDeadline(
-            sourceID: 5, targetPresentAtMs: 117, mode: .fps30To60)
+            sourceID: 5, atMs: 114.5)
         XCTAssertTrue(deadline30.allows(5, nowMs: 114))
         XCTAssertFalse(deadline30.allows(6, nowMs: 114))
         XCTAssertFalse(deadline30.allows(nil, nowMs: 114))
         XCTAssertFalse(deadline30.allows(5, nowMs: 114.6))
 
         let deadline60 = StreamingFrameInterpolationDeadline(
-            sourceID: 8, targetPresentAtMs: 200, mode: .fps60To120)
+            sourceID: 8, atMs: 198.2)
         XCTAssertTrue(deadline60.allows(8, nowMs: 198))
         XCTAssertFalse(deadline60.allows(8, nowMs: 198.3))
     }

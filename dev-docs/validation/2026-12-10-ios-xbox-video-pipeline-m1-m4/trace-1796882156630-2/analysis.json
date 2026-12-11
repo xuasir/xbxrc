@@ -1,0 +1,392 @@
+{
+  "source": "/Users/guo.xu/Downloads/runtime-trace-ios-1796882156630-2.jsonl",
+  "sourceSHA256": "3b527143e2781b92462140740dca5d34fab0b87c04e555d8ba4cdafd548dc850",
+  "scope": {
+    "rows": 698,
+    "sessionCount": 1,
+    "sequenceRange": [
+      73,
+      770
+    ],
+    "timeRangeTsMs": [
+      1796882156631,
+      1796882261433
+    ],
+    "profileCounts": {
+      "dev": 698
+    },
+    "physicalBytes": 1024820
+  },
+  "sourceMode": "30to60",
+  "requestedSourceSize": [
+    1920,
+    1080
+  ],
+  "observedDecodedSourceSizes": [
+    [
+      2560,
+      1440
+    ]
+  ],
+  "sourceChanges": [
+    {
+      "seq": 293,
+      "sourceWidth": 2560,
+      "sourceHeight": 1440,
+      "workHeight": 1080,
+      "surfaceRevision": 5
+    },
+    {
+      "seq": 298,
+      "sourceWidth": 2560,
+      "sourceHeight": 1440,
+      "workHeight": 1080,
+      "surfaceRevision": 6
+    },
+    {
+      "seq": 367,
+      "sourceWidth": 2560,
+      "sourceHeight": 1440,
+      "workHeight": 720,
+      "surfaceRevision": 6
+    },
+    {
+      "seq": 390,
+      "sourceWidth": 2560,
+      "sourceHeight": 1440,
+      "workHeight": 540,
+      "surfaceRevision": 6
+    }
+  ],
+  "finalDisplaySeq": 768,
+  "finalOriginalCounts": {
+    "submitCount": 1803,
+    "presentCount": 1803,
+    "drawablePresentCount": 1793,
+    "displayedCount": 1793,
+    "generatedDrawablePresentCount": 8
+  },
+  "frameGeneration": {
+    "attemptedCount": 19,
+    "readyCount": 12,
+    "submittedCount": 8,
+    "presentedCount": 8,
+    "onTimePresentCount": 5,
+    "missingPresentationTimeCount": 0,
+    "gpuFailureCount": 0,
+    "skippedByReason": {
+      "budgetInsufficient": 3,
+      "cadence": 198,
+      "deadline": 47,
+      "latencyBudget": 1588,
+      "previousOriginalIdentityMismatch": 5,
+      "processorBusy": 1,
+      "warmingUp": 3
+    },
+    "discardedBeforeSubmitByReason": {
+      "deadline": 6,
+      "newerOriginal": 1,
+      "previousOriginalRequestUnordered": 4
+    }
+  },
+  "generatedTimings": {
+    "allDisplayInterval": {
+      "p95Ms": 50.004624992609024,
+      "p99Ms": 75.00687499344349,
+      "sampleCount": 120
+    },
+    "deliveryInterval": {
+      "p95Ms": 50.789166659116745,
+      "p99Ms": 61.109750002622604,
+      "sampleCount": 120
+    },
+    "originalTargetOffset": {
+      "p95Ms": 5.639791667461395,
+      "p99Ms": 8.334124997258186,
+      "sampleCount": 120
+    },
+    "processingQueue": {
+      "p95Ms": 0.11441665887832642,
+      "p99Ms": 0.11441665887832642,
+      "sampleCount": 19
+    },
+    "sourceInterval": {
+      "p95Ms": 34,
+      "p99Ms": 35,
+      "sampleCount": 120
+    },
+    "sourceToReady": {
+      "p95Ms": 7.211791679263115,
+      "p99Ms": 7.211791679263115,
+      "sampleCount": 12
+    },
+    "submitToPresent": {
+      "p95Ms": 31.95379166305065,
+      "p99Ms": 31.95379166305065,
+      "sampleCount": 8
+    },
+    "targetOffset": {
+      "p95Ms": 4.16716668009758,
+      "p99Ms": 4.16716668009758,
+      "sampleCount": 8
+    },
+    "totalGPU": {
+      "p95Ms": 2.434374997392297,
+      "p99Ms": 2.434374997392297,
+      "sampleCount": 18
+    }
+  },
+  "finalPipeline": {
+    "acceptedCount": 1866,
+    "actualRefreshHz": 120,
+    "additionalHoldMs": 16.5,
+    "baselineAgeMs": 25.88520833849907,
+    "baselineFrozenAgeMs": 25.88520833849907,
+    "baselineSampleCount": 8,
+    "budgetEpoch": 16,
+    "candidateMs": 9.830083340406418,
+    "clientAgeCapMs": 50.71929167211056,
+    "clientAgeMs": 20.916541665792465,
+    "clockSampleAgeMs": 7.2304999977350235,
+    "clockSampleCount": 8,
+    "confirmedRefreshHz": 120,
+    "contentCadence": "unclassified",
+    "criticalPathMs": 22.97658334672451,
+    "deadlineMissCount": 5,
+    "decodeToDeliveryMs": 0.15254166722297668,
+    "decodedCount": 1884,
+    "deliveredCount": 1884,
+    "deliveryToAcceptMs": 0.09224998950958252,
+    "displayEpoch": 9,
+    "drawableAcquireMs": 0.13370832800865173,
+    "estimatedGpuMsPerSecond": 191.3573226192966,
+    "formatEpoch": 1,
+    "generatedGpuMs": 1.337249975767918,
+    "generatedGpuQueueMs": 0.7400833070278168,
+    "invalidPresentationTimeCount": 9,
+    "originalGpuMs": 2.814791646436788,
+    "originalGpuQueueMs": 0.896374985575676,
+    "preparedDiscardCount": 0,
+    "preparedGeneratedCount": 0,
+    "preparedOriginalCount": 0,
+    "profile": "balanced",
+    "qualityLevel": 4,
+    "retiredBudgetPresentCount": 0,
+    "retiredScopePresentCount": 0,
+    "spatialAllocatedBytes": 0,
+    "spatialGpuInFlight": 0,
+    "state": "budget-limited",
+    "transportFPS": 30,
+    "workHeight": 540
+  },
+  "tailLatencyMs": {
+    "submitToPresentP95Ms": 2.3184166699647903,
+    "submitToPresentP99Ms": 3.623833328485489,
+    "submitToDrawablePresentP95Ms": 24.982624992728233,
+    "submitToDrawablePresentP99Ms": 25.542749986052513
+  },
+  "steadyWindow": {
+    "selection": "complete aligned windows after last fps<25 or freezeCount increase",
+    "boundaryMonotonicMs": 107134175.27683336,
+    "firstDisplaySeq": 396,
+    "lastDisplaySeq": 768,
+    "windows": 54,
+    "seconds": 54.3680163333267,
+    "decodedFrames": 1629,
+    "decodedFPS": 29.962468926817362,
+    "originalCounts": {
+      "submitCountDelta": 1628,
+      "presentCountDelta": 1628,
+      "drawablePresentCountDelta": 1628,
+      "displayedFrameDelta": 1628
+    },
+    "originalFPS": {
+      "submitCountDelta": 29.944075759888683,
+      "presentCountDelta": 29.944075759888683,
+      "drawablePresentCountDelta": 29.944075759888683,
+      "displayedFrameDelta": 29.944075759888683
+    },
+    "drawableToGpuRatio": 1.0,
+    "lostPositiveDelta": 1,
+    "lostNegativeDelta": -1,
+    "lostNetDelta": 0,
+    "nackDelta": 5403,
+    "pliDelta": 0,
+    "generatedPresented": 8,
+    "generatedPresentedFPS": 0.14714533542942843,
+    "combinedObservedFPS": 30.09122109531811
+  },
+  "clockAndBaseline": {
+    "firstFrozenBaselineSeq": 319,
+    "baselineFrozenMs": 25.88520833849907,
+    "postFreezeSampleCounts": {
+      "8": 66
+    },
+    "postFreezeEpochs": [
+      [
+        16,
+        9,
+        1
+      ]
+    ],
+    "zeroRefreshAnchors": [
+      {
+        "seq": 599,
+        "clockSampleAgeMs": -0.8193749934434891,
+        "baselineSampleCount": 8,
+        "budgetEpoch": 16
+      },
+      {
+        "seq": 617,
+        "clockSampleAgeMs": -0.08237500488758087,
+        "baselineSampleCount": 8,
+        "budgetEpoch": 16
+      }
+    ]
+  },
+  "quality": {
+    "statesWithSupply": {
+      "warming": 1,
+      "budget-limited": 66
+    },
+    "levelsWithSupply": {
+      "0": 5,
+      "1": 5,
+      "2": 3,
+      "3": 18,
+      "4": 36
+    },
+    "transitions": [
+      {
+        "seq": 311,
+        "atMonotonicMs": 107121880.30045836,
+        "level": 0
+      },
+      {
+        "seq": 345,
+        "atMonotonicMs": 107127041.13520837,
+        "level": 1
+      },
+      {
+        "seq": 375,
+        "atMonotonicMs": 107132165.5189167,
+        "level": 2
+      },
+      {
+        "seq": 396,
+        "atMonotonicMs": 107135180.51208337,
+        "level": 3
+      },
+      {
+        "seq": 416,
+        "atMonotonicMs": 107138190.92120835,
+        "level": 4
+      },
+      {
+        "seq": 456,
+        "atMonotonicMs": 107144233.68283334,
+        "level": 3
+      },
+      {
+        "seq": 474,
+        "atMonotonicMs": 107147242.04100002,
+        "level": 4
+      },
+      {
+        "seq": 513,
+        "atMonotonicMs": 107153279.99145836,
+        "level": 3
+      },
+      {
+        "seq": 534,
+        "atMonotonicMs": 107156305.77037503,
+        "level": 4
+      },
+      {
+        "seq": 573,
+        "atMonotonicMs": 107162339.08054169,
+        "level": 3
+      },
+      {
+        "seq": 591,
+        "atMonotonicMs": 107165362.12675002,
+        "level": 4
+      },
+      {
+        "seq": 630,
+        "atMonotonicMs": 107171422.73862503,
+        "level": 3
+      },
+      {
+        "seq": 651,
+        "atMonotonicMs": 107174460.21391669,
+        "level": 4
+      },
+      {
+        "seq": 690,
+        "atMonotonicMs": 107180493.50087501,
+        "level": 3
+      },
+      {
+        "seq": 713,
+        "atMonotonicMs": 107183509.06470835,
+        "level": 4
+      }
+    ]
+  },
+  "budgetArithmeticAtFinalSnapshot": {
+    "admissionCapMs": 42.38520833849907,
+    "necessaryMs": 40.47658334672451,
+    "marginMs": 1.908624991774559,
+    "candidateCachedP95Ms": 9.830083340406418,
+    "cachedCandidateSubstitution": {
+      "assumedInitialMs": 2,
+      "hypotheticalMarginMs": -5.921458348631859
+    },
+    "governorReasonNotInstrumented": true,
+    "thermalLevelNotInstrumented": true
+  },
+  "network": {
+    "rttMs": 103,
+    "jitterMs": 18,
+    "packetsReceived": 127121,
+    "packetsLost": 716,
+    "nackCount": 5646,
+    "pliCount": 11,
+    "freezeCount": 12,
+    "freezeDurationMs": 10125,
+    "receiveBitrateBps": 20147439.497610837,
+    "jitterBufferMs": 20.46266666666649,
+    "jitterBufferTargetMs": 0,
+    "audioJitterBufferMs": 201.3461538461576,
+    "audioJitterBufferTargetMs": 79.99999999999953
+  },
+  "networkPeaks": {
+    "rttMs": 1258,
+    "audioJitterBufferMs": 2456.2962962962956
+  },
+  "decoderFeedback": {
+    "decoderImplementation": "VideoToolbox",
+    "decoderCreateCount": 1,
+    "decoderReleaseCount": 0,
+    "pendingFrameCount": 0,
+    "discardedDecodeCount": 1,
+    "sentFrameCount": 1807
+  },
+  "input": {
+    "acceptedEdges": 0,
+    "pendingEdges": 0,
+    "eventToSendSampleCount": 0,
+    "eventToSendP95Ms": null,
+    "eventToSendP99Ms": null
+  },
+  "displayRecoveryActions": 0,
+  "limitations": [
+    "network and decoded resolution differ from previous run",
+    "original lifetime count has nine invalid presentation timestamps and one pending drawable reservation",
+    "no per-frame admission/governor rejection reasons or thermal samples",
+    "no receive ReferenceChain/cleanAnchor or retransmission pairing facts",
+    "no input edge or physical A/V/power evidence",
+    "file begins at seq73 and ends during streaming"
+  ]
+}

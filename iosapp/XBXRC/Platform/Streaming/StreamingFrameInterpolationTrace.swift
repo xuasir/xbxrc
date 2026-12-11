@@ -17,6 +17,10 @@ struct StreamingFrameInterpolationTrace: Sendable {
         case scopeChanged, sceneCut
         case historyChanged, budgetInsufficient
         case previousOriginalIdentityMismatch, previousOriginalTargetUnordered
+        case previousOriginalRequestUnordered
+        case originalSubmissionProtected
+        case displayClockChanged, latencyBudget, thermalPressure
+        case candidateRetired
     }
 
     enum Stage: String, Sendable {
@@ -24,6 +28,7 @@ struct StreamingFrameInterpolationTrace: Sendable {
         case drawableAcquire, submitToPresent, targetOffset
         case candidateTotal, allDisplayInterval, originalTargetOffset
         case sourceInterval, deliveryInterval
+        case candidateEncode, candidateGpuQueue, candidateCompletionDispatch
     }
 
     struct Presentation: Equatable, Sendable {
@@ -189,7 +194,7 @@ struct StreamingFrameInterpolationTrace: Sendable {
         var presentationClockSampleCount = 0
         var lastOriginalPresentation: Presentation?
 
-        func tracePayload() -> [String: IOSRuntimeTraceValue] {
+        func tracePayload(lookaheadMs: Double = 0, sourceFPS: Int = 0) -> [String: IOSRuntimeTraceValue] {
             func counts(_ values: [Reason: Int64]) -> IOSRuntimeTraceValue {
                 .object(
                     Dictionary(
@@ -216,7 +221,8 @@ struct StreamingFrameInterpolationTrace: Sendable {
                 "pyramidRebuildCount": .integer(pyramidRebuildCount),
                 "pyramidReuseCount": .integer(pyramidReuseCount),
                 "outputPath": .string("privateTextureLeasePool"),
-                "localLookaheadSourceIntervals": .double(1.5),
+                "localLookaheadSourceIntervals": .double(lookaheadMs * Double(sourceFPS) / 1_000),
+                "fixedLookaheadMs": .double(lookaheadMs),
                 "onTimeToleranceMs": .double(Presentation.toleranceMs),
                 "estimatedRequestToPresentDelayMs": .double(presentationAdvanceMs),
                 "presentationClockSampleCount": .integer(Int64(presentationClockSampleCount)),
@@ -260,6 +266,11 @@ struct StreamingFrameInterpolationTrace: Sendable {
                         .double($0.targetMs)
                     } ?? .null,
                     "generatedTargetMs": .double(lastPairing.generatedTargetMs),
+                    "submittedOriginalRequestedMs": lastPairing.submitted.map {
+                        .double($0.requestedMs)
+                    } ?? .null,
+                    "generatedRequestedMs": lastPairing.generatedRequestedMs.map(
+                        IOSRuntimeTraceValue.double) ?? .null,
                     "rejection": lastPairing.rejection.map { .string($0.rawValue) } ?? .null,
                 ])
             }
@@ -380,6 +391,7 @@ struct StreamingFrameInterpolationTrace: Sendable {
             for stage in [
                 Stage.candidateTotal, .sourceToReady, .drawableAcquire,
                 .pyramidGPU, .opticalFlowGPU, .warpGPU, .totalGPU,
+                .candidateEncode, .candidateGpuQueue, .candidateCompletionDispatch,
             ] {
                 samples.removeValue(forKey: stage)
                 snapshot.timings.removeValue(forKey: stage)

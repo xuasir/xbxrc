@@ -1,0 +1,19 @@
+{
+  "status": "complete",
+  "temporaryPaths": [
+    "/private/tmp/xbxrc-ios-audio-catchup-g9o4o2g2"
+  ],
+  "temporaryPathsExistAfter": [],
+  "logicalBytesRemoved": 729223018,
+  "availableBytesBefore": 34324480000,
+  "availableBytesAfter": 35061760000,
+  "availableBytesDelta": 737280000,
+  "processCompletionEvidence": "all owned compiler/test subprocesses returned final exit statuses; xcodebuild and host summaries exitCode0",
+  "retained": [
+    "SDK source excerpts",
+    "build/test summaries",
+    "host environment failure diagnostics",
+    "source/test provenance"
+  ],
+  "sharedXcodeSourcePackages": "preserved"
+}

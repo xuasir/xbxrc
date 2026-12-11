@@ -285,6 +285,7 @@
     @ObservedObject var controller: StreamingTouchLayoutController
     let session: StreamInputSession
     @State private var lastButtons: UInt16 = 0
+    @State private var touchVisibility = ""
     private var selectionID: String {
       switch controller.selection {
       case .gameLayout(let bundleID, let layoutID): "cloud:\(bundleID):\(layoutID)"
@@ -299,6 +300,7 @@
           .accessibilityIdentifier("stream-touch-active-layout")
         Text(verbatim: String(lastButtons)).accessibilityIdentifier(
           "stream-touch-last-buttons")
+        Text(verbatim: touchVisibility).accessibilityIdentifier("stream-touch-visibility")
         Text(verbatim: selectionID)
           .accessibilityIdentifier("stream-touch-selected-id")
         Text(verbatim: String(controller.cloudDownloadedBundleCount))
@@ -310,6 +312,8 @@
         while !Task.isCancelled {
           let state = session.outputState(now: ProcessInfo.processInfo.systemUptime)
           if state.buttonMask != 0 { lastButtons = state.buttonMask }
+          touchVisibility =
+            session.isSuppressed ? "suppressed" : (session.hasController ? "controller" : "visible")
           try? await Task.sleep(for: .milliseconds(30))
         }
       }

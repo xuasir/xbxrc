@@ -1,0 +1,614 @@
+{
+  "commit": "cec4daea7ed5da94fc38d790bd12694c86865447",
+  "source": {
+    "path": "video/rtp_streams_synchronizer2.cc",
+    "url": "https://webrtc.googlesource.com/src/+/cec4daea7ed5da94fc38d790bd12694c86865447/video/rtp_streams_synchronizer2.cc?format=TEXT",
+    "sha256": "c5aa1282b12bf7a3d57d1d43f5ccdbc866744d9bc989990cc57bce1bcc19c0b4",
+    "excerpts": [
+      {
+        "line": 29,
+        "text": "bool UpdateMeasurements(StreamSynchronization::Measurements* stream,"
+      },
+      {
+        "line": 30,
+        "text": "                        const Syncable::Info& info) {"
+      },
+      {
+        "line": 31,
+        "text": "  stream->latest_timestamp = info.latest_received_capture_timestamp;"
+      },
+      {
+        "line": 32,
+        "text": "  stream->latest_receive_time_ms = info.latest_receive_time_ms;"
+      },
+      {
+        "line": 33,
+        "text": "  return stream->rtp_to_ntp.UpdateMeasurements("
+      },
+      {
+        "line": 34,
+        "text": "             NtpTime(info.capture_time_ntp_secs, info.capture_time_ntp_frac),"
+      },
+      {
+        "line": 35,
+        "text": "             info.capture_time_source_clock) !="
+      },
+      {
+        "line": 36,
+        "text": "         RtpToNtpEstimator::kInvalidMeasurement;"
+      },
+      {
+        "line": 37,
+        "text": "}"
+      },
+      {
+        "line": 38,
+        "text": ""
+      },
+      {
+        "line": 39,
+        "text": "}  // namespace"
+      },
+      {
+        "line": 40,
+        "text": ""
+      },
+      {
+        "line": 41,
+        "text": "RtpStreamsSynchronizer::RtpStreamsSynchronizer(TaskQueueBase* main_queue,"
+      },
+      {
+        "line": 42,
+        "text": "                                               Syncable* syncable_video)"
+      },
+      {
+        "line": 43,
+        "text": "    : task_queue_(main_queue),"
+      },
+      {
+        "line": 44,
+        "text": "      syncable_video_(syncable_video),"
+      },
+      {
+        "line": 45,
+        "text": "      last_stats_log_ms_(TimeMillis()) {"
+      },
+      {
+        "line": 46,
+        "text": "  RTC_DCHECK(syncable_video);"
+      },
+      {
+        "line": 47,
+        "text": "}"
+      },
+      {
+        "line": 48,
+        "text": ""
+      },
+      {
+        "line": 49,
+        "text": "RtpStreamsSynchronizer::~RtpStreamsSynchronizer() {"
+      },
+      {
+        "line": 50,
+        "text": "  RTC_DCHECK_RUN_ON(&main_checker_);"
+      },
+      {
+        "line": 51,
+        "text": "  repeating_task_.Stop();"
+      },
+      {
+        "line": 52,
+        "text": "}"
+      },
+      {
+        "line": 53,
+        "text": ""
+      },
+      {
+        "line": 54,
+        "text": "void RtpStreamsSynchronizer::ConfigureSync(Syncable* syncable_audio) {"
+      },
+      {
+        "line": 55,
+        "text": "  RTC_DCHECK_RUN_ON(&main_checker_);"
+      },
+      {
+        "line": 56,
+        "text": ""
+      },
+      {
+        "line": 57,
+        "text": "  // Prevent expensive no-ops."
+      },
+      {
+        "line": 58,
+        "text": "  if (syncable_audio == syncable_audio_)"
+      },
+      {
+        "line": 59,
+        "text": "    return;"
+      },
+      {
+        "line": 60,
+        "text": ""
+      },
+      {
+        "line": 61,
+        "text": "  syncable_audio_ = syncable_audio;"
+      },
+      {
+        "line": 62,
+        "text": "  sync_.reset(nullptr);"
+      },
+      {
+        "line": 63,
+        "text": "  if (!syncable_audio_) {"
+      },
+      {
+        "line": 64,
+        "text": "    repeating_task_.Stop();"
+      },
+      {
+        "line": 65,
+        "text": "    return;"
+      },
+      {
+        "line": 66,
+        "text": "  }"
+      },
+      {
+        "line": 67,
+        "text": ""
+      },
+      {
+        "line": 68,
+        "text": "  sync_.reset("
+      },
+      {
+        "line": 69,
+        "text": "      new StreamSynchronization(syncable_video_->id(), syncable_audio_->id()));"
+      },
+      {
+        "line": 70,
+        "text": ""
+      },
+      {
+        "line": 71,
+        "text": "  if (repeating_task_.Running())"
+      },
+      {
+        "line": 72,
+        "text": "    return;"
+      },
+      {
+        "line": 73,
+        "text": ""
+      },
+      {
+        "line": 74,
+        "text": "  repeating_task_ ="
+      },
+      {
+        "line": 75,
+        "text": "      RepeatingTaskHandle::DelayedStart(task_queue_, kSyncInterval, [this]() {"
+      },
+      {
+        "line": 76,
+        "text": "        UpdateDelay();"
+      },
+      {
+        "line": 77,
+        "text": "        return kSyncInterval;"
+      },
+      {
+        "line": 78,
+        "text": "      });"
+      },
+      {
+        "line": 79,
+        "text": "}"
+      },
+      {
+        "line": 80,
+        "text": ""
+      },
+      {
+        "line": 81,
+        "text": "void RtpStreamsSynchronizer::UpdateDelay() {"
+      },
+      {
+        "line": 82,
+        "text": "  RTC_DCHECK_RUN_ON(&main_checker_);"
+      },
+      {
+        "line": 83,
+        "text": ""
+      },
+      {
+        "line": 84,
+        "text": "  if (!syncable_audio_)"
+      },
+      {
+        "line": 85,
+        "text": "    return;"
+      },
+      {
+        "line": 86,
+        "text": ""
+      },
+      {
+        "line": 87,
+        "text": "  RTC_DCHECK(sync_.get());"
+      },
+      {
+        "line": 88,
+        "text": ""
+      },
+      {
+        "line": 89,
+        "text": "  bool log_stats = false;"
+      },
+      {
+        "line": 90,
+        "text": "  const int64_t now_ms = TimeMillis();"
+      },
+      {
+        "line": 91,
+        "text": "  if (now_ms - last_stats_log_ms_ > kStatsLogIntervalMs) {"
+      },
+      {
+        "line": 92,
+        "text": "    last_stats_log_ms_ = now_ms;"
+      },
+      {
+        "line": 93,
+        "text": "    log_stats = true;"
+      },
+      {
+        "line": 94,
+        "text": "  }"
+      },
+      {
+        "line": 95,
+        "text": ""
+      },
+      {
+        "line": 96,
+        "text": "  int64_t last_audio_receive_time_ms ="
+      },
+      {
+        "line": 97,
+        "text": "      audio_measurement_.latest_receive_time_ms;"
+      },
+      {
+        "line": 98,
+        "text": "  std::optional<Syncable::Info> audio_info = syncable_audio_->GetInfo();"
+      },
+      {
+        "line": 99,
+        "text": "  if (!audio_info || !UpdateMeasurements(&audio_measurement_, *audio_info)) {"
+      },
+      {
+        "line": 100,
+        "text": "    return;"
+      },
+      {
+        "line": 101,
+        "text": "  }"
+      },
+      {
+        "line": 102,
+        "text": ""
+      },
+      {
+        "line": 103,
+        "text": "  if (last_audio_receive_time_ms == audio_measurement_.latest_receive_time_ms) {"
+      },
+      {
+        "line": 104,
+        "text": "    // No new audio packet has been received since last update."
+      },
+      {
+        "line": 105,
+        "text": "    return;"
+      },
+      {
+        "line": 106,
+        "text": "  }"
+      },
+      {
+        "line": 107,
+        "text": ""
+      },
+      {
+        "line": 108,
+        "text": "  int64_t last_video_receive_ms = video_measurement_.latest_receive_time_ms;"
+      },
+      {
+        "line": 109,
+        "text": "  std::optional<Syncable::Info> video_info = syncable_video_->GetInfo();"
+      },
+      {
+        "line": 110,
+        "text": "  if (!video_info || !UpdateMeasurements(&video_measurement_, *video_info)) {"
+      },
+      {
+        "line": 111,
+        "text": "    return;"
+      },
+      {
+        "line": 112,
+        "text": "  }"
+      },
+      {
+        "line": 113,
+        "text": ""
+      },
+      {
+        "line": 114,
+        "text": "  if (last_video_receive_ms == video_measurement_.latest_receive_time_ms) {"
+      },
+      {
+        "line": 115,
+        "text": "    // No new video packet has been received since last update."
+      },
+      {
+        "line": 116,
+        "text": "    return;"
+      },
+      {
+        "line": 117,
+        "text": "  }"
+      },
+      {
+        "line": 118,
+        "text": ""
+      },
+      {
+        "line": 119,
+        "text": "  int relative_delay_ms;"
+      },
+      {
+        "line": 120,
+        "text": "  // Calculate how much later or earlier the audio stream is compared to video."
+      },
+      {
+        "line": 121,
+        "text": "  if (!sync_->ComputeRelativeDelay(audio_measurement_, video_measurement_,"
+      },
+      {
+        "line": 122,
+        "text": "                                   &relative_delay_ms)) {"
+      },
+      {
+        "line": 123,
+        "text": "    return;"
+      },
+      {
+        "line": 124,
+        "text": "  }"
+      },
+      {
+        "line": 125,
+        "text": ""
+      },
+      {
+        "line": 126,
+        "text": "  if (log_stats) {"
+      },
+      {
+        "line": 127,
+        "text": "    RTC_LOG(LS_INFO) << \"Sync info stats: \" << now_ms"
+      },
+      {
+        "line": 128,
+        "text": "                     << \", {ssrc: \" << sync_->audio_stream_id() << \", \""
+      },
+      {
+        "line": 129,
+        "text": "                     << \"cur_delay_ms: \" << audio_info->current_delay_ms"
+      },
+      {
+        "line": 130,
+        "text": "                     << \"} {ssrc: \" << sync_->video_stream_id() << \", \""
+      },
+      {
+        "line": 131,
+        "text": "                     << \"cur_delay_ms: \" << video_info->current_delay_ms"
+      },
+      {
+        "line": 132,
+        "text": "                     << \"} {relative_delay_ms: \" << relative_delay_ms << \"} \";"
+      },
+      {
+        "line": 133,
+        "text": "  }"
+      },
+      {
+        "line": 134,
+        "text": ""
+      },
+      {
+        "line": 135,
+        "text": "  TRACE_COUNTER1(\"webrtc\", \"SyncCurrentVideoDelay\","
+      },
+      {
+        "line": 136,
+        "text": "                 video_info->current_delay_ms);"
+      },
+      {
+        "line": 137,
+        "text": "  TRACE_COUNTER1(\"webrtc\", \"SyncCurrentAudioDelay\","
+      },
+      {
+        "line": 164,
+        "text": "}"
+      },
+      {
+        "line": 165,
+        "text": ""
+      },
+      {
+        "line": 166,
+        "text": "// TODO(https://bugs.webrtc.org/7065): Move RtpToNtpEstimator out of"
+      },
+      {
+        "line": 167,
+        "text": "// RtpStreamsSynchronizer and into respective receive stream to always populate"
+      },
+      {
+        "line": 168,
+        "text": "// the estimated playout timestamp."
+      },
+      {
+        "line": 169,
+        "text": "bool RtpStreamsSynchronizer::GetStreamSyncOffsetInMs("
+      },
+      {
+        "line": 170,
+        "text": "    uint32_t rtp_timestamp,"
+      },
+      {
+        "line": 171,
+        "text": "    int64_t render_time_ms,"
+      },
+      {
+        "line": 172,
+        "text": "    int64_t* video_playout_ntp_ms,"
+      },
+      {
+        "line": 173,
+        "text": "    int64_t* stream_offset_ms,"
+      },
+      {
+        "line": 174,
+        "text": "    double* estimated_freq_khz) const {"
+      },
+      {
+        "line": 175,
+        "text": "  RTC_DCHECK_RUN_ON(&main_checker_);"
+      },
+      {
+        "line": 176,
+        "text": ""
+      },
+      {
+        "line": 177,
+        "text": "  if (!syncable_audio_)"
+      },
+      {
+        "line": 178,
+        "text": "    return false;"
+      },
+      {
+        "line": 179,
+        "text": ""
+      },
+      {
+        "line": 180,
+        "text": "  uint32_t audio_rtp_timestamp;"
+      },
+      {
+        "line": 181,
+        "text": "  int64_t time_ms;"
+      },
+      {
+        "line": 182,
+        "text": "  if (!syncable_audio_->GetPlayoutRtpTimestamp(&audio_rtp_timestamp,"
+      },
+      {
+        "line": 183,
+        "text": "                                               &time_ms)) {"
+      },
+      {
+        "line": 184,
+        "text": "    return false;"
+      },
+      {
+        "line": 185,
+        "text": "  }"
+      },
+      {
+        "line": 186,
+        "text": ""
+      },
+      {
+        "line": 187,
+        "text": "  NtpTime latest_audio_ntp ="
+      },
+      {
+        "line": 188,
+        "text": "      audio_measurement_.rtp_to_ntp.Estimate(audio_rtp_timestamp);"
+      },
+      {
+        "line": 189,
+        "text": "  if (!latest_audio_ntp.Valid()) {"
+      },
+      {
+        "line": 190,
+        "text": "    return false;"
+      },
+      {
+        "line": 191,
+        "text": "  }"
+      },
+      {
+        "line": 192,
+        "text": "  int64_t latest_audio_ntp_ms = latest_audio_ntp.ToMs();"
+      },
+      {
+        "line": 193,
+        "text": ""
+      },
+      {
+        "line": 194,
+        "text": "  syncable_audio_->SetEstimatedPlayoutNtpTimestampMs(latest_audio_ntp_ms,"
+      },
+      {
+        "line": 195,
+        "text": "                                                     time_ms);"
+      },
+      {
+        "line": 196,
+        "text": ""
+      },
+      {
+        "line": 197,
+        "text": "  NtpTime latest_video_ntp ="
+      },
+      {
+        "line": 198,
+        "text": "      video_measurement_.rtp_to_ntp.Estimate(rtp_timestamp);"
+      },
+      {
+        "line": 199,
+        "text": "  if (!latest_video_ntp.Valid()) {"
+      },
+      {
+        "line": 200,
+        "text": "    return false;"
+      },
+      {
+        "line": 201,
+        "text": "  }"
+      },
+      {
+        "line": 202,
+        "text": "  int64_t latest_video_ntp_ms = latest_video_ntp.ToMs();"
+      },
+      {
+        "line": 203,
+        "text": ""
+      },
+      {
+        "line": 204,
+        "text": "  // Current audio ntp."
+      },
+      {
+        "line": 205,
+        "text": "  int64_t now_ms = TimeMillis();"
+      }
+    ]
+  }
+}

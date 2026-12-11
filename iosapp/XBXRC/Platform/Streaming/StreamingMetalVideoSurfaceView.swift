@@ -7,20 +7,32 @@ import UIKit
 private final class StreamingVideoFrameIngress: NSObject, RTCVideoRenderer, Sendable {
     private let worker: StreamingRenderWorker
     private let lease: StreamingVideoIngressLease
-    init(worker: StreamingRenderWorker, lease: StreamingVideoIngressLease) {
+    private let feedback: StreamingFrameFeedbackSession?
+    init(
+        worker: StreamingRenderWorker, lease: StreamingVideoIngressLease,
+        feedback: StreamingFrameFeedbackSession?
+    ) {
         self.worker = worker
         self.lease = lease
+        self.feedback = feedback
     }
     func setSize(_ size: CGSize) { if lease.isValid { worker.setFrameSize(size) } }
-    func renderFrame(_ frame: RTCVideoFrame?) { worker.enqueue(frame, lease: lease) }
+    func renderFrame(_ frame: RTCVideoFrame?) {
+        worker.enqueue(frame, lease: lease, feedbackSession: feedback)
+    }
 }
 
 /// MainActor 只配置图层与租约；drawable 与 GPU 工作由唯一 RenderQueue 执行。
 @MainActor
 final class StreamingMetalVideoSurfaceView: UIView {
     private final class RefreshRateTarget: NSObject {
-        // DisplayLink 向系统提交本地刷新率偏好，RenderQueue 按新帧提交。
-        @objc func tick(_: CADisplayLink) {}
+        let clock: StreamingDisplayClockBridge
+        init(clock: StreamingDisplayClockBridge) { self.clock = clock }
+        @objc func tick(_ link: CADisplayLink) {
+            clock.observe(
+                timestampMs: link.timestamp * 1_000, targetMs: link.targetTimestamp * 1_000,
+                receivedAtMs: StreamingFrameFeedbackClock.nowMilliseconds)
+        }
     }
 
     override class var layerClass: AnyClass { CAMetalLayer.self }
@@ -48,6 +60,7 @@ final class StreamingMetalVideoSurfaceView: UIView {
     private var hasPresentedVideo = false
     private weak var refreshRateScene: UIWindowScene?
     private var refreshRateLink: CADisplayLink?
+    private let displayClock = StreamingDisplayClockBridge()
     private var visibilityRevision: UInt64 = 0
     private var deliveredPipeline: (context: StreamingPresentationTraceContext, revision: UInt64)?
     private lazy var worker = StreamingRenderWorker(cache: cache) {
@@ -84,7 +97,8 @@ final class StreamingMetalVideoSurfaceView: UIView {
     private var ingress: StreamingVideoFrameIngress?
     var renderer: RTCVideoRenderer {
         if let ingress { return ingress }
-        let value = StreamingVideoFrameIngress(worker: worker, lease: ingressLease)
+        let value = StreamingVideoFrameIngress(
+            worker: worker, lease: ingressLease, feedback: feedback)
         ingress = value
         return value
     }
@@ -233,7 +247,7 @@ final class StreamingMetalVideoSurfaceView: UIView {
     private func updateRefreshRatePreference() {
         let scene = window?.windowScene
         let maximum = Float(scene?.screen.maximumFramesPerSecond ?? 60)
-        guard presentationActive, hasPresentedVideo, let scene, maximum > 60 else {
+        guard presentationActive, hasPresentedVideo, let scene, maximum >= 60 else {
             stopRefreshRatePreference()
             return
         }
@@ -246,7 +260,8 @@ final class StreamingMetalVideoSurfaceView: UIView {
         }
         stopRefreshRatePreference()
 
-        let target = RefreshRateTarget()
+        displayClock.reset(maximumHz: Int(maximum))
+        let target = RefreshRateTarget(clock: displayClock)
         let selector = #selector(RefreshRateTarget.tick(_:))
         let link: CADisplayLink?
         #if compiler(>=6.4)
@@ -269,6 +284,7 @@ final class StreamingMetalVideoSurfaceView: UIView {
         refreshRateLink?.invalidate()
         refreshRateLink = nil
         refreshRateScene = nil
+        displayClock.reset(maximumHz: window?.windowScene?.screen.maximumFramesPerSecond ?? 60)
     }
 
     private func requestConfiguration() {
@@ -292,7 +308,7 @@ final class StreamingMetalVideoSurfaceView: UIView {
                 fence: self.surfaceFence, fenceRevision: self.surfaceFence.current,
                 attachedToWindow: self.window != nil,
                 maximumFramesPerSecond: self.window?.windowScene?.screen.maximumFramesPerSecond
-                    ?? 60)
+                    ?? 60, displayClock: self.displayClock)
             self.worker.configure(
                 surface: lease, picture: self.picture, mode: self.contentModePreference,
                 active: self.presentationActive)

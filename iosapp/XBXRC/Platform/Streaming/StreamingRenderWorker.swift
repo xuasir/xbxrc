@@ -14,6 +14,16 @@ private struct StreamingWorkerVideoFrame: @unchecked Sendable {
     let receivedAtMs: Double
     let epoch: UInt64
     let lease: StreamingVideoIngressLease?
+    let frameFeedback: StreamingFrameFeedbackTicket?
+}
+
+private struct StreamingVideoFormatKey: Equatable {
+    let size: SIMD2<Int>
+    let storageSize: SIMD2<Int>
+    let pixelFormat: OSType
+    let rotation: Int
+    let color: StreamingVideoColorConfiguration
+    let crop: SIMD4<Float>
 }
 
 private struct StreamingGeometryKey: Equatable {
@@ -21,6 +31,7 @@ private struct StreamingGeometryKey: Equatable {
     let output: SIMD2<Int>
     let rotation: Int
     let mode: StreamingVideoContentMode
+    let crop: SIMD4<Float>
 }
 
 /// GPU 完成票据只持有当前帧与本次编码使用的 SDK 资源。
@@ -39,6 +50,8 @@ private struct StreamingGpuFrameResources: @unchecked Sendable {
         let outputWidth: Int
         let outputHeight: Int
         let useFloat16: Bool
+        var role: Int = 0
+        var sourcePixelFormat: UInt32 = 0
     }
 
     /// 60→120 紧预算下同时开启超分时的联合守卫：过载时仅降级中间帧超分，原帧超分与全部锐化/去色带保持。
@@ -115,6 +128,10 @@ final class StreamingRenderWorker: Sendable {
     private nonisolated(unsafe) var picture = MobilePicturePreferences()
     private nonisolated(unsafe) var effectRevision: UInt64 = 0
     private nonisolated(unsafe) var contentMode: StreamingVideoContentMode = .fit
+    private nonisolated(unsafe) var scheduler = StreamingPresentationScheduler()
+    private nonisolated(unsafe) var sourceFormat: StreamingVideoFormatKey?
+    private nonisolated(unsafe) var formatEpoch: UInt64 = 0
+    private nonisolated(unsafe) var environmentSampleAtMs: Double = 0
     private nonisolated(unsafe) var resources = StreamingRenderResourceCounters()
     private nonisolated(unsafe) var renderScheduled = false
     private nonisolated(unsafe) var retry: DispatchSourceTimer?
@@ -134,22 +151,40 @@ final class StreamingRenderWorker: Sendable {
         private nonisolated(unsafe) var simulatorTextures:
             (size: SIMD4<Int>, textures: [MTLTexture])?
     #else
-        private struct ScalerSlot {
+        private struct ScalerSlot: @unchecked Sendable {
             let key: StreamingSpatialScalerKey
             let revision: UInt64
             let scaler: any MTLFXSpatialScaler
             let input: MTLTexture
             let output: MTLTexture
             let useFloat16: Bool
+            let memoryLease: StreamingSpatialMemoryLease
         }
         private let interpolator: StreamingFrameInterpolator
-        private nonisolated(unsafe) var inFlightGeneratedCount = 0
-        private nonisolated(unsafe) var lastOriginalSubmission:
-            StreamingFrameInterpolationOriginalSubmission?
         // 双槽超分缓存（最多 2 槽）：原帧与较低分辨率中间帧各自命中独立超分器，交替渲染零重建。
         private nonisolated(unsafe) var scalerSlots: [ScalerSlot] = []
-        private nonisolated(unsafe) var generatedSuperResolutionGuard =
-            StreamingGeneratedSuperResolutionGuard()
+        private let preparationQueue = DispatchQueue(
+            label: "xbxrc.ios.streaming.spatial-prepare", qos: .userInteractive)
+        private let spatialMemory = StreamingSpatialMemoryBudget()
+        private nonisolated(unsafe) var spatialSupported = false
+        private nonisolated(unsafe) var spatialEpoch: UInt64 = 0
+        private nonisolated(unsafe) var scalerBuildInFlight = false
+        private nonisolated(unsafe) var scalerRetryAtMs: Double = 0
+        private struct PreparedFrame: @unchecked Sendable {
+            let frameID: UInt64
+            let texture: any MTLTexture
+            let retained: [AnyObject]
+        }
+        private nonisolated(unsafe) var preparedOriginal: PreparedFrame?
+        private nonisolated(unsafe) var preparedGenerated: PreparedFrame?
+        private nonisolated(unsafe) var originalPreparationAttemptID: UInt64?
+        private nonisolated(unsafe) var generatedPreparationAttemptID: UInt64?
+        private nonisolated(unsafe) var preparingOriginalID: UInt64?
+        private nonisolated(unsafe) var preparingGeneratedID: UInt64?
+        private nonisolated(unsafe) var originalPreparationDeadlineMs: Double = 0
+        private nonisolated(unsafe) var generatedPreparationDeadlineMs: Double = 0
+        private nonisolated(unsafe) var pendingGenerated: StreamingFrameInterpolator.Generated?
+        private nonisolated(unsafe) var generatedSpatialAllowed = true
     #endif
 
     init(
@@ -211,11 +246,31 @@ final class StreamingRenderWorker: Sendable {
     ) {
         cache.queue.async { [self] in
             guard surface.isValid, !stopped else { return }
+            let surfaceChanged = scope.surfaceRevision != surface.revision
+            let policyChanged =
+                self.picture.frameInterpolation != picture.frameInterpolation
+                || self.picture.enhancementLatencyPolicy != picture.enhancementLatencyPolicy
+                || self.picture.compatibilityMode != picture.compatibilityMode
+                || self.picture.frameInterpolationResolution != picture.frameInterpolationResolution
+            if surfaceChanged || policyChanged {
+                resetFrameInterpolation(clearSources: surfaceChanged)
+            }
             self.surface = surface
             scope.surfaceRevision = surface.revision
             scope.configurationRevision &+= 1
-            if self.picture != picture { effectRevision &+= 1 }
+            if self.picture != picture || contentMode != mode {
+                effectRevision &+= 1
+                scheduler.resetEffectCosts()
+                #if !targetEnvironment(simulator)
+                    spatialEpoch &+= 1
+                    preparedOriginal = nil
+                    preparedGenerated = nil
+                #endif
+            }
             self.picture = picture
+            #if !targetEnvironment(simulator)
+                updateSourceRetention()
+            #endif
             contentMode = mode
             self.active = active
             if !active {
@@ -229,6 +284,9 @@ final class StreamingRenderWorker: Sendable {
             }
             if pipelines == nil, let device = surface.layer.device {
                 pipelines = cache.resources(on: device)
+                #if !targetEnvironment(simulator)
+                    spatialSupported = MTLFXSpatialScalerDescriptor.supportsDevice(device)
+                #endif
             }
             if textureCache == nil, let device = pipelines?.device {
                 CVMetalTextureCacheCreate(kCFAllocatorDefault, nil, device, nil, &textureCache)
@@ -236,6 +294,9 @@ final class StreamingRenderWorker: Sendable {
             resources.pipelineLoadCount = cache.counts.loaded
             resources.pipelineCreateCount = cache.counts.created
             bindObservation()
+            #if !targetEnvironment(simulator)
+                if policyChanged, !surfaceChanged, !updateRuntimeBudget() { replanQueuedFrames() }
+            #endif
             deliverPipelineReady()
             requestRender()
         }
@@ -303,6 +364,7 @@ final class StreamingRenderWorker: Sendable {
 
     func trim() {
         cache.queue.async { [self] in
+            scheduler.memoryPressure(at: StreamingFrameFeedbackClock.nowMilliseconds)
             resources.cacheTrimCount += 1
             imported = nil
             releaseDynamicResources()
@@ -312,13 +374,28 @@ final class StreamingRenderWorker: Sendable {
         }
     }
 
-    func enqueue(_ frame: RTCVideoFrame?, lease: StreamingVideoIngressLease? = nil) {
+    func enqueue(
+        _ frame: RTCVideoFrame?, lease: StreamingVideoIngressLease? = nil,
+        feedbackSession: StreamingFrameFeedbackSession? = nil
+    ) {
         guard let frame, lease?.isValid ?? true else { return }
+        let deliveredAt = StreamingFrameFeedbackClock.nowMilliseconds
+        let timing = feedbackSession?.takeDecodedTiming(
+            serverDataKey: UInt32(bitPattern: frame.timeStamp), nowMilliseconds: deliveredAt)
         let queued = StreamingWorkerVideoFrame(
             frame: frame,
-            receivedAtMs: StreamingFrameFeedbackClock.nowMilliseconds, epoch: renderFence.current,
-            lease: lease)
-        if let ticket = frameSlot.submit(queued, scheduledAtMs: queued.receivedAtMs) {
+            receivedAtMs: deliveredAt, epoch: renderFence.current,
+            lease: lease,
+            frameFeedback: timing.flatMap { value in
+                feedbackSession.map { .init(session: $0, timing: value) }
+            })
+        if let ticket = frameSlot.submit(
+            queued, scheduledAtMs: queued.receivedAtMs,
+            timestamp: UInt32(bitPattern: frame.timeStamp),
+            onDiscard: { [telemetry] rtp, reason in
+                telemetry.recordIngressLoss(timestamp: rtp, reason: reason)
+            })
+        {
             cache.queue.async { [self] in drain(ticket) }
         }
     }
@@ -329,11 +406,21 @@ final class StreamingRenderWorker: Sendable {
         }
     }
 
+    private var canAcceptSource: Bool {
+        #if targetEnvironment(simulator)
+            true
+        #else
+            !frameInterpolationEnabled
+                || (mailbox.pendingCount < 2
+                    && pendingGenerated == nil && !interpolator.hasPendingCandidate)
+        #endif
+    }
+
     private func drain(_ ticket: StreamingIngressDrainTicket) {
         if let next = frameSlot.drain(
-            ticket,
+            ticket, canConsume: { canAcceptSource },
             consume: { [self] delivery in
-                accept(delivery.value, replaced: delivery.replacedCount)
+                accept(delivery.value, replaced: delivery.replacedCount, credit: delivery.credit)
             }
         ) {
             cache.queue.async { [self] in drain(next) }
@@ -342,7 +429,7 @@ final class StreamingRenderWorker: Sendable {
     }
 
     private func accept(
-        _ queued: StreamingWorkerVideoFrame, replaced: Int64
+        _ queued: StreamingWorkerVideoFrame, replaced: Int64, credit: StreamingIngressCredit?
     ) {
         dispatchPrecondition(condition: .onQueue(cache.queue))
         guard queued.lease?.isValid ?? true, renderFence.accepts(queued.epoch),
@@ -377,38 +464,54 @@ final class StreamingRenderWorker: Sendable {
             #endif
         }
         let timestamp = UInt32(bitPattern: frame.timeStamp)
-        let timing = feedback?.takeDecodedTiming(
-            serverDataKey: timestamp,
-            nowMilliseconds: StreamingFrameFeedbackClock.nowMilliseconds)
-        let decoded = mailbox.makeFrame(
+        let timing = queued.frameFeedback?.timing
+        var decoded = mailbox.makeFrame(
             storage: storage, width: Int(frame.width), height: Int(frame.height),
             rotationDegrees: Int(frame.rotation.rawValue), isFullRange: fullRange,
             traceContext: context,
-            frameFeedback: timing.flatMap { timing in
-                feedback.map { .init(session: $0, timing: timing) }
-            })
+            frameFeedback: queued.frameFeedback)
+        let pixelFormat: OSType
+        if case .pixelBuffer(let buffer) = storage {
+            pixelFormat = CVPixelBufferGetPixelFormatType(buffer)
+        } else {
+            pixelFormat = 0
+        }
+        let storageSize: SIMD2<Int>
+        if case .pixelBuffer(let buffer) = storage {
+            storageSize = .init(CVPixelBufferGetWidth(buffer), CVPixelBufferGetHeight(buffer))
+        } else {
+            storageSize = .init(decoded.width, decoded.height)
+        }
+        let key = StreamingVideoFormatKey(
+            size: .init(decoded.width, decoded.height), storageSize: storageSize,
+            pixelFormat: pixelFormat,
+            rotation: decoded.rotationDegrees, color: decoded.colorConfiguration,
+            crop: sourceCrop(frame))
+        if sourceFormat != key {
+            sourceFormat = key
+            formatEpoch &+= 1
+            scheduler.updateFormat(epoch: formatEpoch)
+        }
+        decoded.timing = .init(
+            rtpTimestamp: timestamp, decodeSubmittedAtMs: timing?.submittedAtMilliseconds,
+            decodedAtMs: timing?.decodedAtMilliseconds, deliveredAtMs: queued.receivedAtMs,
+            acceptedAtMs: StreamingFrameFeedbackClock.nowMilliseconds,
+            formatEpoch: formatEpoch, decodeSequence: timing?.decodeSequence ?? 0,
+            cadence: timing?.sourceCadence)
+        decoded.timing.crop = key.crop
+        decoded.ingressCredit = credit
+        updateRuntimeBudget()
+        let previousPendingID = mailbox.pendingFrameIdentifier()
         _ = mailbox.submit(decoded)
+        let workPreference = scheduler.workResolution(picture.frameInterpolationResolution)
+        scheduler.observeSource(
+            decoded.timing, replaced: replaced,
+            workHeight: min(storageSize.y, workPreference.maxHeight))
         if picture.frameInterpolation, !picture.compatibilityMode {
             #if targetEnvironment(simulator)
                 telemetry.recordFrameInterpolation(.skipped(.unsupportedDevice), scope: scope)
             #else
-                if !StreamingFrameInterpolator.isSupported {
-                    telemetry.recordFrameInterpolation(.skipped(.unsupportedDevice), scope: scope)
-                } else if let surface, surface.isDrawableReady,
-                    surface.maximumFramesPerSecond >= 60,
-                    let pipelines
-                {
-                    interpolator.offer(
-                        decoded, timestamp: timestamp, arrivalMs: queued.receivedAtMs, scope: scope,
-                        displayAnchorMs: telemetry.lastRealDrawablePresentation()?.atMs,
-                        previousOriginal: lastOriginalSubmission,
-                        maxDisplayRefreshHz: surface.maximumFramesPerSecond,
-                        pipelines: pipelines,
-                        resolutionPreference: picture.frameInterpolationResolution,
-                        wake: { [weak self] in self?.requestRender() })
-                } else {
-                    telemetry.recordFrameInterpolation(.skipped(.displayUnavailable), scope: scope)
-                }
+                offerForInterpolation(decoded, previousPendingID: previousPendingID)
             #endif
         }
         if replaced > 0 { _ = telemetry.recordDrop(reason: .ingressCoalesced, count: replaced) }
@@ -430,8 +533,30 @@ final class StreamingRenderWorker: Sendable {
 
     private func requestRender() {
         dispatchPrecondition(condition: .onQueue(cache.queue))
+        updateRuntimeBudget()
+        #if !targetEnvironment(simulator)
+            interpolator.expireCandidate(at: StreamingFrameFeedbackClock.nowMilliseconds)
+            if let cost = interpolator.takeCandidateCost() {
+                scheduler.observeCandidate(cost)
+            }
+            if active, !stopped, mailbox.hasPendingFrame(), let pipelines,
+                surface?.isDrawableReady == true
+            {
+                if pendingGenerated == nil,
+                    interpolator.readyAttempt(for: mailbox.pendingFrameIdentifier()) != nil
+                {
+                    pendingGenerated = interpolator.takeGenerated(
+                        for: mailbox.pendingFrameIdentifier())
+                }
+                prepareOriginalIfNeeded(pipelines: pipelines)
+                prepareGeneratedIfNeeded(pipelines: pipelines)
+            }
+        #endif
+        if canAcceptSource, let ticket = frameSlot.resumeIfParked() {
+            cache.queue.async { [self] in drain(ticket) }
+        }
         guard !renderScheduled, active, !stopped, mailbox.hasPendingFrame(),
-            !mailbox.snapshotDrawableBusy(), !waitingForInterpolation
+            canRenderHead, !waitingForInterpolation
         else { return }
         #if !targetEnvironment(simulator)
             if shouldWaitForOriginalWindow { return }
@@ -445,9 +570,24 @@ final class StreamingRenderWorker: Sendable {
 
     private func renderOneFrame() {
         guard active, !stopped, let surface, surface.isDrawableReady, let pipelines,
-            mailbox.hasPendingFrame(), !mailbox.snapshotDrawableBusy(), !waitingForInterpolation,
+            mailbox.hasPendingFrame(), canRenderHead, !waitingForInterpolation,
             renderFence.accepts(localRenderEpoch)
         else { return }
+        #if !targetEnvironment(simulator)
+            if shouldWaitForOriginalWindow { return }
+            if retireSupersededOriginal() { return }
+        #endif
+        guard
+            var reservation = scheduler.reserveDrawable(
+                capacity: surface.layer.maximumDrawableCount)
+        else {
+            reportResources()
+            return
+        }
+        defer {
+            scheduler.cancelAcquisition(reservation)
+            reportResources()
+        }
         let currentScope = scope
         let currentLocalEpoch = localRenderEpoch
         let currentVisibility = visibilityRevision
@@ -457,12 +597,12 @@ final class StreamingRenderWorker: Sendable {
         #if !targetEnvironment(simulator)
             let generatedAttempt =
                 frameInterpolationEnabled
-                ? interpolator.readyAttempt(for: mailbox.pendingFrameIdentifier()) : nil
+                ? pendingGenerated?.attempt : nil
             let generatedAcquireStartedAt = generatedAttempt.map { _ in
                 StreamingFrameFeedbackClock.nowMilliseconds
             }
         #endif
-        // drawable 等待期间 SDK 持续覆盖入口；获得 drawable 后才选取最新帧。
+        // 直通模式在获取后接收最新原帧，固定播放模式继续兑现队首票据。
         let drawable = surface.layer.nextDrawable()
         #if !targetEnvironment(simulator)
             if let generatedAttempt, let generatedAcquireStartedAt {
@@ -479,8 +619,11 @@ final class StreamingRenderWorker: Sendable {
         telemetry.setDrawableAcquire(nil)
         guard surface.isValid, renderFence.accepts(currentLocalEpoch), active else { return }
         if let delivery = frameSlot.takePending() {
-            accept(delivery.value, replaced: delivery.replacedCount)
+            accept(delivery.value, replaced: delivery.replacedCount, credit: delivery.credit)
         }
+        #if !targetEnvironment(simulator)
+            if retireSupersededOriginal() { return }
+        #endif
         guard !waitingForInterpolation else {
             requestRender()
             return
@@ -491,21 +634,33 @@ final class StreamingRenderWorker: Sendable {
             return
         }
         let acquireMs = StreamingFrameFeedbackClock.nowMilliseconds - startedAt
+        scheduler.observeAcquisition(acquireMs, at: StreamingFrameFeedbackClock.nowMilliseconds)
+        guard let renewed = scheduler.renewAcquisition(reservation) else { return }
+        reservation = renewed
         #if !targetEnvironment(simulator)
             if frameInterpolationEnabled,
-                let generated = interpolator.takeGenerated(for: mailbox.pendingFrameIdentifier()),
-                renderGenerated(generated, to: drawable, on: surface, pipelines: pipelines)
+                let generated = takePreparedGenerated(),
+                renderGenerated(
+                    generated, reservation: reservation, to: drawable,
+                    on: surface, pipelines: pipelines)
             {
                 return
             }
         #endif
         #if !targetEnvironment(simulator)
-            if shouldWaitForOriginalWindow { return }
+            if shouldWaitForOriginalWindow {
+                if canAcceptSource, let ticket = frameSlot.resumeIfParked() {
+                    cache.queue.async { [self] in drain(ticket) }
+                }
+                return
+            }
         #endif
         guard !waitingForInterpolation else {
             requestRender()
             return
         }
+        guard let currentReservation = scheduler.renewAcquisition(reservation) else { return }
+        reservation = currentReservation
         guard let frame = mailbox.beginRender().frame, let context = frame.traceContext else {
             return
         }
@@ -518,7 +673,8 @@ final class StreamingRenderWorker: Sendable {
         guard
             let encoding = encodeFrame(
                 frame, imported: imported, target: drawable.texture, pipelines: pipelines,
-                commandBuffer: commandBuffer, allowSuperResolution: true)
+                commandBuffer: commandBuffer,
+                preparedEffect: takePreparedOriginal(for: frame.identifier))
         else {
             finishSkipped(frame, .encoderUnavailable, requeue: false)
             return
@@ -528,15 +684,21 @@ final class StreamingRenderWorker: Sendable {
             return
         }
         let submittedAt = StreamingFrameFeedbackClock.nowMilliseconds
-        #if !targetEnvironment(simulator)
-            let originalTarget =
-                frameInterpolationEnabled ? interpolator.originalTarget(for: frame.identifier) : nil
-            let originalRequest =
-                frameInterpolationEnabled
-                ? interpolator.originalPresentRequest(for: frame.identifier) : nil
-            lastOriginalSubmission = .init(
-                id: frame.identifier, targetMs: originalTarget ?? submittedAt)
-        #endif
+        let originalTiming = scheduler.originalTiming(for: frame.identifier, nowMs: submittedAt)
+        guard
+            let presentationTicket = scheduler.commit(
+                reservation, kind: .original, sourceID: frame.identifier,
+                timing: originalTiming, submittedMs: submittedAt,
+                deliveredAtMs: frame.timing.deliveredAtMs,
+                baselineEligible: !scheduler.hasOriginalPlan(frame.identifier)
+                    && !encoding.configuration.superResolutionActive)
+        else {
+            finishSkipped(frame, .drawableUnavailable, requeue: true)
+            return
+        }
+        frame.ingressCredit?.finish()
+        let originalTarget = presentationTicket.targetMs
+        let originalRequest = presentationTicket.requestedMs
         let health = telemetry.recordSubmit(
             identifier: frame.identifier, timestampMilliseconds: submittedAt,
             configuration: encoding.configuration)
@@ -565,7 +727,7 @@ final class StreamingRenderWorker: Sendable {
                 && session.snapshot?.active == true && session.snapshot?.scope == currentScope
             let succeeded = buffer.status == .completed
             _ = mailbox.finishRender(
-                identifier: frame.identifier, requeueAsLatest: !succeeded && current)
+                identifier: frame.identifier, requeueAsLatest: !succeeded && current && frame.ingressCredit == nil)
             // 无论作用域是否已退役，当前票据都在 GPU completion 后释放。
             withExtendedLifetime(ticket) {
                 if current, succeeded {
@@ -601,70 +763,177 @@ final class StreamingRenderWorker: Sendable {
             let completedFrameID = frame.identifier
             self?.cache.queue.async { [weak self] in
                 if succeeded, self?.imported?.frameID == completedFrameID { self?.imported = nil }
-                #if !targetEnvironment(simulator)
-                    if !succeeded, self?.lastOriginalSubmission?.id == completedFrameID {
-                        self?.lastOriginalSubmission = nil
-                    }
+                self?.scheduler.completed(
+                    presentationTicket, succeeded: succeeded,
+                    atMs: buffer.gpuEndTime > 0 ? buffer.gpuEndTime * 1_000 : completedAt)
+                if succeeded, self?.scheduler.acceptsCost(presentationTicket) == true {
+                    self?.scheduler.observeGpu(
+                        kind: .original,
+                        gpuMs: max(0, buffer.gpuEndTime - buffer.gpuStartTime) * 1_000,
+                        queueMs: max(0, buffer.gpuStartTime * 1_000 - submittedAt), at: completedAt)
+                }
+                #if targetEnvironment(simulator)
+                    self?.scheduler.presented(
+                        presentationTicket, atMs: succeeded ? completedAt : nil)
                 #endif
                 self?.reportResources()
                 self?.requestRender()
             }
         }
         #if !targetEnvironment(simulator)
-            drawable.addPresentedHandler { [telemetry] drawable in
+            drawable.addPresentedHandler { [weak self] drawable in
                 let presentedAt = drawable.presentedTime * 1_000
-                guard presentedAt > 0, renderFence.accepts(currentLocalEpoch), surface.isValid,
-                    session.snapshot?.scope == currentScope, session.snapshot?.active == true
-                else { return }
-                let snapshot = telemetry.recordDrawablePresent(
-                    submittedAt: submittedAt, presentedAt: presentedAt, frameID: frame.identifier,
-                    targetAtMs: originalTarget, requestedAtMs: originalRequest)
-                session.publish(scope: currentScope, health: snapshot)
-                if snapshot.drawablePresentCount == 1 {
-                    eventSink(.firstFramePresented(context), currentScope, currentVisibility)
+                self?.cache.queue.async { [weak self] in
+                    guard let self else { return }
+                    let current =
+                        renderFence.accepts(currentLocalEpoch) && surface.isValid
+                        && session.snapshot?.scope == currentScope
+                        && session.snapshot?.active == true
+                    let observed = self.scheduler.presented(
+                        presentationTicket, atMs: current && presentedAt > 0 ? presentedAt : nil)
+                    self.reportResources()
+                    if observed {
+                        self.recordPresentationClock(scope: currentScope)
+                        let snapshot = self.telemetry.recordDrawablePresent(
+                            submittedAt: submittedAt, presentedAt: presentedAt,
+                            frameID: frame.identifier, targetAtMs: originalTarget,
+                            requestedAtMs: originalRequest, deliveredAtMs: presentationTicket.deliveredAtMs,
+                            playoutEpoch: presentationTicket.playoutEpoch)
+                        session.publish(
+                            scope: currentScope, health: snapshot,
+                            original: .init(
+                                frame: frame.timing, submittedAtMs: submittedAt,
+                                presentedAtMs: presentedAt))
+                        if snapshot.drawablePresentCount == 1 {
+                            eventSink(
+                                .firstFramePresented(context), currentScope, currentVisibility)
+                        }
+                    }
+                    self.requestRender()
                 }
             }
         #endif
-        #if targetEnvironment(simulator)
-            commandBuffer.present(drawable)
-        #else
-            if let originalRequest {
-                commandBuffer.present(drawable, atTime: originalRequest / 1_000)
-            } else {
-                commandBuffer.present(drawable)
-            }
-        #endif
+        commandBuffer.present(drawable, atTime: originalRequest / 1_000)
         commandBuffer.commit()
         reportResources()
+        if mailbox.hasPendingFrame() { requestRender() }
+    }
+
+    private var canRenderHead: Bool {
+        #if !targetEnvironment(simulator)
+            if pendingGenerated != nil { return scheduler.canSubmitGenerated }
+        #endif
+        return !mailbox.snapshotDrawableBusy() && scheduler.snapshot.originalGpuInFlight == 0
     }
 
     private var waitingForInterpolation: Bool {
         #if targetEnvironment(simulator)
-            false
+            return false
         #else
-            // 只在候选正在计算且未过 deadline 时短暂等待；已在 GPU 上渲染的中间帧不阻塞后续原帧编码。
-            frameInterpolationEnabled
-                && interpolator.isWaiting(for: mailbox.pendingFrameIdentifier())
+            let head = mailbox.pendingFrameIdentifier()
+            let now = StreamingFrameFeedbackClock.nowMilliseconds
+            if let generated = pendingGenerated {
+                return preparingGeneratedID == generated.attempt.deadline.sourceID
+                    && now < generatedPreparationDeadlineMs
+            }
+            return (frameInterpolationEnabled && interpolator.isWaiting(for: head))
+                || (preparingOriginalID != nil && preparingOriginalID == head
+                    && now < originalPreparationDeadlineMs)
         #endif
     }
 
-    private func resetFrameInterpolation() {
+    private func resetFrameInterpolation(clearSources: Bool = true) {
+        if clearSources {
+            frameSlot.reset()
+            mailbox.clearCandidates()
+        }
+        scheduler.reset()
+        reportResources()
         #if !targetEnvironment(simulator)
             interpolator.reset()
-            lastOriginalSubmission = nil
-            generatedSuperResolutionGuard.reset()
+            if let pendingGenerated {
+                recordGeneratedLoss(pendingGenerated, reason: .scopeChanged)
+            }
+            pendingGenerated = nil
+            preparedOriginal = nil
+            preparedGenerated = nil
+            spatialEpoch &+= 1
         #endif
     }
 
     #if !targetEnvironment(simulator)
-        /// 单次 timer 只等待当前源帧的提交窗口，latest-only 入口仍可抢占。
-        private var shouldWaitForOriginalWindow: Bool {
-            guard frameInterpolationEnabled,
-                interpolator.readyAttempt(for: mailbox.pendingFrameIdentifier()) == nil
+        private func offerForInterpolation(
+            _ frame: StreamingDecodedFrameRef, previousPendingID: UInt64?
+        ) {
+            guard StreamingFrameInterpolator.isSupported else {
+                telemetry.recordFrameInterpolation(.skipped(.unsupportedDevice), scope: scope)
+                return
+            }
+            guard let surface, surface.isDrawableReady, surface.maximumFramesPerSecond >= 60,
+                let pipelines
+            else {
+                telemetry.recordFrameInterpolation(.skipped(.displayUnavailable), scope: scope)
+                return
+            }
+            let originalCost = scheduler.originalGpuBudgetMs
+            let refresh = scheduler.actualRefreshHz
+            let work = scheduler.workResolution(picture.frameInterpolationResolution)
+            interpolator.offer(
+                frame, timestamp: frame.timing.rtpTimestamp,
+                arrivalMs: frame.timing.deliveredAtMs, scope: scope,
+                previousPendingID: previousPendingID,
+                scheduler: &scheduler, originalGpuBudgetMs: originalCost,
+                maxDisplayRefreshHz: refresh,
+                pipelines: pipelines, resolutionPreference: work,
+                wake: { [weak self] in self?.requestRender() })
+            if scheduler.originalPlan?.reanchored == true {
+                for old in mailbox.retireBefore(frame.identifier, keeping: scheduler.hasOriginalPlan) {
+                    if let context = old.traceContext {
+                        drop(.playoutReanchored, context: context, frameID: old.identifier)
+                    }
+                }
+            }
+        }
+
+        private func updateSourceRetention() {
+            let paired = frameInterpolationEnabled && scheduler.retainsSourcePairs
+            let adopt = mailbox.pendingFrame().map { $0.ingressCredit == nil } ?? false
+            if let credit = frameSlot.setPaired(paired, adoptingHead: adopt) {
+                mailbox.adoptHead(credit)
+            }
+            if !paired && mailbox.pendingCount > 1 { mailbox.keepLatest() }
+        }
+
+        private func replanQueuedFrames() {
+            guard frameInterpolationEnabled, active else { return }
+            var previous: UInt64?
+            for frame in mailbox.queuedFrames() {
+                offerForInterpolation(frame, previousPendingID: previous)
+                previous = frame.identifier
+            }
+        }
+
+        private func retireSupersededOriginal() -> Bool {
+            guard let pair = mailbox.nextOriginalPair(),
+                scheduler.canReplaceExpiredOriginal(
+                    pair.head, with: pair.next, at: StreamingFrameFeedbackClock.nowMilliseconds),
+                let expired = mailbox.beginRender().frame
             else { return false }
-            let wait = interpolator.originalWaitMs(
-                for: mailbox.pendingFrameIdentifier(),
-                nowMs: StreamingFrameFeedbackClock.nowMilliseconds)
+            finishSkipped(expired, .playoutExpired, requeue: false)
+            return true
+        }
+
+        /// 在当前票据的最终绘制窗口唤醒，只在这之后获取 drawable。
+        private var shouldWaitForOriginalWindow: Bool {
+            guard frameInterpolationEnabled else { return false }
+            let now = StreamingFrameFeedbackClock.nowMilliseconds
+            let wait: Double
+            if let generated = pendingGenerated {
+                wait = scheduler.generatedWaitMs(
+                    for: generated.attempt.deadline.sourceID, nowMs: now)
+            } else {
+                wait = scheduler.originalWaitMs(for: mailbox.pendingFrameIdentifier(), nowMs: now)
+            }
             guard wait > 0 else { return false }
             if retry == nil {
                 let timer = DispatchSource.makeTimerSource(queue: cache.queue)
@@ -672,7 +941,7 @@ final class StreamingRenderWorker: Sendable {
                 retry = timer
                 timer.resume()
             }
-            retry?.schedule(deadline: .now() + .nanoseconds(Int(max(1, wait) * 1_000_000)))
+            retry?.schedule(deadline: .now() + .nanoseconds(Int(wait * 1_000_000)))
             return true
         }
 
@@ -682,69 +951,67 @@ final class StreamingRenderWorker: Sendable {
         }
 
         private func renderGenerated(
-            _ generated: StreamingFrameInterpolator.Generated, to drawable: any CAMetalDrawable,
+            _ generated: StreamingFrameInterpolator.Generated,
+            reservation: StreamingPresentationScheduler.Reservation,
+            to drawable: any CAMetalDrawable,
             on surface: PresentationSurfaceLease, pipelines: StreamingRenderPipelines
         ) -> Bool {
             let currentScope = scope
             let currentEpoch = localRenderEpoch
             let attempt = generated.attempt
             func discard(_ reason: StreamingFrameInterpolationTrace.Reason) -> Bool {
-                telemetry.recordFrameInterpolation(.discarded(reason), scope: attempt.scope)
+                recordGeneratedLoss(generated, reason: reason)
                 return false
             }
-            guard inFlightGeneratedCount == 0 else {
+            guard scheduler.canSubmitGenerated else {
                 return discard(.renderBusy)
             }
-            let pairing = StreamingFrameInterpolationPairing(
-                previousID: generated.previousID, submitted: lastOriginalSubmission,
-                generatedTargetMs: attempt.targetPresentAtMs)
+            guard scheduler.acceptsCandidatePresentation(attempt.receipt) else {
+                return discard(.candidateRetired)
+            }
+            let pairing = scheduler.pairing(
+                previousID: generated.previousID, targetMs: attempt.targetPresentAtMs,
+                requestedMs: attempt.requestedPresentAtMs)
             telemetry.recordFrameInterpolation(.pairingChecked(pairing), scope: attempt.scope)
             if let rejection = pairing.rejection { return discard(rejection) }
+            guard scheduler.allowsGenerated(using: reservation) else {
+                return discard(.originalSubmissionProtected)
+            }
             let imported = ImportedFrameResources(
                 frameID: generated.followingFrame.identifier,
                 renderEpoch: currentScope.renderEpoch,
                 storage: generated.followingFrame.storage, textureRefs: [],
                 primary: generated.output.texture,
                 secondary: nil, tertiary: nil, pipeline: pipelines.bgra)
-            let allowGeneratedSR = !generatedSuperResolutionGuard.isDegraded
             guard
                 let commandBuffer = pipelines.commandQueue.makeCommandBuffer(),
                 let encoding = encodeFrame(
                     generated.followingFrame, imported: imported, target: drawable.texture,
                     pipelines: pipelines, commandBuffer: commandBuffer,
-                    allowSuperResolution: allowGeneratedSR,
-                    maxSuperResolutionHeight: attempt.mode.isHighFrameRate ? 1_080 : nil),
+                    preparedEffect: takePreparedGeneratedEffect(
+                        for: generated.followingFrame.identifier)),
                 surface.isValid, renderFence.accepts(currentEpoch)
             else { return discard(.renderUnavailable) }
-            // 编码期间到达的原帧及时接管同一个 drawable。
-            if let delivery = frameSlot.takePending() {
-                accept(delivery.value, replaced: delivery.replacedCount)
-                return discard(
-                    delivery.value.receivedAtMs < attempt.deadline.atMs ? .newerOriginal : .deadline
-                )
-            }
             let submittedAt = StreamingFrameFeedbackClock.nowMilliseconds
             guard attempt.deadline.sourceID == mailbox.pendingFrameIdentifier()
             else { return discard(.newerOriginal) }
             guard submittedAt < attempt.deadline.atMs else {
-                if generatedSuperResolutionGuard.observe(
-                    mode: attempt.mode, superResolutionEnabled: picture.superResolution,
-                    overBudget: true, fastHeadroom: false)
-                {
-                    telemetry.recordFrameInterpolation(
-                        .generatedSuperResolutionDegraded(generatedSuperResolutionGuard.isDegraded),
-                        scope: attempt.scope)
-                }
+                scheduler.missedCandidateDeadline()
                 return discard(.deadline)
             }
 
-            inFlightGeneratedCount += 1
+            guard
+                let presentationTicket = scheduler.commit(
+                    reservation, kind: .generated, sourceID: attempt.deadline.sourceID,
+                    timing: .init(
+                        targetMs: attempt.targetPresentAtMs,
+                        requestedMs: attempt.requestedPresentAtMs),
+                    submittedMs: submittedAt)
+            else { return discard(.previousOriginalRequestUnordered) }
             var ticket = encoding.resources
             ticket.generatedOutput = generated.output
             let renderFence = renderFence
             let session = presentation
-            let attemptMode = attempt.mode
-            let srEnabled = picture.superResolution
             commandBuffer.addCompletedHandler { [weak self, telemetry, ticket] buffer in
                 let succeeded = buffer.status == .completed
                 let gpuMs =
@@ -756,40 +1023,50 @@ final class StreamingRenderWorker: Sendable {
                 withExtendedLifetime(ticket) {
                     self?.cache.queue.async { [weak self] in
                         guard let self else { return }
-                        self.inFlightGeneratedCount = max(0, self.inFlightGeneratedCount - 1)
-                        if self.generatedSuperResolutionGuard.observe(
-                            mode: attemptMode, superResolutionEnabled: srEnabled,
-                            overBudget: gpuMs > 4.2, fastHeadroom: succeeded && gpuMs < 2.2)
-                        {
-                            self.telemetry.recordFrameInterpolation(
-                                .generatedSuperResolutionDegraded(
-                                    self.generatedSuperResolutionGuard.isDegraded),
-                                scope: attempt.scope)
+                        let completedAt = StreamingFrameFeedbackClock.nowMilliseconds
+                        self.scheduler.completed(
+                            presentationTicket, succeeded: succeeded,
+                            atMs: buffer.gpuEndTime > 0 ? buffer.gpuEndTime * 1_000 : completedAt)
+                        if succeeded, self.scheduler.acceptsCost(presentationTicket) {
+                            self.scheduler.observeGpu(
+                                kind: .generated, gpuMs: gpuMs,
+                                queueMs: max(0, buffer.gpuStartTime * 1_000 - submittedAt),
+                                at: completedAt)
                         }
                         self.reportResources()
                         self.requestRender()
                     }
                 }
             }
-            drawable.addPresentedHandler { [telemetry] drawable in
-                guard surface.isValid, renderFence.accepts(currentEpoch),
-                    session.snapshot?.scope == currentScope, session.snapshot?.active == true
-                else { return }
+            drawable.addPresentedHandler { [weak self] drawable in
                 let presentedAt = drawable.presentedTime * 1_000
-                if presentedAt.isFinite, presentedAt > 0, presentedAt >= submittedAt {
-                    telemetry.recordFrameInterpolation(
-                        .presented(
-                            .init(
-                                sourceFrameID: attempt.deadline.sourceID,
-                                targetAtMs: attempt.targetPresentAtMs,
-                                submittedAtMs: submittedAt, presentedAtMs: presentedAt,
-                                requestedAtMs: attempt.requestedPresentAtMs)),
-                        scope: attempt.scope)
-                } else {
-                    telemetry.recordFrameInterpolation(
-                        .missingPresentationTime, scope: attempt.scope)
+                self?.cache.queue.async { [weak self] in
+                    guard let self else { return }
+                    let current =
+                        surface.isValid && renderFence.accepts(currentEpoch)
+                        && session.snapshot?.scope == currentScope
+                        && session.snapshot?.active == true
+                    let observed = self.scheduler.presented(
+                        presentationTicket, atMs: current && presentedAt > 0 ? presentedAt : nil)
+                    self.reportResources()
+                    if observed {
+                        self.recordPresentationClock(scope: attempt.scope)
+                        self.telemetry.recordFrameInterpolation(
+                            .presented(
+                                .init(
+                                    sourceFrameID: attempt.deadline.sourceID,
+                                    targetAtMs: attempt.targetPresentAtMs,
+                                    submittedAtMs: submittedAt, presentedAtMs: presentedAt,
+                                    requestedAtMs: attempt.requestedPresentAtMs)),
+                            scope: attempt.scope, playoutEpoch: presentationTicket.playoutEpoch)
+                        session.publish(
+                            scope: currentScope, health: self.telemetry.currentSnapshot())
+                    } else if current {
+                        self.telemetry.recordFrameInterpolation(
+                            .missingPresentationTime, scope: attempt.scope)
+                    }
+                    self.requestRender()
                 }
-                session.publish(scope: currentScope, health: telemetry.currentSnapshot())
             }
             telemetry.recordFrameInterpolation(.submitted, scope: attempt.scope)
             commandBuffer.present(drawable, atTime: attempt.requestedPresentAtMs / 1_000)
@@ -801,18 +1078,195 @@ final class StreamingRenderWorker: Sendable {
         }
     #endif
 
+    private func takePreparedOriginal(for frameID: UInt64)
+        -> (texture: MTLTexture?, retained: [AnyObject])?
+    {
+        #if targetEnvironment(simulator)
+            return nil
+        #else
+            guard let preparedOriginal, preparedOriginal.frameID == frameID else { return nil }
+            self.preparedOriginal = nil
+            return (preparedOriginal.texture, preparedOriginal.retained)
+        #endif
+    }
+
+    #if !targetEnvironment(simulator)
+        private func takePreparedGenerated() -> StreamingFrameInterpolator.Generated? {
+            guard let pendingGenerated else { return nil }
+            self.pendingGenerated = nil
+            return pendingGenerated
+        }
+
+        private func takePreparedGeneratedEffect(for frameID: UInt64)
+            -> (texture: MTLTexture?, retained: [AnyObject])?
+        {
+            guard let preparedGenerated, preparedGenerated.frameID == frameID else { return nil }
+            self.preparedGenerated = nil
+            return (preparedGenerated.texture, preparedGenerated.retained)
+        }
+
+        private func prepareOriginalIfNeeded(pipelines: StreamingRenderPipelines) {
+            guard picture.superResolution, spatialSupported, !picture.compatibilityMode,
+                scheduler.allowsOriginalSR,
+                preparingOriginalID == nil, scheduler.snapshot.originalGpuInFlight == 0,
+                let frame = mailbox.pendingFrame(),
+                originalPreparationAttemptID != frame.identifier,
+                preparedOriginal?.frameID != frame.identifier
+            else { return }
+            let now = StreamingFrameFeedbackClock.nowMilliseconds
+            guard
+                scheduler.allowsSpatialPreparation(
+                    kind: .original, frame: frame.timing, sourceID: frame.identifier, at: now),
+                let imported = importFrame(frame)
+            else { return }
+            prepareSpatial(frame, imported: imported, kind: .original, pipelines: pipelines)
+        }
+
+        private func recordGeneratedLoss(
+            _ generated: StreamingFrameInterpolator.Generated,
+            reason: StreamingFrameInterpolationTrace.Reason
+        ) {
+            let attempt = generated.attempt
+            scheduler.cancelGeneration(for: attempt.deadline.sourceID, reason: reason.rawValue)
+            telemetry.recordSlotLoss(
+                sourceID: attempt.deadline.sourceID, targetMs: attempt.targetPresentAtMs,
+                reason: reason.rawValue, scope: attempt.scope)
+            telemetry.recordFrameInterpolation(.discarded(reason), scope: attempt.scope)
+        }
+
+        private func prepareGeneratedIfNeeded(pipelines: StreamingRenderPipelines) {
+            guard let generated = pendingGenerated else { return }
+            let now = StreamingFrameFeedbackClock.nowMilliseconds
+            guard scheduler.acceptsCandidatePresentation(generated.attempt.receipt),
+                now < generated.attempt.deadline.atMs,
+                generated.attempt.deadline.sourceID == mailbox.pendingFrameIdentifier()
+            else {
+                let reason: StreamingFrameInterpolationTrace.Reason =
+                    now >= generated.attempt.deadline.atMs ? .deadline : .candidateRetired
+                recordGeneratedLoss(generated, reason: reason)
+                pendingGenerated = nil
+                preparedGenerated = nil
+                return
+            }
+            guard picture.superResolution, spatialSupported, !picture.compatibilityMode,
+                scheduler.allowsGeneratedSR,
+                scheduler.snapshot.generatedGpuInFlight == 0,
+                preparingGeneratedID == nil,
+                generatedPreparationAttemptID != generated.followingFrame.identifier,
+                preparedGenerated?.frameID != generated.followingFrame.identifier,
+                scheduler.allowsSpatialPreparation(
+                    kind: .generated, frame: generated.followingFrame.timing, sourceID: generated.followingFrame.identifier, at: now),
+                now + 3 + 1.5 < generated.attempt.deadline.atMs
+            else { return }
+            let imported = ImportedFrameResources(
+                frameID: generated.followingFrame.identifier, renderEpoch: scope.renderEpoch,
+                storage: generated.followingFrame.storage, textureRefs: [],
+                primary: generated.output.texture, secondary: nil, tertiary: nil,
+                pipeline: pipelines.bgra)
+            prepareSpatial(
+                generated.followingFrame, imported: imported, kind: .generated,
+                pipelines: pipelines,
+                maxOutputHeight: generated.attempt.mode.isHighFrameRate ? 1_080 : nil,
+                generatedLease: generated.output)
+        }
+
+        private func prepareSpatial(
+            _ frame: StreamingDecodedFrameRef, imported: ImportedFrameResources,
+            kind: StreamingPresentationScheduler.Kind, pipelines: StreamingRenderPipelines,
+            maxOutputHeight: Int? = nil, generatedLease: StreamingGeneratedTextureLease? = nil
+        ) {
+            let startedAt = StreamingFrameFeedbackClock.nowMilliseconds
+            guard
+                let group = spatialScaler(
+                    frame: frame, imported: imported,
+                    maxOutputHeight: maxOutputHeight, kind: kind),
+                let commandBuffer = pipelines.commandQueue.makeCommandBuffer()
+            else { return }
+            let effect = encodeSuperResolution(
+                frame: frame, imported: imported, uniforms: makeFragmentUniforms(frame: frame),
+                commandBuffer: commandBuffer, group: group)
+            guard let texture = effect.texture else { return }
+            let deadline =
+                kind == .original
+                ? scheduler.spatialDeadline(for: frame.timing, sourceID: frame.identifier, at: startedAt)
+                : startedAt + scheduler.generatedWaitMs(for: frame.identifier, nowMs: startedAt)
+            if kind == .original {
+                preparingOriginalID = frame.identifier
+                originalPreparationAttemptID = frame.identifier
+                originalPreparationDeadlineMs = deadline
+            } else {
+                preparingGeneratedID = frame.identifier
+                generatedPreparationAttemptID = frame.identifier
+                generatedPreparationDeadlineMs = deadline
+            }
+            // 私有准备超期后允许基础原帧推进；GPU票据继续保留输入与输出lease。
+            cache.queue.asyncAfter(
+                deadline: .now() + .nanoseconds(Int(max(0, deadline - startedAt) * 1_000_000))
+            ) { [weak self] in
+                self?.requestRender()
+            }
+            let expectedSpatialEpoch = spatialEpoch
+            let expectedScope = scope
+            let expectedEffect = effectRevision
+            let expectedEpoch = localRenderEpoch
+            let expectedFormatEpoch = formatEpoch
+            let preparedFrame = PreparedFrame(
+                frameID: frame.identifier, texture: texture, retained: effect.retained)
+            commandBuffer.addCompletedHandler { [weak self, imported, generatedLease] buffer in
+                // 两类输入lease都至少存活到空间准备GPU完成。
+                withExtendedLifetime((imported, generatedLease, preparedFrame)) {}
+                let succeeded = buffer.status == .completed
+                self?.cache.queue.async { [weak self] in
+                    guard let self else { return }
+                    if kind == .original, self.preparingOriginalID == frame.identifier {
+                        self.preparingOriginalID = nil
+                    }
+                    if kind == .generated, self.preparingGeneratedID == frame.identifier {
+                        self.preparingGeneratedID = nil
+                    }
+                    let finishedAt = StreamingFrameFeedbackClock.nowMilliseconds
+                    let current =
+                        self.scope == expectedScope
+                        && self.effectRevision == expectedEffect
+                        && self.renderFence.accepts(expectedEpoch) && self.active
+                        && self.spatialEpoch == expectedSpatialEpoch
+                        && self.formatEpoch == expectedFormatEpoch
+                    // 超时成功任务仍计入确认成本，下一帧使用真实预算避开同类过载。
+                    if current, succeeded {
+                        self.scheduler.observePreparation(
+                            kind: kind, costMs: finishedAt - startedAt, at: finishedAt)
+                    }
+                    let valid = current && succeeded && finishedAt < deadline
+                    if valid {
+                        let prepared = preparedFrame
+                        if kind == .original,
+                            self.mailbox.pendingFrameIdentifier() == frame.identifier
+                        {
+                            self.preparedOriginal = prepared
+                        } else if kind == .generated,
+                            self.pendingGenerated?.attempt.deadline.sourceID == frame.identifier
+                        {
+                            self.preparedGenerated = prepared
+                        } else {
+                            self.scheduler.discardPreparation()
+                        }
+                    } else {
+                        self.scheduler.discardPreparation()
+                    }
+                    self.requestRender()
+                }
+            }
+            commandBuffer.commit()
+        }
+    #endif
+
     private func encodeFrame(
         _ frame: StreamingDecodedFrameRef, imported: ImportedFrameResources, target: any MTLTexture,
         pipelines: StreamingRenderPipelines, commandBuffer: any MTLCommandBuffer,
-        allowSuperResolution: Bool = true, maxSuperResolutionHeight: Int? = nil
+        preparedEffect: (texture: MTLTexture?, retained: [AnyObject])? = nil
     ) -> (resources: StreamingGpuFrameResources, configuration: StreamingDisplayConfiguration)? {
         let uniforms = makeUniforms(frame: frame, output: target)
-        let effect: (texture: MTLTexture?, retained: [AnyObject]) =
-            allowSuperResolution
-            ? encodeSuperResolution(
-                frame: frame, imported: imported, uniforms: uniforms.fragment,
-                commandBuffer: commandBuffer, maxOutputHeight: maxSuperResolutionHeight)
-            : (nil, [])
+        let effect: (texture: MTLTexture?, retained: [AnyObject]) = preparedEffect ?? (nil, [])
         finalPass.colorAttachments[0].texture = target
         finalPass.colorAttachments[0].loadAction = .clear
         finalPass.colorAttachments[0].storeAction = .store
@@ -823,10 +1277,13 @@ final class StreamingRenderWorker: Sendable {
         var vertex = uniforms.vertex
         var fragment = uniforms.fragment
         if effect.texture != nil {
+            vertex.texCoordTransform = textureCoordinateTransform(
+                rotationDegrees: frame.rotationDegrees)
             fragment = .init(
                 colorMatrix: matrix_identity_float3x3, colorOffset: .zero,
                 pictureFlags: uniforms.fragment.pictureFlags
-                    & StreamingFragmentUniforms.ditherOutput)
+                    & StreamingFragmentUniforms.ditherOutput,
+                effects: .init(1, 1, 1, uniforms.fragment.effects.w))
         }
         encoder.setRenderPipelineState(effect.texture == nil ? imported.pipeline : pipelines.bgra)
         encoder.setVertexBytes(
@@ -860,7 +1317,7 @@ final class StreamingRenderWorker: Sendable {
         telemetry.setPresentationScope(
             epoch: boundScope.renderEpoch,
             surfaceRevision: boundScope.surfaceRevision, active: active,
-            surfaceReady: surface?.isDrawableReady == true)
+            surfaceReady: surface?.isDrawableReady == true, session: boundScope.presentation)
         let boundSession = presentation
         presentation.bind(
             scope: boundScope, active: active, surfaceReady: surface?.isDrawableReady == true
@@ -961,28 +1418,106 @@ final class StreamingRenderWorker: Sendable {
         _ frame: StreamingDecodedFrameRef, _ reason: StreamingVideoFrameDropReason, requeue: Bool
     ) {
         _ = mailbox.finishRender(identifier: frame.identifier, requeueAsLatest: requeue)
+        if !requeue {
+            telemetry.recordSlotLoss(
+                sourceID: frame.identifier, targetMs: scheduler.originalTargetMs(for: frame.identifier),
+                reason: reason.rawValue, scope: scope)
+            scheduler.retireOriginal(frame.identifier)
+        }
         if !requeue, imported?.frameID == frame.identifier { imported = nil }
-        if let context = frame.traceContext { drop(reason, context: context) }
+        if let context = frame.traceContext {
+            drop(reason, context: context, frameID: frame.identifier)
+        }
         if requeue { scheduleRetry() } else { requestRender() }
     }
 
     private func drop(
-        _ reason: StreamingVideoFrameDropReason, context: StreamingPresentationTraceContext
+        _ reason: StreamingVideoFrameDropReason, context: StreamingPresentationTraceContext,
+        frameID: UInt64 = 0
     ) {
         let snapshot = telemetry.recordDrop(reason: reason)
         presentation.publish(scope: scope, health: snapshot)
         presentation.record(
             .init(
-                event: "displayPresentSkipped", context: context, frameID: 0,
+                event: "displayPresentSkipped", context: context, frameID: frameID,
                 atMs: StreamingFrameFeedbackClock.nowMilliseconds, reason: reason.rawValue))
     }
 
     private func reportResources() {
         resources.applicationHeldFrameCount = Int64(
-            mailbox.retainedFrameCount(including: imported?.frameID))
+            mailbox.retainedFrameCount(including: imported?.frameID) + frameSlot.pendingCount)
         resources.activeGpuTextureBytes =
             mailbox.snapshotDrawableBusy() ? (imported?.textureBytes ?? 0) : 0
         telemetry.setResources(resources)
+        telemetry.setPresentationResources(scheduler.snapshot)
+        var pipeline = scheduler.pipelineSnapshot
+        #if !targetEnvironment(simulator)
+            pipeline.spatialAllocatedBytes = spatialMemory.allocatedBytes
+            pipeline.spatialGpuInFlight =
+                (preparingOriginalID == nil ? 0 : 1) + (preparingGeneratedID == nil ? 0 : 1)
+        #endif
+        telemetry.setPipeline(pipeline)
+    }
+
+    @discardableResult
+    private func updateRuntimeBudget() -> Bool {
+        let clock = surface?.displayClock?.snapshot ?? .init()
+        // 快照读取之后取时间，避免较新的DisplayLink样本被旧帧接受时间判成失效。
+        let nowMs = StreamingFrameFeedbackClock.nowMilliseconds
+        let changed = scheduler.updateDisplay(
+            clock, at: nowMs, profile: picture.enhancementLatencyPolicy)
+        if nowMs - environmentSampleAtMs >= 1_000 {
+            environmentSampleAtMs = nowMs
+            scheduler.updateEnvironment(
+                at: nowMs, thermalLevel: ProcessInfo.processInfo.thermalState.rawValue)
+        }
+        scheduler.updateOriginalPolicy(
+            generationConfigured: picture.frameInterpolation && !picture.compatibilityMode,
+            spatialConfigured: picture.superResolution && !picture.compatibilityMode)
+        #if !targetEnvironment(simulator)
+            if generatedSpatialAllowed != scheduler.allowsGeneratedSR {
+                generatedSpatialAllowed = scheduler.allowsGeneratedSR
+                telemetry.recordFrameInterpolation(
+                    .generatedSuperResolutionDegraded(!generatedSpatialAllowed), scope: scope)
+            }
+            if changed || !scheduler.canUsePlayout {
+                interpolator.discardPending(changed ? .displayClockChanged : .thermalPressure)
+                if let pendingGenerated {
+                    recordGeneratedLoss(
+                        pendingGenerated, reason: changed ? .displayClockChanged : .thermalPressure)
+                }
+                pendingGenerated = nil
+                preparedGenerated = nil
+                if changed {
+                    interpolator.reset()
+                    replanQueuedFrames()
+                }
+            }
+            updateSourceRetention()
+        #endif
+        return changed
+    }
+
+    private func recordPresentationClock(scope: StreamExecutionScope) {
+        guard picture.frameInterpolation, !picture.compatibilityMode else { return }
+        telemetry.recordFrameInterpolation(
+            .presentationClock(
+                advanceMs: scheduler.clock.advanceMs, sampleCount: scheduler.clock.sampleCount),
+            scope: scope)
+    }
+
+    private func sourceCrop(_ frame: RTCVideoFrame) -> SIMD4<Float> {
+        guard let cv = frame.buffer as? RTCCVPixelBuffer else { return .init(0, 0, 1, 1) }
+        let width = Float(CVPixelBufferGetWidth(cv.pixelBuffer))
+        let height = Float(CVPixelBufferGetHeight(cv.pixelBuffer))
+        guard width > 0, height > 0 else { return .init(0, 0, 1, 1) }
+        return .init(
+            Float(cv.cropX) / width, Float(cv.cropY) / height,
+            Float(cv.cropWidth) / width, Float(cv.cropHeight) / height)
+    }
+
+    private func cropTransform(_ crop: SIMD4<Float>) -> simd_float3x3 {
+        .init(columns: (.init(crop.z, 0, 0), .init(0, crop.w, 0), .init(crop.x, crop.y, 1)))
     }
 
     private func releaseDynamicResources() {
@@ -1089,7 +1624,7 @@ final class StreamingRenderWorker: Sendable {
     {
         let key = StreamingGeometryKey(
             source: .init(frame.width, frame.height), output: .init(output.width, output.height),
-            rotation: frame.rotationDegrees, mode: contentMode)
+            rotation: frame.rotationDegrees, mode: contentMode, crop: frame.timing.crop)
         if geometry?.key != key {
             geometry = (
                 key,
@@ -1097,11 +1632,17 @@ final class StreamingRenderWorker: Sendable {
                     scale: normalizedRenderScale(
                         for: frame, drawableWidth: Double(output.width),
                         drawableHeight: Double(output.height)),
-                    texCoordTransform: textureCoordinateTransform(
-                        rotationDegrees: frame.rotationDegrees))
+                    texCoordTransform: cropTransform(frame.timing.crop)
+                        * textureCoordinateTransform(
+                            rotationDegrees: frame.rotationDegrees))
             )
             resources.uniformBuildCount += 1
         }
+        return (geometry!.value, makeFragmentUniforms(frame: frame))
+    }
+
+    private func makeFragmentUniforms(frame: StreamingDecodedFrameRef) -> StreamingFragmentUniforms
+    {
         if color?.key != frame.colorConfiguration || color?.picture != picture {
             let conversion = frame.colorConfiguration.conversion
             var value = StreamingFragmentUniforms(
@@ -1121,26 +1662,22 @@ final class StreamingRenderWorker: Sendable {
             color = (frame.colorConfiguration, picture, value)
             resources.uniformBuildCount += 1
         }
-        return (geometry!.value, color!.value)
+        return color!.value
     }
 
-    private func encodeSuperResolution(
-        frame: StreamingDecodedFrameRef, imported: ImportedFrameResources,
-        uniforms: StreamingFragmentUniforms, commandBuffer: MTLCommandBuffer,
-        maxOutputHeight: Int? = nil
-    )
-        -> (texture: MTLTexture?, retained: [AnyObject])
-    {
-        #if targetEnvironment(simulator)
-            return (nil, [])
-        #else
-            guard picture.superResolution, !picture.compatibilityMode,
-                let pipelines,
-                MTLFXSpatialScalerDescriptor.supportsDevice(pipelines.device), let surface
-            else { return (nil, []) }
-            let inputWidth = imported.primary.width
-            let inputHeight = imported.primary.height
-            guard inputWidth > 0, inputHeight > 0 else { return (nil, []) }
+    #if !targetEnvironment(simulator)
+        private func spatialScaler(
+            frame: StreamingDecodedFrameRef, imported: ImportedFrameResources,
+            maxOutputHeight: Int? = nil, kind: StreamingPresentationScheduler.Kind
+        ) -> ScalerSlot? {
+            guard picture.superResolution, spatialSupported, !picture.compatibilityMode,
+                let pipelines, let surface
+            else { return nil }
+            let inputWidth = max(
+                1, Int((Float(imported.primary.width) * frame.timing.crop.z).rounded()))
+            let inputHeight = max(
+                1, Int((Float(imported.primary.height) * frame.timing.crop.w).rounded()))
+            guard inputWidth > 0, inputHeight > 0 else { return nil }
             let rotated = frame.rotationDegrees == 90 || frame.rotationDegrees == 270
             let extent = normalizedRenderScale(
                 for: frame, drawableWidth: surface.pixelSize.width,
@@ -1154,7 +1691,7 @@ final class StreamingRenderWorker: Sendable {
             if let maxOutputHeight, Double(inputHeight) * scale > Double(maxOutputHeight) {
                 scale = Double(maxOutputHeight) / Double(inputHeight)
             }
-            guard scale > 1.01 else { return (nil, []) }
+            guard scale > 1.01 else { return nil }
             let outputWidth = max(inputWidth, (Int((Double(inputWidth) * scale).rounded()) / 2) * 2)
             let outputHeight = max(
                 inputHeight, (Int((Double(inputHeight) * scale).rounded()) / 2) * 2)
@@ -1164,28 +1701,66 @@ final class StreamingRenderWorker: Sendable {
             let wantFloat16 = picture.debanding && floatPipeline != nil
             let key = StreamingSpatialScalerKey(
                 inputWidth: inputWidth, inputHeight: inputHeight,
-                outputWidth: outputWidth, outputHeight: outputHeight, useFloat16: wantFloat16)
+                outputWidth: outputWidth, outputHeight: outputHeight, useFloat16: wantFloat16,
+                role: kind == .original ? 0 : 1,
+                sourcePixelFormat: imported.secondary == nil
+                    ? kCVPixelFormatType_32BGRA : kCVPixelFormatType_420YpCbCr8BiPlanarVideoRange)
 
-            if scalerSlots.contains(where: { $0.revision != effectRevision }) {
-                scalerSlots.removeAll(keepingCapacity: true)
-            }
             let group: ScalerSlot
             if let existingIndex = scalerSlots.firstIndex(where: { $0.key == key }) {
                 group = scalerSlots[existingIndex]
-                if existingIndex != scalerSlots.count - 1 {
-                    scalerSlots.remove(at: existingIndex)
-                    scalerSlots.append(group)
-                }
             } else {
-                guard let created = makeScalerSlot(key: key, device: pipelines.device) else {
-                    return (nil, [])
+                // 冷资源创建离开RenderQueue；当前原帧走基础路径，下一帧命中固定角色槽。
+                let now = StreamingFrameFeedbackClock.nowMilliseconds
+                guard !scalerBuildInFlight, now >= scalerRetryAtMs else { return nil }
+                scalerBuildInFlight = true
+                let expectedScope = scope
+                let expectedEpoch = localRenderEpoch
+                let revision = spatialEpoch
+                let device = pipelines.device
+                let memory = spatialMemory
+                if let sameRole = scalerSlots.firstIndex(where: { $0.key.role == key.role }) {
+                    scalerSlots.remove(at: sameRole)
                 }
-                if scalerSlots.count >= 2 { scalerSlots.removeFirst() }
-                scalerSlots.append(created)
-                resources.intermediateTextureCreateCount += 2
-                group = created
+                preparationQueue.async { [weak self] in
+                    let created = Self.makeScalerSlot(
+                        key: key, device: device, revision: revision, memory: memory)
+                    self?.cache.queue.async { [weak self] in
+                        guard let self else { return }
+                        self.scalerBuildInFlight = false
+                        guard self.scope == expectedScope, self.renderFence.accepts(expectedEpoch),
+                            self.spatialEpoch == revision, !self.stopped, self.active
+                        else { return }
+                        if let created {
+                            if let sameRole = self.scalerSlots.firstIndex(where: {
+                                $0.key.role == key.role
+                            }) {
+                                self.scalerSlots.remove(at: sameRole)
+                            } else if self.scalerSlots.count >= 2 {
+                                self.scalerSlots.removeFirst()
+                            }
+                            self.scalerSlots.append(created)
+                            self.resources.intermediateTextureCreateCount += 2
+                        } else {
+                            self.scalerRetryAtMs =
+                                StreamingFrameFeedbackClock.nowMilliseconds + 1_000
+                        }
+                        self.requestRender()
+                    }
+                }
+                return nil
             }
 
+            return group
+        }
+
+        private func encodeSuperResolution(
+            frame: StreamingDecodedFrameRef, imported: ImportedFrameResources,
+            uniforms: StreamingFragmentUniforms, commandBuffer: MTLCommandBuffer, group: ScalerSlot
+        ) -> (texture: MTLTexture?, retained: [AnyObject]) {
+            guard let pipelines else { return (nil, []) }
+            let isBgraInput = imported.secondary == nil && imported.tertiary == nil
+            let floatPipeline = isBgraInput ? pipelines.bgraFloat : pipelines.nv12Float
             effectsPass.colorAttachments[0].texture = group.input
             effectsPass.colorAttachments[0].loadAction = .dontCare
             effectsPass.colorAttachments[0].storeAction = .store
@@ -1196,9 +1771,10 @@ final class StreamingRenderWorker: Sendable {
             }
             effectsPass.colorAttachments[0].texture = nil
             var vertex = StreamingVertexUniforms(
-                scale: .init(1, 1), texCoordTransform: matrix_identity_float3x3)
+                scale: .init(1, 1), texCoordTransform: cropTransform(frame.timing.crop))
             var fragment = uniforms
             fragment.pictureFlags &= ~StreamingFragmentUniforms.ditherOutput
+            fragment.effects.w = 0
             let effectsPipeline =
                 group.useFloat16 ? (floatPipeline ?? imported.pipeline) : imported.pipeline
             encoder.setRenderPipelineState(effectsPipeline)
@@ -1213,21 +1789,32 @@ final class StreamingRenderWorker: Sendable {
             encoder.endEncoding()
             group.scaler.colorTexture = group.input
             group.scaler.outputTexture = group.output
-            group.scaler.inputContentWidth = inputWidth
-            group.scaler.inputContentHeight = inputHeight
+            group.scaler.inputContentWidth = group.key.inputWidth
+            group.scaler.inputContentHeight = group.key.inputHeight
             group.scaler.encode(commandBuffer: commandBuffer)
             return (
                 group.output,
-                [group.scaler as AnyObject, group.input as AnyObject, group.output as AnyObject]
+                [
+                    group.scaler as AnyObject, group.input as AnyObject, group.output as AnyObject,
+                    group.memoryLease,
+                ]
             )
-        #endif
-    }
+        }
 
-    #if !targetEnvironment(simulator)
-        private func makeScalerSlot(
-            key: StreamingSpatialScalerKey, device: any MTLDevice
+        private static func makeScalerSlot(
+            key: StreamingSpatialScalerKey, device: any MTLDevice, revision: UInt64,
+            memory: StreamingSpatialMemoryBudget
         ) -> ScalerSlot? {
+            let bytes =
+                Int64(key.inputWidth) * Int64(key.inputHeight) + Int64(key.outputWidth)
+                * Int64(key.outputHeight)
+            guard bytes > 0, bytes * (key.useFloat16 ? 8 : 4) <= 64 * 1_024 * 1_024 else {
+                return nil
+            }
             func build(useFloat16: Bool) -> ScalerSlot? {
+                guard let memoryLease = memory.reserve(bytes * (useFloat16 ? 8 : 4)) else {
+                    return nil
+                }
                 let pixelFormat: MTLPixelFormat = useFloat16 ? .rgba16Float : .bgra8Unorm
                 let descriptor = MTLFXSpatialScalerDescriptor()
                 descriptor.inputWidth = key.inputWidth
@@ -1256,8 +1843,8 @@ final class StreamingRenderWorker: Sendable {
                         usage: scaler.outputTextureUsage.union(.shaderRead))
                 else { return nil }
                 return ScalerSlot(
-                    key: key, revision: effectRevision, scaler: scaler,
-                    input: input, output: output, useFloat16: useFloat16)
+                    key: key, revision: revision, scaler: scaler,
+                    input: input, output: output, useFloat16: useFloat16, memoryLease: memoryLease)
             }
             if key.useFloat16, let floatSlot = build(useFloat16: true) {
                 return floatSlot

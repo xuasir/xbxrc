@@ -1,0 +1,33 @@
+{
+  "temporaryRoot": "/private/tmp/xbxrc-ios-control-center-20261210-interactions-r1",
+  "createdTopLevelPaths": [
+    "/private/tmp/xbxrc-ios-control-center-20261210-interactions-r1/validation.xcresult",
+    "/private/tmp/xbxrc-ios-control-center-20261210-interactions-r1/swift-format-2.json",
+    "/private/tmp/xbxrc-ios-control-center-20261210-interactions-r1/SwiftPMCache",
+    "/private/tmp/xbxrc-ios-control-center-20261210-interactions-r1/build-command.json",
+    "/private/tmp/xbxrc-ios-control-center-20261210-interactions-r1/failed-attachments",
+    "/private/tmp/xbxrc-ios-control-center-20261210-interactions-r1/SourcePackages",
+    "/private/tmp/xbxrc-ios-control-center-20261210-interactions-r1/xcodebuild.log",
+    "/private/tmp/xbxrc-ios-control-center-20261210-interactions-r1/initial-activities.json",
+    "/private/tmp/xbxrc-ios-control-center-20261210-interactions-r1/final-attachments",
+    "/private/tmp/xbxrc-ios-control-center-20261210-interactions-r1/xcodebuild-final.log",
+    "/private/tmp/xbxrc-ios-control-center-20261210-interactions-r1/prototype.js",
+    "/private/tmp/xbxrc-ios-control-center-20261210-interactions-r1/validation-final.xcresult",
+    "/private/tmp/xbxrc-ios-control-center-20261210-interactions-r1/prototype-checks.json",
+    "/private/tmp/xbxrc-ios-control-center-20261210-interactions-r1/final-test-summary.json",
+    "/private/tmp/xbxrc-ios-control-center-20261210-interactions-r1/build-summary.json",
+    "/private/tmp/xbxrc-ios-control-center-20261210-interactions-r1/initial-attachments",
+    "/private/tmp/xbxrc-ios-control-center-20261210-interactions-r1/build-final-summary.json",
+    "/private/tmp/xbxrc-ios-control-center-20261210-interactions-r1/DerivedData",
+    "/private/tmp/xbxrc-ios-control-center-20261210-interactions-r1/swift-format.json"
+  ],
+  "testStatus": "exited",
+  "exportStatus": "exited",
+  "previewStatus": "exited",
+  "previewPort": 47864,
+  "retained": [
+    "/Users/guo.xu/Documents/code/games/xbxrc/dev-docs/validation/2026-12-10-ios-stream-control-center/native-return-fix",
+    "/Users/guo.xu/.codex/visualizations/2026/12/10/01a25d76-eacb-7f52-91de-7c110c37ba8a/ios-stream-control-center.html",
+    "existing simulator and shared Rust build cache"
+  ]
+}

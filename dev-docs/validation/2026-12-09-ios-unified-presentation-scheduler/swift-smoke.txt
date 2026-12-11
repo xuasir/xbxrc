@@ -1,0 +1,46 @@
+CONTINUOUS_SCHEDULER mode=fps30To60 originals=180 generatedSteady=160/160
+CONTINUOUS_SCHEDULER mode=fps60To120 originals=180 generatedSteady=160/160
+PRODUCTION_PRESENTATION_SMOKE_PASS tests=20
+Test Suite 'PresentationSmokeTests' started at 2026-12-10 09:17:15.834.
+Test Case '-[main.PresentationSmokeTests testInterpolationCalibratedRequestHasRealProcessingDeadline]' started.
+Test Case '-[main.PresentationSmokeTests testInterpolationCalibratedRequestHasRealProcessingDeadline]' passed (0.003 seconds).
+Test Case '-[main.PresentationSmokeTests testInterpolationMeasuredBudgetReducesLookaheadWithUsableDeadline]' started.
+Test Case '-[main.PresentationSmokeTests testInterpolationMeasuredBudgetReducesLookaheadWithUsableDeadline]' passed (0.000 seconds).
+Test Case '-[main.PresentationSmokeTests testInterpolationMidpointKeepsIdentityAndCapacityGates]' started.
+Test Case '-[main.PresentationSmokeTests testInterpolationMidpointKeepsIdentityAndCapacityGates]' passed (0.000 seconds).
+Test Case '-[main.PresentationSmokeTests testInterpolationOriginalSubmitWindowSurvivesBurstDelivery]' started.
+Test Case '-[main.PresentationSmokeTests testInterpolationOriginalSubmitWindowSurvivesBurstDelivery]' passed (0.001 seconds).
+Test Case '-[main.PresentationSmokeTests testInterpolationPairingChecksActualRequestOrder]' started.
+Test Case '-[main.PresentationSmokeTests testInterpolationPairingChecksActualRequestOrder]' passed (0.000 seconds).
+Test Case '-[main.PresentationSmokeTests testInterpolationPairingRequiresSubmittedIdentityAndOrderedTarget]' started.
+Test Case '-[main.PresentationSmokeTests testInterpolationPairingRequiresSubmittedIdentityAndOrderedTarget]' passed (0.000 seconds).
+Test Case '-[main.PresentationSmokeTests testInterpolationPresentationClockLearnsSharedDelayAndRejectsLongTail]' started.
+Test Case '-[main.PresentationSmokeTests testInterpolationPresentationClockLearnsSharedDelayAndRejectsLongTail]' passed (0.000 seconds).
+Test Case '-[main.PresentationSmokeTests testInterpolationReanchoredPairUsesCommittedOriginalMidpoint]' started.
+Test Case '-[main.PresentationSmokeTests testInterpolationReanchoredPairUsesCommittedOriginalMidpoint]' passed (0.000 seconds).
+Test Case '-[main.PresentationSmokeTests testInterpolationTelemetryProjectsClockAndResetsWithSurface]' started.
+Test Case '-[main.PresentationSmokeTests testInterpolationTelemetryProjectsClockAndResetsWithSurface]' passed (0.002 seconds).
+Test Case '-[main.PresentationSmokeTests testInterpolationTimelineUsesDisplayPhaseAndRTPFor30And60]' started.
+Test Case '-[main.PresentationSmokeTests testInterpolationTimelineUsesDisplayPhaseAndRTPFor30And60]' passed (0.000 seconds).
+Test Case '-[main.PresentationSmokeTests testInterpolationTraceCarriesPairingAndRequestedPresentation]' started.
+Test Case '-[main.PresentationSmokeTests testInterpolationTraceCarriesPairingAndRequestedPresentation]' passed (0.000 seconds).
+Test Case '-[main.PresentationSmokeTests testInterpolationTraceMeasuresOpticalFlowStagesAndSceneCut]' started.
+Test Case '-[main.PresentationSmokeTests testInterpolationTraceMeasuresOpticalFlowStagesAndSceneCut]' passed (0.000 seconds).
+Test Case '-[main.PresentationSmokeTests testInterpolationTraceSeparatesSourceHistoryCadenceAndWorkBudget]' started.
+Test Case '-[main.PresentationSmokeTests testInterpolationTraceSeparatesSourceHistoryCadenceAndWorkBudget]' passed (0.001 seconds).
+Test Case '-[main.PresentationSmokeTests testPresentationSchedulerContinuousCadenceWithMeasuredPhase]' started.
+Test Case '-[main.PresentationSmokeTests testPresentationSchedulerContinuousCadenceWithMeasuredPhase]' passed (0.005 seconds).
+Test Case '-[main.PresentationSmokeTests testPresentationSchedulerDeadlineProtectsOriginalOpportunity]' started.
+Test Case '-[main.PresentationSmokeTests testPresentationSchedulerDeadlineProtectsOriginalOpportunity]' passed (0.000 seconds).
+Test Case '-[main.PresentationSmokeTests testPresentationSchedulerPresentedBeforeCompletionAndFailure]' started.
+Test Case '-[main.PresentationSmokeTests testPresentationSchedulerPresentedBeforeCompletionAndFailure]' passed (0.000 seconds).
+Test Case '-[main.PresentationSmokeTests testPresentationSchedulerRequestOrderAndImmutableTicket]' started.
+Test Case '-[main.PresentationSmokeTests testPresentationSchedulerRequestOrderAndImmutableTicket]' passed (0.000 seconds).
+Test Case '-[main.PresentationSmokeTests testPresentationSchedulerReservesOriginalOpportunityAtCapacity]' started.
+Test Case '-[main.PresentationSmokeTests testPresentationSchedulerReservesOriginalOpportunityAtCapacity]' passed (0.000 seconds).
+Test Case '-[main.PresentationSmokeTests testPresentationSchedulerResetKeepsOldResourcesAndIsolatesClock]' started.
+Test Case '-[main.PresentationSmokeTests testPresentationSchedulerResetKeepsOldResourcesAndIsolatesClock]' passed (0.000 seconds).
+Test Case '-[main.PresentationSmokeTests testPresentationSchedulerSeparatesGpuAndDrawableCapacity]' started.
+Test Case '-[main.PresentationSmokeTests testPresentationSchedulerSeparatesGpuAndDrawableCapacity]' passed (0.000 seconds).
+Test Suite 'PresentationSmokeTests' passed at 2026-12-10 09:17:15.849.
+	 Executed 20 tests, with 0 failures (0 unexpected) in 0.013 (0.016) seconds

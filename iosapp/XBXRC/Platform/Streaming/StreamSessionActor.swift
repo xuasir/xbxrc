@@ -730,10 +730,14 @@ actor StreamSessionActor {
             await publishDiagnostics(generation: generation)
         case .audioLifecycle:
             break
-        case .stats(let stats):
+        case .stats(var stats):
             if stats.frameSupplyDelta.map({ $0 > 0 }) == true {
                 lastDecodeActivityAtMs = Self.nowMs
             }
+            stats.localVideoLatency = currentVideoHandle?.presentation.localVideoLatency(
+                for: stats, context: .init(
+                    attemptID: attemptID, generation: generation, peerEpoch: peerEpoch,
+                    videoGeneration: videoGeneration))
             latestPeerStats = stats
             let sampledAt = stats.observedAtMilliseconds ?? Double(Self.nowMs)
             let sampleScope = "\(activePeerEpoch):\(videoGeneration)"
@@ -786,7 +790,10 @@ actor StreamSessionActor {
                     ?? .null,
             ]
             rtcPayload.merge(stats.videoTiming.tracePayload()) { _, new in new }
+            rtcPayload["localVideoLatency"] = stats.localVideoLatency.map { .object($0.tracePayload()) } ?? .null
             rtcPayload.merge(stats.audioTiming.tracePayload(prefix: "audio")) { _, new in new }
+            rtcPayload.merge(stats.audioPlayout.tracePayload()) { _, new in new }
+            rtcPayload.merge(stats.sdkPlayoutClocks.tracePayload()) { _, new in new }
             rtcPayload["videoPacketsLost"] =
                 stats.videoPacketsLost.map(IOSRuntimeTraceValue.integer) ?? .null
             rtcPayload["framesReceived"] =
@@ -804,15 +811,19 @@ actor StreamSessionActor {
                 "rtcHealthSnapshot", payload: rtcPayload, dimension: .mediaSupply, importance: .key)
             if let latestDisplayHealthSnapshot {
                 var displayPayload = latestDisplayHealthSnapshot.tracePayload()
+                if latestDisplayHealthSnapshot.playoutWindow?.isFresh(at: StreamingFrameFeedbackClock.nowMilliseconds) != true {
+                    displayPayload["playoutWindow"] = .null
+                }
                 let window = displayTraceWindow.observe(
                     at: sampledAt, scope: sampleScope,
                     counters: [
                         "presentCount": latestDisplayHealthSnapshot.presentCount,
                         "submitCount": latestDisplayHealthSnapshot.submitCount,
                         "drawablePresentCount": latestDisplayHealthSnapshot.drawablePresentCount,
+                        "displayedCount": latestDisplayHealthSnapshot.displayedCount,
                     ])
                 displayPayload.merge(window) { _, value in value }
-                displayPayload["displayedFrameDelta"] = window["presentCountDelta"]
+                displayPayload["displayedFrameDelta"] = window["displayedCountDelta"]
                 displayPayload["sampleId"] = .string("\(sampleScope):\(sampledAt)")
                 traceSnapshot(
                     "displayHealthSnapshot",

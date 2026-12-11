@@ -1,0 +1,27 @@
+{
+  "temporaryRoot": "/private/tmp/xbxrc-ios-fusion-hold-e4vsefeg",
+  "createdPaths": [
+    "/private/tmp/xbxrc-ios-fusion-hold-e4vsefeg/smoke",
+    "/private/tmp/xbxrc-ios-fusion-hold-e4vsefeg/swiftCompile.log",
+    "/private/tmp/xbxrc-ios-fusion-hold-e4vsefeg/swiftpm-module-cache",
+    "/private/tmp/xbxrc-ios-fusion-hold-e4vsefeg/swift-module-cache",
+    "/private/tmp/xbxrc-ios-fusion-hold-e4vsefeg/RustHost",
+    "/private/tmp/xbxrc-ios-fusion-hold-e4vsefeg/SwiftPMCache",
+    "/private/tmp/xbxrc-ios-fusion-hold-e4vsefeg/productionTests.log",
+    "/private/tmp/xbxrc-ios-fusion-hold-e4vsefeg/baselineReplay.log",
+    "/private/tmp/xbxrc-ios-fusion-hold-e4vsefeg/smoke.swift",
+    "/private/tmp/xbxrc-ios-fusion-hold-e4vsefeg/build-results.json",
+    "/private/tmp/xbxrc-ios-fusion-hold-e4vsefeg/compiler-input.json",
+    "/private/tmp/xbxrc-ios-fusion-hold-e4vsefeg/host-smoke",
+    "/private/tmp/xbxrc-ios-fusion-hold-e4vsefeg/rustCompilerBuild.log",
+    "/private/tmp/xbxrc-ios-fusion-hold-e4vsefeg/ios-build.log",
+    "/private/tmp/xbxrc-ios-fusion-hold-e4vsefeg/run-host.py",
+    "/private/tmp/xbxrc-ios-fusion-hold-e4vsefeg/DerivedData",
+    "/private/tmp/xbxrc-ios-fusion-hold-e4vsefeg/test-build.xcresult"
+  ],
+  "preserved": [
+    "最终测试摘要、诊断和源码指纹",
+    "现有共享 Xcode/Cargo 缓存"
+  ],
+  "processesCompleted": "主机脚本含 Cargo/Swift/XCTest 子进程同步退出；xcodebuild 会话已返回 exit_code=0；xcresult 导出与静态核验同步退出。"
+}

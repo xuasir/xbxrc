@@ -1,0 +1,72 @@
+{
+  "result": "PASS",
+  "checks": {
+    "input_sha256": true,
+    "row_count_sequence": true,
+    "schema_and_privacy_gate": true,
+    "gate_missing_flow_anchors": true,
+    "cadence_observation_accounting": true,
+    "cadence_eligible_accounting": true,
+    "attempt_submission_discard_accounting": true,
+    "drawable_generated_count_agreement": true,
+    "final_original_and_decode_counts": true,
+    "stable_window_scope": true,
+    "stable_fps": true,
+    "stream_attempt_terminal_pairing": true,
+    "successful_stream_user_stop": true,
+    "resolution_sequence": true,
+    "video_zero_supply_anchors": true,
+    "report_present": true,
+    "temporary_path_scope": true,
+    "temporary_cleanup": true,
+    "original_log_retained": true
+  },
+  "inputSha256": "096965276b7e6c23c8dd6912adc5584d9959040927d129509104f8d21bd42c13",
+  "officialGate": "FAIL: 8 missing App/library coverage anchors; trace integrity/privacy/budget violations 0",
+  "anchors": {
+    "1087": 1796808217251,
+    "1088": 1796808221883,
+    "1095": 1796808228060,
+    "1121": 1796808289870,
+    "1124": 1796808289872,
+    "1143": 1796808761477,
+    "1173": 1796808770468,
+    "1267": 1796808777343,
+    "1268": 1796808777343,
+    "1271": 1796808777346,
+    "1273": 1796808777346,
+    "1284": 1796808778199,
+    "1303": 1796808780246,
+    "1312": 1796808781252,
+    "1323": 1796808782252,
+    "1336": 1796808783248,
+    "1457": 1796808792692,
+    "1500": 1796808796144,
+    "2858": 1796808927837,
+    "2879": 1796808929746,
+    "2880": 1796808929746,
+    "2885": 1796808930282,
+    "2889": 1796808930310
+  },
+  "cleanup": {
+    "removedPaths": [
+      "/private/tmp/xbxrc-ios-home-trace-1796808217249-4-1rxktuok"
+    ],
+    "fileCount": 5,
+    "logicalBytesRemoved": 165095,
+    "allocatedFileBytesRemoved": 176128,
+    "availableBytesBefore": 33546240000,
+    "availableBytesAfter": 33546240000,
+    "removedPathsAbsent": true,
+    "retained": [
+      "user original trace",
+      "README.md",
+      "analysis.json",
+      "gate-summary.json",
+      "source-semantics.json",
+      "temporary-paths.json",
+      "verification.json"
+    ],
+    "processes": "This task started synchronous read-only analysis subprocesses; all completed before cleanup."
+  }
+}

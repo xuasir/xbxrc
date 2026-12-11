@@ -1,3 +1,4 @@
+@preconcurrency import GameController
 import SwiftUI
 
 /// 云游戏和主机串流共用会话布局、绘制与多指输入。
@@ -6,7 +7,7 @@ struct TouchGamepadOverlay: View {
     @EnvironmentObject private var settings: AppSettingsStore
     @EnvironmentObject private var library: SavedTouchLayoutsStore
     @ObservedObject private var layout: StreamingTouchLayoutController
-    @State private var isSuppressed: Bool
+    @State private var touchControlsVisible: Bool
 
     init(
         input: StreamInputSession,
@@ -14,7 +15,7 @@ struct TouchGamepadOverlay: View {
     ) {
         self.input = input
         self.layout = layout
-        _isSuppressed = State(initialValue: input.isSuppressed)
+        _touchControlsVisible = State(initialValue: input.touchControlsVisible)
     }
 
     var body: some View {
@@ -25,6 +26,7 @@ struct TouchGamepadOverlay: View {
                     input: layout.input, opacity: layout.opacity(preferences: settings.mobile),
                     assets: layout.assets,
                     capturesEmptySpace: false,
+                    isPresented: touchControlsVisible && !layout.isGameHidden,
                     configuration: layout.configuration(
                         preferences: settings.mobile,
                         orientation: TouchLayoutOrientation(size: geometry.size)),
@@ -40,16 +42,45 @@ struct TouchGamepadOverlay: View {
             }
         }
         .ignoresSafeArea()
-        .allowsHitTesting(!isSuppressed)
-        .onAppear { layout.bind(to: input) }
+        .opacity(touchControlsVisible ? 1 : 0)
+        .accessibilityHidden(!touchControlsVisible)
+        .allowsHitTesting(touchControlsVisible)
+        .onAppear {
+            layout.bind(to: input)
+            refreshTouchVisibility()
+        }
         .task(id: "\(layout.cloudScopeRevision):\(library.hasLoadedLayouts)") {
             await layout.restoreGameFavorite(preferences: settings.mobile, library: library)
         }
         .onReceive(input.$isSuppressed.removeDuplicates()) { suppressed in
-            isSuppressed = suppressed
-            if suppressed { layout.input.cancelAll(reason: "inputSuppressed") }
+            refreshTouchVisibility(suppressed: suppressed)
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .GCControllerDidConnect)) { _ in
+            refreshTouchVisibility()
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .GCControllerDidDisconnect)) { _ in
+            refreshTouchVisibility()
+        }
+        .task(id: ObjectIdentifier(input)) {
+            while !Task.isCancelled {
+                refreshTouchVisibility()
+                try? await Task.sleep(for: .milliseconds(250))
+            }
         }
         .onDisappear { layout.surfaceClosed() }
+    }
+
+    private func refreshTouchVisibility(suppressed: Bool? = nil) {
+        // Published 在赋值前通知，菜单隐藏直接消费新值。
+        let inputSuppressed = suppressed ?? input.isSuppressed
+        let visible = input.showsTouchController && !inputSuppressed
+        guard visible != touchControlsVisible else { return }
+        if !visible {
+            layout.input.cancelAll(
+                reason: inputSuppressed ? "inputSuppressed" : "controllerConnected")
+            if !inputSuppressed { input.releaseTouches() }
+        }
+        touchControlsVisible = visible
     }
 }
 

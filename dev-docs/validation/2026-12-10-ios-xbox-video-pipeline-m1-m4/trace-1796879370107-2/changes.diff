@@ -1,0 +1,360 @@
+--- before/iosapp/XBXRC/Platform/Streaming/StreamingPresentationScheduler.swift
++++ after/iosapp/XBXRC/Platform/Streaming/StreamingPresentationScheduler.swift
+@@ -184,6 +184,7 @@
+ 
+     struct Ticket: Equatable, Sendable {
+         let reservation: Reservation
++        let presentationEpoch: UInt64
+         let kind: Kind
+         let sourceID: UInt64
+         let targetMs: Double?
+@@ -235,10 +236,12 @@
+     private var displayAnchorMs: Double?
+     private var lastCommittedRequestMs: Double?
+     private var generation: UInt64 = 0
++    private var presentationEpoch: UInt64 = 0
+     private var nextReservationID: UInt64 = 0
+     private var drawableCapacity = 3
+     private var resources: [UInt64: Resource] = [:]
+     private var displayClock = StreamingDisplayClockSnapshot()
++    private var confirmedRefreshHz = 0
+     private var profile = MobileEnhancementLatencyPolicy.balanced
+     private var baseline = StreamingPipelineCostWindow()
+     private var baselineFrozenMs: Double = 0
+@@ -256,7 +259,13 @@
+ 
+     var actualRefreshHz: Int { pipeline.actualRefreshHz }
+     var originalGpuBudgetMs: Double { originalGpu.estimate(at: nowMs, initial: 2) }
+-    var pipelineSnapshot: StreamingVideoPipelineSnapshot { pipeline }
++    var pipelineSnapshot: StreamingVideoPipelineSnapshot {
++        var result = pipeline
++        result.budgetEpoch = generation
++        result.baselineSampleCount = baseline.count
++        result.baselineFrozenAgeMs = baselineFrozenMs
++        return result
++    }
+     var allowsGeneratedSR: Bool { governor.allowsGeneratedSR }
+     var allowsOriginalSR: Bool { governor.allowsOriginalSR }
+     var canStartGeneration: Bool { generationPermitted }
+@@ -271,8 +280,9 @@
+         profile: MobileEnhancementLatencyPolicy
+     ) -> Bool {
+         let rate = next.refreshHz(at: now)
++        let epochChanged = displayClock.epoch != next.epoch
+         let changed =
+-            displayClock.epoch != next.epoch || pipeline.actualRefreshHz != rate
++            epochChanged || (rate > 0 && confirmedRefreshHz != rate)
+             || self.profile != profile
+         nowMs = now
+         displayClock = next
+@@ -280,6 +290,12 @@
+         pipeline.profile = profile
+         pipeline.displayEpoch = next.epoch
+         pipeline.actualRefreshHz = rate
++        if epochChanged || rate > 0 { confirmedRefreshHz = rate }
++        pipeline.confirmedRefreshHz = confirmedRefreshHz
++        pipeline.clockSampleCount = next.sampleCount
++        pipeline.clockSampleAgeMs = next.sampledAtMs > 0 ? now - next.sampledAtMs : nil
++        // 短暂失鲜只暂停生成；物理刷新/profile变化才重建预算与基线。
++        if rate == 0 { generationPermitted = false }
+         if changed {
+             generation &+= 1
+             beginSource()
+@@ -436,6 +452,7 @@
+ 
+     mutating func reset() {
+         generation &+= 1
++        presentationEpoch &+= 1
+         beginSource()
+         timeline = .init()
+         clock = .init()
+@@ -495,9 +512,11 @@
+             && governor.mayGenerate(at: arrivalMs)
+         if !generationPermitted {
+             pipeline.state =
+-                actualRefreshHz < mode.requiredDisplayRefreshHz
+-                ? "display-limited"
+-                : baselineFrozenMs == 0 ? "warming" : "budget-limited"
++                actualRefreshHz == 0
++                ? "clock-unavailable"
++                : actualRefreshHz < mode.requiredDisplayRefreshHz
++                    ? "display-limited"
++                    : baselineFrozenMs == 0 ? "warming" : "budget-limited"
+             if baselineFrozenMs > 0 {
+                 governor.observe(overBudget: necessary > cap || gpuThroughput > 800)
+             }
+@@ -620,7 +639,8 @@
+             else { return nil }
+         }
+         let ticket = Ticket(
+-            reservation: reservation, kind: kind, sourceID: sourceID,
++            reservation: reservation, presentationEpoch: presentationEpoch,
++            kind: kind, sourceID: sourceID,
+             targetMs: timing.targetMs, requestedMs: timing.requestedMs, submittedMs: submittedMs,
+             deliveredAtMs: deliveredAtMs, baselineEligible: baselineEligible,
+             ageCapMs: pipeline.clientAgeCapMs)
+@@ -674,9 +694,19 @@
+         resource.drawableHeld = false
+         resources[id] = resource
+         releaseIfFinished(id)
+-        guard ticket.reservation.generation == generation,
+-            let atMs, atMs.isFinite, atMs >= ticket.submittedMs
+-        else { return false }
++        guard ticket.presentationEpoch == presentationEpoch else {
++            pipeline.retiredScopePresentCount += 1
++            return false
++        }
++        guard let atMs, atMs.isFinite, atMs >= ticket.submittedMs else {
++            pipeline.invalidPresentationTimeCount += 1
++            return false
++        }
++        // 预算切换前提交的真实呈现继续计数，成本/基线学习仅接纳当前预算。
++        guard ticket.reservation.generation == generation else {
++            pipeline.retiredBudgetPresentCount += 1
++            return true
++        }
+         displayAnchorMs = max(displayAnchorMs ?? atMs, atMs)
+         if let completedAt, completedAt <= ticket.requestedMs + max(1, displayClock.intervalMs) {
+             clock.observe(requestedAtMs: ticket.requestedMs, presentedAtMs: atMs)
+--- before/iosapp/XBXRC/Platform/Streaming/StreamingVideoPipeline.swift
++++ after/iosapp/XBXRC/Platform/Streaming/StreamingVideoPipeline.swift
+@@ -206,13 +206,19 @@
+ struct StreamingVideoPipelineSnapshot: Equatable, Sendable {
+     var formatEpoch: UInt64 = 0
+     var displayEpoch: UInt64 = 0
++    var budgetEpoch: UInt64 = 0
+     var actualRefreshHz = 0
++    var confirmedRefreshHz = 0
++    var clockSampleCount = 0
++    var clockSampleAgeMs: Double?
+     var sourceFPS = 0
+     var profile = MobileEnhancementLatencyPolicy.balanced
+     var state = "warming"
+     var qualityLevel = 0
+     var workHeight = 720
+     var baselineAgeMs: Double = 0
++    var baselineSampleCount = 0
++    var baselineFrozenAgeMs: Double = 0
+     var additionalHoldMs: Double = 0
+     var clientAgeCapMs: Double = 0
+     var criticalPathMs: Double = 0
+@@ -235,6 +241,9 @@
+     var estimatedGpuMsPerSecond: Double = 0
+     var spatialAllocatedBytes: Int64 = 0
+     var spatialGpuInFlight = 0
++    var retiredBudgetPresentCount: Int64 = 0
++    var invalidPresentationTimeCount: Int64 = 0
++    var retiredScopePresentCount: Int64 = 0
+ 
+     var stateTitle: String {
+         switch state {
+@@ -250,13 +259,19 @@
+         [
+             "formatEpoch": .integer(Int64(clamping: formatEpoch)),
+             "displayEpoch": .integer(Int64(clamping: displayEpoch)),
++            "budgetEpoch": .integer(Int64(clamping: budgetEpoch)),
+             "actualRefreshHz": .integer(Int64(actualRefreshHz)),
++            "confirmedRefreshHz": .integer(Int64(confirmedRefreshHz)),
++            "clockSampleCount": .integer(Int64(clockSampleCount)),
++            "clockSampleAgeMs": clockSampleAgeMs.map(IOSRuntimeTraceValue.double) ?? .null,
+             "transportFPS": .integer(Int64(sourceFPS)),
+             "contentCadence": .string("unclassified"),
+             "profile": .string(profile.rawValue), "state": .string(state),
+             "qualityLevel": .integer(Int64(qualityLevel)),
+             "workHeight": .integer(Int64(workHeight)),
+             "baselineAgeMs": .double(baselineAgeMs),
++            "baselineSampleCount": .integer(Int64(baselineSampleCount)),
++            "baselineFrozenAgeMs": .double(baselineFrozenAgeMs),
+             "additionalHoldMs": .double(additionalHoldMs),
+             "clientAgeCapMs": .double(clientAgeCapMs),
+             "criticalPathMs": .double(criticalPathMs),
+@@ -276,6 +291,9 @@
+             "estimatedGpuMsPerSecond": .double(estimatedGpuMsPerSecond),
+             "spatialAllocatedBytes": .integer(spatialAllocatedBytes),
+             "spatialGpuInFlight": .integer(Int64(spatialGpuInFlight)),
++            "retiredBudgetPresentCount": .integer(retiredBudgetPresentCount),
++            "invalidPresentationTimeCount": .integer(invalidPresentationTimeCount),
++            "retiredScopePresentCount": .integer(retiredScopePresentCount),
+         ]
+     }
+ }
+--- before/iosapp/XBXRC/Platform/Streaming/StreamingRenderWorker.swift
++++ after/iosapp/XBXRC/Platform/Streaming/StreamingRenderWorker.swift
+@@ -488,7 +488,7 @@
+             }
+         #endif
+         scheduler.beginSource()
+-        updateRuntimeBudget(at: decoded.timing.acceptedAtMs)
++        updateRuntimeBudget()
+         let workPreference = scheduler.workResolution(picture.frameInterpolationResolution)
+         scheduler.observeSource(
+             decoded.timing, replaced: replaced,
+@@ -536,7 +536,7 @@
+ 
+     private func requestRender() {
+         dispatchPrecondition(condition: .onQueue(cache.queue))
+-        updateRuntimeBudget(at: StreamingFrameFeedbackClock.nowMilliseconds)
++        updateRuntimeBudget()
+         #if !targetEnvironment(simulator)
+             if let cost = interpolator.takeCandidateCost() {
+                 scheduler.observeCandidate(cost.ms, gpuMs: cost.gpuMs, at: cost.atMs)
+@@ -1335,8 +1335,10 @@
+         telemetry.setPipeline(pipeline)
+     }
+ 
+-    private func updateRuntimeBudget(at nowMs: Double) {
++    private func updateRuntimeBudget() {
+         let clock = surface?.displayClock?.snapshot ?? .init()
++        // 快照读取之后取时间，避免较新的DisplayLink样本被旧帧接受时间判成失效。
++        let nowMs = StreamingFrameFeedbackClock.nowMilliseconds
+         let changed = scheduler.updateDisplay(
+             clock, at: nowMs, profile: picture.enhancementLatencyPolicy)
+         if nowMs - environmentSampleAtMs >= 1_000 {
+--- before/iosapp/XBXRC/Platform/Streaming/StreamingMetalRenderer.swift
++++ after/iosapp/XBXRC/Platform/Streaming/StreamingMetalRenderer.swift
+@@ -664,7 +664,9 @@
+             if firstDisplayedAtMs == nil { firstDisplayedAtMs = timestampMilliseconds }
+             lastDisplayedFrameID = identifier
+         #endif
+-        lastPresentDelta = 1
++        #if targetEnvironment(simulator)
++            lastPresentDelta = 1
++        #endif
+         frameInterval.observe(timestampMilliseconds)
+         lastPresentAtMilliseconds = timestampMilliseconds
+         if let submittedAt = pendingSubmissionAtMilliseconds.removeValue(forKey: identifier) {
+@@ -701,6 +703,7 @@
+                         requestedAtMs: requestedAtMs)))
+         }
+         drawablePresentCount += 1
++        lastPresentDelta = 1
+         if firstDisplayedAtMs == nil { firstDisplayedAtMs = presentedAt }
+         lastDisplayedFrameID = frameID
+         lastDrawablePresentAtMs = presentedAt
+--- before/iosapp/XBXRC/Platform/Streaming/StreamSessionActor.swift
++++ after/iosapp/XBXRC/Platform/Streaming/StreamSessionActor.swift
+@@ -810,9 +810,10 @@
+                         "presentCount": latestDisplayHealthSnapshot.presentCount,
+                         "submitCount": latestDisplayHealthSnapshot.submitCount,
+                         "drawablePresentCount": latestDisplayHealthSnapshot.drawablePresentCount,
++                        "displayedCount": latestDisplayHealthSnapshot.displayedCount,
+                     ])
+                 displayPayload.merge(window) { _, value in value }
+-                displayPayload["displayedFrameDelta"] = window["presentCountDelta"]
++                displayPayload["displayedFrameDelta"] = window["displayedCountDelta"]
+                 displayPayload["sampleId"] = .string("\(sampleScope):\(sampledAt)")
+                 traceSnapshot(
+                     "displayHealthSnapshot",
+--- before/iosapp/XBXRCTests/StreamingExecutionTests.swift
++++ after/iosapp/XBXRCTests/StreamingExecutionTests.swift
+@@ -79,9 +79,109 @@
+         scheduler.updateFormat(epoch: 2)
+         XCTAssertFalse(scheduler.acceptsCost(old))
+         scheduler.completed(old, succeeded: true, atMs: 105)
+-        XCTAssertFalse(scheduler.presented(old, atMs: 130))
++        XCTAssertTrue(scheduler.presented(old, atMs: 130))
+         XCTAssertEqual(scheduler.snapshot, .init())
+         XCTAssertFalse(scheduler.hasBaseline)
++        XCTAssertEqual(scheduler.pipelineSnapshot.retiredBudgetPresentCount, 1)
++        XCTAssertEqual(scheduler.pipelineSnapshot.baselineSampleCount, 0)
++        XCTAssertEqual(scheduler.clock.sampleCount, 0)
++    }
++
++    func testPipelineClockFreshnessPreservesBaselineAndPresentationTicket() throws {
++        var scheduler = StreamingPresentationScheduler()
++        try warmPipeline(&scheduler)
++        let clock = StreamingDisplayClockSnapshot(
++            epoch: 1, sampledAtMs: 500, nextDisplayAtMs: 508.333,
++            intervalMs: 8.333, sampleCount: 8, maximumHz: 120)
++        XCTAssertFalse(scheduler.updateDisplay(clock, at: 500, profile: .balanced))
++        let budgetEpoch = scheduler.pipelineSnapshot.budgetEpoch
++        let reservation = try XCTUnwrap(scheduler.reserveDrawable(capacity: 3))
++        let ticket = try XCTUnwrap(
++            scheduler.commit(
++                reservation, kind: .original, sourceID: 1,
++                timing: .init(targetMs: 532, requestedMs: 514), submittedMs: 500,
++                deliveredAtMs: 500, baselineEligible: true))
++        scheduler.completed(ticket, succeeded: true, atMs: 502)
++        XCTAssertFalse(scheduler.updateDisplay(clock, at: 800, profile: .balanced))
++        XCTAssertEqual(scheduler.actualRefreshHz, 0)
++        XCTAssertEqual(scheduler.pipelineSnapshot.confirmedRefreshHz, 120)
++        XCTAssertEqual(scheduler.pipelineSnapshot.clockSampleAgeMs, 300)
++        XCTAssertEqual(scheduler.pipelineSnapshot.budgetEpoch, budgetEpoch)
++        XCTAssertTrue(scheduler.hasBaseline)
++        _ = scheduler.schedule(
++            previousID: 1, sourceID: 2, mode: .fps30To60, ticks: 3_000,
++            arrivalMs: 800, generationBudgetMs: 8, originalGpuBudgetMs: 2)
++        XCTAssertFalse(scheduler.canStartGeneration)
++        XCTAssertEqual(scheduler.pipelineSnapshot.state, "clock-unavailable")
++        XCTAssertEqual(scheduler.originalWaitMs(for: 2, nowMs: 800), 0)
++        XCTAssertTrue(scheduler.presented(ticket, atMs: 532))
++        XCTAssertTrue(scheduler.acceptsCost(ticket))
++        XCTAssertEqual(scheduler.snapshot, .init())
++        var recovered = clock
++        recovered.sampledAtMs = 810
++        XCTAssertFalse(scheduler.updateDisplay(recovered, at: 810, profile: .balanced))
++        _ = scheduler.schedule(
++            previousID: 2, sourceID: 3, mode: .fps30To60, ticks: 3_000,
++            arrivalMs: 810, generationBudgetMs: 8, originalGpuBudgetMs: 2)
++        XCTAssertTrue(scheduler.canStartGeneration)
++        XCTAssertEqual(scheduler.pipelineSnapshot.baselineFrozenAgeMs, 32)
++        XCTAssertEqual(scheduler.pipelineSnapshot.baselineSampleCount, 8)
++        XCTAssertEqual(scheduler.pipelineSnapshot.budgetEpoch, budgetEpoch)
++    }
++
++    func testPipelineConfirmedRefreshAndProfileRetireBudgetPreservingActualPresent() throws {
++        for changeProfile in [false, true] {
++            var scheduler = StreamingPresentationScheduler()
++            try warmPipeline(&scheduler)
++            let reservation = try XCTUnwrap(scheduler.reserveDrawable(capacity: 3))
++            let ticket = try XCTUnwrap(
++                scheduler.commit(
++                    reservation, kind: .original, sourceID: 1,
++                    timing: .init(targetMs: 532, requestedMs: 514), submittedMs: 500,
++                    deliveredAtMs: 500, baselineEligible: true))
++            let budgetEpoch = scheduler.pipelineSnapshot.budgetEpoch
++            let lastClientAge = scheduler.pipelineSnapshot.clientAgeMs
++            XCTAssertTrue(
++                scheduler.updateDisplay(
++                    .init(
++                        epoch: 1, sampledAtMs: 510, nextDisplayAtMs: 526.667,
++                        intervalMs: changeProfile ? 8.333 : 16.667,
++                        sampleCount: 8, maximumHz: 120),
++                    at: 510, profile: changeProfile ? .smooth : .balanced))
++            XCTAssertGreaterThan(scheduler.pipelineSnapshot.budgetEpoch, budgetEpoch)
++            XCTAssertFalse(scheduler.acceptsCost(ticket))
++            scheduler.completed(ticket, succeeded: true, atMs: 502)
++            XCTAssertTrue(scheduler.presented(ticket, atMs: 534))
++            XCTAssertEqual(scheduler.pipelineSnapshot.retiredBudgetPresentCount, 1)
++            XCTAssertEqual(scheduler.pipelineSnapshot.baselineSampleCount, 0)
++            XCTAssertEqual(scheduler.clock.sampleCount, 0)
++            XCTAssertEqual(scheduler.pipelineSnapshot.clientAgeMs, lastClientAge)
++            XCTAssertEqual(scheduler.snapshot, .init())
++            XCTAssertFalse(scheduler.presented(ticket, atMs: 532))
++        }
++    }
++
++    func testPipelineRetiredScopeAndInvalidTimeHaveSeparateCounters() throws {
++        var scheduler = StreamingPresentationScheduler()
++        let reservation = try XCTUnwrap(scheduler.reserveDrawable(capacity: 3))
++        let ticket = try XCTUnwrap(
++            scheduler.commit(
++                reservation, kind: .original, sourceID: 1,
++                timing: .init(targetMs: 30, requestedMs: 12), submittedMs: 2))
++        scheduler.reset()
++        XCTAssertFalse(scheduler.presented(ticket, atMs: 30))
++        scheduler.completed(ticket, succeeded: true, atMs: 4)
++        XCTAssertEqual(scheduler.pipelineSnapshot.retiredScopePresentCount, 1)
++        XCTAssertEqual(scheduler.pipelineSnapshot.invalidPresentationTimeCount, 0)
++        let current = try XCTUnwrap(scheduler.reserveDrawable(capacity: 3))
++        let invalid = try XCTUnwrap(
++            scheduler.commit(
++                current, kind: .original, sourceID: 2,
++                timing: .init(targetMs: 60, requestedMs: 42), submittedMs: 32))
++        scheduler.completed(invalid, succeeded: true, atMs: 34)
++        XCTAssertFalse(scheduler.presented(invalid, atMs: nil))
++        XCTAssertEqual(scheduler.pipelineSnapshot.invalidPresentationTimeCount, 1)
++        XCTAssertEqual(scheduler.snapshot, .init())
+     }
+ 
+     func testPipelineFormatChangeRenewsAcquiredDrawableWithoutRetry() throws {

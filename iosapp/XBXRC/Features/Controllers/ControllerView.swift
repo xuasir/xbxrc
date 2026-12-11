@@ -269,19 +269,12 @@ struct ControllerInputHistoryStrip: View {
 
 struct ControllerTouchSettingsView: View {
   @EnvironmentObject private var settings: AppSettingsStore
-  @State private var presentation: TouchWorkspacePresentation?
+  @State private var presentation: TouchLayoutTemplate?
   var body: some View {
     AppSettingsForm {
       Section {
-        AppSettingsPicker(
-          "触屏手柄", selection: $settings.mobile.touchControllerMode,
-          selectedTitle: settings.mobile.touchControllerMode.title
-        ) {
-          ForEach(TouchControllerMode.allCases) {
-            Text(LocalizedStringKey($0.title)).tag($0)
-          }
-        }
-        .appSettingsHint("自动模式在实体手柄断开时显示", identifier: "controller-touch")
+        AppSettingsFact("触屏手柄", value: "自动")
+          .appSettingsHint("自动模式在实体手柄断开时显示", identifier: "controller-touch")
         AppSettingsPicker(
           "布局模板", selection: $settings.mobile.touchLayoutID,
           selectedTitle: settings.mobile.selectedTouchLayoutName
@@ -296,7 +289,7 @@ struct ControllerTouchSettingsView: View {
         Text("触屏")
       }
       Section("布局与外观") {
-        AppSettingsActionButton("调整布局与试按") { present() }
+        AppSettingsActionButton("调整布局与试按") { presentation = settings.mobile.selectedTouchLayout }
           .accessibilityIdentifier("controller-touch-adjust")
         AppSettingsNavigationLink("已保存的游戏布局", destination: SavedTouchLayoutsView())
           .accessibilityIdentifier("controller-saved-touch-layouts")
@@ -308,9 +301,9 @@ struct ControllerTouchSettingsView: View {
       onDismiss: {
         AppOrientationCoordinator.shared.refresh()
       },
-      content: { item in
+      content: { template in
         NavigationStack {
-          TouchLayoutEditorView(template: item.template, appearance: item.appearance, base: item.base)
+          TouchLayoutEditorView(template: template, onClose: { presentation = nil })
         }
         .environment(\.appFloatingNavigationInset, 0)
         .environment(\.appCanvasBounds, nil)
@@ -319,18 +312,6 @@ struct ControllerTouchSettingsView: View {
     )
   }
 
-  private func present() {
-    presentation = TouchWorkspacePresentation(
-      template: settings.mobile.selectedTouchTemplate,
-      appearance: settings.mobile.selectedTouchAppearance, base: settings.mobile.selectedTouchBase)
-  }
-}
-
-private struct TouchWorkspacePresentation: Identifiable {
-  let id = UUID()
-  let template: TouchLayoutTemplate?
-  let appearance: TouchLayoutAppearance
-  let base: TouchLayoutBase
 }
 
 struct ControllerStickSettingsView: View {

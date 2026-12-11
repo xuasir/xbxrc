@@ -1,0 +1,194 @@
+{
+  "source": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+  "sha256": "cb2e36afd2e25530ff5a32ae555332f53343608c9c471eb193dd5692563fe919",
+  "rows": 766,
+  "sessionCount": 1,
+  "sequenceRange": [
+    29,
+    794
+  ],
+  "timeRangeTsMs": [
+    1796879370109,
+    1796879514345
+  ],
+  "settingsConfirmedByUser": {
+    "frameGeneration": true,
+    "superResolution": false
+  },
+  "sourceMode": "30to60",
+  "requestedSourceSize": [
+    1920,
+    1080
+  ],
+  "observedDecodedSourceSizes": [
+    [
+      1280,
+      720
+    ],
+    [
+      2560,
+      1440
+    ]
+  ],
+  "finalDisplaySeq": 790,
+  "finalOriginalCounts": {
+    "submitCount": 1841,
+    "presentCount": 1841,
+    "drawablePresentCount": 1368,
+    "displayedCount": 1368
+  },
+  "frameGeneration": {
+    "attemptedCount": 6,
+    "readyCount": 5,
+    "submittedCount": 3,
+    "presentedCount": 1,
+    "missingPresentationTimeCount": 2,
+    "gpuFailureCount": 0,
+    "skippedByReason": {
+      "budgetInsufficient": 1,
+      "cadence": 178,
+      "deadline": 22,
+      "historyChanged": 1,
+      "latencyBudget": 1600,
+      "previousOriginalIdentityMismatch": 8,
+      "warmingUp": 3
+    },
+    "discardedBeforeSubmitByReason": {
+      "deadline": 1,
+      "displayClockChanged": 2
+    }
+  },
+  "finalPipeline": {
+    "acceptedCount": 1863,
+    "actualRefreshHz": 120,
+    "additionalHoldMs": 16.666666666666668,
+    "baselineAgeMs": 29.8770416501211,
+    "candidateMs": 8.726666674017906,
+    "clientAgeCapMs": 54.8777916354981,
+    "clientAgeMs": 24.59375,
+    "contentCadence": "unclassified",
+    "criticalPathMs": 23.187875017523766,
+    "deadlineMissCount": 0,
+    "decodeToDeliveryMs": 0.1694166660308838,
+    "decodedCount": 1868,
+    "deliveredCount": 1868,
+    "deliveryToAcceptMs": 0.12204167246818542,
+    "displayEpoch": 9,
+    "drawableAcquireMs": 0.08708332479000092,
+    "estimatedGpuMsPerSecond": 167.41666584344142,
+    "formatEpoch": 2,
+    "generatedGpuMs": 1.3237083149142563,
+    "generatedGpuQueueMs": 0.49058331549167633,
+    "originalGpuMs": 2.1921666386770085,
+    "originalGpuQueueMs": 0.9391666501760483,
+    "preparedDiscardCount": 0,
+    "preparedGeneratedCount": 0,
+    "preparedOriginalCount": 0,
+    "profile": "balanced",
+    "qualityLevel": 4,
+    "spatialAllocatedBytes": 0,
+    "spatialGpuInFlight": 0,
+    "state": "warming",
+    "transportFPS": 30,
+    "workHeight": 540
+  },
+  "tailLatencyMs": {
+    "submitToPresentP95Ms": 2.375124990940094,
+    "submitToPresentP99Ms": 3.0654166638851166,
+    "submitToDrawablePresentP95Ms": 24.36766666173935,
+    "submitToDrawablePresentP99Ms": 24.89441667497158
+  },
+  "generatedGpuP95Ms": 1.200499988044612,
+  "steadyWindow": {
+    "startThresholdMonotonicMs": 105282000,
+    "displayWindows": 58,
+    "rtcWindows": 58,
+    "displaySeconds": 58.572681624993685,
+    "rtcSeconds": 58.572681624993685,
+    "originalCounts": {
+      "submitCountDelta": 1739,
+      "presentCountDelta": 1739,
+      "drawablePresentCountDelta": 1329
+    },
+    "decodedFrames": 1754,
+    "decodedFPS": 29.945700817145898,
+    "originalGpuCompletionFPS": 29.68960873490121,
+    "recordedOriginalDrawableFPS": 22.689758486879647,
+    "recordedOriginalDrawableToGpuRatio": 0.7642323174238068,
+    "newPacketsLost": 0,
+    "actualScreenFPSConclusion": "requires corrected callback accounting and new device trace"
+  },
+  "statesWithSourceSupply": {
+    "warming": 61,
+    "budget-limited": 10
+  },
+  "refreshWithSourceSupply": {
+    "120": 65,
+    "0": 6
+  },
+  "network": {
+    "maximumRTTMs": 2779,
+    "finalRTTMs": 106,
+    "packetsReceived": 10009,
+    "packetsLost": 1020,
+    "cumulativeLossFraction": 0.09248345271556804,
+    "nackCount": 218,
+    "pliCount": 4,
+    "freezeCount": 8,
+    "freezeDurationMs": 12724,
+    "tailVideoJitterBufferMs": 16.367419354838738,
+    "tailVideoJitterBufferTargetMs": 176.72512903225783,
+    "maximumAudioJitterBufferMs": 1492.2641509433965,
+    "tailAudioJitterBufferMs": 54.79999999999806,
+    "tailAudioJitterBufferTargetMs": 60
+  },
+  "displayRecovery": [
+    {
+      "seq": 354,
+      "event": "runtimeSupervisionSnapshot",
+      "payload": {
+        "decodeFps": 0.6666666666666666,
+        "displayRecoveryEligible": true,
+        "inboundFps": 0.6666666666666666,
+        "networkPressure": "congested",
+        "presentFps": 0.6666666666666666,
+        "videoPresentAgeMs": 5019.639999970794
+      }
+    },
+    {
+      "seq": 355,
+      "event": "displayRecoverySelected",
+      "payload": {
+        "reason": "drawablePresentationStalled",
+        "renderEpoch": 1
+      }
+    },
+    {
+      "seq": 356,
+      "event": "presentationResetAcknowledged",
+      "payload": {
+        "renderEpoch": 2
+      }
+    },
+    {
+      "seq": 357,
+      "event": "displayRecoveryActionCompleted",
+      "payload": {}
+    }
+  ],
+  "decoderFeedback": {
+    "decoderImplementation": "VideoToolbox",
+    "decoderCreateCount": 1,
+    "decoderReleaseCount": 0,
+    "pendingFrameCount": 0,
+    "discardedDecodeCount": 0,
+    "sentFrameCount": 1831
+  },
+  "limitations": [
+    "trace starts at sequence 29 and ends during streaming",
+    "no receive ReferenceChain/cleanAnchor facts",
+    "no accepted input edge or event-to-send samples",
+    "no device power or actual A/V measurement",
+    "budget invalidation mechanism reproduced; individual missing callbacks lack reject-reason rows"
+  ]
+}

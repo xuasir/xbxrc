@@ -1,0 +1,22 @@
+{
+  "completedAt": "2026-12-10T07:07:57.542527+00:00",
+  "removedTemporaryPaths": [
+    "/private/tmp/xbxrc-ios-video-cost-probe-j18blgc3"
+  ],
+  "buildTestGpuProcessesEnded": true,
+  "processCompletionEvidence": "exec sessions 69560, 7261, 82178, 62875, 39493 returned exit_code=0; synchronous host tests and exports returned exit_code=0",
+  "processInventory": "ps restricted by sandbox; completed tool sessions establish this task process termination",
+  "removedAllocatedBytes": 1052016640,
+  "removedAllocatedMiB": 1003.28,
+  "freeBytesBefore": 32890880000,
+  "freeBytesAfter": 33914880000,
+  "freeGiBAfter": 31.59,
+  "pathAbsentAfterCleanup": true,
+  "preserved": [
+    "original Downloads JSONL logs",
+    "cost-probe-refinement final evidence and probes",
+    "other chats source changes and evidence",
+    "shared Xcode SourcePackages and Rust build cache"
+  ],
+  "sourceOutputs": "generic iOS build-for-testing evidence archived; binary/DerivedData/xcresult removed"
+}

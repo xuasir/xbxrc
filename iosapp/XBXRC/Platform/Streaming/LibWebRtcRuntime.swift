@@ -667,6 +667,7 @@ private final class LibWebRTCPeerRuntime: NSObject, StreamingPeerRuntime, @unche
         var lastObservedAtMilliseconds: Double?
         var videoTiming = StreamingMediaTimingTracker()
         var audioTiming = StreamingMediaTimingTracker()
+        var audioPlayout = StreamingAudioPlayoutTracker()
     }
 
     private static let factory: RTCPeerConnectionFactory = {
@@ -747,6 +748,7 @@ private final class LibWebRTCPeerRuntime: NSObject, StreamingPeerRuntime, @unche
                 stereoAudio: prepared.webRtcPlan.stereoAudio)
             statsProjectionState = StatsProjectionState()
             let configuration = RTCConfiguration()
+            StreamingAudioReceiveConfiguration.apply(to: configuration)
             configuration.sdpSemantics = .unifiedPlan
             configuration.continualGatheringPolicy = .gatherOnce
             configuration.iceTransportPolicy =
@@ -1413,26 +1415,24 @@ private final class LibWebRTCPeerRuntime: NSObject, StreamingPeerRuntime, @unche
         var observedFramesDecoded: UInt64?
         var allReceivedFramesObserved = true
         var allDecodedFramesObserved = true
-        var pairID: String?
         var jitterSeconds: Double?
         var freezeCount: UInt64?
         var freezeDurationSeconds: Double?
         var nackCount: UInt64?
         var pliCount: UInt64?
         var firCount: UInt64?
-        var roundTripTimeSeconds: Double?
-        var selectedCandidatePairProtocol: String?
-        var selectedCandidatePairAddressFamily: String?
-        var selectedLocalCandidateType: String?
-        var selectedRemoteCandidateType: String?
+        var videoTransportIDs: Set<String> = []
         var videoTimingStreams: [String: StreamingMediaTimingCounters] = [:]
         var audioTimingStreams: [String: StreamingMediaTimingCounters] = [:]
+        var audioPlayoutStreams: [String: StreamingAudioPlayoutCounters] = [:]
+        var sdkPlayoutClocks = StreamingSDKPlayoutClocks()
         for statistic in report.statistics.values {
             if statistic.type == "inbound-rtp" {
                 let kind =
                     Self.stringValue(statistic.values["kind"])
                     ?? Self.stringValue(statistic.values["mediaType"])
                 let bytes = Self.uintValue(statistic.values["bytesReceived"])
+                if let kind { sdkPlayoutClocks.observe(kind: kind, values: statistic.values) }
                 let timing = StreamingMediaTimingCounters(
                     jitterBufferDelaySeconds: Self.doubleValue(
                         statistic.values["jitterBufferDelay"]),
@@ -1450,6 +1450,9 @@ private final class LibWebRTCPeerRuntime: NSObject, StreamingPeerRuntime, @unche
                     received: Self.uintValue(statistic.values["packetsReceived"]),
                     lost: (statistic.values["packetsLost"] as? NSNumber)?.int64Value)
                 if kind == "video" {
+                    if let id = Self.stringValue(statistic.values["transportId"]) {
+                        videoTransportIDs.insert(id)
+                    }
                     videoTimingStreams[statistic.id] = timing
                     inboundVideoBytes += bytes
                     framesDecoded += Self.uintValue(statistic.values["framesDecoded"])
@@ -1474,22 +1477,9 @@ private final class LibWebRTCPeerRuntime: NSObject, StreamingPeerRuntime, @unche
                     firCount = Self.optionalUIntValue(statistic.values["firCount"])
                 } else if kind == "audio" {
                     audioTimingStreams[statistic.id] = timing
+                    audioPlayoutStreams[statistic.id] = .init(values: statistic.values)
                     inboundAudioBytes += bytes
                 }
-            } else if statistic.type == "candidate-pair",
-                Self.stringValue(statistic.values["state"]) == "succeeded",
-                Self.boolValue(statistic.values["nominated"])
-                    || Self.boolValue(statistic.values["selected"])
-            {
-                pairID = statistic.id
-                roundTripTimeSeconds = Self.doubleValue(
-                    statistic.values["currentRoundTripTime"]
-                )
-                let pair = Self.projectCandidatePair(statistic, report: report)
-                selectedCandidatePairProtocol = pair.transportProtocol
-                selectedCandidatePairAddressFamily = pair.addressFamily
-                selectedLocalCandidateType = pair.localCandidateType
-                selectedRemoteCandidateType = pair.remoteCandidateType
             }
         }
 
@@ -1515,13 +1505,15 @@ private final class LibWebRTCPeerRuntime: NSObject, StreamingPeerRuntime, @unche
         statsProjectionState.lastVideoBytes = inboundVideoBytes
         statsProjectionState.lastObservedAtMilliseconds = observedAtMilliseconds
 
+        let selectedPair = Self.selectedVideoCandidatePair(in: report, videoTransportIDs: videoTransportIDs)
+        let path = selectedPair.map { Self.projectCandidatePair($0, report: report) }
         var projected = StreamingPeerStats(
             inboundVideoBytes: inboundVideoBytes,
             inboundAudioBytes: inboundAudioBytes,
             framesDecoded: framesDecoded,
             framesDropped: framesDropped,
             packetsLost: packetsLost,
-            roundTripTimeSeconds: roundTripTimeSeconds,
+            roundTripTimeSeconds: Self.doubleValue(selectedPair?.values["currentRoundTripTime"]),
             jitterSeconds: jitterSeconds,
             packetsReceived: packetsReceived,
             receiveBitrateBps: receiveBitrateBps,
@@ -1530,10 +1522,10 @@ private final class LibWebRTCPeerRuntime: NSObject, StreamingPeerRuntime, @unche
             nackCount: nackCount,
             pliCount: pliCount,
             firCount: firCount,
-            selectedCandidatePairProtocol: selectedCandidatePairProtocol,
-            selectedCandidatePairAddressFamily: selectedCandidatePairAddressFamily,
-            selectedLocalCandidateType: selectedLocalCandidateType,
-            selectedRemoteCandidateType: selectedRemoteCandidateType,
+            selectedCandidatePairProtocol: path?.transportProtocol,
+            selectedCandidatePairAddressFamily: path?.addressFamily,
+            selectedLocalCandidateType: path?.localCandidateType,
+            selectedRemoteCandidateType: path?.remoteCandidateType,
             firstMediaAtMilliseconds: mediaSample.firstMediaAtMilliseconds,
             lastMediaAtMilliseconds: mediaSample.lastMediaAtMilliseconds,
             frameSupplyDelta: mediaSample.frameSupplyDelta
@@ -1542,11 +1534,14 @@ private final class LibWebRTCPeerRuntime: NSObject, StreamingPeerRuntime, @unche
         projected.framesReceived = framesReceived
         projected.observedFramesDecoded = observedFramesDecoded
         projected.videoPacketsLost = videoPacketsLost
-        projected.selectedCandidatePairID = pairID
+        projected.selectedCandidatePairID = selectedPair?.id
         projected.videoTiming = statsProjectionState.videoTiming.observe(
             streams: videoTimingStreams, atMilliseconds: observedAtMilliseconds)
         projected.audioTiming = statsProjectionState.audioTiming.observe(
             streams: audioTimingStreams, atMilliseconds: observedAtMilliseconds)
+        projected.audioPlayout = statsProjectionState.audioPlayout.observe(
+            streams: audioPlayoutStreams, atMilliseconds: observedAtMilliseconds)
+        projected.sdkPlayoutClocks = sdkPlayoutClocks
         return projected
     }
 
@@ -1597,6 +1592,32 @@ private final class LibWebRTCPeerRuntime: NSObject, StreamingPeerRuntime, @unche
             dimension: .mediaSupply,
             importance: .key
         )
+    }
+
+    private static func selectedVideoCandidatePair(in report: RTCStatisticsReport, videoTransportIDs: Set<String>)
+        -> RTCStatistics?
+    {
+        let rows = report.statistics
+        let ids = Set(rows.values.compactMap { row -> String? in
+            guard row.type == "transport", videoTransportIDs.isEmpty || videoTransportIDs.contains(row.id)
+            else { return nil }
+            return stringValue(row.values["selectedCandidatePairId"])
+        })
+        if !ids.isEmpty {
+            guard ids.count == 1, let id = ids.first, let pair = rows[id], pair.type == "candidate-pair"
+            else { return nil }
+            return pair
+        }
+        // 兼容只公开旧式 ICE 标记的报告，换路期间只采信可唯一确定的路径。
+        let succeeded = rows.values.filter { row in
+            guard row.type == "candidate-pair", stringValue(row.values["state"]) == "succeeded"
+            else { return false }
+            guard let transportID = stringValue(row.values["transportId"]) else { return true }
+            return videoTransportIDs.isEmpty || videoTransportIDs.contains(transportID)
+        }
+        let selected = succeeded.filter { boolValue($0.values["selected"]) }
+        let candidates = selected.isEmpty ? succeeded.filter { boolValue($0.values["nominated"]) } : selected
+        return candidates.count == 1 ? candidates.first : nil
     }
 
     private static func projectCandidatePair(
@@ -1683,6 +1704,11 @@ private final class LibWebRTCPeerRuntime: NSObject, StreamingPeerRuntime, @unche
         dataChannelSnapshot: StreamingDataChannelDebugSnapshot?
     ) -> [String: IOSRuntimeTraceValue] {
         var payload = StreamingRuntimeDiagnostics.runtimeContextPayload(plan: plan)
+        payload.merge(
+            StreamingAudioReceiveConfiguration.tracePayload(configuration: peer.configuration)
+        ) {
+            _, new in new
+        }
         payload["peerSnapshot"] = peerSnapshotPayload(
             peerConnection: peer,
             dataChannelSnapshot: dataChannelSnapshot

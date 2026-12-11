@@ -1,0 +1,35 @@
+generic/platform=iOS Debug build-for-testing
+CODE_SIGNING_ALLOWED=NO; CARGO_NET_OFFLINE=true; cached WebRTC
+Exit code: 0
+** TEST BUILD SUCCEEDED **
+
+/Users/guo.xu/Documents/code/games/xbxrc/iosapp/XBXRC/App/PCPageUITestFixtures.swift:298:47: warning: left side of nil coalescing operator '??' has non-optional type 'String', so the right side is never used
+    |                                               `- warning: left side of nil coalescing operator '??' has non-optional type 'String', so the right side is never used
+/Users/guo.xu/Documents/code/games/xbxrc/iosapp/XBXRC/Platform/Streaming/StreamingRenderWorker.swift:1106:65: warning: capture of 'effect' with non-Sendable type '(texture: (any MTLTexture)?, retained: [AnyObject])' in a '@Sendable' closure [#SendableClosureCaptures]
+     |                                                                 `- warning: capture of 'effect' with non-Sendable type '(texture: (any MTLTexture)?, retained: [AnyObject])' in a '@Sendable' closure [#SendableClosureCaptures]
+/Users/guo.xu/Documents/code/games/xbxrc/iosapp/XBXRC/Platform/Streaming/StreamingRenderWorker.swift:1126:84: warning: capture of 'effect' with non-Sendable type '(texture: (any MTLTexture)?, retained: [AnyObject])' in a '@Sendable' closure [#SendableClosureCaptures]
+     |                                                                                    `- warning: capture of 'effect' with non-Sendable type '(texture: (any MTLTexture)?, retained: [AnyObject])' in a '@Sendable' closure [#SendableClosureCaptures]
+/Users/guo.xu/Documents/code/games/xbxrc/iosapp/XBXRC/Platform/Streaming/StreamingFrameInterpolator.swift:612:46: warning: capture 'self' was never used [#NoUsage]
+    |                                              `- warning: capture 'self' was never used [#NoUsage]
+/Users/guo.xu/Documents/code/games/xbxrc/iosapp/XBXRC/Platform/Streaming/StreamingOpticalFlowFrameProcessor.swift:294:50: warning: capture 'self' was never used [#NoUsage]
+    |                                                  `- warning: capture 'self' was never used [#NoUsage]
+/Users/guo.xu/Documents/code/games/xbxrc/iosapp/XBXRC/Platform/Streaming/StreamingOpticalFlowFrameProcessor.swift:295:42: warning: capture of 'retainedRefs' with non-Sendable type '(StreamingDecodedFrameRef, StreamingDecodedFrameRef, [CVMetalTexture])' (aka '(StreamingDecodedFrameRef, StreamingDecodedFrameRef, Array<CVBuffer>)') in a '@Sendable' closure [#SendableClosureCaptures]
+    |                                          `- warning: capture of 'retainedRefs' with non-Sendable type '(StreamingDecodedFrameRef, StreamingDecodedFrameRef, [CVMetalTexture])' (aka '(StreamingDecodedFrameRef, StreamingDecodedFrameRef, Array<CVBuffer>)') in a '@Sendable' closure [#SendableClosureCaptures]
+/Users/guo.xu/Documents/code/games/xbxrc/iosapp/XBXRC/Platform/Streaming/StreamingOpticalFlowFrameProcessor.swift:304:38: warning: capture of 'sceneCutPtr' with non-Sendable type 'UnsafeMutablePointer<StreamingOpticalFlowFrameProcessor.OpticalFlowSceneCutState>' in a '@Sendable' closure [#SendableClosureCaptures]
+    |                                      `- warning: capture of 'sceneCutPtr' with non-Sendable type 'UnsafeMutablePointer<StreamingOpticalFlowFrameProcessor.OpticalFlowSceneCutState>' in a '@Sendable' closure [#SendableClosureCaptures]
+/Users/guo.xu/Documents/code/games/xbxrc/iosapp/XBXRCTests/TouchLayoutCustomizationTests.swift:338:22: warning: 'init(frame:)' was deprecated in iOS 26.0: Use init(windowScene:) instead. [#DeprecatedDeclaration]
+    |                      `- warning: 'init(frame:)' was deprecated in iOS 26.0: Use init(windowScene:) instead. [#DeprecatedDeclaration]
+/Users/guo.xu/Documents/code/games/xbxrc/iosapp/XBXRCTests/SettingsAndPersistenceTests.swift:990:18: warning: weak variable 'releasedWriter' was never mutated; consider changing to 'let' constant [#VariableNeverMutated::WeakMutability]
+     |                  `- warning: weak variable 'releasedWriter' was never mutated; consider changing to 'let' constant [#VariableNeverMutated::WeakMutability]
+/Users/guo.xu/Documents/code/games/xbxrc/iosapp/XBXRCTests/SettingsAndPersistenceTests.swift:133:45: warning: 'preferences' mutated after capture by sendable closure
+     |                                             `- warning: 'preferences' mutated after capture by sendable closure
+/Users/guo.xu/Documents/code/games/xbxrc/iosapp/XBXRCTests/SettingsAndPersistenceTests.swift:140:22: warning: 'selected' mutated after capture by sendable closure
+     |                      `- warning: 'selected' mutated after capture by sendable closure
+/Users/guo.xu/Documents/code/games/xbxrc/iosapp/XBXRCTests/SettingsAndPersistenceTests.swift:161:20: warning: 'controller' mutated after capture by sendable closure
+     |                    `- warning: 'controller' mutated after capture by sendable closure
+/Users/guo.xu/Documents/code/games/xbxrc/iosapp/XBXRCTests/SettingsAndPersistenceTests.swift:181:18: warning: 'selected' mutated after capture by sendable closure
+     |                  `- warning: 'selected' mutated after capture by sendable closure
+/Users/guo.xu/Documents/code/games/xbxrc/iosapp/XBXRCTests/SettingsAndPersistenceTests.swift:272:18: warning: 'selected' mutated after capture by sendable closure
+2026-12-10 13:33:09.228 appintentsmetadataprocessor[74229:3222005] warning: Metadata extraction skipped, no AppIntents.framework dependency found
+2026-12-10 13:33:11.900 appintentsmetadataprocessor[74233:3222051] warning: Metadata extraction skipped, no AppIntents.framework dependency found
+2026-12-10 13:33:12.380 appintentsmetadataprocessor[74244:3222098] warning: Metadata extraction skipped, no AppIntents.framework dependency found

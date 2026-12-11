@@ -1,0 +1,30 @@
+{
+  "root": "/private/tmp/xbxrc-ios-control-visibility-20261210-d9un_f5_",
+  "relatedProcesses": "Xcode构建/测试命令及xcresult导出均已返回；当前命令会话已结束。",
+  "directoryReportedBytesBeforeRemoval": 1404702720,
+  "directoryReportedMiBBeforeRemoval": 1339.63,
+  "pathExistsAfterRemoval": false,
+  "freeBytesBefore": 34242560000,
+  "freeBytesAfter": 34816000000,
+  "freeSpaceGiBAfter": 32.42,
+  "simulatorFinalState": "Shutdown",
+  "retainedFiles": [
+    "control-center-final.png",
+    "source-sha256.json",
+    "test-summary.json",
+    "test-tests.json",
+    "build-summary.json",
+    "static-checks.json",
+    "test-diagnostics.txt",
+    "screenshot-source.json",
+    "verification.json",
+    "temporary-paths.json",
+    "README.md"
+  ],
+  "retainedResources": [
+    "既有共享Xcode/SwiftPM缓存",
+    "既有模拟器",
+    "其他任务临时目录和工作区改动"
+  ],
+  "result": "Cleaned"
+}

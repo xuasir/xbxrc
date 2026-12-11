@@ -1,0 +1,30 @@
+{
+  "command": [
+    "xcodebuild",
+    "-project",
+    "iosapp/XBXRC.xcodeproj",
+    "-scheme",
+    "XBXRC",
+    "-configuration",
+    "Debug",
+    "-destination",
+    "platform=iOS Simulator,id=BC445E76-02C7-4B6A-997F-8EFE30B15E80",
+    "-derivedDataPath",
+    "/private/tmp/xbxrc-ios-control-center-20261210-r1/DerivedData",
+    "-clonedSourcePackagesDirPath",
+    "/private/tmp/xbxrc-ios-control-center-20261210-r1/SourcePackages",
+    "-packageCachePath",
+    "/private/tmp/xbxrc-ios-control-center-20261210-r1/SwiftPMCache",
+    "-resultBundlePath",
+    "/private/tmp/xbxrc-ios-control-center-20261210-r1/validation-r5.xcresult",
+    "-disableAutomaticPackageResolution",
+    "-skipPackageUpdates",
+    "-parallel-testing-enabled",
+    "NO",
+    "-only-testing:XBXRCUITests/TouchLayoutInteractionTests/testControlCenterEntryStaysAvailableAndGameGesturesKeepGameplayOwnership",
+    "CODE_SIGNING_ALLOWED=NO",
+    "test"
+  ],
+  "exitCode": 0,
+  "durationSeconds": 87.874
+}

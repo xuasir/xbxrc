@@ -1,0 +1,235 @@
+{
+  "head": "cb77e4e6f31ad2669446905101900090dfef0ea2",
+  "sources": {
+    "iosapp/XBXRC/Platform/Streaming/StreamInputSession.swift": {
+      "before": "28ec62538cb3738281ff69b77285d48760164a5f93ef2816aab4228b8ea1cc91",
+      "after": "28ec62538cb3738281ff69b77285d48760164a5f93ef2816aab4228b8ea1cc91",
+      "changed": false
+    },
+    "iosapp/XBXRC/Platform/Streaming/StreamingInputWorker.swift": {
+      "before": "f9e06b2a5b8b2f20ab07df5a5277f8d1eacf7fd7e7cf99784482232c6e14ad09",
+      "after": "f9e06b2a5b8b2f20ab07df5a5277f8d1eacf7fd7e7cf99784482232c6e14ad09",
+      "changed": false
+    },
+    "iosapp/XBXRC/Platform/Streaming/StreamingSessionState.swift": {
+      "before": "835c4824302cc6a3f09af0e7f51472a44efdd7446906171b92af1e2155f94244",
+      "after": "835c4824302cc6a3f09af0e7f51472a44efdd7446906171b92af1e2155f94244",
+      "changed": false
+    },
+    "iosapp/XBXRC/Platform/Streaming/StreamingContracts.swift": {
+      "before": "2b9386e375d958da17511d595db49e1de5ae7259f992ffa0b856eeb8788ba41a",
+      "after": "2b9386e375d958da17511d595db49e1de5ae7259f992ffa0b856eeb8788ba41a",
+      "changed": false
+    },
+    "iosapp/XBXRC/Platform/Streaming/StreamingRenderResourceCache.swift": {
+      "before": "19730388fe1477606598b30ffec01dd480f3931ef905507a2a345414402bdaf2",
+      "after": "19730388fe1477606598b30ffec01dd480f3931ef905507a2a345414402bdaf2",
+      "changed": false
+    },
+    "iosapp/XBXRC/Platform/Streaming/StreamingStartupDiagnostics.swift": {
+      "before": "c64e6e4265eeebd3d17c11fbe6617e5813df9ad78d38c2a303a24fdeacaab88c",
+      "after": "c64e6e4265eeebd3d17c11fbe6617e5813df9ad78d38c2a303a24fdeacaab88c",
+      "changed": false
+    },
+    "iosapp/XBXRC/Platform/Streaming/StreamingRenderWorker.swift": {
+      "before": "43dbdd8a1a118e284ad6b9e1ba7c8e3f0c0d80363ac3adec20989ee39416958d",
+      "after": "6957040b89983cac436e1c0bcbae131b923d7970d7560ae01dfb21f056157917",
+      "changed": true
+    },
+    "iosapp/XBXRC/Platform/Streaming/StreamingMediaTiming.swift": {
+      "before": "ba054b1b1d96fe85df81f51b703981b92a50b807b17597b44799b5eadd6d0ca8",
+      "after": "ba054b1b1d96fe85df81f51b703981b92a50b807b17597b44799b5eadd6d0ca8",
+      "changed": false
+    },
+    "iosapp/XBXRC/Platform/Streaming/StreamingControlsOverlay.swift": {
+      "before": "2002b29f3f0844b7394b0ba8d855bd3d183523963e211e4b027aa3c5d45d1af1",
+      "after": "2002b29f3f0844b7394b0ba8d855bd3d183523963e211e4b027aa3c5d45d1af1",
+      "changed": false
+    },
+    "iosapp/XBXRC/Platform/Streaming/XboxStreamDataChannels.swift": {
+      "before": "101b5e847683549bddcc0c1e8e6626b63ffea5f71a7d27eb711cec390d26aa4f",
+      "after": "101b5e847683549bddcc0c1e8e6626b63ffea5f71a7d27eb711cec390d26aa4f",
+      "changed": false
+    },
+    "iosapp/XBXRC/Platform/Streaming/StreamingRuntime.swift": {
+      "before": "c5cfe1a5ead87786dbefe5347dabf442da9a2a769c3884c6d55bd6897c6efd90",
+      "after": "c5cfe1a5ead87786dbefe5347dabf442da9a2a769c3884c6d55bd6897c6efd90",
+      "changed": false
+    },
+    "iosapp/XBXRC/Platform/Streaming/StreamingAudioLifecycleCoordinator.swift": {
+      "before": "672138656228bd3091254f2d12d654cf7d66b8c261ff4475f3d6beaeed7ba87a",
+      "after": "672138656228bd3091254f2d12d654cf7d66b8c261ff4475f3d6beaeed7ba87a",
+      "changed": false
+    },
+    "iosapp/XBXRC/Platform/Streaming/StreamingDiagnosticsActor.swift": {
+      "before": "94a34b2261022138d840e930747a6f3a5182c251089cfe64928a335f646420f1",
+      "after": "94a34b2261022138d840e930747a6f3a5182c251089cfe64928a335f646420f1",
+      "changed": false
+    },
+    "iosapp/XBXRC/Platform/Streaming/StreamingControlsRevealSource.swift": {
+      "before": "777cf525f26c0ed7f0ddf3014259243da778acb05023724d2caa704c4e8705a1",
+      "after": "777cf525f26c0ed7f0ddf3014259243da778acb05023724d2caa704c4e8705a1",
+      "changed": false
+    },
+    "iosapp/XBXRC/Platform/Streaming/StreamingMetalVideoSurfaceView.swift": {
+      "before": "f13be017c804a9506b58fc8c824e3c6d9788671797b9f94b395e3103e15c33e1",
+      "after": "452cdecbf9b1e93da88a9405d0041d7811a0ff2e3fd699d8faaa49badc128bf6",
+      "changed": true
+    },
+    "iosapp/XBXRC/Platform/Streaming/StreamingVideoColor.swift": {
+      "before": "f5cab7def503ec0de7a7e7896592bd3e8ce0988130f10b1193952e0edb791bbe",
+      "after": "f5cab7def503ec0de7a7e7896592bd3e8ce0988130f10b1193952e0edb791bbe",
+      "changed": false
+    },
+    "iosapp/XBXRC/Platform/Streaming/StreamingFrameInterpolator.swift": {
+      "before": "0e1611b83750ebb9052b648cda942831a49ebc2f4adcc19b08d35654971eb7a8",
+      "after": "7e72caae9a1cb3bfa6f26cc8188584072739979fe868b9828520c86f1c32d562",
+      "changed": true
+    },
+    "iosapp/XBXRC/Platform/Streaming/StreamingPlayerView.swift": {
+      "before": "dc35364bcf360db77801eea66cea2e9253947fb51a91027259a4799b0feb8ec1",
+      "after": "dc35364bcf360db77801eea66cea2e9253947fb51a91027259a4799b0feb8ec1",
+      "changed": false
+    },
+    "iosapp/XBXRC/Platform/Streaming/IOSStreamInputProtocol.swift": {
+      "before": "0bbf0c6e0d98c9996e60ca7eaf557cf0f6ca92c70d6b34406318d6e2a1c2252d",
+      "after": "0bbf0c6e0d98c9996e60ca7eaf557cf0f6ca92c70d6b34406318d6e2a1c2252d",
+      "changed": false
+    },
+    "iosapp/XBXRC/Platform/Streaming/StreamingMetalRenderer.swift": {
+      "before": "13a340b6224b7b227f221cb2aa4453090f0608b9ad75ae218e8bf0ed8e617b25",
+      "after": "53656fe9e80583bdd452892edd64e905936b961c28310c80dc56760f037ad032",
+      "changed": true
+    },
+    "iosapp/XBXRC/Platform/Streaming/StreamingAudioOutput.swift": {
+      "before": "54f65d84073c11d61003df73fff54647ebfcc5a87cd861d2a4299273d2c7ae17",
+      "after": "54f65d84073c11d61003df73fff54647ebfcc5a87cd861d2a4299273d2c7ae17",
+      "changed": false
+    },
+    "iosapp/XBXRC/Platform/Streaming/StreamInputCore.swift": {
+      "before": "40f06e7a6e2e41966f0a4e1b3f39c4595576e5d2a31b2a446e47a772278a856d",
+      "after": "40f06e7a6e2e41966f0a4e1b3f39c4595576e5d2a31b2a446e47a772278a856d",
+      "changed": false
+    },
+    "iosapp/XBXRC/Platform/Streaming/StreamingPresentationScheduler.swift": {
+      "before": "147600312ff09730b513fab8899d59193b54d9556a9068ac56b3d9bf286d160e",
+      "after": "f2f23a2e772f9ed2cb32c2fcdf99047e701de7230f4e2ad36ac9158733369886",
+      "changed": true
+    },
+    "iosapp/XBXRC/Platform/Streaming/TouchGamepadOverlay.swift": {
+      "before": "daf4269aadd0da8b37fd347ad475a96f2d0543e2a309abf5becf0801c95e5296",
+      "after": "daf4269aadd0da8b37fd347ad475a96f2d0543e2a309abf5becf0801c95e5296",
+      "changed": false
+    },
+    "iosapp/XBXRC/Platform/Streaming/StreamingDiagnosticsModel.swift": {
+      "before": "2b2d8e9655691d7a0d9abfc21eea9be2e8b2fbf98868dfa71fff72ae0441550b",
+      "after": "20f2405257a0f7ddd280e6f48c4bde037f2998b7648ba6cc8b3d5a88a96f011e",
+      "changed": true
+    },
+    "iosapp/XBXRC/Platform/Streaming/StreamingDisplayObservation.swift": {
+      "before": "1c06bbb88ca31a912b6292d5028dad10fbd8ad3b01d36044d5f40ef166a4760c",
+      "after": "1c06bbb88ca31a912b6292d5028dad10fbd8ad3b01d36044d5f40ef166a4760c",
+      "changed": false
+    },
+    "iosapp/XBXRC/Platform/Streaming/StreamingAudioLifecycleState.swift": {
+      "before": "cfe17f8d00696fff5dec909951b7968eff2120490d55c0a1ab1df4b1d07a7872",
+      "after": "cfe17f8d00696fff5dec909951b7968eff2120490d55c0a1ab1df4b1d07a7872",
+      "changed": false
+    },
+    "iosapp/XBXRC/Platform/Streaming/StreamingTouchLayoutController.swift": {
+      "before": "b12e123da95097953668155b4855de5a3eb36318e7f697b504aac3c759dacc64",
+      "after": "b12e123da95097953668155b4855de5a3eb36318e7f697b504aac3c759dacc64",
+      "changed": false
+    },
+    "iosapp/XBXRC/Platform/Streaming/StreamingTouchLayoutPickerPanel.swift": {
+      "before": "9b8491566af60810443ceda4de236aaa01534fd81fb874af08985dd007bfe59f",
+      "after": "9b8491566af60810443ceda4de236aaa01534fd81fb874af08985dd007bfe59f",
+      "changed": false
+    },
+    "iosapp/XBXRC/Platform/Streaming/StreamingFrameInterpolationTrace.swift": {
+      "before": "ec523381c6c273b21ee6d9d0080c4bac2284d9ce5ebee9af3448fac8e7542d40",
+      "after": "1c64e46187f84c74c1501d856f775630d9814cde91a2b1d67a2c033e67df8782",
+      "changed": true
+    },
+    "iosapp/XBXRC/Platform/Streaming/StreamingOpticalFlowFrameProcessor.swift": {
+      "before": "e84b3d718f18359b935ba8d9011f4fcb2969f0371749397a7393e9851dc29dfc",
+      "after": "ea6345f78f27f0c8517ba6da9d209e8a927d923dc280457cb2f8c7098a033002",
+      "changed": true
+    },
+    "iosapp/XBXRC/Platform/Streaming/LibWebRtcRuntime.swift": {
+      "before": "973087b982057d0773e2b006c2a4d362f4e71027a40fabcc990e5614ef0bc371",
+      "after": "973087b982057d0773e2b006c2a4d362f4e71027a40fabcc990e5614ef0bc371",
+      "changed": false
+    },
+    "iosapp/XBXRC/Platform/Streaming/StreamingDiagnosticsView.swift": {
+      "before": "5d19daf517ca6823e4fc9f899d7388252f904d10380965fabd62110c42baf048",
+      "after": "5d19daf517ca6823e4fc9f899d7388252f904d10380965fabd62110c42baf048",
+      "changed": false
+    },
+    "iosapp/XBXRC/Platform/Streaming/StreamingFrameFeedback.swift": {
+      "before": "d8412bc360fe9974e7044da4f553004899478285ac449b9db8382303e74caa76",
+      "after": "1ba00fe85dcc857a3230e2a9c2b1b0a4865050b226506cdf061448566531741d",
+      "changed": true
+    },
+    "iosapp/XBXRC/Platform/Streaming/ImportedFrameResources.swift": {
+      "before": "b85538f456745c503c306a46ed16dd32c8979f21c27c7399d696325e0033079e",
+      "after": "b85538f456745c503c306a46ed16dd32c8979f21c27c7399d696325e0033079e",
+      "changed": false
+    },
+    "iosapp/XBXRC/Platform/Streaming/StreamingControlsState.swift": {
+      "before": "f0761b78c9064ceca05bd53cc8628c9ac33e88b7411787c1348775fb17c930a0",
+      "after": "f0761b78c9064ceca05bd53cc8628c9ac33e88b7411787c1348775fb17c930a0",
+      "changed": false
+    },
+    "iosapp/XBXRC/Platform/Streaming/StreamingControllerInputDriver.swift": {
+      "before": "5645c607376e3b5a075beba4b22fa6ddbef04cb5396e6582cb21d994f5ef58b1",
+      "after": "5645c607376e3b5a075beba4b22fa6ddbef04cb5396e6582cb21d994f5ef58b1",
+      "changed": false
+    },
+    "iosapp/XBXRC/Platform/Streaming/StreamSessionActor.swift": {
+      "before": "e3ac2c064652bee5596a924632f1da90c53aabcc8d83b11eb5aef0debb95680f",
+      "after": "e3ac2c064652bee5596a924632f1da90c53aabcc8d83b11eb5aef0debb95680f",
+      "changed": false
+    },
+    "iosapp/XBXRC/Platform/Streaming/StreamingSurfaceLease.swift": {
+      "before": "d93caad07cce33b9757c06d36858528fc04aba6fb2c564961578662d7a0f75bc",
+      "after": "d0320acdb65f980cf49e9a3ae86741ea2e75bb8db9917d7cd7df8b5ab4d0be61",
+      "changed": true
+    },
+    "iosapp/XBXRC/Platform/Streaming/StreamingExecutionScope.swift": {
+      "before": "06d6ae8350c0bba1431f82801871eeb01628e2df3db1d2ff1f67e36b3f8cdb42",
+      "after": "06d6ae8350c0bba1431f82801871eeb01628e2df3db1d2ff1f67e36b3f8cdb42",
+      "changed": false
+    },
+    "iosapp/XBXRC/Shaders/Streaming.metal": {
+      "before": "835e8292d8de4afa716aadf25421fc322f024dc439f3ded12f3085efa56a0e8a",
+      "after": "835e8292d8de4afa716aadf25421fc322f024dc439f3ded12f3085efa56a0e8a",
+      "changed": false
+    },
+    "iosapp/XBXRC.xcodeproj/project.pbxproj": {
+      "before": "f589330de64bb946d924607bb685aa07cbf1e2f28dece14430d1cf4c66d9de0d",
+      "after": "7f9509146699b83457fb2480194348f55400d8b86eb706bba3d976dda8c9a523",
+      "changed": true
+    },
+    "iosapp/XBXRCTests/StreamingExecutionTests.swift": {
+      "before": "b65eb8edd8927382b87f6e3ed1196deba159de8e09a5d2c27463d1f70d0d8a82",
+      "after": "a9731899b12adfd495ee976cd67160fb9a53d032ea30003f3ae45ad24c8623ba",
+      "changed": true
+    },
+    "iosapp/XBXRC/Features/Settings/MobileSettingsModels.swift": {
+      "before": "f07a17140536b780264be5747f5cc32b572950d2066d507d6378278e1eb13c18",
+      "after": "273b981946193d07f078a593662cc87f8c6c6a0dc77f73ee5221890b4c222500",
+      "changed": true
+    },
+    "iosapp/XBXRC/Features/Settings/MobileSettingsControls.swift": {
+      "before": "357197cb544c6c1ee0ed7a5d7e8f1664d713ef7874b5ea14468146a4eca665d1",
+      "after": "c2129086f0a58e3e05852958e55387a11ad9c292904488adb40a2e5f31672a93",
+      "changed": true
+    },
+    "iosapp/XBXRC/Resources/Localizable.xcstrings": {
+      "before": "f3a1a29c74b58891bf281f1c08f0db05f9d0376a847f7c9976d6cf4588f27978",
+      "after": "5016e66f3971d50949d9e9d143e7b051abd17f52e6aaf1850e121e1752d23731",
+      "changed": true
+    }
+  }
+}

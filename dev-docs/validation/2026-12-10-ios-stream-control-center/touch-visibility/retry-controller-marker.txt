@@ -1,0 +1,29 @@
+Attributes: StaticText, 0x10a4152c0, {{409.8, 82.7}, {54.3, 14.3}}, identifier: 'stream-touch-visibility', label: 'controller'
+Element subtree:
+ →StaticText, 0x10a4152c0, {{409.8, 82.7}, {54.3, 14.3}}, identifier: 'stream-touch-visibility', label: 'controller'
+Path to element:
+ →Application, 0x10a402d00, pid: 91829, label: 'XBXRC'
+  ↳Window (Main), 0x10a414c80, {{0.0, 0.0}, {874.0, 402.0}}
+   ↳Other, 0x10a414dc0, {{0.0, 0.0}, {874.0, 402.0}}
+    ↳Other, 0x10a414f00, {{0.0, 0.0}, {874.0, 402.0}}
+     ↳Other, 0x10a415040, {{0.0, 0.0}, {874.0, 402.0}}
+      ↳Other, 0x10a415180, {{0.0, 0.0}, {874.0, 402.0}}
+       ↳StaticText, 0x10a4152c0, {{409.8, 82.7}, {54.3, 14.3}}, identifier: 'stream-touch-visibility', label: 'controller'
+Query chain:
+ →Find: Target Application 'com.xuasir.xbxrc.ios'
+  Output: {
+    Application, 0x10a402e40, pid: 91829, label: 'XBXRC'
+  }
+  ↪︎Find: Descendants matching type StaticText
+    Output: {
+      StaticText, 0x10a401b80, {{415.8, 50.0}, {42.3, 14.3}}, identifier: 'stream-touch-active-layout', label: 'generic'
+      StaticText, 0x10a401cc0, {{433.2, 66.3}, {7.7, 14.3}}, identifier: 'stream-touch-last-buttons', label: '0'
+      StaticText, 0x10a401a40, {{409.8, 82.7}, {54.3, 14.3}}, identifier: 'stream-touch-visibility', label: 'controller'
+      StaticText, 0x10a401e00, {{412.0, 99.0}, {50.0, 14.3}}, identifier: 'stream-touch-selected-id', label: 'standard'
+      StaticText, 0x10a401f40, {{433.2, 115.3}, {7.7, 14.3}}, identifier: 'stream-touch-downloaded-bundles', label: '0'
+      StaticText, 0x10a401900, {{88.0, nan}, {24.0, nan}}, label: '串流'
+    }
+    ↪︎Find: Elements matching predicate '"stream-touch-visibility" IN identifiers'
+      Output: {
+        StaticText, 0x10a4161c0, {{409.8, 82.7}, {54.3, 14.3}}, identifier: 'stream-touch-visibility', label: 'controller'
+      }

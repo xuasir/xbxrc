@@ -1,0 +1,29 @@
+{
+  "completed": true,
+  "relatedBuildTestExportProcessesFinished": true,
+  "processConfirmation": "All command sessions completed; exports completed synchronously; preview server stopped.",
+  "removedRoots": [
+    "/private/tmp/xbxrc-ios-control-center-20261210-r1",
+    "/private/tmp/xbxrc-ios-control-center-20261209-r1"
+  ],
+  "pathChecks": {
+    "/private/tmp/xbxrc-ios-control-center-20261210-r1": true,
+    "/private/tmp/xbxrc-ios-control-center-20261209-r1": true
+  },
+  "directoryAllocatedBytesBefore": {
+    "/private/tmp/xbxrc-ios-control-center-20261210-r1": 2105020416,
+    "/private/tmp/xbxrc-ios-control-center-20261209-r1": 20480
+  },
+  "directoryAllocatedMiBBefore": 2007.52,
+  "diskFreeBytesBefore": 31170560000,
+  "diskFreeBytesAfter": 32235520000,
+  "diskFreeDeltaBytes": 1064960000,
+  "retained": [
+    "thread-owned inline prototype",
+    "repository prototype and 7 final screenshots",
+    "test summaries and failure diagnostics",
+    "shared Xcode/Cargo/SwiftPM caches",
+    "other chat artifacts and media changes"
+  ],
+  "measurementNote": "APFS克隆副本与同机其他构建会影响目录占用和磁盘释放量之间的差值。"
+}

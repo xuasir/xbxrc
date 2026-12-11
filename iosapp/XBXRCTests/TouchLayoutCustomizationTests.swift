@@ -74,8 +74,49 @@ final class TouchLayoutCustomizationTests: XCTestCase {
         restored.mobile.saveTouchAppearance(.init(opacity: 0.3, scale: 1.1), for: draft.id)
         let final = AppSettingsStore(defaults: defaults)
         XCTAssertEqual(final.mobile.selectedTouchAppearance, .init(opacity: 0.3, scale: 1.1))
-        XCTAssertEqual(final.mobile.touchOpacity, 0.8)
-        XCTAssertEqual(final.mobile.touchScale, 0.9)
+        XCTAssertEqual(final.mobile.touchPreset(.standard).appearance, .init(opacity: 0.8, scale: 0.9))
+        XCTAssertEqual(final.mobile.touchPreset(.fusion).appearance, .init())
+    }
+
+    func testPresetSaveCopyAndRestoreKeepLayoutIdentities() throws {
+        var preferences = MobilePreferences()
+        preferences.touchOpacity = 0.45
+        var fusion = preferences.touchPreset(.fusion)
+        XCTAssertEqual(fusion.appearance.opacity, 0.45)
+        fusion.appearance = .init(opacity: 0.8, scale: 1.2)
+        fusion.setPosition(CGPoint(x: 0.2, y: 0.4), for: "left/inner/0", orientation: .landscape)
+        fusion.setPosition(CGPoint(x: 0.4, y: 0.5), for: "left/inner/0", orientation: .portrait)
+        XCTAssertTrue(preferences.saveTouchTemplate(fusion))
+        preferences = try JSONDecoder().decode(
+            MobilePreferences.self, from: JSONEncoder().encode(preferences)).normalized()
+        XCTAssertEqual(preferences.touchLayoutID, TouchLayoutBase.fusion.id)
+        XCTAssertEqual(preferences.selectedTouchLayout, fusion)
+        XCTAssertTrue(preferences.touchLayoutTemplates.isEmpty)
+        XCTAssertEqual(preferences.touchPreset(.standard).appearance.opacity, 0.45)
+
+        var copy = fusion
+        copy.name = "我的融合布局"
+        copy.appearance.scale = 1.3
+        XCTAssertTrue(preferences.saveTouchTemplate(copy, asNew: true))
+        let savedCopy = try XCTUnwrap(preferences.selectedTouchTemplate)
+        XCTAssertNotEqual(savedCopy.id, fusion.id)
+        XCTAssertEqual(savedCopy.name, copy.name)
+        XCTAssertEqual(savedCopy.appearance, copy.appearance)
+        XCTAssertEqual(savedCopy.portrait, fusion.portrait)
+        XCTAssertEqual(preferences.touchPreset(.fusion), fusion)
+
+        var history = TouchLayoutEditHistory(fusion)
+        history.restoreDefaults()
+        XCTAssertTrue(history.draft.portrait.isEmpty && history.draft.landscape.isEmpty)
+        XCTAssertEqual(history.draft.appearance, .init())
+        XCTAssertEqual(preferences.touchPreset(.fusion), fusion)
+        history.undo()
+        XCTAssertEqual(history.draft, fusion)
+        history.restoreDefaults()
+        XCTAssertTrue(preferences.saveTouchTemplate(history.draft))
+        XCTAssertEqual(preferences.selectedTouchLayout, history.draft)
+        XCTAssertEqual(preferences.selectedTouchLayout.selection, .preset(.fusion))
+        XCTAssertEqual(preferences.touchLayoutTemplates, [savedCopy])
     }
 
     func testUpdateCloneDeleteAndLimitPreserveSavedTemplate() {
@@ -101,6 +142,10 @@ final class TouchLayoutCustomizationTests: XCTestCase {
         XCTAssertEqual(preferences, full)
         XCTAssertTrue(preferences.saveTouchTemplate(draft))
         XCTAssertEqual(preferences.touchLayoutTemplates.count, 20)
+        let preset = preferences.touchPreset(.standard)
+        XCTAssertTrue(preferences.saveTouchTemplate(preset))
+        XCTAssertFalse(preferences.saveTouchTemplate(preset, asNew: true))
+        XCTAssertEqual(preferences.selectedTouchLayout, preset)
     }
 
     func testCorruptTemplateDoesNotDiscardOtherTemplatesOrOldSettings() throws {
@@ -392,27 +437,34 @@ extension TouchLayoutCustomizationTests {
         XCTAssertEqual(final.mobile.touchConfiguration(for: .portrait).base, .fusion)
         let selection = TouchLayoutSelection.preset(.fusion)
         XCTAssertEqual(TouchLayoutSelection.fromPersistentID(selection.persistentID), selection)
-        var object = try XCTUnwrap(JSONSerialization.jsonObject(with: JSONEncoder().encode(draft)) as? [String: Any])
+        var object = try XCTUnwrap(
+            JSONSerialization.jsonObject(with: JSONEncoder().encode(draft)) as? [String: Any])
         for base in [nil, "future-base"] as [String?] {
             object["base"] = base
-            let old = try JSONDecoder().decode(TouchLayoutTemplate.self,
+            let old = try JSONDecoder().decode(
+                TouchLayoutTemplate.self,
                 from: JSONSerialization.data(withJSONObject: object))
             XCTAssertEqual(old.base, .standard, "未知或缺失基底不能从当前选择推断")
         }
         XCTAssertEqual(TouchLayoutTemplate().base, .standard)
         XCTAssertEqual(try TouchLayoutCatalog.standard().id, "generic")
-        XCTAssertEqual(try TouchLayoutCatalog.builtIn().filter { $0.id == TouchLayoutBase.fusion.id }.count, 1)
+        XCTAssertEqual(
+            try TouchLayoutCatalog.builtIn().filter { $0.id == TouchLayoutBase.fusion.id }.count, 1)
     }
 
-    func testFusionGeometryKeepsSeventeenButtonsInsideSafeAreaWithoutOverlap() throws {
+    func testFusionGeometryKeepsFifteenButtonsInsideSafeAreaWithoutOverlap() throws {
         let layout = try TouchLayoutCatalog.preset(.fusion)
         XCTAssertTrue(layout.report.isRunnable)
-        let sizes = [CGSize(width: 568, height: 320), CGSize(width: 844, height: 390),
-                     CGSize(width: 932, height: 430), CGSize(width: 320, height: 284),
-                     CGSize(width: 390, height: 422), CGSize(width: 1194, height: 834),
-                     CGSize(width: 320, height: 236)]
+        let sizes = [
+            CGSize(width: 568, height: 320), CGSize(width: 844, height: 390),
+            CGSize(width: 932, height: 430), CGSize(width: 320, height: 284),
+            CGSize(width: 390, height: 422), CGSize(width: 1194, height: 834),
+            CGSize(width: 320, height: 236),
+        ]
         for size in sizes {
-            for insets in [TouchSurfaceInsets(), .init(left: 44, bottom: 21), .init(bottom: 21, right: 44)] {
+            for insets in [
+                TouchSurfaceInsets(), .init(left: 44, bottom: 21), .init(bottom: 21, right: 44),
+            ] {
                 for scale in [0.75, 1.0, 1.5] {
                     let input = TouchInputAccumulator()
                     input.load(layout)
@@ -420,23 +472,57 @@ extension TouchLayoutCustomizationTests {
                     input.setViewport(size: size, insets: insets)
                     let available = TouchLayoutGeometry.availableRect(size: size, insets: insets)
                     let buttons = input.sockets.filter { $0.control.kind == .button }
-                    XCTAssertEqual(buttons.count, 17)
+                    XCTAssertEqual(buttons.count, 15)
+                    func center(_ action: String) throws -> CGPoint {
+                        try XCTUnwrap(buttons.first { $0.control.action == .gamepad(action) }).center
+                    }
+                    let padWidth = try center("dPadRight").x - center("dPadLeft").x
+                    let faceWidth = try center("gamepadB").x - center("gamepadX").x
+                    XCTAssertEqual(padWidth, faceWidth, accuracy: 0.01)
+                    if size.width >= 568 {
+                        XCTAssertEqual(padWidth, try center("gamepadA").y - center("gamepadY").y, accuracy: 0.01)
+                        let left = try XCTUnwrap(buttons.first { $0.control.action == .gamepad("leftTrigger") })
+                        let right = try XCTUnwrap(buttons.first { $0.control.action == .gamepad("rightTrigger") })
+                        XCTAssertGreaterThan(left.hitFrame.minX - available.minX, 18)
+                        XCTAssertEqual(left.hitFrame.minX - available.minX,
+                                       available.maxX - right.hitFrame.maxX, accuracy: 0.01)
+                    }
+                    for (top, bottom, left, right) in [
+                        ("dPadUp", "dPadDown", "dPadLeft", "dPadRight"),
+                        ("gamepadY", "gamepadA", "gamepadX", "gamepadB"),
+                    ] {
+                        let t = try center(top), b = try center(bottom)
+                        let l = try center(left), r = try center(right)
+                        XCTAssertEqual(t.x, b.x, accuracy: 0.01)
+                        XCTAssertEqual(l.y, r.y, accuracy: 0.01)
+                        XCTAssertEqual(t.x, (l.x + r.x) / 2, accuracy: 0.01)
+                        XCTAssertEqual(l.y, (t.y + b.y) / 2, accuracy: 0.01)
+                        XCTAssertLessThan(t.y, b.y)
+                        XCTAssertLessThan(l.x, r.x)
+                    }
                     for button in buttons {
                         XCTAssertGreaterThanOrEqual(button.hitFrame.width, 44)
                         XCTAssertGreaterThanOrEqual(button.hitFrame.height, 44)
                         XCTAssertTrue(available.contains(button.hitFrame), "\(size) \(button.id)")
-                        let corner = CGPoint(x: button.hitFrame.minX + 1, y: button.hitFrame.minY + 1)
-                        XCTAssertEqual(TouchLayoutGeometry.hitTest(corner, sockets: input.sockets)?.id, button.id)
+                        let corner = CGPoint(
+                            x: button.hitFrame.minX + 1, y: button.hitFrame.minY + 1)
+                        XCTAssertEqual(
+                            TouchLayoutGeometry.hitTest(corner, sockets: input.sockets)?.id,
+                            button.id)
                     }
                     for (index, button) in buttons.enumerated() {
                         for other in buttons.dropFirst(index + 1) {
-                            XCTAssertTrue(button.hitFrame.intersection(other.hitFrame).isEmpty,
+                            XCTAssertTrue(
+                                button.hitFrame.intersection(other.hitFrame).isEmpty,
                                 "\(size) \(scale) \(button.id) / \(other.id)")
                         }
                     }
                     let system = buttons.filter { $0.id.hasPrefix("upper/right/") }
                     XCTAssertEqual(system.count, 3)
-                    XCTAssertTrue(system.allSatisfy { $0.center.x > available.midX && $0.center.y < available.midY })
+                    XCTAssertTrue(
+                        system.allSatisfy {
+                            $0.center.x > available.midX && $0.center.y < available.midY
+                        })
                     let regions = input.sockets.compactMap(\.inputRegion)
                     XCTAssertEqual(regions.count, 2)
                     XCTAssertFalse(regions[0].intersects(regions[1]))
@@ -447,24 +533,26 @@ extension TouchLayoutCustomizationTests {
         }
     }
 
-    func testFusionRegionHintEditsDoNotMoveInputPartitionAndDiscardDoesNotSave() throws {
+    func testLegacyFusionMarkerPositionsLeaveTouchZonesAndButtonEditingIntact() throws {
         let layout = try TouchLayoutCatalog.preset(.fusion)
         let size = CGSize(width: 844, height: 390)
         let raw = TouchLayoutGeometry.sockets(content: layout.content, size: size)
-        let original = TouchLayoutGeometry.configured(raw, size: size, insets: .init(),
+        let original = TouchLayoutGeometry.configured(
+            raw, size: size, insets: .init(),
             configuration: .init(base: .fusion))
-        let moved = TouchLayoutGeometry.configured(raw, size: size, insets: .init(),
-            configuration: .init(positions: ["left/inner/0": TouchPoint(CGPoint(x: 0.3, y: 0.4))], base: .fusion))
+        let moved = TouchLayoutGeometry.configured(
+            raw, size: size, insets: .init(),
+            configuration: .init(
+                positions: ["left/inner/0": TouchPoint(CGPoint(x: 0.3, y: 0.4))], base: .fusion))
         let left = try XCTUnwrap(original.first { $0.id == "left/inner/0" })
         let edited = try XCTUnwrap(moved.first { $0.id == left.id })
-        XCTAssertNotEqual(left.center, edited.center)
-        XCTAssertEqual(left.inputRegion, edited.inputRegion)
+        XCTAssertEqual(left, edited)
         var preferences = MobilePreferences()
         preferences.touchLayoutID = TouchLayoutBase.fusion.id
         let saved = preferences
         var history = TouchLayoutEditHistory(TouchLayoutTemplate(name: "融合副本", base: .fusion))
         history.beginChange()
-        history.draft.setPosition(CGPoint(x: 0.3, y: 0.4), for: left.id, orientation: .landscape)
+        history.draft.setPosition(CGPoint(x: 0.3, y: 0.4), for: "left/outer/3", orientation: .landscape)
         history.endChange()
         XCTAssertTrue(history.hasChanges)
         XCTAssertEqual(preferences, saved, "编辑草稿退出不暗存")

@@ -58,16 +58,24 @@ final class SavedOfficialTouchLayoutTests: XCTestCase {
   func testFusionUsesSharedSelectionAndCloudLifecycle() async throws {
     let (controller, _, library, _) = try await setup()
     var preferences = MobilePreferences()
-    preferences.touchLayoutID = TouchLayoutBase.fusion.id
+    var fusion = preferences.touchPreset(.fusion)
+    fusion.setPosition(CGPoint(x: 0.3, y: 0.4), for: "left/inner/0", orientation: .portrait)
+    fusion.appearance = .init(opacity: 0.5, scale: 1.3)
+    XCTAssertTrue(preferences.saveTouchTemplate(fusion))
     controller.beginSession(generation: 2, preferences: preferences, target: .home)
     XCTAssertEqual(controller.effectiveSelection(preferences: preferences), .preset(.fusion))
     XCTAssertTrue(controller.input.isFusion)
-    XCTAssertEqual(controller.configuration(preferences: preferences, orientation: .portrait).base, .fusion)
+    XCTAssertEqual(controller.configuration(preferences: preferences, orientation: .portrait),
+                   fusion.configuration(for: .portrait))
 
+    preferences.touchLayoutID = TouchLayoutBase.standard.id
     controller.beginSession(generation: 3, preferences: preferences, target: .cloud)
     controller.setCloudGame(CloudLibraryGame(gameSummary: PCPageFixtures.games[0]), generation: 3)
     let applied = await controller.select(.preset(.fusion), library: library, preferences: preferences)
     XCTAssertTrue(applied)
+    XCTAssertEqual(controller.configuration(preferences: preferences, orientation: .portrait),
+                   fusion.configuration(for: .portrait))
+    XCTAssertEqual(controller.opacity(preferences: preferences), fusion.appearance.opacity)
     XCTAssertTrue(controller.input.isFusion)
     await controller.apply(.init(
       kind: "patchstate", layoutId: nil, patchBase64: Data("[]".utf8).base64EncodedString()))

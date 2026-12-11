@@ -1,0 +1,6 @@
+Test Case '-[XBXRCUITests.TouchLayoutInteractionTests testControlCenterEntryStaysAvailableAndGameGesturesKeepGameplayOwnership]' started.
+Test Case '-[XBXRCUITests.TouchLayoutInteractionTests testControlCenterEntryStaysAvailableAndGameGesturesKeepGameplayOwnership]' passed (27.649 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 27.649 (27.652) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 27.649 (27.656) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 27.649 (27.658) seconds
+** TEST SUCCEEDED **

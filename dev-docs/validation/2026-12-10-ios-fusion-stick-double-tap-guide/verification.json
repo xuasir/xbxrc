@@ -1,0 +1,31 @@
+{
+  "status": "passed",
+  "inputSmokeTests": 11,
+  "inlineLearningSmokeTests": 3,
+  "designContractSmokeTests": 2,
+  "genericIOSBuildForTesting": {
+    "status": "succeeded",
+    "errors": 0,
+    "warnings": 0
+  },
+  "swiftFormatLint": "passed",
+  "streamingSessionBoundary": "passed",
+  "diffCheck": "passed",
+  "sourceContract": "source-contract.json",
+  "visualScope": "生产双区域说明的主机CALayer绘制核对，普通按键居中文本为最小适配；实际UIKit/Simulator交互待执行。",
+  "correction": "320pt窄画布初始文字碰撞已通过两行短文案及分区空位调整修正，定向几何检查通过。",
+  "cleanup": {
+    "status": "complete",
+    "removedRoot": "/private/tmp/xbxrc-ios-fusion-guide-d0n1dufq",
+    "pathAbsent": true,
+    "processesEnded": true,
+    "allocatedBytesRemoved": 1107062784,
+    "freeBytesBefore": 36659200000,
+    "freeBytesAfter": 37724160000,
+    "observedFreeBytesIncrease": 1064960000,
+    "durationSeconds": 0.65,
+    "retained": "仓库最终画布截图、测试/构建摘要、源码指纹和初始窄画布失败诊断。"
+  },
+  "bilingualRegionKeys": 10,
+  "finalLearningScope": "控制器设置的布局试按，仅左右触屏区域"
+}

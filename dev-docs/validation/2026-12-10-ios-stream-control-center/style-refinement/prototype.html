@@ -1,0 +1,310 @@
+<div id="xbx-stream-control-preview">
+  <div class="viz-dotted-background" aria-label="串流控制中心设计">
+    <section data-variant="紧凑控制中心" aria-label="紧凑控制中心">
+      <div class="xc-stage" aria-label="紧凑控制中心原型"></div>
+    </section>
+  </div>
+  <template id="xc-device-template">
+    <div class="xc-device" data-open="true">
+      <div class="xc-world" role="img" aria-label="复用触屏融合原型的山谷演示画面"></div>
+      <div class="xc-crosshair" aria-hidden="true"></div>
+      <div class="xc-notch" aria-hidden="true"></div>
+      <div class="xc-home" aria-hidden="true"></div>
+      <div class="xc-game-keys" aria-label="融合触屏游戏按键"></div>
+      <div class="xc-touch-orb" data-side="left" hidden></div>
+      <div class="xc-touch-orb" data-side="right" hidden></div>
+      <div class="xc-hud" hidden>1080p · 60 FPS · 18 ms</div>
+      <button type="button" class="xc-entry cursor-interaction" aria-label="打开串流控制中心" aria-expanded="true">
+        <span class="xc-entry-circle"><i data-lucide="panel-top" aria-hidden="true"></i></span><span>串流</span>
+      </button>
+      <div class="xc-dismiss" hidden aria-hidden="true"></div>
+      <div class="xc-center" role="dialog" aria-label="串流控制中心" aria-modal="true">
+        <div class="xc-command-layout"></div>
+      </div>
+      <div class="xc-function" role="dialog" aria-modal="true" hidden></div>
+      <div class="xc-toast" role="status" aria-live="polite" hidden></div>
+      <div class="xc-ended" hidden><i data-lucide="monitor-off" aria-hidden="true"></i><strong>串流已结束</strong><button type="button" class="xc-solid cursor-interaction" data-action="restart">重新预览</button></div>
+    </div>
+  </template>
+</div>
+<style>
+  #xbx-stream-control-preview { --xc-ink:#FFFFFF; --xc-secondary:#B9BEC6; --xc-brand:#007738; --xc-accent:#2BC24A; --xc-danger:#FF6B6B; --xc-success:#73D9B2; --xc-panel:#17191B; --xc-info:#52AAFF; --xc-warning:#FDB900; --xc-canvas:#07090B; --xc-filter-track:#16191D; --xc-filter-selection:#2B3038; --xc-icon:#D7DBE0; --xc-circle-alpha:.16; --xc-scene:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGNsYXNzPSJzY2VuZSIgdmlld0JveD0iMCAwIDEyMDAgNTYwIiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJ4TWlkWU1pZCBzbGljZSIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSLpnZ7nnJ/lrp7muLjmiI/nmoTnp5HlubvlsbHosLfnpLrmhI/nlLvpnaIiPjxkZWZzPjxsaW5lYXJHcmFkaWVudCBpZD0ic2t5IiB4Mj0iMCIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiMzNTQ5NTMiLz48c3RvcCBvZmZzZXQ9Ii41MyIgc3RvcC1jb2xvcj0iIzY0ODE4YSIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2IyYzRiYyIvPjwvbGluZWFyR3JhZGllbnQ+PGxpbmVhckdyYWRpZW50IGlkPSJncm91bmQiIHgyPSIuNSIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiMzZDU1NTQiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMxNDI1MmIiLz48L2xpbmVhckdyYWRpZW50PjxsaW5lYXJHcmFkaWVudCBpZD0id2F0ZXIiIHgyPSIxIiB5Mj0iLjgiPjxzdG9wIHN0b3AtY29sb3I9IiM3Mjk1OGQiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMyNjNjNDMiLz48L2xpbmVhckdyYWRpZW50PjxsaW5lYXJHcmFkaWVudCBpZD0idG93ZXIiIHgyPSIxIiB5Mj0iMCI+PHN0b3Agc3RvcC1jb2xvcj0iIzE5MmUzNSIvPjxzdG9wIG9mZnNldD0iLjQ2IiBzdG9wLWNvbG9yPSIjNTI2ODZhIi8+PHN0b3Agb2Zmc2V0PSIuNSIgc3RvcC1jb2xvcj0iIzc4OTM5OCIvPjxzdG9wIG9mZnNldD0iLjYiIHN0b3AtY29sb3I9IiMzNDRkNTciLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMyMzNjNDciLz48L2xpbmVhckdyYWRpZW50PjxyYWRpYWxHcmFkaWVudCBpZD0ibGlnaHQiPjxzdG9wIHN0b3AtY29sb3I9IiNkOWVlZTQiIHN0b3Atb3BhY2l0eT0iLjI0Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjYjRkNWM5IiBzdG9wLW9wYWNpdHk9IjAiLz48L3JhZGlhbEdyYWRpZW50PjxmaWx0ZXIgaWQ9InNvZnQiPjxmZUdhdXNzaWFuQmx1ciBzdGREZXZpYXRpb249IjgiLz48L2ZpbHRlcj48cGF0dGVybiBpZD0icmFpbiIgd2lkdGg9IjQ5IiBoZWlnaHQ9Ijc0IiBwYXR0ZXJuVW5pdHM9InVzZXJTcGFjZU9uVXNlIj48cGF0aCBkPSJNMjEgOHY1TTQzIDUzdjMiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIuNSIgb3BhY2l0eT0iLjEyIi8+PC9wYXR0ZXJuPjwvZGVmcz48cmVjdCB3aWR0aD0iMTIwMCIgaGVpZ2h0PSI1NjAiIGZpbGw9InVybCgjc2t5KSIvPjxlbGxpcHNlIGN4PSI2NDAiIGN5PSIyMDAiIHJ4PSIzMzAiIHJ5PSIyMTUiIGZpbGw9InVybCgjbGlnaHQpIi8+PHBhdGggZD0iTTAgMjIwUTE1MCAxNjUgMjk1IDE5MFQ1ODAgMTc3VDk2MCAxNjdUMTIwMCAxODIiIHN0cm9rZT0iI2FkYzRjNSIgc3Ryb2tlLXdpZHRoPSIyMCIgZmlsbD0ibm9uZSIgb3BhY2l0eT0iLjE1IiBmaWx0ZXI9InVybCgjc29mdCkiLz48ZWxsaXBzZSBjeD0iNzY3IiBjeT0iLTM4IiByeD0iMjYyIiByeT0iMjgwIiB0cmFuc2Zvcm09InJvdGF0ZSgtMjQgNzY3IC0zOCkiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2JkY2VjYSIgc3Ryb2tlLXdpZHRoPSIxMyIgb3BhY2l0eT0iLjIzIi8+PGVsbGlwc2UgY3g9Ijc2NyIgY3k9Ii0zOCIgcng9IjI0OCIgcnk9IjI2OSIgdHJhbnNmb3JtPSJyb3RhdGUoLTI0IDc2NyAtMzgpIiBmaWxsPSJub25lIiBzdHJva2U9IiNkYWUyY2UiIHN0cm9rZS13aWR0aD0iMiIgb3BhY2l0eT0iLjMiLz48cGF0aCBkPSJNMCAyNjcgMTAwIDIxMCAxNjIgMjM3IDI4MCAxNTAgMzY5IDI2MiA0NDIgMjE0IDUwMiAyOTEgNjQ4IDI0MyA3MzIgMjA1IDgzNCAyNzcgOTI1IDIxMiAxMDIwIDI0OSAxMTI4IDE4NyAxMjAwIDIzNFY1NjBIMFoiIGZpbGw9IiM2MzdiN2IiLz48cGF0aCBkPSJtMjAzIDIxNCA3Ny02NCA4OSAxMTItOTItNTQtMzIgMjR6TTcwMiAyMjlsMzAtMjQgMTAyIDcyLTc2LTMxLTIwIDl6TTEwNDUgMjMwbDgzLTQzIDcyIDQ3LTc1LTE2LTE1IDl6IiBmaWxsPSIjYjRjNWJjIiBvcGFjaXR5PSIuNjUiLz48cGF0aCBkPSJNMCAzMTUgMTAwIDI3OSAxODggMzAwIDI3MyAyNjIgMzU5IDMyMyA0MjMgMjk0IDUzMiAzNDQgNjc5IDMwMyA3ODIgMjY5IDkwMyAzMjQgMTAyNiAyODAgMTIwMCAyOTZWNTYwSDBaIiBmaWxsPSIjM2Q1YjVmIi8+PHBhdGggZD0iTTQ2NiA1NjAgNTIwIDQ1MyA2MDMgNDA2IDY3MSAzNTEgNzc1IDMzOCA4NjEgMzYwIDk4MCAzNzAgMTIwMCA0NDZWNTYwWiIgZmlsbD0idXJsKCN3YXRlcikiLz48cGF0aCBkPSJtNjkwIDM2NSAxMjAtMTAgMTAxIDE2LTExNSA2ek01NjAgNDQ5bDE2NC0xNyAxNjQgMTMtMjAzIDJ6TTUyNCA0ODBsMTI5LTEyIDI2MSAxOC0zMDAgM3oiIGZpbGw9IiNjOGQ3YzIiIG9wYWNpdHk9Ii4xMyIvPjxwYXRoIGQ9Ik0wIDM3NiAxMDkgMzE5IDIxNyAzMzUgMzQxIDI5NCA0NDMgMzc3IDU5NSAzOTIgNTAxIDQzNyA0NjMgNTYwSDBaIiBmaWxsPSJ1cmwoI2dyb3VuZCkiLz48cGF0aCBkPSJNMTIwMCAzNTggMTEwOSAzMDIgMTAzMiAzNTEgOTc5IDM3MiAxMDMwIDQwMyA5MzAgNDY1IDkxNCA1NjBIMTIwMFoiIGZpbGw9IiMyMTNhM2YiLz48cGF0aCBkPSJtOTAgMzYyIDEyNy0yNyAxMjQtNDEgMTAyIDgzLTEzOS0zNy00NiA0Mi01NS0xNnoiIGZpbGw9IiM2MTcwNmIiIG9wYWNpdHk9Ii40NSIvPjxwYXRoIGQ9Im0xMDIwIDM3NSA4OS03MyA5MSA1Ni04My0yNS00OCA3N3oiIGZpbGw9IiM2ODc3NzAiIG9wYWNpdHk9Ii40NiIvPjxnIGZpbGw9InVybCgjdG93ZXIpIj48cGF0aCBkPSJNNzAyIDMzMCA3MTUgMTM3IDczNiA5NyA3NTggMTMzIDc2OSAzMjlaIi8+PHBhdGggZD0iTTcyNSAzMjcgNzMxIDEzOSA3NDEgMTIxIDc0NyAxMzkgNzUxIDMzMFoiLz48cGF0aCBkPSJNNjM0IDM0NCA2NDMgMjE4IDY1NyAxOTMgNjcxIDIxOCA2NzkgMzQxWiIvPjwvZz48cGF0aCBkPSJNNzMxIDE1NHYxMTBNNjQ5IDIyOHY3NSIgc3Ryb2tlPSIjYjBlOGQzIiBzdHJva2Utd2lkdGg9IjIiIG9wYWNpdHk9Ii44Ii8+PHBhdGggZD0iTTczMSAxNTZ2MTE0IiBzdHJva2U9IiM2NmM1YzIiIHN0cm9rZS13aWR0aD0iMTAiIG9wYWNpdHk9Ii4xMyIvPjxnIGZpbGw9IiMxMzJkMzIiPjxwYXRoIGQ9Im02OCA0MDAgMTUtNzAgMTQgNzNoLTl2MjloLTh2LTI5ek0xMTIgMzg4bDEzLTcyIDE1IDczaC05djI2aC04di0yN3pNNDAyIDQxOWwxOC04MiAxNiA4MWgtMTJ2MzBoLTh2LTMwek00NTUgNDEwbDEzLTYyIDExIDYyaC04djI0aC03di0yNHpNOTk5IDM5NWwxMy02NSAxMyA2NWgtMTB2MjdoLTZ2LTI3ek0xMDcxIDQwNmwyMC0xMDMgMjEgMTAyaC0xNXYzNmgtMTF2LTM1eiIvPjwvZz48cGF0aCBkPSJNMCA0ODUgNzMgNDUwIDE1NSA0NzMgMTkzIDQzNyAyNjcgNDY5IDM1OSA0NTcgNDUxIDUxNCA0MDMgNTYwSDBaIiBmaWxsPSIjMTUyODJlIi8+PHBhdGggZD0ibTU4IDQ5OCAxMzUtNjEgNzQgMzItNzUgMTAtNDAgMzB6IiBmaWxsPSIjNjU3NDZkIiBvcGFjaXR5PSIuMzIiLz48cGF0aCBkPSJNMTIwMCA0NjkgMTEzMCA0NDMgMTA2NyA0ODEgMTAwMCA0NjIgOTM5IDUxNSA5MTQgNTYwaDI4NloiIGZpbGw9IiMxNzJiMzAiLz48cmVjdCB3aWR0aD0iMTIwMCIgaGVpZ2h0PSI1NjAiIGZpbGw9InVybCgjcmFpbikiLz48L3N2Zz4="); font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","PingFang SC",sans-serif; }
+  #xbx-stream-control-preview * { box-sizing:border-box; }
+  #xbx-stream-control-preview [hidden] { display:none !important; }
+  #xbx-stream-control-preview .xc-stage { padding:20px 14px 12px; min-height:460px; width:100%; max-width:920px; margin:0 auto; }
+  #xbx-stream-control-preview .xc-device { width:100%; height:398px; position:relative; overflow:hidden; isolation:isolate; border:6px solid var(--xc-filter-selection); border-radius:30px; background:var(--xc-canvas); color:var(--xc-ink); box-shadow:0 12px 30px color-mix(in srgb,var(--xc-canvas) 13.33%,transparent); touch-action:none; }
+  #xbx-stream-control-preview .xc-world { position:absolute; inset:0; background-image:var(--xc-scene); background-position:center; background-size:cover; }
+  #xbx-stream-control-preview .xc-device[data-bright="true"] .xc-world { filter:brightness(1.7) saturate(.7); }
+  #xbx-stream-control-preview .xc-crosshair { position:absolute; width:14px; height:14px; left:50%; top:50%; transform:translate(-50%,-50%); opacity:.45; pointer-events:none; }
+  #xbx-stream-control-preview .xc-crosshair:before,#xbx-stream-control-preview .xc-crosshair:after { content:""; position:absolute; background:var(--xc-ink); }
+  #xbx-stream-control-preview .xc-crosshair:before { width:14px; height:1px; top:6px; }
+  #xbx-stream-control-preview .xc-crosshair:after { width:1px; height:14px; left:6px; }
+  #xbx-stream-control-preview .xc-notch { position:absolute; left:8px; top:calc(50% - 35px); width:9px; height:70px; background:var(--xc-canvas); border-radius:10px; z-index:8; pointer-events:none; }
+  #xbx-stream-control-preview .xc-home { position:absolute; bottom:7px; left:calc(50% - 38px); width:76px; height:3px; border-radius:3px; background:color-mix(in srgb,var(--xc-ink) 43.92%,transparent); pointer-events:none; z-index:8; }
+  #xbx-stream-control-preview button { font-family:inherit; -webkit-tap-highlight-color:transparent; touch-action:manipulation; }
+  #xbx-stream-control-preview button:focus-visible { outline:3px solid var(--xc-ink); outline-offset:3px; }
+  #xbx-stream-control-preview .xc-entry { position:absolute; left:22px; top:12px; z-index:6; display:flex; align-items:center; gap:7px; padding:0; border:0; background:transparent; color:var(--xc-ink); font-size:12px; text-shadow:0 1px 3px var(--xc-canvas); min-height:44px; }
+  #xbx-stream-control-preview .xc-entry-circle { display:grid; place-items:center; width:44px; height:44px; border-radius:50%; border:0; color:var(--xc-icon); background:rgb(from var(--xc-canvas) r g b / var(--xc-circle-alpha)); }
+  #xbx-stream-control-preview .xc-entry svg { width:21px; height:21px; }
+  #xbx-stream-control-preview .xc-entry[aria-expanded="true"] { visibility:hidden; }
+  #xbx-stream-control-preview .xc-device[data-entry="top"] .xc-entry { left:50%; transform:translateX(-50%); }
+  #xbx-stream-control-preview .xc-center { position:absolute; inset:0; z-index:4; display:flex; align-items:center; justify-content:center; padding:24px; pointer-events:none; }
+  #xbx-stream-control-preview .xc-command-layout { display:flex; flex-direction:column; gap:14px; width:100%; max-width:434px; }
+  #xbx-stream-control-preview .xc-command-row { display:flex; justify-content:center; gap:6px; width:100%; }
+  #xbx-stream-control-preview .xc-action { flex:0 1 64px; width:64px; appearance:none; display:flex; flex-direction:column; align-items:center; gap:5px; min-width:0; padding:0; margin:0; border:0; background:transparent; color:var(--xc-ink); pointer-events:auto; }
+  #xbx-stream-control-preview .xc-circle { display:grid; place-items:center; width:48px; height:48px; flex:none; color:var(--xc-group-ink,var(--xc-icon)); border-radius:50%; border:0; background:rgb(from var(--xc-canvas) r g b / var(--xc-circle-alpha)); transition:transform .15s ease; }
+  #xbx-stream-control-preview .xc-circle svg { width:22px !important; height:22px !important; }
+  #xbx-stream-control-preview .xc-circle svg,#xbx-stream-control-preview .xc-entry-circle svg { opacity:.64; filter:drop-shadow(0 0 1px color-mix(in srgb,var(--xc-canvas) 30%,transparent)); transition:opacity .15s ease; }
+  #xbx-stream-control-preview .xc-action[data-group="touch"] { --xc-group-ink:var(--xc-accent); }
+  #xbx-stream-control-preview .xc-action[data-group="media"] { --xc-group-ink:var(--xc-info); }
+  #xbx-stream-control-preview .xc-action[data-group="diagnostics"] { --xc-group-ink:var(--xc-warning); }
+  #xbx-stream-control-preview .xc-action[data-group="session"] { --xc-group-ink:var(--xc-danger); }
+  #xbx-stream-control-preview .xc-action:hover .xc-circle svg,#xbx-stream-control-preview .xc-entry:hover .xc-entry-circle svg { opacity:.8; }
+  #xbx-stream-control-preview .xc-action:active .xc-circle { transform:scale(.93); }
+  #xbx-stream-control-preview .xc-label { min-height:28px; white-space:normal; font-size:12px; line-height:1.2; font-weight:500; text-shadow:0 1px 3px var(--xc-canvas),0 2px 7px color-mix(in srgb,var(--xc-canvas) 60.0%,transparent); }
+  #xbx-stream-control-preview .xc-value { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; }
+  #xbx-stream-control-preview .xc-action[aria-pressed="true"] .xc-circle svg { opacity:.8; }
+  #xbx-stream-control-preview .xc-device[data-high="true"] .xc-circle,#xbx-stream-control-preview .xc-device[data-high="true"] .xc-entry-circle { background:var(--xc-panel); }
+  #xbx-stream-control-preview .xc-device[data-high="true"] .xc-label { padding:2px 4px; background:var(--xc-panel); border-radius:3px; }
+  #xbx-stream-control-preview .xc-dismiss { position:absolute; inset:0; z-index:3; }
+  #xbx-stream-control-preview .xc-game-keys { position:absolute; inset:0; pointer-events:none; z-index:2; }
+  #xbx-stream-control-preview .xc-game-key { position:absolute; display:grid; place-items:center; min-width:44px; height:44px; margin:-22px 0 0 -22px; padding:0; border-radius:50%; border:1px solid color-mix(in srgb,var(--xc-ink) 27.06%,transparent); background:color-mix(in srgb,var(--xc-canvas) 7.84%,transparent); color:color-mix(in srgb,var(--xc-ink) 65.88%,transparent); font-size:13px; font-weight:500; pointer-events:auto; text-shadow:0 1px 2px var(--xc-canvas); }
+  #xbx-stream-control-preview .xc-game-key:active { background:color-mix(in srgb,var(--xc-brand) 70.2%,transparent); color:var(--xc-ink); border-color:var(--xc-success); }
+  #xbx-stream-control-preview .xc-game-key[data-key="A"] { width:50px; height:50px; margin:-25px 0 0 -25px; }
+  #xbx-stream-control-preview .xc-touch-orb { position:absolute; width:32px; height:32px; margin:-16px; border-radius:50%; border:1px solid color-mix(in srgb,var(--xc-ink) 53.33%,transparent); background:color-mix(in srgb,var(--xc-ink) 20.78%,transparent); pointer-events:none; z-index:2; }
+  #xbx-stream-control-preview .xc-hud { position:absolute; top:15px; right:22px; font-size:11px; padding:6px 10px; background:color-mix(in srgb,var(--xc-canvas) 39.61%,transparent); border-radius:4px; z-index:3; }
+  #xbx-stream-control-preview .xc-function { position:absolute; z-index:7; left:50%; top:50%; transform:translate(-50%,-50%); width:min(420px,calc(100% - 64px)); background:var(--xc-panel); border:1px solid color-mix(in srgb,var(--xc-ink) 14.9%,transparent); border-radius:16px; box-shadow:0 16px 40px color-mix(in srgb,var(--xc-canvas) 33.33%,transparent); padding:16px 20px; color:var(--xc-ink); }
+  #xbx-stream-control-preview .xc-function-header { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:13px; font-size:17px; font-weight:600; }
+  #xbx-stream-control-preview .xc-close { display:grid; place-items:center; width:44px; height:44px; padding:0; margin:-8px -9px -8px 0; border:0; border-radius:50%; background:transparent; color:var(--xc-icon); }
+  #xbx-stream-control-preview .xc-close svg { width:19px; height:19px; }
+  #xbx-stream-control-preview .xc-function-subtitle { font-size:12px; color:var(--xc-secondary); margin:0 0 12px; line-height:1.5; }
+  #xbx-stream-control-preview .xc-setting { display:flex; align-items:center; justify-content:space-between; min-height:44px; gap:12px; font-size:13px; border-top:1px solid color-mix(in srgb,var(--xc-ink) 6.27%,transparent); }
+  #xbx-stream-control-preview .xc-setting>span:last-child { color:var(--xc-secondary); font-variant-numeric:tabular-nums; }
+  #xbx-stream-control-preview .xc-setting select { max-width:55%; font-size:13px; color:var(--xc-ink); border:1px solid color-mix(in srgb,var(--xc-ink) 13.33%,transparent); border-radius:6px; background:var(--xc-filter-selection); padding:6px 9px; }
+  #xbx-stream-control-preview .xc-setting input[type="range"] { width:48%; accent-color:var(--xc-accent); }
+  #xbx-stream-control-preview .xc-setting input[type="checkbox"] { width:19px; height:19px; accent-color:var(--xc-brand); }
+  #xbx-stream-control-preview .xc-solid { appearance:none; display:inline-flex; align-items:center; justify-content:center; gap:7px; min-height:44px; padding:9px 14px; font-size:13px; border:1px solid color-mix(in srgb,var(--xc-ink) 12.16%,transparent); border-radius:8px; color:var(--xc-ink); background:var(--xc-filter-selection); }
+  #xbx-stream-control-preview .xc-solid.xc-primary { background:var(--xc-brand); border-color:var(--xc-brand); }
+  #xbx-stream-control-preview .xc-solid.xc-destructive { background:color-mix(in srgb,var(--xc-danger) 30%,var(--xc-panel)); border-color:color-mix(in srgb,var(--xc-danger) 27.06%,transparent); }
+  #xbx-stream-control-preview .xc-solid svg { width:16px; height:16px; }
+  #xbx-stream-control-preview .xc-choice { display:flex; align-items:center; justify-content:space-between; gap:8px; width:100%; min-height:52px; padding:10px 12px; border:1px solid color-mix(in srgb,var(--xc-ink) 9.8%,transparent); border-radius:8px; background:var(--xc-filter-track); color:var(--xc-ink); text-align:left; font-size:13px; margin-top:8px; }
+  #xbx-stream-control-preview .xc-choice[aria-pressed="true"] { border-color:color-mix(in srgb,var(--xc-success) 50.2%,transparent); background:color-mix(in srgb,var(--xc-brand) 20%,var(--xc-panel)); }
+  #xbx-stream-control-preview .xc-choice>span:last-child { font-size:11px; color:var(--xc-secondary); }
+  #xbx-stream-control-preview .xc-function-footer { display:flex; justify-content:flex-end; gap:9px; margin-top:15px; flex-wrap:wrap; }
+  #xbx-stream-control-preview .xc-text-input { width:100%; min-height:70px; resize:vertical; padding:12px; border:1px solid color-mix(in srgb,var(--xc-ink) 14.51%,transparent); border-radius:8px; background:var(--xc-canvas); color:var(--xc-ink); font:14px/1.5 inherit; }
+  #xbx-stream-control-preview .xc-layout-mini { position:relative; height:96px; background:var(--xc-scene) center/cover; border-radius:8px; overflow:hidden; margin-bottom:12px; }
+  #xbx-stream-control-preview .xc-mini-button { position:absolute; border-radius:50%; border:1px solid color-mix(in srgb,var(--xc-ink) 53.33%,transparent); background:color-mix(in srgb,var(--xc-canvas) 50.2%,transparent); display:grid; place-items:center; width:27px; height:27px; font-size:11px; }
+  #xbx-stream-control-preview .xc-toast { position:absolute; z-index:9; left:50%; bottom:14px; transform:translateX(-50%); max-width:calc(100% - 40px); padding:9px 14px; border-radius:20px; font-size:12px; text-align:center; background:color-mix(in srgb,var(--xc-panel) 90.98%,transparent); color:var(--xc-ink); box-shadow:0 3px 12px color-mix(in srgb,var(--xc-canvas) 20.0%,transparent); pointer-events:none; }
+  #xbx-stream-control-preview .xc-ended { position:absolute; inset:0; z-index:10; display:flex; flex-direction:column; justify-content:center; align-items:center; gap:18px; background:var(--xc-canvas); font-size:18px; }
+  #xbx-stream-control-preview .xc-ended>svg { width:32px; height:32px; color:var(--xc-secondary); }
+  @media (max-width:580px) {
+    #xbx-stream-control-preview .xc-stage { min-height:621px; padding:14px 4px 9px; }
+    #xbx-stream-control-preview .xc-device { height:584px; border-width:5px; border-radius:26px; }
+    #xbx-stream-control-preview .xc-center { top:50%; padding:6px 4px; }
+    #xbx-stream-control-preview .xc-command-layout { max-width:342px; gap:12px; }
+    #xbx-stream-control-preview .xc-circle { width:44px; height:44px; }
+    #xbx-stream-control-preview .xc-function { width:calc(100% - 30px); padding:16px; }
+    #xbx-stream-control-preview .xc-game-key { min-width:44px; height:44px; font-size:11px; }
+    #xbx-stream-control-preview .xc-notch { width:70px; height:9px; left:calc(50% - 35px); top:8px; }
+    #xbx-stream-control-preview .xc-entry { left:14px; top:21px; }
+    #xbx-stream-control-preview .xc-hud { top:72px; right:14px; }
+  }
+  @media (prefers-reduced-motion:reduce) { #xbx-stream-control-preview .xc-circle,#xbx-stream-control-preview .xc-circle svg,#xbx-stream-control-preview .xc-entry-circle svg { transition:none; } }
+  @media (prefers-reduced-transparency:reduce) { #xbx-stream-control-preview .xc-circle,#xbx-stream-control-preview .xc-entry-circle { background:var(--xc-panel); } #xbx-stream-control-preview .xc-label { background:var(--xc-panel); border-radius:3px; padding:2px 4px; } }</style>
+<script>
+(() => {
+  const root = document.getElementById('xbx-stream-control-preview');
+  const template = document.getElementById('xc-device-template');
+  const controllers = [];
+  const styleVersion = 'borderless-soft-icons-v1';
+  const configuration = { coverage:16, highVisibility:false, brightScene:false, target:'home', entry:'left' };
+  const actions = [
+    { id:'layout', label:'触屏布局', icon:'gamepad-2', group:'touch' },
+    { id:'edit', label:'调整布局', icon:'hand', group:'touch' },
+    { id:'picture', label:'画面设置', icon:'sliders-horizontal', group:'media' },
+    { id:'ratio', label:'画面比例', icon:'expand', group:'media' },
+    { id:'audio', label:'声音', icon:'volume-2', group:'media' },
+    { id:'mic', label:'麦克风', icon:'mic-off', group:'media' },
+    { id:'text', label:'发送文字', icon:'keyboard', group:'touch', home:true },
+    { id:'metrics', label:'运行指标', icon:'chart-no-axes-column', group:'diagnostics' },
+    { id:'diagnostics', label:'诊断详情', icon:'activity', group:'diagnostics' },
+    { id:'record', label:'诊断录制', icon:'circle-dot', group:'diagnostics' },
+    { id:'export', label:'导出日志', icon:'share-2', group:'diagnostics' }
+  ];
+  const icon = name => '<i data-lucide="' + name + '" aria-hidden="true"></i>';
+  const button = (action, state) => {
+    const values = { layout:state.layout, ratio:state.fill?'填充':'适应', audio:state.muted?'已静音':'已开启', mic:state.mic?'已开启':'已关闭', metrics:state.metrics?'已显示':'已隐藏', record:state.recording?'录制中':'未开始' };
+    const icons = { audio:state.muted?'volume-x':'volume-2', mic:state.mic?'mic':'mic-off', ratio:state.fill?'minimize':'expand', record:state.recording?'square':'circle-dot' };
+    const toggles = { audio:state.muted, mic:state.mic, metrics:state.metrics, record:state.recording };
+    return '<button type="button" class="xc-action cursor-interaction" data-group="' + (action.group || (action.danger?'session':'neutral')) + '" data-action="' + action.id + '"' + (action.id in toggles?' aria-pressed="' + toggles[action.id] + '"':'') + '><span class="xc-circle">' + icon(icons[action.id] || action.icon) + '</span><span class="xc-label">' + action.label + '</span>' + (action.session?'':'<span class="xc-value">' + (values[action.id] || '') + '</span>') + '</button>';
+  };
+  function drawIcons() { if (globalThis.lucide) globalThis.lucide.createIcons(); }
+  function persist() {
+    const api = window.openai;
+    if (api && typeof api.setWidgetState === 'function') api.setWidgetState({ modelContent:{ design:'iOS 串流控制中心', arrangement:'三排倒梯形', allActionsDirect:true, styleVersion, ...configuration }, privateContent:{ styleVersion, configuration } }).catch(() => {});
+  }
+  function applyConfiguration() {
+    root.style.setProperty('--xc-circle-alpha', String(configuration.coverage / 100));
+    for (const controller of controllers) controller.render();
+  }
+  root.querySelectorAll('.xc-stage').forEach(stage => {
+    stage.append(template.content.cloneNode(true));
+    const device = stage.querySelector('.xc-device');
+    const center = stage.querySelector('.xc-center');
+    const commands = stage.querySelector('.xc-command-layout');
+    const panel = stage.querySelector('.xc-function');
+    const entry = stage.querySelector('.xc-entry');
+    const backdrop = stage.querySelector('.xc-dismiss');
+    const toast = stage.querySelector('.xc-toast');
+    const keys = stage.querySelector('.xc-game-keys');
+    const state = { open:true, page:null, muted:false, mic:false, metrics:false, recording:false, fill:false, layout:'触屏融合', ended:false, draftSize:56, savedSize:56 };
+    let toastTimer;
+    const touches = new Map();
+    const blocking = new Set();
+    let keyboardReturn = null;
+    const gameKeys = [ ['LB',15,32],['LT',10,45],['RB',85,32],['RT',90,45],['L3',25,81],['R3',67,81],['↑',34,68],['←',28,78],['→',40,78],['↓',34,88],['A',88,78],['B',92,63],['X',81,87],['Y',74,90],['View',77,11],['Menu',85,11],['Xbox',93,11] ];
+    keys.innerHTML = gameKeys.map(([key,x,y])=>'<button type="button" class="xc-game-key cursor-interaction" data-key="' + key + '" style="left:' + x + '%;top:' + y + '%" aria-label="游戏按键 ' + key + '">' + key + '</button>').join('');
+    function render() {
+      const previousFocus = device.querySelector('button:focus');
+      const focusAction = previousFocus ? previousFocus.dataset.action : null;
+      device.dataset.open = String(state.open);
+      device.dataset.high = String(configuration.highVisibility);
+      device.dataset.bright = String(configuration.brightScene);
+      device.dataset.entry = configuration.entry;
+      device.dataset.target = configuration.target;
+      entry.setAttribute('aria-expanded', String(state.open));
+      entry.setAttribute('aria-label', state.open?'串流控制中心已打开':'打开串流控制中心');
+      entry.disabled = state.open || state.ended;
+      center.hidden = !state.open || !!state.page || state.ended;
+      keys.hidden = state.open || state.ended;
+      keys.inert = state.open || state.ended;
+      stage.querySelector('.xc-hud').hidden = !state.metrics || !!state.page || state.ended;
+      backdrop.hidden = !state.open || state.ended;
+      panel.hidden = !state.page || state.ended;
+      stage.querySelector('.xc-ended').hidden = !state.ended;
+      const available = actions.filter(a=>!a.home || configuration.target==='home');
+      const find = id => available.find(a => a.id===id);
+      const rows = [
+        ['layout','edit','picture','ratio','audio','mic'].map(find),
+        ['text','metrics','diagnostics','record','export'].map(find).filter(Boolean),
+        [{id:'exit',label:'结束串流',icon:'log-out',danger:true,session:true},
+         ...(configuration.target==='home'?[{id:'power',label:'关闭主机',icon:'power',danger:true,session:true}]:[]),
+         {id:'resume',label:'回到游戏',icon:'x',session:true}]
+      ];
+      commands.innerHTML = rows.map(row=>'<div class="xc-command-row">'+row.map(a=>button(a,state)).join('')+'</div>').join('');
+      if (focusAction && !state.page) device.querySelector('[data-action="' + focusAction + '"]')?.focus({preventScroll:true});
+      drawIcons();
+    }
+    function showToast(message) {
+      clearTimeout(toastTimer); toast.textContent = message; toast.hidden = false;
+      toastTimer = setTimeout(()=>{ toast.hidden=true; },1800);
+    }
+    function clearTouchInput() {
+      for (const id of touches.keys()) blocking.add(id);
+      touches.clear(); stage.querySelectorAll('.xc-touch-orb').forEach(orb=>{orb.hidden=true;});
+    }
+    function openCenter() { clearTouchInput(); state.open=true; state.page=null; render(); }
+    function resume() { clearTouchInput(); state.open=false; state.page=null; render(); if (keyboardReturn) { entry.focus({preventScroll:true}); keyboardReturn=null; } }
+    function presentPage(page,title,contents) {
+      state.page=page;
+      panel.setAttribute('aria-label',title);
+      panel.innerHTML='<div class="xc-function-header"><span>' + title + '</span><button type="button" class="xc-close cursor-interaction" data-action="back" aria-label="关闭功能页并返回控制中心">' + icon('x') + '</button></div>' + contents;
+      render();
+      if (keyboardReturn) panel.querySelector('button')?.focus({preventScroll:true});
+    }
+    function back() {
+      state.page=null; render();
+      if (keyboardReturn) device.querySelector('[data-action="' + keyboardReturn + '"]')?.focus({preventScroll:true});
+    }
+    function invoke(action) {
+      if (action==='resume') return resume();
+      if (action==='back') return back();
+      if (action==='audio') { state.muted=!state.muted; render(); showToast(state.muted?'已静音':'声音已恢复'); }
+      if (action==='mic') { state.mic=!state.mic; render(); showToast(state.mic?'麦克风已开启':'麦克风已关闭'); }
+      if (action==='ratio') { state.fill=!state.fill; render(); showToast(state.fill?'画面已切换为填充':'画面已切换为适应'); }
+      if (action==='metrics') { state.metrics=!state.metrics; render(); showToast(state.metrics?'运行指标已显示':'运行指标已隐藏'); }
+      if (action==='record') { state.recording=!state.recording; render(); showToast(state.recording?'诊断录制已开始':'诊断录制已停止，日志已准备'); }
+      if (action==='layout') presentPage('layout','触屏布局','<p class="xc-function-subtitle">当前布局 · ' + state.layout + '</p>' + ['触屏融合','标准手柄','当前游戏布局'].map(name=>'<button type="button" class="xc-choice cursor-interaction" data-layout="' + name + '" aria-pressed="' + (state.layout===name) + '"><span>' + name + '</span><span>' + (state.layout===name?'当前使用':'切换') + '</span></button>').join(''));
+      if (action==='edit') {
+        state.draftSize=state.savedSize;
+        presentPage('edit','调整布局','<div class="xc-layout-mini" aria-label="布局调整预览"><span class="xc-mini-button" style="left:12%;top:30%">LB</span><span class="xc-mini-button" style="left:81%;top:56%">A</span><span class="xc-mini-button" style="left:70%;top:67%">X</span></div><label class="xc-setting"><span>按钮大小 <output class="xc-size-value">' + state.draftSize + '</output></span><input type="range" min="44" max="72" value="' + state.draftSize + '" aria-label="按钮大小" data-draft-size></label><div class="xc-function-footer"><button type="button" class="xc-solid cursor-interaction" data-action="back">返回控制中心</button><button type="button" class="xc-solid xc-primary cursor-interaction" data-action="save-layout">保存布局</button></div>');
+      }
+      if (action==='save-layout') { state.savedSize=state.draftSize; back(); showToast('布局已保存'); }
+      if (action==='picture') presentPage('picture','画面设置','<label class="xc-setting"><span>锐化</span><select aria-label="锐化"><option>柔和</option><option selected>清晰</option><option>关闭</option></select></label><label class="xc-setting"><span>超分辨率</span><input type="checkbox" aria-label="超分辨率"></label><label class="xc-setting"><span>对比度</span><input type="range" min="0" max="200" value="100" aria-label="对比度"></label><label class="xc-setting"><span>饱和度</span><input type="range" min="0" max="200" value="100" aria-label="饱和度"></label><div class="xc-function-footer"><button type="button" class="xc-solid xc-primary cursor-interaction" data-action="apply-picture">完成</button></div>');
+      if (action==='apply-picture') { back(); showToast('画面参数已应用到预览'); }
+      if (action==='diagnostics') presentPage('diagnostics','诊断详情','<p class="xc-function-subtitle">示例采样 · 连接良好</p><div class="xc-setting"><span>网络 · RTT / 丢包</span><span>18 ms / 0%</span></div><div class="xc-setting"><span>恢复链</span><span>稳定</span></div><div class="xc-setting"><span>媒体 / 稳态供给</span><span>60 / 60 FPS</span></div><div class="xc-setting"><span>上屏长尾 · P95</span><span>4.2 ms</span></div><div class="xc-setting"><span>帧供给增量</span><span>+60</span></div>');
+      if (action==='text') presentPage('text','发送文字','<p class="xc-function-subtitle">发送到当前主机游戏</p><textarea class="xc-text-input" aria-label="要发送的文字" placeholder="粘贴或输入文字"></textarea><div class="xc-function-footer"><button type="button" class="xc-solid xc-primary cursor-interaction" data-action="send-text">发送</button></div>');
+      if (action==='send-text') {
+        if (!panel.querySelector('textarea').value.trim()) return showToast('请输入要发送的文字');
+        back(); showToast('文字发送完成 · 预览');
+      }
+      if (action==='export') presentPage('export','导出运行日志','<p class="xc-function-subtitle">当前串流会话</p><div class="xc-setting"><span>运行日志</span><span>JSONL</span></div><div class="xc-setting"><span>诊断录制</span><span>' + (state.recording?'录制中':'已就绪') + '</span></div><div class="xc-function-footer"><button type="button" class="xc-solid xc-primary cursor-interaction" data-action="share">' + icon('share-2') + '系统分享</button></div>');
+      if (action==='share') { back(); showToast('系统分享入口 · 预览'); }
+      if (action==='exit' || action==='power') presentPage(action,action==='exit'?'结束当前串流？':'关闭主机并结束串流？','<p class="xc-function-subtitle">' + (action==='exit'?'主机与游戏继续运行。':'主机将关机，当前串流随之结束。') + '</p><div class="xc-function-footer"><button type="button" class="xc-solid cursor-interaction" data-action="back">继续游玩</button><button type="button" class="xc-solid xc-destructive cursor-interaction" data-action="confirm-end">' + (action==='exit'?'结束串流':'关闭主机') + '</button></div>');
+      if (action==='confirm-end') { state.ended=true; state.page=null; clearTouchInput(); render(); }
+      if (action==='restart') { state.ended=false; state.open=true; state.page=null; render(); }
+    }
+    entry.addEventListener('click',()=>{ keyboardReturn=document.activeElement===entry?'resume':null; openCenter(); if (keyboardReturn) device.querySelector('[data-action="resume"]')?.focus({preventScroll:true}); });
+    backdrop.addEventListener('click',()=>{ if (state.page) back(); else resume(); });
+    device.addEventListener('click',event=>{
+      const target=event.target.closest('button');
+      if (!target) return;
+      if (target.dataset.action) {
+        if (event.detail===0) keyboardReturn=target.dataset.action;
+        invoke(target.dataset.action);
+      }
+      if (target.dataset.layout) { state.layout=target.dataset.layout; resume(); showToast('已切换为' + state.layout); }
+    });
+    device.addEventListener('input',event=>{
+      if (event.target.matches('[data-draft-size]')) { state.draftSize=Number(event.target.value); panel.querySelector('.xc-size-value').textContent=String(state.draftSize); }
+    });
+    device.addEventListener('keydown',event=>{
+      if (event.key==='Escape') { event.preventDefault(); if (state.page) back(); else if (state.open) resume(); }
+      if (event.key==='Tab' && state.open) {
+        const region=state.page?panel:center;
+        const focusables=[...region.querySelectorAll('button,input,textarea,select')].filter(el=>!el.disabled);
+        if (!focusables.length) return;
+        const first=focusables[0], last=focusables[focusables.length-1];
+        if (event.shiftKey && document.activeElement===first) { event.preventDefault(); last.focus(); }
+        else if (!event.shiftKey && document.activeElement===last) { event.preventDefault(); first.focus(); }
+      }
+    });
+    device.addEventListener('pointerdown',event=>{
+      if (state.open || state.ended || event.target.closest('button')) return;
+      const rect=device.getBoundingClientRect();
+      const side=event.clientX-rect.left<rect.width/2?'left':'right';
+      if ([...touches.values()].includes(side)) return;
+      touches.set(event.pointerId,side); device.setPointerCapture(event.pointerId);
+      positionOrb(event,side);
+    });
+    function positionOrb(event,side) {
+      const rect=device.getBoundingClientRect(); const orb=stage.querySelector('.xc-touch-orb[data-side="' + side + '"]');
+      orb.style.left=(event.clientX-rect.left)+'px'; orb.style.top=(event.clientY-rect.top)+'px'; orb.hidden=false;
+    }
+    device.addEventListener('pointermove',event=>{ const side=touches.get(event.pointerId); if (side && !blocking.has(event.pointerId) && !state.open) positionOrb(event,side); });
+    const endTouch=event=>{ const side=touches.get(event.pointerId); if (side) stage.querySelector('.xc-touch-orb[data-side="' + side + '"]').hidden=true; touches.delete(event.pointerId); blocking.delete(event.pointerId); };
+    device.addEventListener('pointerup',endTouch); device.addEventListener('pointercancel',endTouch);
+    controllers.push({render,state,device}); render();
+  });
+  function restore(saved) {
+    const value=saved?.privateContent?.configuration;
+    if (!value) return;
+    if (saved.privateContent.styleVersion===styleVersion && Number.isFinite(value.coverage)) configuration.coverage=Math.max(12,Math.min(40,value.coverage));
+    if (typeof value.highVisibility==='boolean') configuration.highVisibility=value.highVisibility;
+    if (typeof value.brightScene==='boolean') configuration.brightScene=value.brightScene;
+    if (['home','cloud'].includes(value.target)) configuration.target=value.target;
+    if (['left','top'].includes(value.entry)) configuration.entry=value.entry;
+    applyConfiguration();
+  }
+  restore(window.openai?.widgetState);
+  window.addEventListener('openai:set_globals',event=>restore(event.detail?.globals?.widgetState));
+  if (globalThis.Tweak) {
+    const tweak=new Tweak({container:root,onChange:()=>{applyConfiguration();persist();}});
+    tweak.addSlider(configuration,'coverage',{label:'圆形底色覆盖率',min:12,max:40,step:2,unit:'%',reference:'--xc-circle-alpha'});
+    tweak.addToggle(configuration,'highVisibility',{label:'高可见模式'});
+    tweak.addToggle(configuration,'brightScene',{label:'明亮游戏画面'});
+    tweak.addSelect(configuration,'target',{label:'串流方式',options:[{label:'主机串流',value:'home'},{label:'云游戏',value:'cloud'}]});
+    tweak.addSelect(configuration,'entry',{label:'独立入口位置',options:[{label:'左上安全区',value:'left'},{label:'顶部中央',value:'top'}]});
+  }
+})();
+</script>

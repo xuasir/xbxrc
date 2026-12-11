@@ -1,0 +1,45 @@
+{
+  "head": "cb77e4e6f31ad2669446905101900090dfef0ea2",
+  "files": [
+    {
+      "path": "iosapp/XBXRC/Platform/Streaming/StreamingRenderWorker.swift",
+      "sha256": "9e07efd96595f95ebf0ff59778c323560bca87276193005d68ad471dea5b363c"
+    },
+    {
+      "path": "iosapp/XBXRC/Platform/Streaming/StreamingFrameInterpolator.swift",
+      "sha256": "a5ea486ada3b77e6c05b910258ebbac6bde749ade8c3a306133a6ad9b3f3fea3"
+    },
+    {
+      "path": "iosapp/XBXRC/Platform/Streaming/StreamingFrameInterpolationTrace.swift",
+      "sha256": "7a39f29682140f08d4fa75beec73f0a8264a89b223b2b81c643278bef58971c1"
+    },
+    {
+      "path": "iosapp/XBXRC/Platform/Streaming/StreamingMetalRenderer.swift",
+      "sha256": "8ca36944686c93f952234a7fa3196536db03c0bc881e66db7b623a23a2b482e7"
+    },
+    {
+      "path": "iosapp/XBXRC/Platform/Streaming/StreamingMetalVideoSurfaceView.swift",
+      "sha256": "f13be017c804a9506b58fc8c824e3c6d9788671797b9f94b395e3103e15c33e1"
+    },
+    {
+      "path": "iosapp/XBXRC/Platform/Streaming/StreamingDisplayObservation.swift",
+      "sha256": "1c06bbb88ca31a912b6292d5028dad10fbd8ad3b01d36044d5f40ef166a4760c"
+    },
+    {
+      "path": "iosapp/XBXRC/Platform/Streaming/StreamingSurfaceLease.swift",
+      "sha256": "d93caad07cce33b9757c06d36858528fc04aba6fb2c564961578662d7a0f75bc"
+    },
+    {
+      "path": "iosapp/XBXRC/Platform/Streaming/StreamingOpticalFlowFrameProcessor.swift",
+      "sha256": "e84b3d718f18359b935ba8d9011f4fcb2969f0371749397a7393e9851dc29dfc"
+    },
+    {
+      "path": "iosapp/XBXRCTests/StreamingExecutionTests.swift",
+      "sha256": "8453c7b360aa6e2558eda9cf222ec617192fd28b52725b2d706d7b6727fa9ae1"
+    },
+    {
+      "path": "crates/xbox-streaming/src/session/recovery/display.rs",
+      "sha256": "f907fb7e2690d0f63b1ced96be801ae9d47b65b33e36b628804b74baa1578bff"
+    }
+  ]
+}

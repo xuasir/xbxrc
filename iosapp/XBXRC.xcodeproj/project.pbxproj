@@ -7,12 +7,12 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		C01FDC5EB3014CAD936B7201 /* StreamingVideoPipeline.swift in Sources */ = {isa = PBXBuildFile; fileRef = C01FDC5EB3014CAD936B7202 /* StreamingVideoPipeline.swift */; };
 		A76100000000000000000002 /* TouchIconAtlas.swift in Sources */ = {isa = PBXBuildFile; fileRef = B76100000000000000000002 /* TouchIconAtlas.swift */; };
 		A76100000000000000000001 /* TouchLayoutIR.swift in Sources */ = {isa = PBXBuildFile; fileRef = B76100000000000000000001 /* TouchLayoutIR.swift */; };
 		7BCB61DD3957851D0AA92F2E /* TouchLayoutCompletenessTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BA69661C973A601BB6AFF548 /* TouchLayoutCompletenessTests.swift */; };
 		777B2DEA33245FE1928EEBC9 /* TouchIconCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = C70D927A3667B153862FEEBD /* TouchIconCatalog.swift */; };
 		9A9995BFBA8353ED91CA824E /* TouchLayoutStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7BA972FF6B3206F870608D6 /* TouchLayoutStyle.swift */; };
-		BD22CB3F27179469657B7389 /* StreamingTouchQuickSwitch.swift in Sources */ = {isa = PBXBuildFile; fileRef = 744C4C46055797FCDB4141F9 /* StreamingTouchQuickSwitch.swift */; };
 		5A5C6E0C8476873C1321E2AD /* SavedOfficialTouchLayoutInteractionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B06453188B83D2EA61C297C5 /* SavedOfficialTouchLayoutInteractionTests.swift */; };
 		4F72AEAFFB3F6C9C6E1C2AB3 /* SavedOfficialTouchLayoutTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74FEA147655012329203D7B1 /* SavedOfficialTouchLayoutTests.swift */; };
 		3C6A3527ED0374F0E67DD7A8 /* OfficialTouchLayoutsUITestFixtures.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6177AFFD365AB4F4AD4A2F52 /* OfficialTouchLayoutsUITestFixtures.swift */; };
@@ -58,8 +58,9 @@
 		A00000000000000000000042 /* StreamingAudioLifecycleCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = B00000000000000000000042 /* StreamingAudioLifecycleCoordinator.swift */; };
 		A00000000000000000000043 /* StreamingAudioLifecycleStateTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B00000000000000000000043 /* StreamingAudioLifecycleStateTests.swift */; };
 		A00000000000000000000044 /* StreamingControlsState.swift in Sources */ = {isa = PBXBuildFile; fileRef = B00000000000000000000044 /* StreamingControlsState.swift */; };
-		A00000000000000000000045 /* StreamingControlsGestureRecognizer.swift in Sources */ = {isa = PBXBuildFile; fileRef = B00000000000000000000045 /* StreamingControlsGestureRecognizer.swift */; };
+		A00000000000000000000045 /* StreamingControlsRevealSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = B00000000000000000000045 /* StreamingControlsRevealSource.swift */; };
 		A00000000000000000000046 /* StreamingControlsOverlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = B00000000000000000000046 /* StreamingControlsOverlay.swift */; };
+		A2583FE7BDC94C568B1B63B8 /* StreamingOverlayPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4ABEB8483BD24E239022507C /* StreamingOverlayPage.swift */; };
 		A00000000000000000000047 /* StreamingControlsStateTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B00000000000000000000047 /* StreamingControlsStateTests.swift */; };
 		A00000000000000000000007 /* GameSummary.swift in Sources */ = {isa = PBXBuildFile; fileRef = B00000000000000000000007 /* GameSummary.swift */; };
 		A00000000000000000000008 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = B00000000000000000000008 /* Assets.xcassets */; };
@@ -148,6 +149,7 @@
 		956C5DC3924439A88324303C /* AlbumFileDownload.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C9804D329156E2C4D7B763C /* AlbumFileDownload.swift */; };
 		B8B9EADDFA7FA352DDD32E7B /* HTTPBehaviorParityTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE5280609A6A0DA562E13653 /* HTTPBehaviorParityTests.swift */; };
 		AF87882737650156B56F3448 /* StreamingMediaTiming.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF87882737650156B56F3448 /* StreamingMediaTiming.swift */; };
+		A8BDB4C93EC52970EED432A1 /* StreamingAudioPlayoutStatistics.swift in Sources */ = {isa = PBXBuildFile; fileRef = B8BDB4C93EC52970EED432A1 /* StreamingAudioPlayoutStatistics.swift */; };
 		A46279BE2731A6F4E86D466D /* StreamingVideoColor.swift in Sources */ = {isa = PBXBuildFile; fileRef = B46279BE2731A6F4E86D466D /* StreamingVideoColor.swift */; };
 		A9C2AF927D5522C227E2C2F5 /* StreamingAudioOutput.swift in Sources */ = {isa = PBXBuildFile; fileRef = B9C2AF927D5522C227E2C2F5 /* StreamingAudioOutput.swift */; };
 		A9505F2AE3388E3B1497A807 /* StreamingMediaCalibrationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B9505F2AE3388E3B1497A807 /* StreamingMediaCalibrationTests.swift */; };
@@ -161,6 +163,7 @@
 		67692C8F00CABE54EC45E759 /* ImportedFrameResources.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2DFA5C95EE9D1B0447643956 /* ImportedFrameResources.swift */; };
 		41F88BA2C53A8EF3786AF4E8 /* StreamingRenderWorker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9AA6FFDBB52A689F37BDF2DB /* StreamingRenderWorker.swift */; };
 		578A318A9E32463B91D83EAC /* StreamingFrameInterpolator.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE4E27BFA8974B2E90AE4152 /* StreamingFrameInterpolator.swift */; };
+		C01FDC5EB3014CAD936B7101 /* StreamingPresentationScheduler.swift in Sources */ = {isa = PBXBuildFile; fileRef = C01FDC5EB3014CAD936B7102 /* StreamingPresentationScheduler.swift */; };
 		62931D5182CD4716A058DEA0 /* StreamingFrameInterpolationTrace.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F4F3CD2B9D84F93ACA1B70F /* StreamingFrameInterpolationTrace.swift */; };
 		15B5841CE11C84392C72FD62 /* StreamingMetalVideoSurfaceView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFFBAD78678608696BC522E8 /* StreamingMetalVideoSurfaceView.swift */; };
 		45C23B0F1447E1FDCB8BA416 /* Streaming.metal in Sources */ = {isa = PBXBuildFile; fileRef = A0243539C81EFD8C6CACA322 /* Streaming.metal */; };
@@ -179,12 +182,12 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		C01FDC5EB3014CAD936B7202 /* StreamingVideoPipeline.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StreamingVideoPipeline.swift; sourceTree = "<group>"; };
 		B76100000000000000000002 /* TouchIconAtlas.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TouchIconAtlas.swift; sourceTree = "<group>"; };
 		B76100000000000000000001 /* TouchLayoutIR.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TouchLayoutIR.swift; sourceTree = "<group>"; };
 		BA69661C973A601BB6AFF548 /* TouchLayoutCompletenessTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TouchLayoutCompletenessTests.swift; sourceTree = "<group>"; };
 		C70D927A3667B153862FEEBD /* TouchIconCatalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TouchIconCatalog.swift; sourceTree = "<group>"; };
 		B7BA972FF6B3206F870608D6 /* TouchLayoutStyle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TouchLayoutStyle.swift; sourceTree = "<group>"; };
-		744C4C46055797FCDB4141F9 /* StreamingTouchQuickSwitch.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StreamingTouchQuickSwitch.swift; sourceTree = "<group>"; };
 		B06453188B83D2EA61C297C5 /* SavedOfficialTouchLayoutInteractionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SavedOfficialTouchLayoutInteractionTests.swift; sourceTree = "<group>"; };
 		74FEA147655012329203D7B1 /* SavedOfficialTouchLayoutTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SavedOfficialTouchLayoutTests.swift; sourceTree = "<group>"; };
 		6177AFFD365AB4F4AD4A2F52 /* OfficialTouchLayoutsUITestFixtures.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OfficialTouchLayoutsUITestFixtures.swift; sourceTree = "<group>"; };
@@ -264,8 +267,9 @@
 		B00000000000000000000042 /* StreamingAudioLifecycleCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StreamingAudioLifecycleCoordinator.swift; sourceTree = "<group>"; };
 		B00000000000000000000043 /* StreamingAudioLifecycleStateTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StreamingAudioLifecycleStateTests.swift; sourceTree = "<group>"; };
 		B00000000000000000000044 /* StreamingControlsState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StreamingControlsState.swift; sourceTree = "<group>"; };
-		B00000000000000000000045 /* StreamingControlsGestureRecognizer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StreamingControlsGestureRecognizer.swift; sourceTree = "<group>"; };
+		B00000000000000000000045 /* StreamingControlsRevealSource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StreamingControlsRevealSource.swift; sourceTree = "<group>"; };
 		B00000000000000000000046 /* StreamingControlsOverlay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StreamingControlsOverlay.swift; sourceTree = "<group>"; };
+		4ABEB8483BD24E239022507C /* StreamingOverlayPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StreamingOverlayPage.swift; sourceTree = "<group>"; };
 		B00000000000000000000047 /* StreamingControlsStateTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StreamingControlsStateTests.swift; sourceTree = "<group>"; };
 		B960814176DD25A8CECF942D /* AdaptiveSectionNavigation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdaptiveSectionNavigation.swift; sourceTree = "<group>"; };
 		BE602F3CC34084E8BAA6B72A /* AppInformationPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppInformationPage.swift; sourceTree = "<group>"; };
@@ -325,6 +329,7 @@
 		1C9804D329156E2C4D7B763C /* AlbumFileDownload.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlbumFileDownload.swift; sourceTree = "<group>"; };
 		DE5280609A6A0DA562E13653 /* HTTPBehaviorParityTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HTTPBehaviorParityTests.swift; sourceTree = "<group>"; };
 		BF87882737650156B56F3448 /* StreamingMediaTiming.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StreamingMediaTiming.swift; sourceTree = "<group>"; };
+		B8BDB4C93EC52970EED432A1 /* StreamingAudioPlayoutStatistics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StreamingAudioPlayoutStatistics.swift; sourceTree = "<group>"; };
 		B46279BE2731A6F4E86D466D /* StreamingVideoColor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StreamingVideoColor.swift; sourceTree = "<group>"; };
 		B9C2AF927D5522C227E2C2F5 /* StreamingAudioOutput.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StreamingAudioOutput.swift; sourceTree = "<group>"; };
 		B9505F2AE3388E3B1497A807 /* StreamingMediaCalibrationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StreamingMediaCalibrationTests.swift; sourceTree = "<group>"; };
@@ -338,6 +343,7 @@
 		2DFA5C95EE9D1B0447643956 /* ImportedFrameResources.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ImportedFrameResources.swift; path = "ImportedFrameResources.swift"; sourceTree = "<group>"; };
 		9AA6FFDBB52A689F37BDF2DB /* StreamingRenderWorker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = StreamingRenderWorker.swift; path = "StreamingRenderWorker.swift"; sourceTree = "<group>"; };
 		EE4E27BFA8974B2E90AE4152 /* StreamingFrameInterpolator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StreamingFrameInterpolator.swift; sourceTree = "<group>"; };
+		C01FDC5EB3014CAD936B7102 /* StreamingPresentationScheduler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StreamingPresentationScheduler.swift; sourceTree = "<group>"; };
 		B72000000000000000000004 /* StreamingOpticalFlowFrameProcessor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StreamingOpticalFlowFrameProcessor.swift; sourceTree = "<group>"; };
 		9F4F3CD2B9D84F93ACA1B70F /* StreamingFrameInterpolationTrace.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StreamingFrameInterpolationTrace.swift; sourceTree = "<group>"; };
 		CFFBAD78678608696BC522E8 /* StreamingMetalVideoSurfaceView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = StreamingMetalVideoSurfaceView.swift; path = "StreamingMetalVideoSurfaceView.swift"; sourceTree = "<group>"; };
@@ -537,6 +543,8 @@
 				CFFBAD78678608696BC522E8 /* StreamingMetalVideoSurfaceView.swift */,
 				9AA6FFDBB52A689F37BDF2DB /* StreamingRenderWorker.swift */,
 				EE4E27BFA8974B2E90AE4152 /* StreamingFrameInterpolator.swift */,
+				C01FDC5EB3014CAD936B7102 /* StreamingPresentationScheduler.swift */,
+				C01FDC5EB3014CAD936B7202 /* StreamingVideoPipeline.swift */,
 				B72000000000000000000004 /* StreamingOpticalFlowFrameProcessor.swift */,
 				9F4F3CD2B9D84F93ACA1B70F /* StreamingFrameInterpolationTrace.swift */,
 				2DFA5C95EE9D1B0447643956 /* ImportedFrameResources.swift */,
@@ -550,7 +558,7 @@
 				B9C2AF927D5522C227E2C2F5 /* StreamingAudioOutput.swift */,
 				B46279BE2731A6F4E86D466D /* StreamingVideoColor.swift */,
 				BF87882737650156B56F3448 /* StreamingMediaTiming.swift */,
-				744C4C46055797FCDB4141F9 /* StreamingTouchQuickSwitch.swift */,
+				B8BDB4C93EC52970EED432A1 /* StreamingAudioPlayoutStatistics.swift */,
 				414B4F3CD504FB53621426AC /* StreamingTouchLayoutPickerPanel.swift */,
 				1CB99BB8014E9CAAE078C209 /* StreamingTouchLayoutController.swift */,
 				B9F250D4D3ECECEB1186FFB7 /* TouchGamepadOverlay.swift */,
@@ -563,8 +571,9 @@
 				B00000000000000000000044 /* StreamingControlsState.swift */,
 				F71000000000000000000002 /* StreamingDiagnosticsView.swift */,
 				F71000000000000000000001 /* StreamingDiagnosticsModel.swift */,
-				B00000000000000000000045 /* StreamingControlsGestureRecognizer.swift */,
+				B00000000000000000000045 /* StreamingControlsRevealSource.swift */,
 				B00000000000000000000046 /* StreamingControlsOverlay.swift */,
+				4ABEB8483BD24E239022507C /* StreamingOverlayPage.swift */,
 				B0000000000000000000002E /* StreamSessionActor.swift */,
 				384FD9083CB51D185D4C2016 /* StreamingStartupDiagnostics.swift */,
 				B0000000000000000000002F /* LibWebRtcRuntime.swift */,
@@ -894,6 +903,8 @@
 				15B5841CE11C84392C72FD62 /* StreamingMetalVideoSurfaceView.swift in Sources */,
 				41F88BA2C53A8EF3786AF4E8 /* StreamingRenderWorker.swift in Sources */,
 				578A318A9E32463B91D83EAC /* StreamingFrameInterpolator.swift in Sources */,
+				C01FDC5EB3014CAD936B7101 /* StreamingPresentationScheduler.swift in Sources */,
+				C01FDC5EB3014CAD936B7201 /* StreamingVideoPipeline.swift in Sources */,
 				A72000000000000000000004 /* StreamingOpticalFlowFrameProcessor.swift in Sources */,
 				62931D5182CD4716A058DEA0 /* StreamingFrameInterpolationTrace.swift in Sources */,
 				67692C8F00CABE54EC45E759 /* ImportedFrameResources.swift in Sources */,
@@ -907,9 +918,9 @@
 				A9C2AF927D5522C227E2C2F5 /* StreamingAudioOutput.swift in Sources */,
 				A46279BE2731A6F4E86D466D /* StreamingVideoColor.swift in Sources */,
 				AF87882737650156B56F3448 /* StreamingMediaTiming.swift in Sources */,
+				A8BDB4C93EC52970EED432A1 /* StreamingAudioPlayoutStatistics.swift in Sources */,
 				956C5DC3924439A88324303C /* AlbumFileDownload.swift in Sources */,
 				182D847B1016D5AC842B150C /* CloudProductDetailRepository.swift in Sources */,
-				BD22CB3F27179469657B7389 /* StreamingTouchQuickSwitch.swift in Sources */,
 				3C6A3527ED0374F0E67DD7A8 /* OfficialTouchLayoutsUITestFixtures.swift in Sources */,
 				C742B02950CB40990368FA43 /* StreamingTouchLayoutPickerPanel.swift in Sources */,
 				17E91614265C7C3171BBA273 /* SavedTouchLayoutsView.swift in Sources */,
@@ -985,8 +996,9 @@
 				A00000000000000000000044 /* StreamingControlsState.swift in Sources */,
 				F70000000000000000000002 /* StreamingDiagnosticsView.swift in Sources */,
 				F70000000000000000000001 /* StreamingDiagnosticsModel.swift in Sources */,
-				A00000000000000000000045 /* StreamingControlsGestureRecognizer.swift in Sources */,
+				A00000000000000000000045 /* StreamingControlsRevealSource.swift in Sources */,
 				A00000000000000000000046 /* StreamingControlsOverlay.swift in Sources */,
+				A2583FE7BDC94C568B1B63B8 /* StreamingOverlayPage.swift in Sources */,
 				A00000000000000000000027 /* StreamSessionActor.swift in Sources */,
 				C5DAD6886F11B8D41EA420B1 /* StreamingStartupDiagnostics.swift in Sources */,
 				A00000000000000000000028 /* LibWebRtcRuntime.swift in Sources */,

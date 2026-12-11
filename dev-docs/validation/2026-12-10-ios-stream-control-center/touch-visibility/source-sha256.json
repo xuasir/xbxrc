@@ -1,0 +1,11 @@
+{
+  "iosapp/XBXRC/Platform/Streaming/StreamInputSession.swift": "28ec62538cb3738281ff69b77285d48760164a5f93ef2816aab4228b8ea1cc91",
+  "iosapp/XBXRC/Platform/Streaming/TouchGamepadOverlay.swift": "daf4269aadd0da8b37fd347ad475a96f2d0543e2a309abf5becf0801c95e5296",
+  "iosapp/XBXRC/Platform/Streaming/StreamingPlayerView.swift": "dc35364bcf360db77801eea66cea2e9253947fb51a91027259a4799b0feb8ec1",
+  "iosapp/XBXRC/Platform/Streaming/StreamingControlsOverlay.swift": "2002b29f3f0844b7394b0ba8d855bd3d183523963e211e4b027aa3c5d45d1af1",
+  "iosapp/XBXRC/Features/Controllers/ControllerView.swift": "e82bb42979f166d51f551b0b297c77a2b6d978721e9bfcdd9ca7b4f9f629bd88",
+  "iosapp/XBXRC/Platform/Streaming/StreamingDiagnosticsView.swift": "5d19daf517ca6823e4fc9f899d7388252f904d10380965fabd62110c42baf048",
+  "iosapp/XBXRC/App/OfficialTouchLayoutsUITestFixtures.swift": "7a833aa64b74f7f3deababdff2a8eccf90e3ff7d3c03a1b7e519df28bbdc22d4",
+  "iosapp/XBXRCTests/SettingsAndPersistenceTests.swift": "c6d555acbda5b27026519bbc732b79647e0fb77f0eac5f9a32d9fbf1460c2ff8",
+  "iosapp/XBXRCUITests/TouchLayoutInteractionTests.swift": "e0b87b6f8eefdc027f372ab9db4fb611a563796d68827746079cf2ba7a6cb910"
+}

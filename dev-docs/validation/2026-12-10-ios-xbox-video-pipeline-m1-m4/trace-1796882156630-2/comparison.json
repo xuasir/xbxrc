@@ -1,0 +1,11 @@
+{
+  "previousTrace": "1796879370107-2",
+  "currentTrace": "1796882156630-2",
+  "previousDrawableToGpuRatio": 0.7642323174238068,
+  "currentDrawableToGpuRatio": 1.0,
+  "previousOriginalRecordedDrawableFPS": 22.689758486879647,
+  "currentOriginalDrawableFPS": 29.944075759888683,
+  "previousGeneratedPresentCount": 1,
+  "currentGeneratedPresentCount": 8,
+  "limitation": "network conditions and source resolutions differ; previous actual presentation accounting was incomplete"
+}

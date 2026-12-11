@@ -210,17 +210,20 @@ final class StreamInputSession: ObservableObject {
         return values
     }
     private static func systemController() -> GCController? {
+        #if DEBUG
+            // 界面冒烟固定无手柄场景，避免模拟器转接宿主手柄干扰。
+            if ProcessInfo.processInfo.arguments.contains("--no-controller-streaming-ui-test") {
+                return nil
+            }
+        #endif
         if let current = GCController.current, current.extendedGamepad != nil { return current }
         return GCController.controllers().first { $0.extendedGamepad != nil }
     }
     var hasController: Bool { currentController != nil }
-    var showsTouchController: Bool {
-        switch preferences.touchControllerMode {
-        case .automatic: !hasController
-        case .always: true
-        case .hidden: false
-        }
-    }
+    // 串流触屏自动跟随实体手柄；历史显示模式字段继续兼容旧设置文件。
+    var showsTouchController: Bool { !hasController }
+    // 菜单接管时保持虚拟手柄连接，触屏显示和输入交给抑制状态处理。
+    var touchControlsVisible: Bool { showsTouchController && !isSuppressed }
 
     func refreshDeviceStatus() {
         let snapshot = controllerSnapshot()

@@ -1,0 +1,16 @@
+{
+  "ownedSourceChanges": [
+    "iosapp/XBXRC/Platform/Streaming/StreamingPresentationScheduler.swift",
+    "iosapp/XBXRC/Platform/Streaming/StreamingVideoPipeline.swift",
+    "iosapp/XBXRC/Platform/Streaming/StreamingFrameInterpolator.swift",
+    "iosapp/XBXRC/Platform/Streaming/StreamingRenderWorker.swift",
+    "iosapp/XBXRCTests/StreamingExecutionTests.swift",
+    "docs/project-task.md",
+    "docs/rfcs/2026-12-10-ios-xbox-video-pipeline-redesign.md"
+  ],
+  "otherSourceChangesPreserved": [],
+  "catalogSemanticEqual": true,
+  "catalogOrderRestored": false,
+  "originalLogsReadOnly": true,
+  "shaderUnchanged": true
+}

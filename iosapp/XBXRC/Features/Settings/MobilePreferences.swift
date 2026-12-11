@@ -70,6 +70,7 @@ struct MobilePreferences: Codable, Equatable, Sendable {
     var touchLayoutID = "classic"
     var touchScale = 1.0
     var touchLayoutTemplates: [TouchLayoutTemplate] = []
+    var touchPresetOverrides: [String: TouchLayoutTemplate] = [:]
     var recentCustomTouchLayoutID: String?
     var gameTouchLayoutIDs: [String: String] = [:]
     var savedTouchAppearances: [String: TouchLayoutAppearance] = [:]
@@ -133,6 +134,9 @@ struct MobilePreferences: Codable, Equatable, Sendable {
                     TouchLayoutSelection.fromPersistentID($0.key) != nil
                 }.prefix(200).map { ($0.key, $0.value.normalized()) })
         value.touchLayoutTemplates = TouchLayoutTemplate.normalized(touchLayoutTemplates)
+        value.touchPresetOverrides = touchPresetOverrides.filter {
+            $0.key == $0.value.id && $0.value.isPreset
+        }.compactMapValues { $0.normalized() }
         value.touchLayoutID = UUID(uuidString: touchLayoutID)?.uuidString ?? touchLayoutID
         // 保留独立内置身份；旧目录身份和无效模板仍回到标准布局。
         if TouchLayoutBase(id: value.touchLayoutID) == nil,
@@ -223,6 +227,7 @@ extension MobilePreferences {
         gameTouchLayoutIDs = value(.gameTouchLayoutIDs, gameTouchLayoutIDs)
         savedTouchAppearances = value(.savedTouchAppearances, savedTouchAppearances)
         touchScale = value(.touchScale, touchScale)
+        touchPresetOverrides = value(.touchPresetOverrides, touchPresetOverrides)
         touchLayoutTemplates =
             (try? c.decode(
                 TouchLayoutTemplateList.self,

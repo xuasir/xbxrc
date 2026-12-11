@@ -1,0 +1,29 @@
+{
+  "files": [
+    {
+      "path": "iosapp/XBXRC/Platform/Streaming/StreamingFrameInterpolator.swift",
+      "source": "git index",
+      "gitBlob": "6166bbe257ba63c03b8c56ee59de26f519cc5965",
+      "sha256": "a5ea486ada3b77e6c05b910258ebbac6bde749ade8c3a306133a6ad9b3f3fea3"
+    },
+    {
+      "path": "iosapp/XBXRC/Platform/Streaming/StreamingMetalRenderer.swift",
+      "source": "git index",
+      "gitBlob": "e19e427d0ff6385356ceef4abb0fa331261b967c",
+      "sha256": "8ca36944686c93f952234a7fa3196536db03c0bc881e66db7b623a23a2b482e7"
+    },
+    {
+      "path": "iosapp/XBXRC/Platform/Streaming/StreamingRenderWorker.swift",
+      "source": "git index",
+      "gitBlob": "7b0f4abc68c497598fa4ce5efb114ec08aee17af",
+      "sha256": "9e07efd96595f95ebf0ff59778c323560bca87276193005d68ad471dea5b363c"
+    },
+    {
+      "path": "iosapp/XBXRC/Platform/Streaming/StreamingFrameInterpolationTrace.swift",
+      "source": "git index",
+      "gitBlob": "dfa807bc3d815b1ce51112e38c2422ca3701f8b2",
+      "sha256": "7a39f29682140f08d4fa75beec73f0a8264a89b223b2b81c643278bef58971c1"
+    }
+  ],
+  "note": "Indexed sources interpret matching trace fields; trace has no build fingerprint."
+}

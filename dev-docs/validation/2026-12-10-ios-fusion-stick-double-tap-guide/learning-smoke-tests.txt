@@ -1,0 +1,10 @@
+RESULT tests=3 failures=0
+Test Suite 'FusionGuideSmoke' started at 2026-12-10 10:47:08.968.
+Test Case '-[smoke.FusionGuideSmoke smoke_0]' started.
+Test Case '-[smoke.FusionGuideSmoke smoke_0]' passed (0.607 seconds).
+Test Case '-[smoke.FusionGuideSmoke smoke_1]' started.
+Test Case '-[smoke.FusionGuideSmoke smoke_1]' passed (0.026 seconds).
+Test Case '-[smoke.FusionGuideSmoke smoke_2]' started.
+Test Case '-[smoke.FusionGuideSmoke smoke_2]' passed (0.003 seconds).
+Test Suite 'FusionGuideSmoke' passed at 2026-12-10 10:47:09.609.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.636 (0.641) seconds

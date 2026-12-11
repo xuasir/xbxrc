@@ -100,7 +100,9 @@ enum StreamingControlsSurface: Equatable, Sendable {
     case hidden
     case dock
     case pictureSheet
+    case colorAdjustment
     case debugSheet
+    case textSheet
     case touchLayoutPicker
     case touchLayoutEditor
     case sharing
@@ -110,11 +112,9 @@ enum StreamingControlsSurface: Equatable, Sendable {
 
 struct StreamingControlsState: Equatable, Sendable {
     private(set) var surface: StreamingControlsSurface = .hidden
-    private var showsQuickControls = true
 
     var dockVisible: Bool { surface == .dock }
-    var quickControlsVisible: Bool { surface == .hidden && showsQuickControls }
-    var suspendsAutoHide: Bool { surface != .hidden && surface != .dock }
+    var quickControlsVisible: Bool { surface == .hidden }
 
     mutating func reveal() { surface = .dock }
 
@@ -130,50 +130,32 @@ struct StreamingControlsState: Equatable, Sendable {
         surface = .dock
     }
 
-    mutating func revealQuickControls() {
-        guard surface == .hidden else { return }
-        showsQuickControls = true
-    }
-
     mutating func hide() {
         surface = .hidden
-        showsQuickControls = true
-    }
-
-    mutating func hideAutomatically() {
-        surface = .hidden
-        showsQuickControls = false
     }
 }
 
-struct StreamingInwardGestureSample: Equatable, Sendable {
-    let leftStart: CGPoint
-    let rightStart: CGPoint
-    let leftEnd: CGPoint
-    let rightEnd: CGPoint
-    let startDeltaMilliseconds: Double
-    let durationMilliseconds: Double
-    let viewWidth: CGFloat
+enum StreamingControlCenterAction: CaseIterable, Hashable, Sendable {
+    case layout, edit, picture, ratio, audio, microphone
+    case text, metrics, diagnostics, record, export
+    case exit, powerOff, resume
 }
 
-enum StreamingInwardGesturePolicy {
-    static func recognizes(_ sample: StreamingInwardGestureSample) -> Bool {
-        guard sample.viewWidth > 0,
-            sample.startDeltaMilliseconds <= 120,
-            sample.durationMilliseconds <= 450,
-            sample.leftStart.x <= sample.viewWidth * 0.24,
-            sample.rightStart.x >= sample.viewWidth * 0.76
-        else { return false }
+struct StreamingControlCenterLayout {
+    let operationRows: [[StreamingControlCenterAction]]
+    let sessionActions: [StreamingControlCenterAction]
 
-        let requiredTravel = min(max(sample.viewWidth * 0.09, 72), 120)
-        let leftTravel = sample.leftEnd.x - sample.leftStart.x
-        let rightTravel = sample.rightStart.x - sample.rightEnd.x
-        let leftVerticalDrift = abs(sample.leftEnd.y - sample.leftStart.y)
-        let rightVerticalDrift = abs(sample.rightEnd.y - sample.rightStart.y)
-        return leftTravel >= requiredTravel
-            && rightTravel >= requiredTravel
-            && leftVerticalDrift <= 40
-            && rightVerticalDrift <= 40
-            && sample.leftEnd.x < sample.rightEnd.x
+    init(capabilities: StreamingControlCapabilities, maximumColumns: Int = 6) {
+        let rows: [[StreamingControlCenterAction]] = [
+            [.layout, .edit, .picture, .ratio, .audio, .microphone],
+            (capabilities.canSendText ? [.text] : []) + [.metrics, .diagnostics, .record, .export],
+        ]
+        let columns = max(1, maximumColumns)
+        operationRows = rows.flatMap { row in
+            stride(from: 0, to: row.count, by: columns).map {
+                Array(row[$0..<min($0 + columns, row.count)])
+            }
+        }
+        sessionActions = [.exit] + (capabilities.canPowerOff ? [.powerOff] : []) + [.resume]
     }
 }

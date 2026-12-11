@@ -1,0 +1,37 @@
+{
+  "date": "2026-12-10",
+  "milestones": {
+    "M1": "engineering-complete",
+    "M2": "engineering-complete",
+    "M3": "engineering-complete",
+    "M4": "engineering-complete",
+    "M5": "planned"
+  },
+  "iosBuildForTesting": "passed",
+  "hostTests": 31,
+  "hostFailures": 0,
+  "continuousModes": [
+    {
+      "mode": "30to60",
+      "originals": 180,
+      "steadyGenerated": 160
+    },
+    {
+      "mode": "60to120",
+      "originals": 180,
+      "steadyGenerated": 160
+    }
+  ],
+  "sessionBoundary": "passed",
+  "bilingualNewKeys": 15,
+  "gpuSmoke": "passed",
+  "deviceValidation": "pending",
+  "buildRepairs": [
+    "SwiftPM/Xcode system caches required approved host access",
+    "fixed obsolete continuous-scheduler test assumption and one accidental test variable reference"
+  ],
+  "gpuDependencySeam": "production Metal source compiled by MTLDevice.makeLibrary(source:) in probe instead of default bundle library; old/new processor math unchanged",
+  "temporaryRoot": "/private/tmp/xbxrc-ios-video-pipeline-m1-m4-4dtcnndu",
+  "temporaryCleanup": "passed",
+  "approxMiBRemoved": 913.8
+}

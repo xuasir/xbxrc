@@ -1,0 +1,16 @@
+{
+  "status": "complete",
+  "temporaryPaths": [],
+  "temporaryFilesCreated": 0,
+  "temporaryBuildOrTestProcesses": 0,
+  "releasedBytes": 0,
+  "availableBytesAfter": 35348480000,
+  "sourceAvailableAtFinal": false,
+  "retained": [
+    "numeric audio windows",
+    "whitelisted source anchors",
+    "fixed SDK source excerpts",
+    "analysis and smoke summary"
+  ],
+  "scope": "only this task; existing workspace changes and prior evidence preserved"
+}

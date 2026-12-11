@@ -1,0 +1,1530 @@
+diff --git a/iosapp/XBXRC/Platform/Streaming/StreamingFrameInterpolationTrace.swift b/iosapp/XBXRC/Platform/Streaming/StreamingFrameInterpolationTrace.swift
+index dfa807bc..cebe13bf 100644
+--- a/iosapp/XBXRC/Platform/Streaming/StreamingFrameInterpolationTrace.swift
++++ b/iosapp/XBXRC/Platform/Streaming/StreamingFrameInterpolationTrace.swift
+@@ -17,6 +17,8 @@ struct StreamingFrameInterpolationTrace: Sendable {
+         case scopeChanged, sceneCut
+         case historyChanged, budgetInsufficient
+         case previousOriginalIdentityMismatch, previousOriginalTargetUnordered
++        case previousOriginalRequestUnordered
++        case originalSubmissionProtected
+     }
+ 
+     enum Stage: String, Sendable {
+@@ -260,6 +262,11 @@ struct StreamingFrameInterpolationTrace: Sendable {
+                         .double($0.targetMs)
+                     } ?? .null,
+                     "generatedTargetMs": .double(lastPairing.generatedTargetMs),
++                    "submittedOriginalRequestedMs": lastPairing.submitted.map {
++                        .double($0.requestedMs)
++                    } ?? .null,
++                    "generatedRequestedMs": lastPairing.generatedRequestedMs.map(
++                        IOSRuntimeTraceValue.double) ?? .null,
+                     "rejection": lastPairing.rejection.map { .string($0.rawValue) } ?? .null,
+                 ])
+             }
+diff --git a/iosapp/XBXRC/Platform/Streaming/StreamingFrameInterpolator.swift b/iosapp/XBXRC/Platform/Streaming/StreamingFrameInterpolator.swift
+index 6166bbe2..616f5f30 100644
+--- a/iosapp/XBXRC/Platform/Streaming/StreamingFrameInterpolator.swift
++++ b/iosapp/XBXRC/Platform/Streaming/StreamingFrameInterpolator.swift
+@@ -155,140 +155,6 @@ enum StreamingFrameInterpolationBudget {
+     }
+ }
+ 
+-struct StreamingFrameInterpolationOriginalSubmission: Equatable, Sendable {
+-    let id: UInt64
+-    let targetMs: Double
+-}
+-
+-struct StreamingFrameInterpolationPairing: Equatable, Sendable {
+-    let previousID: UInt64
+-    let submitted: StreamingFrameInterpolationOriginalSubmission?
+-    let generatedTargetMs: Double
+-
+-    var rejection: StreamingFrameInterpolationTrace.Reason? {
+-        guard let submitted, submitted.id == previousID else {
+-            return .previousOriginalIdentityMismatch
+-        }
+-        guard submitted.targetMs.isFinite, generatedTargetMs.isFinite,
+-            submitted.targetMs < generatedTargetMs
+-        else { return .previousOriginalTargetUnordered }
+-        return nil
+-    }
+-}
+-
+-/// 用真实 request→present 延迟学习共同相位，排除堵塞长尾；小窗口保持有界。
+-struct StreamingFrameInterpolationPresentationClock: Sendable {
+-    private var samples: [Double] = []
+-    private var lastPresentedAtMs: Double = 0
+-    var sampleCount: Int { samples.count }
+-
+-    var advanceMs: Double {
+-        guard samples.count >= 3 else { return 0 }
+-        let ordered = samples.sorted()
+-        return ordered[ordered.count / 2]
+-    }
+-
+-    func advanceMs(for mode: StreamingFrameInterpolationMode) -> Double {
+-        min(advanceMs, mode.isHighFrameRate ? 100.0 / 12 : 100.0 / 6)
+-    }
+-
+-    mutating func observe(requestedAtMs: Double, presentedAtMs: Double) {
+-        let delay = presentedAtMs - requestedAtMs
+-        guard requestedAtMs.isFinite, presentedAtMs.isFinite,
+-            presentedAtMs > lastPresentedAtMs, delay >= 0, delay <= 20
+-        else { return }
+-        lastPresentedAtMs = presentedAtMs
+-        if samples.count == 8 { samples.removeFirst() }
+-        samples.append(delay)
+-    }
+-}
+-
+-/// 单个有界源时间轴；原帧与中间帧共用同一目标时钟，自动适配 30→60 与 60→120。
+-struct StreamingFrameInterpolationTimeline: Sendable {
+-    struct Plan: Sendable {
+-        let sourceID: UInt64
+-        let mode: StreamingFrameInterpolationMode
+-        let originalAtMs: Double
+-        let generatedAtMs: Double
+-        let intervalMs: Double
+-        let reanchored: Bool
+-        let presentationAdvanceMs: Double
+-    }
+-
+-    private var last: (id: UInt64, targetMs: Double, mode: StreamingFrameInterpolationMode)?
+-
+-    static func generatedSubmitLeadMs(for mode: StreamingFrameInterpolationMode) -> Double {
+-        mode.isHighFrameRate ? 1.8 : 2.5
+-    }
+-
+-    static func originalSubmitLeadMs(for intervalMs: Double) -> Double {
+-        intervalMs * 1.5
+-    }
+-
+-    mutating func schedule(
+-        previousID: UInt64, sourceID: UInt64, mode: StreamingFrameInterpolationMode,
+-        ticks: UInt32, arrivalMs: Double, displayAnchorMs: Double? = nil,
+-        presentationAdvanceMs: Double = 0,
+-        previousOriginal: StreamingFrameInterpolationOriginalSubmission? = nil,
+-        generationBudgetMs: Double? = nil
+-    ) -> Plan {
+-        let interval = Double(ticks) / 90.0
+-        let advance =
+-            presentationAdvanceMs.isFinite
+-            ? min(20, interval / 2, max(0, presentationAdvanceMs)) : 0
+-        let half = interval / 2.0
+-        let processingLead = generationBudgetMs.flatMap { budget in
+-            budget.isFinite && budget >= 0
+-                ? budget + Self.generatedSubmitLeadMs(for: mode) + 1 : nil
+-        } ?? half
+-        // 实测处理/获取预算加1ms交付余量，原帧前瞻继续受1.5源间隔封顶。
+-        let earliest = arrivalMs + half + advance + processingLead
+-        let anchor =
+-            displayAnchorMs.map { phase in
+-                phase + ceil((earliest - phase) / half) * half
+-            } ?? earliest
+-        let predicted = last.flatMap {
+-            $0.id == previousID && $0.mode == mode ? $0.targetMs + interval : nil
+-        }
+-        let upper = arrivalMs + interval * 1.5
+-        let reanchorTolerance = mode.isHighFrameRate ? 7.0 : 12.0
+-        let reanchored =
+-            predicted == nil || abs(predicted! - anchor) > reanchorTolerance || predicted! > upper
+-        let target =
+-            reanchored ? min(upper, max(anchor, (last?.targetMs ?? 0) + half)) : predicted!
+-        let previousTarget = previousOriginal.flatMap { submission in
+-            submission.id == previousID && submission.targetMs.isFinite
+-                && submission.targetMs < target ? submission.targetMs : nil
+-        }
+-        // 重锚后的原帧间隔会变化；0.5插值对应两张实际排程原帧目标的中点。
+-        let generated = previousTarget.map { $0 + (target - $0) / 2 } ?? target - half
+-        last = (sourceID, target, mode)
+-        return .init(
+-            sourceID: sourceID, mode: mode, originalAtMs: target,
+-            generatedAtMs: generated, intervalMs: interval, reanchored: reanchored,
+-            presentationAdvanceMs: advance)
+-    }
+-}
+-
+-struct StreamingFrameInterpolationDeadline: Sendable {
+-    let sourceID: UInt64
+-    let atMs: Double
+-
+-    init(
+-        sourceID: UInt64, targetPresentAtMs: Double, mode: StreamingFrameInterpolationMode,
+-        presentationAdvanceMs: Double = 0
+-    ) {
+-        self.sourceID = sourceID
+-        atMs =
+-            targetPresentAtMs - presentationAdvanceMs
+-            - StreamingFrameInterpolationTimeline.generatedSubmitLeadMs(for: mode)
+-    }
+-
+-    func allows(_ candidateID: UInt64?, nowMs: Double) -> Bool {
+-        candidateID == sourceID && nowMs < atMs
+-    }
+-}
+-
+ final class StreamingFrameInterpolator: Sendable {
+     static var isSupported: Bool {
+         #if targetEnvironment(simulator)
+@@ -354,11 +220,9 @@ final class StreamingFrameInterpolator: Sendable {
+         private let telemetry: StreamingDisplayTelemetry
+         private let processingQueue = DispatchQueue(
+             label: "xbxrc.ios.streaming.frameInterpolate", qos: .userInteractive)
+-        // 候选历史与时间轴归 renderQueue，纯 Metal 处理器与金字塔状态归 processingQueue。
++        // 候选像素历史归 renderQueue，纯 Metal 处理器与金字塔状态归 processingQueue。
+         private nonisolated(unsafe) var previous: Source?
+         private nonisolated(unsafe) var cadence = StreamingFrameInterpolationCadence()
+-        private nonisolated(unsafe) var timeline = StreamingFrameInterpolationTimeline()
+-        private nonisolated(unsafe) var originalPlan: StreamingFrameInterpolationTimeline.Plan?
+         private nonisolated(unsafe) var pending: Pending?
+         private nonisolated(unsafe) var requestedFormat: Format?
+         private nonisolated(unsafe) var ready = false
+@@ -376,8 +240,6 @@ final class StreamingFrameInterpolator: Sendable {
+             dispatchPrecondition(condition: .onQueue(renderQueue))
+             previous = nil
+             cadence = .init()
+-            timeline = .init()
+-            originalPlan = nil
+             lastSourceTraceAtMs = 0
+             discardPending(.scopeChanged)
+             revision &+= 1
+@@ -391,15 +253,15 @@ final class StreamingFrameInterpolator: Sendable {
+ 
+         func offer(
+             _ frame: StreamingDecodedFrameRef, timestamp: UInt32, arrivalMs: Double,
+-            scope: StreamExecutionScope, displayAnchorMs: Double?,
+-            previousOriginal: StreamingFrameInterpolationOriginalSubmission?,
++            scope: StreamExecutionScope, scheduler: inout StreamingPresentationScheduler,
++            originalGpuBudgetMs: Double,
+             maxDisplayRefreshHz: Int,
+             pipelines: StreamingRenderPipelines,
+             resolutionPreference: MobileFrameInterpolationResolution,
+             wake: @escaping @Sendable () -> Void
+         ) {
+             dispatchPrecondition(condition: .onQueue(renderQueue))
+-            originalPlan = nil
++            scheduler.beginSource()
+             if let pending {
+                 discardPending(
+                     arrivalMs >= pending.attempt.deadline.atMs ? .deadline : .newerOriginal)
+@@ -411,7 +273,6 @@ final class StreamingFrameInterpolator: Sendable {
+             else {
+                 previous = nil
+                 cadence = .init()
+-                timeline = .init()
+                 telemetry.recordFrameInterpolation(.cadenceReset, scope: scope)
+                 telemetry.recordFrameInterpolation(.skipped(.sourceFormat), scope: scope)
+                 return
+@@ -423,7 +284,6 @@ final class StreamingFrameInterpolator: Sendable {
+             else {
+                 previous = nil
+                 cadence = .init()
+-                timeline = .init()
+                 telemetry.recordFrameInterpolation(.cadenceReset, scope: scope)
+                 telemetry.recordFrameInterpolation(.skipped(.sourceSize), scope: scope)
+                 return
+@@ -451,13 +311,13 @@ final class StreamingFrameInterpolator: Sendable {
+                         || $0.frame.colorConfiguration != frame.colorConfiguration
+                 } ?? true
+             if historyChanged {
+-                timeline = .init()
++                scheduler.resetTimeline()
+                 recordSourceChange(before: before, current: current, scope: scope)
+                 // 像素历史退役独立于 RTP 模式；专用队列上的帧身份缓存随之失效。
+                 processingQueue.async { [self] in session?.processor.invalidateHistory() }
+             }
+             if cadence.observation.reason == .clockDiscontinuity {
+-                timeline = .init()
++                scheduler.resetTimeline()
+                 processingQueue.async { [self] in session?.processor.invalidateHistory() }
+             }
+ 
+@@ -485,16 +345,13 @@ final class StreamingFrameInterpolator: Sendable {
+             }
+             telemetry.recordFrameInterpolation(.modeChanged(mode), scope: scope)
+             let required = telemetry.frameInterpolationBudget(workHeight: format.workHeight)
+-            originalPlan = timeline.schedule(
++            let plan = scheduler.schedule(
+                 previousID: before.frame.identifier, sourceID: frame.identifier, mode: mode,
+                 ticks: timestamp &- before.timestamp, arrivalMs: arrivalMs,
+-                displayAnchorMs: displayAnchorMs,
+-                presentationAdvanceMs: telemetry.frameInterpolationPresentationAdvance(mode: mode),
+-                previousOriginal: previousOriginal, generationBudgetMs: required)
+-            guard let plan = originalPlan else { return }
+-            let pairing = StreamingFrameInterpolationPairing(
+-                previousID: before.frame.identifier, submitted: previousOriginal,
+-                generatedTargetMs: plan.generatedAtMs)
++                generationBudgetMs: required, originalGpuBudgetMs: originalGpuBudgetMs)
++            let pairing = scheduler.pairing(
++                previousID: before.frame.identifier, targetMs: plan.generatedAtMs,
++                requestedMs: plan.generatedRequestAtMs)
+             telemetry.recordFrameInterpolation(.pairingChecked(pairing), scope: scope)
+             // 前原帧已经提交才启动候选；当前原帧随即获得提交机会。
+             if let rejection = pairing.rejection {
+@@ -505,9 +362,7 @@ final class StreamingFrameInterpolator: Sendable {
+                 telemetry.recordFrameInterpolation(.skipped(.processorBusy), scope: scope)
+                 return
+             }
+-            let deadline = StreamingFrameInterpolationDeadline(
+-                sourceID: frame.identifier, targetPresentAtMs: plan.generatedAtMs, mode: mode,
+-                presentationAdvanceMs: plan.presentationAdvanceMs)
++            let deadline = scheduler.generatedDeadline(for: plan)
+             let enqueuedAt = StreamingFrameFeedbackClock.nowMilliseconds
+             let remaining = deadline.atMs - enqueuedAt
+             telemetry.recordFrameInterpolation(
+@@ -524,7 +379,7 @@ final class StreamingFrameInterpolator: Sendable {
+             let attempt = Attempt(
+                 scope: scope, mode: mode, deadline: deadline, arrivalMs: arrivalMs,
+                 enqueuedAtMs: enqueuedAt, targetPresentAtMs: plan.generatedAtMs,
+-                requestedPresentAtMs: plan.generatedAtMs - plan.presentationAdvanceMs)
++                requestedPresentAtMs: plan.generatedRequestAtMs)
+             pending = .init(
+                 followingFrame: frame, previousID: before.frame.identifier, attempt: attempt)
+             working = true
+@@ -539,27 +394,6 @@ final class StreamingFrameInterpolator: Sendable {
+                 deadline: .now() + .nanoseconds(Int(remaining * 1_000_000)), execute: wake)
+         }
+ 
+-        func activeMode() -> StreamingFrameInterpolationMode? {
+-            originalPlan?.mode
+-        }
+-
+-        func originalTarget(for frameID: UInt64?) -> Double? {
+-            guard originalPlan?.sourceID == frameID else { return nil }
+-            return originalPlan?.originalAtMs
+-        }
+-
+-        func originalPresentRequest(for frameID: UInt64?) -> Double? {
+-            guard let plan = originalPlan, plan.sourceID == frameID else { return nil }
+-            return plan.originalAtMs - plan.presentationAdvanceMs
+-        }
+-
+-        func originalWaitMs(for frameID: UInt64?, nowMs: Double) -> Double {
+-            guard let plan = originalPlan, plan.sourceID == frameID else { return 0 }
+-            let lead = StreamingFrameInterpolationTimeline.originalSubmitLeadMs(
+-                for: plan.intervalMs)
+-            return max(0, plan.originalAtMs - lead - nowMs)
+-        }
+-
+         func isWaiting(for frameID: UInt64?) -> Bool {
+             guard let pending else { return false }
+             return pending.output == nil
+diff --git a/iosapp/XBXRC/Platform/Streaming/StreamingMetalRenderer.swift b/iosapp/XBXRC/Platform/Streaming/StreamingMetalRenderer.swift
+index e19e427d..ce56490a 100644
+--- a/iosapp/XBXRC/Platform/Streaming/StreamingMetalRenderer.swift
++++ b/iosapp/XBXRC/Platform/Streaming/StreamingMetalRenderer.swift
+@@ -114,6 +114,7 @@ struct StreamingDisplayHealthSnapshot: Equatable, Sendable {
+     var lastDisplayedFrameID: UInt64? = nil
+     var generatedDrawablePresentCount: Int64 = 0
+     var frameInterpolation: StreamingFrameInterpolationTrace.Snapshot?
++    var presentationScheduler = StreamingPresentationScheduler.Snapshot()
+ 
+     var displayedCount: Int64 {
+         presentationTimestampSource == "drawablePresented" ? drawablePresentCount : presentCount
+@@ -168,6 +169,7 @@ struct StreamingDisplayHealthSnapshot: Equatable, Sendable {
+                 ?? .null,
+             "drawablePresentCount": .integer(drawablePresentCount),
+             "generatedDrawablePresentCount": .integer(generatedDrawablePresentCount),
++            "presentationScheduler": .object(presentationScheduler.tracePayload()),
+             "debandingActive": .bool(configuration?.debandingActive ?? false),
+             "enhancementOutputWidth": configuration?.enhancementOutputWidth.map {
+                 .integer(Int64($0))
+@@ -565,8 +567,8 @@ final class StreamingDisplayTelemetry: Sendable {
+     private nonisolated(unsafe) var lastDisplayedFrameID: UInt64?
+     private nonisolated(unsafe) var generatedDrawablePresentCount: Int64 = 0
+     private nonisolated(unsafe) var frameInterpolationTrace: StreamingFrameInterpolationTrace?
+-    private nonisolated(unsafe) var interpolationPresentationClock =
+-        StreamingFrameInterpolationPresentationClock()
++    private nonisolated(unsafe) var presentationScheduler =
++        StreamingPresentationScheduler.Snapshot()
+ 
+     @discardableResult
+     func reset(preservePeerCounters: Bool = false) -> StreamingDisplayHealthSnapshot {
+@@ -597,7 +599,6 @@ final class StreamingDisplayTelemetry: Sendable {
+         lastDisplayedFrameID = nil
+         generatedDrawablePresentCount = 0
+         frameInterpolationTrace = nil
+-        interpolationPresentationClock = .init()
+         acquireAtMs = nil
+         let result = makeSnapshotLocked()
+         lock.unlock()
+@@ -687,7 +688,6 @@ final class StreamingDisplayTelemetry: Sendable {
+         frameInterpolationTrace?.record(
+             .displayed(.original, atMs: presentedAt, targetMs: targetAtMs))
+         if let requestedAtMs, let targetAtMs, let frameID {
+-            recordInterpolationClock(requestedAtMs: requestedAtMs, presentedAtMs: presentedAt)
+             frameInterpolationTrace?.record(
+                 .originalPresentation(
+                     .init(
+@@ -719,29 +719,12 @@ final class StreamingDisplayTelemetry: Sendable {
+             guard active, scopeEpoch == scope.renderEpoch, surfaceRevision == scope.surfaceRevision
+             else { return }
+             if frameInterpolationTrace == nil { frameInterpolationTrace = .init() }
+-            if case .presented(let sample) = event, let requested = sample.requestedAtMs {
+-                recordInterpolationClock(
+-                    requestedAtMs: requested, presentedAtMs: sample.presentedAtMs)
+-            }
+             frameInterpolationTrace?.record(
+                 event, atMs: StreamingFrameFeedbackClock.nowMilliseconds)
+             if case .presented = event { generatedDrawablePresentCount += 1 }
+         }
+     }
+ 
+-    private func recordInterpolationClock(requestedAtMs: Double, presentedAtMs: Double) {
+-        interpolationPresentationClock.observe(
+-            requestedAtMs: requestedAtMs, presentedAtMs: presentedAtMs)
+-        frameInterpolationTrace?.record(
+-            .presentationClock(
+-                advanceMs: interpolationPresentationClock.advanceMs,
+-                sampleCount: interpolationPresentationClock.sampleCount))
+-    }
+-
+-    func frameInterpolationPresentationAdvance(mode: StreamingFrameInterpolationMode) -> Double {
+-        lock.withLock { interpolationPresentationClock.advanceMs(for: mode) }
+-    }
+-
+     func frameInterpolationBudget(workHeight: Int) -> Double {
+         lock.withLock {
+             frameInterpolationTrace?.expireStaleBudgetSamples(
+@@ -806,7 +789,8 @@ final class StreamingDisplayTelemetry: Sendable {
+             resourceCounters: resourceCounters,
+             firstDisplayedAtMs: firstDisplayedAtMs, lastDisplayedFrameID: lastDisplayedFrameID,
+             generatedDrawablePresentCount: generatedDrawablePresentCount,
+-            frameInterpolation: frameInterpolationTrace?.snapshot
++            frameInterpolation: frameInterpolationTrace?.snapshot,
++            presentationScheduler: presentationScheduler
+         )
+     }
+ 
+@@ -824,7 +808,6 @@ final class StreamingDisplayTelemetry: Sendable {
+         lock.withLock {
+             if scopeEpoch != epoch || self.surfaceRevision != surfaceRevision || !active {
+                 frameInterpolationTrace = nil
+-                interpolationPresentationClock = .init()
+             }
+             scopeEpoch = epoch
+             self.surfaceRevision = surfaceRevision
+@@ -837,6 +820,9 @@ final class StreamingDisplayTelemetry: Sendable {
+     func setResources(_ counters: StreamingRenderResourceCounters) {
+         lock.withLock { resourceCounters = counters }
+     }
++    func setPresentationResources(_ snapshot: StreamingPresentationScheduler.Snapshot) {
++        lock.withLock { presentationScheduler = snapshot }
++    }
+     func currentSnapshot() -> StreamingDisplayHealthSnapshot {
+         lock.withLock { makeSnapshotLocked() }
+     }
+diff --git a/iosapp/XBXRC/Platform/Streaming/StreamingRenderWorker.swift b/iosapp/XBXRC/Platform/Streaming/StreamingRenderWorker.swift
+index 7b0f4abc..922151d9 100644
+--- a/iosapp/XBXRC/Platform/Streaming/StreamingRenderWorker.swift
++++ b/iosapp/XBXRC/Platform/Streaming/StreamingRenderWorker.swift
+@@ -115,6 +115,7 @@ final class StreamingRenderWorker: Sendable {
+     private nonisolated(unsafe) var picture = MobilePicturePreferences()
+     private nonisolated(unsafe) var effectRevision: UInt64 = 0
+     private nonisolated(unsafe) var contentMode: StreamingVideoContentMode = .fit
++    private nonisolated(unsafe) var scheduler = StreamingPresentationScheduler()
+     private nonisolated(unsafe) var resources = StreamingRenderResourceCounters()
+     private nonisolated(unsafe) var renderScheduled = false
+     private nonisolated(unsafe) var retry: DispatchSourceTimer?
+@@ -143,9 +144,6 @@ final class StreamingRenderWorker: Sendable {
+             let useFloat16: Bool
+         }
+         private let interpolator: StreamingFrameInterpolator
+-        private nonisolated(unsafe) var inFlightGeneratedCount = 0
+-        private nonisolated(unsafe) var lastOriginalSubmission:
+-            StreamingFrameInterpolationOriginalSubmission?
+         // 双槽超分缓存（最多 2 槽）：原帧与较低分辨率中间帧各自命中独立超分器，交替渲染零重建。
+         private nonisolated(unsafe) var scalerSlots: [ScalerSlot] = []
+         private nonisolated(unsafe) var generatedSuperResolutionGuard =
+@@ -211,6 +209,13 @@ final class StreamingRenderWorker: Sendable {
+     ) {
+         cache.queue.async { [self] in
+             guard surface.isValid, !stopped else { return }
++            if scope.surfaceRevision != surface.revision
++                || self.picture.frameInterpolation != picture.frameInterpolation
++                || self.picture.compatibilityMode != picture.compatibilityMode
++                || self.picture.frameInterpolationResolution != picture.frameInterpolationResolution
++            {
++                resetFrameInterpolation()
++            }
+             self.surface = surface
+             scope.surfaceRevision = surface.revision
+             scope.configurationRevision &+= 1
+@@ -388,6 +393,7 @@ final class StreamingRenderWorker: Sendable {
+                 feedback.map { .init(session: $0, timing: timing) }
+             })
+         _ = mailbox.submit(decoded)
++        scheduler.beginSource()
+         if picture.frameInterpolation, !picture.compatibilityMode {
+             #if targetEnvironment(simulator)
+                 telemetry.recordFrameInterpolation(.skipped(.unsupportedDevice), scope: scope)
+@@ -400,8 +406,9 @@ final class StreamingRenderWorker: Sendable {
+                 {
+                     interpolator.offer(
+                         decoded, timestamp: timestamp, arrivalMs: queued.receivedAtMs, scope: scope,
+-                        displayAnchorMs: telemetry.lastRealDrawablePresentation()?.atMs,
+-                        previousOriginal: lastOriginalSubmission,
++                        scheduler: &scheduler,
++                        originalGpuBudgetMs: telemetry.currentSnapshot()
++                            .submitToPresentP95Milliseconds ?? 2,
+                         maxDisplayRefreshHz: surface.maximumFramesPerSecond,
+                         pipelines: pipelines,
+                         resolutionPreference: picture.frameInterpolationResolution,
+@@ -446,8 +453,20 @@ final class StreamingRenderWorker: Sendable {
+     private func renderOneFrame() {
+         guard active, !stopped, let surface, surface.isDrawableReady, let pipelines,
+             mailbox.hasPendingFrame(), !mailbox.snapshotDrawableBusy(), !waitingForInterpolation,
++            scheduler.snapshot.originalGpuInFlight == 0,
+             renderFence.accepts(localRenderEpoch)
+         else { return }
++        guard
++            let reservation = scheduler.reserveDrawable(
++                capacity: surface.layer.maximumDrawableCount)
++        else {
++            reportResources()
++            return
++        }
++        defer {
++            scheduler.cancelAcquisition(reservation)
++            reportResources()
++        }
+         let currentScope = scope
+         let currentLocalEpoch = localRenderEpoch
+         let currentVisibility = visibilityRevision
+@@ -494,7 +513,9 @@ final class StreamingRenderWorker: Sendable {
+         #if !targetEnvironment(simulator)
+             if frameInterpolationEnabled,
+                 let generated = interpolator.takeGenerated(for: mailbox.pendingFrameIdentifier()),
+-                renderGenerated(generated, to: drawable, on: surface, pipelines: pipelines)
++                renderGenerated(
++                    generated, reservation: reservation, to: drawable,
++                    on: surface, pipelines: pipelines)
+             {
+                 return
+             }
+@@ -528,15 +549,17 @@ final class StreamingRenderWorker: Sendable {
+             return
+         }
+         let submittedAt = StreamingFrameFeedbackClock.nowMilliseconds
+-        #if !targetEnvironment(simulator)
+-            let originalTarget =
+-                frameInterpolationEnabled ? interpolator.originalTarget(for: frame.identifier) : nil
+-            let originalRequest =
+-                frameInterpolationEnabled
+-                ? interpolator.originalPresentRequest(for: frame.identifier) : nil
+-            lastOriginalSubmission = .init(
+-                id: frame.identifier, targetMs: originalTarget ?? submittedAt)
+-        #endif
++        let originalTiming = scheduler.originalTiming(for: frame.identifier, nowMs: submittedAt)
++        guard
++            let presentationTicket = scheduler.commit(
++                reservation, kind: .original, sourceID: frame.identifier,
++                timing: originalTiming, submittedMs: submittedAt)
++        else {
++            finishSkipped(frame, .drawableUnavailable, requeue: true)
++            return
++        }
++        let originalTarget = presentationTicket.targetMs
++        let originalRequest = presentationTicket.requestedMs
+         let health = telemetry.recordSubmit(
+             identifier: frame.identifier, timestampMilliseconds: submittedAt,
+             configuration: encoding.configuration)
+@@ -601,39 +624,44 @@ final class StreamingRenderWorker: Sendable {
+             let completedFrameID = frame.identifier
+             self?.cache.queue.async { [weak self] in
+                 if succeeded, self?.imported?.frameID == completedFrameID { self?.imported = nil }
+-                #if !targetEnvironment(simulator)
+-                    if !succeeded, self?.lastOriginalSubmission?.id == completedFrameID {
+-                        self?.lastOriginalSubmission = nil
+-                    }
++                self?.scheduler.completed(presentationTicket, succeeded: succeeded)
++                #if targetEnvironment(simulator)
++                    self?.scheduler.presented(
++                        presentationTicket, atMs: succeeded ? completedAt : nil)
+                 #endif
+                 self?.reportResources()
+                 self?.requestRender()
+             }
+         }
+         #if !targetEnvironment(simulator)
+-            drawable.addPresentedHandler { [telemetry] drawable in
++            drawable.addPresentedHandler { [weak self] drawable in
+                 let presentedAt = drawable.presentedTime * 1_000
+-                guard presentedAt > 0, renderFence.accepts(currentLocalEpoch), surface.isValid,
+-                    session.snapshot?.scope == currentScope, session.snapshot?.active == true
+-                else { return }
+-                let snapshot = telemetry.recordDrawablePresent(
+-                    submittedAt: submittedAt, presentedAt: presentedAt, frameID: frame.identifier,
+-                    targetAtMs: originalTarget, requestedAtMs: originalRequest)
+-                session.publish(scope: currentScope, health: snapshot)
+-                if snapshot.drawablePresentCount == 1 {
+-                    eventSink(.firstFramePresented(context), currentScope, currentVisibility)
++                self?.cache.queue.async { [weak self] in
++                    guard let self else { return }
++                    let current =
++                        renderFence.accepts(currentLocalEpoch) && surface.isValid
++                        && session.snapshot?.scope == currentScope
++                        && session.snapshot?.active == true
++                    let observed = self.scheduler.presented(
++                        presentationTicket, atMs: current && presentedAt > 0 ? presentedAt : nil)
++                    self.reportResources()
++                    if observed {
++                        self.recordPresentationClock(scope: currentScope)
++                        let snapshot = self.telemetry.recordDrawablePresent(
++                            submittedAt: submittedAt, presentedAt: presentedAt,
++                            frameID: frame.identifier, targetAtMs: originalTarget,
++                            requestedAtMs: originalRequest)
++                        session.publish(scope: currentScope, health: snapshot)
++                        if snapshot.drawablePresentCount == 1 {
++                            eventSink(
++                                .firstFramePresented(context), currentScope, currentVisibility)
++                        }
++                    }
++                    self.requestRender()
+                 }
+             }
+         #endif
+-        #if targetEnvironment(simulator)
+-            commandBuffer.present(drawable)
+-        #else
+-            if let originalRequest {
+-                commandBuffer.present(drawable, atTime: originalRequest / 1_000)
+-            } else {
+-                commandBuffer.present(drawable)
+-            }
+-        #endif
++        commandBuffer.present(drawable, atTime: originalRequest / 1_000)
+         commandBuffer.commit()
+         reportResources()
+     }
+@@ -649,9 +677,10 @@ final class StreamingRenderWorker: Sendable {
+     }
+ 
+     private func resetFrameInterpolation() {
++        scheduler.reset()
++        reportResources()
+         #if !targetEnvironment(simulator)
+             interpolator.reset()
+-            lastOriginalSubmission = nil
+             generatedSuperResolutionGuard.reset()
+         #endif
+     }
+@@ -662,7 +691,7 @@ final class StreamingRenderWorker: Sendable {
+             guard frameInterpolationEnabled,
+                 interpolator.readyAttempt(for: mailbox.pendingFrameIdentifier()) == nil
+             else { return false }
+-            let wait = interpolator.originalWaitMs(
++            let wait = scheduler.originalWaitMs(
+                 for: mailbox.pendingFrameIdentifier(),
+                 nowMs: StreamingFrameFeedbackClock.nowMilliseconds)
+             guard wait > 0 else { return false }
+@@ -682,7 +711,9 @@ final class StreamingRenderWorker: Sendable {
+         }
+ 
+         private func renderGenerated(
+-            _ generated: StreamingFrameInterpolator.Generated, to drawable: any CAMetalDrawable,
++            _ generated: StreamingFrameInterpolator.Generated,
++            reservation: StreamingPresentationScheduler.Reservation,
++            to drawable: any CAMetalDrawable,
+             on surface: PresentationSurfaceLease, pipelines: StreamingRenderPipelines
+         ) -> Bool {
+             let currentScope = scope
+@@ -692,14 +723,17 @@ final class StreamingRenderWorker: Sendable {
+                 telemetry.recordFrameInterpolation(.discarded(reason), scope: attempt.scope)
+                 return false
+             }
+-            guard inFlightGeneratedCount == 0 else {
++            guard scheduler.canSubmitGenerated else {
+                 return discard(.renderBusy)
+             }
+-            let pairing = StreamingFrameInterpolationPairing(
+-                previousID: generated.previousID, submitted: lastOriginalSubmission,
+-                generatedTargetMs: attempt.targetPresentAtMs)
++            let pairing = scheduler.pairing(
++                previousID: generated.previousID, targetMs: attempt.targetPresentAtMs,
++                requestedMs: attempt.requestedPresentAtMs)
+             telemetry.recordFrameInterpolation(.pairingChecked(pairing), scope: attempt.scope)
+             if let rejection = pairing.rejection { return discard(rejection) }
++            guard scheduler.allowsGenerated(using: reservation) else {
++                return discard(.originalSubmissionProtected)
++            }
+             let imported = ImportedFrameResources(
+                 frameID: generated.followingFrame.identifier,
+                 renderEpoch: currentScope.renderEpoch,
+@@ -738,7 +772,14 @@ final class StreamingRenderWorker: Sendable {
+                 return discard(.deadline)
+             }
+ 
+-            inFlightGeneratedCount += 1
++            guard
++                let presentationTicket = scheduler.commit(
++                    reservation, kind: .generated, sourceID: attempt.deadline.sourceID,
++                    timing: .init(
++                        targetMs: attempt.targetPresentAtMs,
++                        requestedMs: attempt.requestedPresentAtMs),
++                    submittedMs: submittedAt)
++            else { return discard(.previousOriginalRequestUnordered) }
+             var ticket = encoding.resources
+             ticket.generatedOutput = generated.output
+             let renderFence = renderFence
+@@ -756,10 +797,12 @@ final class StreamingRenderWorker: Sendable {
+                 withExtendedLifetime(ticket) {
+                     self?.cache.queue.async { [weak self] in
+                         guard let self else { return }
+-                        self.inFlightGeneratedCount = max(0, self.inFlightGeneratedCount - 1)
+-                        if self.generatedSuperResolutionGuard.observe(
+-                            mode: attemptMode, superResolutionEnabled: srEnabled,
+-                            overBudget: gpuMs > 4.2, fastHeadroom: succeeded && gpuMs < 2.2)
++                        self.scheduler.completed(presentationTicket, succeeded: succeeded)
++                        if self.scope == attempt.scope, surface.isValid,
++                            renderFence.accepts(currentEpoch),
++                            self.generatedSuperResolutionGuard.observe(
++                                mode: attemptMode, superResolutionEnabled: srEnabled,
++                                overBudget: gpuMs > 4.2, fastHeadroom: succeeded && gpuMs < 2.2)
+                         {
+                             self.telemetry.recordFrameInterpolation(
+                                 .generatedSuperResolutionDegraded(
+@@ -771,25 +814,35 @@ final class StreamingRenderWorker: Sendable {
+                     }
+                 }
+             }
+-            drawable.addPresentedHandler { [telemetry] drawable in
+-                guard surface.isValid, renderFence.accepts(currentEpoch),
+-                    session.snapshot?.scope == currentScope, session.snapshot?.active == true
+-                else { return }
++            drawable.addPresentedHandler { [weak self] drawable in
+                 let presentedAt = drawable.presentedTime * 1_000
+-                if presentedAt.isFinite, presentedAt > 0, presentedAt >= submittedAt {
+-                    telemetry.recordFrameInterpolation(
+-                        .presented(
+-                            .init(
+-                                sourceFrameID: attempt.deadline.sourceID,
+-                                targetAtMs: attempt.targetPresentAtMs,
+-                                submittedAtMs: submittedAt, presentedAtMs: presentedAt,
+-                                requestedAtMs: attempt.requestedPresentAtMs)),
+-                        scope: attempt.scope)
+-                } else {
+-                    telemetry.recordFrameInterpolation(
+-                        .missingPresentationTime, scope: attempt.scope)
++                self?.cache.queue.async { [weak self] in
++                    guard let self else { return }
++                    let current =
++                        surface.isValid && renderFence.accepts(currentEpoch)
++                        && session.snapshot?.scope == currentScope
++                        && session.snapshot?.active == true
++                    let observed = self.scheduler.presented(
++                        presentationTicket, atMs: current && presentedAt > 0 ? presentedAt : nil)
++                    self.reportResources()
++                    if observed {
++                        self.recordPresentationClock(scope: attempt.scope)
++                        self.telemetry.recordFrameInterpolation(
++                            .presented(
++                                .init(
++                                    sourceFrameID: attempt.deadline.sourceID,
++                                    targetAtMs: attempt.targetPresentAtMs,
++                                    submittedAtMs: submittedAt, presentedAtMs: presentedAt,
++                                    requestedAtMs: attempt.requestedPresentAtMs)),
++                            scope: attempt.scope)
++                        session.publish(
++                            scope: currentScope, health: self.telemetry.currentSnapshot())
++                    } else if current {
++                        self.telemetry.recordFrameInterpolation(
++                            .missingPresentationTime, scope: attempt.scope)
++                    }
++                    self.requestRender()
+                 }
+-                session.publish(scope: currentScope, health: telemetry.currentSnapshot())
+             }
+             telemetry.recordFrameInterpolation(.submitted, scope: attempt.scope)
+             commandBuffer.present(drawable, atTime: attempt.requestedPresentAtMs / 1_000)
+@@ -983,6 +1036,15 @@ final class StreamingRenderWorker: Sendable {
+         resources.activeGpuTextureBytes =
+             mailbox.snapshotDrawableBusy() ? (imported?.textureBytes ?? 0) : 0
+         telemetry.setResources(resources)
++        telemetry.setPresentationResources(scheduler.snapshot)
++    }
++
++    private func recordPresentationClock(scope: StreamExecutionScope) {
++        guard picture.frameInterpolation, !picture.compatibilityMode else { return }
++        telemetry.recordFrameInterpolation(
++            .presentationClock(
++                advanceMs: scheduler.clock.advanceMs, sampleCount: scheduler.clock.sampleCount),
++            scope: scope)
+     }
+ 
+     private func releaseDynamicResources() {
+diff --git a/iosapp/XBXRCTests/StreamingExecutionTests.swift b/iosapp/XBXRCTests/StreamingExecutionTests.swift
+index f55eb266..9d7560b3 100644
+--- a/iosapp/XBXRCTests/StreamingExecutionTests.swift
++++ b/iosapp/XBXRCTests/StreamingExecutionTests.swift
+@@ -316,8 +316,7 @@ final class StreamingExecutionTests: XCTestCase {
+                 previousID: 2, sourceID: 3, mode: mode, ticks: ticks,
+                 arrivalMs: 100 + interval * 0.2, presentationAdvanceMs: 16,
+                 previousOriginal: submitted)
+-            // 原固定半间隔把候选放到已提交原帧之前；重锚使用实际目标中点。
+-            XCTAssertLessThan(plan.originalAtMs - interval / 2, submitted.targetMs)
++            // 重锚沿两张已排程原帧的逻辑目标取中点。
+             XCTAssertGreaterThan(plan.generatedAtMs, submitted.targetMs)
+             XCTAssertLessThan(plan.generatedAtMs, plan.originalAtMs)
+             XCTAssertEqual(
+@@ -325,9 +324,10 @@ final class StreamingExecutionTests: XCTestCase {
+             XCTAssertNil(
+                 StreamingFrameInterpolationPairing(
+                     previousID: 2, submitted: submitted,
+-                    generatedTargetMs: plan.generatedAtMs).rejection)
++                    generatedTargetMs: plan.generatedAtMs
++                ).rejection)
+             XCTAssertLessThanOrEqual(
+-                plan.originalAtMs - (100 + interval * 0.2), interval * 1.5 + 0.001)
++                plan.originalRequestAtMs - (100 + interval * 0.2), interval * 1.5 + 0.001)
+         }
+     }
+ 
+@@ -340,7 +340,8 @@ final class StreamingExecutionTests: XCTestCase {
+         XCTAssertEqual(
+             StreamingFrameInterpolationPairing(
+                 previousID: 3, submitted: .init(id: 2, targetMs: 110),
+-                generatedTargetMs: plan.generatedAtMs).rejection, .previousOriginalIdentityMismatch)
++                generatedTargetMs: plan.generatedAtMs
++            ).rejection, .previousOriginalIdentityMismatch)
+         let full = timeline.schedule(
+             previousID: 4, sourceID: 5, mode: .fps30To60, ticks: 3_000, arrivalMs: 101,
+             previousOriginal: .init(id: 4, targetMs: 200))
+@@ -348,7 +349,8 @@ final class StreamingExecutionTests: XCTestCase {
+         XCTAssertEqual(
+             StreamingFrameInterpolationPairing(
+                 previousID: 4, submitted: .init(id: 4, targetMs: 200),
+-                generatedTargetMs: full.generatedAtMs).rejection, .previousOriginalTargetUnordered)
++                generatedTargetMs: full.generatedAtMs
++            ).rejection, .previousOriginalTargetUnordered)
+     }
+ 
+     func testInterpolationMeasuredBudgetReducesLookaheadWithUsableDeadline() {
+@@ -369,7 +371,7 @@ final class StreamingExecutionTests: XCTestCase {
+                 presentationAdvanceMs: plan.presentationAdvanceMs)
+             XCTAssertLessThan(plan.originalAtMs, old.originalAtMs)
+             XCTAssertGreaterThan(deadline.atMs - 100, budget)
+-            XCTAssertLessThanOrEqual(plan.originalAtMs - 100, Double(ticks) / 90 * 1.5)
++            XCTAssertLessThanOrEqual(plan.originalRequestAtMs - 100, Double(ticks) / 90 * 1.5)
+         }
+     }
+ 
+@@ -384,13 +386,13 @@ final class StreamingExecutionTests: XCTestCase {
+                 let plan = timeline.schedule(
+                     previousID: UInt64(index), sourceID: UInt64(index + 1), mode: mode,
+                     ticks: ticks, arrivalMs: arrival, presentationAdvanceMs: 16)
+-                XCTAssertLessThanOrEqual(plan.originalAtMs - arrival, interval * 1.5 + 0.001)
++                XCTAssertLessThanOrEqual(plan.originalRequestAtMs - arrival, interval * 1.5 + 0.001)
+                 XCTAssertLessThanOrEqual(
+-                    plan.originalAtMs
++                    plan.originalRequestAtMs
+                         - StreamingFrameInterpolationTimeline.originalSubmitLeadMs(for: interval)
+                         - arrival, 0.001)
+                 XCTAssertGreaterThan(plan.generatedAtMs - plan.presentationAdvanceMs, arrival)
+-                XCTAssertLessThanOrEqual(plan.presentationAdvanceMs, interval / 2)
++                XCTAssertLessThanOrEqual(plan.presentationAdvanceMs, 20)
+             }
+         }
+     }
+@@ -403,7 +405,7 @@ final class StreamingExecutionTests: XCTestCase {
+         }
+         XCTAssertEqual(clock.sampleCount, 8)
+         XCTAssertEqual(clock.advanceMs(for: .fps30To60), 16, accuracy: 0.001)
+-        XCTAssertEqual(clock.advanceMs(for: .fps60To120), 100.0 / 12, accuracy: 0.001)
++        XCTAssertEqual(clock.advanceMs(for: .fps60To120), 16, accuracy: 0.001)
+         clock.observe(requestedAtMs: 400, presentedAtMs: 900)
+         clock.observe(requestedAtMs: 10, presentedAtMs: 26)
+         clock.observe(requestedAtMs: .nan, presentedAtMs: 1_000)
+@@ -436,7 +438,7 @@ final class StreamingExecutionTests: XCTestCase {
+         }
+     }
+ 
+-    func testInterpolationTelemetrySharesClockAndResetsWithSurface() throws {
++    func testInterpolationTelemetryProjectsClockAndResetsWithSurface() throws {
+         let telemetry = StreamingDisplayTelemetry()
+         let scope = StreamExecutionScope(renderEpoch: 1, surfaceRevision: 2)
+         telemetry.setPresentationScope(
+@@ -451,7 +453,8 @@ final class StreamingExecutionTests: XCTestCase {
+                     presentedAtMs: 117, requestedAtMs: 101)), scope: scope)
+         _ = telemetry.recordDrawablePresent(
+             submittedAt: 102, presentedAt: 133, frameID: 2, targetAtMs: 133, requestedAtMs: 117)
+-        XCTAssertEqual(telemetry.frameInterpolationPresentationAdvance(mode: .fps30To60), 16)
++        telemetry.recordFrameInterpolation(
++            .presentationClock(advanceMs: 16, sampleCount: 3), scope: scope)
+         let snapshot = telemetry.currentSnapshot()
+         XCTAssertEqual(snapshot.drawablePresentCount, 2)
+         XCTAssertEqual(snapshot.generatedDrawablePresentCount, 1)
+@@ -459,10 +462,240 @@ final class StreamingExecutionTests: XCTestCase {
+         XCTAssertEqual(snapshot.frameInterpolation?.presentationClockSampleCount, 3)
+         telemetry.setPresentationScope(
+             epoch: 1, surfaceRevision: 3, active: true, surfaceReady: true)
+-        XCTAssertEqual(telemetry.frameInterpolationPresentationAdvance(mode: .fps30To60), 0)
+         XCTAssertNil(telemetry.currentSnapshot().frameInterpolation)
+     }
+ 
++    func testPresentationSchedulerContinuousCadenceWithMeasuredPhase() throws {
++        for mode in [StreamingFrameInterpolationMode.fps30To60, .fps60To120] {
++            var scheduler = StreamingPresentationScheduler()
++            let ticks: UInt32 = mode.isHighFrameRate ? 1_500 : 3_000
++            let interval = Double(ticks) / 90
++            let budget = mode.isHighFrameRate ? 6.25 : 4.25
++            let phase = 18.53
++            var events: [(atMs: Double, ticket: StreamingPresentationScheduler.Ticket, gpu: Bool)] =
++                []
++            var admitted = 0
++            var originals = 0
++            func drain(until atMs: Double) {
++                events.sort { $0.atMs < $1.atMs }
++                while let event = events.first, event.atMs <= atMs {
++                    events.removeFirst()
++                    if event.gpu {
++                        scheduler.completed(event.ticket, succeeded: true)
++                    } else {
++                        scheduler.presented(event.ticket, atMs: event.atMs)
++                    }
++                }
++            }
++            for index in 1...180 {
++                let arrival = 100 + Double(index) * interval
++                drain(until: arrival + 0.4)
++                let plan = scheduler.schedule(
++                    previousID: UInt64(index - 1), sourceID: UInt64(index), mode: mode,
++                    ticks: ticks, arrivalMs: arrival, generationBudgetMs: budget,
++                    originalGpuBudgetMs: 4.5)
++                XCTAssertLessThanOrEqual(plan.originalRequestAtMs - arrival, interval * 1.5 + 0.001)
++                let deadline = scheduler.generatedDeadline(for: plan)
++                let pairing = scheduler.pairing(
++                    previousID: UInt64(index - 1), targetMs: plan.generatedAtMs,
++                    requestedMs: plan.generatedRequestAtMs)
++                var submittedAt = arrival + budget + 0.4
++                drain(until: submittedAt)
++                if pairing.rejection == nil, deadline.atMs - (arrival + 0.4) > budget,
++                    scheduler.canSubmitGenerated
++                {
++                    var candidate = scheduler.reserveDrawable(capacity: 3)
++                    while candidate == nil, let next = events.min(by: { $0.atMs < $1.atMs }),
++                        next.atMs < deadline.atMs
++                    {
++                        submittedAt = max(submittedAt, next.atMs)
++                        drain(until: submittedAt)
++                        candidate = scheduler.reserveDrawable(capacity: 3)
++                    }
++                    if let reservation = candidate {
++                        if let ticket = scheduler.commit(
++                            reservation, kind: .generated, sourceID: UInt64(index),
++                            timing: .init(
++                                targetMs: plan.generatedAtMs, requestedMs: plan.generatedRequestAtMs
++                            ),
++                            submittedMs: submittedAt)
++                        {
++                            events.append((submittedAt + 1, ticket, true))
++                            events.append((ticket.requestedMs + phase, ticket, false))
++                            if index > 20 { admitted += 1 }
++                        } else {
++                            scheduler.cancelAcquisition(reservation)
++                        }
++                    }
++                }
++                submittedAt += 0.1
++                drain(until: submittedAt)
++                var originalReservation = scheduler.reserveDrawable(capacity: 3)
++                while originalReservation == nil, let next = events.min(by: { $0.atMs < $1.atMs }) {
++                    submittedAt = max(submittedAt, next.atMs)
++                    drain(until: submittedAt)
++                    originalReservation = scheduler.reserveDrawable(capacity: 3)
++                }
++                let reservation = try XCTUnwrap(originalReservation)
++                XCTAssertLessThan(
++                    submittedAt + 4.5, arrival + interval, "frame \(index), mode \(mode)")
++                let timing = scheduler.originalTiming(for: UInt64(index), nowMs: submittedAt)
++                let ticket = try XCTUnwrap(
++                    scheduler.commit(
++                        reservation, kind: .original, sourceID: UInt64(index), timing: timing,
++                        submittedMs: submittedAt))
++                events.append((submittedAt + 4.5, ticket, true))
++                events.append((ticket.requestedMs + phase, ticket, false))
++                originals += 1
++                XCTAssertLessThanOrEqual(scheduler.snapshot.drawableReservations, 3)
++            }
++            XCTAssertEqual(originals, 180)
++            XCTAssertGreaterThanOrEqual(admitted, 150, "mode \(mode)")
++            print(
++                "CONTINUOUS_SCHEDULER mode=\(mode) originals=\(originals) generatedSteady=\(admitted)/160"
++            )
++            XCTAssertEqual(scheduler.clock.advanceMs(for: mode), phase, accuracy: 0.001)
++        }
++    }
++
++    func testPresentationSchedulerSeparatesGpuAndDrawableCapacity() throws {
++        var scheduler = StreamingPresentationScheduler()
++        let first = try XCTUnwrap(scheduler.reserveDrawable(capacity: 2))
++        let ticket = try XCTUnwrap(
++            scheduler.commit(
++                first, kind: .original, sourceID: 1,
++                timing: .init(targetMs: 30, requestedMs: 12), submittedMs: 2))
++        let acquiring = try XCTUnwrap(scheduler.reserveDrawable(capacity: 2))
++        XCTAssertNil(scheduler.reserveDrawable(capacity: 2))
++        scheduler.completed(ticket, succeeded: true)
++        XCTAssertEqual(scheduler.snapshot.originalGpuInFlight, 0)
++        XCTAssertEqual(scheduler.snapshot.drawableReservations, 2)
++        scheduler.presented(ticket, atMs: 30)
++        XCTAssertEqual(scheduler.snapshot.drawableReservations, 1)
++        scheduler.cancelAcquisition(acquiring)
++        XCTAssertEqual(scheduler.snapshot, .init())
++    }
++
++    func testPresentationSchedulerReservesOriginalOpportunityAtCapacity() throws {
++        var scheduler = StreamingPresentationScheduler()
++        let reservation = try XCTUnwrap(scheduler.reserveDrawable(capacity: 2))
++        let original = try XCTUnwrap(
++            scheduler.commit(
++                reservation, kind: .original, sourceID: 1,
++                timing: .init(targetMs: 130, requestedMs: 112), submittedMs: 100))
++        scheduler.completed(original, succeeded: true)
++        let plan = scheduler.schedule(
++            previousID: 1, sourceID: 2, mode: .fps60To120, ticks: 1_500,
++            arrivalMs: 110, generationBudgetMs: 6.25, originalGpuBudgetMs: 4.5)
++        let candidate = try XCTUnwrap(scheduler.reserveDrawable(capacity: 2))
++        XCTAssertFalse(scheduler.allowsGenerated(using: candidate))
++        XCTAssertNil(
++            scheduler.commit(
++                candidate, kind: .generated, sourceID: 2,
++                timing: .init(targetMs: plan.generatedAtMs, requestedMs: plan.generatedRequestAtMs),
++                submittedMs: 117))
++        XCTAssertNotNil(
++            scheduler.commit(
++                candidate, kind: .original, sourceID: 2,
++                timing: scheduler.originalTiming(for: 2, nowMs: 117), submittedMs: 117))
++        XCTAssertEqual(scheduler.snapshot.drawableReservations, 2)
++        XCTAssertEqual(scheduler.lastOriginalSubmission?.id, 2)
++    }
++
++    func testPresentationSchedulerPresentedBeforeCompletionAndFailure() throws {
++        var scheduler = StreamingPresentationScheduler()
++        let reservation = try XCTUnwrap(scheduler.reserveDrawable(capacity: 3))
++        let ticket = try XCTUnwrap(
++            scheduler.commit(
++                reservation, kind: .original, sourceID: 1,
++                timing: .init(targetMs: 30, requestedMs: 12), submittedMs: 2))
++        scheduler.presented(ticket, atMs: 30)
++        XCTAssertEqual(scheduler.snapshot.drawableReservations, 0)
++        XCTAssertEqual(scheduler.snapshot.originalGpuInFlight, 1)
++        scheduler.completed(ticket, succeeded: true)
++        scheduler.completed(ticket, succeeded: true)
++        XCTAssertEqual(scheduler.snapshot, .init())
++        let failed = try XCTUnwrap(scheduler.reserveDrawable(capacity: 3))
++        let failedTicket = try XCTUnwrap(
++            scheduler.commit(
++                failed, kind: .original, sourceID: 2,
++                timing: .init(targetMs: 60, requestedMs: 42), submittedMs: 32))
++        scheduler.completed(failedTicket, succeeded: false)
++        XCTAssertNil(scheduler.lastOriginalSubmission)
++        XCTAssertFalse(scheduler.presented(failedTicket, atMs: 60))
++        XCTAssertEqual(scheduler.snapshot, .init())
++    }
++
++    func testPresentationSchedulerResetKeepsOldResourcesAndIsolatesClock() throws {
++        var scheduler = StreamingPresentationScheduler()
++        let reservation = try XCTUnwrap(scheduler.reserveDrawable(capacity: 2))
++        let old = try XCTUnwrap(
++            scheduler.commit(
++                reservation, kind: .original, sourceID: 1,
++                timing: .init(targetMs: 30, requestedMs: 12), submittedMs: 2))
++        scheduler.reset()
++        XCTAssertEqual(scheduler.snapshot.retiredDrawableReservations, 1)
++        let current = try XCTUnwrap(scheduler.reserveDrawable(capacity: 2))
++        let new = try XCTUnwrap(
++            scheduler.commit(
++                current, kind: .original, sourceID: 2,
++                timing: scheduler.originalTiming(for: 2, nowMs: 15), submittedMs: 15))
++        scheduler.completed(old, succeeded: false)
++        XCTAssertFalse(scheduler.presented(old, atMs: 30))
++        XCTAssertEqual(scheduler.lastOriginalSubmission?.id, 2)
++        XCTAssertEqual(scheduler.clock.sampleCount, 0)
++        XCTAssertEqual(scheduler.snapshot.originalGpuInFlight, 1)
++        scheduler.presented(new, atMs: 32)
++        scheduler.completed(new, succeeded: true)
++        XCTAssertEqual(scheduler.snapshot, .init())
++    }
++
++    func testPresentationSchedulerRequestOrderAndImmutableTicket() throws {
++        var scheduler = StreamingPresentationScheduler()
++        let first = try XCTUnwrap(scheduler.reserveDrawable(capacity: 3))
++        let original = try XCTUnwrap(
++            scheduler.commit(
++                first, kind: .original, sourceID: 1,
++                timing: .init(targetMs: 120, requestedMs: 102), submittedMs: 95))
++        let plan = scheduler.schedule(
++            previousID: 1, sourceID: 2, mode: .fps60To120, ticks: 1_500,
++            arrivalMs: 110, generationBudgetMs: 6.25, originalGpuBudgetMs: 4.5)
++        let reservation = try XCTUnwrap(scheduler.reserveDrawable(capacity: 3))
++        XCTAssertNil(
++            scheduler.commit(
++                reservation, kind: .generated, sourceID: 2,
++                timing: .init(targetMs: plan.generatedAtMs, requestedMs: 101), submittedMs: 111))
++        scheduler.beginSource()
++        XCTAssertNil(
++            scheduler.commit(
++                reservation, kind: .generated, sourceID: 2,
++                timing: .init(targetMs: plan.generatedAtMs, requestedMs: 121), submittedMs: 111))
++        let next = scheduler.originalTiming(for: 3, nowMs: 100)
++        XCTAssertGreaterThan(next.requestedMs, original.requestedMs)
++        XCTAssertEqual(original.targetMs, 120)
++        XCTAssertEqual(original.requestedMs, 102)
++        scheduler.cancelAcquisition(reservation)
++    }
++
++    func testPresentationSchedulerDeadlineProtectsOriginalOpportunity() {
++        var scheduler = StreamingPresentationScheduler()
++        let plan = scheduler.schedule(
++            previousID: 1, sourceID: 2, mode: .fps60To120, ticks: 1_500,
++            arrivalMs: 100, generationBudgetMs: 14, originalGpuBudgetMs: 4.5)
++        let deadline = scheduler.generatedDeadline(for: plan)
++        XCTAssertLessThan(deadline.atMs - 100, 14)
++        XCTAssertLessThanOrEqual(deadline.atMs, 100 + 100.0 / 6 - 4.5 - 1)
++        XCTAssertEqual(scheduler.originalWaitMs(for: 2, nowMs: 100), 0)
++        XCTAssertNotNil(scheduler.originalTiming(for: 2, nowMs: 100).targetMs)
++    }
++
++    func testInterpolationPairingChecksActualRequestOrder() {
++        let pairing = StreamingFrameInterpolationPairing(
++            previousID: 1, submitted: .init(id: 1, targetMs: 100, requestedMs: 92),
++            generatedTargetMs: 110, generatedRequestedMs: 91)
++        XCTAssertEqual(pairing.rejection, .previousOriginalRequestUnordered)
++    }
++
+     func testInterpolationTraceCarriesPairingAndRequestedPresentation() throws {
+         var trace = StreamingFrameInterpolationTrace()
+         let pairing = StreamingFrameInterpolationPairing(
+diff --git a/iosapp/XBXRC/Platform/Streaming/StreamingPresentationScheduler.swift b/iosapp/XBXRC/Platform/Streaming/StreamingPresentationScheduler.swift
+new file mode 100644
+index 00000000..1ea888c9
+--- /dev/null
++++ b/iosapp/XBXRC/Platform/Streaming/StreamingPresentationScheduler.swift
+@@ -0,0 +1,424 @@
++import Foundation
++
++struct StreamingFrameInterpolationOriginalSubmission: Equatable, Sendable {
++    let id: UInt64
++    let targetMs: Double
++    let requestedMs: Double
++
++    init(id: UInt64, targetMs: Double, requestedMs: Double? = nil) {
++        self.id = id
++        self.targetMs = targetMs
++        self.requestedMs = requestedMs ?? targetMs
++    }
++}
++
++struct StreamingFrameInterpolationPairing: Equatable, Sendable {
++    let previousID: UInt64
++    let submitted: StreamingFrameInterpolationOriginalSubmission?
++    let generatedTargetMs: Double
++    var generatedRequestedMs: Double? = nil
++
++    var rejection: StreamingFrameInterpolationTrace.Reason? {
++        guard let submitted, submitted.id == previousID else {
++            return .previousOriginalIdentityMismatch
++        }
++        guard submitted.targetMs.isFinite, generatedTargetMs.isFinite,
++            submitted.targetMs < generatedTargetMs
++        else { return .previousOriginalTargetUnordered }
++        if let generatedRequestedMs {
++            guard generatedRequestedMs.isFinite, submitted.requestedMs < generatedRequestedMs
++            else { return .previousOriginalRequestUnordered }
++        }
++        return nil
++    }
++}
++
++/// 用真实 request→present 延迟学习共同相位，排除堵塞长尾；小窗口保持有界。
++struct StreamingFrameInterpolationPresentationClock: Sendable {
++    private var samples: [Double] = []
++    private var lastPresentedAtMs: Double = 0
++    var sampleCount: Int { samples.count }
++
++    var advanceMs: Double {
++        guard samples.count >= 3 else { return 0 }
++        let ordered = samples.sorted()
++        return ordered[ordered.count / 2]
++    }
++
++    func advanceMs(for mode: StreamingFrameInterpolationMode) -> Double {
++        min(20, advanceMs)
++    }
++
++    mutating func observe(requestedAtMs: Double, presentedAtMs: Double) {
++        let delay = presentedAtMs - requestedAtMs
++        guard requestedAtMs.isFinite, presentedAtMs.isFinite,
++            presentedAtMs > lastPresentedAtMs, delay >= 0, delay <= 20
++        else { return }
++        lastPresentedAtMs = presentedAtMs
++        if samples.count == 8 { samples.removeFirst() }
++        samples.append(delay)
++    }
++}
++
++/// 单个有界源时间轴；原帧与中间帧共用同一目标时钟，自动适配 30→60 与 60→120。
++struct StreamingFrameInterpolationTimeline: Sendable {
++    struct Plan: Sendable {
++        let sourceID: UInt64
++        let mode: StreamingFrameInterpolationMode
++        let originalAtMs: Double
++        let generatedAtMs: Double
++        let intervalMs: Double
++        let reanchored: Bool
++        let presentationAdvanceMs: Double
++
++        var originalRequestAtMs: Double { originalAtMs - presentationAdvanceMs }
++        var generatedRequestAtMs: Double { generatedAtMs - presentationAdvanceMs }
++    }
++
++    private var last:
++        (
++            id: UInt64, targetMs: Double, mode: StreamingFrameInterpolationMode, advanceMs: Double
++        )?
++
++    static func generatedSubmitLeadMs(for mode: StreamingFrameInterpolationMode) -> Double {
++        mode.isHighFrameRate ? 1.8 : 2.5
++    }
++
++    static func originalSubmitLeadMs(for intervalMs: Double) -> Double {
++        intervalMs * 1.5
++    }
++
++    mutating func schedule(
++        previousID: UInt64, sourceID: UInt64, mode: StreamingFrameInterpolationMode,
++        ticks: UInt32, arrivalMs: Double, displayAnchorMs: Double? = nil,
++        presentationAdvanceMs: Double = 0,
++        previousOriginal: StreamingFrameInterpolationOriginalSubmission? = nil,
++        generationBudgetMs: Double? = nil
++    ) -> Plan {
++        let interval = Double(ticks) / 90.0
++        let advance =
++            presentationAdvanceMs.isFinite
++            ? min(20, max(0, presentationAdvanceMs)) : 0
++        let half = interval / 2.0
++        let processingLead =
++            generationBudgetMs.flatMap { budget in
++                budget.isFinite && budget >= 0
++                    ? budget + Self.generatedSubmitLeadMs(for: mode) + 1 : nil
++            } ?? half
++        let previousTarget = previousOriginal.flatMap { submission in
++            submission.id == previousID && submission.targetMs.isFinite
++                ? submission.targetMs : nil
++        }
++        // 中点由已提交 A 和计划 B 决定；同时为实际生成请求留下处理预算。
++        let upper = arrivalMs + advance + interval * 1.5
++        let requiredTarget =
++            previousTarget.map {
++                2 * (arrivalMs + advance + processingLead) - $0
++            } ?? 0
++        // 相位切换或突发交付使旧 A 的中点预算超出前瞻时，B 保持最早原帧计划。
++        let budgetTarget = requiredTarget <= upper ? requiredTarget : 0
++        let earliest = max(arrivalMs + half + advance + processingLead, budgetTarget)
++        let anchor =
++            displayAnchorMs.map { phase in
++                phase + ceil((earliest - phase) / half - 1e-9) * half
++            } ?? earliest
++        let predicted = last.flatMap {
++            $0.id == previousID && $0.mode == mode
++                ? $0.targetMs + interval + advance - $0.advanceMs : nil
++        }
++        // 前瞻限制实际请求；真实显示目标额外携带共同相位补偿。
++        let reanchorTolerance = mode.isHighFrameRate ? 7.0 : 12.0
++        let reanchored =
++            predicted == nil || abs(predicted! - anchor) > reanchorTolerance
++            || predicted! > upper + 0.001 || predicted! < budgetTarget - 0.001
++        let target =
++            reanchored ? min(upper, max(anchor, (last?.targetMs ?? 0) + half)) : predicted!
++        // 重锚后的原帧间隔会变化；0.5插值对应两张实际排程原帧目标的中点。
++        let generated =
++            previousTarget.map { $0 < target ? $0 + (target - $0) / 2 : target - half }
++            ?? target - half
++        last = (sourceID, target, mode, advance)
++        return .init(
++            sourceID: sourceID, mode: mode, originalAtMs: target,
++            generatedAtMs: generated, intervalMs: interval, reanchored: reanchored,
++            presentationAdvanceMs: advance)
++    }
++}
++
++struct StreamingFrameInterpolationDeadline: Sendable {
++    let sourceID: UInt64
++    let atMs: Double
++
++    init(sourceID: UInt64, atMs: Double) {
++        self.sourceID = sourceID
++        self.atMs = atMs
++    }
++
++    init(
++        sourceID: UInt64, targetPresentAtMs: Double, mode: StreamingFrameInterpolationMode,
++        presentationAdvanceMs: Double = 0
++    ) {
++        self.sourceID = sourceID
++        atMs =
++            targetPresentAtMs - presentationAdvanceMs
++            - StreamingFrameInterpolationTimeline.generatedSubmitLeadMs(for: mode)
++    }
++
++    func allows(_ candidateID: UInt64?, nowMs: Double) -> Bool {
++        candidateID == sourceID && nowMs < atMs
++    }
++}
++
++/// 由 render queue 唯一持有。计划、提交顺序、GPU 与真实 drawable 分别记账。
++struct StreamingPresentationScheduler: Sendable {
++    enum Kind: Equatable, Sendable { case original, generated }
++
++    struct Reservation: Equatable, Sendable {
++        let identifier: UInt64
++        let generation: UInt64
++    }
++
++    struct Ticket: Equatable, Sendable {
++        let reservation: Reservation
++        let kind: Kind
++        let sourceID: UInt64
++        let targetMs: Double?
++        let requestedMs: Double
++        let submittedMs: Double
++    }
++
++    struct Timing: Sendable {
++        let targetMs: Double?
++        let requestedMs: Double
++    }
++
++    struct Snapshot: Equatable, Sendable {
++        var drawableReservations = 0
++        var originalGpuInFlight = 0
++        var generatedGpuInFlight = 0
++        var retiredDrawableReservations = 0
++        var oldestDrawableSubmittedAtMs: Double?
++
++        func tracePayload() -> [String: IOSRuntimeTraceValue] {
++            [
++                "drawableReservations": .integer(Int64(drawableReservations)),
++                "originalGpuInFlight": .integer(Int64(originalGpuInFlight)),
++                "generatedGpuInFlight": .integer(Int64(generatedGpuInFlight)),
++                "retiredDrawableReservations": .integer(Int64(retiredDrawableReservations)),
++                "oldestDrawableSubmittedAtMs": oldestDrawableSubmittedAtMs.map(
++                    IOSRuntimeTraceValue.double) ?? .null,
++            ]
++        }
++    }
++
++    private struct Resource: Sendable {
++        let reservation: Reservation
++        var ticket: Ticket?
++        var gpuInFlight = false
++        var drawableHeld = true
++    }
++
++    private var timeline = StreamingFrameInterpolationTimeline()
++    private(set) var clock = StreamingFrameInterpolationPresentationClock()
++    private(set) var originalPlan: StreamingFrameInterpolationTimeline.Plan?
++    private(set) var lastOriginalSubmission: StreamingFrameInterpolationOriginalSubmission?
++    private var originalSubmitByMs: Double = 0
++    private var displayAnchorMs: Double?
++    private var lastCommittedRequestMs: Double?
++    private var generation: UInt64 = 0
++    private var nextReservationID: UInt64 = 0
++    private var drawableCapacity = 3
++    private var resources: [UInt64: Resource] = [:]
++
++    var snapshot: Snapshot {
++        var result = Snapshot()
++        for resource in resources.values {
++            if resource.drawableHeld {
++                result.drawableReservations += 1
++                if resource.reservation.generation != generation {
++                    result.retiredDrawableReservations += 1
++                }
++                if let submitted = resource.ticket?.submittedMs {
++                    result.oldestDrawableSubmittedAtMs = min(
++                        result.oldestDrawableSubmittedAtMs ?? submitted, submitted)
++                }
++            }
++            if resource.gpuInFlight {
++                if resource.ticket?.kind == .original {
++                    result.originalGpuInFlight += 1
++                } else {
++                    result.generatedGpuInFlight += 1
++                }
++            }
++        }
++        return result
++    }
++
++    mutating func reset() {
++        generation &+= 1
++        beginSource()
++        timeline = .init()
++        clock = .init()
++        displayAnchorMs = nil
++        lastOriginalSubmission = nil
++        // 已提交的 SDK 票据继续持有实际资源，旧回调仅归还对应票据。
++    }
++
++    mutating func beginSource() { originalPlan = nil }
++    mutating func resetTimeline() { timeline = .init() }
++
++    @discardableResult
++    mutating func schedule(
++        previousID: UInt64, sourceID: UInt64, mode: StreamingFrameInterpolationMode,
++        ticks: UInt32, arrivalMs: Double, generationBudgetMs: Double,
++        originalGpuBudgetMs: Double
++    ) -> StreamingFrameInterpolationTimeline.Plan {
++        let plan = timeline.schedule(
++            previousID: previousID, sourceID: sourceID, mode: mode, ticks: ticks,
++            arrivalMs: arrivalMs, displayAnchorMs: displayAnchorMs,
++            presentationAdvanceMs: clock.advanceMs(for: mode),
++            previousOriginal: lastOriginalSubmission, generationBudgetMs: generationBudgetMs)
++        originalPlan = plan
++        let cost =
++            originalGpuBudgetMs.isFinite && originalGpuBudgetMs > 0
++            ? originalGpuBudgetMs : 2
++        originalSubmitByMs = max(
++            arrivalMs,
++            min(plan.originalRequestAtMs - cost, arrivalMs + plan.intervalMs - cost - 1))
++        return plan
++    }
++
++    func generatedDeadline(for plan: StreamingFrameInterpolationTimeline.Plan)
++        -> StreamingFrameInterpolationDeadline
++    {
++        let processing = StreamingFrameInterpolationDeadline(
++            sourceID: plan.sourceID, targetPresentAtMs: plan.generatedAtMs, mode: plan.mode,
++            presentationAdvanceMs: plan.presentationAdvanceMs)
++        return .init(sourceID: plan.sourceID, atMs: min(processing.atMs, originalSubmitByMs))
++    }
++
++    func pairing(previousID: UInt64, targetMs: Double, requestedMs: Double)
++        -> StreamingFrameInterpolationPairing
++    {
++        .init(
++            previousID: previousID, submitted: lastOriginalSubmission,
++            generatedTargetMs: targetMs, generatedRequestedMs: requestedMs)
++    }
++
++    func originalTiming(for sourceID: UInt64, nowMs: Double) -> Timing {
++        let plan = originalPlan.flatMap { $0.sourceID == sourceID ? $0 : nil }
++        let request = max(
++            plan?.originalRequestAtMs ?? nowMs, (lastCommittedRequestMs ?? -1) + 0.001)
++        return .init(
++            targetMs: plan.map { request + $0.presentationAdvanceMs }, requestedMs: request)
++    }
++
++    func originalWaitMs(for sourceID: UInt64?, nowMs: Double) -> Double {
++        guard let plan = originalPlan, plan.sourceID == sourceID else { return 0 }
++        return max(
++            0,
++            plan.originalRequestAtMs
++                - StreamingFrameInterpolationTimeline.originalSubmitLeadMs(for: plan.intervalMs)
++                - nowMs)
++    }
++
++    var canSubmitGenerated: Bool { snapshot.generatedGpuInFlight == 0 }
++
++    mutating func reserveDrawable(capacity: Int) -> Reservation? {
++        drawableCapacity = min(3, max(2, capacity))
++        guard snapshot.drawableReservations < drawableCapacity else { return nil }
++        nextReservationID &+= 1
++        let reservation = Reservation(identifier: nextReservationID, generation: generation)
++        resources[reservation.identifier] = .init(reservation: reservation)
++        return reservation
++    }
++
++    // defer 只撤销获取/编码失败的预留；已提交票据由 completion/presented 归还。
++    mutating func cancelAcquisition(_ reservation: Reservation) {
++        guard let resource = resources[reservation.identifier],
++            resource.reservation == reservation, resource.ticket == nil
++        else { return }
++        resources.removeValue(forKey: reservation.identifier)
++    }
++
++    mutating func commit(
++        _ reservation: Reservation, kind: Kind, sourceID: UInt64,
++        timing: Timing, submittedMs: Double
++    ) -> Ticket? {
++        guard var resource = resources[reservation.identifier], resource.ticket == nil,
++            reservation.generation == generation, timing.requestedMs.isFinite,
++            timing.requestedMs > (lastCommittedRequestMs ?? -1)
++        else { return nil }
++        if kind == .generated {
++            guard canSubmitGenerated, originalPlan?.sourceID == sourceID,
++                timing.requestedMs < (originalPlan?.originalRequestAtMs ?? 0),
++                allowsGenerated(using: reservation)
++            else { return nil }
++        }
++        let ticket = Ticket(
++            reservation: reservation, kind: kind, sourceID: sourceID,
++            targetMs: timing.targetMs, requestedMs: timing.requestedMs, submittedMs: submittedMs)
++        resource.ticket = ticket
++        resource.gpuInFlight = true
++        resources[reservation.identifier] = resource
++        lastCommittedRequestMs = ticket.requestedMs
++        if kind == .original {
++            lastOriginalSubmission = .init(
++                id: sourceID, targetMs: timing.targetMs ?? timing.requestedMs,
++                requestedMs: timing.requestedMs)
++        }
++        return ticket
++    }
++
++    func allowsGenerated(using reservation: Reservation) -> Bool {
++        if snapshot.drawableReservations < drawableCapacity { return true }
++        guard clock.sampleCount >= 3 else { return false }
++        // 生成帧占满最后一个 drawable 时，B 必须仍能在下一源帧前获得提交机会。
++        return resources.values.contains { resource in
++            guard resource.reservation != reservation, resource.drawableHeld,
++                let ticket = resource.ticket
++            else { return false }
++            return ticket.requestedMs + clock.advanceMs <= originalSubmitByMs
++        }
++    }
++
++    mutating func completed(_ ticket: Ticket, succeeded: Bool) {
++        let id = ticket.reservation.identifier
++        guard var resource = resources[id], resource.ticket == ticket else { return }
++        resource.gpuInFlight = false
++        if !succeeded {
++            resource.drawableHeld = false
++            if ticket.reservation.generation == generation,
++                ticket.kind == .original, lastOriginalSubmission?.id == ticket.sourceID
++            {
++                lastOriginalSubmission = nil
++            }
++        }
++        resources[id] = resource
++        releaseIfFinished(id)
++    }
++
++    @discardableResult
++    mutating func presented(_ ticket: Ticket, atMs: Double?) -> Bool {
++        let id = ticket.reservation.identifier
++        guard var resource = resources[id], resource.ticket == ticket, resource.drawableHeld
++        else { return false }
++        resource.drawableHeld = false
++        resources[id] = resource
++        releaseIfFinished(id)
++        guard ticket.reservation.generation == generation,
++            let atMs, atMs.isFinite, atMs >= ticket.submittedMs
++        else { return false }
++        displayAnchorMs = max(displayAnchorMs ?? atMs, atMs)
++        if ticket.targetMs != nil {
++            clock.observe(requestedAtMs: ticket.requestedMs, presentedAtMs: atMs)
++        }
++        return true
++    }
++
++    private mutating func releaseIfFinished(_ id: UInt64) {
++        if let resource = resources[id], !resource.gpuInFlight, !resource.drawableHeld {
++            resources.removeValue(forKey: id)
++        }
++    }
++}

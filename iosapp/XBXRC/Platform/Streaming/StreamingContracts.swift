@@ -500,7 +500,10 @@ struct StreamingPeerStats: Equatable, Sendable {
     var videoPacketsLost: Int64? = nil
     var selectedCandidatePairID: String? = nil
     var videoTiming = StreamingMediaTimingSnapshot()
+    var localVideoLatency: StreamingLocalVideoLatency?
     var audioTiming = StreamingMediaTimingSnapshot()
+    var audioPlayout = StreamingAudioPlayoutSnapshot()
+    var sdkPlayoutClocks = StreamingSDKPlayoutClocks()
 
     init(
         inboundVideoBytes: UInt64,

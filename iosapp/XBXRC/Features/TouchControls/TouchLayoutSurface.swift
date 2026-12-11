@@ -34,6 +34,54 @@ struct TouchPressFeedback {
   }
 }
 
+/// 试按文案读取同一份摇杆输入，只说明融合布局的两侧触屏操作。
+enum TouchFusionLearningHints {
+  static func region(_ control: TouchControl, runtime: TouchControlRuntime?) -> String {
+    let left = control.axis.contains { $0.output.hasPrefix("leftJoystick") }
+    let moving = runtime.map { hypot($0.value.x, $0.value.y) > 0.00001 } ?? false
+    if runtime?.isStickPressActive == true {
+      if moving {
+        return left ? "左侧：L3 + 移动\n松手释放" : "右侧：R3 + 视角\n松手释放"
+      }
+      return left ? "左侧：L3 已按下\n拖动可同时移动" : "右侧：R3 已按下\n拖动可同时转动视角"
+    }
+    if moving {
+      return left ? "左侧：移动中\n回原点或松手回中" : "右侧：转动视角中\n回原点或松手回中"
+    }
+    if runtime?.isActive == true {
+      return left ? "左侧：准备移动\n向任意方向拖住" : "右侧：准备转动视角\n向任意方向拖住"
+    }
+    return left ? "左侧：移动\n拖住推杆 · 双击 L3" : "右侧：视角\n拖住推杆 · 双击 R3"
+  }
+
+  /// 说明靠近各自分区的默认落指位置，并避开常驻按键。
+  static func frame(for socket: TouchControlSocket, sockets: [TouchControlSocket], height: CGFloat)
+    -> CGRect?
+  {
+    guard let region = socket.inputRegion else { return nil }
+    let area = region.insetBy(dx: 8, dy: 0)
+    let obstacles = sockets.filter { $0.inputRegion == nil }.map {
+      $0.hitFrame.insetBy(dx: -3, dy: -3)
+    }
+    for width in [area.width, min(area.width, 150), min(area.width, 112)] {
+      let labelHeight = min(area.height, height)
+      let positions = stride(
+        from: area.minY, through: max(area.minY, area.maxY - labelHeight), by: 4
+      )
+      .sorted {
+        abs($0 + labelHeight / 2 - socket.center.y) < abs($1 + labelHeight / 2 - socket.center.y)
+      }
+      for y in positions {
+        for x in [area.midX - width / 2, area.minX, area.maxX - width] {
+          let frame = CGRect(x: x, y: y, width: width, height: labelHeight)
+          if obstacles.allSatisfy({ !$0.intersects(frame) }) { return frame }
+        }
+      }
+    }
+    return CGRect(x: area.minX, y: area.minY, width: area.width, height: min(height, area.height))
+  }
+}
+
 struct TouchLayoutSurface: UIViewRepresentable {
   @Environment(\.locale) private var locale
   @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
@@ -41,11 +89,13 @@ struct TouchLayoutSurface: UIViewRepresentable {
   let opacity: Double
   var assets: TouchLayoutAssets = .empty
   var capturesEmptySpace = true
+  var isPresented = true
   var configuration: TouchLayoutConfiguration? = nil
   var onMoveControl: ((String, CGPoint, CGSize, TouchSurfaceInsets) -> Void)? = nil
   var onEditingChanged: ((Bool) -> Void)? = nil
   var onSelectControl: ((String) -> Void)? = nil
   var onPress: (() -> Void)? = nil
+  var showsLearningHints = false
 
   func makeUIView(context: Context) -> TouchLayoutSurfaceView {
     TouchLayoutSurfaceView(input: input)
@@ -57,6 +107,7 @@ struct TouchLayoutSurface: UIViewRepresentable {
     view.reduceTransparency = reduceTransparency
     view.assets = assets
     view.capturesEmptySpace = capturesEmptySpace
+    view.isPresented = isPresented
     if (view.onMoveControl != nil) != (onMoveControl != nil) {
       view.cancel(reason: "editModeChanged")
     }
@@ -64,6 +115,7 @@ struct TouchLayoutSurface: UIViewRepresentable {
     view.onSelectControl = onSelectControl
     view.onEditingChanged = onEditingChanged
     view.onPress = onPress
+    view.showsLearningHints = showsLearningHints
     input.setConfiguration(configuration)
     view.updateViewport()
     view.requestRender()
@@ -83,10 +135,12 @@ final class TouchLayoutSurfaceView: UIView {
   var reduceTransparency = false
   var assets: TouchLayoutAssets = .empty
   var capturesEmptySpace = true
+  var isPresented = true
   var onMoveControl: ((String, CGPoint, CGSize, TouchSurfaceInsets) -> Void)?
   var onEditingChanged: ((Bool) -> Void)?
   var onSelectControl: ((String) -> Void)?
   var onPress: (() -> Void)?
+  var showsLearningHints = false
   private var draggedControl: (pointer: ObjectIdentifier, id: String, offset: CGPoint)?
   private var selectedControlID: String?
   private var viewportSize = CGSize.zero
@@ -94,9 +148,14 @@ final class TouchLayoutSurfaceView: UIView {
   private var feedback = TouchPressFeedback()
   private var identifiers: [ObjectIdentifier: Int] = [:]
   private var nextPointerID = 0
+  private var systemButtonsHidden = false
+  private var systemButtonsHideTask: Task<Void, Never>?
+  private var revealPointers: Set<Int> = []
+  private lazy var revealElement = TouchSystemButtonsRevealElement(accessibilityContainer: self)
   private var drawings: [String: TouchControlDrawing] = [:]
   private var accessibilityCache: [String: UIAccessibilityElement] = [:]
   private var accessibilityGeometry: [String: [TouchControlSocket]] = [:]
+  private var learningFrames: [String: CGRect] = [:]
   private var needsFullRefresh = true
   private var previousActiveControls: Set<String> = []
   private var previousHighlights: Set<String> = []
@@ -115,8 +174,20 @@ final class TouchLayoutSurfaceView: UIView {
     input.onVisualChange = { [weak self] frame in
       guard let self else { return }
       let pressed = self.feedback.update(frame, now: CACurrentMediaTime())
-      if frame?.reason != "pointer" { self.identifiers.removeAll() }
-      if !pressed.isEmpty { self.onPress?() }
+      if frame?.reason != "pointer" {
+        self.identifiers.removeAll()
+        self.revealPointers.removeAll()
+        if frame?.reason == "layoutChanged" || frame?.reason == "configurationChanged" {
+          self.resetSystemButtons()
+        }
+      } else if self.input.isFusion, frame?.events.contains(where: { event in
+        event.phase != .moved && event.controlID.flatMap { self.input.runtimes[$0] }?.socket.isSystemButton == true
+      }) == true {
+        self.cancelSystemButtonsTimer()
+      }
+      if pressed.contains(where: { self.input.runtimes[$0]?.socket.inputRegion == nil }) {
+        self.onPress?()
+      }
       self.requestRender(fullRefresh: frame?.reason != "pointer")
     }
     backgroundObserver = NotificationCenter.default.addObserver(
@@ -177,6 +248,7 @@ final class TouchLayoutSurfaceView: UIView {
     }
     viewportSize = bounds.size
     viewportInsets = insets
+    resetSystemButtons()
     input.setViewport(size: bounds.size, insets: insets)
   }
 
@@ -192,17 +264,64 @@ final class TouchLayoutSurfaceView: UIView {
   override func point(inside point: CGPoint, with event: UIEvent?) -> Bool {
     guard super.point(inside: point, with: event) else { return false }
     return capturesEmptySpace
+      || (systemButtonsHidden && isSystemButtonArea(point))
       || input.sockets.contains {
         $0.control.enabled && $0.contains(point, includeRegion: onMoveControl == nil)
       }
   }
 
-  fileprivate func render() {
+  /// 相邻系统键之间的 4pt 间隙也可唤回。自定义位置以每个按键为准。
+  private func isSystemButtonArea(_ point: CGPoint) -> Bool {
+    if let hit = TouchLayoutGeometry.hitTest(point, sockets: input.sockets), hit.inputRegion == nil {
+      return hit.isSystemButton
+    }
+    return input.sockets.contains {
+      $0.isSystemButton && $0.hitFrame.insetBy(dx: -2, dy: -2).contains(point)
+    }
+  }
+
+  private func cancelSystemButtonsTimer() {
+    systemButtonsHideTask?.cancel()
+    systemButtonsHideTask = nil
+  }
+
+  private func resetSystemButtons() {
+    cancelSystemButtonsTimer()
+    systemButtonsHidden = false
+  }
+
+  private func updateSystemButtonsTimer() {
+    guard window != nil, isPresented, input.isFusion, onMoveControl == nil else {
+      resetSystemButtons()
+      return
+    }
+    guard !systemButtonsHidden, systemButtonsHideTask == nil, !input.sockets.isEmpty,
+      !input.runtimes.values.contains(where: { $0.isActive && $0.socket.isSystemButton })
+    else { return }
+    systemButtonsHideTask = Task { [weak self] in
+      do { try await Task.sleep(for: .seconds(3)) } catch { return }
+      guard let self else { return }
+      self.systemButtonsHideTask = nil
+      self.systemButtonsHidden = true
+      self.requestRender()
+    }
+  }
+
+  @discardableResult
+  fileprivate func revealSystemButtons() -> Bool {
+    guard systemButtonsHidden else { return false }
+    systemButtonsHidden = false
+    requestRender()
+    return true
+  }
+
+  func render() {
     guard !rendering else { return }
     rendering = true
     defer { rendering = false }
     let now = CACurrentMediaTime()
     input.advance(at: now)
+    updateSystemButtonsTimer()
     CATransaction.begin()
     CATransaction.setDisableActions(true)
     let valid = Set(input.sockets.map(\.id))
@@ -213,11 +332,36 @@ final class TouchLayoutSurfaceView: UIView {
     var activeControls: Set<String> = []
     var highlights: Set<String> = []
     var accessibleIDs: Set<String> = []
+    var revealFrame = CGRect.null
+    let learning = showsLearningHints && input.isFusion && onMoveControl == nil
+    let learningFontSize: CGFloat =
+      learning
+      ? min(
+        22,
+        UIFontMetrics(forTextStyle: .caption2).scaledValue(for: 11, compatibleWith: traitCollection)
+      ) : 11
+    if needsFullRefresh {
+      learningFrames =
+        learning
+        ? Dictionary(
+          uniqueKeysWithValues: input.sockets.compactMap { socket in
+            TouchFusionLearningHints.frame(
+              for: socket, sockets: input.sockets, height: ceil(learningFontSize * 2.4)
+            )
+            .map { (socket.id, $0) }
+          }) : [:]
+    }
     for socket in input.sockets {
       let drawing = drawings[socket.id] ?? TouchControlDrawing()
       if drawings[socket.id] == nil {
         drawings[socket.id] = drawing
+        drawing.root.name = socket.id
         layer.addSublayer(drawing.root)
+      }
+      if systemButtonsHidden && socket.isSystemButton {
+        drawing.root.isHidden = true
+        revealFrame = revealFrame.union(socket.hitFrame)
+        continue
       }
       let runtime = input.runtimes[socket.id]
       let highlighted =
@@ -235,9 +379,12 @@ final class TouchLayoutSurfaceView: UIView {
           opacity: controlOpacity, traits: traitCollection,
           assets: assets,
           highlighted: highlighted, fusion: input.isFusion, editing: onMoveControl != nil,
-          reduceTransparency: reduceTransparency)
+          reduceTransparency: reduceTransparency,
+          learning: learning, locale: locale,
+          learningFrame: learningFrames[socket.id], learningFontSize: learningFontSize)
       }
       let arcade = socket.control.kind == .arcadeButtons
+      if onMoveControl != nil && socket.inputRegion != nil { continue }
       if needsFullRefresh || accessibilityGeometry[socket.id] == nil {
         accessibilityGeometry[socket.id] =
           arcade ? TouchArcadeGeometry.buttons(in: socket) : [socket]
@@ -260,9 +407,32 @@ final class TouchLayoutSurfaceView: UIView {
           onMoveControl != nil
             ? (selectedControlID == socket.id ? "已选中，可拖动" : "可拖动")
             : (active ? "按下" : "释放"), locale: locale)
+        element.accessibilityHint =
+          learning && socket.inputRegion != nil
+          ? appLocalizedString(
+            TouchFusionLearningHints.region(socket.control, runtime: runtime), locale: locale) : nil
         element.accessibilityFrameInContainerSpace = accessible.hitFrame
         elements.append(element)
       }
+      if learning, let hintFrame = learningFrames[socket.id] {
+        let id = "learning-" + socket.id
+        accessibleIDs.insert(id)
+        let element = accessibilityCache[id] ?? UIAccessibilityElement(accessibilityContainer: self)
+        accessibilityCache[id] = element
+        element.accessibilityIdentifier = "touch-learning-" + socket.id
+        element.accessibilityTraits = .staticText
+        element.accessibilityLabel = appLocalizedString(
+          TouchFusionLearningHints.region(socket.control, runtime: runtime), locale: locale)
+        element.accessibilityFrameInContainerSpace = hintFrame
+        elements.append(element)
+      }
+    }
+    if !revealFrame.isNull {
+      revealElement.accessibilityIdentifier = "touch-reveal-system-buttons"
+      revealElement.accessibilityLabel = appLocalizedString("显示系统按键", locale: locale)
+      revealElement.accessibilityTraits = .button
+      revealElement.accessibilityFrameInContainerSpace = revealFrame
+      elements.append(revealElement)
     }
     for id in accessibilityCache.keys where !accessibleIDs.contains(id) {
       accessibilityCache.removeValue(forKey: id)
@@ -289,6 +459,7 @@ final class TouchLayoutSurfaceView: UIView {
 
   func stop() {
     cancel(reason: "surfaceClosed")
+    resetSystemButtons()
     displayLink?.invalidate()
     displayLink = nil
     displayTarget = nil
@@ -338,7 +509,26 @@ final class TouchLayoutSurfaceView: UIView {
           current: point(touch), history: history.map(point)))
       if phase == .ended || phase == .cancelled { identifiers.removeValue(forKey: identity) }
     }
-    input.process(TouchSampleBatch.ordered(samples), timestamp: receivedAt)
+    processTouches(TouchSampleBatch.ordered(samples), timestamp: receivedAt)
+  }
+
+  func processTouches(_ samples: [TouchPointerSample], timestamp: TimeInterval) {
+    guard systemButtonsHidden || !revealPointers.isEmpty else {
+      input.process(samples, timestamp: timestamp)
+      return
+    }
+    // 唤回只消费从隐藏按键区开始的这一指，其他已按住或同时落下的触点照常传递。
+    let hidden = systemButtonsHidden
+    let forwarded = samples.filter { sample in
+      if hidden, sample.phase == .began, isSystemButtonArea(sample.position) {
+        revealPointers.insert(sample.id)
+        revealSystemButtons()
+      }
+      guard revealPointers.contains(sample.id) else { return true }
+      if sample.phase == .ended || sample.phase == .cancelled { revealPointers.remove(sample.id) }
+      return false
+    }
+    input.process(forwarded, timestamp: timestamp)
   }
 
   private func edit(_ touches: Set<UITouch>, phase: TouchPointerPhase) {
@@ -346,7 +536,8 @@ final class TouchLayoutSurfaceView: UIView {
       let pointer = ObjectIdentifier(touch)
       let point = touch.location(in: self)
       if phase == .began, draggedControl == nil,
-        let socket = TouchLayoutGeometry.hitTest(point, sockets: input.sockets, includeRegions: false)
+        let socket = TouchLayoutGeometry.hitTest(
+          point, sockets: input.sockets, includeRegions: false)
       {
         selectedControlID = socket.id
         onSelectControl?(socket.id)
@@ -373,6 +564,13 @@ final class TouchLayoutSurfaceView: UIView {
 }
 
 @MainActor
+private final class TouchSystemButtonsRevealElement: UIAccessibilityElement {
+  override func accessibilityActivate() -> Bool {
+    (accessibilityContainer as? TouchLayoutSurfaceView)?.revealSystemButtons() ?? false
+  }
+}
+
+@MainActor
 private final class TouchDisplayTarget: NSObject {
   weak var view: TouchLayoutSurfaceView?
   @objc func tick() { view?.render() }
@@ -392,6 +590,8 @@ private final class TouchControlDrawing {
   private let knob = CAShapeLayer()
   private let symbol = CALayer()
   private let text = CATextLayer()
+  private let learningLabel = CATextLayer()
+  private var learningLabelKey: String?
   private let background = CALayer()
   private let knobBackground = CALayer()
   private let axisUpCap = CALayer()
@@ -405,7 +605,7 @@ private final class TouchControlDrawing {
 
   init() {
     for child in [
-      outline, indicator, knob, symbol, text, gradient, axisUpStroke, axisDownStroke,
+      outline, indicator, knob, symbol, text, learningLabel, gradient, axisUpStroke, axisDownStroke,
     ] {
       root.addSublayer(child)
     }
@@ -429,6 +629,10 @@ private final class TouchControlDrawing {
     knob.zPosition = 1
     symbol.zPosition = 2
     text.zPosition = 2
+    learningLabel.zPosition = 6
+    learningLabel.name = "touch-learning-hint"
+    learningLabel.alignmentMode = .center
+    learningLabel.isWrapped = true
     pullConnector.zPosition = 1.5
     pullConnector.lineWidth = 1.3
     pullConnector.fillColor = UIColor.clear.cgColor
@@ -444,16 +648,21 @@ private final class TouchControlDrawing {
   func update(
     socket: TouchControlSocket, runtime: TouchControlRuntime?, opacity: Float,
     traits: UITraitCollection, assets: TouchLayoutAssets, highlighted: Bool,
-    fusion: Bool = false, editing: Bool = false, reduceTransparency: Bool = false
+    fusion: Bool = false, editing: Bool = false, reduceTransparency: Bool = false,
+    learning: Bool = false, locale: Locale = .current,
+    learningFrame: CGRect? = nil, learningFontSize: CGFloat = 11
   ) {
     highContrast = traits.accessibilityContrast == .high
     root.isHidden = false
-    root.zPosition = 0
+    root.zPosition = fusion ? 1 : 0
+    learningLabel.isHidden = true
     let opaqueFusion = fusion && (highContrast || reduceTransparency)
     if socket.inputRegion != nil {
       updateRegion(
-        socket: socket, runtime: runtime, opacity: opacity, highlighted: highlighted,
-        editing: editing, opaque: opaqueFusion, displayScale: traits.displayScale)
+        socket: socket, runtime: runtime, opacity: opacity,
+        editing: editing, opaque: opaqueFusion, displayScale: traits.displayScale,
+        learning: learning, locale: locale, learningFrame: learningFrame,
+        learningFontSize: learningFontSize, traits: traits)
       return
     }
     if socket.control.kind == .arcadeButtons {
@@ -703,34 +912,78 @@ private final class TouchControlDrawing {
     updatePullIndicators(
       socket: socket, runtime: runtime, style: style, traits: traits, assets: assets)
   }
-  /// 视觉跟手不改变运行时的固定落指原点；松手后不延长轴反馈。
+
+  /// 融合分区只在实际触点绘制反馈，试按说明的位置由画布独立决定。
   private func updateRegion(
     socket: TouchControlSocket, runtime: TouchControlRuntime?, opacity: Float,
-    highlighted: Bool, editing: Bool, opaque: Bool, displayScale: CGFloat
+    editing: Bool, opaque: Bool, displayScale: CGFloat,
+    learning: Bool = false, locale: Locale = .current,
+    learningFrame: CGRect? = nil, learningFontSize: CGFloat = 11,
+    traits: UITraitCollection = .current
   ) {
     let position = editing ? nil : runtime?.feedbackPosition
-    let active = position != nil
-    let isLeft = socket.control.kind == .joystick
-    root.isHidden = !active && !editing && !opaque && !isLeft
+    root.isHidden = position == nil && !learning
+    let stickPressed = runtime?.isStickPressActive == true
     for child in root.sublayers ?? [] { child.isHidden = true }
     root.bounds = CGRect(x: 0, y: 0, width: 36, height: 36)
     root.position = position ?? socket.center
     root.transform = CATransform3DIdentity
-    root.opacity = opaque ? 1 : (active || (editing && highlighted) ? max(opacity, 0.85) : opacity)
-    root.zPosition = active ? 4 : 0
-    outline.isHidden = false
+    let contactOpacity = max(opacity, 0.85)
+    root.opacity = opaque || learning ? 1 : contactOpacity
+    root.zPosition = position == nil ? 0 : 4
+    outline.isHidden = position == nil
     outline.frame = root.bounds
     outline.path = UIBezierPath(ovalIn: root.bounds.insetBy(dx: 0.5, dy: 0.5)).cgPath
     outline.lineWidth = opaque ? 1.3 : 0.7
-    outline.opacity = 1
-    outline.strokeColor = UIColor.white.withAlphaComponent(opaque ? 1 : (active ? 0.6 : (editing ? 0.5 : 0.18))).cgColor
-    outline.fillColor = (opaque ? UIColor.black : UIColor.white.withAlphaComponent(active ? 0.16 : 0.015)).cgColor
-    text.isHidden = active
-    text.frame = CGRect(x: 0, y: 9, width: 36, height: 22)
-    text.fontSize = 13
-    text.contentsScale = displayScale
-    text.foregroundColor = UIColor.white.withAlphaComponent(opaque ? 1 : (editing ? 0.65 : 0.25)).cgColor
-    text.string = isLeft ? "L" : "R"
+    outline.opacity = learning && !opaque ? contactOpacity : 1
+    outline.strokeColor = UIColor.white.withAlphaComponent(opaque ? 1 : 0.6).cgColor
+    outline.fillColor = (opaque ? UIColor.black : UIColor.white.withAlphaComponent(0.16)).cgColor
+    if position != nil && stickPressed {
+      text.isHidden = false
+      text.frame = CGRect(x: 0, y: 9, width: 36, height: 22)
+      text.fontSize = 13
+      text.contentsScale = displayScale
+      text.foregroundColor = UIColor.white.cgColor
+      text.string = socket.control.axis.contains { $0.output.hasPrefix("leftJoystick") } ? "L3" : "R3"
+    }
+    learningLabel.isHidden = !learning
+    if learning {
+      updateLearningLabel(
+        socket: socket, runtime: runtime, locale: locale, scale: displayScale,
+        frame: learningFrame, fontSize: learningFontSize, traits: traits)
+    }
+  }
+
+  /// 分区文字使用当前模拟输入，位置固定在操作区内，触点圆块继续跟手。
+  private func updateLearningLabel(
+    socket: TouchControlSocket, runtime: TouchControlRuntime?, locale: Locale, scale: CGFloat,
+    frame: CGRect? = nil, fontSize: CGFloat = 11,
+    traits: UITraitCollection = .current
+  ) {
+    guard let region = socket.inputRegion else { return }
+    let key = TouchFusionLearningHints.region(socket.control, runtime: runtime)
+    let active = runtime?.isActive == true
+    let cacheKey = "\(locale.identifier):\(key)"
+    if learningLabelKey != cacheKey {
+      learningLabel.string = appLocalizedString(key, locale: locale)
+      learningLabelKey = cacheKey
+    }
+    learningLabel.foregroundColor =
+      UIColor(
+        active ? AppThemePalette.brandAccent : AppThemePalette.textSecondary
+      ).resolvedColor(with: traits).cgColor
+    learningLabel.contentsScale = scale
+    learningLabel.fontSize = fontSize
+    learningLabel.opacity = 1
+    let frame =
+      frame
+      ?? CGRect(
+        x: region.minX + 8, y: socket.center.y - fontSize * 1.2,
+        width: max(1, region.width - 16), height: ceil(fontSize * 2.4))
+    learningLabel.frame = CGRect(
+      x: frame.minX - root.position.x + root.bounds.midX,
+      y: frame.minY - root.position.y + root.bounds.midY,
+      width: frame.width, height: frame.height)
   }
 
   private func updateArtwork(

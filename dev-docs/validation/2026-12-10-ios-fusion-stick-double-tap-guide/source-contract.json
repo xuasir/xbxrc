@@ -1,0 +1,10 @@
+{
+  "inlineRegionKeys": 10,
+  "missingTranslations": 0,
+  "learningCallSites": [
+    "iosapp/XBXRC/Features/TouchControls/TouchLayoutSettingsViews.swift"
+  ],
+  "streamingLearningDefault": false,
+  "ordinaryButtonLearning": false,
+  "separateGuideRemoved": true
+}

@@ -1,0 +1,10 @@
+初次主机脚本使用 Linux XCTest 闭包初始化；改为 macOS XCTest selector 后通过。
+/private/tmp/xbxrc-ios-fusion-hold-e4vsefeg/smoke.swift:2506:43: error: argument passed to call that takes no arguments
+2504 |         }
+2505 |         let suite=XCTestSuite(name: "FusionHoldSmoke")
+2506 |         suite.addTest(FusionHoldSmokeTests(name: "testFusionAllSeventeenButtonsAndBothAxesInEitherOrder") { test in try MainActor.assumeIsolated { try (test as! FusionHoldSmokeTests).testFusionAllSeventeenButtonsAndBothAxesInEitherOrder() } })
+     |                                           `- error: argument passed to call that takes no arguments
+2507 | suite.addTest(FusionHoldSmokeTests(name: "testFusionPointerLockExclusiveAxesAndNoLateAttachment") { test in try MainActor.assumeIsolated { try (test as! FusionHoldSmokeTests).testFusionPointerLockExclusiveAxesAndNoLateAttachment() } })
+2508 | suite.addTest(FusionHoldSmokeTests(name: "testFusionSameButtonMultiplePointersReleaseLocally") { test in try MainActor.assumeIsolated { try (test as! FusionHoldSmokeTests).testFusionSameButtonMultiplePointersReleaseLocally() } })
+
+/private/tmp/xbxrc-ios-fusion-hold-e4vsefeg/smoke.swift:2507:35: error: argument passed to call that takes no arguments

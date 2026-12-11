@@ -1,0 +1,23 @@
+{
+  "testCount": 20,
+  "failures": 0,
+  "phaseMs": 18.53,
+  "dispatchDelayMs": 0.4,
+  "originalGpuCostMs": 4.5,
+  "drawableCapacity": 3,
+  "modes": [
+    {
+      "mode": "30to60",
+      "originals": 180,
+      "steadyCandidates": 160,
+      "steadyAdmitted": 160
+    },
+    {
+      "mode": "60to120",
+      "originals": 180,
+      "steadyCandidates": 160,
+      "steadyAdmitted": 160
+    }
+  ],
+  "scope": "production scheduler + discrete callback simulation; physical display performance requires device trace"
+}

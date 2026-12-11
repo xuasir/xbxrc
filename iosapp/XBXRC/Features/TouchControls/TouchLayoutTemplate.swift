@@ -52,6 +52,13 @@ struct TouchLayoutTemplate: Codable, Equatable, Identifiable, Sendable {
         case version, id, name, landscape, portrait, appearance, base
     }
 
+    var isPreset: Bool { id == base.id }
+    var selection: TouchLayoutSelection { isPreset ? .preset(base) : .template(id) }
+
+    func configuration(for orientation: TouchLayoutOrientation) -> TouchLayoutConfiguration {
+        .init(identity: id, positions: positions(for: orientation), scale: appearance.scale, base: base)
+    }
+
     func positions(for orientation: TouchLayoutOrientation) -> [String: TouchPoint] {
         orientation == .landscape ? landscape : portrait
     }
@@ -70,12 +77,18 @@ struct TouchLayoutTemplate: Codable, Equatable, Identifiable, Sendable {
         if orientation == .landscape { landscape = [:] } else { portrait = [:] }
     }
 
-    func normalized(validControlIDs: Set<String>) -> Self? {
-        guard version == 1, let uuid = UUID(uuidString: id) else { return nil }
+    func normalized() -> Self? {
+        guard version == 1 else { return nil }
         var value = self
-        value.id = uuid.uuidString
-        value.name = String(name.trimmingCharacters(in: .whitespacesAndNewlines).prefix(40))
+        if isPreset {
+            value.name = base.title
+        } else {
+            guard let uuid = UUID(uuidString: id) else { return nil }
+            value.id = uuid.uuidString
+            value.name = String(name.trimmingCharacters(in: .whitespacesAndNewlines).prefix(40))
+        }
         value.appearance = appearance.normalized()
+        let validControlIDs = Self.controlIDs(for: base)
         func positions(_ source: [String: TouchPoint]) -> [String: TouchPoint] {
             source.filter {
                 validControlIDs.contains($0.key) && $0.value.x.isFinite && $0.value.y.isFinite
@@ -90,7 +103,7 @@ struct TouchLayoutTemplate: Codable, Equatable, Identifiable, Sendable {
     static func normalized(_ templates: [Self]) -> [Self] {
         var ids: Set<String> = []
         return templates.compactMap { template in
-            guard let value = template.normalized(validControlIDs: controlIDs(for: template.base)),
+            guard !template.isPreset, let value = template.normalized(),
                 ids.insert(value.id).inserted
             else { return nil }
             return value
@@ -153,30 +166,31 @@ struct TouchLayoutConfiguration: Equatable, Sendable {
 }
 
 extension MobilePreferences {
+    func touchPreset(_ base: TouchLayoutBase) -> TouchLayoutTemplate {
+        if let saved = touchPresetOverrides[base.id] { return saved }
+        return TouchLayoutTemplate(
+            id: base.id, name: base.title,
+            appearance: .init(opacity: touchOpacity, scale: touchScale), base: base)
+    }
     var selectedTouchTemplate: TouchLayoutTemplate? {
         touchLayoutTemplates.first { $0.id == touchLayoutID }
     }
-    var selectedTouchBase: TouchLayoutBase {
-        selectedTouchTemplate?.base ?? TouchLayoutBase(id: touchLayoutID) ?? .standard
+    var selectedTouchLayout: TouchLayoutTemplate {
+        selectedTouchTemplate ?? touchPreset(TouchLayoutBase(id: touchLayoutID) ?? .standard)
     }
-    var selectedTouchLayoutName: String { selectedTouchTemplate?.name ?? selectedTouchBase.title }
-    var selectedTouchAppearance: TouchLayoutAppearance {
-        selectedTouchTemplate?.appearance ?? .init(opacity: touchOpacity, scale: touchScale)
-    }
+    var selectedTouchBase: TouchLayoutBase { selectedTouchLayout.base }
+    var selectedTouchLayoutName: String { selectedTouchLayout.name }
+    var selectedTouchAppearance: TouchLayoutAppearance { selectedTouchLayout.appearance }
     func touchConfiguration(for orientation: TouchLayoutOrientation) -> TouchLayoutConfiguration {
-        .init(
-            identity: touchLayoutID,
-            positions: selectedTouchTemplate?.positions(for: orientation) ?? [:],
-            scale: selectedTouchAppearance.scale, base: selectedTouchBase)
+        selectedTouchLayout.configuration(for: orientation)
     }
 
-    func newTouchTemplateName() -> String {
+    func newTouchTemplateName(locale: Locale = .current) -> String {
         let names = Set(touchLayoutTemplates.map(\.name))
         var number = 1
         var name: String
         repeat {
-            name = String.localizedStringWithFormat(
-                NSLocalizedString("自定义布局 %lld", comment: ""), number)
+            name = appLocalizedFormat("自定义布局 %lld", locale: locale, number)
             number += 1
         } while names.contains(name)
         return name
@@ -186,12 +200,11 @@ extension MobilePreferences {
     mutating func saveTouchTemplate(_ draft: TouchLayoutTemplate, asNew: Bool = false) -> Bool {
         var template = draft
         if asNew { template.id = UUID().uuidString }
-        guard
-            var normalized = template.normalized(
-                validControlIDs: TouchLayoutTemplate.controlIDs(for: template.base))
-        else { return false }
+        guard var normalized = template.normalized() else { return false }
         if normalized.name.isEmpty { normalized.name = newTouchTemplateName() }
-        if let index = touchLayoutTemplates.firstIndex(where: { $0.id == normalized.id }) {
+        if normalized.isPreset {
+            touchPresetOverrides[normalized.id] = normalized
+        } else if let index = touchLayoutTemplates.firstIndex(where: { $0.id == normalized.id }) {
             touchLayoutTemplates[index] = normalized
         } else {
             guard touchLayoutTemplates.count < TouchLayoutTemplate.maximumCount else {
@@ -213,9 +226,10 @@ extension MobilePreferences {
 
     mutating func saveTouchAppearance(_ appearance: TouchLayoutAppearance, for id: String) {
         let appearance = appearance.normalized()
-        if TouchLayoutBase(id: id) != nil {
-            touchOpacity = appearance.opacity
-            touchScale = appearance.scale
+        if let base = TouchLayoutBase(id: id) {
+            var preset = touchPreset(base)
+            preset.appearance = appearance
+            touchPresetOverrides[id] = preset
         } else if let index = touchLayoutTemplates.firstIndex(where: { $0.id == id }) {
             touchLayoutTemplates[index].appearance = appearance
         }
@@ -246,6 +260,14 @@ struct TouchLayoutEditHistory {
     mutating func undo() {
         endChange()
         if let before = previous.popLast() { draft = before }
+    }
+    mutating func restoreDefaults() {
+        endChange()
+        beginChange()
+        draft.portrait = [:]
+        draft.landscape = [:]
+        draft.appearance = .init()
+        endChange()
     }
     mutating func resetControl(_ id: String, orientation: TouchLayoutOrientation) {
         beginChange()

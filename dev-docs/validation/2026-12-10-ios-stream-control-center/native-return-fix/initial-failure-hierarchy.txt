@@ -1,0 +1,67 @@
+Application, 0x10b34fe80, pid: 70349, label: 'XBXRC' <App element pid: 70349>
+  Window (Main), 0x10b33b200, {{0.0, 0.0}, {402.0, 874.0}} <AX element pid: 70349, elementOrHash.elementID: 4340614144.4>
+    Other, 0x10b31ca00, {{0.0, 0.0}, {402.0, 874.0}} <AX element pid: 70349, elementOrHash.elementID: 4399127424.5>
+      Other, 0x10b31cb40, {{0.0, 0.0}, {402.0, 874.0}} <AX element pid: 70349, elementOrHash.elementID: 4399128064.6>
+        Other, 0x10b31cf00, {{0.0, 0.0}, {402.0, 874.0}} <AX element pid: 70349, elementOrHash.elementID: 4339010048.7>
+          Other, 0x10b31cdc0, {{0.0, 0.0}, {402.0, 874.0}} <AX element pid: 70349, elementOrHash.elementID: 4702114496.8>
+            Other, 0x10b31cc80, {{0.0, 62.0}, {402.0, 778.0}}, identifier: 'streaming-safe-area', label: '系统安全区域', value: 0.0,62.0,402.0,778.0 <AX element pid: 70349, elementOrHash.elementID: 4396270912.9>
+            Other, 0x10b31c640, {{0.0, 62.0}, {402.0, 778.0}} <AX element pid: 70349, elementOrHash.elementID: 4950296448.701>
+            Alert, 0x10b31c500, {{0.0, 62.0}, {402.0, 778.0}}, identifier: 'stream-control-center' <AX element pid: 70349, elementOrHash.elementID: 4950302368.702>
+              Button, 0x10b31c8c0, {{12.0, 510.0}, {58.0, 81.0}}, identifier: 'stream-touch-layout-open', label: '切换触屏布局' <AX element pid: 70349, elementOrHash.elementID: 4950294528.703>
+                Image, 0x10b31c280, {{26.0, 524.7}, {30.3, 19.0}}, identifier: 'gamecontroller', label: '游戏控制器' <AX element pid: 70349, elementOrHash.elementID: 4950295168.717>
+                StaticText, 0x10b31c140, {{17.0, 563.0}, {48.0, 14.3}}, label: '触屏布局' <AX element pid: 70349, elementOrHash.elementID: 4950294688.718>
+              Button, 0x10b31c3c0, {{76.0, 510.0}, {58.0, 81.0}}, identifier: 'stream-touch-layout-adjust', label: '调整布局与试按' <AX element pid: 70349, elementOrHash.elementID: 4950296288.704>
+                Image, 0x10b31c000, {{93.3, 521.7}, {26.3, 25.0}}, identifier: 'hand.draw', label: '画线的手' <AX element pid: 70349, elementOrHash.elementID: 4950294848.719>
+                StaticText, 0x10b31d180, {{81.0, 563.0}, {48.0, 14.3}}, label: '调整布局' <AX element pid: 70349, elementOrHash.elementID: 4950295328.720>
+              Button, 0x10b31c780, {{140.0, 510.0}, {58.0, 81.0}}, identifier: 'stream-picture-settings', label: '画面设置' <AX element pid: 70349, elementOrHash.elementID: 4950295488.705>
+                Image, 0x10b31d540, {{158.3, 525.0}, {21.3, 18.0}}, identifier: 'slider.horizontal.3', label: '编辑' <AX element pid: 70349, elementOrHash.elementID: 4950296128.721>
+                StaticText, 0x10b31d400, {{145.0, 563.0}, {48.0, 14.3}}, label: '画面设置' <AX element pid: 70349, elementOrHash.elementID: 4950296928.722>
+              Button, 0x10b31d2c0, {{204.0, 510.0}, {58.0, 81.0}}, identifier: 'stream-aspect-toggle', label: '画面比例', value: 适应 <AX element pid: 70349, elementOrHash.elementID: 4950297408.706>
+                Image, 0x106e77980, {{223.0, 524.0}, {20.0, 20.0}}, identifier: 'arrow.up.left.and.arrow.down.right', label: '进入全屏幕' <AX element pid: 70349, elementOrHash.elementID: 4950297088.723>
+                StaticText, 0x106e77c00, {{209.0, 563.0}, {48.0, 14.3}}, label: '画面比例' <AX element pid: 70349, elementOrHash.elementID: 4950297248.724>
+              Button, 0x106e77d40, {{268.0, 510.0}, {58.0, 81.0}}, identifier: 'stream-audio-toggle', label: '静音' <AX element pid: 70349, elementOrHash.elementID: 4950297888.707>
+                Image, 0x106e77ac0, {{285.0, 524.7}, {24.0, 18.7}}, identifier: 'speaker.wave.2.fill', label: '高音量' <AX element pid: 70349, elementOrHash.elementID: 4950297568.725>
+                StaticText, 0x106e77480, {{285.0, 563.0}, {24.0, 14.3}}, label: '声音' <AX element pid: 70349, elementOrHash.elementID: 4950297728.726>
+              Button, 0x106e77700, {{332.0, 510.0}, {58.0, 81.0}}, identifier: 'stream-microphone-toggle', label: '开启麦克风' <AX element pid: 70349, elementOrHash.elementID: 4950298368.708>
+                Image, 0x106e77840, {{351.0, 522.7}, {21.0, 23.0}}, identifier: 'mic.slash', label: '麦克风已关闭' <AX element pid: 70349, elementOrHash.elementID: 4950298048.727>
+                StaticText, 0x10b2d35c0, {{343.0, 563.0}, {36.0, 14.3}}, label: '麦克风' <AX element pid: 70349, elementOrHash.elementID: 4950298208.728>
+              Button, 0x10b2d2bc0, {{44.0, 605.0}, {58.0, 81.0}}, identifier: 'stream-paste-text', label: '发送文字' <AX element pid: 70349, elementOrHash.elementID: 4950298848.709>
+                Image, 0x10b2d2a80, {{60.0, 620.7}, {26.3, 16.7}}, identifier: 'keyboard', label: '键盘' <AX element pid: 70349, elementOrHash.elementID: 4950298528.729>
+                StaticText, 0x10b2d2300, {{49.0, 658.0}, {48.0, 14.3}}, label: '发送文字' <AX element pid: 70349, elementOrHash.elementID: 4950298688.730>
+              Button, 0x10b2d2580, {{108.0, 605.0}, {58.0, 81.0}}, identifier: 'stream-metrics-toggle', label: '显示运行指标' <AX element pid: 70349, elementOrHash.elementID: 4950299328.710>
+                Image, 0x10b2d2440, {{125.3, 619.3}, {23.7, 19.3}}, identifier: 'chart.bar.xaxis', label: '带X轴的条形图' <AX element pid: 70349, elementOrHash.elementID: 4950299008.731>
+                StaticText, 0x10b2d03c0, {{113.0, 658.0}, {48.0, 14.3}}, label: '运行指标' <AX element pid: 70349, elementOrHash.elementID: 4950299168.732>
+              Button, 0x10b2d21c0, {{172.0, 605.0}, {58.0, 81.0}}, identifier: 'stream-diagnostics-menu', label: '显示诊断指标' <AX element pid: 70349, elementOrHash.elementID: 4950299808.711>
+                Image, 0x10b2d2080, {{190.7, 618.0}, {21.0, 22.0}}, identifier: 'waveform.path.ecg', label: '心电图波形路径' <AX element pid: 70349, elementOrHash.elementID: 4950299488.733>
+                StaticText, 0x10b2d1e00, {{177.0, 658.0}, {48.0, 14.3}}, label: '诊断详情' <AX element pid: 70349, elementOrHash.elementID: 4950299648.734>
+              Button, 0x10b2d0280, {{236.0, 605.0}, {58.0, 81.0}}, identifier: 'stream-record-toggle', label: '开始诊断录制' <AX element pid: 70349, elementOrHash.elementID: 4950300288.712>
+                Image, 0x10b2d0140, {{254.3, 618.3}, {21.3, 21.3}}, identifier: 'record.circle', label: '录屏' <AX element pid: 70349, elementOrHash.elementID: 4950299968.735>
+                StaticText, 0x10b2d1a40, {{241.0, 658.0}, {48.0, 14.3}}, label: '诊断录制' <AX element pid: 70349, elementOrHash.elementID: 4950300128.736>
+              Button, 0x10b2d1cc0, {{300.0, 605.0}, {58.0, 81.0}}, identifier: 'stream-trace-export', label: '导出运行日志' <AX element pid: 70349, elementOrHash.elementID: 4950300768.713>
+                Image, 0x10b2d1b80, {{319.7, 616.3}, {18.7, 25.3}}, identifier: 'square.and.arrow.up', label: '共享' <AX element pid: 70349, elementOrHash.elementID: 4950300448.737>
+                StaticText, 0x10b2d1680, {{305.0, 658.0}, {48.0, 14.3}}, label: '导出日志' <AX element pid: 70349, elementOrHash.elementID: 4950300608.738>
+              Button, 0x10b2d1900, {{108.0, 700.0}, {58.0, 81.0}}, identifier: 'stream-exit', label: '结束串流' <AX element pid: 70349, elementOrHash.elementID: 4950301248.714>
+                Image, 0x10b2d17c0, {{125.0, 713.0}, {26.0, 22.3}}, identifier: 'rectangle.portrait.and.arrow.right', label: '带右箭头的竖向矩形' <AX element pid: 70349, elementOrHash.elementID: 4950300928.739>
+                StaticText, 0x10b2d12c0, {{113.0, 753.0}, {48.0, 14.3}}, label: '结束串流' <AX element pid: 70349, elementOrHash.elementID: 4950301088.740>
+              Button, 0x10b2d1540, {{172.0, 700.0}, {58.0, 81.0}}, identifier: 'stream-power-off', label: '关闭主机并结束' <AX element pid: 70349, elementOrHash.elementID: 4950301728.715>
+                Image, 0x10b2d1400, {{190.3, 713.0}, {21.3, 22.0}}, identifier: 'power', label: '电源' <AX element pid: 70349, elementOrHash.elementID: 4950301408.741>
+                StaticText, 0x10b2d0f00, {{177.0, 753.0}, {48.0, 14.3}}, label: '关闭主机' <AX element pid: 70349, elementOrHash.elementID: 4950301568.742>
+              Button, 0x10b2d1180, {{236.0, 700.0}, {58.0, 81.0}}, identifier: 'stream-controls-close', label: '收起串流菜单' <AX element pid: 70349, elementOrHash.elementID: 4950302208.716>
+                Image, 0x10b2d1040, {{256.7, 715.7}, {17.0, 17.0}}, identifier: 'xmark', label: '关闭' <AX element pid: 70349, elementOrHash.elementID: 4950301888.743>
+                StaticText, 0x10b2d0b40, {{241.0, 753.0}, {48.0, 14.3}}, label: '回到游戏' <AX element pid: 70349, elementOrHash.elementID: 4950302048.744>
+            StaticText, 0x10b2d0780, {{177.0, 112.0}, {48.0, 14.3}}, identifier: 'stream-touch-active-layout', label: '标准操作' <AX element pid: 70349, elementOrHash.elementID: 4702113376.11>
+            StaticText, 0x10b2d0dc0, {{197.2, 128.3}, {7.7, 14.3}}, identifier: 'stream-touch-last-buttons', label: '0' <AX element pid: 70349, elementOrHash.elementID: 4702113536.12>
+            StaticText, 0x10b2d0c80, {{134.0, 144.7}, {134.0, 14.3}}, identifier: 'stream-touch-selected-id', label: 'official:fixture-2:default' <AX element pid: 70349, elementOrHash.elementID: 4702113696.13>
+            StaticText, 0x10b2d0500, {{197.2, 161.0}, {7.7, 14.3}}, identifier: 'stream-touch-downloaded-bundles', label: '0' <AX element pid: 70349, elementOrHash.elementID: 4702113856.14>
+            Other, 0x10b2d0a00, {{0.0, 437.0}, {402.0, 437.0}}, identifier: 'touch-layout-surface' <AX element pid: 70349, elementOrHash.elementID: 4340695936.15>
+              Button, 0x10b2d0640, {{72.8, 694.9}, {75.6, 75.6}}, identifier: 'touch-control-left/inner/0', label: '左摇杆', value: 释放 <AX element pid: 70349, elementOrHash.elementID: 4398354368.18>
+              Button, 0x10b2d08c0, {{269.4, 746.8}, {44.0, 44.0}}, identifier: 'touch-control-right/inner/1', label: 'A', value: 释放 <AX element pid: 70349, elementOrHash.elementID: 4398357536.24>
+              Button, 0x109c53840, {{233.2, 710.7}, {44.0, 44.0}}, identifier: 'touch-control-right/inner/2', label: 'X', value: 释放 <AX element pid: 70349, elementOrHash.elementID: 4398358592.25>
+              Button, 0x109c53980, {{269.4, 674.5}, {44.0, 44.0}}, identifier: 'touch-control-right/inner/3', label: '右摇杆', value: 释放 <AX element pid: 70349, elementOrHash.elementID: 4398359456.26>
+              Button, 0x109c53480, {{269.4, 628.5}, {44.0, 44.0}}, identifier: 'touch-control-right/outer/0', label: 'RT', value: 释放 <AX element pid: 70349, elementOrHash.elementID: 4398360368.27>
+              Button, 0x109c52580, {{327.5, 652.6}, {44.0, 44.0}}, identifier: 'touch-control-right/outer/1', label: 'LT', value: 释放 <AX element pid: 70349, elementOrHash.elementID: 4398361232.28>
+              Button, 0x109c51cc0, {{343.3, 449.0}, {44.0, 44.0}}, identifier: 'touch-control-upper/right/0', label: '菜单', value: 释放 <AX element pid: 70349, elementOrHash.elementID: 4398245056.31>
+              Button, 0x109c52080, {{302.3, 449.0}, {44.0, 44.0}}, identifier: 'touch-control-upper/right/1', label: '视图', value: 释放 <AX element pid: 70349, elementOrHash.elementID: 4398364352.32>
+  Window, 0x109c526c0, {{0.0, 0.0}, {402.0, 874.0}} <AX element pid: 70349, elementOrHash.elementID: 4339017728.224>
+    Other, 0x109c521c0, {{0.0, 0.0}, {402.0, 874.0}} <AX element pid: 70349, elementOrHash.elementID: 4396377600.227>
+      Other, 0x109c52440, {{0.0, 0.0}, {402.0, 874.0}} <AX element pid: 70349, elementOrHash.elementID: 4397626880.230>

@@ -1,0 +1,44 @@
+{
+  "result": "PASS",
+  "validation_scope": "design documentation and synthetic necessary timing constraints",
+  "document_structure_passed": true,
+  "local_link_count_checked": 21,
+  "local_links_passed": true,
+  "timing_scenario_count": 12,
+  "timing_scenarios_passed": true,
+  "existing_change_files_checked": 161,
+  "streaming_source_files_checked": 43,
+  "existing_changes_preserved": true,
+  "streaming_sources_preserved": true,
+  "production_tests_run": 0,
+  "device_builds_run": 0,
+  "temporary_paths": [
+    "/private/tmp/xbxrc-ios-xbox-pipeline-design-t3qnth_t"
+  ],
+  "cleanup": {
+    "status": "completed",
+    "temporary_paths_removed": [
+      "/private/tmp/xbxrc-ios-xbox-pipeline-design-t3qnth_t"
+    ],
+    "temporary_paths_absent": true,
+    "build_test_export_processes_started_this_round": 0,
+    "related_tool_calls_completed": true,
+    "logical_bytes_removed": 31508,
+    "allocated_bytes_removed": 32768,
+    "disk_available_bytes_before_cleanup": 38297600000,
+    "disk_available_bytes_after_cleanup": 38297600000,
+    "preserved": [
+      "final RFC/report/evidence",
+      "pre-existing source and documentation changes",
+      "prior runtime traces and validation evidence",
+      "other tasks temporary resources"
+    ]
+  },
+  "limits": [
+    "content classifier accuracy, GPU throughput and actual display/input/A-V latency are follow-on acceptance work"
+  ],
+  "document_whitespace_passed": true,
+  "task_row_count": 1,
+  "task_state": "Done (design complete; implementation planned)",
+  "git_diff_check": "PASS for task tracker"
+}

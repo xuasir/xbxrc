@@ -1,0 +1,40 @@
+{
+  "deviceBuild": {
+    "action": "Build for Testing \"XBXRC\"",
+    "destination": "Any iOS Device",
+    "status": "succeeded",
+    "errors": 0,
+    "warnings": 6,
+    "warningSources": [
+      "SettingsAndPersistenceTests.swift"
+    ]
+  },
+  "xctest": {
+    "environment": "iPhone 18 Pro · iOS Simulator 27.2",
+    "status": "Passed",
+    "passed": 9,
+    "failed": 0,
+    "skipped": 0,
+    "cases": [
+      "StreamingControlsStateTests/testFrameGenerationOverlayUsesDrawableWindowForBothRatesAndDelay",
+      "StreamingExecutionTests/testDrawableWaitDrainChoosesNewestIngressAndRetiresOldTicket",
+      "StreamingExecutionTests/testFixedPlayoutComputesBeforeAAndRetiresOnlyMissedSlot",
+      "StreamingExecutionTests/testFixedPlayoutIngressSharesFourCreditsAndKeepsNextPair",
+      "StreamingExecutionTests/testFixedPlayoutMetricsUseOneDrawableWindowAndInvalidateBoundaries",
+      "StreamingExecutionTests/testFixedPlayoutPaysTargetSlotsAndPreservesRTPThroughBurstAndWrap",
+      "StreamingExecutionTests/testFixedPlayoutRecoversColdThenWarmWithinAbsoluteDeadlines",
+      "StreamingExecutionTests/testFixedPlayoutSustainsOrderedTicketsAcrossBothCadences",
+      "StreamingExecutionTests/testPipelineLatencyPolicyPersistenceAndBudget"
+    ]
+  },
+  "localization": {
+    "keys": 9,
+    "locales": [
+      "zh-Hans",
+      "en"
+    ],
+    "status": "passed"
+  },
+  "sessionBoundary": "streaming session boundary check passed",
+  "physicalStream": "待实机采样"
+}

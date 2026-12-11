@@ -13,7 +13,7 @@ struct StreamingPlayerView: View {
     @EnvironmentObject private var settings: AppSettingsStore
     @Environment(\.locale) private var locale
     @State private var controlsRevealToken = 0
-    @State private var controlsRevealSource: StreamingControlsRevealSource = .twoFingerInward
+    @State private var controlsRevealSource: StreamingControlsRevealSource = .button
 
     init(store: StreamingFeatureStore) {
         self.store = store
@@ -49,7 +49,7 @@ struct StreamingPlayerView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .ignoresSafeArea()
             if playerState == .playing {
-                StreamingTouchInputLayer(input: store.input, layout: store.touchLayout)
+                TouchGamepadOverlay(input: store.input, layout: store.touchLayout)
             }
             if playerState != .playing {
                 VStack(spacing: 16) {
@@ -152,13 +152,8 @@ struct StreamingPlayerView: View {
                 .padding()
             }
         }
-        .background {
-            StreamingControlsGestureLayer(onBlankTap: { revealControls(.blankTap) }) {
-                revealControls(.twoFingerInward)
-            }
-        }
         .statusBarHidden(true)
-        .onReceive(store.input.$menuRevealToken.dropFirst()) { _ in revealControls(.accessibility) }
+        .onReceive(store.input.$menuRevealToken.dropFirst()) { _ in revealControls(.controller) }
     }
 
     private var statusText: String {
@@ -173,41 +168,11 @@ struct StreamingPlayerView: View {
         controlsRevealToken &+= 1
         IOSRuntimeTrace.event(
             domain: "ios-streaming",
-            event: "streamControlsGestureRecognized",
+            event: "streamControlsRevealRequested",
             payload: ["source": .string(source.rawValue)],
             dimension: .input,
             importance: .debug
         )
-    }
-}
-
-private struct StreamingTouchInputLayer: View {
-    let input: StreamInputSession
-    let layout: StreamingTouchLayoutController
-    @EnvironmentObject private var settings: AppSettingsStore
-    @State private var hasController: Bool
-
-    init(input: StreamInputSession, layout: StreamingTouchLayoutController) {
-        self.input = input
-        self.layout = layout
-        _hasController = State(initialValue: input.hasController)
-    }
-
-    var body: some View {
-        Group {
-            if settings.mobile.touchControllerMode == .always
-                || (settings.mobile.touchControllerMode == .automatic && !hasController)
-            {
-                TouchGamepadOverlay(input: input, layout: layout)
-            }
-        }
-        .task(id: ObjectIdentifier(input)) {
-            while !Task.isCancelled {
-                let available = input.hasController
-                if hasController != available { hasController = available }
-                try? await Task.sleep(for: .milliseconds(250))
-            }
-        }
     }
 }
 

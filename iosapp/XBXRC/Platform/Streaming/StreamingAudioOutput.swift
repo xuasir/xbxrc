@@ -2,6 +2,21 @@ import AVFoundation
 import Foundation
 @preconcurrency import WebRTC
 
+enum StreamingAudioReceiveConfiguration {
+    static func apply(to configuration: RTCConfiguration) {
+        // 接收缓冲落后时由 NetEq 加快追赶；设备 I/O 继续遵循默认 ADM 的 20ms 合同。
+        configuration.audioJitterBufferFastAccelerate = true
+    }
+
+    static func tracePayload(configuration: RTCConfiguration) -> [String: IOSRuntimeTraceValue] {
+        [
+            "audioJitterBufferFastAccelerate": .bool(configuration.audioJitterBufferFastAccelerate),
+            "audioJitterBufferMaxPackets": .integer(
+                Int64(configuration.audioJitterBufferMaxPackets)),
+        ]
+    }
+}
+
 struct StreamingAudioOutputPreferences: Equatable, Sendable {
     let negotiatedChannels: Int
     let preferredChannels: Int

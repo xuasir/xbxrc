@@ -1,0 +1,1058 @@
+{
+  "source": {
+    "name": "runtime-trace-ios-1796888668536-2.jsonl",
+    "sha256": "0520ea81c0fc5032be26fb9105d0c44810c41369ed0ca4959b82f7cfef332a84",
+    "bytes": 1796899,
+    "rows": 1192,
+    "sessionCount": 1,
+    "streamAttemptCount": 1,
+    "seqRange": [
+      27,
+      1218
+    ],
+    "timeRangeShanghai": [
+      "2026-12-10T15:44:28.538+08:00",
+      "2026-12-10T15:48:45.127+08:00"
+    ],
+    "versions": {
+      "3": 1192
+    },
+    "profiles": {
+      "dev": 1192
+    }
+  },
+  "configuration": {
+    "deviceModel": "iPhone18,2",
+    "osVersion": "Version 27.3 (Build 24C65)",
+    "targetVideoWidth": 1920,
+    "targetVideoHeight": 1080,
+    "preventResolutionDrops": true,
+    "target": "cloud",
+    "mode": "30to60",
+    "profile": "balanced",
+    "engine": "metalOpticalFlow",
+    "sourceChanges": [
+      {
+        "seq": 264,
+        "sourceWidth": 2560,
+        "sourceHeight": 1440,
+        "workWidth": 1920,
+        "workHeight": 1080,
+        "surfaceRevision": 5
+      },
+      {
+        "seq": 288,
+        "sourceWidth": 2560,
+        "sourceHeight": 1440,
+        "workWidth": 1920,
+        "workHeight": 1080,
+        "surfaceRevision": 6
+      },
+      {
+        "seq": 377,
+        "sourceWidth": 2560,
+        "sourceHeight": 1440,
+        "workWidth": 1280,
+        "workHeight": 720,
+        "surfaceRevision": 6
+      },
+      {
+        "seq": 410,
+        "sourceWidth": 2560,
+        "sourceHeight": 1440,
+        "workWidth": 960,
+        "workHeight": 540,
+        "surfaceRevision": 6
+      },
+      {
+        "seq": 426,
+        "sourceWidth": 1280,
+        "sourceHeight": 720,
+        "workWidth": 960,
+        "workHeight": 540,
+        "surfaceRevision": 6
+      }
+    ]
+  },
+  "frameGeneration": {
+    "attemptedCount": 74,
+    "readyCount": 68,
+    "submittedCount": 56,
+    "presentedCount": 56,
+    "onTimePresentCount": 19,
+    "onTimeToleranceMs": 1,
+    "missingPresentationTimeCount": 0,
+    "gpuFailureCount": 0,
+    "drawableUnavailableCount": 0,
+    "pyramidRebuildCount": 51,
+    "pyramidReuseCount": 23,
+    "skippedByReason": {
+      "budgetInsufficient": 5,
+      "cadence": 11,
+      "deadline": 156,
+      "historyChanged": 1,
+      "latencyBudget": 2418,
+      "previousOriginalIdentityMismatch": 29,
+      "warmingUp": 3
+    },
+    "discardedBeforeSubmitByReason": {
+      "deadline": 17,
+      "newerOriginal": 1
+    },
+    "cadence": {
+      "arrivalIntervalMs": 9.272708341479301,
+      "deliveryIrregularCount": 1719,
+      "eligibleMode": "30to60",
+      "eligiblePairCount": 2684,
+      "lastReason": null,
+      "maxDisplayRefreshHz": 120,
+      "observationCount": 2697,
+      "rejectedByReason": {
+        "clockDiscontinuity": 1,
+        "displayRateInsufficient": 8,
+        "modeLearning": 2,
+        "sourceGap": 2
+      },
+      "rtpDeltaTicks": 3060,
+      "sourceMode": "30to60",
+      "votes30": 8,
+      "votes60": 0
+    },
+    "probeAttemptCount": 44,
+    "probeCompletedCount": 44,
+    "probeQualifiedCount": 31,
+    "candidateWarmSampleCount": 18,
+    "preparedOriginalCount": 0,
+    "preparedGeneratedCount": 0,
+    "spatialAllocatedBytes": 0,
+    "windowsWithGeneratedPresents": 22
+  },
+  "windows": {
+    "allMediaAligned": {
+      "boundaryDisplaySeqExcluded": 235,
+      "firstDisplaySeq": 270,
+      "lastDisplaySeq": 1178,
+      "startAtShanghai": "2026-12-10T15:45:08.099+08:00",
+      "endAtShanghai": "2026-12-10T15:46:51.392+08:00",
+      "windows": 102,
+      "seconds": 103.29522633332014,
+      "sdkDelta": {
+        "framesReceived": 2705,
+        "framesDecoded": 2705,
+        "packetsReceived": 24266,
+        "packetsLost": 4367,
+        "nackCount": 373,
+        "pliCount": 17,
+        "freezeCount": 12,
+        "freezeDurationMs": 3315
+      },
+      "pipelineDelta": {
+        "decodedCount": 2701,
+        "deliveredCount": 2701,
+        "acceptedCount": 2701,
+        "probeAttemptCount": 44,
+        "probeCompletedCount": 44,
+        "probeQualifiedCount": 31
+      },
+      "originalDelta": {
+        "submitCountDelta": 2659,
+        "presentCountDelta": 2658,
+        "drawablePresentCountDelta": 2650,
+        "displayedFrameDelta": 2650
+      },
+      "generatedDelta": {
+        "attemptedCount": 74,
+        "readyCount": 68,
+        "submittedCount": 56,
+        "presentedCount": 56,
+        "onTimePresentCount": 19
+      },
+      "eligiblePairDelta": 2684,
+      "skipDelta": {
+        "budgetInsufficient": 5,
+        "cadence": 11,
+        "deadline": 156,
+        "historyChanged": 1,
+        "latencyBudget": 2418,
+        "previousOriginalIdentityMismatch": 29,
+        "warmingUp": 3
+      },
+      "mailboxOverwriteDelta": 42,
+      "fps": {
+        "sdkDecoded": 26.187076557355322,
+        "originalDrawable": 25.65462213567157,
+        "generatedDrawable": 0.5421354111689087,
+        "combinedDrawable": 26.19675754684048
+      }
+    },
+    "afterInitialSupplyOutage": {
+      "boundaryDisplaySeqExcluded": 342,
+      "firstDisplaySeq": 347,
+      "lastDisplaySeq": 1178,
+      "startAtShanghai": "2026-12-10T15:45:20.301+08:00",
+      "endAtShanghai": "2026-12-10T15:46:51.392+08:00",
+      "windows": 90,
+      "seconds": 91.09492733332515,
+      "sdkDelta": {
+        "framesReceived": 2681,
+        "framesDecoded": 2681,
+        "packetsReceived": 14880,
+        "packetsLost": 63,
+        "nackCount": 143,
+        "pliCount": 0,
+        "freezeCount": 12,
+        "freezeDurationMs": 3315
+      },
+      "pipelineDelta": {
+        "decodedCount": 2689,
+        "deliveredCount": 2689,
+        "acceptedCount": 2689,
+        "probeAttemptCount": 44,
+        "probeCompletedCount": 44,
+        "probeQualifiedCount": 31
+      },
+      "originalDelta": {
+        "submitCountDelta": 2650,
+        "presentCountDelta": 2649,
+        "drawablePresentCountDelta": 2646,
+        "displayedFrameDelta": 2646
+      },
+      "generatedDelta": {
+        "attemptedCount": 74,
+        "readyCount": 68,
+        "submittedCount": 56,
+        "presentedCount": 56,
+        "onTimePresentCount": 19
+      },
+      "eligiblePairDelta": 2684,
+      "skipDelta": {
+        "budgetInsufficient": 5,
+        "cadence": 4,
+        "deadline": 156,
+        "historyChanged": 1,
+        "latencyBudget": 2418,
+        "previousOriginalIdentityMismatch": 29,
+        "warmingUp": 2
+      },
+      "mailboxOverwriteDelta": 39,
+      "fps": {
+        "sdkDecoded": 29.43083746244137,
+        "originalDrawable": 29.046622874158846,
+        "generatedDrawable": 0.6147433412520391,
+        "combinedDrawable": 29.661366215410883
+      }
+    },
+    "firstToLastPositiveWindow": {
+      "boundaryDisplaySeqExcluded": 416,
+      "firstDisplaySeq": 424,
+      "lastDisplaySeq": 919,
+      "startAtShanghai": "2026-12-10T15:45:31.431+08:00",
+      "endAtShanghai": "2026-12-10T15:46:25.154+08:00",
+      "windows": 53,
+      "seconds": 53.72487533333898,
+      "sdkDelta": {
+        "framesReceived": 1562,
+        "framesDecoded": 1562,
+        "packetsReceived": 5987,
+        "packetsLost": 21,
+        "nackCount": 61,
+        "pliCount": 0,
+        "freezeCount": 7,
+        "freezeDurationMs": 1946
+      },
+      "pipelineDelta": {
+        "decodedCount": 1564,
+        "deliveredCount": 1564,
+        "acceptedCount": 1564,
+        "probeAttemptCount": 43,
+        "probeCompletedCount": 43,
+        "probeQualifiedCount": 31
+      },
+      "originalDelta": {
+        "submitCountDelta": 1526,
+        "presentCountDelta": 1526,
+        "drawablePresentCountDelta": 1525,
+        "displayedFrameDelta": 1525
+      },
+      "generatedDelta": {
+        "attemptedCount": 72,
+        "readyCount": 68,
+        "submittedCount": 56,
+        "presentedCount": 56,
+        "onTimePresentCount": 19
+      },
+      "eligiblePairDelta": 1562,
+      "skipDelta": {
+        "budgetInsufficient": 5,
+        "cadence": 1,
+        "deadline": 151,
+        "historyChanged": 1,
+        "latencyBudget": 1305,
+        "previousOriginalIdentityMismatch": 29
+      },
+      "mailboxOverwriteDelta": 38,
+      "fps": {
+        "sdkDecoded": 29.074055366503583,
+        "originalDrawable": 28.385361353340564,
+        "generatedDrawable": 1.0423476955980797,
+        "combinedDrawable": 29.427709048938645
+      }
+    },
+    "afterLastGenerated": {
+      "boundaryDisplaySeqExcluded": 919,
+      "firstDisplaySeq": 929,
+      "lastDisplaySeq": 1178,
+      "startAtShanghai": "2026-12-10T15:46:25.154+08:00",
+      "endAtShanghai": "2026-12-10T15:46:51.392+08:00",
+      "windows": 26,
+      "seconds": 26.23956520831585,
+      "sdkDelta": {
+        "framesReceived": 785,
+        "framesDecoded": 785,
+        "packetsReceived": 1981,
+        "packetsLost": 7,
+        "nackCount": 21,
+        "pliCount": 0,
+        "freezeCount": 4,
+        "freezeDurationMs": 1179
+      },
+      "pipelineDelta": {
+        "decodedCount": 790,
+        "deliveredCount": 790,
+        "acceptedCount": 790,
+        "probeAttemptCount": 0,
+        "probeCompletedCount": 0,
+        "probeQualifiedCount": 0
+      },
+      "originalDelta": {
+        "submitCountDelta": 789,
+        "presentCountDelta": 788,
+        "drawablePresentCountDelta": 789,
+        "displayedFrameDelta": 789
+      },
+      "generatedDelta": {
+        "attemptedCount": 0,
+        "readyCount": 0,
+        "submittedCount": 0,
+        "presentedCount": 0,
+        "onTimePresentCount": 0
+      },
+      "eligiblePairDelta": 790,
+      "skipDelta": {
+        "latencyBudget": 790
+      },
+      "mailboxOverwriteDelta": 1,
+      "fps": {
+        "sdkDecoded": 29.91665424971362,
+        "originalDrawable": 30.06909580003063,
+        "generatedDrawable": 0.0,
+        "combinedDrawable": 30.06909580003063
+      }
+    },
+    "afterLastSub25FpsOrFreezeGrowth": {
+      "boundaryDisplaySeqExcluded": 1051,
+      "firstDisplaySeq": 1062,
+      "lastDisplaySeq": 1178,
+      "startAtShanghai": "2026-12-10T15:46:38.253+08:00",
+      "endAtShanghai": "2026-12-10T15:46:51.392+08:00",
+      "windows": 13,
+      "seconds": 13.139708041667939,
+      "sdkDelta": {
+        "framesReceived": 393,
+        "framesDecoded": 393,
+        "packetsReceived": 997,
+        "packetsLost": 0,
+        "nackCount": 4,
+        "pliCount": 0,
+        "freezeCount": 0,
+        "freezeDurationMs": 0
+      },
+      "pipelineDelta": {
+        "decodedCount": 396,
+        "deliveredCount": 396,
+        "acceptedCount": 396,
+        "probeAttemptCount": 0,
+        "probeCompletedCount": 0,
+        "probeQualifiedCount": 0
+      },
+      "originalDelta": {
+        "submitCountDelta": 396,
+        "presentCountDelta": 395,
+        "drawablePresentCountDelta": 394,
+        "displayedFrameDelta": 394
+      },
+      "generatedDelta": {
+        "attemptedCount": 0,
+        "readyCount": 0,
+        "submittedCount": 0,
+        "presentedCount": 0,
+        "onTimePresentCount": 0
+      },
+      "eligiblePairDelta": 396,
+      "skipDelta": {
+        "latencyBudget": 396
+      },
+      "mailboxOverwriteDelta": 0,
+      "fps": {
+        "sdkDecoded": 29.90934035624988,
+        "originalDrawable": 29.985445547996065,
+        "generatedDrawable": 0.0,
+        "combinedDrawable": 29.985445547996065
+      }
+    },
+    "highestCombinedFpsWindow": {
+      "boundaryDisplaySeqExcluded": 430,
+      "firstDisplaySeq": 438,
+      "lastDisplaySeq": 438,
+      "startAtShanghai": "2026-12-10T15:45:33.442+08:00",
+      "endAtShanghai": "2026-12-10T15:45:34.448+08:00",
+      "windows": 1,
+      "seconds": 1.0069354166686535,
+      "sdkDelta": {
+        "framesReceived": 39,
+        "framesDecoded": 39,
+        "packetsReceived": 193,
+        "packetsLost": 0,
+        "nackCount": 0,
+        "pliCount": 0,
+        "freezeCount": 0,
+        "freezeDurationMs": 0
+      },
+      "pipelineDelta": {
+        "decodedCount": 35,
+        "deliveredCount": 35,
+        "acceptedCount": 35,
+        "probeAttemptCount": 0,
+        "probeCompletedCount": 0,
+        "probeQualifiedCount": 0
+      },
+      "originalDelta": {
+        "submitCountDelta": 29,
+        "presentCountDelta": 29,
+        "drawablePresentCountDelta": 30,
+        "displayedFrameDelta": 30
+      },
+      "generatedDelta": {
+        "attemptedCount": 11,
+        "readyCount": 11,
+        "submittedCount": 11,
+        "presentedCount": 11,
+        "onTimePresentCount": 6
+      },
+      "eligiblePairDelta": 35,
+      "skipDelta": {
+        "deadline": 10,
+        "latencyBudget": 8,
+        "previousOriginalIdentityMismatch": 6
+      },
+      "mailboxOverwriteDelta": 6,
+      "fps": {
+        "sdkDecoded": 38.73138172955288,
+        "originalDrawable": 29.79337056119452,
+        "generatedDrawable": 10.924235872437992,
+        "combinedDrawable": 40.71760643363251
+      }
+    }
+  },
+  "tail": {
+    "sampleCount": 26,
+    "q4Samples": 26,
+    "costStaleSamples": 26,
+    "all120HzSamples": 26,
+    "thermalZeroSamples": 26,
+    "snapshotBudgetDeficitMsRange": [
+      3.985083298641257,
+      14.068749980884604
+    ],
+    "maximumCandidateMsRange": [
+      -6.167208315688185,
+      3.9164583665551618
+    ],
+    "gpuThroughputEstimateMsPerSecondRange": [
+      304.82449344444007,
+      463.83838240889776
+    ],
+    "candidateGpuReverseEstimateAbout4p553msSampleCount": 24,
+    "selectedBudgetSnapshots": [
+      {
+        "displaySeq": 908,
+        "sourceIntervalMs": 34.0,
+        "baselineFrozenAgeMs": 26.578333348035812,
+        "additionalHoldMs": 16.666666666666668,
+        "admissionCapMs": 43.245000014702484,
+        "requiredAgeMs": 48.38166664715391,
+        "candidateEstimateMs": 7.901541665196419,
+        "candidateSampleAgeMs": 1648.7915000021458,
+        "estimatedGpuMsPerSecond": 340.2071074438829,
+        "originalGpuMs": 5.832874999730848,
+        "generatedGpuMs": 3.163291649776511,
+        "thermalLevel": 0,
+        "qualityLevel": 4,
+        "admissionReason": "candidate-unavailable",
+        "governorReason": "sourceOnly",
+        "candidateEvidence": "stale",
+        "maximumCandidateMsDerived": 2.764875032744996,
+        "candidateGpuMsInferredFromSnapshot": 2.570875003584659
+      },
+      {
+        "displaySeq": 919,
+        "sourceIntervalMs": 33.0,
+        "baselineFrozenAgeMs": 26.578333348035812,
+        "additionalHoldMs": 16.5,
+        "admissionCapMs": 43.07833334803581,
+        "requiredAgeMs": 48.00183347042184,
+        "candidateEstimateMs": 7.901541665196419,
+        "candidateSampleAgeMs": 473.08087499439716,
+        "estimatedGpuMsPerSecond": 421.434342399042,
+        "originalGpuMs": 6.190916656865738,
+        "generatedGpuMs": 3.163291649776511,
+        "thermalLevel": 0,
+        "qualityLevel": 4,
+        "admissionReason": "candidate-unavailable",
+        "governorReason": "sourceOnly",
+        "candidateEvidence": "cold",
+        "maximumCandidateMsDerived": 2.978041542810388,
+        "candidateGpuMsInferredFromSnapshot": 4.553124992526136
+      },
+      {
+        "displaySeq": 929,
+        "sourceIntervalMs": 33.0,
+        "baselineFrozenAgeMs": 26.578333348035812,
+        "additionalHoldMs": 16.5,
+        "admissionCapMs": 43.07833334803581,
+        "requiredAgeMs": 47.06341664667707,
+        "candidateEstimateMs": 7.901541665196419,
+        "candidateSampleAgeMs": 1497.9415833204985,
+        "estimatedGpuMsPerSecond": 378.24116061639154,
+        "originalGpuMs": 4.7655416580382735,
+        "generatedGpuMs": 3.163291649776511,
+        "thermalLevel": 0,
+        "qualityLevel": 4,
+        "admissionReason": "candidate-unavailable",
+        "governorReason": "sourceOnly",
+        "candidateEvidence": "stale",
+        "maximumCandidateMsDerived": 3.9164583665551618,
+        "candidateGpuMsInferredFromSnapshot": 4.553124992526136
+      },
+      {
+        "displaySeq": 1178,
+        "sourceIntervalMs": 34.0,
+        "baselineFrozenAgeMs": 26.578333348035812,
+        "additionalHoldMs": 16.666666666666668,
+        "admissionCapMs": 43.245000014702484,
+        "requiredAgeMs": 48.355208309250884,
+        "candidateEstimateMs": 7.901541665196419,
+        "candidateSampleAgeMs": 26889.73270832002,
+        "estimatedGpuMsPerSecond": 379.5379886389984,
+        "originalGpuMs": 5.187874971423298,
+        "generatedGpuMs": 3.163291649776511,
+        "thermalLevel": 0,
+        "qualityLevel": 4,
+        "admissionReason": "candidate-unavailable",
+        "governorReason": "sourceOnly",
+        "candidateEvidence": "stale",
+        "maximumCandidateMsDerived": 2.791333370648019,
+        "candidateGpuMsInferredFromSnapshot": 4.553124992526136
+      }
+    ]
+  },
+  "clockAndBaseline": {
+    "firstConfirmed120Seq": 347,
+    "fromFirst120SnapshotCount": 90,
+    "fromFirst120RateCounts": {
+      "120": 90
+    },
+    "negativePhaseStill120": [
+      {
+        "seq": 355,
+        "clockPhaseSampleAgeMs": -0.8269166797399521,
+        "clockSampleAgeMs": 0.1264166682958603,
+        "actualRefreshHz": 120
+      },
+      {
+        "seq": 360,
+        "clockPhaseSampleAgeMs": -0.8110833317041397,
+        "clockSampleAgeMs": 0.10591666400432587,
+        "actualRefreshHz": 120
+      },
+      {
+        "seq": 396,
+        "clockPhaseSampleAgeMs": -0.7662916630506516,
+        "clockSampleAgeMs": 0.14529167115688324,
+        "actualRefreshHz": 120
+      },
+      {
+        "seq": 409,
+        "clockPhaseSampleAgeMs": -0.3512083441019058,
+        "clockSampleAgeMs": 0.6006250083446503,
+        "actualRefreshHz": 120
+      },
+      {
+        "seq": 416,
+        "clockPhaseSampleAgeMs": -0.2592500150203705,
+        "clockSampleAgeMs": 0.6401666551828384,
+        "actualRefreshHz": 120
+      },
+      {
+        "seq": 540,
+        "clockPhaseSampleAgeMs": -0.8034583330154419,
+        "clockSampleAgeMs": 0.12316666543483734,
+        "actualRefreshHz": 120
+      },
+      {
+        "seq": 656,
+        "clockPhaseSampleAgeMs": -0.7946666777133942,
+        "clockSampleAgeMs": 0.11929166316986084,
+        "actualRefreshHz": 120
+      },
+      {
+        "seq": 1127,
+        "clockPhaseSampleAgeMs": -0.029291659593582153,
+        "clockSampleAgeMs": 0.8818750083446503,
+        "actualRefreshHz": 120
+      }
+    ],
+    "qualityTransitions": [
+      {
+        "seq": 347,
+        "level": 0
+      },
+      {
+        "seq": 368,
+        "level": 1
+      },
+      {
+        "seq": 383,
+        "level": 2
+      },
+      {
+        "seq": 416,
+        "level": 3
+      },
+      {
+        "seq": 540,
+        "level": 4
+      },
+      {
+        "seq": 574,
+        "level": 3
+      },
+      {
+        "seq": 587,
+        "level": 4
+      },
+      {
+        "seq": 656,
+        "level": 3
+      },
+      {
+        "seq": 695,
+        "level": 4
+      },
+      {
+        "seq": 785,
+        "level": 3
+      },
+      {
+        "seq": 816,
+        "level": 4
+      }
+    ],
+    "admissionReasonSnapshots": {
+      "candidate-unavailable": 89,
+      "candidate-deadline": 1
+    }
+  },
+  "lastDisplay": {
+    "submitCount": 2659,
+    "presentCount": 2658,
+    "drawablePresentCount": 2650,
+    "displayedCount": 2650,
+    "generatedDrawablePresentCount": 56,
+    "mailboxOverwriteCount": 42,
+    "submitToPresentP95Ms": 4.0474583357572556,
+    "submitToPresentP99Ms": 6.277958333492279,
+    "submitToDrawablePresentP95Ms": 29.002291649580002,
+    "submitToDrawablePresentP99Ms": 32.736375004053116,
+    "drawableSampleCount": 240,
+    "latencySampleCount": 240,
+    "invalidPresentationTimeCount": 7,
+    "decodedCount": 2701,
+    "deliveredCount": 2701,
+    "acceptedCount": 2701,
+    "drawableReservations": 1,
+    "generatedAndCadenceTimings": {
+      "allDisplayInterval": {
+        "p95Ms": 66.67274998128414,
+        "p99Ms": 75.00687499344349,
+        "sampleCount": 120
+      },
+      "candidateCompletionDispatch": {
+        "p95Ms": 0.047041669487953186,
+        "p99Ms": 0.060499995946884155,
+        "sampleCount": 72
+      },
+      "candidateEncode": {
+        "p95Ms": 0.9762500077486038,
+        "p99Ms": 1.1389999985694885,
+        "sampleCount": 72
+      },
+      "candidateGpuQueue": {
+        "p95Ms": 3.9185833036899567,
+        "p99Ms": 6.357583314180374,
+        "sampleCount": 72
+      },
+      "candidateTotal": {
+        "p95Ms": 7.1969999969005585,
+        "p99Ms": 9.01704166829586,
+        "sampleCount": 72
+      },
+      "deliveryInterval": {
+        "p95Ms": 63.17608332633972,
+        "p99Ms": 76.6567916572094,
+        "sampleCount": 120
+      },
+      "drawableAcquire": {
+        "p95Ms": 1.7681666910648346,
+        "p99Ms": 7.809999987483025,
+        "sampleCount": 58
+      },
+      "originalTargetOffset": {
+        "p95Ms": 10.253958329558372,
+        "p99Ms": 14.172416672110558,
+        "sampleCount": 120
+      },
+      "processingQueue": {
+        "p95Ms": 0.10820832848548889,
+        "p99Ms": 0.13370832800865173,
+        "sampleCount": 74
+      },
+      "sourceInterval": {
+        "p95Ms": 34,
+        "p99Ms": 34,
+        "sampleCount": 120
+      },
+      "sourceToReady": {
+        "p95Ms": 5.140708327293396,
+        "p99Ms": 6.80799999833107,
+        "sampleCount": 68
+      },
+      "submitToPresent": {
+        "p95Ms": 28.157374992966652,
+        "p99Ms": 30.976250007748604,
+        "sampleCount": 56
+      },
+      "targetOffset": {
+        "p95Ms": 0.6929583847522736,
+        "p99Ms": 7.62908348441124,
+        "sampleCount": 56
+      },
+      "totalGPU": {
+        "p95Ms": 2.6131250051548705,
+        "p99Ms": 6.511958330520429,
+        "sampleCount": 72
+      }
+    }
+  },
+  "network": {
+    "last": {
+      "packetStatisticsScope": "video",
+      "framesReceived": 2705,
+      "framesDecoded": 2705,
+      "framesDropped": 0,
+      "packetsLost": 4367,
+      "packetsReceived": 24266,
+      "nackCount": 373,
+      "pliCount": 17,
+      "firCount": 0,
+      "freezeCount": 12,
+      "freezeDurationMs": 3315,
+      "rttMs": 96,
+      "receiveBitrateBps": 495855.7810435659,
+      "jitterBufferMs": 24.37051612903218,
+      "jitterBufferTargetMs": 264.60148387096643,
+      "audioJitterBufferMs": 38.20000000000194,
+      "audioJitterBufferTargetMs": 40,
+      "sdkPlayoutClockState": "unavailable"
+    },
+    "lostFractionByLostPlusReceived": 0.15251632731463696,
+    "lossEndInitialOutage": 4304,
+    "peakRTTMs": 902,
+    "peakAudioJitterBufferMs": 1875.4901960784314,
+    "earlyConsecutiveZeroDecodeRtcSeq": [
+      303,
+      308,
+      313,
+      318,
+      323,
+      328,
+      336
+    ]
+  },
+  "recovery": {
+    "supervisionWindows": 104,
+    "connectionActiveWindows": 0,
+    "displayActiveWindows": 0,
+    "displayRecoverySelections": 0,
+    "frameFeedback": {
+      "decoderImplementation": "VideoToolbox",
+      "decoderCreateCount": 1,
+      "decoderReleaseCount": 0,
+      "pendingFrameCount": 0,
+      "discardedDecodeCount": 0,
+      "sentFrameCount": 2652
+    },
+    "terminalReason": "user.stop"
+  },
+  "comparison": {
+    "method": "firstVideoFrame to last displayHealthSnapshot by tsMs; generated frames divided by elapsed seconds",
+    "previousTrace": "1796882156630-2",
+    "previous": {
+      "firstVideoFrameSeq": 292,
+      "lastDisplaySeq": 768,
+      "elapsedSecondsByTraceTimestamp": 67.384,
+      "generatedPresented": 8,
+      "extraDrawablesPerSecond": 0.11872254541137361
+    },
+    "current": {
+      "firstVideoFrameSeq": 263,
+      "lastDisplaySeq": 1178,
+      "elapsedSecondsByTraceTimestamp": 102.593,
+      "generatedPresented": 56,
+      "extraDrawablesPerSecond": 0.5458462078309436
+    },
+    "previousSteadySeconds": 54.3680163333267,
+    "previousSteadyOriginalFps": 29.944075759888683,
+    "previousSteadyGeneratedFps": 0.14714533542942843
+  },
+  "anchors": [
+    {
+      "seq": 27,
+      "tsMs": 1796888668538,
+      "domain": "trace",
+      "event": "fileOpened"
+    },
+    {
+      "seq": 129,
+      "tsMs": 1796888675280,
+      "domain": "ios-streaming",
+      "event": "streamLaunchStarted"
+    },
+    {
+      "seq": 170,
+      "tsMs": 1796888698709,
+      "domain": "ios-streaming",
+      "event": "peerRuntimeConfigured"
+    },
+    {
+      "seq": 186,
+      "tsMs": 1796888700950,
+      "domain": "ios-streaming",
+      "event": "displayPipelineReady"
+    },
+    {
+      "seq": 263,
+      "tsMs": 1796888708799,
+      "domain": "ios-streaming",
+      "event": "firstVideoFrame"
+    },
+    {
+      "seq": 271,
+      "tsMs": 1796888709152,
+      "domain": "ios-streaming",
+      "event": "steadyMediaObserved"
+    },
+    {
+      "seq": 295,
+      "tsMs": 1796888712076,
+      "domain": "ios-streaming",
+      "event": "streamingStateChanged"
+    },
+    {
+      "seq": 303,
+      "tsMs": 1796888713252,
+      "domain": "ios-streaming",
+      "event": "rtcHealthSnapshot"
+    },
+    {
+      "seq": 323,
+      "tsMs": 1796888717293,
+      "domain": "ios-streaming",
+      "event": "rtcHealthSnapshot"
+    },
+    {
+      "seq": 336,
+      "tsMs": 1796888719300,
+      "domain": "ios-streaming",
+      "event": "rtcHealthSnapshot"
+    },
+    {
+      "seq": 341,
+      "tsMs": 1796888720301,
+      "domain": "ios-streaming",
+      "event": "rtcHealthSnapshot"
+    },
+    {
+      "seq": 347,
+      "tsMs": 1796888721307,
+      "domain": "ios-streaming",
+      "event": "displayHealthSnapshot"
+    },
+    {
+      "seq": 377,
+      "tsMs": 1796888726032,
+      "domain": "ios-streaming",
+      "event": "frameInterpolationSourceChanged"
+    },
+    {
+      "seq": 410,
+      "tsMs": 1796888731093,
+      "domain": "ios-streaming",
+      "event": "frameInterpolationSourceChanged"
+    },
+    {
+      "seq": 416,
+      "tsMs": 1796888731431,
+      "domain": "ios-streaming",
+      "event": "displayHealthSnapshot"
+    },
+    {
+      "seq": 424,
+      "tsMs": 1796888732433,
+      "domain": "ios-streaming",
+      "event": "displayHealthSnapshot"
+    },
+    {
+      "seq": 426,
+      "tsMs": 1796888733141,
+      "domain": "ios-streaming",
+      "event": "frameInterpolationSourceChanged"
+    },
+    {
+      "seq": 430,
+      "tsMs": 1796888733442,
+      "domain": "ios-streaming",
+      "event": "displayHealthSnapshot"
+    },
+    {
+      "seq": 438,
+      "tsMs": 1796888734448,
+      "domain": "ios-streaming",
+      "event": "displayHealthSnapshot"
+    },
+    {
+      "seq": 540,
+      "tsMs": 1796888743590,
+      "domain": "ios-streaming",
+      "event": "displayHealthSnapshot"
+    },
+    {
+      "seq": 574,
+      "tsMs": 1796888748649,
+      "domain": "ios-streaming",
+      "event": "displayHealthSnapshot"
+    },
+    {
+      "seq": 587,
+      "tsMs": 1796888750656,
+      "domain": "ios-streaming",
+      "event": "displayHealthSnapshot"
+    },
+    {
+      "seq": 656,
+      "tsMs": 1796888757748,
+      "domain": "ios-streaming",
+      "event": "displayHealthSnapshot"
+    },
+    {
+      "seq": 695,
+      "tsMs": 1796888762768,
+      "domain": "ios-streaming",
+      "event": "displayHealthSnapshot"
+    },
+    {
+      "seq": 785,
+      "tsMs": 1796888771998,
+      "domain": "ios-streaming",
+      "event": "displayHealthSnapshot"
+    },
+    {
+      "seq": 816,
+      "tsMs": 1796888775053,
+      "domain": "ios-streaming",
+      "event": "displayHealthSnapshot"
+    },
+    {
+      "seq": 908,
+      "tsMs": 1796888784147,
+      "domain": "ios-streaming",
+      "event": "displayHealthSnapshot"
+    },
+    {
+      "seq": 919,
+      "tsMs": 1796888785154,
+      "domain": "ios-streaming",
+      "event": "displayHealthSnapshot"
+    },
+    {
+      "seq": 929,
+      "tsMs": 1796888786156,
+      "domain": "ios-streaming",
+      "event": "displayHealthSnapshot"
+    },
+    {
+      "seq": 1050,
+      "tsMs": 1796888798253,
+      "domain": "ios-streaming",
+      "event": "rtcHealthSnapshot"
+    },
+    {
+      "seq": 1051,
+      "tsMs": 1796888798253,
+      "domain": "ios-streaming",
+      "event": "displayHealthSnapshot"
+    },
+    {
+      "seq": 1062,
+      "tsMs": 1796888799266,
+      "domain": "ios-streaming",
+      "event": "displayHealthSnapshot"
+    },
+    {
+      "seq": 1177,
+      "tsMs": 1796888811392,
+      "domain": "ios-streaming",
+      "event": "rtcHealthSnapshot"
+    },
+    {
+      "seq": 1178,
+      "tsMs": 1796888811392,
+      "domain": "ios-streaming",
+      "event": "displayHealthSnapshot"
+    },
+    {
+      "seq": 1180,
+      "tsMs": 1796888811539,
+      "domain": "ios-streaming",
+      "event": "sessionTerminal"
+    },
+    {
+      "seq": 1191,
+      "tsMs": 1796888812420,
+      "domain": "ios-streaming",
+      "event": "accessReleased"
+    },
+    {
+      "seq": 1192,
+      "tsMs": 1796888812421,
+      "domain": "ios-streaming",
+      "event": "streamingStateChanged"
+    },
+    {
+      "seq": 1218,
+      "tsMs": 1796888925127,
+      "domain": "trace",
+      "event": "exportRequested"
+    }
+  ]
+}

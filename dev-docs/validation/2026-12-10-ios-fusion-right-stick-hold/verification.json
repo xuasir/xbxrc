@@ -1,0 +1,68 @@
+{
+  "date": "2026-12-10",
+  "engineeringValidation": "PASS",
+  "deviceValidation": "PENDING",
+  "smokeTests": {
+    "testCount": 6,
+    "failures": 0,
+    "heldTimeSeconds": 60,
+    "timeMode": "deterministic advance"
+  },
+  "iosBuild": {
+    "status": "succeeded",
+    "errorCount": 0,
+    "warningCount": 472,
+    "warningGroups": {
+      "clonedCacheStalePath": 463,
+      "NoUsage": 2,
+      "SendableClosureCaptures": 2,
+      "Swift Compiler Warning": 3,
+      "DeprecatedDeclaration": 1,
+      "WeakMutability": 1
+    },
+    "durationSeconds": 26.357,
+    "destination": {
+      "architecture": "undefined_arch",
+      "deviceId": "dvtdevice-DVTiPhonePlaceholder-iphoneos:placeholder",
+      "deviceName": "Any iOS Device",
+      "modelName": "GenericiOS",
+      "osVersion": "",
+      "platform": "iOS"
+    },
+    "action": "generic iOS CODE_SIGNING_ALLOWED=NO build-for-testing",
+    "testsExecutedOnSimulator": false
+  },
+  "staticChecks": {
+    "swiftFormatTests": {
+      "exitCode": 0,
+      "output": ""
+    },
+    "boundary": {
+      "exitCode": 0,
+      "output": "streaming session boundary check passed"
+    },
+    "projectPlist": {
+      "exitCode": 0,
+      "output": "iosapp/XBXRC.xcodeproj/project.pbxproj: OK"
+    },
+    "diff": {
+      "exitCode": 0,
+      "output": ""
+    }
+  },
+  "testedSourcesMatchCurrent": true,
+  "sendPathReview": "触屏活跃由 pointerCount 管理，公共发送门每250ms对当前状态执行keepalive。",
+  "cleanup": {
+    "path": "/private/tmp/xbxrc-ios-fusion-hold-e4vsefeg",
+    "existsAfter": false,
+    "bytesByDu": 1433554944,
+    "diskFreeBefore": 32399360000,
+    "diskFreeAfter": 33300480000,
+    "diskFreeDelta": 901120000,
+    "preserved": [
+      "本轮最终证据",
+      "共享Xcode/Cargo缓存",
+      "原有工作区改动"
+    ]
+  }
+}

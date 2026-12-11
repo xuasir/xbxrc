@@ -1,0 +1,13 @@
+Initial full iOS build and final incremental build both succeeded/errorCount=0.
+Final incremental checks cover GPU physical completion timestamp, phase/SR deadline, memory cooldown and preparation format isolation.
+build.log
+/Users/guo.xu/Documents/code/games/xbxrc/iosapp/XBXRC/Platform/Streaming/StreamingFrameInterpolator.swift:626:46: warning: capture 'self' was never used [#NoUsage]
+/Users/guo.xu/Documents/code/games/xbxrc/iosapp/XBXRC/App/PCPageUITestFixtures.swift:298:47: warning: left side of nil coalescing operator '??' has non-optional type 'String', so the right side is never used
+/Users/guo.xu/Documents/code/games/xbxrc/iosapp/XBXRCTests/SettingsAndPersistenceTests.swift:990:18: warning: weak variable 'releasedWriter' was never mutated; consider changing to 'let' constant [#VariableNeverMutated::WeakMutability]
+/Users/guo.xu/Documents/code/games/xbxrc/iosapp/XBXRCTests/SettingsAndPersistenceTests.swift:133:45: warning: 'preferences' mutated after capture by sendable closure
+/Users/guo.xu/Documents/code/games/xbxrc/iosapp/XBXRCTests/SettingsAndPersistenceTests.swift:140:22: warning: 'selected' mutated after capture by sendable closure
+/Users/guo.xu/Documents/code/games/xbxrc/iosapp/XBXRCTests/SettingsAndPersistenceTests.swift:161:20: warning: 'controller' mutated after capture by sendable closure
+/Users/guo.xu/Documents/code/games/xbxrc/iosapp/XBXRCTests/SettingsAndPersistenceTests.swift:181:18: warning: 'selected' mutated after capture by sendable closure
+/Users/guo.xu/Documents/code/games/xbxrc/iosapp/XBXRCTests/SettingsAndPersistenceTests.swift:272:18: warning: 'selected' mutated after capture by sendable closure
+/Users/guo.xu/Documents/code/games/xbxrc/iosapp/XBXRCTests/TouchLayoutCustomizationTests.swift:338:22: warning: 'init(frame:)' was deprecated in iOS 26.0: Use init(windowScene:) instead. [#DeprecatedDeclaration]
+accepted-build.log

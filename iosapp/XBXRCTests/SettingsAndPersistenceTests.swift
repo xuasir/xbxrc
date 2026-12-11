@@ -126,6 +126,48 @@ final class SettingsAndPersistenceTests: XCTestCase {
     }
 
     @MainActor
+    func testStreamingTouchVisibilityFollowsControllerForAllStoredModes() {
+        let controller = GCController.withExtendedGamepad()
+        for mode in TouchControllerMode.allCases {
+            var preferences = MobilePreferences()
+            preferences.touchControllerMode = mode
+            var selected: GCController?
+            let input = StreamInputSession(preferences: { preferences }, controller: { selected })
+            XCTAssertTrue(input.touchControlsVisible, mode.rawValue)
+            selected = controller
+            XCTAssertFalse(input.showsTouchController, mode.rawValue)
+            XCTAssertFalse(input.touchControlsVisible, mode.rawValue)
+            selected = nil
+            XCTAssertTrue(input.touchControlsVisible, mode.rawValue)
+        }
+    }
+
+    @MainActor
+    func testMenuHidesTouchAndRestoresFromCurrentControllerWithoutHeldInput() {
+        var controller: GCController?
+        let input = StreamInputSession(controller: { controller })
+        _ = input.outputState(now: 0)
+        input.setTouchButton(16, pressed: true, id: "A")
+        XCTAssertEqual(input.outputState(now: 1).buttonMask, 16)
+        input.setSuppressed(true, reason: .menu)
+        XCTAssertTrue(input.showsTouchController)
+        XCTAssertFalse(input.touchControlsVisible)
+        XCTAssertEqual(input.outputState(now: 2), .neutral)
+        controller = GCController.withExtendedGamepad()
+        input.setSuppressed(false, reason: .menu)
+        XCTAssertFalse(input.touchControlsVisible)
+        XCTAssertEqual(input.outputState(now: 3), .neutral)
+        input.setSuppressed(true, reason: .menu)
+        controller = nil
+        XCTAssertFalse(input.touchControlsVisible)
+        input.setSuppressed(false, reason: .menu)
+        XCTAssertTrue(input.touchControlsVisible)
+        XCTAssertEqual(input.outputState(now: 4), .neutral)
+        input.setTouchButton(32, pressed: true, id: "B")
+        XCTAssertEqual(input.outputState(now: 5).buttonMask, 32)
+    }
+
+    @MainActor
     func testTouchAndExternalControllerShareOwnershipAndReleaseDuringHandoff() throws {
         let controller = GCController.withExtendedGamepad()
         let pad = try XCTUnwrap(controller.extendedGamepad)

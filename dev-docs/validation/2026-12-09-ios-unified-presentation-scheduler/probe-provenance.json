@@ -1,0 +1,28 @@
+{
+  "methodNames": [
+    "testInterpolationTraceSeparatesSourceHistoryCadenceAndWorkBudget",
+    "testInterpolationTimelineUsesDisplayPhaseAndRTPFor30And60",
+    "testInterpolationPairingRequiresSubmittedIdentityAndOrderedTarget",
+    "testInterpolationReanchoredPairUsesCommittedOriginalMidpoint",
+    "testInterpolationMidpointKeepsIdentityAndCapacityGates",
+    "testInterpolationMeasuredBudgetReducesLookaheadWithUsableDeadline",
+    "testInterpolationOriginalSubmitWindowSurvivesBurstDelivery",
+    "testInterpolationPresentationClockLearnsSharedDelayAndRejectsLongTail",
+    "testInterpolationCalibratedRequestHasRealProcessingDeadline",
+    "testInterpolationTelemetryProjectsClockAndResetsWithSurface",
+    "testPresentationSchedulerContinuousCadenceWithMeasuredPhase",
+    "testPresentationSchedulerSeparatesGpuAndDrawableCapacity",
+    "testPresentationSchedulerReservesOriginalOpportunityAtCapacity",
+    "testPresentationSchedulerPresentedBeforeCompletionAndFailure",
+    "testPresentationSchedulerResetKeepsOldResourcesAndIsolatesClock",
+    "testPresentationSchedulerRequestOrderAndImmutableTicket",
+    "testPresentationSchedulerDeadlineProtectsOriginalOpportunity",
+    "testInterpolationPairingChecksActualRequestOrder",
+    "testInterpolationTraceCarriesPairingAndRequestedPresentation",
+    "testInterpolationTraceMeasuresOpticalFlowStagesAndSceneCut"
+  ],
+  "testCount": 20,
+  "dependencyStubsFrom": "../2026-12-09-ios-frame-generation-recovery-continuity-fix/presentation-smoke.swift",
+  "productionSourceVerbatim": true,
+  "probeSHA256": "50aca1c0468cf02f7af1cc186f73086b6dbb9b4fdb4db4ad302acba40998c2e3"
+}

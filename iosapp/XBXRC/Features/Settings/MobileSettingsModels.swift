@@ -250,12 +250,36 @@ enum MobileFrameInterpolationResolution: Int, Codable, CaseIterable, Identifiabl
     var maxHeight: Int { rawValue }
 }
 
+enum MobileEnhancementLatencyPolicy: String, Codable, CaseIterable, Identifiable, Sendable {
+    case lowLatency, balanced, smooth
+    var id: String { rawValue }
+    var title: String {
+        switch self {
+        case .lowLatency: "低延迟"
+        case .balanced: "平衡（推荐）"
+        case .smooth: "流畅优先"
+        }
+    }
+    var outputSlots: Int {
+        switch self {
+        case .lowLatency: 1
+        case .balanced: 2
+        case .smooth: 3
+        }
+    }
+
+    func fixedLookaheadMs(targetFPS: Int) -> Double {
+        Double(outputSlots) * 1_000 / Double(targetFPS)
+    }
+}
+
 struct MobilePicturePreferences: Codable, Equatable, Sendable {
     var compatibilityMode = false
     var superResolution = false
     var debanding = false
     var frameInterpolation = false
     var frameInterpolationResolution = MobileFrameInterpolationResolution.p720
+    var enhancementLatencyPolicy = MobileEnhancementLatencyPolicy.balanced
     var sharpness = 0
     var saturation = 100.0
     var contrast = 100.0
@@ -290,16 +314,24 @@ extension MobilePicturePreferences {
     init(from decoder: any Decoder) throws {
         self.init()
         let values = try decoder.container(keyedBy: CodingKeys.self)
-        compatibilityMode = try values.decodeIfPresent(Bool.self, forKey: .compatibilityMode)
+        compatibilityMode =
+            try values.decodeIfPresent(Bool.self, forKey: .compatibilityMode)
             ?? compatibilityMode
-        superResolution = try values.decodeIfPresent(Bool.self, forKey: .superResolution)
+        superResolution =
+            try values.decodeIfPresent(Bool.self, forKey: .superResolution)
             ?? superResolution
         debanding = try values.decodeIfPresent(Bool.self, forKey: .debanding) ?? debanding
-        frameInterpolation = try values.decodeIfPresent(Bool.self, forKey: .frameInterpolation)
+        frameInterpolation =
+            try values.decodeIfPresent(Bool.self, forKey: .frameInterpolation)
             ?? frameInterpolation
-        frameInterpolationResolution = try values.decodeIfPresent(
-            MobileFrameInterpolationResolution.self, forKey: .frameInterpolationResolution)
+        frameInterpolationResolution =
+            try values.decodeIfPresent(
+                MobileFrameInterpolationResolution.self, forKey: .frameInterpolationResolution)
             ?? frameInterpolationResolution
+        enhancementLatencyPolicy =
+            try values.decodeIfPresent(
+                MobileEnhancementLatencyPolicy.self, forKey: .enhancementLatencyPolicy)
+            ?? enhancementLatencyPolicy
         sharpness = try values.decodeIfPresent(Int.self, forKey: .sharpness) ?? sharpness
         saturation = try values.decodeIfPresent(Double.self, forKey: .saturation) ?? saturation
         contrast = try values.decodeIfPresent(Double.self, forKey: .contrast) ?? contrast

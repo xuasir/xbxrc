@@ -1,0 +1,11 @@
+{
+  "iosapp/XBXRC/Features/TouchControls/TouchControlRuntime.swift": "b02ec966a6d124cbb7b027f99258f23c2172a323a77cbc93b0a51bd41ef6ce00",
+  "iosapp/XBXRC/Features/TouchControls/TouchInputAccumulator.swift": "1027bb061dffbc16853e88c769da36d4a4b98fe2429450102dde83e24ee47294",
+  "iosapp/XBXRC/Features/TouchControls/TouchLayoutCatalog.swift": "cc15c41bc5f1bc9044046ce39a5b7144f3ec2d1a8a29e4140546aba27f07bae0",
+  "iosapp/XBXRC/Features/TouchControls/TouchLayoutSurface.swift": "1e51e41b334379cce34c9fbf63a901d3ffbdc0571cc49e4951eb60d8999b9a44",
+  "iosapp/XBXRC/Features/TouchControls/TouchLayoutSettingsViews.swift": "a02c921e6f23cb866cd504b2a6d4498bd65a6fa26171ab42ecfe91198d8d4453",
+  "iosapp/XBXRCTests/TouchLayoutTests.swift": "a2ea0fed67f863ae39d15ed17f6c08213055c9fd830501435d222d704323dd71",
+  "iosapp/XBXRCTests/TouchLayoutCustomizationTests.swift": "55dd1483fbe9d2c88d884ecbb08c64c51effa7f842c29e55737fc77e9ac428cc",
+  "iosapp/XBXRCUITests/TouchLayoutInteractionTests.swift": "c81de634e6636dfa334dc1ecc8e28465d3c6fa525708620c6078724071211619",
+  "iosapp/XBXRC/Resources/Localizable.xcstrings": "f3a1a29c74b58891bf281f1c08f0db05f9d0376a847f7c9976d6cf4588f27978"
+}

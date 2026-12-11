@@ -1,0 +1,15 @@
+generic/platform=iOS Debug build-for-testing; cached WebRTC; CARGO_NET_OFFLINE=true; CODE_SIGNING_ALLOWED=NO
+status=succeeded errorCount=0 warnings=11 seconds=25.584
+Final scheduler thermal/memory presentation guard verified by Swift 6 production-type host smoke after this build.
+Incidental Xcode output: command reported exit code 0 without further output; xcresult confirms succeeded/errorCount=0.
+/Users/guo.xu/Documents/code/games/xbxrc/iosapp/XBXRC/App/PCPageUITestFixtures.swift:298:47: warning: left side of nil coalescing operator '??' has non-optional type 'String', so the right side is never used
+/Users/guo.xu/Documents/code/games/xbxrc/iosapp/XBXRC/Platform/Streaming/StreamingRenderWorker.swift:1109:65: warning: capture of 'effect' with non-Sendable type '(texture: (any MTLTexture)?, retained: [AnyObject])' in a '@Sendable' closure [#SendableClosureCaptures]
+/Users/guo.xu/Documents/code/games/xbxrc/iosapp/XBXRC/Platform/Streaming/StreamingRenderWorker.swift:1129:84: warning: capture of 'effect' with non-Sendable type '(texture: (any MTLTexture)?, retained: [AnyObject])' in a '@Sendable' closure [#SendableClosureCaptures]
+/Users/guo.xu/Documents/code/games/xbxrc/iosapp/XBXRC/Platform/Streaming/StreamingFrameInterpolator.swift:609:46: warning: capture 'self' was never used [#NoUsage]
+/Users/guo.xu/Documents/code/games/xbxrc/iosapp/XBXRCTests/SettingsAndPersistenceTests.swift:990:18: warning: weak variable 'releasedWriter' was never mutated; consider changing to 'let' constant [#VariableNeverMutated::WeakMutability]
+/Users/guo.xu/Documents/code/games/xbxrc/iosapp/XBXRCTests/SettingsAndPersistenceTests.swift:133:45: warning: 'preferences' mutated after capture by sendable closure
+/Users/guo.xu/Documents/code/games/xbxrc/iosapp/XBXRCTests/SettingsAndPersistenceTests.swift:140:22: warning: 'selected' mutated after capture by sendable closure
+/Users/guo.xu/Documents/code/games/xbxrc/iosapp/XBXRCTests/SettingsAndPersistenceTests.swift:161:20: warning: 'controller' mutated after capture by sendable closure
+/Users/guo.xu/Documents/code/games/xbxrc/iosapp/XBXRCTests/SettingsAndPersistenceTests.swift:181:18: warning: 'selected' mutated after capture by sendable closure
+/Users/guo.xu/Documents/code/games/xbxrc/iosapp/XBXRCTests/SettingsAndPersistenceTests.swift:272:18: warning: 'selected' mutated after capture by sendable closure
+/Users/guo.xu/Documents/code/games/xbxrc/iosapp/XBXRCTests/TouchLayoutCustomizationTests.swift:338:22: warning: 'init(frame:)' was deprecated in iOS 26.0: Use init(windowScene:) instead. [#DeprecatedDeclaration]

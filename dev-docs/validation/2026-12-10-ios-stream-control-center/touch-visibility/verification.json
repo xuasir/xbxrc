@@ -1,0 +1,32 @@
+{
+  "result": "Passed",
+  "unitTests": {
+    "passedDistinctCases": 3,
+    "evidence": "initial-test-summary.json"
+  },
+  "uiSmoke": {
+    "passedDistinctCases": 1,
+    "evidence": "final-test-summary.json",
+    "durationSeconds": 30.085,
+    "controllerScenario": "通过显式 DEBUG 启动参数固定无手柄，手柄接入/断开沿用单元用例。"
+  },
+  "entryIconOnly": {
+    "incrementalBuild": "Passed",
+    "durationSeconds": 12.564,
+    "swiftSyntax": "Passed",
+    "swiftStrictFormat": "Passed"
+  },
+  "swiftSyntax": "首次本轮受影响源码通过；入口追加通过",
+  "swiftStrictFormat": "首次本轮受影响源码通过；后续输入、覆盖层、夹具及入口修改通过",
+  "streamingSessionBoundary": "首次本轮检查通过",
+  "diffCheck": "Passed",
+  "designContract": "父任务12项已通过；本轮复用已有设置组件、颜色和双语文案，沿用该结果。",
+  "changes": [
+    "无手柄默认显示，实体手柄接入隐藏，断开恢复",
+    "控制中心或其他输入抑制期间隐藏，关闭后按当前手柄恢复",
+    "隐藏时释放触点，保留会话布局和云游戏资源",
+    "旧 automatic/always/hidden 存储值保留兼容，串流统一自动显示",
+    "常驻入口纯圆形图标，保留辅助功能名称"
+  ],
+  "limitation": "自动化使用模拟器和无远端会话夹具；真机串流与蓝牙手柄体验由更新安装构建后验收。"
+}

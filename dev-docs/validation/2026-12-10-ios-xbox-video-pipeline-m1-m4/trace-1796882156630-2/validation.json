@@ -1,0 +1,26 @@
+{
+  "productionSourceMatchesPreviousFix": true,
+  "mechanismSmoke": {
+    "passed": true,
+    "runCount": 1,
+    "covered": [
+      "future physical timestamp rejection",
+      "cost freshness discontinuity",
+      "admission margin crossing zero",
+      "governor 4-to-3-to-4 cycle"
+    ]
+  },
+  "dataSmoke": {
+    "passed": true,
+    "steadyWindows": 54,
+    "originalDeltaMatched": true,
+    "generatedSubmitPresentMatched": true
+  },
+  "iosBuild": "unchanged production sources; previous build-for-testing retained",
+  "gateResults": {
+    "trace-gate.json": "FAIL",
+    "streaming-gate.json": "FAIL"
+  },
+  "sourceSHA256": "3b527143e2781b92462140740dca5d34fab0b87c04e555d8ba4cdafd548dc850",
+  "implementationStatus": "diagnosis complete; follow-up cost/governor and clock-receipt fixes pending"
+}

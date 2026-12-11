@@ -1,0 +1,5 @@
+新增刷新/profile隔离测试首次将历史clientAge预期为0，实际为warmPipeline的历史32ms。
+修正为比较切换前后的历史值，并用34ms的旧票据实际年龄排除污染；一次补验34/34通过。
+
+/private/tmp/xbxrc-ios-pipeline-trace-1796879370107-2-za75oxnc/host-smoke.swift:2832: error: -[main.PipelineSmokeTests testPipelineConfirmedRefreshAndProfileRetireBudgetPreservingActualPresent] : XCTAssertEqual failed: ("32.0") is not equal to ("0.0")
+/private/tmp/xbxrc-ios-pipeline-trace-1796879370107-2-za75oxnc/host-smoke.swift:2832: error: -[main.PipelineSmokeTests testPipelineConfirmedRefreshAndProfileRetireBudgetPreservingActualPresent] : XCTAssertEqual failed: ("32.0") is not equal to ("0.0")

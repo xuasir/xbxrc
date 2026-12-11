@@ -1,0 +1,37 @@
+{
+  "cases" : [
+    {
+      "attemptedCount" : 0,
+      "before" : true,
+      "firstMismatch" : {
+        "generationPermitted" : true,
+        "state" : "active",
+        "waitMs" : 23.138000041246414
+      },
+      "secondMismatch" : {
+        "generationPermitted" : true,
+        "state" : "active",
+        "waitMs" : 36.891666650772095
+      },
+      "skipIdentityCount" : 2
+    },
+    {
+      "attemptedCount" : 0,
+      "before" : false,
+      "firstMismatch" : {
+        "generationPermitted" : false,
+        "state" : "phase-reanchor",
+        "waitMs" : 23.453458338975906
+      },
+      "secondMismatch" : {
+        "generationPermitted" : false,
+        "state" : "source-only",
+        "waitMs" : 0
+      },
+      "skipIdentityCount" : 2
+    }
+  ],
+  "metalProcessorPreparation" : "real GPU resources and production shaders",
+  "pixelGeneration" : "not invoked: identity mismatch",
+  "productionInterpolatorAndScheduler" : true
+}

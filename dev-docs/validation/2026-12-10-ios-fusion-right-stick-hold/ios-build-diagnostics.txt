@@ -1,0 +1,9 @@
+TEST BUILD SUCCEEDED
+errorCount=0; warningCount=472; clonedCacheStalePathWarnings=463
+Capture 'self' was never used
+Capture of 'retainedRefs' with non-Sendable type '(StreamingDecodedFrameRef, StreamingDecodedFrameRef, [CVMetalTexture])' (aka '(StreamingDecodedFrameRef, StreamingDecodedFrameRef, Array<CVBuffer>)') in a '@Sendable' closure
+Capture of 'sceneCutPtr' with non-Sendable type 'UnsafeMutablePointer<StreamingOpticalFlowFrameProcessor.OpticalFlowSceneCutState>' in a '@Sendable' closure
+Left side of nil coalescing operator '??' has non-optional type 'String', so the right side is never used
+'init(frame:)' was deprecated in iOS 26.0: Use init(windowScene:) instead.
+Weak variable 'releasedWriter' was never mutated; consider changing to 'let' constant
+'selected' mutated after capture by sendable closure

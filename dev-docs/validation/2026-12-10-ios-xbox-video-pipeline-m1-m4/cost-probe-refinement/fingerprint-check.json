@@ -1,0 +1,81 @@
+{
+  "sourceChanges": [
+    {
+      "path": "iosapp/XBXRCTests/StreamingExecutionTests.swift",
+      "owned": true,
+      "current": "e45b3774dd026ea984be2b87e59d7b7c8a5c60b6e2cd210ca08a2c58e8238c3c"
+    },
+    {
+      "path": "iosapp/XBXRCTests/StreamingMediaCalibrationTests.swift",
+      "owned": false,
+      "current": "493398f1f46ea5432b1d085745170f3a536ee9b291ce1d59b9559b0e4cbf9f55"
+    },
+    {
+      "path": "iosapp/XBXRC.xcodeproj/project.pbxproj",
+      "owned": false,
+      "current": "31573246676dcfdfa83716d129e976783bf634efba618f46520ff60e60b0cc8c"
+    },
+    {
+      "path": "iosapp/XBXRC/Platform/Streaming/StreamingContracts.swift",
+      "owned": false,
+      "current": "8535264661c6dd9ca5db3cda511cc4a6df2c0b595c5d8c3e91dc917ffcd8ce75"
+    },
+    {
+      "path": "iosapp/XBXRC/Platform/Streaming/StreamingRenderWorker.swift",
+      "owned": true,
+      "current": "ee7e0426890269a3e3644b555c26c7700d55e28645acf145671eeb74b5255692"
+    },
+    {
+      "path": "iosapp/XBXRC/Platform/Streaming/StreamingVideoPipeline.swift",
+      "owned": true,
+      "current": "edd4505bc339a814327b5218830d01879aaaec70ff2671013041bf45da6a65fd"
+    },
+    {
+      "path": "iosapp/XBXRC/Platform/Streaming/StreamingMetalVideoSurfaceView.swift",
+      "owned": true,
+      "current": "58ee4993088367bb0caaf5f5f05a66287a98e287c7126094362a9b8890836b68"
+    },
+    {
+      "path": "iosapp/XBXRC/Platform/Streaming/StreamingFrameInterpolator.swift",
+      "owned": true,
+      "current": "e62ff5a0f44341cbd46c73fbd261d6cccc6d3cdd882af3850541409939728f6a"
+    },
+    {
+      "path": "iosapp/XBXRC/Platform/Streaming/StreamingMetalRenderer.swift",
+      "owned": true,
+      "current": "12df7b3de2586f457512240068261c41307877b2d553e931f4f4b21790c3fb19"
+    },
+    {
+      "path": "iosapp/XBXRC/Platform/Streaming/StreamingAudioOutput.swift",
+      "owned": false,
+      "current": "7ba0ae94a6ab0f00be0934bda6144c12902fec7361979faf4242e5d48f99912a"
+    },
+    {
+      "path": "iosapp/XBXRC/Platform/Streaming/StreamingPresentationScheduler.swift",
+      "owned": true,
+      "current": "ea018df8f344abeeca1d653a4016c93a2245072ccc1199d76f6d78a2ac0a9826"
+    },
+    {
+      "path": "iosapp/XBXRC/Platform/Streaming/StreamingFrameInterpolationTrace.swift",
+      "owned": true,
+      "current": "cc1240eda32ae04ff419eb6a26bef9e90ba1d0b1042b0177c00be257c33b6e1f"
+    },
+    {
+      "path": "iosapp/XBXRC/Platform/Streaming/StreamingOpticalFlowFrameProcessor.swift",
+      "owned": true,
+      "current": "9e093c589786b7f07275f33e4ebed315261abf941b6644a6dff7764404cc68e3"
+    },
+    {
+      "path": "iosapp/XBXRC/Platform/Streaming/LibWebRtcRuntime.swift",
+      "owned": false,
+      "current": "975c44699b42376f7a2e3bf0dbea53ecb3b570db5b1fb91ac9a404279ea32918"
+    },
+    {
+      "path": "iosapp/XBXRC/Platform/Streaming/StreamSessionActor.swift",
+      "owned": false,
+      "current": "8b6cc421b0f9e78af94c28046273b5e113e1eb96aca4ff6a4923b5988b868602"
+    }
+  ],
+  "catalogSemanticEqual": true,
+  "catalogOrderRestored": false
+}

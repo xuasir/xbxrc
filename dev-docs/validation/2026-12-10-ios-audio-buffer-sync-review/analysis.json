@@ -1,0 +1,86 @@
+{
+  "source": {
+    "path": "/Users/guo.xu/Downloads/runtime-trace-ios-1796882156630-2.jsonl",
+    "sha256": "3b527143e2781b92462140740dca5d34fab0b87c04e555d8ba4cdafd548dc850",
+    "bytes": 1024820,
+    "rows": 698,
+    "sessions": 1,
+    "seqRange": [
+      73,
+      770
+    ],
+    "timeRangeShanghai": [
+      "2026-12-10T13:55:56.631000+08:00",
+      "2026-12-10T13:57:41.433000+08:00"
+    ]
+  },
+  "audio": {
+    "rtcWindows": 72,
+    "validAudioWindows": 66,
+    "lastSeq": 767,
+    "lastMs": 201.3461538461576,
+    "lastTargetMs": 79.99999999999953,
+    "lastMinimumMs": 79.99999999999953,
+    "lastExcessMs": 121.34615384615806,
+    "lastWindowMs": 1002.7751666605473,
+    "lastDeltaDelaySeconds": 10051.200000000186,
+    "lastDeltaSamples": 49920,
+    "peakSeq": 374,
+    "peakMs": 2456.2962962962956,
+    "peakTargetMs": 959.9999999999999,
+    "peakToEndSeconds": 56.376,
+    "firstPostPeak80Seq": 603,
+    "firstPostPeak80ActualMs": 1657.254901960788,
+    "firstPostPeak80ToEndSeconds": 21.151,
+    "overTarget100MsWindowSeconds": 58.38406049999595
+  },
+  "steady": {
+    "lastFreezeSeq": 388,
+    "windows": 54,
+    "seconds": 54.3680163333267,
+    "decodedDelta": 1629,
+    "decodedFps": 29.962468926817362,
+    "submitDelta": 1628,
+    "gpuCompleteDelta": 1628,
+    "drawablePresentDelta": 1628,
+    "originalDrawableFps": 29.944075759888683,
+    "lostPositiveDelta": 1,
+    "lostNegativeDelta": -1,
+    "nackDelta": 5403,
+    "pliDelta": 0,
+    "audioMinimumObservedMs": 201.3461538461576,
+    "matchedDisplayWindows": 54,
+    "alignment": "exact sampledAtMonotonicMs match between RTC and display snapshots"
+  },
+  "endVideo": {
+    "jitterBufferMs": 20.46266666666649,
+    "jitterBufferTargetMs": 0,
+    "jitterBufferMinimumMs": 0,
+    "rttMs": 103,
+    "jitterMs": 18,
+    "packetsReceived": 127121,
+    "packetsLost": 716,
+    "freezeCount": 12,
+    "freezeDurationMs": 10125
+  },
+  "endDisplay": {
+    "submitToPresentP95Ms": 2.3184166699647903,
+    "submitToPresentP99Ms": 3.623833328485489,
+    "submitToDrawablePresentP95Ms": 24.982624992728233,
+    "submitToDrawablePresentP99Ms": 25.542749986052513,
+    "generatedDrawablePresentCount": 8
+  },
+  "checks": {
+    "audioFormulaMismatch": [],
+    "sourceUnchanged": true
+  },
+  "sourceFiles": {
+    "iosapp/XBXRC/Platform/Streaming/LibWebRtcRuntime.swift": "973087b982057d0773e2b006c2a4d362f4e71027a40fabcc990e5614ef0bc371",
+    "iosapp/XBXRC/Platform/Streaming/StreamingAudioOutput.swift": "54f65d84073c11d61003df73fff54647ebfcc5a87cd861d2a4299273d2c7ae17",
+    "iosapp/XBXRC/Platform/Streaming/StreamingAudioLifecycleCoordinator.swift": "672138656228bd3091254f2d12d654cf7d66b8c261ff4475f3d6beaeed7ba87a",
+    "iosapp/XBXRC/Platform/Streaming/StreamingAudioLifecycleState.swift": "cfe17f8d00696fff5dec909951b7968eff2120490d55c0a1ab1df4b1d07a7872",
+    "iosapp/XBXRC/Platform/Streaming/StreamingMediaTiming.swift": "ba054b1b1d96fe85df81f51b703981b92a50b807b17597b44799b5eadd6d0ca8",
+    "iosapp/XBXRC/Platform/Streaming/StreamingRenderWorker.swift": "11419d231120f697dbb6217257d17057435f94cfffa0a0ee3ceef6bad719b43f",
+    "iosapp/XBXRC/Platform/Streaming/StreamingVideoPipeline.swift": "2d58cd14693c4b7088d9da577ef6c71e3585492f9eb6c61f694302347cb55493"
+  }
+}

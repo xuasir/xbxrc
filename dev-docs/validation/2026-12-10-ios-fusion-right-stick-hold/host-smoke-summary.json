@@ -1,0 +1,36 @@
+{
+  "validationScope": "当前生产 Swift 输入与 XCTest 用例；布局经真实 xbox-touch-layouts Rust 编译器生成 IR，主机边界使用 Process 调用替代 UniFFI 调用。",
+  "rustCompilerBuild": {
+    "exitCode": 0,
+    "durationSeconds": 0.734
+  },
+  "swiftCompile": {
+    "exitCode": 0,
+    "durationSeconds": 2.163
+  },
+  "baselineReplay": {
+    "exitCode": 0,
+    "durationSeconds": 0.812
+  },
+  "baselineObservation": {
+    "leftAfter21ms": 0.5,
+    "rightBefore": 0.4,
+    "leftBefore": 0.5,
+    "rightAfter21ms": 0
+  },
+  "productionTests": {
+    "exitCode": 0,
+    "durationSeconds": 0.326
+  },
+  "testCases": [
+    "testFusionAllSeventeenButtonsAndBothAxesInEitherOrder",
+    "testFusionPointerLockExclusiveAxesAndNoLateAttachment",
+    "testFusionSameButtonMultiplePointersReleaseLocally",
+    "testFusionBothSticksKeepFixedOriginAndSustainedDeflection",
+    "testFusionRightStickReleaseAndCancellationPreserveOtherInputs",
+    "testTouchpadVelocityExpiresWhileActionsRemainHeld"
+  ],
+  "testCount": 6,
+  "failureCount": 0,
+  "heldTimeSeconds": 60
+}

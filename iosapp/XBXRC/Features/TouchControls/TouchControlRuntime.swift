@@ -92,10 +92,25 @@ struct TouchControlRuntime {
   private var lastMovementTimestamp: TimeInterval?
   private var activationTimestamp: TimeInterval?
   private var currentTimestamp: TimeInterval = 0
+  private var previousStickTap: (position: CGPoint, endedAt: TimeInterval)?
+  private var stickTapEligible = false
+  private(set) var isStickPressActive = false
   private(set) var value = CGPoint.zero
   private(set) var toggled = false
 
   var feedbackPosition: CGPoint? { primaryPointer.flatMap { pointers[$0] } }
+
+  /// 融合分区复用当前摇杆生命周期：第二次落指按下 L3/R3，松指释放。
+  private var stickPressAction: TouchAction? {
+    guard socket.inputRegion != nil, socket.control.kind == .joystick else { return nil }
+    if socket.control.axis.contains(where: { $0.output == "leftJoystick" }) {
+      return .gamepad("leftThumb")
+    }
+    if socket.control.axis.contains(where: { $0.output == "rightJoystick" }) {
+      return .gamepad("rightThumb")
+    }
+    return nil
+  }
 
   var isActive: Bool { !pointers.isEmpty || toggled || (socket.control.sticky && value.y > 0) }
   var hasExclusivePointer: Bool {
@@ -148,6 +163,15 @@ struct TouchControlRuntime {
     pointers[pointerID] = position
     starts[pointerID] = position
     if primaryPointer == nil { primaryPointer = pointerID }
+    if stickPressAction != nil {
+      if let tap = previousStickTap, (0...0.3).contains(timestamp - tap.endedAt),
+        hypot(position.x - tap.position.x, position.y - tap.position.y) <= 44
+      {
+        isStickPressActive = true
+      }
+      previousStickTap = nil
+      stickTapEligible = true
+    }
     if socket.control.kind == .touchpad {
       lastMovementTimestamp = timestamp
       value = .zero
@@ -168,6 +192,9 @@ struct TouchControlRuntime {
     currentTimestamp = timestamp
     pointers[pointerID] = position
     if primaryPointer == pointerID {
+      if let start = starts[pointerID], hypot(position.x - start.x, position.y - start.y) > 12 {
+        stickTapEligible = false
+      }
       if socket.control.kind == .touchpad {
         // 静止期绘制会暂停；限制速度窗口，保持重新拖动时的即时响应。
         let elapsed = min(
@@ -185,11 +212,27 @@ struct TouchControlRuntime {
     }
   }
 
-  mutating func end(pointerID: Int, cancelled: Bool) {
+  mutating func end(
+    pointerID: Int, cancelled: Bool, timestamp: TimeInterval? = nil, position: CGPoint? = nil
+  ) {
+    if stickPressAction != nil, let start = starts[pointerID] {
+      let end = position ?? pointers[pointerID] ?? start
+      let endedAt = timestamp ?? currentTimestamp
+      if !cancelled, !isStickPressActive, stickTapEligible,
+        let activationTimestamp, (0...0.25).contains(endedAt - activationTimestamp),
+        hypot(end.x - start.x, end.y - start.y) <= 12
+      {
+        previousStickTap = (start, endedAt)
+      } else {
+        previousStickTap = nil
+      }
+    }
     guard pointers.removeValue(forKey: pointerID) != nil else { return }
     starts.removeValue(forKey: pointerID)
     guard pointers.isEmpty else { return }
     primaryPointer = nil
+    isStickPressActive = false
+    stickTapEligible = false
     lastMovementTimestamp = nil
     switch socket.control.kind {
     case .button:
@@ -207,6 +250,9 @@ struct TouchControlRuntime {
     primaryPointer = nil
     lastMovementTimestamp = nil
     activationTimestamp = nil
+    previousStickTap = nil
+    isStickPressActive = false
+    stickTapEligible = false
     value = .zero
     toggled = false
   }
@@ -238,6 +284,7 @@ struct TouchControlRuntime {
       }
     case .joystick:
       if !pointers.isEmpty {
+        if isStickPressActive { result.add(stickPressAction) }
         for mapping in control.axis { apply(mapping, to: &result) }
         if hypot(value.x, value.y) >= control.actionThreshold {
           result.add(control.action, allowsLayers: control.enabled, elapsed: elapsed)
@@ -307,7 +354,13 @@ struct TouchControlRuntime {
       let constrained = CGPoint(
         x: control.hasHorizontalAxis ? next.x : 0,
         y: control.hasVerticalAxis ? next.y : 0)
-      let scale = max(1, hypot(constrained.x, constrained.y))
+      let length = hypot(constrained.x, constrained.y)
+      // 融合摇杆以 42pt 为满幅，两个方向共享 8% 径向死区。
+      if socket.inputRegion != nil && length < 0.08 {
+        value = .zero
+        return
+      }
+      let scale = max(1, length)
       value = .init(x: constrained.x / scale, y: constrained.y / scale)
     case .directionalPad:
       value = .init(x: position.x - socket.center.x, y: socket.center.y - position.y)

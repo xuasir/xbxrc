@@ -123,6 +123,7 @@ struct SavedTouchLayoutRow: View {
 struct SavedTouchLayoutPreviewView: View {
     let item: XboxSavedTouchLayout
     var onApplied: (() -> Void)? = nil
+    var onClose: (() -> Void)? = nil
     @EnvironmentObject private var library: SavedTouchLayoutsStore
     @EnvironmentObject private var settings: AppSettingsStore
     @EnvironmentObject private var streaming: StreamingFeatureStore
@@ -136,6 +137,16 @@ struct SavedTouchLayoutPreviewView: View {
     @State private var applying = false
     @State private var applyTask: Task<Void, Never>?
     @State private var showDiscard = false
+    init(
+        item: XboxSavedTouchLayout, initialOrientation: TouchLayoutOrientation = .portrait,
+        onApplied: (() -> Void)? = nil, onClose: (() -> Void)? = nil
+    ) {
+        self.item = item
+        _orientation = State(initialValue: initialOrientation)
+        self.onApplied = onApplied
+        self.onClose = onClose
+    }
+
     private var favorite: Bool { settings.mobile.gameTouchLayoutIDs[item.xboxTitleId] == item.id }
     private var canApply: Bool {
         streaming.isPresentingPlayer
@@ -154,7 +165,7 @@ struct SavedTouchLayoutPreviewView: View {
                         if appearance.normalized() != initialAppearance.normalized() {
                             showDiscard = true
                         } else {
-                            dismiss()
+                            close()
                         }
                     },
                     backLabel: "返回",
@@ -196,16 +207,16 @@ struct SavedTouchLayoutPreviewView: View {
                     } else {
                         ProgressView("正在准备布局预览")
                     }
-                    Button("返回") { dismiss() }
+                    Button("返回") { close() }
                 }.frame(maxWidth: .infinity, maxHeight: .infinity).appThemeCanvas()
             }
         }
         .environment(\.appFloatingNavigationInset, 0).environment(\.appCanvasBounds, nil)
         .preferredColorScheme(.dark).interactiveDismissDisabled()
         .onDisappear { applyTask?.cancel() }
-        .confirmationDialog("保存外观调整？", isPresented: $showDiscard, titleVisibility: .visible) {
+        .alert("保存外观调整？", isPresented: $showDiscard) {
             Button("保存并返回") { saveAndClose() }
-            Button("放弃调整", role: .destructive) { dismiss() }
+            Button("放弃调整", role: .destructive) { close() }
             Button("继续试按", role: .cancel) {}
         }
         .task(id: revision) {
@@ -218,10 +229,13 @@ struct SavedTouchLayoutPreviewView: View {
             }
         }
     }
+    private func close() {
+        if let onClose { onClose() } else { dismiss() }
+    }
     private func saveAndClose() {
         settings.mobile.savedTouchAppearances[item.id] = appearance.normalized()
         onApplied?()
-        dismiss()
+        close()
     }
     private func apply() {
         guard !applying else { return }
@@ -234,7 +248,7 @@ struct SavedTouchLayoutPreviewView: View {
             {
                 guard !Task.isCancelled else { return }
                 onApplied?()
-                dismiss()
+                close()
             } else {
                 error = streaming.touchLayout.loadError
             }

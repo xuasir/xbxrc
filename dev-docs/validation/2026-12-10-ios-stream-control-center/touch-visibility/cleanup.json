@@ -1,0 +1,41 @@
+{
+  "result": "Completed",
+  "root": "/private/tmp/xbxrc-ios-touch-visibility-20261210-r1",
+  "rootExistsAfter": false,
+  "filesRemoved": 7469,
+  "logicalBytesRemoved": 882466774,
+  "allocatedBytesRemoved": 906883072,
+  "diskFreeBytesBefore": 34673098752,
+  "diskFreeBytesAfter": 35555119104,
+  "diskFreeDeltaBytes": 882020352,
+  "simulatorRestoration": [
+    {
+      "command": [
+        "xcrun",
+        "simctl",
+        "terminate",
+        "BC445E76-02C7-4B6A-997F-8EFE30B15E80",
+        "com.xuasir.xbxrc.ios"
+      ],
+      "exitCode": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": [
+        "xcrun",
+        "simctl",
+        "shutdown",
+        "BC445E76-02C7-4B6A-997F-8EFE30B15E80"
+      ],
+      "exitCode": 0,
+      "diagnostic": ""
+    }
+  ],
+  "activeProcessesUsingTemporaryRoot": [],
+  "retained": [
+    "必要最终截图、诊断、构建与测试摘要",
+    "共享 Rust/SDK 缓存",
+    "既有模拟器设备及其他聊天内容"
+  ],
+  "completedAt": "2026-12-10T10:27:09.565746+08:00"
+}

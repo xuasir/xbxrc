@@ -1,0 +1,18 @@
+{
+  "completedAt": "2026-12-10T08:01:45.125327+00:00",
+  "removedTemporaryPaths": [
+    "/private/tmp/xbxrc-ios-video-review-_i260rpc"
+  ],
+  "pathAbsent": true,
+  "processCompletionEvidence": "host compile sessions 89298/36484/34790; iOS builds 49056/96318/9766; GPU integration 80772; returned terminal exit codes; synchronous host runs ended",
+  "removedAllocatedMiB": 1012.81,
+  "freeBytesBefore": 30515200000,
+  "freeBytesAfter": 31580160000,
+  "freeGiBAfter": 29.41,
+  "preserved": [
+    "original Downloads runtime JSONL logs",
+    "whole-chain-review final diagnostics and reproducible probes",
+    "other chats modifications and evidence",
+    "shared cached WebRTC/Rust build inputs"
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "status": "succeeded",
+  "errorCount": 0,
+  "warningCount": 472,
+  "warningGroups": {
+    "clonedCacheStalePath": 463,
+    "NoUsage": 2,
+    "SendableClosureCaptures": 2,
+    "Swift Compiler Warning": 3,
+    "DeprecatedDeclaration": 1,
+    "WeakMutability": 1
+  },
+  "durationSeconds": 26.357,
+  "destination": {
+    "architecture": "undefined_arch",
+    "deviceId": "dvtdevice-DVTiPhonePlaceholder-iphoneos:placeholder",
+    "deviceName": "Any iOS Device",
+    "modelName": "GenericiOS",
+    "osVersion": "",
+    "platform": "iOS"
+  },
+  "action": "generic iOS CODE_SIGNING_ALLOWED=NO build-for-testing",
+  "testsExecutedOnSimulator": false
+}

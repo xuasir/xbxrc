@@ -1,0 +1,82 @@
+{
+  "status": "engineering-complete / device-validation-pending",
+  "host": {
+    "testCount": 41,
+    "failures": 0,
+    "continuous30To60": [
+      180,
+      160,
+      160
+    ],
+    "continuous60To120": [
+      180,
+      160,
+      160
+    ],
+    "finalThermalMemoryPresentationGateVerified": true
+  },
+  "iosBuild": {
+    "status": "succeeded",
+    "errors": 0,
+    "warnings": 11,
+    "seconds": 25.584,
+    "destination": "generic/platform=iOS",
+    "configuration": "Debug",
+    "codeSigning": false,
+    "finalPureSchedulerGuard": "post-build Swift 6 host verification"
+  },
+  "gpu": {
+    "bgraStaticAndMotionPairs": 9,
+    "decodedSourceCacheCapacity": 1,
+    "device": "Apple M2 Pro",
+    "identicalPixels": true,
+    "newCommitsPerCandidate": 1,
+    "newEncodersPerCandidate": 1,
+    "newGpuMedianMs": 0.35887499689124525,
+    "newWallMedianMs": 0.8405416738241911,
+    "nv12MotionPairs": 3,
+    "nv12WarmReuseCount": 2,
+    "oldCommitsPerCandidate": 1,
+    "oldEncodersPerCandidate": 3,
+    "oldGpuMedianMs": 0.38412498543038964,
+    "oldWallMedianMs": 1.41704166890122,
+    "poolLease": true,
+    "samples": 8,
+    "sceneCut": true,
+    "spatial": {
+      "available": true,
+      "output": [
+        128,
+        128
+      ],
+      "singleFinalDither": true,
+      "solidColorMaxError8bit": 0.46010589599609375
+    },
+    "workSize": [
+      960,
+      540
+    ]
+  },
+  "gpuTimingLocalSingleRunOnly": true,
+  "sessionBoundary": "passed",
+  "scope": {
+    "sourceCallbackFreshness": true,
+    "confirmedCandidateCostsAndBoundedProbe": true,
+    "singleEncoderAndSourceImportCache": true,
+    "fixedProfileAndOriginalDeadline": true,
+    "M5": "planned"
+  },
+  "pendingDevice": [
+    "Cloud30 FG display gain",
+    "original submit/present P95/P99",
+    "network/recovery/media/steady supply",
+    "input latency and power/thermal",
+    "physical A/V alignment"
+  ],
+  "finalDiffCheck": "passed",
+  "newDocumentLinks": "passed",
+  "cleanup": {
+    "pathAbsent": true,
+    "removedAllocatedMiB": 1003.28
+  }
+}

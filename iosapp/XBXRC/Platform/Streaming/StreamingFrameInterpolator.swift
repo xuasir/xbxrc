@@ -145,147 +145,17 @@ struct StreamingFrameInterpolationCadence: Sendable {
 enum StreamingFrameInterpolationBudget {
     static let sampleMaxAgeMs = 1_000.0
 
+    static func initialProcessingMs(workHeight: Int) -> Double {
+        workHeight <= 540 ? 2.0 : workHeight <= 720 ? 3.5 : 5.5
+    }
+
     static func requiredMilliseconds(
         workHeight: Int, candidateP95Ms: Double?, drawableAcquireP95Ms: Double?
     ) -> Double {
-        let initial = workHeight <= 540 ? 2.0 : workHeight <= 720 ? 3.5 : 5.5
+        let initial = initialProcessingMs(workHeight: workHeight)
         let processing = candidateP95Ms.flatMap { $0.isFinite && $0 > 0 ? $0 : nil } ?? initial
         let acquire = drawableAcquireP95Ms.flatMap { $0.isFinite && $0 >= 0 ? $0 : nil } ?? 0.5
         return processing + acquire + 0.25
-    }
-}
-
-struct StreamingFrameInterpolationOriginalSubmission: Equatable, Sendable {
-    let id: UInt64
-    let targetMs: Double
-}
-
-struct StreamingFrameInterpolationPairing: Equatable, Sendable {
-    let previousID: UInt64
-    let submitted: StreamingFrameInterpolationOriginalSubmission?
-    let generatedTargetMs: Double
-
-    var rejection: StreamingFrameInterpolationTrace.Reason? {
-        guard let submitted, submitted.id == previousID else {
-            return .previousOriginalIdentityMismatch
-        }
-        guard submitted.targetMs.isFinite, generatedTargetMs.isFinite,
-            submitted.targetMs < generatedTargetMs
-        else { return .previousOriginalTargetUnordered }
-        return nil
-    }
-}
-
-/// 用真实 request→present 延迟学习共同相位，排除堵塞长尾；小窗口保持有界。
-struct StreamingFrameInterpolationPresentationClock: Sendable {
-    private var samples: [Double] = []
-    private var lastPresentedAtMs: Double = 0
-    var sampleCount: Int { samples.count }
-
-    var advanceMs: Double {
-        guard samples.count >= 3 else { return 0 }
-        let ordered = samples.sorted()
-        return ordered[ordered.count / 2]
-    }
-
-    func advanceMs(for mode: StreamingFrameInterpolationMode) -> Double {
-        min(advanceMs, mode.isHighFrameRate ? 100.0 / 12 : 100.0 / 6)
-    }
-
-    mutating func observe(requestedAtMs: Double, presentedAtMs: Double) {
-        let delay = presentedAtMs - requestedAtMs
-        guard requestedAtMs.isFinite, presentedAtMs.isFinite,
-            presentedAtMs > lastPresentedAtMs, delay >= 0, delay <= 20
-        else { return }
-        lastPresentedAtMs = presentedAtMs
-        if samples.count == 8 { samples.removeFirst() }
-        samples.append(delay)
-    }
-}
-
-/// 单个有界源时间轴；原帧与中间帧共用同一目标时钟，自动适配 30→60 与 60→120。
-struct StreamingFrameInterpolationTimeline: Sendable {
-    struct Plan: Sendable {
-        let sourceID: UInt64
-        let mode: StreamingFrameInterpolationMode
-        let originalAtMs: Double
-        let generatedAtMs: Double
-        let intervalMs: Double
-        let reanchored: Bool
-        let presentationAdvanceMs: Double
-    }
-
-    private var last: (id: UInt64, targetMs: Double, mode: StreamingFrameInterpolationMode)?
-
-    static func generatedSubmitLeadMs(for mode: StreamingFrameInterpolationMode) -> Double {
-        mode.isHighFrameRate ? 1.8 : 2.5
-    }
-
-    static func originalSubmitLeadMs(for intervalMs: Double) -> Double {
-        intervalMs * 1.5
-    }
-
-    mutating func schedule(
-        previousID: UInt64, sourceID: UInt64, mode: StreamingFrameInterpolationMode,
-        ticks: UInt32, arrivalMs: Double, displayAnchorMs: Double? = nil,
-        presentationAdvanceMs: Double = 0,
-        previousOriginal: StreamingFrameInterpolationOriginalSubmission? = nil,
-        generationBudgetMs: Double? = nil
-    ) -> Plan {
-        let interval = Double(ticks) / 90.0
-        let advance =
-            presentationAdvanceMs.isFinite
-            ? min(20, interval / 2, max(0, presentationAdvanceMs)) : 0
-        let half = interval / 2.0
-        let processingLead = generationBudgetMs.flatMap { budget in
-            budget.isFinite && budget >= 0
-                ? budget + Self.generatedSubmitLeadMs(for: mode) + 1 : nil
-        } ?? half
-        // 实测处理/获取预算加1ms交付余量，原帧前瞻继续受1.5源间隔封顶。
-        let earliest = arrivalMs + half + advance + processingLead
-        let anchor =
-            displayAnchorMs.map { phase in
-                phase + ceil((earliest - phase) / half) * half
-            } ?? earliest
-        let predicted = last.flatMap {
-            $0.id == previousID && $0.mode == mode ? $0.targetMs + interval : nil
-        }
-        let upper = arrivalMs + interval * 1.5
-        let reanchorTolerance = mode.isHighFrameRate ? 7.0 : 12.0
-        let reanchored =
-            predicted == nil || abs(predicted! - anchor) > reanchorTolerance || predicted! > upper
-        let target =
-            reanchored ? min(upper, max(anchor, (last?.targetMs ?? 0) + half)) : predicted!
-        let previousTarget = previousOriginal.flatMap { submission in
-            submission.id == previousID && submission.targetMs.isFinite
-                && submission.targetMs < target ? submission.targetMs : nil
-        }
-        // 重锚后的原帧间隔会变化；0.5插值对应两张实际排程原帧目标的中点。
-        let generated = previousTarget.map { $0 + (target - $0) / 2 } ?? target - half
-        last = (sourceID, target, mode)
-        return .init(
-            sourceID: sourceID, mode: mode, originalAtMs: target,
-            generatedAtMs: generated, intervalMs: interval, reanchored: reanchored,
-            presentationAdvanceMs: advance)
-    }
-}
-
-struct StreamingFrameInterpolationDeadline: Sendable {
-    let sourceID: UInt64
-    let atMs: Double
-
-    init(
-        sourceID: UInt64, targetPresentAtMs: Double, mode: StreamingFrameInterpolationMode,
-        presentationAdvanceMs: Double = 0
-    ) {
-        self.sourceID = sourceID
-        atMs =
-            targetPresentAtMs - presentationAdvanceMs
-            - StreamingFrameInterpolationTimeline.generatedSubmitLeadMs(for: mode)
-    }
-
-    func allows(_ candidateID: UInt64?, nowMs: Double) -> Bool {
-        candidateID == sourceID && nowMs < atMs
     }
 }
 
@@ -311,6 +181,7 @@ final class StreamingFrameInterpolator: Sendable {
         }
 
         struct Attempt: Sendable {
+            let receipt: StreamingPresentationScheduler.CandidateReceipt
             let scope: StreamExecutionScope
             let mode: StreamingFrameInterpolationMode
             let deadline: StreamingFrameInterpolationDeadline
@@ -354,11 +225,9 @@ final class StreamingFrameInterpolator: Sendable {
         private let telemetry: StreamingDisplayTelemetry
         private let processingQueue = DispatchQueue(
             label: "xbxrc.ios.streaming.frameInterpolate", qos: .userInteractive)
-        // 候选历史与时间轴归 renderQueue，纯 Metal 处理器与金字塔状态归 processingQueue。
+        // 候选像素历史归 renderQueue，纯 Metal 处理器与金字塔状态归 processingQueue。
         private nonisolated(unsafe) var previous: Source?
         private nonisolated(unsafe) var cadence = StreamingFrameInterpolationCadence()
-        private nonisolated(unsafe) var timeline = StreamingFrameInterpolationTimeline()
-        private nonisolated(unsafe) var originalPlan: StreamingFrameInterpolationTimeline.Plan?
         private nonisolated(unsafe) var pending: Pending?
         private nonisolated(unsafe) var requestedFormat: Format?
         private nonisolated(unsafe) var ready = false
@@ -366,6 +235,15 @@ final class StreamingFrameInterpolator: Sendable {
         private nonisolated(unsafe) var revision: UInt64 = 0
         private nonisolated(unsafe) var session: Session?
         private nonisolated(unsafe) var lastSourceTraceAtMs: Double = 0
+        private nonisolated(unsafe) var lastCandidateCost:
+            StreamingPresentationScheduler.CandidateCost?
+        private nonisolated(unsafe) var lastCompletedPyramidSourceID: UInt64?
+
+        func takeCandidateCost() -> StreamingPresentationScheduler.CandidateCost? {
+            dispatchPrecondition(condition: .onQueue(renderQueue))
+            defer { lastCandidateCost = nil }
+            return lastCandidateCost
+        }
 
         init(renderQueue: DispatchQueue, telemetry: StreamingDisplayTelemetry) {
             self.renderQueue = renderQueue
@@ -376,13 +254,12 @@ final class StreamingFrameInterpolator: Sendable {
             dispatchPrecondition(condition: .onQueue(renderQueue))
             previous = nil
             cadence = .init()
-            timeline = .init()
-            originalPlan = nil
             lastSourceTraceAtMs = 0
+            lastCandidateCost = nil
+            lastCompletedPyramidSourceID = nil
             discardPending(.scopeChanged)
             revision &+= 1
             ready = false
-            working = false
             if requestedFormat != nil {
                 requestedFormat = nil
                 processingQueue.async { [self] in session = nil }
@@ -391,18 +268,91 @@ final class StreamingFrameInterpolator: Sendable {
 
         func offer(
             _ frame: StreamingDecodedFrameRef, timestamp: UInt32, arrivalMs: Double,
-            scope: StreamExecutionScope, displayAnchorMs: Double?,
-            previousOriginal: StreamingFrameInterpolationOriginalSubmission?,
+            scope: StreamExecutionScope, previousPendingID: UInt64?, scheduler: inout StreamingPresentationScheduler,
+            originalGpuBudgetMs: Double,
             maxDisplayRefreshHz: Int,
             pipelines: StreamingRenderPipelines,
             resolutionPreference: MobileFrameInterpolationResolution,
             wake: @escaping @Sendable () -> Void
         ) {
             dispatchPrecondition(condition: .onQueue(renderQueue))
-            originalPlan = nil
-            if let pending {
-                discardPending(
-                    arrivalMs >= pending.attempt.deadline.atMs ? .deadline : .newerOriginal)
+            let before = previous
+            var observation: StreamingFrameInterpolationCadence.Observation
+            if let decodedObservation = frame.timing.cadence {
+                observation = decodedObservation
+                observation.maxDisplayRefreshHz = maxDisplayRefreshHz
+                // 解码回调的短乱序可以在入口修复。配对以实际交接的相邻 RTP 为准。
+                if observation.sourceMode == nil, let locked = scheduler.lockedMode, let before,
+                    arrivalMs - before.arrivalMs < 500 {
+                    let delta = timestamp &- before.timestamp
+                    let expected: UInt32 = locked.isHighFrameRate ? 1_500 : 3_000
+                    if (expected * 4 / 5...expected * 6 / 5).contains(delta) {
+                        observation.sourceMode = locked
+                        observation.eligibleMode = locked
+                        observation.reason = nil
+                    }
+                }
+                if let sourceMode = observation.sourceMode,
+                    maxDisplayRefreshHz < sourceMode.requiredDisplayRefreshHz
+                {
+                    observation.eligibleMode = nil
+                    observation.reason = .displayRateInsufficient
+                }
+                if let before, let sourceMode = observation.sourceMode {
+                    let pairTicks = timestamp &- before.timestamp
+                    let expected: UInt32 = sourceMode.isHighFrameRate ? 1_500 : 3_000
+                    if pairTicks < expected * 4 / 5 || pairTicks > expected * 6 / 5 {
+                        observation.eligibleMode = nil
+                        observation.reason = .sourceGap
+                    }
+                }
+            } else {
+                if let before {
+                    _ = cadence.observe(
+                        previous: before.timestamp, current: timestamp,
+                        arrivalIntervalMs: arrivalMs - before.arrivalMs,
+                        maxDisplayRefreshHz: maxDisplayRefreshHz)
+                }
+                observation = cadence.observation
+            }
+            telemetry.recordFrameInterpolation(.cadenceObserved(observation), scope: scope)
+            if observation.reason == .clockDiscontinuity {
+                scheduler.resetTimeline()
+                lastCompletedPyramidSourceID = nil
+                processingQueue.async { [self] in session?.processor.invalidateHistory() }
+            }
+            let initial = StreamingFrameInterpolationBudget.initialProcessingMs(
+                workHeight: min(frame.height, resolutionPreference.maxHeight))
+            var plan: StreamingFrameInterpolationTimeline.Plan?
+            if let mode = observation.sourceMode {
+                if scheduler.needsAnchor, let before, before.frame.identifier == previousPendingID,
+                    observation.eligibleMode != nil
+                {
+                    scheduler.schedule(
+                        sourceID: before.frame.identifier, timestamp: before.timestamp,
+                        mode: mode, arrivalMs: before.arrivalMs, generationBudgetMs: initial,
+                        originalGpuBudgetMs: originalGpuBudgetMs)
+                }
+                plan = scheduler.schedule(
+                    sourceID: frame.identifier, timestamp: timestamp, mode: mode,
+                    arrivalMs: arrivalMs, generationBudgetMs: initial,
+                    originalGpuBudgetMs: originalGpuBudgetMs,
+                    reusingPyramid: before.map {
+                        lastCompletedPyramidSourceID == $0.frame.identifier
+                    } ?? false)
+            } else {
+                scheduler.beginSource()
+            }
+            func skip(_ reason: StreamingFrameInterpolationTrace.Reason) {
+                let cause =
+                    reason == .latencyBudget
+                    ? scheduler.pipelineSnapshot.admissionReason : reason.rawValue
+                scheduler.cancelGeneration(for: frame.identifier, reason: cause)
+                telemetry.recordSlotLoss(
+                    sourceID: frame.identifier,
+                    targetMs: plan.flatMap { $0.reanchored ? nil : $0.generatedAtMs },
+                    reason: cause, scope: scope)
+                telemetry.recordFrameInterpolation(.skipped(reason), scope: scope)
             }
             guard case .pixelBuffer(let buffer) = frame.storage,
                 CVPixelBufferGetIOSurface(buffer) != nil,
@@ -411,21 +361,18 @@ final class StreamingFrameInterpolator: Sendable {
             else {
                 previous = nil
                 cadence = .init()
-                timeline = .init()
                 telemetry.recordFrameInterpolation(.cadenceReset, scope: scope)
-                telemetry.recordFrameInterpolation(.skipped(.sourceFormat), scope: scope)
+                skip(.sourceFormat)
                 return
             }
             let srcW = CVPixelBufferGetWidth(buffer)
             let srcH = CVPixelBufferGetHeight(buffer)
-            guard StreamingFrameInterpolationPolicy.accepts(width: srcW, height: srcH),
-                frame.width == srcW, frame.height == srcH
+            guard StreamingFrameInterpolationPolicy.accepts(width: srcW, height: srcH)
             else {
                 previous = nil
                 cadence = .init()
-                timeline = .init()
                 telemetry.recordFrameInterpolation(.cadenceReset, scope: scope)
-                telemetry.recordFrameInterpolation(.skipped(.sourceSize), scope: scope)
+                skip(.sourceSize)
                 return
             }
             let work = StreamingFrameInterpolationPolicy.workSize(
@@ -436,95 +383,79 @@ final class StreamingFrameInterpolator: Sendable {
 
             let current = Source(
                 frame: frame, format: format, timestamp: timestamp, arrivalMs: arrivalMs)
-            let before = previous
             previous = current
-            let mode = before.flatMap {
-                cadence.observe(
-                    previous: $0.timestamp, current: timestamp,
-                    arrivalIntervalMs: arrivalMs - $0.arrivalMs,
-                    maxDisplayRefreshHz: maxDisplayRefreshHz)
-            }
-            telemetry.recordFrameInterpolation(.cadenceObserved(cadence.observation), scope: scope)
             let historyChanged =
                 before.map {
-                    $0.format != format || $0.frame.rotationDegrees != frame.rotationDegrees
+                    $0.format != format || $0.frame.timing.formatEpoch != frame.timing.formatEpoch
+                        || $0.frame.rotationDegrees != frame.rotationDegrees
                         || $0.frame.colorConfiguration != frame.colorConfiguration
                 } ?? true
             if historyChanged {
-                timeline = .init()
+                lastCompletedPyramidSourceID = nil
                 recordSourceChange(before: before, current: current, scope: scope)
                 // 像素历史退役独立于 RTP 模式；专用队列上的帧身份缓存随之失效。
                 processingQueue.async { [self] in session?.processor.invalidateHistory() }
             }
-            if cadence.observation.reason == .clockDiscontinuity {
-                timeline = .init()
-                processingQueue.async { [self] in session?.processor.invalidateHistory() }
+            if !scheduler.canUsePlayout || (observation.sourceMode != nil && plan == nil) {
+                skip(.latencyBudget)
+                return
             }
-
             if requestedFormat?.matchesWorkSize(format) != true {
                 guard !working else {
-                    telemetry.recordFrameInterpolation(.skipped(.processorBusy), scope: scope)
+                    skip(.processorBusy)
                     return
                 }
-                telemetry.recordFrameInterpolation(.skipped(.warmingUp), scope: scope)
-                prepare(format, scope: scope, pipelines: pipelines)
+                skip(.warmingUp)
+                prepare(format, scope: scope, pipelines: pipelines, wake: wake)
                 return
             }
             guard ready else {
-                telemetry.recordFrameInterpolation(
-                    .skipped(working ? .warmingUp : .processorUnavailable), scope: scope)
+                skip(working ? .warmingUp : .processorUnavailable)
                 return
             }
             guard !historyChanged, let before else {
-                telemetry.recordFrameInterpolation(.skipped(.historyChanged), scope: scope)
+                skip(.historyChanged)
                 return
             }
-            guard let mode else {
-                telemetry.recordFrameInterpolation(.skipped(.cadence), scope: scope)
-                return
-            }
-            telemetry.recordFrameInterpolation(.modeChanged(mode), scope: scope)
-            let required = telemetry.frameInterpolationBudget(workHeight: format.workHeight)
-            originalPlan = timeline.schedule(
-                previousID: before.frame.identifier, sourceID: frame.identifier, mode: mode,
-                ticks: timestamp &- before.timestamp, arrivalMs: arrivalMs,
-                displayAnchorMs: displayAnchorMs,
-                presentationAdvanceMs: telemetry.frameInterpolationPresentationAdvance(mode: mode),
-                previousOriginal: previousOriginal, generationBudgetMs: required)
-            guard let plan = originalPlan else { return }
-            let pairing = StreamingFrameInterpolationPairing(
-                previousID: before.frame.identifier, submitted: previousOriginal,
-                generatedTargetMs: plan.generatedAtMs)
-            telemetry.recordFrameInterpolation(.pairingChecked(pairing), scope: scope)
-            // 前原帧已经提交才启动候选；当前原帧随即获得提交机会。
-            if let rejection = pairing.rejection {
-                telemetry.recordFrameInterpolation(.skipped(rejection), scope: scope)
+            guard let mode = observation.eligibleMode, let plan, !plan.reanchored,
+                scheduler.hasPair(previousID: before.frame.identifier, sourceID: frame.identifier) else {
+                skip(.cadence)
                 return
             }
             guard !working else {
-                telemetry.recordFrameInterpolation(.skipped(.processorBusy), scope: scope)
+                skip(.processorBusy)
                 return
             }
-            let deadline = StreamingFrameInterpolationDeadline(
-                sourceID: frame.identifier, targetPresentAtMs: plan.generatedAtMs, mode: mode,
-                presentationAdvanceMs: plan.presentationAdvanceMs)
+            telemetry.recordFrameInterpolation(.modeChanged(mode), scope: scope)
+            guard scheduler.canStartGeneration else {
+                skip(.latencyBudget)
+                return
+            }
+            let deadline = scheduler.generatedDeadline(for: plan)
+            let required = scheduler.candidateProcessingBudgetMs
             let enqueuedAt = StreamingFrameFeedbackClock.nowMilliseconds
             let remaining = deadline.atMs - enqueuedAt
             telemetry.recordFrameInterpolation(
                 .budgetConsidered(.init(remainingMs: remaining, requiredMs: required)), scope: scope
             )
             guard remaining > 0 else {
-                telemetry.recordFrameInterpolation(.skipped(.deadline), scope: scope)
+                skip(.deadline)
                 return
             }
             guard remaining > required else {
-                telemetry.recordFrameInterpolation(.skipped(.budgetInsufficient), scope: scope)
+                skip(.budgetInsufficient)
+                return
+            }
+            guard let receipt = scheduler.startCandidate(sourceID: frame.identifier, at: enqueuedAt)
+            else {
+                skip(.latencyBudget)
                 return
             }
             let attempt = Attempt(
-                scope: scope, mode: mode, deadline: deadline, arrivalMs: arrivalMs,
+                receipt: receipt, scope: scope, mode: mode, deadline: deadline,
+                arrivalMs: arrivalMs,
                 enqueuedAtMs: enqueuedAt, targetPresentAtMs: plan.generatedAtMs,
-                requestedPresentAtMs: plan.generatedAtMs - plan.presentationAdvanceMs)
+                requestedPresentAtMs: plan.generatedRequestAtMs)
             pending = .init(
                 followingFrame: frame, previousID: before.frame.identifier, attempt: attempt)
             working = true
@@ -539,25 +470,10 @@ final class StreamingFrameInterpolator: Sendable {
                 deadline: .now() + .nanoseconds(Int(remaining * 1_000_000)), execute: wake)
         }
 
-        func activeMode() -> StreamingFrameInterpolationMode? {
-            originalPlan?.mode
-        }
+        var hasPendingCandidate: Bool { pending != nil }
 
-        func originalTarget(for frameID: UInt64?) -> Double? {
-            guard originalPlan?.sourceID == frameID else { return nil }
-            return originalPlan?.originalAtMs
-        }
-
-        func originalPresentRequest(for frameID: UInt64?) -> Double? {
-            guard let plan = originalPlan, plan.sourceID == frameID else { return nil }
-            return plan.originalAtMs - plan.presentationAdvanceMs
-        }
-
-        func originalWaitMs(for frameID: UInt64?, nowMs: Double) -> Double {
-            guard let plan = originalPlan, plan.sourceID == frameID else { return 0 }
-            let lead = StreamingFrameInterpolationTimeline.originalSubmitLeadMs(
-                for: plan.intervalMs)
-            return max(0, plan.originalAtMs - lead - nowMs)
+        func expireCandidate(at now: Double) {
+            if let pending, now >= pending.attempt.deadline.atMs { discardPending(.deadline) }
         }
 
         func isWaiting(for frameID: UInt64?) -> Bool {
@@ -576,15 +492,14 @@ final class StreamingFrameInterpolator: Sendable {
         func discardPending(_ reason: StreamingFrameInterpolationTrace.Reason) {
             guard let pending else { return }
             self.pending = nil
+            telemetry.recordSlotLoss(sourceID: pending.attempt.deadline.sourceID,
+                targetMs: pending.attempt.targetPresentAtMs, reason: reason.rawValue, scope: pending.attempt.scope)
             telemetry.recordFrameInterpolation(.discarded(reason), scope: pending.attempt.scope)
         }
 
         func takeGenerated(for frameID: UInt64?) -> Generated? {
             guard let pending else { return nil }
-            guard pending.attempt.deadline.sourceID == frameID else {
-                discardPending(.newerOriginal)
-                return nil
-            }
+            guard pending.attempt.deadline.sourceID == frameID else { return nil }
             guard let output = pending.output,
                 pending.attempt.deadline.allows(
                     frameID, nowMs: StreamingFrameFeedbackClock.nowMilliseconds)
@@ -629,9 +544,11 @@ final class StreamingFrameInterpolator: Sendable {
         }
 
         private func prepare(
-            _ format: Format, scope: StreamExecutionScope, pipelines: StreamingRenderPipelines
+            _ format: Format, scope: StreamExecutionScope, pipelines: StreamingRenderPipelines,
+            wake: @escaping @Sendable () -> Void
         ) {
             requestedFormat = format
+            lastCompletedPyramidSourceID = nil
             ready = false
             working = true
             let currentRevision = revision
@@ -652,8 +569,9 @@ final class StreamingFrameInterpolator: Sendable {
                 }
                 let available = session != nil
                 renderQueue.async { [self] in
-                    guard self.revision == currentRevision else { return }
+                    defer { wake() }
                     working = false
+                    guard self.revision == currentRevision else { return }
                     ready = available
                     telemetry.recordFrameInterpolation(.prepared(preparation), scope: scope)
                 }
@@ -713,31 +631,22 @@ final class StreamingFrameInterpolator: Sendable {
                 switch result {
                 case .success(let generated):
                     let timing = generated.timing
-                    telemetry.recordFrameInterpolation(
-                        .timing(.pyramidGPU, timing.pyramidMs), scope: attempt.scope)
-                    telemetry.recordFrameInterpolation(
-                        .timing(.opticalFlowGPU, timing.opticalFlowMs), scope: attempt.scope)
-                    telemetry.recordFrameInterpolation(
-                        .timing(.warpGPU, timing.warpMs), scope: attempt.scope)
-                    telemetry.recordFrameInterpolation(
-                        .timing(.totalGPU, timing.totalGPUMs), scope: attempt.scope)
-                    telemetry.recordFrameInterpolation(
-                        .pyramidReused(timing.reusedPyramid), scope: attempt.scope)
                     if timing.sceneCut || generated.output == nil {
                         finish(
                             attempt, output: nil, failure: .sceneCut,
-                            expectedRevision: expectedRevision, wake: wake)
+                            expectedRevision: expectedRevision, wake: wake, timing: timing)
                     } else {
                         finish(
                             attempt, output: generated.output, failure: .processorError,
-                            expectedRevision: expectedRevision, wake: wake)
+                            expectedRevision: expectedRevision, wake: wake, timing: timing
+                        )
                     }
                 case .failure(let error):
                     let nsError = error as NSError
                     telemetry.recordFrameInterpolation(
                         .processingFailed(code: Int64(nsError.code), domain: nsError.domain),
                         scope: attempt.scope)
-                    processingQueue.async { [self] in session.processor.invalidateHistory() }
+                    processingQueue.async { session.processor.invalidateHistory() }
                     finish(
                         attempt, output: nil, failure: .processorError,
                         expectedRevision: expectedRevision, wake: wake)
@@ -748,17 +657,26 @@ final class StreamingFrameInterpolator: Sendable {
         private func finish(
             _ attempt: Attempt, output: StreamingGeneratedTextureLease?,
             failure: StreamingFrameInterpolationTrace.Reason, expectedRevision: UInt64,
-            wake: @escaping @Sendable () -> Void
+            wake: @escaping @Sendable () -> Void, timing: StreamingFrameGenerationTiming? = nil
         ) {
+            let completedAt = StreamingFrameFeedbackClock.nowMilliseconds
             renderQueue.async { [self] in
                 defer { wake() }
-                guard self.revision == expectedRevision else { return }
                 working = false
-                telemetry.recordFrameInterpolation(
-                    .timing(
-                        .candidateTotal,
-                        StreamingFrameFeedbackClock.nowMilliseconds - attempt.enqueuedAtMs),
-                    scope: attempt.scope)
+                guard self.revision == expectedRevision else { return }
+                lastCompletedPyramidSourceID = timing != nil ? attempt.receipt.sourceID : nil
+                let finishedAt = StreamingFrameFeedbackClock.nowMilliseconds
+                let cost = StreamingPresentationScheduler.CandidateCost(
+                    receipt: attempt.receipt, ms: finishedAt - attempt.enqueuedAtMs,
+                    gpuMs: timing?.totalGPUMs ?? 0, atMs: finishedAt,
+                    reusedPyramid: timing?.reusedPyramid ?? false, succeeded: timing != nil,
+                    outputAvailable: output != nil,
+                    deadlineMet: finishedAt < attempt.deadline.atMs,
+                    failureReason: output == nil ? failure.rawValue : nil,
+                    encodeMs: timing?.cpuEncodeMs ?? 0, gpuQueueMs: timing?.gpuQueueMs ?? 0,
+                    completionDispatchMs: max(0, finishedAt - completedAt))
+                lastCandidateCost = cost
+                telemetry.recordCandidateCompletion(cost, timing: timing, scope: attempt.scope)
                 let id = attempt.deadline.sourceID
                 guard pending?.attempt.deadline.sourceID == id,
                     pending?.attempt.scope == attempt.scope

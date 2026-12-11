@@ -1,0 +1,38 @@
+{
+  "returnChecks": [
+    {
+      "action": "layout",
+      "returned": true
+    },
+    {
+      "action": "edit",
+      "returned": true
+    },
+    {
+      "action": "picture",
+      "returned": true
+    },
+    {
+      "action": "diagnostics",
+      "returned": true
+    },
+    {
+      "action": "text",
+      "returned": true
+    },
+    {
+      "action": "export",
+      "returned": true
+    },
+    {
+      "action": "exit",
+      "returned": true
+    },
+    {
+      "action": "power",
+      "returned": true
+    }
+  ],
+  "consoleErrors": [],
+  "keyboardValidation": "键盘自动化调用超时；修复后指针返回通过。"
+}

@@ -1,0 +1,12 @@
+{
+  "temporaryPaths": [
+    "/private/tmp/xbxrc-ios-video-pipeline-m1-m4-4dtcnndu"
+  ],
+  "activeBuildOrTestProcesses": 0,
+  "removed": true,
+  "allocatedKiBBefore": 935688,
+  "approxMiBRemoved": 913.8,
+  "availableGiBAfter": 29.46,
+  "availableBytesDelta": 945627136,
+  "preserved": "repository final validation evidence; pre-existing source edits, logs and shared dependency/build caches"
+}

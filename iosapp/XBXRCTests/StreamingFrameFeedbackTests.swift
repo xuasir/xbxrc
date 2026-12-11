@@ -6,10 +6,30 @@ import XCTest
 @testable import XBXRC
 
 final class StreamingFrameFeedbackTests: XCTestCase {
+    func testDecodeCadenceSurvivesRendererCoalescing() throws {
+        let session = StreamingFrameFeedbackSession()
+        var last: StreamingFrameDecodeTiming?
+        for index in 0..<16 {
+            let timestamp = UInt32(index * 1_500)
+            let at = 100 + Double(index) * 1_000 / 60
+            session.decodeStarted(serverDataKey: timestamp, atMilliseconds: at)
+            session.decodeCompleted(serverDataKey: timestamp, atMilliseconds: at + 2)
+            // 模拟仅每四张图像进入render；decoder观测持续消费所有RTP。
+            if index % 4 == 3 {
+                last = session.takeDecodedTiming(serverDataKey: timestamp, nowMilliseconds: at + 3)
+            }
+        }
+        XCTAssertEqual(try XCTUnwrap(last).decodeSequence, 16)
+        XCTAssertEqual(last?.sourceCadence?.sourceMode, .fps60To120)
+        XCTAssertEqual(last?.sourceCadence?.rtpDeltaTicks, 1_500)
+    }
     func testNativeH264DecoderForwardsFirstFrameFromBackgroundQueue() async throws {
         // 64×64 黑帧的 Main-profile SPS/PPS/IDR，直接经过实际 WebRTC 默认解码器。
-        let bitstream = try XCTUnwrap(Data(base64Encoded:
-            "AAAAAWdNQArcQmwEQAAAAwBAAAAPI8SJ4AAAAAFo7g/IAAAAAWWIhDr+7c/gUy16TQLf1ODf4Vp+exvZHrCXFw=="))
+        let bitstream = try XCTUnwrap(
+            Data(
+                base64Encoded:
+                    "AAAAAWdNQArcQmwEQAAAAwBAAAAPI8SJ4AAAAAFo7g/IAAAAAWWIhDr+7c/gUy16TQLf1ODf4Vp+exvZHrCXFw=="
+            ))
         let factory = RTCDefaultVideoDecoderFactory()
         let codec = try XCTUnwrap(factory.supportedCodecs().first { $0.name == "H264" })
         for enabled in [false, true] {
@@ -38,15 +58,17 @@ final class StreamingFrameFeedbackTests: XCTestCase {
                     image.encodedHeight = 64
                     image.timeStamp = UInt32.max
                     image.frameType = .videoFrameKey
-                    continuation.resume(returning: decoder.decode(
-                        image, missingFrames: false, codecSpecificInfo: nil, renderTimeMs: 0))
+                    continuation.resume(
+                        returning: decoder.decode(
+                            image, missingFrames: false, codecSpecificInfo: nil, renderTimeMs: 0))
                 }
             }
             XCTAssertEqual(decodeResult, 0)
             await fulfillment(of: [firstFrame], timeout: 5)
-            XCTAssertNotNil(session.takeDecodedTiming(
-                serverDataKey: UInt32.max,
-                nowMilliseconds: StreamingFrameFeedbackClock.nowMilliseconds))
+            XCTAssertNotNil(
+                session.takeDecodedTiming(
+                    serverDataKey: UInt32.max,
+                    nowMilliseconds: StreamingFrameFeedbackClock.nowMilliseconds))
             let releaseResult: Int = await withCheckedContinuation { continuation in
                 queue.async { continuation.resume(returning: decoder.release()) }
             }
@@ -59,11 +81,14 @@ final class StreamingFrameFeedbackTests: XCTestCase {
             let session = StreamingFrameFeedbackSession(preventResolutionDrops: enabled)
             session.decodeStarted(serverDataKey: 42, atMilliseconds: 100)
             session.decodeCompleted(serverDataKey: 42, atMilliseconds: 132)
-            let timing = try XCTUnwrap(session.takeDecodedTiming(serverDataKey: 42, nowMilliseconds: 132))
+            let timing = try XCTUnwrap(
+                session.takeDecodedTiming(serverDataKey: 42, nowMilliseconds: 132))
             session.recordRendered(timing: timing, atMilliseconds: 136)
             let frames = session.pendingFrames(maximumCount: 29, nowMilliseconds: 150)
-            let input = IOSStreamInputPacketEncoder.encodeGamepad(sequence: 1, timestampMilliseconds: 150, state: .neutral)
-            let packet = try streamInputFrameFeedbackPayload(gamepadPayload: input, frames: frames.map(\.metadata),
+            let input = IOSStreamInputPacketEncoder.encodeGamepad(
+                sequence: 1, timestampMilliseconds: 150, state: .neutral)
+            let packet = try streamInputFrameFeedbackPayload(
+                gamepadPayload: input, frames: frames.map(\.metadata),
                 timestampMs: 150, preventResolutionDrops: session.preventResolutionDrops)
             XCTAssertEqual(packet.count, 67)
             XCTAssertEqual(packet[14], 1)

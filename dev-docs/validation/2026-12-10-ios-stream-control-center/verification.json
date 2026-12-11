@@ -1,0 +1,35 @@
+{
+  "unitTests": 26,
+  "uiTests": 3,
+  "distinctPassedTests": 29,
+  "finalFailedTests": 0,
+  "scope": "iPhone 18 Pro / iOS 27.2 Simulator; layouts, theme/i18n, menu and function returns, real touch input restoration",
+  "initialUiPasses": 2,
+  "finalInputSmokePasses": 1,
+  "prototype": {
+    "homeRows": [
+      6,
+      5,
+      3
+    ],
+    "cloudRows": [
+      6,
+      4,
+      2
+    ],
+    "audioToggle": true,
+    "diagnosticsAndResume": true,
+    "dedicatedEntry": true,
+    "backgroundBlur": false
+  },
+  "checks": [
+    "streaming session boundary passed",
+    "swift-format lint passed",
+    "project.pbxproj plutil passed",
+    "git diff --check passed"
+  ],
+  "manualAcceptance": [
+    "real streaming multitouch and game readability",
+    "iPad and accessibility Dynamic Type / VoiceOver / Reduce Transparency"
+  ]
+}

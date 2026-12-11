@@ -1,0 +1,23 @@
+{
+  "rustCompilerBuild": {
+    "exitCode": 0,
+    "durationSeconds": 0.624
+  },
+  "swiftCompile": {
+    "exitCode": 0,
+    "durationSeconds": 2.279
+  },
+  "productionTests": {
+    "exitCode": 0,
+    "durationSeconds": 1.206
+  },
+  "testCount": 3,
+  "failureCount": 0,
+  "cases": [
+    "testFusionLearningHintsFollowBothSimulatedSticks",
+    "testLearningDrawUsesFixedLabelAndClearsWithTrial",
+    "testLearningFramesFitTrialCanvases"
+  ],
+  "scope": "真实Rust布局编译器IR与生产Swift/XCTest主机冒烟；区域和学习文字绘制方法使用macOS颜色/椭圆API适配；翻译从真实xcstrings读取。",
+  "trialCanvasConfigurations": 4
+}

@@ -1009,15 +1009,18 @@ extension TouchLayoutTests {
     throw TouchLayoutError.invalid("没有区域空白")
   }
 
-  func testFusionAllSeventeenButtonsAndBothAxesInEitherOrder() throws {
+  func testFusionAllFifteenButtonsAndBothAxesInEitherOrder() throws {
     let input = try fusionEngine()
     let buttons = input.sockets.filter { $0.control.kind == .button }
-    XCTAssertEqual(buttons.count, 17)
+    XCTAssertEqual(buttons.count, 15)
     let actions = buttons.compactMap { button -> String? in
       guard case .gamepad(let name) = button.control.action else { return nil }
       return name
     }
-    XCTAssertEqual(Set(actions), Set(TouchGamepadMapping.masks.keys).union(["leftTrigger", "rightTrigger"]))
+    XCTAssertEqual(
+      Set(actions),
+      Set(TouchGamepadMapping.masks.keys).subtracting(["leftThumb", "rightThumb"])
+        .union(["leftTrigger", "rightTrigger"]))
     XCTAssertTrue(input.isFusion)
     let left = try regionPoint(input, id: "left/inner/0")
     let right = try regionPoint(input, id: "right/inner/0")
@@ -1036,7 +1039,8 @@ extension TouchLayoutTests {
         let axisBegin = [sample(1, .began, left), sample(2, .began, right)]
         input.process(axesFirst ? axisBegin : [sample(3, .began, button.center)], timestamp: 100)
         input.process(axesFirst ? [sample(3, .began, button.center)] : axisBegin, timestamp: 100)
-        input.process([sample(1, .moved, leftMoved), sample(2, .moved, rightMoved)], timestamp: 100.01)
+        input.process(
+          [sample(1, .moved, leftMoved), sample(2, .moved, rightMoved)], timestamp: 100.01)
         XCTAssertGreaterThan(input.gamepad.leftThumbX, 0, button.id)
         XCTAssertGreaterThan(input.gamepad.rightThumbX, 0, button.id)
         XCTAssertEqual(input.gamepad.buttonMask, expected.buttonMask, button.id)
@@ -1103,39 +1107,280 @@ extension TouchLayoutTests {
     let standard = try TouchLayoutCatalog.standard()
     let foreignLayout = TouchLayout(
       id: TouchLayoutBase.fusion.id, name: standard.name, author: standard.author,
-      content: standard.content, report: standard.report, compiledControls: standard.compiledControls)
+      content: standard.content, report: standard.report,
+      compiledControls: standard.compiledControls)
     input.load(foreignLayout)
     input.setConfiguration(.init(base: .fusion))
     XCTAssertFalse(input.isFusion)
     XCTAssertTrue(input.sockets.compactMap(\.inputRegion).isEmpty)
   }
 
-  func testFusionFixedOriginAndRightStationaryZeroKeepFeedback() throws {
+  func testFusionBothSticksKeepFixedOriginAndSustainedDeflection() throws {
     let input = try fusionEngine()
     let left = try regionPoint(input, id: "left/inner/0")
     let right = try regionPoint(input, id: "right/inner/0")
+    XCTAssertEqual(input.runtimes["right/inner/0"]?.socket.control.kind, .joystick)
     input.process([sample(1, .began, left), sample(2, .began, right)], timestamp: 100)
     XCTAssertEqual(input.gamepad, .neutral)
+    input.process([
+      sample(1, .moved, CGPoint(x: left.x + 2, y: left.y + 2)),
+      sample(2, .moved, CGPoint(x: right.x - 3, y: right.y)),
+    ], timestamp: 100.001)
+    XCTAssertEqual(input.gamepad, .neutral, "两侧 8% 径向死区吸收落指抖动")
     let far = CGPoint(x: left.x + 300, y: left.y)
     input.process([sample(1, .moved, far)], timestamp: 100.01)
     XCTAssertEqual(input.gamepad.leftThumbX, 1)
     input.process([sample(1, .moved, left)], timestamp: 100.02)
     XCTAssertEqual(input.gamepad.leftThumbX, 0, "离开区域再返回原点不积分漂移")
-    let moved = CGPoint(x: right.x + 3, y: right.y - 2)
+    let moved = CGPoint(x: right.x + 21, y: right.y - 10.5)
     input.process([sample(2, .moved, moved)], timestamp: 100.03)
-    XCTAssertGreaterThan(input.gamepad.rightThumbX, 0)
-    input.advance(at: 100.051)
-    XCTAssertEqual(input.gamepad.rightThumbX, 0)
+    let held = input.gamepad
+    XCTAssertEqual(held.rightThumbX, 0.5, accuracy: 0.001)
+    XCTAssertEqual(held.rightThumbY, 0.25, accuracy: 0.001)
+    for timestamp in [100.051, 101, 160] {
+      input.advance(at: timestamp)
+      XCTAssertEqual(input.gamepad, held, "静止拖住持续保留右摇杆偏移")
+    }
+    input.process([sample(2, .moved, moved)], timestamp: 160.01)
+    XCTAssertEqual(input.gamepad, held, "同位置回调保持偏移")
     XCTAssertEqual(input.runtimes["right/inner/0"]?.feedbackPosition, moved)
+    input.process([sample(2, .moved, CGPoint(x: right.x + 300, y: right.y))], timestamp: 160.02)
+    XCTAssertEqual(input.gamepad.rightThumbX, 1, "跨出右侧区域持续归属右摇杆")
+    input.process([sample(2, .moved, right)], timestamp: 160.03)
+    XCTAssertEqual(input.gamepad, .neutral, "回到落指原点准确回中")
+    input.process([sample(2, .moved, moved)], timestamp: 160.04)
     input.setViewport(size: CGSize(width: 390, height: 422))
     XCTAssertEqual(input.gamepad, .neutral)
     XCTAssertNil(input.runtimes["right/inner/0"]?.feedbackPosition)
+  }
+
+  func testFusionRightStickReleaseAndCancellationPreserveOtherInputs() throws {
+    let input = try fusionEngine()
+    let left = try regionPoint(input, id: "left/inner/0")
+    let right = try regionPoint(input, id: "right/inner/0")
+    let rt = try socket(input, action: .gamepad("rightTrigger"))
+    let leftMoved = CGPoint(x: left.x + 21, y: left.y)
+    let rightMoved = CGPoint(x: right.x - 21, y: right.y + 10.5)
+    for phase in [TouchPointerPhase.ended, .cancelled] {
+      input.cancelAll(reason: "testReset")
+      input.process(
+        [
+          sample(1, .began, left), sample(2, .began, right), sample(3, .began, rt.center),
+        ], timestamp: 200)
+      input.process(
+        [
+          sample(1, .moved, leftMoved), sample(2, .moved, rightMoved),
+        ], timestamp: 200.01)
+      let held = input.gamepad
+      input.advance(at: 260)
+      XCTAssertEqual(input.gamepad, held, "双摇杆和 RT 静止保持 60 秒")
+      XCTAssertEqual(input.gamepad.rightThumbX, -0.5, accuracy: 0.001)
+      XCTAssertEqual(input.gamepad.rightThumbY, -0.25, accuracy: 0.001)
+      input.process([sample(2, phase, rightMoved)], timestamp: 260.01)
+      XCTAssertEqual(input.gamepad.rightThumbX, 0)
+      XCTAssertEqual(input.gamepad.rightThumbY, 0)
+      XCTAssertEqual(input.gamepad.leftThumbX, 0.5, accuracy: 0.001)
+      XCTAssertEqual(input.gamepad.rightTrigger, 1)
+      XCTAssertNil(input.runtimes["right/inner/0"]?.feedbackPosition)
+      input.cancelAll(reason: "menu")
+      XCTAssertEqual(input.gamepad, .neutral)
+    }
+  }
+
+  func testFusionDoubleTapHoldsBothStickButtonsWithAxesAndReleasesLocally() throws {
+    let input = try fusionEngine()
+    let left = try regionPoint(input, id: "left/inner/0")
+    let right = try regionPoint(input, id: "right/inner/0")
+    let rt = try socket(input, action: .gamepad("rightTrigger"))
+    input.process([sample(1, .began, left), sample(2, .began, right)], timestamp: 100)
+    input.process([sample(1, .ended, left), sample(2, .ended, right)], timestamp: 100.05)
+    XCTAssertEqual(input.gamepad, .neutral)
+    input.process(
+      [
+        sample(3, .began, left), sample(4, .began, right), sample(5, .began, rt.center),
+      ], timestamp: 100.2)
+    XCTAssertEqual(input.gamepad.buttonMask, 49_152)
+    let leftMoved = CGPoint(x: left.x + 21, y: left.y)
+    let rightMoved = CGPoint(x: right.x - 21, y: right.y)
+    input.process(
+      [
+        sample(3, .moved, leftMoved), sample(4, .moved, rightMoved),
+      ], timestamp: 100.21)
+    input.advance(at: 160)
+    XCTAssertEqual(input.gamepad.buttonMask, 49_152)
+    XCTAssertEqual(input.gamepad.leftThumbX, 0.5, accuracy: 0.001)
+    XCTAssertEqual(input.gamepad.rightThumbX, -0.5, accuracy: 0.001)
+    XCTAssertEqual(input.gamepad.rightTrigger, 1)
+    input.process([sample(3, .ended, leftMoved)], timestamp: 160.01)
+    XCTAssertEqual(input.gamepad.buttonMask, 32_768)
+    XCTAssertEqual(input.gamepad.leftThumbX, 0)
+    XCTAssertEqual(input.gamepad.rightThumbX, -0.5, accuracy: 0.001)
+    input.process([sample(4, .cancelled, rightMoved)], timestamp: 160.02)
+    XCTAssertEqual(input.gamepad.buttonMask, 0)
+    XCTAssertEqual(input.gamepad.rightThumbX, 0)
+    XCTAssertEqual(input.gamepad.rightTrigger, 1)
+    input.cancelAll(reason: "menu")
+    XCTAssertEqual(input.gamepad, .neutral)
+  }
+
+  func testFusionDoubleTapRejectsDragLongTapDistanceDelayAndCancellation() throws {
+    for scenario in ["drag", "longTap", "distance", "delay", "cancelled", "menu", "otherSide"] {
+      let input = try fusionEngine()
+      let left = try regionPoint(input, id: "left/inner/0")
+      input.process([sample(1, .began, left)], timestamp: 100)
+      if scenario == "drag" {
+        input.process([sample(1, .moved, CGPoint(x: left.x + 20, y: left.y))], timestamp: 100.02)
+        input.process([sample(1, .moved, left)], timestamp: 100.03)
+      }
+      input.process(
+        [sample(1, scenario == "cancelled" ? .cancelled : .ended, left)],
+        timestamp: scenario == "longTap" ? 100.5 : 100.05)
+      if scenario == "menu" { input.cancelAll(reason: "menu") }
+      let next =
+        scenario == "distance"
+        ? CGPoint(x: left.x + 50, y: left.y)
+        : (scenario == "otherSide" ? try regionPoint(input, id: "right/inner/0") : left)
+      input.process(
+        [sample(2, .began, next)],
+        timestamp: ["longTap", "delay"].contains(scenario) ? 100.7 : 100.2)
+      XCTAssertEqual(input.gamepad.buttonMask, 0, scenario)
+    }
+  }
+
+  func testFusionQuickDoubleTapPreservesPressReleaseEdgesAndExclusivePointer() throws {
+    let input = try fusionEngine()
+    let left = try regionPoint(input, id: "left/inner/0")
+    input.process([sample(1, .began, left)], timestamp: 100)
+    input.process([sample(1, .ended, left)], timestamp: 100.05)
+    var frames: [TouchInputFrame] = []
+    input.onInput = { frames.append($0) }
+    input.process([sample(2, .began, left), sample(2, .ended, left)], timestamp: 100.2)
+    XCTAssertEqual(frames.last?.transitions.map(\.buttonMask), [16_384, 0])
+    input.process([sample(3, .began, left)], timestamp: 100.25)
+    XCTAssertEqual(input.gamepad.buttonMask, 0, "第三次落指开始新的双击序列")
+    input.process([sample(4, .began, left), sample(3, .ended, left)], timestamp: 100.3)
+    input.process([sample(4, .moved, left)], timestamp: 100.35)
+    XCTAssertEqual(input.gamepad.buttonMask, 0, "第二根手指沿既有独占规则保持未归属")
+    XCTAssertTrue(try XCTUnwrap(input.runtimes["left/inner/0"]).pointers.isEmpty)
+    let standard = try customEngine([
+      "type": "joystick", "relative": true,
+      "axis": ["input": "axisXY", "output": "leftJoystick"],
+    ])
+    let point = try XCTUnwrap(standard.sockets.first).center
+    standard.process([sample(1, .began, point)], timestamp: 200)
+    standard.process([sample(1, .ended, point)], timestamp: 200.05)
+    standard.process([sample(2, .began, point)], timestamp: 200.2)
+    XCTAssertEqual(standard.gamepad.buttonMask, 0)
+  }
+
+  func testFusionLearningHintsFollowBothSimulatedSticks() throws {
+    for (id, side, press) in [("left/inner/0", "左侧", "L3"), ("right/inner/0", "右侧", "R3")] {
+      let input = try fusionEngine()
+      let control = try XCTUnwrap(input.sockets.first { $0.id == id }?.control)
+      let point = try regionPoint(input, id: id)
+      func hint() -> String {
+        TouchFusionLearningHints.region(control, runtime: input.runtimes[id])
+      }
+      XCTAssertTrue(hint().contains(side) && hint().contains("双击 " + press))
+      input.process([sample(1, .began, point)], timestamp: 100)
+      XCTAssertTrue(hint().contains("准备"))
+      input.process([sample(1, .moved, CGPoint(x: point.x + 22, y: point.y))], timestamp: 100.02)
+      XCTAssertTrue(hint().contains("回原点或松手回中"))
+      input.process([sample(1, .ended, point)], timestamp: 100.05)
+      XCTAssertTrue(hint().contains("双击 " + press))
+      input.process([sample(2, .began, point)], timestamp: 101)
+      input.process([sample(2, .ended, point)], timestamp: 101.05)
+      input.process([sample(3, .began, point)], timestamp: 101.2)
+      XCTAssertTrue(hint().contains(press + " 已按下"))
+      input.process([sample(3, .moved, CGPoint(x: point.x + 22, y: point.y))], timestamp: 101.21)
+      XCTAssertTrue(hint().contains(press + " + "))
+      input.cancelAll(reason: "previewClosed")
+      XCTAssertTrue(hint().contains("双击 " + press))
+    }
+  }
+
+  func testFusionLearningSurfaceKeepsHintFixedAndLimitsItToTrial() throws {
+    let input = try fusionEngine()
+    let surface = TouchLayoutSurfaceView(input: input)
+    surface.frame = CGRect(x: 0, y: 0, width: 844, height: 390)
+    surface.requestRender()
+    func labels() -> [CALayer] {
+      (surface.layer.sublayers ?? []).flatMap { $0.sublayers ?? [] }
+        .filter { $0.name == "touch-learning-hint" && !$0.isHidden }
+    }
+    XCTAssertTrue(labels().isEmpty)
+    surface.showsLearningHints = true
+    surface.requestRender()
+    XCTAssertEqual(labels().count, 2)
+    let leftLabel = try XCTUnwrap(
+      labels().compactMap { $0 as? CATextLayer }.first {
+        ($0.string as? String)?.contains("左侧") == true
+      })
+    let initial = leftLabel.convert(leftLabel.bounds, to: surface.layer)
+    let point = try regionPoint(input, id: "left/inner/0")
+    input.process([sample(1, .began, point)], timestamp: ProcessInfo.processInfo.systemUptime)
+    input.process(
+      [sample(1, .moved, CGPoint(x: point.x + 22, y: point.y))],
+      timestamp: ProcessInfo.processInfo.systemUptime)
+    XCTAssertEqual(leftLabel.convert(leftLabel.bounds, to: surface.layer), initial)
+    XCTAssertTrue((leftLabel.string as? String)?.contains("移动中") == true)
+    surface.showsLearningHints = false
+    surface.requestRender()
+    XCTAssertTrue(labels().isEmpty)
+    surface.showsLearningHints = true
+    surface.onMoveControl = { _, _, _, _ in }
+    surface.requestRender()
+    XCTAssertTrue(labels().isEmpty)
+    surface.stop()
+  }
+
+  func testFusionButtonsKeepXboxColorsAndRoundOutlines() throws {
+    let input = try fusionEngine()
+    let surface = TouchLayoutSurfaceView(input: input)
+    surface.frame = CGRect(x: 0, y: 0, width: 844, height: 390)
+    surface.layoutIfNeeded()
+    defer { surface.stop() }
+    let palette = try XCTUnwrap(input.layout?.colorPalette)
+    for action in [
+      "dPadUp", "dPadDown", "dPadLeft", "dPadRight",
+      "gamepadA", "gamepadB", "gamepadX", "gamepadY",
+    ] {
+      let button = try socket(input, action: .gamepad(action))
+      let root = try XCTUnwrap(surface.layer.sublayers?.first { $0.name == button.id })
+      let outline = try XCTUnwrap(root.sublayers?.compactMap { $0 as? CAShapeLayer }.first)
+      XCTAssertEqual(outline.path, UIBezierPath(ovalIn: root.bounds.insetBy(dx: 1, dy: 1)).cgPath)
+      XCTAssertEqual(outline.lineWidth, 0.7)
+      if action.hasPrefix("gamepad") {
+        let letter = String(action.suffix(1))
+        let label = try XCTUnwrap(root.sublayers?.compactMap { $0 as? CATextLayer }.first {
+          !$0.isHidden && $0.string as? String == letter
+        })
+        let color = try XCTUnwrap(
+          TouchStylePalette.color("colors/system_actionColor" + letter, palette: palette))
+        XCTAssertEqual(label.foregroundColor, color.cgColor)
+      }
+    }
+  }
+
+  private func snapshotFusion(_ name: String, surface: TouchLayoutSurfaceView) {
+    let format = UIGraphicsImageRendererFormat()
+    format.scale = 1
+    let image = UIGraphicsImageRenderer(size: surface.bounds.size, format: format).image {
+      UIColor(AppThemePalette.canvas).resolvedColor(with: UITraitCollection(userInterfaceStyle: .dark)).setFill()
+      $0.fill(surface.bounds)
+      surface.layer.render(in: $0.cgContext)
+    }
+    let attachment = XCTAttachment(image: image)
+    attachment.name = name
+    attachment.lifetime = .keepAlways
+    add(attachment)
   }
 
   func testFusionSurfaceFollowsBothPointersAndPassesGameBlank() throws {
     let input = try fusionEngine()
     let surface = TouchLayoutSurfaceView(input: input)
     surface.capturesEmptySpace = false
+    surface.controlOpacity = Float(MobilePreferences().touchPreset(.fusion).appearance.opacity)
     surface.frame = CGRect(x: 0, y: 0, width: 844, height: 390)
     surface.layoutIfNeeded()
     defer { surface.stop() }
@@ -1143,32 +1388,102 @@ extension TouchLayoutTests {
     let right = try regionPoint(input, id: "right/inner/0")
     XCTAssertTrue(surface.point(inside: left, with: nil))
     XCTAssertFalse(surface.point(inside: CGPoint(x: 422, y: 190), with: nil))
-    let rightIndex = try XCTUnwrap(input.sockets.firstIndex { $0.id == "right/inner/0" })
-    let roots = try XCTUnwrap(surface.layer.sublayers)
-    XCTAssertTrue(roots[rightIndex].isHidden)
+    func layer(_ name: String) throws -> CALayer {
+      try XCTUnwrap(surface.layer.sublayers?.first { $0.name == name })
+    }
+    let regions = input.sockets.filter { $0.inputRegion != nil }
+    XCTAssertEqual(regions.count, 2)
+    for socket in regions {
+      XCTAssertTrue(try layer(socket.id).isHidden)
+    }
+    snapshotFusion("fusion-landscape-idle", surface: surface)
     input.process([sample(1, .began, left), sample(2, .began, right)], timestamp: 100)
     let leftMoved = CGPoint(x: left.x + 20, y: left.y - 8)
     let rightMoved = CGPoint(x: right.x - 8, y: right.y + 4)
     input.process([sample(1, .moved, leftMoved), sample(2, .moved, rightMoved)], timestamp: 100.01)
     surface.requestRender()
     for (id, point) in [("left/inner/0", leftMoved), ("right/inner/0", rightMoved)] {
-      let index = try XCTUnwrap(input.sockets.firstIndex { $0.id == id })
-      XCTAssertEqual(roots[index].bounds.size, CGSize(width: 36, height: 36))
-      XCTAssertEqual(roots[index].position, point)
-      XCTAssertFalse(roots[index].isHidden)
+      let contact = try layer(id)
+      XCTAssertEqual(contact.bounds.size, CGSize(width: 36, height: 36))
+      XCTAssertEqual(contact.position, point)
+      XCTAssertFalse(contact.isHidden)
+      XCTAssertEqual(contact.sublayers?.filter { !$0.isHidden }.count, 1, "只显示触点圆")
+      XCTAssertGreaterThanOrEqual(contact.opacity, 0.85)
+      XCTAssertGreaterThan(contact.zPosition, try layer("right/outer/3").zPosition)
     }
-    let format = UIGraphicsImageRendererFormat()
-    format.scale = 1
-    let image = UIGraphicsImageRenderer(size: surface.bounds.size, format: format).image {
-      surface.layer.render(in: $0.cgContext)
-    }
-    let attachment = XCTAttachment(image: image)
-    attachment.name = "fusion-native-landscape-both-axes"
-    attachment.lifetime = .keepAlways
-    add(attachment)
+    snapshotFusion("fusion-native-landscape-both-axes", surface: surface)
+    input.process([sample(1, .ended, leftMoved)], timestamp: 100.02)
+    XCTAssertTrue(try layer("left/inner/0").isHidden)
+    XCTAssertFalse(try layer("right/inner/0").isHidden)
     surface.cancel(reason: "menu")
     XCTAssertEqual(input.gamepad, .neutral)
-    XCTAssertTrue(roots[rightIndex].isHidden)
+    for socket in regions { XCTAssertTrue(try layer(socket.id).isHidden) }
+    input.process([sample(1, .began, left), sample(2, .began, right)], timestamp: 101)
+    input.process([sample(1, .ended, left), sample(2, .ended, right)], timestamp: 101.05)
+    input.process([sample(1, .began, left), sample(2, .began, right)], timestamp: 101.2)
+    for (id, title) in [("left/inner/0", "L3"), ("right/inner/0", "R3")] {
+      let contact = try layer(id)
+      let label = try XCTUnwrap(
+        contact.sublayers?.compactMap { $0 as? CATextLayer }.first { !$0.isHidden })
+      XCTAssertEqual(label.string as? String, title)
+    }
+    surface.cancel(reason: "menu")
+    surface.frame.size = CGSize(width: 320, height: 284)
+    surface.layoutIfNeeded()
+    snapshotFusion("fusion-compact-idle", surface: surface)
+    input.load(try TouchLayoutCatalog.standard())
+    XCTAssertFalse(try layer("left/inner/0").isHidden)
+  }
+
+  func testFusionSystemButtonsHideAndWakeWithoutSendingTheRevealTouch() async throws {
+    let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+    let window = UIWindow(windowScene: scene)
+    window.frame = CGRect(x: 0, y: 0, width: 844, height: 390)
+    let input = try fusionEngine()
+    let surface = TouchLayoutSurfaceView(input: input)
+    surface.frame = window.bounds
+    surface.capturesEmptySpace = false
+    window.addSubview(surface)
+    defer { surface.removeFromSuperview() }
+    surface.layoutIfNeeded()
+    surface.render()
+    let menu = try socket(input, action: .gamepad("menu"))
+    let guide = try socket(input, action: .gamepad("guide"))
+    let a = try socket(input, action: .gamepad("gamepadA"))
+    let gap = CGPoint(x: (menu.hitFrame.maxX + guide.hitFrame.minX) / 2, y: menu.center.y)
+    let systemLayers = (surface.layer.sublayers ?? []).filter { $0.name?.hasPrefix("upper/right/") == true }
+    func send(_ samples: TouchPointerSample...) {
+      surface.processTouches(samples, timestamp: ProcessInfo.processInfo.systemUptime)
+    }
+    XCTAssertEqual(systemLayers.count, 3)
+    XCTAssertTrue(systemLayers.allSatisfy { !$0.isHidden })
+    try await Task.sleep(for: .seconds(2))
+    XCTAssertTrue(systemLayers.allSatisfy { !$0.isHidden })
+    try await Task.sleep(for: .milliseconds(1200))
+    surface.render()
+    XCTAssertTrue(systemLayers.allSatisfy(\.isHidden))
+    snapshotFusion("fusion-three-seconds", surface: surface)
+    XCTAssertTrue(surface.point(inside: gap, with: nil))
+    XCTAssertFalse(surface.point(inside: CGPoint(x: surface.bounds.midX, y: gap.y), with: nil))
+    send(sample(1, .began, a.center), sample(2, .began, menu.center))
+    send(sample(2, .moved, guide.center), sample(2, .ended, guide.center))
+    XCTAssertEqual(input.gamepad.buttonMask, 16, "唤回手指完整消费，同时按住的 A 继续生效")
+    surface.render()
+    XCTAssertTrue(systemLayers.allSatisfy { !$0.isHidden })
+    send(sample(3, .began, menu.center))
+    XCTAssertEqual(input.gamepad.buttonMask, 16 | 4)
+    try await Task.sleep(for: .milliseconds(3150))
+    surface.render()
+    XCTAssertTrue(systemLayers.allSatisfy { !$0.isHidden }, "按住系统键期间保持显示")
+    send(sample(3, .ended, menu.center), sample(1, .ended, a.center))
+    surface.render()
+    try await Task.sleep(for: .milliseconds(3150))
+    surface.render()
+    XCTAssertTrue(systemLayers.allSatisfy(\.isHidden))
+    send(sample(4, .began, gap), sample(4, .ended, gap))
+    surface.render()
+    XCTAssertTrue(systemLayers.allSatisfy { !$0.isHidden })
+    XCTAssertEqual(input.gamepad, .neutral)
   }
 
   func testFusionEditorCapturesCanvasWithoutSelectingRegionBlank() throws {
@@ -1180,15 +1495,22 @@ extension TouchLayoutTests {
     defer { surface.stop() }
     let left = try regionPoint(input, id: "left/inner/0")
     XCTAssertTrue(surface.point(inside: left, with: nil), "编辑画布捕获空白")
-    XCTAssertNil(TouchLayoutGeometry.hitTest(left, sockets: input.sockets, includeRegions: false),
-                 "区域背景不能替编辑控件参与选择")
+    XCTAssertNil(
+      TouchLayoutGeometry.hitTest(left, sockets: input.sockets, includeRegions: false),
+      "区域背景不能替编辑控件参与选择")
     surface.capturesEmptySpace = false
     XCTAssertFalse(surface.point(inside: left, with: nil))
     let a = try socket(input, action: .gamepad("gamepadA"))
     XCTAssertTrue(surface.point(inside: a.center, with: nil))
-    XCTAssertEqual(TouchLayoutGeometry.hitTest(a.center, sockets: input.sockets, includeRegions: false)?.id, a.id)
-    let hint = try XCTUnwrap(input.sockets.first { $0.id == "left/inner/0" })
-    XCTAssertEqual(TouchLayoutGeometry.hitTest(hint.center, sockets: input.sockets, includeRegions: false)?.id, hint.id)
+    XCTAssertEqual(
+      TouchLayoutGeometry.hitTest(a.center, sockets: input.sockets, includeRegions: false)?.id, a.id
+    )
+    for zone in input.sockets where zone.inputRegion != nil {
+      XCTAssertFalse(zone.contains(zone.center, includeRegion: false))
+      XCTAssertTrue(try XCTUnwrap(surface.layer.sublayers?.first { $0.name == zone.id }).isHidden)
+      let elements = surface.accessibilityElements as? [UIAccessibilityElement] ?? []
+      XCTAssertFalse(elements.contains { $0.accessibilityIdentifier == "touch-control-" + zone.id })
+    }
     XCTAssertEqual(input.gamepad, .neutral)
   }
 }

@@ -1,0 +1,42 @@
+{
+  "scope": "架构复评，WKWebView 合成编码帧交接与音画时钟留出验证，文档收尾冒烟",
+  "result": "通过",
+  "localRefs": {
+    "main": "cb77e4e6f31ad2669446905101900090dfef0ea2",
+    "rust": "4b250f171155b80bb95619764b5e4aeee0cf81b0"
+  },
+  "uniqueLocalLinkTargets": 18,
+  "verified": [
+    "Browser Xbox 帧反馈与截图合同",
+    "Windows/macOS 既有实机归档数据",
+    "旧 rust 硬解和呈现模块",
+    "原生规划状态与估算",
+    "Wry 0.54.2 Windows controller 创建路径与项目窗口背景"
+  ],
+  "publicContractsRead": [
+    "W3C WebRTC Encoded Transform",
+    "W3C WebCodecs",
+    "Microsoft WebView2 PostSharedBufferToScript",
+    "Microsoft DXGI Flip Model"
+  ],
+  "examplePayloadBytesPerSecond": {
+    "compressedExample": 5000000.0,
+    "NV12": 331776000.0,
+    "RGBA8": 884736000
+  },
+  "deviceEvidence": "新 WKWebView 本地回环见 wkwebview-av-feedback.json，历史 Browser 实测沿用原归档。Windows WebView2、Xbox 真流至物理音画、原生 GPU 与服务端响应待实测。",
+  "followUp": {
+    "evidence": "wkwebview-av-feedback.json",
+    "sourceDataMatchesNote": true,
+    "checks": "一次文档链接、数字与临时清理核验",
+    "applicationChanges": 0
+  },
+  "cleanup": {
+    "scope": "/private/tmp/xbxrc-pc-handoff-av-20261211.S8F3JP",
+    "temporaryFilesRemoved": 11,
+    "allocatedKiBBefore": 104,
+    "stillRunningBeforeRemoval": 0,
+    "pathAbsentAfter": true,
+    "availableGiBAfter": 25.18
+  }
+}

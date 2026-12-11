@@ -1,0 +1,26 @@
+{
+  "scope": "生产区域与学习文字CALayer方法的主机渲染；几何和模拟输入为生产实现。按钮外圈/居中文本采用最小适配，图片用于文案位置核对。",
+  "images": [
+    {
+      "file": "inline-phone-idle.png",
+      "widthPoints": 390,
+      "heightPoints": 422,
+      "mode": "idle",
+      "locale": "zh-Hans"
+    },
+    {
+      "file": "inline-phone-active.png",
+      "widthPoints": 390,
+      "heightPoints": 422,
+      "mode": "active",
+      "locale": "zh-Hans"
+    },
+    {
+      "file": "inline-narrow-english.png",
+      "widthPoints": 320,
+      "heightPoints": 320,
+      "mode": "idle",
+      "locale": "en"
+    }
+  ]
+}

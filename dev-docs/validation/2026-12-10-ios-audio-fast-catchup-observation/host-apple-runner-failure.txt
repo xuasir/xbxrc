@@ -1,0 +1,15 @@
+/private/tmp/xbxrc-ios-audio-catchup-g9o4o2g2/host-smoke.swift:352:1: error: cannot find 'XCTMain' in scope
+350 |     }
+351 | }
+352 | XCTMain([testCase([
+    | `- error: cannot find 'XCTMain' in scope
+353 | ("testAudioPlayoutWeightsCompleteWindowAndKeepsPacketRecoverySigned", AudioPlayoutSmokeTests.testAudioPlayoutWeightsCompleteWindowAndKeepsPacketRecoverySigned),
+354 | ("testAudioPlayoutWeightsStreamsAndResetsReplacementGapAndRollback", AudioPlayoutSmokeTests.testAudioPlayoutWeightsStreamsAndResetsReplacementGapAndRollback),
+
+/private/tmp/xbxrc-ios-audio-catchup-g9o4o2g2/host-smoke.swift:352:10: error: cannot find 'testCase' in scope
+350 |     }
+351 | }
+352 | XCTMain([testCase([
+    |          `- error: cannot find 'testCase' in scope
+353 | ("testAudioPlayoutWeightsCompleteWindowAndKeepsPacketRecoverySigned", AudioPlayoutSmokeTests.testAudioPlayoutWeightsCompleteWindowAndKeepsPacketRecoverySigned),
+354 | ("testAudioPlayoutWeightsStreamsAndResetsReplacementGapAndRollback", AudioPlayoutSmokeTests.testAudioPlayoutWeightsStreamsAndResetsReplacementGapAndRollback),

@@ -1,0 +1,23 @@
+{
+  "temporaryPathsRemoved": [
+    "/private/tmp/xbxrc-ios-pipeline-trace-1796882156630-2-jm8davq_"
+  ],
+  "temporaryDirectoryExists": false,
+  "processesFinished": {
+    "swiftcExitCode": 0,
+    "mechanismSmokeExitCode": 0,
+    "analyzersFinished": true
+  },
+  "removedFileCount": 73,
+  "removedLogicalBytes": 39891601,
+  "removedAllocatedBytes": 40038400,
+  "freeBytesBefore": 33546240000,
+  "freeBytesAfter": 33587200000,
+  "sourceSHA256": "3b527143e2781b92462140740dca5d34fab0b87c04e555d8ba4cdafd548dc850",
+  "retained": [
+    "/Users/guo.xu/Downloads/runtime-trace-ios-1796882156630-2.jsonl",
+    "/Users/guo.xu/Documents/code/games/xbxrc/dev-docs/validation/2026-12-10-ios-xbox-video-pipeline-m1-m4/trace-1796882156630-2",
+    "shared dependency caches",
+    "existing workspace changes"
+  ]
+}

@@ -1,0 +1,70 @@
+{
+  "hostSmoke": {
+    "passed": true,
+    "tests": 34,
+    "failures": 0,
+    "firstRunFailures": 2,
+    "repair": "test expected historical clientAge, then single rerun passed"
+  },
+  "continuousScheduler": {
+    "30to60": {
+      "originals": 180,
+      "generatedSteady": 160
+    },
+    "60to120": {
+      "originals": 180,
+      "generatedSteady": 160
+    }
+  },
+  "iosBuildForTesting": {
+    "passed": true,
+    "destination": "generic/platform=iOS",
+    "configuration": "Debug",
+    "deviceRuntimeExecuted": false
+  },
+  "sessionBoundary": {
+    "passed": true
+  },
+  "catalogSemanticsPreserved": true,
+  "sourceFingerprint": {
+    "iosapp/XBXRC/Platform/Streaming/StreamingPresentationScheduler.swift": {
+      "beforeSHA256": "f2f23a2e772f9ed2cb32c2fcdf99047e701de7230f4e2ad36ac9158733369886",
+      "afterSHA256": "b9d82241fb35ecac7599f101793ac66844c17017af33891a03cba9df55f8372a"
+    },
+    "iosapp/XBXRC/Platform/Streaming/StreamingVideoPipeline.swift": {
+      "beforeSHA256": "a1cde7ae25c9bb8a40634ed2970756b180ddaa39828cd7b15f3325e5a7593380",
+      "afterSHA256": "2d58cd14693c4b7088d9da577ef6c71e3585492f9eb6c61f694302347cb55493"
+    },
+    "iosapp/XBXRC/Platform/Streaming/StreamingRenderWorker.swift": {
+      "beforeSHA256": "6957040b89983cac436e1c0bcbae131b923d7970d7560ae01dfb21f056157917",
+      "afterSHA256": "11419d231120f697dbb6217257d17057435f94cfffa0a0ee3ceef6bad719b43f"
+    },
+    "iosapp/XBXRC/Platform/Streaming/StreamingMetalRenderer.swift": {
+      "beforeSHA256": "53656fe9e80583bdd452892edd64e905936b961c28310c80dc56760f037ad032",
+      "afterSHA256": "dee5fbd5bdb4735f31e696b9abb5e54167de9577731ee97b5d6b9fe93e6ebc40"
+    },
+    "iosapp/XBXRC/Platform/Streaming/StreamSessionActor.swift": {
+      "beforeSHA256": "e3ac2c064652bee5596a924632f1da90c53aabcc8d83b11eb5aef0debb95680f",
+      "afterSHA256": "72db0275282522e7a9f72f40193fd3187662976c0e155e2cc4b72c79ebfa1b4d"
+    },
+    "iosapp/XBXRCTests/StreamingExecutionTests.swift": {
+      "beforeSHA256": "a9731899b12adfd495ee976cd67160fb9a53d032ea30003f3ae45ad24c8623ba",
+      "afterSHA256": "111c4ca7795b127dec1d4952cff9adf3dd8b5956b00a639de45d99b08490fd70"
+    }
+  },
+  "gpuMathChanged": false,
+  "deviceValidation": "pending new trace with same Cloud30 FG-only settings",
+  "M5": "planned",
+  "swiftFormat": {
+    "passed": true,
+    "configuration": {
+      "indentation": {
+        "spaces": 4
+      },
+      "lineLength": 100
+    }
+  },
+  "diffCheck": {
+    "passed": true
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "date": "2026-12-10",
+  "files": [
+    {
+      "path": "iosapp/XBXRC/Platform/Streaming/StreamingPresentationScheduler.swift",
+      "sha256": "147600312ff09730b513fab8899d59193b54d9556a9068ac56b3d9bf286d160e"
+    },
+    {
+      "path": "iosapp/XBXRC/Platform/Streaming/StreamingFrameInterpolator.swift",
+      "sha256": "0e1611b83750ebb9052b648cda942831a49ebc2f4adcc19b08d35654971eb7a8"
+    },
+    {
+      "path": "iosapp/XBXRC/Platform/Streaming/StreamingFrameInterpolationTrace.swift",
+      "sha256": "ec523381c6c273b21ee6d9d0080c4bac2284d9ce5ebee9af3448fac8e7542d40"
+    },
+    {
+      "path": "iosapp/XBXRC/Platform/Streaming/StreamingMetalRenderer.swift",
+      "sha256": "13a340b6224b7b227f221cb2aa4453090f0608b9ad75ae218e8bf0ed8e617b25"
+    },
+    {
+      "path": "iosapp/XBXRC/Platform/Streaming/StreamingRenderWorker.swift",
+      "sha256": "43dbdd8a1a118e284ad6b9e1ba7c8e3f0c0d80363ac3adec20989ee39416958d"
+    },
+    {
+      "path": "iosapp/XBXRCTests/StreamingExecutionTests.swift",
+      "sha256": "b65eb8edd8927382b87f6e3ed1196deba159de8e09a5d2c27463d1f70d0d8a82"
+    },
+    {
+      "path": "iosapp/XBXRC.xcodeproj/project.pbxproj",
+      "sha256": "f589330de64bb946d924607bb685aa07cbf1e2f28dece14430d1cf4c66d9de0d"
+    }
+  ]
+}

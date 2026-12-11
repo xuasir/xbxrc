@@ -1,0 +1,22 @@
+{
+  "resolvedFindings": [
+    {
+      "finding": "主机探针初次编译包含无关GPU uniforms，缺少simd类型",
+      "resolution": "提取边界收敛到纯调度与真实Telemetry"
+    },
+    {
+      "finding": "连续帧容量验证暴露GPU完成和真实上屏之间的保留窗口",
+      "resolution": "资源分别归还，候选占满容量时保护下一原帧提交期限"
+    },
+    {
+      "finding": "浮点误差触发连续RTP目标重锚并增加请求前瞻",
+      "resolution": "刷新相位舍入使用1e-9步长容差，目标预算比较使用0.001ms容差"
+    },
+    {
+      "finding": "Xcode在SwiftPM manifest缓存写入被sandbox限制",
+      "resolution": "使用本机缓存和已获允许的无签名编译，generic iOS最终通过"
+    }
+  ],
+  "finalSmokeFailures": 0,
+  "finalIOSBuildExit": 0
+}

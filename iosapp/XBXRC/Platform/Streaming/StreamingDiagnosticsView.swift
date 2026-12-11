@@ -41,13 +41,23 @@ struct StreamingRuntimeMetricsBar: View {
                 HStack(spacing: 12) {
                     renderMode
                     resolution
-                }
-                HStack(spacing: 12) {
                     fps
-                    bitrate
                 }
+                HStack(spacing: 12) { latency }
                 HStack(spacing: 12) {
-                    latency
+                    bitrate
+                    loss
+                }
+            }.fixedSize()
+            VStack(spacing: 5) {
+                HStack(spacing: 8) {
+                    renderMode
+                    resolution
+                }
+                HStack(spacing: 8) { fps }
+                HStack(spacing: 8) { latency }
+                HStack(spacing: 8) {
+                    bitrate
                     loss
                 }
             }.fixedSize()
@@ -66,9 +76,22 @@ struct StreamingRuntimeMetricsBar: View {
     private var resolution: some View {
         Text(verbatim: model.resolution).accessibilityIdentifier("stream-metric-resolution")
     }
-    private var fps: some View {
-        Text(verbatim: "\(model.presentFps) FPS").accessibilityIdentifier(
-            "stream-metric-present-fps")
+    @ViewBuilder private var fps: some View {
+        frameRate("FPS", value: model.presentFps, spokenLabel: "原始帧率")
+            .accessibilityIdentifier("stream-metric-present-fps")
+        if model.showsFrameGeneration {
+            frameRate("Gen FPS", value: model.outputFps, spokenLabel: "生成后总帧率")
+                .accessibilityIdentifier("stream-metric-output-fps")
+        }
+    }
+
+    private func frameRate(_ label: LocalizedStringKey, value: String, spokenLabel: LocalizedStringKey) -> some View {
+        HStack(spacing: 3) {
+            Text(label)
+            Text(verbatim: value)
+        }.accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text(spokenLabel))
+            .accessibilityValue(Text(verbatim: "\(value) FPS"))
     }
     @ViewBuilder private var bitrate: some View {
         if let notice = model.notice {
@@ -78,8 +101,18 @@ struct StreamingRuntimeMetricsBar: View {
                 "stream-metric-video-bitrate")
         }
     }
-    private var latency: some View {
-        Text(verbatim: "RTT \(model.rtt)").accessibilityIdentifier("stream-metric-rtt")
+    @ViewBuilder private var latency: some View {
+        Text(verbatim: "RTT \(model.rtt)")
+            .accessibilityLabel(Text("网络 RTT"))
+            .accessibilityValue(Text(verbatim: model.rtt))
+            .accessibilityIdentifier("stream-metric-rtt")
+        HStack(spacing: 3) {
+            Text("帧延迟")
+            Text(verbatim: model.localLatency)
+        }.accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text("帧延迟（本地估算）"))
+            .accessibilityValue(Text(verbatim: model.localLatency))
+            .accessibilityIdentifier("stream-metric-local-latency")
     }
     private var loss: some View {
         HStack(spacing: 3) {
@@ -92,7 +125,6 @@ struct StreamingRuntimeMetricsBar: View {
 
 struct StreamingDiagnosticsView: View {
     let store: StreamingFeatureStore
-    let onClose: () -> Void
     @State private var group: StreamingDiagnosticGroup = .network
     @State private var copied = false
 
@@ -124,9 +156,13 @@ struct StreamingDiagnosticsPanel: View {
 
     var body: some View {
         VStack(spacing: compact ? 6 : 12) {
-            AppSegmentedFilter(
-                selection: $group, values: StreamingDiagnosticGroup.allCases,
-                title: { $0.title }, identifier: "stream-diagnostic-groups", label: "诊断分组")
+            ViewThatFits(in: .horizontal) {
+                groupButtons.fixedSize(horizontal: true, vertical: false)
+                ScrollView(.horizontal) { groupButtons }.scrollIndicators(.visible)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityElement(children: .contain)
+            .accessibilityIdentifier("stream-diagnostic-groups")
             ScrollView {
                 LazyVStack(spacing: 0) {
                     ForEach(model.rows(group)) { row in
@@ -138,7 +174,7 @@ struct StreamingDiagnosticsPanel: View {
                                 .monospacedDigit().multilineTextAlignment(.trailing)
                                 .textSelection(.enabled)
                         }
-                        .appFont(.caption)
+                        .appFont(.bodySmall)
                         .padding(.vertical, compact ? 6 : 12).padding(.horizontal, 4)
                         .accessibilityElement(children: .combine)
                         .accessibilityIdentifier("stream-diagnostic-\(row.id)")
@@ -150,9 +186,9 @@ struct StreamingDiagnosticsPanel: View {
                             .frame(maxWidth: .infinity, alignment: .leading).padding(.vertical, 8)
                     }
                 }
-                .padding(.horizontal, 12)
+                .padding(.horizontal, 2)
             }
-            .appSurface(radius: 10)
+            .id(group)
             .accessibilityIdentifier("stream-diagnostic-rows")
             if !compact {
                 Text(LocalizedStringKey(group.hint))
@@ -165,61 +201,31 @@ struct StreamingDiagnosticsPanel: View {
                     copied = true
                 } label: {
                     Label("复制诊断摘要", systemImage: "doc.on.doc")
+                        .frame(minHeight: 44).contentShape(Rectangle())
                 }
                 .accessibilityIdentifier("stream-diagnostic-copy")
                 if copied { Text("已复制").appFont(.caption) }
                 Spacer()
             }
-            .frame(minHeight: compact ? 32 : 44)
+            .frame(minHeight: 44)
         }
-        .padding(compact ? 10 : 16)
     }
-}
 
-struct StreamingDiagnosticsFloatingPanel: View {
-    let store: StreamingFeatureStore
-    let onClose: () -> Void
-
-    var body: some View {
-        GeometryReader { geometry in
-            let size = StreamingDiagnosticsPlacement.size(in: geometry.size)
-            VStack(spacing: 0) {
-                HStack {
-                    Text("诊断指标").font(.subheadline.weight(.semibold))
-                    Spacer()
-                    StreamingDiagnosticsCloseButton(action: onClose)
-                }.padding(.leading, 16).padding(.trailing, 4)
-                StreamingDiagnosticsView(store: store, onClose: onClose)
+    private var groupButtons: some View {
+        HStack(spacing: 10) {
+            ForEach(StreamingDiagnosticGroup.allCases) { item in
+                Button { group = item } label: {
+                    Text(LocalizedStringKey(item.title))
+                        .appFont(.bodySmall, weight: item == group ? .semibold : .regular)
+                        .foregroundStyle(item == group ? AppThemePalette.brandAccent : AppThemePalette.textSecondary)
+                        .fixedSize(horizontal: true, vertical: false)
+                        .frame(minWidth: 44, minHeight: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(item == group ? .isSelected : [])
             }
-            .foregroundStyle(.white)
-            .environment(\.colorScheme, .dark)
-            .frame(width: size.width, height: size.height)
-            .appSurface(radius: 12, prominent: true, forceDark: true)
-            .clipShape(RoundedRectangle(cornerRadius: 12))
-            .shadow(color: .black.opacity(0.2), radius: 4, y: 2)
-            .accessibilityElement(children: .contain)
-            .position(x: geometry.size.width - 14 - size.width / 2, y: 14 + size.height / 2)
-            .accessibilityIdentifier("stream-diagnostics-floating-panel")
         }
-    }
-}
-
-private struct StreamingDiagnosticsCloseButton: View {
-    let action: () -> Void
-
-    var body: some View {
-        Button("关闭诊断指标", systemImage: "xmark", action: action)
-            .labelStyle(.iconOnly)
-            .frame(minWidth: 44, minHeight: 44)
-            .accessibilityIdentifier("stream-diagnostics-close")
-    }
-}
-
-enum StreamingDiagnosticsPlacement {
-    static func size(in available: CGSize) -> CGSize {
-        return CGSize(
-            width: max(1, min(420, available.width - 28)),
-            height: max(1, min(available.height - 28, available.height * 2 / 3)))
     }
 }
 
@@ -229,12 +235,16 @@ enum StreamingDiagnosticsPlacement {
         @EnvironmentObject private var settings: AppSettingsStore
         @EnvironmentObject private var store: StreamingFeatureStore
         @State private var revealToken = 0
-        @State private var revealSource: StreamingControlsRevealSource = .twoFingerInward
+        @State private var revealSource: StreamingControlsRevealSource = .button
 
         var body: some View {
             ZStack(alignment: .top) {
                 LinearGradient(
-                    colors: [.blue.opacity(0.65), .green.opacity(0.45), .black],
+                    colors: [
+                        AppThemePalette.info.opacity(0.65),
+                        AppThemePalette.brandAccent.opacity(0.45),
+                        AppThemePalette.canvas,
+                    ],
                     startPoint: .topLeading, endPoint: .bottomTrailing
                 ).ignoresSafeArea()
                 TouchGamepadOverlay(input: store.input, layout: store.touchLayout)
@@ -252,27 +262,22 @@ enum StreamingDiagnosticsPlacement {
                     .padding(.horizontal, 64)
                 }
                 StreamingControlsOverlay(
-                    store: store, revealToken: revealToken, revealSource: revealSource,
-                    autoHideAfter: ProcessInfo.processInfo.arguments.contains(
-                        "--streaming-quick-autohide-ui-test") ? .seconds(5) : nil
+                    store: store, revealToken: revealToken, revealSource: revealSource
                 )
                 .zIndex(1)
             }
             .background { StreamingSafeAreaUITestMarker().allowsHitTesting(false) }
             .statusBarHidden(true)
             .onAppear {
+                if ProcessInfo.processInfo.arguments.contains("--hidden-touch-mode-ui-test") {
+                    settings.mobile.touchControllerMode = .hidden
+                }
                 let cloudGame =
                     ProcessInfo.processInfo.arguments.contains("--cloud-touch-layouts-ui-test")
                     ? PCPageFixtures.cloudGames().first : nil
                 store.prepareControlsUITestPreview(cloudGame: cloudGame)
-            }
-            .background {
-                StreamingControlsGestureLayer(onBlankTap: {
-                    revealSource = .blankTap
-                    revealToken += 1
-                }) {
-                    revealSource = .twoFingerInward
-                    revealToken += 1
+                if ProcessInfo.processInfo.arguments.contains("--streaming-player-orientation-ui-test") {
+                    AppOrientationCoordinator.shared.sync(streamingPresented: true)
                 }
             }
         }

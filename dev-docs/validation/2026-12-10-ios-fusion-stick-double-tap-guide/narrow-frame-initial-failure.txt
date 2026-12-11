@@ -1,0 +1,12 @@
+RESULT tests=3 failures=2
+Test Suite 'FusionGuideSmoke' started at 2026-12-10 10:36:18.825.
+Test Case '-[smoke.FusionGuideSmoke smoke_0]' started.
+Test Case '-[smoke.FusionGuideSmoke smoke_0]' passed (0.492 seconds).
+Test Case '-[smoke.FusionGuideSmoke smoke_1]' started.
+Test Case '-[smoke.FusionGuideSmoke smoke_1]' passed (0.025 seconds).
+Test Case '-[smoke.FusionGuideSmoke smoke_2]' started.
+/private/tmp/xbxrc-ios-fusion-guide-d0n1dufq/smoke.swift:2889: error: -[smoke.FusionGuideSmoke smoke_2] : XCTAssertTrue failed - (320.0, 320.0)left/inner/0
+/private/tmp/xbxrc-ios-fusion-guide-d0n1dufq/smoke.swift:2889: error: -[smoke.FusionGuideSmoke smoke_2] : XCTAssertTrue failed - (320.0, 320.0)right/inner/0
+Test Case '-[smoke.FusionGuideSmoke smoke_2]' failed (0.300 seconds).
+Test Suite 'FusionGuideSmoke' failed at 2026-12-10 10:36:19.647.
+	 Executed 3 tests, with 2 failures (0 unexpected) in 0.817 (0.823) seconds

@@ -1,0 +1,38 @@
+{
+  "scope": "设计冒烟，所有判据样例使用示例数值",
+  "implementation": "planned",
+  "localLinkTargets": 12,
+  "taskRows": 1,
+  "sourceFramePeriodMs": 16.667,
+  "framesPerScoredBlock": 1800,
+  "audioSamplesPerFrame": 800,
+  "decisionExamples": [
+    {
+      "case": "可分辨的半刷以上收益且声画合格",
+      "expected": "达到试验目标"
+    },
+    {
+      "case": "收益低于 A/A 漂移",
+      "expected": "未达到试验目标"
+    },
+    {
+      "case": "通过减少显示帧制造的长尾改善",
+      "expected": "未达到试验目标"
+    },
+    {
+      "case": "音画一起延后使光学帧龄回退",
+      "expected": "未达到试验目标"
+    },
+    {
+      "case": "物理音画差值超过一个源周期",
+      "expected": "未达到试验目标"
+    },
+    {
+      "case": "缺少同期声音事件",
+      "expected": "证据不足"
+    }
+  ],
+  "priorEvidence": "WKWebView 合成结果已核对",
+  "deviceEvidenceThisRound": "Windows 原型及物理测量待执行",
+  "temporaryFilesCreated": 0
+}

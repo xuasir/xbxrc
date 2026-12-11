@@ -1,0 +1,7 @@
+Test Case '-[XBXRCUITests.TouchLayoutInteractionTests testControlCenterEntryStaysAvailableAndGameGesturesKeepGameplayOwnership]' started.
+/Users/guo.xu/Documents/code/games/xbxrc/iosapp/XBXRCUITests/TouchLayoutInteractionTests.swift:551: error: -[XBXRCUITests.TouchLayoutInteractionTests testControlCenterEntryStaysAvailableAndGameGesturesKeepGameplayOwnership] : XCTAssertFalse failed
+Test Case '-[XBXRCUITests.TouchLayoutInteractionTests testControlCenterEntryStaysAvailableAndGameGesturesKeepGameplayOwnership]' failed (24.356 seconds).
+	 Executed 1 test, with 1 failure (0 unexpected) in 24.356 (24.358) seconds
+	 Executed 1 test, with 1 failure (0 unexpected) in 24.356 (24.360) seconds
+	 Executed 1 test, with 1 failure (0 unexpected) in 24.356 (24.362) seconds
+** TEST FAILED **

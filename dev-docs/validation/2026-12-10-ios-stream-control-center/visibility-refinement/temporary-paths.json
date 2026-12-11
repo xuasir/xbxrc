@@ -1,0 +1,18 @@
+{
+  "root": "/private/tmp/xbxrc-ios-control-visibility-20261210-d9un_f5_",
+  "paths": [
+    "/private/tmp/xbxrc-ios-control-visibility-20261210-d9un_f5_/DerivedData",
+    "/private/tmp/xbxrc-ios-control-visibility-20261210-d9un_f5_/smoke.xcresult",
+    "/private/tmp/xbxrc-ios-control-visibility-20261210-d9un_f5_/attachments",
+    "/private/tmp/xbxrc-ios-control-visibility-20261210-d9un_f5_/validation.log",
+    "/private/tmp/xbxrc-ios-control-visibility-20261210-d9un_f5_/swift-format.json",
+    "/private/tmp/xbxrc-ios-control-visibility-20261210-d9un_f5_/run-validation.py",
+    "/private/tmp/xbxrc-ios-control-visibility-20261210-d9un_f5_/SwiftPMCache"
+  ],
+  "cleanupScope": "仅本轮创建的隔离目录；保留既有缓存、模拟器及其他任务产物。",
+  "simulator": {
+    "udid": "BC445E76-02C7-4B6A-997F-8EFE30B15E80",
+    "initialState": "Shutdown",
+    "completionAction": "测试结束后恢复 Shutdown"
+  }
+}

@@ -1,0 +1,154 @@
+{
+  "date": "2026-12-11",
+  "platform": {
+    "system": "macOS 27.2.1",
+    "build": "26B131",
+    "architecture": "arm64",
+    "webKitBundleVersion": "22625.2.8.11.9",
+    "host": "可见的非持久化 WKWebView，本地 HTTP 回环"
+  },
+  "method": {
+    "source": "同一页面的两个 RTCPeerConnection，256×144 合成 Canvas 30 FPS H.264、Web Audio 合成 Opus，零外部 ICE 服务。音频沿远端 HTMLAudioElement 播放。",
+    "handoff": "两轨接收端均安装 RTCRtpScriptTransform。先回写；独占时仅读取视频编码数据、音频继续回写；恢复时按能力尝试请求关键帧。独占帧总数含切换排空期，RTC 累计差分自排空约 350 ms 后起算，观测约 2.4 s。",
+    "identity": "回写基线中的不同 rVFC RTP 时间戳与同会话编码视频比较。音频同步源 RTP 与编码音频集合匹配。",
+    "phase": "第二条合成会话。编码视频 Worker 通知到达时，在 Window 读取音频 getSynchronizationSources() 的 RTP 与 timestamp，后者转换为相对 performance.timeOrigin 的毫秒。以 rVFC 的 expectedDisplayTime 作参考。",
+    "fit": "V0/A0 来自第一张合格训练帧。C 为训练窗内 target - [La + wrap(V-V0)/90 - wrap(A-A0)/48] 的中位数。wrap 为 32 位有符号模差。后续固定 C，按同一视频 RTP 留出验证。排除锚点观察晚于 rVFC 回调或预计显示的样本。",
+    "windowsMs": {
+      "warmupAfterFirstFrames": 350,
+      "train": 2300,
+      "heldOut": 2400,
+      "exclusive": 2000,
+      "resumedAfterThreeReferenceCallbacks": 2000
+    },
+    "scope": "测量编码数据可读、帧标识匹配、浏览器端接收计数与短窗显示目标预测。物理声画、Xbox 服务端行为、Rust 解码、媒体二进制 IPC、Windows、蓝牙、隐藏 WebView 和长期漂移均待实测。"
+  },
+  "handoffAndFeedback": {
+    "errors": [],
+    "encodedVideo": {
+      "metaUs": 0,
+      "legacy": 129,
+      "ssrc": 129,
+      "keys": [
+        "contributingSources",
+        "dependencies",
+        "height",
+        "mimeType",
+        "payloadType",
+        "rtpTimestamp",
+        "spatialIndex",
+        "synchronizationSource",
+        "temporalIndex",
+        "width"
+      ],
+      "senderOffset": 0,
+      "count": 129,
+      "receive": 0,
+      "rtp": 129,
+      "capture": 0
+    },
+    "audioCodec": "audio/opus",
+    "exclusive": {
+      "deltaPli": 0,
+      "deltas": 78,
+      "keys": 0,
+      "count": 78,
+      "deltaDecoded": 0,
+      "deltaAudioPackets": 121,
+      "nonempty": 78,
+      "deltaReceived": 0
+    },
+    "engine": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko)",
+    "pairedBaseline": {
+      "metadataRtpMatches": 13,
+      "legacyMatches": 13,
+      "rvfcUnique": 13
+    },
+    "visibility": "visible",
+    "videoCodec": "video/H264",
+    "resumeDecodedDelta": 36,
+    "audioAnchors": {
+      "statsSamples": 24,
+      "syncRtpDistinct": 23,
+      "estimatedPlayoutFinite": 0,
+      "syncRtpMatchesEncodedLegacy": 23,
+      "estimatedPlayoutDistinct": 0,
+      "syncCaptureFinite": 0,
+      "syncLocalFinite": 24,
+      "syncKeys": [
+        "audioLevel",
+        "rtpTimestamp",
+        "source",
+        "timestamp"
+      ],
+      "graphOutputTimestampApi": true,
+      "syncRtpMatchesEncodedMetadata": 23
+    },
+    "connection": "connected",
+    "encodedAudio": {
+      "metaUs": 0,
+      "legacy": 236,
+      "keys": [
+        "contributingSources",
+        "mimeType",
+        "payloadType",
+        "rtpTimestamp",
+        "sequenceNumber",
+        "synchronizationSource"
+      ],
+      "capture": 0,
+      "senderOffset": 0,
+      "count": 236,
+      "receive": 0,
+      "rtp": 236,
+      "ssrc": 236
+    },
+    "secureContext": true
+  },
+  "clockHoldout": {
+    "source": "local canvas H.264 30fps and synthetic Opus",
+    "engine": "WKWebView",
+    "forwardBaseline": "rVFC expectedDisplayTime",
+    "validationExcludes": "late or unpaired records, all exclusive video",
+    "calibration": {
+      "paired": 62,
+      "displayLabels": 63,
+      "absP50Ms": 1,
+      "causalSamples": 62,
+      "signedMedianMs": 0,
+      "predictionLeadMedianMs": 9,
+      "absMaxMs": 4,
+      "absP95Ms": 3
+    },
+    "clockForms": [
+      "timeOrigin+now"
+    ],
+    "clockInputs": "video ingress RTP, audio sync-source RTP and track delivery timestamp",
+    "errors": [],
+    "heldOut": {
+      "paired": 67,
+      "displayLabels": 67,
+      "absP50Ms": 3,
+      "causalSamples": 67,
+      "signedMedianMs": -3,
+      "predictionLeadMedianMs": 12,
+      "absMaxMs": 6,
+      "absP95Ms": 5
+    },
+    "afterResume": {
+      "paired": 56,
+      "displayLabels": 56,
+      "absP50Ms": 2,
+      "signedMedianMs": -2,
+      "causalSamples": 56,
+      "predictionLeadMedianMs": 12,
+      "absMaxMs": 4,
+      "absP95Ms": 3
+    }
+  },
+  "fixtureSha256": {
+    "main.m": "b4473cb2785a06704451836508bef52c511cc46fb9177c5f1c93b54de392176c",
+    "probe-worker.js": "b22427334a910d8da054263aef7bc8005dacc282393f6118eb9c357f5c54dfd1",
+    "probe.js": "a841ed02bc97e86feb7ea0191c9574eab3dbe979b5baf98963e97621ee9db290",
+    "clock.js": "6a3048c82db203ccbdca5a98d2db1b13fc97bc30553727bceefa135666eec3fb"
+  }
+}

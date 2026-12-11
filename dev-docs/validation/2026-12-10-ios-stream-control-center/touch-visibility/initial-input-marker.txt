@@ -1,0 +1,28 @@
+Attributes: StaticText, 0x109718140, {{433.2, 66.3}, {7.7, 14.3}}, identifier: 'stream-touch-last-buttons', label: '0'
+Element subtree:
+ →StaticText, 0x109718140, {{433.2, 66.3}, {7.7, 14.3}}, identifier: 'stream-touch-last-buttons', label: '0'
+Path to element:
+ →Application, 0x109719680, pid: 86892, label: 'XBXRC'
+  ↳Window (Main), 0x1097197c0, {{0.0, 0.0}, {874.0, 402.0}}
+   ↳Other, 0x109719900, {{0.0, 0.0}, {874.0, 402.0}}
+    ↳Other, 0x109719a40, {{0.0, 0.0}, {874.0, 402.0}}
+     ↳Other, 0x109719b80, {{0.0, 0.0}, {874.0, 402.0}}
+      ↳Other, 0x109719cc0, {{0.0, 0.0}, {874.0, 402.0}}
+       ↳StaticText, 0x109718140, {{433.2, 66.3}, {7.7, 14.3}}, identifier: 'stream-touch-last-buttons', label: '0'
+Query chain:
+ →Find: Target Application 'com.xuasir.xbxrc.ios'
+  Output: {
+    Application, 0x1096f6f80, pid: 86892, label: 'XBXRC'
+  }
+  ↪︎Find: Descendants matching type StaticText
+    Output: {
+      StaticText, 0x1096f66c0, {{415.8, 50.0}, {42.3, 14.3}}, identifier: 'stream-touch-active-layout', label: 'generic'
+      StaticText, 0x1096f6a80, {{433.2, 66.3}, {7.7, 14.3}}, identifier: 'stream-touch-last-buttons', label: '0'
+      StaticText, 0x1096f6bc0, {{412.0, 82.7}, {50.0, 14.3}}, identifier: 'stream-touch-selected-id', label: 'standard'
+      StaticText, 0x1096f6d00, {{433.2, 99.0}, {7.7, 14.3}}, identifier: 'stream-touch-downloaded-bundles', label: '0'
+      StaticText, 0x1096f6940, {{88.0, 65.0}, {24.0, 14.3}}, label: '串流'
+    }
+    ↪︎Find: Elements matching predicate '"stream-touch-last-buttons" IN identifiers'
+      Output: {
+        StaticText, 0x1096f4000, {{433.2, 66.3}, {7.7, 14.3}}, identifier: 'stream-touch-last-buttons', label: '0'
+      }

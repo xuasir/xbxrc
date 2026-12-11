@@ -4,6 +4,7 @@ import UIKit
 struct TouchLayoutEditorView: View {
     @EnvironmentObject private var settings: AppSettingsStore
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.locale) private var locale
     @State private var history: TouchLayoutEditHistory
     @State private var orientation: TouchLayoutOrientation = .portrait
     @State private var testing = false
@@ -11,30 +12,34 @@ struct TouchLayoutEditorView: View {
     @State private var showDelete = false
     @State private var showLimit = false
     @State private var showDiscard = false
+    @State private var showSaveAs = false
+    @State private var copyName = ""
     @State private var saving = false
-    @State private var saveError: String?
+    @State private var showApplyError = false
     @State private var saveTask: Task<Void, Never>?
-    private let originalID: String?
-    var onApply: ((String) async -> Bool)? = nil
+    var onApply: ((TouchLayoutSelection) async -> Bool)? = nil
+    var onClose: (() -> Void)? = nil
 
     init(
-        template: TouchLayoutTemplate?, appearance: TouchLayoutAppearance,
-        base: TouchLayoutBase = .standard, onApply: ((String) async -> Bool)? = nil
+        template: TouchLayoutTemplate, initialOrientation: TouchLayoutOrientation = .portrait,
+        onApply: ((TouchLayoutSelection) async -> Bool)? = nil,
+        onClose: (() -> Void)? = nil
     ) {
-        originalID = template?.id
-        _history = State(
-            initialValue: TouchLayoutEditHistory(
-                template ?? TouchLayoutTemplate(appearance: appearance, base: base)))
+        _history = State(initialValue: TouchLayoutEditHistory(template))
+        _orientation = State(initialValue: initialOrientation)
         self.onApply = onApply
+        self.onClose = onClose
     }
 
     var body: some View {
         TouchLayoutWorkspace(
             title: "调整布局", saveIdentifier: "touch-template-save", onSave: { save() },
+            onSaveAs: {
+                copyName = settings.mobile.newTouchTemplateName(locale: locale)
+                showSaveAs = true
+            }, onRestoreDefaults: { history.restoreDefaults() },
             orientation: $orientation, appearance: history.draft.appearance,
-            configuration: .init(
-                identity: history.draft.id, positions: history.draft.positions(for: orientation),
-                scale: history.draft.appearance.scale, base: history.draft.base),
+            configuration: history.draft.configuration(for: orientation),
             onMove: testing
                 ? nil
                 : { id, point, size, insets in
@@ -52,12 +57,16 @@ struct TouchLayoutEditorView: View {
             onUndo: { history.undo() }, canUndo: history.canUndo,
             onBack: {
                 history.endChange()
-                if history.hasChanges { showDiscard = true } else { dismiss() }
+                if history.hasChanges { showDiscard = true } else { close() }
             }, saving: saving
         ) {
             LabeledContent("布局名称") {
-                TextField("输入名称", text: $history.draft.name).multilineTextAlignment(.trailing)
-                    .submitLabel(.done).accessibilityIdentifier("touch-template-name")
+                if history.draft.isPreset {
+                    Text(LocalizedStringKey(history.draft.base.title))
+                } else {
+                    TextField("输入名称", text: $history.draft.name).multilineTextAlignment(.trailing)
+                        .submitLabel(.done).accessibilityIdentifier("touch-template-name")
+                }
             }
             Text(instructions)
                 .appFont(.caption).foregroundStyle(AppThemePalette.textSecondary)
@@ -85,26 +94,23 @@ struct TouchLayoutEditorView: View {
                 history.draft.appearance = .init()
                 history.endChange()
             }.accessibilityIdentifier("touch-appearance-reset")
-            if originalID != nil {
-                AppSettingsActionButton("另存为新布局") { save(asNew: true) }
-                    .accessibilityIdentifier("touch-template-save-new")
+            if !history.draft.isPreset {
                 AppSettingsActionButton("删除布局", role: .destructive) { showDelete = true }
                     .accessibilityIdentifier("touch-template-delete")
             }
-            if let saveError { Text(verbatim: saveError).appFont(.caption) }
         }
         .interactiveDismissDisabled()
         .onChange(of: orientation) { _, _ in history.endChange() }
         .onDisappear { saveTask?.cancel() }
-        .confirmationDialog("保存布局调整？", isPresented: $showDiscard, titleVisibility: .visible) {
+        .alert("保存布局调整？", isPresented: $showDiscard) {
             Button("保存并返回") { save() }
-            Button("放弃调整", role: .destructive) { dismiss() }
+            Button("放弃调整", role: .destructive) { close() }
             Button("继续调整", role: .cancel) {}
         }
         .confirmationDialog("删除此本地布局？", isPresented: $showDelete, titleVisibility: .visible) {
             Button("删除布局", role: .destructive) {
-                if let originalID { settings.mobile.deleteTouchTemplate(originalID) }
-                dismiss()
+                settings.mobile.deleteTouchTemplate(history.draft.id)
+                close()
             }.accessibilityIdentifier("touch-template-confirm-delete")
         }
         .alert("本地模板已达上限", isPresented: $showLimit) {
@@ -112,37 +118,58 @@ struct TouchLayoutEditorView: View {
         } message: {
             Text("最多保存 20 个模板，可更新或删除已有模板。")
         }
+        .alert("另存为", isPresented: $showSaveAs) {
+            TextField("布局名称", text: $copyName)
+                .accessibilityIdentifier("touch-template-copy-name")
+            Button("取消", role: .cancel) {}
+            Button("保存") { save(copyName: copyName) }
+                .accessibilityIdentifier("touch-template-confirm-copy")
+        }
+        .alert("布局已保存，请重试应用到当前串流。", isPresented: $showApplyError) {
+            Button("重试") { save() }
+            Button("关闭", role: .cancel) {}
+        }
     }
     private var instructions: LocalizedStringKey {
         if history.draft.base == .fusion {
-            return testing ? "左侧移动 · 右侧滑动视角 · 17 键常驻"
-                : "拖动按键或区域提示可调整位置。移动与视角的命中区固定在两侧。"
+            return testing
+                ? "拖住保持移动与视角，双击左侧 L3、右侧 R3。"
+                : "拖动按键可调整位置。移动与视角的触区固定在两侧。"
         }
-        return testing ? "按住摇杆并同时点按按键，体验当前布局。"
+        return testing
+            ? "按住摇杆并同时点按按键，体验当前布局。"
             : "点按选择按键，拖动调整位置；横竖屏分别保存。"
     }
 
     private func recordChange(_ active: Bool) {
         if active { history.beginChange() } else { history.endChange() }
     }
-    private func save(asNew: Bool = false) {
+    private func close() {
+        if let onClose { onClose() } else { dismiss() }
+    }
+    private func save(copyName: String? = nil) {
         guard !saving else { return }
         history.endChange()
         var preferences = settings.mobile
-        guard preferences.saveTouchTemplate(history.draft, asNew: asNew) else {
+        var draft = history.draft
+        if let copyName { draft.name = copyName }
+        guard preferences.saveTouchTemplate(draft, asNew: copyName != nil) else {
             showLimit = true
             return
         }
         settings.mobile = preferences
+        let saved = preferences.selectedTouchLayout
+        // 应用到串流可单独重试，后续保存继续更新刚写入的布局。
+        history = TouchLayoutEditHistory(saved)
         saving = true
         saveTask = Task { @MainActor in
             defer { saving = false }
-            if let onApply, !(await onApply(preferences.touchLayoutID)) {
-                saveError = "布局已保存，请重试应用到当前串流。"
+            if let onApply, !(await onApply(saved.selection)) {
+                if !Task.isCancelled { showApplyError = true }
                 return
             }
             guard !Task.isCancelled else { return }
-            dismiss()
+            close()
         }
     }
 }
@@ -196,6 +223,8 @@ struct TouchLayoutWorkspace<SettingsContent: View>: View {
     let title: String
     let saveIdentifier: String
     let onSave: () -> Void
+    var onSaveAs: (() -> Void)? = nil
+    var onRestoreDefaults: (() -> Void)? = nil
     @Binding var orientation: TouchLayoutOrientation
     let appearance: TouchLayoutAppearance
     let configuration: TouchLayoutConfiguration
@@ -218,6 +247,10 @@ struct TouchLayoutWorkspace<SettingsContent: View>: View {
     @State private var settingsHeight: CGFloat = 280
     @State private var toolsHeight: CGFloat = 100
 
+    private var isFusionTrial: Bool {
+        configuration.base == .fusion && (isTesting || onToggleTest == nil)
+    }
+
     private var canSelectOrientation: Bool {
         UIDevice.current.userInterfaceIdiom == .phone
     }
@@ -227,7 +260,9 @@ struct TouchLayoutWorkspace<SettingsContent: View>: View {
             ZStack(alignment: .top) {
                 TouchLayoutCanvas(
                     orientation: $orientation, appearance: appearance,
-                    configuration: configuration, settingsPresented: showsSettings || saving,
+                    configuration: configuration,
+                    settingsPresented: showsSettings || saving,
+                    showsFusionLearning: isFusionTrial,
                     onMove: onMove, onEditingChanged: onEditingChanged,
                     onSelectControl: onSelectControl, preparedLayout: preparedLayout
                 )
@@ -294,7 +329,7 @@ struct TouchLayoutWorkspace<SettingsContent: View>: View {
                 backButton
                 Spacer(minLength: 0)
                 settingsButton
-                saveButton
+                saveActions
             }
             HStack {
                 orientationControl
@@ -305,7 +340,7 @@ struct TouchLayoutWorkspace<SettingsContent: View>: View {
             HStack(spacing: 8) {
                 backButton
                 workspaceTitle
-                saveButton
+                saveActions
             }
             HStack(spacing: 12) {
                 orientationControl
@@ -344,20 +379,33 @@ struct TouchLayoutWorkspace<SettingsContent: View>: View {
             if let onBack { onBack() } else { dismiss() }
         } label: {
             AppIconView(.chevron, size: 18).rotationEffect(.degrees(180))
-                .frame(width: 44, height: 44)
+                .frame(width: 44, height: 44).contentShape(Rectangle())
         }
         .buttonStyle(.plain).disabled(saving || backDisabled)
         .accessibilityLabel(Text(LocalizedStringKey(backLabel)))
         .accessibilityIdentifier(backIdentifier)
     }
 
-    private var saveButton: some View {
+    @ViewBuilder private var saveActions: some View {
         Button(action: onSave) {
             if saving { ProgressView() } else { Text("保存") }
         }
         .buttonStyle(AppContentCapsuleButtonStyle())
         .disabled(saving || saveDisabled)
         .accessibilityIdentifier(saveIdentifier)
+        if let onSaveAs, let onRestoreDefaults {
+            Menu {
+                Button("另存为", systemImage: "document.on.document", action: onSaveAs)
+                    .accessibilityIdentifier("touch-template-save-new")
+                Button("恢复默认", systemImage: "arrow.counterclockwise", action: onRestoreDefaults)
+                    .accessibilityIdentifier("touch-template-restore-defaults")
+            } label: {
+                Image(systemName: "ellipsis.circle").frame(width: 44, height: 44)
+            }
+            .disabled(saving)
+            .accessibilityLabel("布局操作")
+            .accessibilityIdentifier("touch-template-actions")
+        }
     }
 
     private var orientationControl: some View {
@@ -392,6 +440,7 @@ private struct TouchLayoutCanvas: View {
     let appearance: TouchLayoutAppearance
     let configuration: TouchLayoutConfiguration
     let settingsPresented: Bool
+    var showsFusionLearning = false
     var onMove: ((String, CGPoint, CGSize, TouchSurfaceInsets) -> Void)? = nil
     var onEditingChanged: ((Bool) -> Void)? = nil
     var onSelectControl: ((String) -> Void)? = nil
@@ -418,7 +467,8 @@ private struct TouchLayoutCanvas: View {
                     input: input, opacity: appearance.opacity,
                     assets: preparedLayout?.assets ?? .empty,
                     configuration: configuration, onMoveControl: onMove,
-                    onEditingChanged: onEditingChanged, onSelectControl: onSelectControl
+                    onEditingChanged: onEditingChanged, onSelectControl: onSelectControl,
+                    showsLearningHints: showsFusionLearning
                 )
                 .frame(width: frame.width, height: frame.height)
                 .position(x: frame.midX, y: frame.midY)

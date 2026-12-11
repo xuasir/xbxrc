@@ -1,0 +1,9 @@
+{
+  "iosapp/XBXRC/Features/TouchControls/TouchLayoutCatalog.swift": "05a25c58f7ba26d02710e7fc3f4acfdfea9864d9b86fbc856925de8c184cd867",
+  "iosapp/XBXRC/Features/TouchControls/TouchControlRuntime.swift": "c731ff92bdd7631c23942f9d5adbe9fde8a10b4fd06075487e3336c7e204bffe",
+  "iosapp/XBXRC/Features/TouchControls/TouchInputAccumulator.swift": "892da45ee821c4b78669dcfc92e90524fdfce3fd14d33c1955d1ac3fd8659980",
+  "iosapp/XBXRC/Features/TouchControls/TouchLayoutGeometry.swift": "f7dcc0f0030cd0c363c2d30e577d0a78ab3300908303565b9f448db6a09da1fd",
+  "iosapp/XBXRCTests/TouchLayoutTests.swift": "6f40fd74ece9d663303f2c80fc6a674a1df8ced6389195914831a49abe5145fc",
+  "iosapp/XBXRC/Platform/Streaming/StreamInputSession.swift": "b5d62cb43acdd874a528141518cc9928af833ff7ff94f31d646d92185a86f4fe",
+  "iosapp/XBXRC/Platform/Streaming/IOSStreamInputProtocol.swift": "0bbf0c6e0d98c9996e60ca7eaf557cf0f6ca92c70d6b34406318d6e2a1c2252d"
+}

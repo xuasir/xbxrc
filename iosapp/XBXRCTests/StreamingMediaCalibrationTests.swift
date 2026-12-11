@@ -8,6 +8,138 @@ import simd
 @testable import XBXRC
 
 final class StreamingMediaCalibrationTests: XCTestCase {
+    func testAudioFastCatchupReachesNativePeerAndKeepsDefaultADM() throws {
+        RTCInitializeSSL()
+        let configuration = RTCConfiguration()
+        let maxPackets = configuration.audioJitterBufferMaxPackets
+        StreamingAudioReceiveConfiguration.apply(to: configuration)
+        let factory = RTCPeerConnectionFactory(
+            encoderFactory: RTCDefaultVideoEncoderFactory(),
+            decoderFactory: RTCDefaultVideoDecoderFactory())
+        let peer = try XCTUnwrap(
+            factory.peerConnection(
+                with: configuration,
+                constraints: RTCMediaConstraints(
+                    mandatoryConstraints: nil, optionalConstraints: nil),
+                delegate: nil))
+        defer { peer.close() }
+        XCTAssertTrue(peer.configuration.audioJitterBufferFastAccelerate)
+        XCTAssertEqual(peer.configuration.audioJitterBufferMaxPackets, maxPackets)
+        XCTAssertEqual(
+            StreamingAudioReceiveConfiguration.tracePayload(configuration: peer.configuration)[
+                "audioJitterBufferFastAccelerate"], .bool(true))
+        let audio = StreamingAudioLifecycleCoordinator.makeConfiguration(for: .receiveOnly)
+        XCTAssertEqual(audio.ioBufferDuration, 0.020, accuracy: 0.000001)
+        XCTAssertEqual(audio.outputNumberOfChannels, 1)
+        XCTAssertEqual(audio.sampleRate, 48000)
+    }
+
+    func testAudioPlayoutWeightsCompleteWindowAndKeepsPacketRecoverySigned() throws {
+        var tracker = StreamingAudioPlayoutTracker()
+        let first = StreamingAudioPlayoutCounters(values: [
+            "totalSamplesReceived": NSNumber(value: 1000), "concealedSamples": NSNumber(value: 20),
+            "removedSamplesForAcceleration": NSNumber(value: 10),
+            "insertedSamplesForDeceleration": NSNumber(value: 5), "packetsLost": NSNumber(value: 3),
+        ])
+        _ = tracker.observe(streams: ["audio": first], atMilliseconds: 1000)
+        let second = StreamingAudioPlayoutCounters(values: [
+            "totalSamplesReceived": NSNumber(value: 49000),
+            "concealedSamples": NSNumber(value: 500),
+            "removedSamplesForAcceleration": NSNumber(value: 970),
+            "insertedSamplesForDeceleration": NSNumber(value: 245),
+            "packetsLost": NSNumber(value: 2),
+        ])
+        let sample = tracker.observe(streams: ["audio": second], atMilliseconds: 2000)
+        XCTAssertEqual(sample.windowMilliseconds, 1000)
+        XCTAssertEqual(sample.deltas["packetsLost"], -1)
+        XCTAssertEqual(sample.deltas["removedSamplesForAcceleration"], 960)
+        let trace = sample.tracePayload()
+        XCTAssertEqual(trace["audioConcealedRatio"], .double(0.01))
+        XCTAssertEqual(trace["audioAccelerationRatio"], .double(0.02))
+        XCTAssertEqual(trace["audioDecelerationRatio"], .double(0.005))
+        XCTAssertEqual(trace["audioPacketsDiscarded"], .null)
+        XCTAssertEqual(trace["audioPacketsLostDelta"], .integer(-1))
+    }
+
+    func testAudioPlayoutWeightsStreamsAndResetsReplacementGapAndRollback() throws {
+        var tracker = StreamingAudioPlayoutTracker()
+        let empty = StreamingAudioPlayoutCounters(values: [
+            "totalSamplesReceived": NSNumber(value: 0), "concealedSamples": NSNumber(value: 0),
+        ])
+        _ = tracker.observe(streams: ["a": empty, "b": empty], atMilliseconds: 1000)
+        let a = StreamingAudioPlayoutCounters(values: [
+            "totalSamplesReceived": NSNumber(value: 100), "concealedSamples": NSNumber(value: 10),
+        ])
+        let b = StreamingAudioPlayoutCounters(values: [
+            "totalSamplesReceived": NSNumber(value: 900), "concealedSamples": NSNumber(value: 0),
+        ])
+        let weighted = tracker.observe(streams: ["a": a, "b": b], atMilliseconds: 2000)
+        XCTAssertEqual(weighted.tracePayload()["audioConcealedRatio"], .double(0.01))
+        let replacement = tracker.observe(streams: ["c": a], atMilliseconds: 3000)
+        XCTAssertNil(replacement.windowMilliseconds)
+        XCTAssertTrue(replacement.deltas.isEmpty)
+        XCTAssertEqual(replacement.totals["concealedSamples"], 10)
+        let rollback = tracker.observe(streams: ["c": empty], atMilliseconds: 4000)
+        XCTAssertNil(rollback.deltas["concealedSamples"])
+        XCTAssertEqual(rollback.tracePayload()["audioConcealedRatio"], .null)
+        let gap = tracker.observe(streams: ["c": a], atMilliseconds: 6000)
+        XCTAssertNil(gap.windowMilliseconds)
+        XCTAssertTrue(gap.deltas.isEmpty)
+    }
+
+    func testAudioPlayoutMissingSilentAndOverflowCountersStayUnknown() {
+        var tracker = StreamingAudioPlayoutTracker()
+        let sample = StreamingAudioPlayoutCounters(values: [
+            "totalSamplesReceived": NSNumber(value: 0), "concealedSamples": NSNumber(value: 0),
+            "packetsReceived": NSNumber(value: Int64.max), "jitter": NSNumber(value: Double.nan),
+            "packetsDiscarded": NSNumber(value: -1),
+        ])
+        _ = tracker.observe(streams: ["a": sample, "b": sample], atMilliseconds: 1000)
+        let unchanged = tracker.observe(streams: ["a": sample, "b": sample], atMilliseconds: 2000)
+        XCTAssertEqual(unchanged.tracePayload()["audioConcealedRatio"], .null)
+        XCTAssertNil(unchanged.totals["packetsReceived"])
+        XCTAssertEqual(unchanged.deltas["packetsReceived"], 0)
+        XCTAssertNil(unchanged.totals["packetsDiscarded"])
+        XCTAssertNil(unchanged.jitterMilliseconds)
+        let missing = tracker.observe(streams: ["a": .init(values: [:])], atMilliseconds: 3000)
+        XCTAssertTrue(missing.totals.isEmpty)
+        XCTAssertEqual(missing.tracePayload()["audioAccelerationRatio"], .null)
+        XCTAssertNil(tracker.observe(streams: [:], atMilliseconds: .nan).windowMilliseconds)
+    }
+
+    func testSDKPlayoutClocksPreserveNTPMillisecondsAndSignedEstimate() {
+        var clocks = StreamingSDKPlayoutClocks()
+        clocks.observe(
+            kind: "audio",
+            values: ["estimatedPlayoutTimestamp": NSNumber(value: 4_000_000_000_000.0)])
+        clocks.observe(
+            kind: "video",
+            values: ["estimatedPlayoutTimestamp": NSNumber(value: 4_000_000_000_120.0)])
+        let trace = clocks.tracePayload()
+        XCTAssertEqual(trace["audioEstimatedPlayoutTimestampMs"], .double(4_000_000_000_000))
+        XCTAssertEqual(trace["sdkAudioMinusVideoPlayoutMs"], .double(-120))
+        XCTAssertEqual(trace["sdkPlayoutClockState"], .string("bothObserved"))
+        XCTAssertEqual(
+            trace["sdkPlayoutClockReference"], .string("libwebrtcEstimatedMediaNtpMilliseconds"))
+    }
+
+    func testSDKPlayoutClocksMissingInvalidAndMultipleStreamsStayExplicit() {
+        var clocks = StreamingSDKPlayoutClocks()
+        clocks.observe(kind: "audio", values: ["estimatedPlayoutTimestamp": NSNumber(value: 0)])
+        clocks.observe(
+            kind: "video", values: ["estimatedPlayoutTimestamp": NSNumber(value: Double.infinity)])
+        XCTAssertEqual(clocks.tracePayload()["sdkPlayoutClockState"], .string("unavailable"))
+        XCTAssertEqual(clocks.tracePayload()["sdkAudioMinusVideoPlayoutMs"], .null)
+        clocks = .init()
+        clocks.observe(kind: "audio", values: ["estimatedPlayoutTimestamp": NSNumber(value: 1000)])
+        XCTAssertEqual(clocks.tracePayload()["sdkPlayoutClockState"], .string("audioOnly"))
+        clocks.observe(kind: "audio", values: ["estimatedPlayoutTimestamp": NSNumber(value: 1001)])
+        clocks.observe(kind: "video", values: ["estimatedPlayoutTimestamp": NSNumber(value: 1100)])
+        XCTAssertEqual(clocks.tracePayload()["sdkPlayoutClockState"], .string("ambiguousStreams"))
+        XCTAssertEqual(clocks.tracePayload()["audioEstimatedPlayoutTimestampMs"], .null)
+        XCTAssertEqual(clocks.tracePayload()["sdkAudioMinusVideoPlayoutMs"], .null)
+    }
+
     func testTimingUsesWindowDeltasForBufferTargetMinimumAndDecode() throws {
         var tracker = StreamingMediaTimingTracker()
         let first = StreamingMediaTimingCounters(
@@ -67,6 +199,70 @@ final class StreamingMediaCalibrationTests: XCTestCase {
         XCTAssertNil(
             tracker.observe(streams: ["video": empty], atMilliseconds: 5000).windowMilliseconds)
         XCTAssertNil(tracker.observe(streams: [:], atMilliseconds: 6000).totals.framesDecoded)
+    }
+
+    func testLocalVideoLatencyUsesOnlyPairedOriginalsPresentedInTheRTCWindow() throws {
+        let session = StreamingPresentationSession()
+        let context = StreamingPresentationTraceContext(attemptID: "local", generation: 1, peerEpoch: 1)
+        var scope = StreamExecutionScope(presentation: context, renderEpoch: 1, surfaceRevision: 1)
+        var health = StreamingDisplayHealthSnapshot.zero
+        health.presentationTimestampSource = "drawablePresented"
+        health.renderEpoch = scope.renderEpoch
+        health.surfaceRevision = scope.surfaceRevision
+        health.surfaceReady = true
+        func bind() {
+            session.bind(scope: scope, active: true, surfaceReady: true) { _, _ in .acknowledged }
+        }
+        bind()
+        let start = StreamingFrameFeedbackClock.nowMilliseconds + 100
+        func original(at offset: Double, age: Double) {
+            let end = start + offset
+            let frame = StreamingVideoFrameTiming(
+                decodeSubmittedAtMs: end - age, decodedAtMs: end - 5, deliveredAtMs: end - 3)
+            session.publish(
+                scope: scope, health: health,
+                original: .init(frame: frame, submittedAtMs: end - 2, presentedAtMs: end))
+        }
+        var stats = StreamingPeerStats(
+            inboundVideoBytes: 1, inboundAudioBytes: 0, framesDecoded: 2, framesDropped: 0,
+            packetsLost: 0, roundTripTimeSeconds: nil)
+        stats.observedAtMilliseconds = start + 1_000
+        stats.videoTiming = .init(windowMilliseconds: 1_000, jitterBufferMilliseconds: 8)
+        func estimate() -> StreamingLocalVideoLatency? {
+            session.localVideoLatency(for: stats, context: context)
+        }
+        original(at: 0, age: 200)  // 左边界属于上一窗。
+        original(at: 400, age: 20)
+        health.videoPipeline.playoutEpoch += 1
+        scope.configurationRevision += 1
+        bind()
+        original(at: 600, age: 2)  // 解码提交晚于完成。
+        health.generatedDrawablePresentCount += 1
+        session.publish(scope: scope, health: health)
+        original(at: 1_000, age: 60)
+        original(at: 1_001, age: 150)
+        let measured = try XCTUnwrap(estimate())
+        XCTAssertEqual(measured.originalSampleCount, 2)
+        XCTAssertEqual(measured.decodeToPresentMeanMs, 40, accuracy: 0.00001)
+        XCTAssertEqual(measured.estimatedMeanMs, 48, accuracy: 0.00001)
+        XCTAssertEqual(measured.tracePayload()["originalSampleCount"], .integer(2))
+        stats.videoTiming.jitterBufferMilliseconds = nil
+        XCTAssertNil(estimate())
+        stats.videoTiming.jitterBufferMilliseconds = 8
+        health.presentationTimestampSource = "gpuProxy"
+        session.publish(scope: scope, health: health)
+        XCTAssertNil(estimate())
+        health.presentationTimestampSource = "drawablePresented"
+        scope.surfaceRevision += 1
+        health.surfaceRevision = scope.surfaceRevision
+        bind()
+        session.publish(scope: scope, health: health)
+        XCTAssertNil(estimate())
+        original(at: 800, age: 100)
+        XCTAssertEqual(estimate()?.originalSampleCount, 1)
+        session.setActive(false)
+        session.setActive(true)
+        XCTAssertNil(estimate())
     }
 
     func testYUVRangePreservesExactBlackAndWhiteForAllMatrices() {

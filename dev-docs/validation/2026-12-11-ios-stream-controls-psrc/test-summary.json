@@ -1,0 +1,122 @@
+{
+  "device": "iPhone 18 Pro Max",
+  "system": "27.2",
+  "uniquePassed": 21,
+  "unitTests": 16,
+  "uiTests": 5,
+  "runs": [
+    {
+      "run": "smoke",
+      "passed": 18,
+      "failed": 2,
+      "tests": [
+        {
+          "name": "XBXRCTests.StreamingControlsStateTests.testControlCenterLargeTextKeepsAllActionsAndExitReachable",
+          "result": "passed"
+        },
+        {
+          "name": "XBXRCTests.StreamingControlsStateTests.testControlCenterShowsCompleteHomeAndCloudActionsInThreeRows",
+          "result": "passed"
+        },
+        {
+          "name": "XBXRCTests.StreamingControlsStateTests.testControlsStateReturnsToDockAfterEveryFunctionAndKeepsEntryAvailable",
+          "result": "passed"
+        },
+        {
+          "name": "XBXRCTests.StreamingControlsStateTests.testOverlayPagesLimitReadingWidthAndFitPortraitLandscapeAndKeyboard",
+          "result": "passed"
+        },
+        {
+          "name": "XBXRCTests.UIDesignContractTests.testCloudCatalogFilterEngineSupportsPopularLeavingAndMouseKeyboard",
+          "result": "passed"
+        },
+        {
+          "name": "XBXRCTests.UIDesignContractTests.testCloudLanguageSupportSorterPrioritizesPreferredAndAppLocale",
+          "result": "passed"
+        },
+        {
+          "name": "XBXRCTests.UIDesignContractTests.testCloudShelfAndBrowserTitlesStayConsistent",
+          "result": "passed"
+        },
+        {
+          "name": "XBXRCTests.UIDesignContractTests.testGroupedRequestPlannerEmitsAtMostOneLoadingWhilePreservingAllFailures",
+          "result": "passed"
+        },
+        {
+          "name": "XBXRCTests.UIDesignContractTests.testGroupedRequestPlannerSuppressesLoadingForSnapshotsPullRefreshAndSilentSources",
+          "result": "passed"
+        },
+        {
+          "name": "XBXRCTests.UIDesignContractTests.testHostSummaryExposesReadinessAndNetworkWarnings",
+          "result": "passed"
+        },
+        {
+          "name": "XBXRCTests.UIDesignContractTests.testLibraryPresentationMetadataLocalizesForEnglishLocale",
+          "result": "passed"
+        },
+        {
+          "name": "XBXRCTests.UIDesignContractTests.testLocalizableStringCatalogHasCompleteEnglishTranslationsForAllCJKKeys",
+          "result": "passed"
+        },
+        {
+          "name": "XBXRCTests.UIDesignContractTests.testPaletteMeetsWCAGAAAcrossDarkAndLightSurfaces",
+          "result": "passed"
+        },
+        {
+          "name": "XBXRCTests.UIDesignContractTests.testSettingsRowHintSpacingAndLocalizedHintComposition",
+          "result": "passed"
+        },
+        {
+          "name": "XBXRCTests.UIDesignContractTests.testSettingsSearchCatalogFindsItemsAcrossGroups",
+          "result": "passed"
+        },
+        {
+          "name": "XBXRCTests.UIDesignContractTests.testStartupPagePreferenceResolvesCorrectPrimarySection",
+          "result": "passed"
+        },
+        {
+          "name": "XBXRCUITests.TouchLayoutInteractionTests.testCloudLargeTextKeepsSessionActionsFixed",
+          "result": "passed"
+        },
+        {
+          "name": "XBXRCUITests.TouchLayoutInteractionTests.testControlCenterEntryStaysAvailableAndGameGesturesKeepGameplayOwnership",
+          "result": "passed"
+        },
+        {
+          "name": "XBXRCUITests.TouchLayoutInteractionTests.testStreamingDiagnosticMenuGroupsCopyAndMetricsVisibility",
+          "result": "failed"
+        },
+        {
+          "name": "XBXRCUITests.TouchLayoutInteractionTests.testStreamingLayoutEditorsDismissToControlCenter",
+          "result": "failed"
+        }
+      ]
+    },
+    {
+      "run": "return",
+      "passed": 2,
+      "failed": 0,
+      "tests": [
+        {
+          "name": "XBXRCUITests.TouchLayoutInteractionTests.testStreamingDiagnosticMenuGroupsCopyAndMetricsVisibility",
+          "result": "passed"
+        },
+        {
+          "name": "XBXRCUITests.TouchLayoutInteractionTests.testStreamingLayoutEditorsDismissToControlCenter",
+          "result": "passed"
+        }
+      ]
+    },
+    {
+      "run": "picture",
+      "passed": 1,
+      "failed": 0,
+      "tests": [
+        {
+          "name": "XBXRCUITests.TouchLayoutInteractionTests.testStreamingPictureChoicesAndColorPreview",
+          "result": "passed"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "result": "Passed",
+  "date": "2026-12-10",
+  "style": {
+    "scrimOpacity": 0.12,
+    "circleOpacity": 0.28,
+    "normalIconOpacity": 0.88,
+    "activeIconOpacity": 1.0,
+    "palette": "AppThemePalette",
+    "border": "沿用无边框",
+    "reduceTransparency": "实体 panel 圆形和局部文字底色回退"
+  },
+  "nativeSmoke": {
+    "buildAndTestExitCode": 0,
+    "buildAndTestDurationSeconds": 139.998,
+    "designContractTests": 12,
+    "controlCenterStateTests": 3,
+    "uiSmokeTests": 1,
+    "failedTests": 0,
+    "uiSmokeDurationSeconds": 45.384,
+    "coverage": [
+      "主机和云游戏三排操作完整性",
+      "大字体操作和退出可达",
+      "功能页返回及常驻入口",
+      "菜单打开时触屏输入释放",
+      "文字页返回菜单",
+      "收起后新的真实 A/B 触点输入"
+    ]
+  },
+  "staticChecks": "Swift语法、严格格式、串流边界和diff通过",
+  "screenshot": "control-center-final.png，真实原生界面在模拟器DEBUG渐变背景夹具中截取；中央generic/掩码/suppressed/布局文字属于验收标记。",
+  "simulatorFinalState": "Shutdown，Xcode测试自动恢复起始状态；一次显式shutdown返回已处于Shutdown，后续状态查询确认。",
+  "limitation": "本轮使用Simulator夹具；更新安装后在真实明亮和复杂游戏画面检查可读性。",
+  "initialEnvironmentDiagnostic": "沙箱内首次simctl查询访问CoreSimulatorService失败；授权环境下查询和一次原生构建/测试通过。"
+}

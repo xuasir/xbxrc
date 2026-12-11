@@ -1,0 +1,8 @@
+{
+  "tests": 5,
+  "failures": 0,
+  "exitCode": 0,
+  "productionSourceVerbatim": true,
+  "testBodiesVerbatim": true,
+  "runnerAdaptation": "Apple XCTestSuite / @objc discovery / explicit framework and runtime library paths"
+}

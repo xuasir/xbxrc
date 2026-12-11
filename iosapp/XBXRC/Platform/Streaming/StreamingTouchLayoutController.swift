@@ -313,8 +313,7 @@ final class StreamingTouchLayoutController: ObservableObject {
 
   func effectiveSelection(preferences: MobilePreferences) -> TouchLayoutSelection {
     if selection == .preferences {
-      return preferences.selectedTouchTemplate.map { .template($0.id) }
-        ?? .preset(preferences.selectedTouchBase)
+      return preferences.selectedTouchLayout.selection
     }
     return selection
   }
@@ -378,16 +377,20 @@ final class StreamingTouchLayoutController: ObservableObject {
     }
   }
 
+  func editableLayout(preferences: MobilePreferences) -> TouchLayoutTemplate? {
+    switch selection {
+    case .preferences: preferences.selectedTouchLayout
+    case .preset(let base): preferences.touchPreset(base)
+    case .template(let id): preferences.touchLayoutTemplates.first { $0.id == id }
+    case .saved, .gameBundle, .gameLayout: nil
+    }
+  }
+
   func configuration(
     preferences: MobilePreferences, orientation: TouchLayoutOrientation
   ) -> TouchLayoutConfiguration {
-    if selection == .preferences { return preferences.touchConfiguration(for: orientation) }
-    if case .template(let id) = selection,
-      let template = preferences.touchLayoutTemplates.first(where: { $0.id == id })
-    {
-      return .init(
-        identity: id, positions: template.positions(for: orientation),
-        scale: template.appearance.scale, base: template.base)
+    if let layout = editableLayout(preferences: preferences) {
+      return layout.configuration(for: orientation)
     }
     let appearance: TouchLayoutAppearance
     if case .saved(let id) = selection {
@@ -400,11 +403,8 @@ final class StreamingTouchLayoutController: ObservableObject {
   }
 
   func opacity(preferences: MobilePreferences) -> Double {
-    if selection == .preferences { return preferences.selectedTouchAppearance.opacity }
-    if case .template(let id) = selection,
-      let template = preferences.touchLayoutTemplates.first(where: { $0.id == id })
-    {
-      return template.appearance.opacity
+    if let layout = editableLayout(preferences: preferences) {
+      return layout.appearance.opacity
     }
     if case .saved(let id) = selection { return preferences.savedTouchAppearance(for: id).opacity }
     return preferences.touchOpacity

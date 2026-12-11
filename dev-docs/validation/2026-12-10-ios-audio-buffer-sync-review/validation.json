@@ -1,0 +1,36 @@
+{
+  "gate": "PASS",
+  "checks": {
+    "source_hash_at_read": true,
+    "row_count": true,
+    "audio_windows": true,
+    "audio_formula": true,
+    "last_201ms": true,
+    "target_80ms": true,
+    "steady_alignment": true,
+    "source_files_unchanged": true,
+    "readme_links": true,
+    "json_artifacts": true,
+    "task_line": true,
+    "artifact_whitespace": true,
+    "git_diff_check": true
+  },
+  "brokenLinks": [],
+  "whitespaceFiles": [],
+  "gitDiffCheckOutput": "",
+  "sourceAvailableAtFinal": false,
+  "diagnostics": [
+    {
+      "step": "final raw source recheck",
+      "result": "FileNotFoundError",
+      "impact": "source was fully read and numeric evidence archived before path became unavailable; final checks use archived evidence"
+    },
+    {
+      "step": "summary forward links",
+      "result": "resolved after validation.json and cleanup.json were written",
+      "scope": "only failed document link check repeated"
+    }
+  ],
+  "runtimeCodeEdits": 0,
+  "validationScope": "one completed final data/source/docs smoke; no runtime build or tests"
+}

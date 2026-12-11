@@ -10,6 +10,8 @@ struct StreamingFrameDecodeTiming: Equatable, Sendable {
     let serverDataKey: UInt32
     let submittedAtMilliseconds: Double
     let decodedAtMilliseconds: Double
+    var decodeSequence: UInt64 = 0
+    var sourceCadence: StreamingFrameInterpolationCadence.Observation? = nil
 }
 
 struct StreamingPresentedFrameFeedback: Equatable, Sendable {
@@ -84,6 +86,8 @@ final class StreamingFrameFeedbackSession: @unchecked Sendable {
         let key: UInt32
         let submittedAtMilliseconds: Double
         var decodedAtMilliseconds: Double?
+        var sequence: UInt64 = 0
+        var cadence: StreamingFrameInterpolationCadence.Observation?
     }
 
     private let lock = NSLock()
@@ -105,6 +109,10 @@ final class StreamingFrameFeedbackSession: @unchecked Sendable {
     private var lastWireDecodeDurationMilliseconds: Double?
     private var lastWireDecodedToRenderMilliseconds: Double?
     private var availableHandler: (@Sendable () -> Void)?
+    private var sourceCadence = StreamingFrameInterpolationCadence()
+    private var previousDecodedSource: (timestamp: UInt32, atMs: Double)?
+    private var decodeSequence: UInt64 = 0
+    private var lastExpiredAtMs: Double = 0
 
     init(preventResolutionDrops: Bool = false) {
         self.preventResolutionDrops = preventResolutionDrops
@@ -163,6 +171,16 @@ final class StreamingFrameFeedbackSession: @unchecked Sendable {
                     <= Self.maximumFrameAgeMilliseconds
             else { return }
             observation.decodedAtMilliseconds = atMilliseconds
+            decodeSequence &+= 1
+            observation.sequence = decodeSequence
+            if let previous = previousDecodedSource {
+                _ = sourceCadence.observe(
+                    previous: previous.timestamp, current: serverDataKey,
+                    arrivalIntervalMs: atMilliseconds - previous.atMs,
+                    maxDisplayRefreshHz: Int.max)
+                observation.cadence = sourceCadence.observation
+            }
+            previousDecodedSource = (serverDataKey, atMilliseconds)
             slots[index] = observation
             lastDecodeDurationMilliseconds = atMilliseconds - observation.submittedAtMilliseconds
         }
@@ -180,13 +198,16 @@ final class StreamingFrameFeedbackSession: @unchecked Sendable {
             guard active else { return nil }
             expire(atMilliseconds: nowMilliseconds)
             guard let index = indices[serverDataKey], let observation = slots[index],
-                let decoded = observation.decodedAtMilliseconds, nowMilliseconds >= decoded
+                let decoded = observation.decodedAtMilliseconds, nowMilliseconds >= decoded,
+                nowMilliseconds - observation.submittedAtMilliseconds
+                    <= Self.maximumFrameAgeMilliseconds
             else { return nil }
             _ = removeObservation(serverDataKey)
             return .init(
                 serverDataKey: serverDataKey,
                 submittedAtMilliseconds: observation.submittedAtMilliseconds,
-                decodedAtMilliseconds: decoded)
+                decodedAtMilliseconds: decoded, decodeSequence: observation.sequence,
+                sourceCadence: observation.cadence)
         }
     }
 
@@ -223,7 +244,12 @@ final class StreamingFrameFeedbackSession: @unchecked Sendable {
             expire(atMilliseconds: nowMilliseconds)
             result.reserveCapacity(min(maximumCount, 29))
             pending.forEach(maximumCount: min(maximumCount, 29)) {
-                if $0.renderedAtMilliseconds <= nowMilliseconds { result.append($0) }
+                if $0.renderedAtMilliseconds <= nowMilliseconds,
+                    nowMilliseconds - $0.timing.submittedAtMilliseconds
+                        <= Self.maximumFrameAgeMilliseconds
+                {
+                    result.append($0)
+                }
             }
         }
     }
@@ -301,6 +327,9 @@ final class StreamingFrameFeedbackSession: @unchecked Sendable {
     }
 
     private func expire(atMilliseconds: Double) {
+        // 128槽与32条反馈的到期扫描最多10Hz；单帧取出仍直接校验自身年龄。
+        guard atMilliseconds - lastExpiredAtMs >= 100 else { return }
+        lastExpiredAtMs = atMilliseconds
         for index in slots.indices {
             if let value = slots[index],
                 atMilliseconds - value.submittedAtMilliseconds > Self.maximumFrameAgeMilliseconds

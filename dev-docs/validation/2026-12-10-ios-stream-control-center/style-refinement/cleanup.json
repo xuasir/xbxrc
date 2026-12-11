@@ -1,0 +1,15 @@
+{
+  "date": "2026-12-10",
+  "removedRoot": "/private/tmp/xbxrc-ios-control-center-20261210-style-r1",
+  "removedFiles": 5,
+  "removedBytes": 53354,
+  "temporaryRootAbsent": true,
+  "previewServer": "exited",
+  "freeBytesBefore": 32972800000,
+  "freeBytesAfter": 32972800000,
+  "retained": [
+    "repository style evidence and screenshot",
+    "durable inline prototype",
+    "initial native validation evidence"
+  ]
+}

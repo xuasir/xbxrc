@@ -206,8 +206,9 @@ struct XBXRCApp: App {
                     streamingStore.handleScenePhase(phase)
                     if phase == .active {
                         #if DEBUG
-                            let preview = ProcessInfo.processInfo.arguments.contains(
-                                "--streaming-panels-ui-test")
+                            let arguments = ProcessInfo.processInfo.arguments
+                            let preview = arguments.contains("--streaming-panels-ui-test")
+                                && !arguments.contains("--streaming-player-orientation-ui-test")
                         #else
                             let preview = false
                         #endif

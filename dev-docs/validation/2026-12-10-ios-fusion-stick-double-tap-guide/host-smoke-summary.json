@@ -1,0 +1,22 @@
+{
+  "testCount": 11,
+  "failureCount": 0,
+  "cases": [
+    "testFusionAllFifteenButtonsAndBothAxesInEitherOrder",
+    "testFusionPointerLockExclusiveAxesAndNoLateAttachment",
+    "testFusionSameButtonMultiplePointersReleaseLocally",
+    "testFusionBothSticksKeepFixedOriginAndSustainedDeflection",
+    "testFusionRightStickReleaseAndCancellationPreserveOtherInputs",
+    "testTouchpadVelocityExpiresWhileActionsRemainHeld",
+    "testFusionDoubleTapHoldsBothStickButtonsWithAxesAndReleasesLocally",
+    "testFusionDoubleTapRejectsDragLongTapDistanceDelayAndCancellation",
+    "testFusionQuickDoubleTapPreservesPressReleaseEdgesAndExclusivePointer",
+    "testFusionGeometryKeepsFifteenButtonsInsideSafeAreaWithoutOverlap",
+    "testRegionVisualLabelsFollowAxisAndShowStickPress"
+  ],
+  "scope": "双击输入与原区域绘制的生产Swift/XCTest主机冒烟；真实Rust编译器生成IR。该轮执行于画布说明改动前，输入逻辑沿用通过版本。",
+  "geometryConfigurations": 63,
+  "buttonAxisOrders": 30,
+  "holdSeconds": "60秒确定性时间推进",
+  "evidence": "host-smoke-tests.txt"
+}

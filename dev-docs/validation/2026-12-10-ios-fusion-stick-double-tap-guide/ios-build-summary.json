@@ -1,0 +1,20 @@
+{
+  "actionTitle": "Build for Testing \"XBXRC\"",
+  "analyzerWarningCount": 0,
+  "analyzerWarnings": [],
+  "destination": {
+    "architecture": "undefined_arch",
+    "deviceId": "dvtdevice-DVTiPhonePlaceholder-iphoneos:placeholder",
+    "deviceName": "Any iOS Device",
+    "modelName": "GenericiOS",
+    "osVersion": "",
+    "platform": "iOS"
+  },
+  "endTime": 1796870880.023,
+  "errorCount": 0,
+  "errors": [],
+  "startTime": 1796870869.423,
+  "status": "succeeded",
+  "warningCount": 0,
+  "warnings": []
+}

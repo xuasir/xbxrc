@@ -351,11 +351,8 @@ final class SavedOfficialTouchLayoutInteractionTests: XCTestCase {
     XCTAssertEqual(app.staticTexts["stream-touch-downloaded-bundles"].label, "2")
     waitForSelection(app, id: "cloud:" + communityID + ":default")
     save(app, "cloud-community-layout-applied")
-    let quick = app.buttons["stream-touch-quick-switch"]
-    quick.tap()
-    waitForSelection(app, id: "standard")
-    quick.tap()
-    waitForSelection(app, id: "cloud:" + communityID + ":default")
+    selectFromControlCenter(app, id: "standard")
+    selectFromControlCenter(app, id: "cloud:" + communityID + ":default")
     XCUIDevice.shared.orientation = .landscapeLeft
     waitForLandscape(app)
     openPicker(app)
@@ -609,13 +606,9 @@ final class SavedOfficialTouchLayoutInteractionTests: XCTestCase {
       object: app.staticTexts["stream-touch-last-buttons"])
     XCTAssertEqual(XCTWaiter.wait(for: [pressed], timeout: 4), .completed)
     save(app, "official-touch-stream-saved-portrait")
-    let quickSwitch = app.buttons["stream-touch-quick-switch"]
-    XCTAssertEqual(app.buttons.matching(identifier: "stream-touch-quick-switch").count, 1)
-    XCTAssertTrue(quickSwitch.isHittable)
-    quickSwitch.tap()
-    waitForSelection(app, id: "standard")
-    quickSwitch.tap()
-    waitForSelection(app, id: "official:fixture-1:default")
+    XCTAssertFalse(app.buttons["stream-touch-quick-switch"].exists)
+    selectFromControlCenter(app, id: "standard")
+    selectFromControlCenter(app, id: "official:fixture-1:default")
     save(app, "official-touch-stream-quick-switch-portrait")
     openPicker(app)
     let search = app.textFields["stream-touch-layout-search"]
@@ -639,10 +632,8 @@ final class SavedOfficialTouchLayoutInteractionTests: XCTestCase {
     waitForDock(app)
     if app.buttons["stream-controls-close"].exists { app.buttons["stream-controls-close"].tap() }
     save(app, "official-touch-stream-custom-landscape")
-    quickSwitch.tap()
-    waitForSelection(app, id: "standard")
-    quickSwitch.tap()
-    waitForSelection(app, id: "template:00000000-0000-4000-8000-000000000001")
+    selectFromControlCenter(app, id: "standard")
+    selectFromControlCenter(app, id: "template:00000000-0000-4000-8000-000000000001")
     save(app, "official-touch-stream-quick-custom-landscape")
     XCUIDevice.shared.orientation = .landscapeRight
     waitForLandscape(app)
@@ -675,6 +666,27 @@ final class SavedOfficialTouchLayoutInteractionTests: XCTestCase {
         timeout: 8))
     XCTAssertTrue(app.buttons["重新查询"].isHittable)
     save(app, "official-touch-empty")
+  }
+
+  private func selectFromControlCenter(_ app: XCUIApplication, id: String) {
+    openPicker(app)
+    let identifier: String
+    if id.hasPrefix("template:") {
+      identifier = "template-" + id.dropFirst("template:".count)
+    } else if id.hasPrefix("cloud:") {
+      identifier = "cloud-layout-" + id.dropFirst("cloud:".count)
+      if app.buttons["stream-touch-more-layouts"].exists {
+        app.buttons["stream-touch-more-layouts"].tap()
+      }
+    } else {
+      identifier = id
+    }
+    let choice = app.buttons["stream-touch-layout-choice-" + identifier]
+    revealInPicker(choice, in: app)
+    choice.tap()
+    waitForDock(app)
+    if app.buttons["stream-controls-close"].exists { app.buttons["stream-controls-close"].tap() }
+    waitForSelection(app, id: id)
   }
 
   private func openPicker(_ app: XCUIApplication) {

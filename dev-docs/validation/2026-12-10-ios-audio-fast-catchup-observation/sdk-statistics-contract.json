@@ -1,0 +1,589 @@
+{
+  "commit": "cec4daea7ed5da94fc38d790bd12694c86865447",
+  "sources": [
+    {
+      "path": "pc/rtc_stats_collector.cc",
+      "url": "https://webrtc.googlesource.com/src/+/cec4daea7ed5da94fc38d790bd12694c86865447/pc/rtc_stats_collector.cc?format=TEXT",
+      "sha256": "dab0cd9e2bf3d5016997e5a2afed231e32180d8199a9d2fe1d8dc4b6b05aca4b",
+      "excerpts": [
+        {
+          "line": 472,
+          "text": "  }"
+        },
+        {
+          "line": 473,
+          "text": "  inbound_audio->jitter ="
+        },
+        {
+          "line": 474,
+          "text": "      static_cast<double>(voice_receiver_info.jitter_ms) / kNumMillisecsPerSec;"
+        },
+        {
+          "line": 475,
+          "text": "  inbound_audio->total_samples_received ="
+        },
+        {
+          "line": 476,
+          "text": "      voice_receiver_info.total_samples_received;"
+        },
+        {
+          "line": 477,
+          "text": "  inbound_audio->concealed_samples = voice_receiver_info.concealed_samples;"
+        },
+        {
+          "line": 478,
+          "text": "  inbound_audio->silent_concealed_samples ="
+        },
+        {
+          "line": 479,
+          "text": "      voice_receiver_info.silent_concealed_samples;"
+        },
+        {
+          "line": 480,
+          "text": "  inbound_audio->concealment_events = voice_receiver_info.concealment_events;"
+        },
+        {
+          "line": 481,
+          "text": "  inbound_audio->inserted_samples_for_deceleration ="
+        },
+        {
+          "line": 482,
+          "text": "      voice_receiver_info.inserted_samples_for_deceleration;"
+        },
+        {
+          "line": 483,
+          "text": "  inbound_audio->removed_samples_for_acceleration ="
+        },
+        {
+          "line": 484,
+          "text": "      voice_receiver_info.removed_samples_for_acceleration;"
+        },
+        {
+          "line": 485,
+          "text": "  if (voice_receiver_info.audio_level >= 0) {"
+        },
+        {
+          "line": 486,
+          "text": "    inbound_audio->audio_level ="
+        },
+        {
+          "line": 487,
+          "text": "        DoubleAudioLevelFromIntAudioLevel(voice_receiver_info.audio_level);"
+        },
+        {
+          "line": 488,
+          "text": "  }"
+        },
+        {
+          "line": 489,
+          "text": "  inbound_audio->total_audio_energy = voice_receiver_info.total_output_energy;"
+        },
+        {
+          "line": 497,
+          "text": "  }"
+        },
+        {
+          "line": 498,
+          "text": "  if (voice_receiver_info.estimated_playout_ntp_timestamp_ms.has_value()) {"
+        },
+        {
+          "line": 499,
+          "text": "    // TODO(bugs.webrtc.org/10529): Fix time origin."
+        },
+        {
+          "line": 500,
+          "text": "    inbound_audio->estimated_playout_timestamp = static_cast<double>("
+        },
+        {
+          "line": 501,
+          "text": "        *voice_receiver_info.estimated_playout_ntp_timestamp_ms);"
+        },
+        {
+          "line": 502,
+          "text": "  }"
+        },
+        {
+          "line": 503,
+          "text": "  inbound_audio->packets_discarded = voice_receiver_info.packets_discarded;"
+        },
+        {
+          "line": 504,
+          "text": "  inbound_audio->jitter_buffer_flushes ="
+        },
+        {
+          "line": 505,
+          "text": "      voice_receiver_info.jitter_buffer_flushes;"
+        },
+        {
+          "line": 528,
+          "text": "      audio_device_stats.synthesized_samples_events;"
+        },
+        {
+          "line": 529,
+          "text": "  stats->total_samples_count = audio_device_stats.total_samples_count;"
+        },
+        {
+          "line": 530,
+          "text": "  stats->total_samples_duration = audio_device_stats.total_samples_duration_s;"
+        },
+        {
+          "line": 531,
+          "text": "  stats->total_playout_delay = audio_device_stats.total_playout_delay_s;"
+        },
+        {
+          "line": 532,
+          "text": "  return stats;"
+        },
+        {
+          "line": 533,
+          "text": "}"
+        },
+        {
+          "line": 534,
+          "text": ""
+        },
+        {
+          "line": 535,
+          "text": "std::unique_ptr<RTCRemoteOutboundRtpStreamStats>"
+        },
+        {
+          "line": 536,
+          "text": "CreateRemoteOutboundMediaStreamStats("
+        },
+        {
+          "line": 675,
+          "text": "  inbound_video->total_freezes_duration ="
+        },
+        {
+          "line": 676,
+          "text": "      static_cast<double>(video_receiver_info.total_freezes_duration_ms) /"
+        },
+        {
+          "line": 677,
+          "text": "      kNumMillisecsPerSec;"
+        },
+        {
+          "line": 678,
+          "text": "  inbound_video->min_playout_delay ="
+        },
+        {
+          "line": 679,
+          "text": "      static_cast<double>(video_receiver_info.min_playout_delay_ms) /"
+        },
+        {
+          "line": 680,
+          "text": "      kNumMillisecsPerSec;"
+        },
+        {
+          "line": 681,
+          "text": "  if (video_receiver_info.last_packet_received.has_value()) {"
+        },
+        {
+          "line": 682,
+          "text": "    inbound_video->last_packet_received_timestamp ="
+        },
+        {
+          "line": 683,
+          "text": "        video_receiver_info.last_packet_received->ms<double>();"
+        },
+        {
+          "line": 684,
+          "text": "  }"
+        },
+        {
+          "line": 685,
+          "text": "  if (video_receiver_info.estimated_playout_ntp_timestamp_ms.has_value()) {"
+        },
+        {
+          "line": 686,
+          "text": "    // TODO(bugs.webrtc.org/10529): Fix time origin if needed."
+        },
+        {
+          "line": 687,
+          "text": "    inbound_video->estimated_playout_timestamp = static_cast<double>("
+        },
+        {
+          "line": 688,
+          "text": "        *video_receiver_info.estimated_playout_ntp_timestamp_ms);"
+        },
+        {
+          "line": 689,
+          "text": "  }"
+        },
+        {
+          "line": 690,
+          "text": "  // TODO(bugs.webrtc.org/10529): When info's `content_info` is optional"
+        },
+        {
+          "line": 691,
+          "text": "  // support the \"unspecified\" value."
+        },
+        {
+          "line": 692,
+          "text": "  if (videocontenttypehelpers::IsScreenshare(video_receiver_info.content_type))"
+        }
+      ]
+    },
+    {
+      "path": "api/stats/rtcstats_objects.h",
+      "url": "https://webrtc.googlesource.com/src/+/cec4daea7ed5da94fc38d790bd12694c86865447/api/stats/rtcstats_objects.h?format=TEXT",
+      "sha256": "02b5336dac688f2f67f67ecf09eda259da383c99274be010397436579981fb92",
+      "excerpts": [
+        {
+          "line": 254,
+          "text": "  std::optional<uint64_t> removed_samples_for_acceleration;"
+        },
+        {
+          "line": 255,
+          "text": "  std::optional<double> audio_level;"
+        },
+        {
+          "line": 256,
+          "text": "  std::optional<double> total_audio_energy;"
+        },
+        {
+          "line": 257,
+          "text": "  std::optional<double> total_samples_duration;"
+        },
+        {
+          "line": 258,
+          "text": "  // Stats below are only implemented or defined for video."
+        },
+        {
+          "line": 259,
+          "text": "  std::optional<uint32_t> frames_received;"
+        },
+        {
+          "line": 260,
+          "text": "  std::optional<uint32_t> frame_width;"
+        },
+        {
+          "line": 261,
+          "text": "  std::optional<uint32_t> frame_height;"
+        },
+        {
+          "line": 262,
+          "text": "  std::optional<double> frames_per_second;"
+        },
+        {
+          "line": 288,
+          "text": "  std::optional<std::string> content_type;"
+        },
+        {
+          "line": 289,
+          "text": "  // Only populated if audio/video sync is enabled."
+        },
+        {
+          "line": 290,
+          "text": "  // TODO(https://crbug.com/webrtc/14177): Expose even if A/V sync is off?"
+        },
+        {
+          "line": 291,
+          "text": "  std::optional<double> estimated_playout_timestamp;"
+        },
+        {
+          "line": 292,
+          "text": "  // Only defined for video."
+        },
+        {
+          "line": 293,
+          "text": "  // In JavaScript, this is only exposed if HW exposure is allowed."
+        },
+        {
+          "line": 294,
+          "text": "  std::optional<std::string> decoder_implementation;"
+        },
+        {
+          "line": 295,
+          "text": "  // FIR and PLI counts are only defined for |kind == \"video\"|."
+        },
+        {
+          "line": 296,
+          "text": "  std::optional<uint32_t> fir_count;"
+        },
+        {
+          "line": 424,
+          "text": ""
+        },
+        {
+          "line": 425,
+          "text": "  std::optional<double> audio_level;"
+        },
+        {
+          "line": 426,
+          "text": "  std::optional<double> total_audio_energy;"
+        },
+        {
+          "line": 427,
+          "text": "  std::optional<double> total_samples_duration;"
+        },
+        {
+          "line": 428,
+          "text": "  std::optional<double> echo_return_loss;"
+        },
+        {
+          "line": 429,
+          "text": "  std::optional<double> echo_return_loss_enhancement;"
+        },
+        {
+          "line": 430,
+          "text": "};"
+        },
+        {
+          "line": 431,
+          "text": ""
+        },
+        {
+          "line": 432,
+          "text": "// https://w3c.github.io/webrtc-stats/#dom-rtcvideosourcestats"
+        },
+        {
+          "line": 469,
+          "text": "};"
+        },
+        {
+          "line": 470,
+          "text": ""
+        },
+        {
+          "line": 471,
+          "text": "// https://w3c.github.io/webrtc-stats/#playoutstats-dict*"
+        },
+        {
+          "line": 472,
+          "text": "class RTC_EXPORT RTCAudioPlayoutStats final : public RTCStats {"
+        },
+        {
+          "line": 473,
+          "text": " public:"
+        },
+        {
+          "line": 474,
+          "text": "  WEBRTC_RTCSTATS_DECL(RTCAudioPlayoutStats);"
+        },
+        {
+          "line": 475,
+          "text": "  RTCAudioPlayoutStats(const std::string& id, Timestamp timestamp);"
+        },
+        {
+          "line": 476,
+          "text": "  ~RTCAudioPlayoutStats() override;"
+        },
+        {
+          "line": 477,
+          "text": ""
+        },
+        {
+          "line": 478,
+          "text": "  std::optional<std::string> kind;"
+        },
+        {
+          "line": 479,
+          "text": "  std::optional<double> synthesized_samples_duration;"
+        },
+        {
+          "line": 480,
+          "text": "  std::optional<uint64_t> synthesized_samples_events;"
+        },
+        {
+          "line": 481,
+          "text": "  std::optional<double> total_samples_duration;"
+        },
+        {
+          "line": 482,
+          "text": "  std::optional<double> total_playout_delay;"
+        },
+        {
+          "line": 483,
+          "text": "  std::optional<uint64_t> total_samples_count;"
+        },
+        {
+          "line": 484,
+          "text": "};"
+        },
+        {
+          "line": 485,
+          "text": ""
+        },
+        {
+          "line": 486,
+          "text": "}  // namespace webrtc"
+        },
+        {
+          "line": 487,
+          "text": ""
+        }
+      ]
+    },
+    {
+      "path": "audio/audio_receive_stream.cc",
+      "url": "https://webrtc.googlesource.com/src/+/cec4daea7ed5da94fc38d790bd12694c86865447/audio/audio_receive_stream.cc?format=TEXT",
+      "sha256": "f92ec3de074b94d5f35772c2bd815277aa926977a3072a87b482d1b417d41c82",
+      "excerpts": [
+        {
+          "line": 301,
+          "text": "  stats.audio_level = channel_receive_->GetSpeechOutputLevelFullRange();"
+        },
+        {
+          "line": 302,
+          "text": "  stats.total_output_energy = channel_receive_->GetTotalOutputEnergy();"
+        },
+        {
+          "line": 303,
+          "text": "  stats.total_output_duration = channel_receive_->GetTotalOutputDuration();"
+        },
+        {
+          "line": 304,
+          "text": "  stats.estimated_playout_ntp_timestamp_ms ="
+        },
+        {
+          "line": 305,
+          "text": "      channel_receive_->GetCurrentEstimatedPlayoutNtpTimestampMs(TimeMillis());"
+        },
+        {
+          "line": 306,
+          "text": ""
+        },
+        {
+          "line": 307,
+          "text": "  // Get jitter buffer and total delay (alg + jitter + playout) stats."
+        },
+        {
+          "line": 308,
+          "text": "  auto ns = channel_receive_->GetNetworkStatistics(get_and_clear_legacy_stats);"
+        },
+        {
+          "line": 309,
+          "text": "  stats.packets_discarded = ns.packetsDiscarded;"
+        },
+        {
+          "line": 311,
+          "text": "  stats.fec_packets_discarded = ns.fecPacketsDiscarded;"
+        },
+        {
+          "line": 312,
+          "text": "  stats.jitter_buffer_ms = ns.currentBufferSize;"
+        },
+        {
+          "line": 313,
+          "text": "  stats.jitter_buffer_preferred_ms = ns.preferredBufferSize;"
+        },
+        {
+          "line": 314,
+          "text": "  stats.total_samples_received = ns.totalSamplesReceived;"
+        },
+        {
+          "line": 315,
+          "text": "  stats.concealed_samples = ns.concealedSamples;"
+        },
+        {
+          "line": 316,
+          "text": "  stats.silent_concealed_samples = ns.silentConcealedSamples;"
+        },
+        {
+          "line": 317,
+          "text": "  stats.concealment_events = ns.concealmentEvents;"
+        },
+        {
+          "line": 318,
+          "text": "  stats.jitter_buffer_delay_seconds ="
+        },
+        {
+          "line": 319,
+          "text": "      static_cast<double>(ns.jitterBufferDelayMs) /"
+        },
+        {
+          "line": 320,
+          "text": "      static_cast<double>(kNumMillisecsPerSec);"
+        },
+        {
+          "line": 321,
+          "text": "  stats.jitter_buffer_emitted_count = ns.jitterBufferEmittedCount;"
+        },
+        {
+          "line": 325,
+          "text": "  stats.jitter_buffer_minimum_delay_seconds ="
+        },
+        {
+          "line": 326,
+          "text": "      static_cast<double>(ns.jitterBufferMinimumDelayMs) /"
+        },
+        {
+          "line": 327,
+          "text": "      static_cast<double>(kNumMillisecsPerSec);"
+        },
+        {
+          "line": 328,
+          "text": "  stats.inserted_samples_for_deceleration = ns.insertedSamplesForDeceleration;"
+        },
+        {
+          "line": 329,
+          "text": "  stats.removed_samples_for_acceleration = ns.removedSamplesForAcceleration;"
+        },
+        {
+          "line": 330,
+          "text": "  stats.total_processing_delay_seconds ="
+        },
+        {
+          "line": 331,
+          "text": "      static_cast<double>(ns.totalProcessingDelayUs) /"
+        },
+        {
+          "line": 332,
+          "text": "      static_cast<double>(kNumMicrosecsPerSec);"
+        },
+        {
+          "line": 333,
+          "text": "  stats.expand_rate = Q14ToFloat(ns.currentExpandRate);"
+        },
+        {
+          "line": 334,
+          "text": "  stats.speech_expand_rate = Q14ToFloat(ns.currentSpeechExpandRate);"
+        }
+      ]
+    },
+    {
+      "path": "video/video_receive_stream2.cc",
+      "url": "https://webrtc.googlesource.com/src/+/cec4daea7ed5da94fc38d790bd12694c86865447/video/video_receive_stream2.cc?format=TEXT",
+      "sha256": "819008ec915388c0c3f7750e345a2866223bd772e1a7c91c69a4b207607d9011",
+      "excerpts": [
+        {
+          "line": 699,
+          "text": "        int64_t video_playout_ntp_ms;"
+        },
+        {
+          "line": 700,
+          "text": "        int64_t sync_offset_ms;"
+        },
+        {
+          "line": 701,
+          "text": "        double estimated_freq_khz;"
+        },
+        {
+          "line": 702,
+          "text": "        if (rtp_stream_sync_.GetStreamSyncOffsetInMs("
+        },
+        {
+          "line": 703,
+          "text": "                frame_meta.rtp_timestamp, frame_meta.render_time_ms(),"
+        },
+        {
+          "line": 704,
+          "text": "                &video_playout_ntp_ms, &sync_offset_ms, &estimated_freq_khz)) {"
+        },
+        {
+          "line": 705,
+          "text": "          stats_proxy_.OnSyncOffsetUpdated(video_playout_ntp_ms, sync_offset_ms,"
+        },
+        {
+          "line": 706,
+          "text": "                                           estimated_freq_khz);"
+        },
+        {
+          "line": 707,
+          "text": "        }"
+        }
+      ]
+    }
+  ]
+}

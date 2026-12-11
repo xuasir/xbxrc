@@ -1,0 +1,7 @@
+Test Suite 'DesignSmoke' started at 2026-12-10 10:42:34.669.
+Test Case '-[main.DesignSmoke smoke_0]' started.
+Test Case '-[main.DesignSmoke smoke_0]' passed (0.004 seconds).
+Test Case '-[main.DesignSmoke smoke_1]' started.
+Test Case '-[main.DesignSmoke smoke_1]' passed (0.008 seconds).
+Test Suite 'DesignSmoke' passed at 2026-12-10 10:42:34.686.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.012 (0.017) seconds

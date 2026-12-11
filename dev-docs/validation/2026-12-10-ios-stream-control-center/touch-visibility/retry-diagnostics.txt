@@ -1,0 +1,7 @@
+Test Case '-[XBXRCUITests.TouchLayoutInteractionTests testControlCenterEntryStaysAvailableAndGameGesturesKeepGameplayOwnership]' started.
+/Users/guo.xu/Documents/code/games/xbxrc/iosapp/XBXRCUITests/TouchLayoutInteractionTests.swift:658: error: -[XBXRCUITests.TouchLayoutInteractionTests testControlCenterEntryStaysAvailableAndGameGesturesKeepGameplayOwnership] : XCTAssertEqual failed: ("XCTWaiterResult(rawValue: 2)") is not equal to ("XCTWaiterResult(rawValue: 1)")
+Test Case '-[XBXRCUITests.TouchLayoutInteractionTests testControlCenterEntryStaysAvailableAndGameGesturesKeepGameplayOwnership]' failed (16.363 seconds).
+	 Executed 1 test, with 1 failure (0 unexpected) in 16.363 (16.370) seconds
+	 Executed 1 test, with 1 failure (0 unexpected) in 16.363 (16.372) seconds
+	 Executed 1 test, with 1 failure (0 unexpected) in 16.363 (16.382) seconds
+** TEST FAILED **

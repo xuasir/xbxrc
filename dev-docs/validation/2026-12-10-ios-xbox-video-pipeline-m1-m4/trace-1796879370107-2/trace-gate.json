@@ -1,0 +1,356 @@
+{
+  "budget": {
+    "aggregateExports": [],
+    "pressureNotices": 0,
+    "rawFiles": [
+      {
+        "actualBytes": 1048727,
+        "file": "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl",
+        "maxFileBytes": 33554432,
+        "maxFiles": 6,
+        "profile": "dev",
+        "withinBudget": true
+      }
+    ],
+    "retention": [
+      {
+        "directory": "/Users/guo.xu/Downloads",
+        "files": 1,
+        "maxFiles": 6,
+        "withinBudget": true
+      }
+    ],
+    "violations": []
+  },
+  "coverage": {
+    "flows": {
+      "library": {
+        "checks": [
+          {
+            "alternatives": [
+              "libraryPageAppeared"
+            ],
+            "label": "library page",
+            "observed": [
+              "libraryPageAppeared"
+            ]
+          },
+          {
+            "alternatives": [
+              "cacheRestoreStarted"
+            ],
+            "label": "cache restore start",
+            "observed": [
+              "cacheRestoreStarted"
+            ]
+          },
+          {
+            "alternatives": [
+              "cacheRestoreFailed",
+              "cacheRestoreHit",
+              "cacheRestoreMiss",
+              "cacheRestoreRejected",
+              "cacheRestoreSkipped"
+            ],
+            "label": "cache restore outcome",
+            "observed": [
+              "cacheRestoreSkipped"
+            ]
+          },
+          {
+            "alternatives": [
+              "catalogActivationSkipped",
+              "catalogRefreshStarted"
+            ],
+            "label": "catalog activation decision",
+            "observed": [
+              "catalogRefreshStarted"
+            ]
+          },
+          {
+            "alternatives": [
+              "contentPresented",
+              "skeletonPresented"
+            ],
+            "label": "library presentation",
+            "observed": [
+              "contentPresented"
+            ]
+          }
+        ],
+        "required": true
+      },
+      "startup": {
+        "checks": [
+          {
+            "alternatives": [
+              "appLaunchStarted"
+            ],
+            "label": "app launch",
+            "observed": []
+          },
+          {
+            "alternatives": [
+              "authRestoreStarted"
+            ],
+            "label": "auth restore start",
+            "observed": []
+          },
+          {
+            "alternatives": [
+              "authRestoreFailed",
+              "authRestoreSucceeded"
+            ],
+            "label": "auth restore outcome",
+            "observed": []
+          }
+        ],
+        "required": true
+      }
+    },
+    "missingRequiredAnchors": [
+      {
+        "anchor": "app launch",
+        "flow": "startup"
+      },
+      {
+        "anchor": "auth restore start",
+        "flow": "startup"
+      },
+      {
+        "anchor": "auth restore outcome",
+        "flow": "startup"
+      }
+    ]
+  },
+  "failures": {
+    "budgetViolations": 0,
+    "coverageViolations": 3,
+    "invalidRows": 0,
+    "noRows": 0,
+    "pairingViolations": 4,
+    "privacyViolations": 0,
+    "schemaViolations": 0,
+    "sequenceViolations": 0
+  },
+  "gate": "FAIL",
+  "pairing": {
+    "evaluatedStarts": 20,
+    "violations": [
+      {
+        "expectedOutcomes": [
+          "imageCandidateFailed",
+          "imageCandidateSucceeded"
+        ],
+        "operationId": "D4FA2E59-AED1-46BC-88F2-E47B43A6DC98",
+        "seq": 46,
+        "sessionId": "EAD3FEF1-6FFB-4EF8-9E45-DCD84B33672F",
+        "startEvent": "imageCandidateStarted"
+      },
+      {
+        "expectedOutcomes": [
+          "imageCandidateFailed",
+          "imageCandidateSucceeded"
+        ],
+        "operationId": "89A72CCD-5D64-4418-A6D2-2C55490594F1",
+        "seq": 50,
+        "sessionId": "EAD3FEF1-6FFB-4EF8-9E45-DCD84B33672F",
+        "startEvent": "imageCandidateStarted"
+      },
+      {
+        "expectedOutcomes": [
+          "imageCandidateFailed",
+          "imageCandidateSucceeded"
+        ],
+        "operationId": "C6793D1A-4A71-4526-A52F-3BF91CDEC8D4",
+        "seq": 52,
+        "sessionId": "EAD3FEF1-6FFB-4EF8-9E45-DCD84B33672F",
+        "startEvent": "imageCandidateStarted"
+      },
+      {
+        "expectedOutcomes": [
+          "imageCandidateFailed",
+          "imageCandidateSucceeded"
+        ],
+        "operationId": "12AAE8B6-3A8D-42A5-87B4-B586E6FF65C8",
+        "seq": 54,
+        "sessionId": "EAD3FEF1-6FFB-4EF8-9E45-DCD84B33672F",
+        "startEvent": "imageCandidateStarted"
+      }
+    ]
+  },
+  "privacy": {
+    "violations": []
+  },
+  "schema": {
+    "invalidRows": [],
+    "truncatedTails": [],
+    "violations": []
+  },
+  "scope": {
+    "categories": {
+      "decision": 7,
+      "event": 121,
+      "snapshot": 373,
+      "state": 265
+    },
+    "dimensions": {
+      "core": 5,
+      "frontend": 4,
+      "input": 74,
+      "lifecycle": 22,
+      "media_supply": 91,
+      "network": 166,
+      "presentation": 328,
+      "recovery": 76
+    },
+    "domains": {
+      "auth": 21,
+      "cloud-library": 9,
+      "image": 89,
+      "ios-streaming": 636,
+      "library-ui": 4,
+      "touch-layout": 1,
+      "trace": 1,
+      "xbox-data": 5
+    },
+    "events": {
+      "accessPrepareStarted": 1,
+      "accessPrepareSucceeded": 1,
+      "answerApplied": 1,
+      "audioLifecycleStarted": 1,
+      "audioOutputObserved": 3,
+      "audioPlayoutGlitchDetected": 1,
+      "audioPlayoutRequested": 1,
+      "audioRouteChanged": 2,
+      "audioSessionActivationStarted": 1,
+      "audioSessionActivationSucceeded": 1,
+      "audioTrackReady": 1,
+      "cacheRestoreSkipped": 1,
+      "cacheRestoreStarted": 1,
+      "catalogActivationRefreshRequired": 1,
+      "catalogActivationStarted": 1,
+      "catalogRefreshCancelled": 1,
+      "catalogRefreshStarted": 1,
+      "catalogRequestBoundaryFailed": 1,
+      "catalogRequestBoundaryStarted": 1,
+      "cloudAccessBoundaryCoalesced": 1,
+      "cloudAccessBoundaryStarted": 3,
+      "cloudAccessBoundarySucceeded": 3,
+      "cloudAccessUniFFIBoundaryStarted": 2,
+      "cloudAccessUniFFIBoundarySucceeded": 2,
+      "contentPresented": 1,
+      "controlBootstrapCompleted": 1,
+      "controlBootstrapPreHandshakeCompleted": 1,
+      "controlReady": 1,
+      "controlSessionCreated": 1,
+      "credentialCheckpointCommitted": 1,
+      "credentialFlowStage": 9,
+      "dataChannelProfilesCreated": 1,
+      "dataChannelStateChanged": 82,
+      "dataSessionBound": 1,
+      "displayHealthSnapshot": 78,
+      "displayPipelineReady": 1,
+      "displayPresent": 33,
+      "displayRecoveryActionCompleted": 1,
+      "displayRecoverySelected": 1,
+      "displaySubmit": 33,
+      "fileOpened": 1,
+      "firstVideoFrame": 1,
+      "frameFeedback": 71,
+      "frameInterpolationPreparation": 5,
+      "frameInterpolationSourceChanged": 6,
+      "imageCacheHit": 8,
+      "imageCandidateStarted": 16,
+      "imageCandidateSucceeded": 12,
+      "imageCandidatesExhausted": 3,
+      "imageNetworkCoalesced": 2,
+      "imageNetworkCompleted": 6,
+      "imageNetworkStarted": 6,
+      "imageViewPhase": 31,
+      "inputBootstrapCompleted": 1,
+      "inputBootstrapPreHandshakeCompleted": 1,
+      "inputQueueSnapshot": 71,
+      "libraryActivationCompleted": 1,
+      "libraryActivationRequested": 1,
+      "libraryPageAppeared": 1,
+      "libraryStateChanged": 1,
+      "localIceCompleted": 1,
+      "localIceStarted": 1,
+      "localOfferPrepared": 1,
+      "messageHandshakeAcked": 1,
+      "messageHandshakeSent": 1,
+      "messagePostHandshakeCompleted": 1,
+      "offerStarted": 1,
+      "peerConnected": 1,
+      "peerRuntimeConfigured": 1,
+      "preferredImageUpdated": 5,
+      "presentationResetAcknowledged": 1,
+      "remoteAnswerApplyCompleted": 1,
+      "remoteAnswerApplyStarted": 1,
+      "remoteDescriptionApplyCallback": 1,
+      "remoteDescriptionApplyCompleted": 1,
+      "remoteDescriptionApplyStarted": 1,
+      "remoteDescriptionSetDispatched": 1,
+      "remoteDescriptionSetInvoking": 1,
+      "remoteDescriptionSetWillDispatch": 1,
+      "remoteIceBatchApplied": 1,
+      "remoteIceBatchReceived": 2,
+      "remoteIceCandidatesApplied": 1,
+      "remoteIceCompleted": 1,
+      "rtcHealthSnapshot": 78,
+      "rumbleParsed": 1,
+      "runtimeSupervisionSnapshot": 73,
+      "sectionQueryFailed": 1,
+      "sectionQueryStarted": 2,
+      "sectionQuerySucceeded": 1,
+      "sessionCreateStarted": 1,
+      "sessionReady": 1,
+      "signalingIceBatchStarted": 1,
+      "signalingIceBatchSucceeded": 1,
+      "signalingIceCompletionStarted": 1,
+      "signalingIceCompletionSucceeded": 1,
+      "signalingOfferStarted": 1,
+      "signalingOfferSucceeded": 1,
+      "signalingPreparationStarted": 1,
+      "signalingPreparationSucceeded": 1,
+      "startupProgressChanged": 4,
+      "steadyMediaObserved": 1,
+      "streamControlsVisibilityChanged": 1,
+      "streamLaunchStarted": 1,
+      "streamingStateChanged": 6,
+      "touchLayoutCommandApplied": 1,
+      "videoFrameAcceptedToMailbox": 33,
+      "videoSurfaceAttached": 1
+    },
+    "files": [
+      "/Users/guo.xu/Downloads/runtime-trace-ios-1796879370107-2.jsonl"
+    ],
+    "firstTsMs": 1796879370109,
+    "importance": {
+      "debug": 173,
+      "essential": 4,
+      "key": 589
+    },
+    "lastTsMs": 1796879514345,
+    "profiles": {
+      "dev": 766
+    },
+    "rows": 766,
+    "sessions": [
+      "EAD3FEF1-6FFB-4EF8-9E45-DCD84B33672F"
+    ]
+  },
+  "sequence": {
+    "sessions": {
+      "EAD3FEF1-6FFB-4EF8-9E45-DCD84B33672F": {
+        "duplicates": 0,
+        "firstSeq": 29,
+        "lastSeq": 794,
+        "regressions": 0,
+        "rows": 766
+      }
+    },
+    "violations": []
+  }
+}

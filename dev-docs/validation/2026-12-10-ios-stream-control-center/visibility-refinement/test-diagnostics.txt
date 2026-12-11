@@ -1,0 +1,73 @@
+/Users/guo.xu/Documents/code/games/xbxrc/iosapp/XBXRC/App/PCPageUITestFixtures.swift:298:47: warning: left side of nil coalescing operator '??' has non-optional type 'String', so the right side is never used
+    |                                               `- warning: left side of nil coalescing operator '??' has non-optional type 'String', so the right side is never used
+/Users/guo.xu/Documents/code/games/xbxrc/iosapp/XBXRCTests/SettingsAndPersistenceTests.swift:990:18: warning: weak variable 'releasedWriter' was never mutated; consider changing to 'let' constant [#VariableNeverMutated::WeakMutability]
+     |                  `- warning: weak variable 'releasedWriter' was never mutated; consider changing to 'let' constant [#VariableNeverMutated::WeakMutability]
+/Users/guo.xu/Documents/code/games/xbxrc/iosapp/XBXRCTests/SettingsAndPersistenceTests.swift:133:45: warning: 'preferences' mutated after capture by sendable closure
+     |                                             `- warning: 'preferences' mutated after capture by sendable closure
+/Users/guo.xu/Documents/code/games/xbxrc/iosapp/XBXRCTests/SettingsAndPersistenceTests.swift:140:22: warning: 'selected' mutated after capture by sendable closure
+     |                      `- warning: 'selected' mutated after capture by sendable closure
+/Users/guo.xu/Documents/code/games/xbxrc/iosapp/XBXRCTests/SettingsAndPersistenceTests.swift:161:20: warning: 'controller' mutated after capture by sendable closure
+     |                    `- warning: 'controller' mutated after capture by sendable closure
+/Users/guo.xu/Documents/code/games/xbxrc/iosapp/XBXRCTests/SettingsAndPersistenceTests.swift:181:18: warning: 'selected' mutated after capture by sendable closure
+     |                  `- warning: 'selected' mutated after capture by sendable closure
+/Users/guo.xu/Documents/code/games/xbxrc/iosapp/XBXRCTests/SettingsAndPersistenceTests.swift:272:18: warning: 'selected' mutated after capture by sendable closure
+     |                  `- warning: 'selected' mutated after capture by sendable closure
+/Users/guo.xu/Documents/code/games/xbxrc/iosapp/XBXRCTests/TouchLayoutCustomizationTests.swift:338:22: warning: 'init(frame:)' was deprecated in iOS 26.0: Use init(windowScene:) instead. [#DeprecatedDeclaration]
+    |                      `- warning: 'init(frame:)' was deprecated in iOS 26.0: Use init(windowScene:) instead. [#DeprecatedDeclaration]
+2026-12-10 13:19:49.595 appintentsmetadataprocessor[62138:3183374] warning: Metadata extraction skipped, no AppIntents.framework dependency found
+2026-12-10 13:19:50.822 appintentsmetadataprocessor[62142:3183391] warning: Metadata extraction skipped, no AppIntents.framework dependency found
+2026-12-10 13:19:51.052 appintentsmetadataprocessor[62148:3183414] warning: Metadata extraction skipped, no AppIntents.framework dependency found
+Test Suite 'Selected tests' started at 2026-12-10 13:20:42.264.
+Test Suite 'XBXRCTests.xctest' started at 2026-12-10 13:20:42.265.
+Test Suite 'StreamingControlsStateTests' started at 2026-12-10 13:20:42.265.
+Test Case '-[XBXRCTests.StreamingControlsStateTests testControlCenterLargeTextKeepsAllActionsAndExitReachable]' started.
+Test Case '-[XBXRCTests.StreamingControlsStateTests testControlCenterLargeTextKeepsAllActionsAndExitReachable]' passed (0.004 seconds).
+Test Case '-[XBXRCTests.StreamingControlsStateTests testControlCenterShowsCompleteHomeAndCloudActionsInThreeRows]' started.
+Test Case '-[XBXRCTests.StreamingControlsStateTests testControlCenterShowsCompleteHomeAndCloudActionsInThreeRows]' passed (0.002 seconds).
+Test Case '-[XBXRCTests.StreamingControlsStateTests testControlsStateReturnsToDockAfterEveryFunctionAndKeepsEntryAvailable]' started.
+Test Case '-[XBXRCTests.StreamingControlsStateTests testControlsStateReturnsToDockAfterEveryFunctionAndKeepsEntryAvailable]' passed (0.000 seconds).
+Test Suite 'StreamingControlsStateTests' passed at 2026-12-10 13:20:42.273.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.006 (0.008) seconds
+Test Suite 'UIDesignContractTests' started at 2026-12-10 13:20:42.276.
+Test Case '-[XBXRCTests.UIDesignContractTests testCloudCatalogFilterEngineSupportsPopularLeavingAndMouseKeyboard]' started.
+Test Case '-[XBXRCTests.UIDesignContractTests testCloudCatalogFilterEngineSupportsPopularLeavingAndMouseKeyboard]' passed (0.004 seconds).
+Test Case '-[XBXRCTests.UIDesignContractTests testCloudLanguageSupportSorterPrioritizesPreferredAndAppLocale]' started.
+Test Case '-[XBXRCTests.UIDesignContractTests testCloudLanguageSupportSorterPrioritizesPreferredAndAppLocale]' passed (0.003 seconds).
+Test Case '-[XBXRCTests.UIDesignContractTests testCloudShelfAndBrowserTitlesStayConsistent]' started.
+Test Case '-[XBXRCTests.UIDesignContractTests testCloudShelfAndBrowserTitlesStayConsistent]' passed (0.002 seconds).
+Test Case '-[XBXRCTests.UIDesignContractTests testGroupedRequestPlannerEmitsAtMostOneLoadingWhilePreservingAllFailures]' started.
+Test Case '-[XBXRCTests.UIDesignContractTests testGroupedRequestPlannerEmitsAtMostOneLoadingWhilePreservingAllFailures]' passed (0.054 seconds).
+Test Case '-[XBXRCTests.UIDesignContractTests testGroupedRequestPlannerSuppressesLoadingForSnapshotsPullRefreshAndSilentSources]' started.
+Test Case '-[XBXRCTests.UIDesignContractTests testGroupedRequestPlannerSuppressesLoadingForSnapshotsPullRefreshAndSilentSources]' passed (0.009 seconds).
+Test Case '-[XBXRCTests.UIDesignContractTests testHostSummaryExposesReadinessAndNetworkWarnings]' started.
+Test Case '-[XBXRCTests.UIDesignContractTests testHostSummaryExposesReadinessAndNetworkWarnings]' passed (0.003 seconds).
+Test Case '-[XBXRCTests.UIDesignContractTests testLibraryPresentationMetadataLocalizesForEnglishLocale]' started.
+Test Case '-[XBXRCTests.UIDesignContractTests testLibraryPresentationMetadataLocalizesForEnglishLocale]' passed (0.004 seconds).
+Test Case '-[XBXRCTests.UIDesignContractTests testLocalizableStringCatalogHasCompleteEnglishTranslationsForAllCJKKeys]' started.
+Test Case '-[XBXRCTests.UIDesignContractTests testLocalizableStringCatalogHasCompleteEnglishTranslationsForAllCJKKeys]' passed (0.156 seconds).
+Test Case '-[XBXRCTests.UIDesignContractTests testPaletteMeetsWCAGAAAcrossDarkAndLightSurfaces]' started.
+Test Case '-[XBXRCTests.UIDesignContractTests testPaletteMeetsWCAGAAAcrossDarkAndLightSurfaces]' passed (0.001 seconds).
+Test Case '-[XBXRCTests.UIDesignContractTests testSettingsRowHintSpacingAndLocalizedHintComposition]' started.
+Test Case '-[XBXRCTests.UIDesignContractTests testSettingsRowHintSpacingAndLocalizedHintComposition]' passed (0.006 seconds).
+Test Case '-[XBXRCTests.UIDesignContractTests testSettingsSearchCatalogFindsItemsAcrossGroups]' started.
+Test Case '-[XBXRCTests.UIDesignContractTests testSettingsSearchCatalogFindsItemsAcrossGroups]' passed (0.014 seconds).
+Test Case '-[XBXRCTests.UIDesignContractTests testStartupPagePreferenceResolvesCorrectPrimarySection]' started.
+Test Case '-[XBXRCTests.UIDesignContractTests testStartupPagePreferenceResolvesCorrectPrimarySection]' passed (0.001 seconds).
+Test Suite 'UIDesignContractTests' passed at 2026-12-10 13:20:42.615.
+	 Executed 12 tests, with 0 failures (0 unexpected) in 0.257 (0.339) seconds
+Test Suite 'XBXRCTests.xctest' passed at 2026-12-10 13:20:42.615.
+	 Executed 15 tests, with 0 failures (0 unexpected) in 0.264 (0.350) seconds
+Test Suite 'Selected tests' passed at 2026-12-10 13:20:42.616.
+	 Executed 15 tests, with 0 failures (0 unexpected) in 0.264 (0.351) seconds
+Test Suite 'Selected tests' started at 2026-12-10 13:20:56.427.
+Test Suite 'XBXRCUITests.xctest' started at 2026-12-10 13:20:56.430.
+Test Suite 'TouchLayoutInteractionTests' started at 2026-12-10 13:20:56.431.
+Test Case '-[XBXRCUITests.TouchLayoutInteractionTests testControlCenterEntryStaysAvailableAndGameGesturesKeepGameplayOwnership]' started.
+Test Case '-[XBXRCUITests.TouchLayoutInteractionTests testControlCenterEntryStaysAvailableAndGameGesturesKeepGameplayOwnership]' passed (45.384 seconds).
+Test Suite 'TouchLayoutInteractionTests' passed at 2026-12-10 13:21:41.820.
+	 Executed 1 test, with 0 failures (0 unexpected) in 45.384 (45.389) seconds
+Test Suite 'XBXRCUITests.xctest' passed at 2026-12-10 13:21:41.824.
+	 Executed 1 test, with 0 failures (0 unexpected) in 45.384 (45.393) seconds
+Test Suite 'Selected tests' passed at 2026-12-10 13:21:41.824.
+	 Executed 1 test, with 0 failures (0 unexpected) in 45.384 (45.397) seconds
+** TEST SUCCEEDED **

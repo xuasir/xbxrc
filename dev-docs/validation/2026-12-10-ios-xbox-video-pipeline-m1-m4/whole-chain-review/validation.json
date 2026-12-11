@@ -1,0 +1,117 @@
+{
+  "status": "review fixes complete / device-validation-pending",
+  "before": {
+    "previous41Passed": true,
+    "newFailedCases": 5,
+    "assertionFailures": 9,
+    "executedTests": 46
+  },
+  "after": {
+    "executedTests": 50,
+    "failures": 0,
+    "continuousCadenceModels": "30->60 and 60->120: 180 originals, 160/160 steady generated"
+  },
+  "productionComponentIntegration": {
+    "cases": [
+      {
+        "attemptedCount": 0,
+        "before": true,
+        "firstMismatch": {
+          "generationPermitted": true,
+          "state": "active",
+          "waitMs": 23.138000041246414
+        },
+        "secondMismatch": {
+          "generationPermitted": true,
+          "state": "active",
+          "waitMs": 36.891666650772095
+        },
+        "skipIdentityCount": 2
+      },
+      {
+        "attemptedCount": 0,
+        "before": false,
+        "firstMismatch": {
+          "generationPermitted": false,
+          "state": "phase-reanchor",
+          "waitMs": 23.453458338975906
+        },
+        "secondMismatch": {
+          "generationPermitted": false,
+          "state": "source-only",
+          "waitMs": 0
+        },
+        "skipIdentityCount": 2
+      }
+    ],
+    "metalProcessorPreparation": "real GPU resources and production shaders",
+    "pixelGeneration": "not invoked: identity mismatch",
+    "productionInterpolatorAndScheduler": true
+  },
+  "initialIOSBuild": {
+    "status": "succeeded",
+    "errors": 0,
+    "warnings": 9,
+    "seconds": 26.778
+  },
+  "finalIOSBuild": {
+    "status": "succeeded",
+    "errors": 0,
+    "warnings": 0,
+    "seconds": 10.201
+  },
+  "storageWorkHeightContract": {
+    "evidence": "static code contract review",
+    "logicalHeight": 480,
+    "storageHeight": 1080,
+    "selectedMaxHeight": 720,
+    "beforeBudgetHeight": 480,
+    "afterBudgetAndProcessorHeight": 720
+  },
+  "coveredModules": [
+    "decode feedback/RTP cadence",
+    "latest ingress and mailbox",
+    "display clock",
+    "candidate scheduling/exit/deadline",
+    "cold/warm processor identity",
+    "quality thermal/memory probe",
+    "SR preparation/cost/format epochs",
+    "GPU and actual drawable resource retirement"
+  ],
+  "scopePreserved": [
+    "Xbox wire feedback GPU completion meaning",
+    "transport/SDK audio",
+    "M5 plan phase",
+    "production Metal pixels and resource pool"
+  ],
+  "limits": [
+    "full Worker WebRTC/UIKit runtime exercised by device testing",
+    "actual glass-to-glass/input/power/thermal",
+    "fresh network/recovery/media/steady supply and display-tail trace"
+  ],
+  "automaticApproval": {
+    "initialGPUVerificationTimeout": true,
+    "retrySucceeded": true
+  },
+  "sessionBoundary": "passed",
+  "finalDiff": "passed",
+  "newDocumentLinks": "passed",
+  "cleanup": {
+    "completedAt": "2026-12-10T08:01:45.125327+00:00",
+    "removedTemporaryPaths": [
+      "/private/tmp/xbxrc-ios-video-review-_i260rpc"
+    ],
+    "pathAbsent": true,
+    "processCompletionEvidence": "host compile sessions 89298/36484/34790; iOS builds 49056/96318/9766; GPU integration 80772; returned terminal exit codes; synchronous host runs ended",
+    "removedAllocatedMiB": 1012.81,
+    "freeBytesBefore": 30515200000,
+    "freeBytesAfter": 31580160000,
+    "freeGiBAfter": 29.41,
+    "preserved": [
+      "original Downloads runtime JSONL logs",
+      "whole-chain-review final diagnostics and reproducible probes",
+      "other chats modifications and evidence",
+      "shared cached WebRTC/Rust build inputs"
+    ]
+  }
+}

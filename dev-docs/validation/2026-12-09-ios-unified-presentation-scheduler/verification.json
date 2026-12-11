@@ -1,0 +1,50 @@
+{
+  "date": "2026-12-10",
+  "engineeringValidation": "PASS",
+  "deviceValidation": "PENDING",
+  "smokeTests": {
+    "testCount": 20,
+    "failures": 0
+  },
+  "iosBuild": {
+    "exitCode": 0,
+    "durationSeconds": 37.963
+  },
+  "staticChecks": {
+    "diffCheck": {
+      "exitCode": 0,
+      "output": ""
+    },
+    "projectCheck": {
+      "exitCode": 0,
+      "output": "iosapp/XBXRC.xcodeproj/project.pbxproj: OK\n"
+    },
+    "implementationSourcesUnchangedSinceBuild": true,
+    "xcodeSchedulerAssembly": true
+  },
+  "processCompletionEvidence": "swiftc、主机探针、xcodebuild均由subprocess.run同步等待，工具会话已报告退出；前次审查聊天为notLoaded，探针已完成。ps受sandbox限制，使用已退出的工具会话确认本轮进程完成。",
+  "cleanup": [
+    {
+      "path": "/private/tmp/xbxrc-ios-unified-scheduler-review-ba50vlrn",
+      "existedBefore": true,
+      "bytesReleasedByDu": 30765056,
+      "existsAfter": false
+    },
+    {
+      "path": "/private/tmp/xbxrc-ios-unified-scheduler-4luah9ze",
+      "existedBefore": true,
+      "bytesReleasedByDu": 1007464448,
+      "existsAfter": false
+    }
+  ],
+  "bytesReleasedByDu": 1038229504,
+  "diskFreeBefore": 29204480000,
+  "diskFreeAfter": 30187520000,
+  "diskFreeDelta": 983040000,
+  "preserved": [
+    "仓库源码与最终证据",
+    "用户Downloads原始日志",
+    "本机共享Cargo/SwiftPM缓存",
+    "其他控制中心任务的并行文件和临时目录"
+  ]
+}

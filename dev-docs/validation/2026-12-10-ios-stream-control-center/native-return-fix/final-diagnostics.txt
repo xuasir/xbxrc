@@ -1,0 +1,319 @@
+Test Suite 'Selected tests' started at 2026-12-10 09:58:06.503.
+Test Suite 'XBXRCUITests.xctest' started at 2026-12-10 09:58:06.504.
+Test Suite 'TouchLayoutInteractionTests' started at 2026-12-10 09:58:06.504.
+Test Case '-[XBXRCUITests.TouchLayoutInteractionTests testStreamingLayoutEditorsDismissToControlCenter]' started.
+    t =     0.00s Start Test at 2026-12-10 09:58:06.508
+    t =     0.61s Set Up
+    t =     0.62s Setting device orientation to Portrait
+    t =     0.64s     Device orientation changed to Portrait
+    t =     0.78s     Wait for com.apple.springboard to idle
+    t =     0.92s Open com.xuasir.xbxrc.ios
+    t =     0.92s     Launch com.xuasir.xbxrc.ios
+2026-12-10 09:58:07.962 xcodebuild[72184:2735420] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-10 09:58:07.962 xcodebuild[72184:2735420] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     7.43s         Setting up automation session
+    t =    11.06s         Wait for com.xuasir.xbxrc.ios to idle
+    t =    13.57s Waiting 10.0s for "stream-controls-open" Button to exist
+    t =    14.61s     Checking `Expect predicate `existsNoRetry == 1` for object "stream-controls-open" Button`
+    t =    14.61s         Checking existence of `"stream-controls-open" Button`
+    t =    14.80s Tap "stream-controls-open" Button
+    t =    14.80s     Wait for com.xuasir.xbxrc.ios to idle
+    t =    14.80s     Find the "stream-controls-open" Button
+    t =    14.82s     Check for interrupting elements affecting "stream-controls-open" Button
+    t =    14.87s     Synthesize event
+    t =    15.34s     Wait for com.xuasir.xbxrc.ios to idle
+    t =    15.48s Tap "stream-touch-layout-adjust" Button
+    t =    15.48s     Wait for com.xuasir.xbxrc.ios to idle
+    t =    15.48s     Find the "stream-touch-layout-adjust" Button
+    t =    15.58s     Check for interrupting elements affecting "stream-touch-layout-adjust" Button
+    t =    15.64s     Synthesize event
+    t =    15.93s     Wait for com.xuasir.xbxrc.ios to idle
+    t =    16.36s Waiting 5.0s for "touch-workspace-back" Button to exist
+    t =    17.40s     Checking `Expect predicate `existsNoRetry == 1` for object "touch-workspace-back" Button`
+    t =    17.40s         Checking existence of `"touch-workspace-back" Button`
+    t =    17.47s Tap "touch-workspace-back" Button
+    t =    17.47s     Wait for com.xuasir.xbxrc.ios to idle
+    t =    17.47s     Find the "touch-workspace-back" Button
+    t =    17.52s     Check for interrupting elements affecting "touch-workspace-back" Button
+    t =    17.55s     Synthesize event
+    t =    17.84s     Wait for com.xuasir.xbxrc.ios to idle
+    t =    18.24s Waiting 5.0s for "stream-controls-close" Button to exist
+    t =    19.26s     Checking `Expect predicate `existsNoRetry == 1` for object "stream-controls-close" Button`
+    t =    19.26s         Checking existence of `"stream-controls-close" Button`
+    t =    19.35s Tap "stream-touch-layout-adjust" Button
+    t =    19.35s     Wait for com.xuasir.xbxrc.ios to idle
+    t =    19.35s     Find the "stream-touch-layout-adjust" Button
+    t =    19.42s     Check for interrupting elements affecting "stream-touch-layout-adjust" Button
+    t =    19.47s     Synthesize event
+    t =    19.77s     Wait for com.xuasir.xbxrc.ios to idle
+    t =    20.16s Waiting 5.0s for "touch-workspace-back" Button to exist
+    t =    21.20s     Checking `Expect predicate `existsNoRetry == 1` for object "touch-workspace-back" Button`
+    t =    21.20s         Checking existence of `"touch-workspace-back" Button`
+    t =    21.28s Tap "touch-workspace-settings" Button
+    t =    21.28s     Wait for com.xuasir.xbxrc.ios to idle
+    t =    21.28s     Find the "touch-workspace-settings" Button
+    t =    21.32s     Check for interrupting elements affecting "touch-workspace-settings" Button
+    t =    21.35s     Synthesize event
+    t =    21.64s     Wait for com.xuasir.xbxrc.ios to idle
+    t =    21.76s Set normalized position of "touch-size" Slider to 0.20
+    t =    21.76s     Wait for com.xuasir.xbxrc.ios to idle
+    t =    21.77s     Find the "touch-size" Slider
+    t =    21.85s     Check for interrupting elements affecting "touch-size" Slider
+    t =    21.89s     Synthesize event
+    t =    22.46s     Wait for com.xuasir.xbxrc.ios to idle
+    t =    23.58s Tap "touch-workspace-back" Button
+    t =    23.58s     Wait for com.xuasir.xbxrc.ios to idle
+    t =    23.58s     Find the "touch-workspace-back" Button
+    t =    23.66s     Check for interrupting elements affecting "touch-workspace-back" Button
+    t =    23.71s     Synthesize event
+    t =    24.01s     Wait for com.xuasir.xbxrc.ios to idle
+    t =    25.05s Waiting 3.0s for "放弃调整" Button to exist
+    t =    26.13s     Checking `Expect predicate `existsNoRetry == 1` for object "放弃调整" Button`
+    t =    26.13s         Checking existence of `"放弃调整" Button`
+    t =    26.25s Tap "放弃调整" Button
+    t =    26.25s     Wait for com.xuasir.xbxrc.ios to idle
+    t =    26.25s     Find the "放弃调整" Button
+    t =    26.33s     Check for interrupting elements affecting "放弃调整" Button
+    t =    26.40s     Synthesize event
+    t =    26.70s     Wait for com.xuasir.xbxrc.ios to idle
+    t =    27.04s Waiting 5.0s for "stream-controls-close" Button to exist
+    t =    28.07s     Checking `Expect predicate `existsNoRetry == 1` for object "stream-controls-close" Button`
+    t =    28.07s         Checking existence of `"stream-controls-close" Button`
+    t =    28.15s Tap "stream-touch-layout-adjust" Button
+    t =    28.15s     Wait for com.xuasir.xbxrc.ios to idle
+    t =    28.15s     Find the "stream-touch-layout-adjust" Button
+    t =    28.22s     Check for interrupting elements affecting "stream-touch-layout-adjust" Button
+    t =    28.28s     Synthesize event
+    t =    28.58s     Wait for com.xuasir.xbxrc.ios to idle
+    t =    29.03s Waiting 5.0s for "touch-template-save" Button to exist
+    t =    30.05s     Checking `Expect predicate `existsNoRetry == 1` for object "touch-template-save" Button`
+    t =    30.06s         Checking existence of `"touch-template-save" Button`
+    t =    30.15s Tap "touch-template-save" Button
+    t =    30.15s     Wait for com.xuasir.xbxrc.ios to idle
+    t =    30.15s     Find the "touch-template-save" Button
+    t =    30.20s     Check for interrupting elements affecting "touch-template-save" Button
+    t =    30.23s     Synthesize event
+    t =    30.51s     Wait for com.xuasir.xbxrc.ios to idle
+    t =    31.02s Waiting 5.0s for "stream-controls-open" Button to exist
+    t =    32.07s     Checking `Expect predicate `existsNoRetry == 1` for object "stream-controls-open" Button`
+    t =    32.08s         Checking existence of `"stream-controls-open" Button`
+    t =    32.13s Tap "stream-controls-open" Button
+    t =    32.13s     Wait for com.xuasir.xbxrc.ios to idle
+    t =    32.13s     Find the "stream-controls-open" Button
+    t =    32.17s     Check for interrupting elements affecting "stream-controls-open" Button
+    t =    32.19s     Synthesize event
+    t =    32.50s     Wait for com.xuasir.xbxrc.ios to idle
+    t =    32.50s Tap "stream-touch-layout-open" Button
+    t =    32.50s     Wait for com.xuasir.xbxrc.ios to idle
+    t =    32.51s     Find the "stream-touch-layout-open" Button
+    t =    32.58s     Check for interrupting elements affecting "stream-touch-layout-open" Button
+    t =    32.63s     Synthesize event
+    t =    32.93s     Wait for com.xuasir.xbxrc.ios to idle
+    t =    33.07s Waiting 5.0s for "stream-touch-layout-search" TextField to exist
+    t =    34.10s     Checking `Expect predicate `existsNoRetry == 1` for object "stream-touch-layout-search" TextField`
+    t =    34.10s         Checking existence of `"stream-touch-layout-search" TextField`
+    t =    34.19s Tap "stream-touch-layout-search" TextField
+    t =    34.19s     Wait for com.xuasir.xbxrc.ios to idle
+    t =    34.20s     Find the "stream-touch-layout-search" TextField
+    t =    34.23s     Check for interrupting elements affecting "stream-touch-layout-search" TextField
+    t =    34.26s     Synthesize event
+    t =    34.55s     Wait for com.xuasir.xbxrc.ios to idle
+    t =    37.65s Type '标准操作' into "stream-touch-layout-search" TextField
+    t =    37.65s     Wait for com.xuasir.xbxrc.ios to idle
+    t =    37.98s     Find the "stream-touch-layout-search" TextField
+    t =    38.16s     Check for interrupting elements affecting "stream-touch-layout-search" TextField
+    t =    38.21s     Synthesize event
+    t =    38.49s     Wait for com.xuasir.xbxrc.ios to idle
+    t =    38.49s Waiting 5.0s for Button (First Match) to exist
+    t =    39.52s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    39.53s         Checking existence of `Button (First Match)`
+    t =    39.60s Tap Button (First Match)
+    t =    39.60s     Wait for com.xuasir.xbxrc.ios to idle
+    t =    39.60s     Find the Button (First Match)
+    t =    39.66s     Check for interrupting elements affecting "stream-touch-layout-choice-official:fixture-2:default" Button
+    t =    39.70s     Synthesize event
+    t =    40.00s     Wait for com.xuasir.xbxrc.ios to idle
+    t =    40.02s Waiting 5.0s for "stream-controls-open" Button to exist
+    t =    41.05s     Checking `Expect predicate `existsNoRetry == 1` for object "stream-controls-open" Button`
+    t =    41.05s         Checking existence of `"stream-controls-open" Button`
+    t =    41.12s Tap "stream-controls-open" Button
+    t =    41.12s     Wait for com.xuasir.xbxrc.ios to idle
+    t =    41.12s     Find the "stream-controls-open" Button
+    t =    41.14s     Check for interrupting elements affecting "stream-controls-open" Button
+    t =    41.16s     Synthesize event
+    t =    41.45s     Wait for com.xuasir.xbxrc.ios to idle
+    t =    41.45s Tap "stream-touch-layout-adjust" Button
+    t =    41.45s     Wait for com.xuasir.xbxrc.ios to idle
+    t =    41.45s     Find the "stream-touch-layout-adjust" Button
+    t =    41.53s     Check for interrupting elements affecting "stream-touch-layout-adjust" Button
+    t =    41.58s     Synthesize event
+    t =    41.87s     Wait for com.xuasir.xbxrc.ios to idle
+    t =    41.89s Waiting 5.0s for "saved-touch-preview-save" Button to exist
+    t =    42.91s     Checking `Expect predicate `existsNoRetry == 1` for object "saved-touch-preview-save" Button`
+    t =    42.91s         Checking existence of `"saved-touch-preview-save" Button`
+    t =    43.00s Tap "touch-workspace-back" Button
+    t =    43.00s     Wait for com.xuasir.xbxrc.ios to idle
+    t =    43.01s     Find the "touch-workspace-back" Button
+    t =    43.04s     Check for interrupting elements affecting "touch-workspace-back" Button
+    t =    43.06s     Synthesize event
+    t =    43.36s     Wait for com.xuasir.xbxrc.ios to idle
+    t =    43.73s Waiting 5.0s for "stream-controls-close" Button to exist
+    t =    44.75s     Checking `Expect predicate `existsNoRetry == 1` for object "stream-controls-close" Button`
+    t =    44.75s         Checking existence of `"stream-controls-close" Button`
+    t =    45.19s Added attachment named 'streaming-layout-editor-returned'
+    t =    45.19s Tap "stream-touch-layout-adjust" Button
+    t =    45.19s     Wait for com.xuasir.xbxrc.ios to idle
+    t =    45.20s     Find the "stream-touch-layout-adjust" Button
+    t =    45.26s     Check for interrupting elements affecting "stream-touch-layout-adjust" Button
+    t =    45.32s     Synthesize event
+    t =    45.63s     Wait for com.xuasir.xbxrc.ios to idle
+    t =    45.98s Waiting 5.0s for "touch-workspace-back" Button to exist
+    t =    46.99s     Checking `Expect predicate `existsNoRetry == 1` for object "touch-workspace-back" Button`
+    t =    47.02s         Checking existence of `"touch-workspace-back" Button`
+    t =    47.12s Tap "touch-workspace-settings" Button
+    t =    47.12s     Wait for com.xuasir.xbxrc.ios to idle
+    t =    47.14s     Find the "touch-workspace-settings" Button
+    t =    47.17s     Check for interrupting elements affecting "touch-workspace-settings" Button
+    t =    47.19s     Synthesize event
+    t =    47.51s     Wait for com.xuasir.xbxrc.ios to idle
+    t =    47.52s Find the "touch-size-value" StaticText
+    t =    47.57s Set normalized position of "touch-size" Slider to 1.00
+    t =    47.57s     Wait for com.xuasir.xbxrc.ios to idle
+    t =    47.57s     Find the "touch-size" Slider
+    t =    47.61s     Check for interrupting elements affecting "touch-size" Slider
+    t =    47.65s     Synthesize event
+    t =    48.57s     Wait for com.xuasir.xbxrc.ios to idle
+    t =    49.68s Find the "touch-size-value" StaticText
+    t =    49.75s Tap "touch-workspace-back" Button
+    t =    49.75s     Wait for com.xuasir.xbxrc.ios to idle
+    t =    49.75s     Find the "touch-workspace-back" Button
+    t =    49.80s     Check for interrupting elements affecting "touch-workspace-back" Button
+    t =    49.83s     Synthesize event
+    t =    50.13s     Wait for com.xuasir.xbxrc.ios to idle
+    t =    50.14s Waiting 3.0s for "放弃调整" Button to exist
+    t =    51.17s     Checking `Expect predicate `existsNoRetry == 1` for object "放弃调整" Button`
+    t =    51.17s         Checking existence of `"放弃调整" Button`
+    t =    51.39s Added attachment named 'streaming-saved-layout-discard-confirmation'
+    t =    51.39s Tap "放弃调整" Button
+    t =    51.39s     Wait for com.xuasir.xbxrc.ios to idle
+    t =    51.39s     Find the "放弃调整" Button
+    t =    51.46s     Check for interrupting elements affecting "放弃调整" Button
+    t =    51.52s     Synthesize event
+    t =    51.81s     Wait for com.xuasir.xbxrc.ios to idle
+    t =    52.04s Waiting 5.0s for "stream-controls-close" Button to exist
+    t =    53.05s     Checking `Expect predicate `existsNoRetry == 1` for object "stream-controls-close" Button`
+    t =    53.05s         Checking existence of `"stream-controls-close" Button`
+    t =    53.11s Tap "stream-touch-layout-adjust" Button
+    t =    53.12s     Wait for com.xuasir.xbxrc.ios to idle
+    t =    53.12s     Find the "stream-touch-layout-adjust" Button
+    t =    53.18s     Check for interrupting elements affecting "stream-touch-layout-adjust" Button
+    t =    53.25s     Synthesize event
+    t =    53.55s     Wait for com.xuasir.xbxrc.ios to idle
+    t =    53.92s Waiting 5.0s for "saved-touch-preview-save" Button to exist
+    t =    54.95s     Checking `Expect predicate `existsNoRetry == 1` for object "saved-touch-preview-save" Button`
+    t =    54.95s         Checking existence of `"saved-touch-preview-save" Button`
+    t =    55.02s Tap "saved-touch-preview-save" Button
+    t =    55.02s     Wait for com.xuasir.xbxrc.ios to idle
+    t =    55.02s     Find the "saved-touch-preview-save" Button
+    t =    55.06s     Check for interrupting elements affecting "saved-touch-preview-save" Button
+    t =    55.11s     Synthesize event
+    t =    55.41s     Wait for com.xuasir.xbxrc.ios to idle
+    t =    55.84s Waiting 5.0s for "stream-controls-open" Button to exist
+    t =    56.91s     Checking `Expect predicate `existsNoRetry == 1` for object "stream-controls-open" Button`
+    t =    56.91s         Checking existence of `"stream-controls-open" Button`
+    t =    56.96s Tap "stream-controls-open" Button
+    t =    56.96s     Wait for com.xuasir.xbxrc.ios to idle
+    t =    56.97s     Find the "stream-controls-open" Button
+    t =    57.00s     Check for interrupting elements affecting "stream-controls-open" Button
+    t =    57.08s     Synthesize event
+    t =    57.41s     Wait for com.xuasir.xbxrc.ios to idle
+    t =    57.41s Tap "stream-touch-layout-open" Button
+    t =    57.41s     Wait for com.xuasir.xbxrc.ios to idle
+    t =    57.41s     Find the "stream-touch-layout-open" Button
+    t =    57.50s     Check for interrupting elements affecting "stream-touch-layout-open" Button
+    t =    57.58s     Synthesize event
+    t =    57.88s     Wait for com.xuasir.xbxrc.ios to idle
+    t =    57.88s Waiting 5.0s for "stream-touch-layout-close" Button to exist
+    t =    58.91s     Checking `Expect predicate `existsNoRetry == 1` for object "stream-touch-layout-close" Button`
+    t =    58.93s         Checking existence of `"stream-touch-layout-close" Button`
+    t =    59.02s Tap "stream-touch-layout-close" Button
+    t =    59.02s     Wait for com.xuasir.xbxrc.ios to idle
+    t =    59.02s     Find the "stream-touch-layout-close" Button
+    t =    59.06s     Check for interrupting elements affecting "stream-touch-layout-close" Button
+    t =    59.09s     Synthesize event
+    t =    59.38s     Wait for com.xuasir.xbxrc.ios to idle
+    t =    59.39s Waiting 5.0s for "stream-controls-close" Button to exist
+    t =    60.42s     Checking `Expect predicate `existsNoRetry == 1` for object "stream-controls-close" Button`
+    t =    60.42s         Checking existence of `"stream-controls-close" Button`
+    t =    60.52s Tap "stream-picture-settings" Button
+    t =    60.52s     Wait for com.xuasir.xbxrc.ios to idle
+    t =    60.52s     Find the "stream-picture-settings" Button
+    t =    60.59s     Check for interrupting elements affecting "stream-picture-settings" Button
+    t =    60.64s     Synthesize event
+    t =    60.94s     Wait for com.xuasir.xbxrc.ios to idle
+    t =    61.56s Waiting 5.0s for "stream-picture-close" Button to exist
+    t =    62.57s     Checking `Expect predicate `existsNoRetry == 1` for object "stream-picture-close" Button`
+    t =    62.59s         Checking existence of `"stream-picture-close" Button`
+    t =    62.78s Tap "stream-picture-close" Button
+    t =    62.78s     Wait for com.xuasir.xbxrc.ios to idle
+    t =    62.78s     Find the "stream-picture-close" Button
+    t =    62.87s     Check for interrupting elements affecting "stream-picture-close" Button
+    t =    62.95s     Synthesize event
+    t =    63.27s     Wait for com.xuasir.xbxrc.ios to idle
+    t =    63.31s Waiting 5.0s for "stream-controls-close" Button to exist
+    t =    64.35s     Checking `Expect predicate `existsNoRetry == 1` for object "stream-controls-close" Button`
+    t =    64.35s         Checking existence of `"stream-controls-close" Button`
+    t =    64.45s Tap "stream-paste-text" Button
+    t =    64.45s     Wait for com.xuasir.xbxrc.ios to idle
+    t =    64.46s     Find the "stream-paste-text" Button
+    t =    64.54s     Check for interrupting elements affecting "stream-paste-text" Button
+    t =    64.64s     Synthesize event
+    t =    65.00s     Wait for com.xuasir.xbxrc.ios to idle
+    t =    65.81s Waiting 5.0s for "stream-text-close" Button to exist
+    t =    66.83s     Checking `Expect predicate `existsNoRetry == 1` for object "stream-text-close" Button`
+    t =    66.85s         Checking existence of `"stream-text-close" Button`
+    t =    66.94s Tap "stream-text-close" Button
+    t =    66.94s     Wait for com.xuasir.xbxrc.ios to idle
+    t =    66.94s     Find the "stream-text-close" Button
+    t =    66.97s     Check for interrupting elements affecting "stream-text-close" Button
+    t =    66.99s     Synthesize event
+    t =    67.29s     Wait for com.xuasir.xbxrc.ios to idle
+    t =    67.30s Waiting 5.0s for "stream-controls-close" Button to exist
+    t =    68.33s     Checking `Expect predicate `existsNoRetry == 1` for object "stream-controls-close" Button`
+    t =    68.33s         Checking existence of `"stream-controls-close" Button`
+    t =    68.43s Tap "stream-diagnostics-menu" Button
+    t =    68.43s     Wait for com.xuasir.xbxrc.ios to idle
+    t =    68.43s     Find the "stream-diagnostics-menu" Button
+    t =    68.49s     Check for interrupting elements affecting "stream-diagnostics-menu" Button
+    t =    68.60s     Synthesize event
+    t =    69.09s     Wait for com.xuasir.xbxrc.ios to idle
+    t =    69.59s Waiting 5.0s for "stream-diagnostics-close" Button to exist
+    t =    70.64s     Checking `Expect predicate `existsNoRetry == 1` for object "stream-diagnostics-close" Button`
+    t =    70.69s         Checking existence of `"stream-diagnostics-close" Button`
+    t =    70.89s Tap "stream-diagnostics-close" Button
+    t =    70.89s     Wait for com.xuasir.xbxrc.ios to idle
+    t =    70.89s     Find the "stream-diagnostics-close" Button
+    t =    70.98s     Check for interrupting elements affecting "stream-diagnostics-close" Button
+    t =    71.05s     Synthesize event
+    t =    71.38s     Wait for com.xuasir.xbxrc.ios to idle
+    t =    71.38s Waiting 5.0s for "stream-controls-close" Button to exist
+    t =    72.41s     Checking `Expect predicate `existsNoRetry == 1` for object "stream-controls-close" Button`
+    t =    72.41s         Checking existence of `"stream-controls-close" Button`
+    t =    72.50s Tear Down
+Test Case '-[XBXRCUITests.TouchLayoutInteractionTests testStreamingLayoutEditorsDismissToControlCenter]' passed (72.998 seconds).
+Test Suite 'TouchLayoutInteractionTests' passed at 2026-12-10 09:59:19.507.
+	 Executed 1 test, with 0 failures (0 unexpected) in 72.998 (73.003) seconds
+Test Suite 'XBXRCUITests.xctest' passed at 2026-12-10 09:59:19.508.
+	 Executed 1 test, with 0 failures (0 unexpected) in 72.998 (73.004) seconds
+Test Suite 'Selected tests' passed at 2026-12-10 09:59:19.508.
+	 Executed 1 test, with 0 failures (0 unexpected) in 72.998 (73.006) seconds
+2026-12-10 09:59:19.954 xcodebuild[72184:2735420] [MT] IDETestOperationsObserverDebug: 115.488 elapsed -- Testing started completed.
+2026-12-10 09:59:19.954 xcodebuild[72184:2735420] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-10 09:59:19.954 xcodebuild[72184:2735420] [MT] IDETestOperationsObserverDebug: 115.488 sec, +115.488 sec -- end
+
+Test session results, code coverage, and logs:
+	/tmp/xbxrc-ios-control-center-20261210-interactions-r1/validation-final.xcresult
+
+** TEST SUCCEEDED **
+
+Testing started

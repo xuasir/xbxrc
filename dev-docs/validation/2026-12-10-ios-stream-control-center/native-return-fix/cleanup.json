@@ -1,0 +1,18 @@
+{
+  "date": "2026-12-10",
+  "removedRoot": "/private/tmp/xbxrc-ios-control-center-20261210-interactions-r1",
+  "removedFiles": 6225,
+  "removedLogicalBytes": 865953317,
+  "removedAllocatedBytesEstimate": 885657600,
+  "freeBytesBefore": 34897920000,
+  "freeBytesAfter": 35758080000,
+  "observedFreeBytesDelta": 860160000,
+  "temporaryRootAbsent": true,
+  "processes": "build/test/export/preview exited before cleanup",
+  "retained": [
+    "2 final native screenshots",
+    "final and initial validation summaries and diagnostic evidence",
+    "updated inline prototype",
+    "existing simulator and shared build caches"
+  ]
+}

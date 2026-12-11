@@ -1,0 +1,88 @@
+Test Suite 'PipelineSmokeTests' started at 2026-12-10 15:04:47.416.
+Test Case '-[main.PipelineSmokeTests testDecodeCadenceSurvivesRendererCoalescing]' started.
+Test Case '-[main.PipelineSmokeTests testDecodeCadenceSurvivesRendererCoalescing]' passed (0.003 seconds).
+Test Case '-[main.PipelineSmokeTests testInterpolationCalibratedRequestHasRealProcessingDeadline]' started.
+Test Case '-[main.PipelineSmokeTests testInterpolationCalibratedRequestHasRealProcessingDeadline]' passed (0.000 seconds).
+Test Case '-[main.PipelineSmokeTests testInterpolationMeasuredBudgetReducesLookaheadWithUsableDeadline]' started.
+Test Case '-[main.PipelineSmokeTests testInterpolationMeasuredBudgetReducesLookaheadWithUsableDeadline]' passed (0.000 seconds).
+Test Case '-[main.PipelineSmokeTests testInterpolationMidpointKeepsIdentityAndCapacityGates]' started.
+Test Case '-[main.PipelineSmokeTests testInterpolationMidpointKeepsIdentityAndCapacityGates]' passed (0.000 seconds).
+Test Case '-[main.PipelineSmokeTests testInterpolationOriginalSubmitWindowSurvivesBurstDelivery]' started.
+Test Case '-[main.PipelineSmokeTests testInterpolationOriginalSubmitWindowSurvivesBurstDelivery]' passed (0.001 seconds).
+Test Case '-[main.PipelineSmokeTests testInterpolationPairingChecksActualRequestOrder]' started.
+Test Case '-[main.PipelineSmokeTests testInterpolationPairingChecksActualRequestOrder]' passed (0.000 seconds).
+Test Case '-[main.PipelineSmokeTests testInterpolationPairingRequiresSubmittedIdentityAndOrderedTarget]' started.
+Test Case '-[main.PipelineSmokeTests testInterpolationPairingRequiresSubmittedIdentityAndOrderedTarget]' passed (0.000 seconds).
+Test Case '-[main.PipelineSmokeTests testInterpolationPresentationClockLearnsSharedDelayAndRejectsLongTail]' started.
+Test Case '-[main.PipelineSmokeTests testInterpolationPresentationClockLearnsSharedDelayAndRejectsLongTail]' passed (0.000 seconds).
+Test Case '-[main.PipelineSmokeTests testInterpolationReanchoredPairUsesCommittedOriginalMidpoint]' started.
+Test Case '-[main.PipelineSmokeTests testInterpolationReanchoredPairUsesCommittedOriginalMidpoint]' passed (0.000 seconds).
+Test Case '-[main.PipelineSmokeTests testInterpolationTelemetryProjectsClockAndResetsWithSurface]' started.
+Test Case '-[main.PipelineSmokeTests testInterpolationTelemetryProjectsClockAndResetsWithSurface]' passed (0.003 seconds).
+Test Case '-[main.PipelineSmokeTests testInterpolationTimelineUsesDisplayPhaseAndRTPFor30And60]' started.
+Test Case '-[main.PipelineSmokeTests testInterpolationTimelineUsesDisplayPhaseAndRTPFor30And60]' passed (0.000 seconds).
+Test Case '-[main.PipelineSmokeTests testInterpolationTraceCarriesPairingAndRequestedPresentation]' started.
+Test Case '-[main.PipelineSmokeTests testInterpolationTraceCarriesPairingAndRequestedPresentation]' passed (0.000 seconds).
+Test Case '-[main.PipelineSmokeTests testInterpolationTraceMeasuresOpticalFlowStagesAndSceneCut]' started.
+Test Case '-[main.PipelineSmokeTests testInterpolationTraceMeasuresOpticalFlowStagesAndSceneCut]' passed (0.000 seconds).
+Test Case '-[main.PipelineSmokeTests testInterpolationTraceSeparatesSourceHistoryCadenceAndWorkBudget]' started.
+Test Case '-[main.PipelineSmokeTests testInterpolationTraceSeparatesSourceHistoryCadenceAndWorkBudget]' passed (0.001 seconds).
+Test Case '-[main.PipelineSmokeTests testLocalizableStringCatalogHasCompleteEnglishTranslationsForAllCJKKeys]' started.
+Test Case '-[main.PipelineSmokeTests testLocalizableStringCatalogHasCompleteEnglishTranslationsForAllCJKKeys]' passed (0.008 seconds).
+Test Case '-[main.PipelineSmokeTests testPipelineBaselineFreezeFormatAndRefreshIsolation]' started.
+Test Case '-[main.PipelineSmokeTests testPipelineBaselineFreezeFormatAndRefreshIsolation]' passed (0.000 seconds).
+Test Case '-[main.PipelineSmokeTests testPipelineCandidateCostEpochAndWorkSizeRejectOldEvidence]' started.
+Test Case '-[main.PipelineSmokeTests testPipelineCandidateCostEpochAndWorkSizeRejectOldEvidence]' passed (0.000 seconds).
+Test Case '-[main.PipelineSmokeTests testPipelineClockFreshnessPreservesBaselineAndPresentationTicket]' started.
+Test Case '-[main.PipelineSmokeTests testPipelineClockFreshnessPreservesBaselineAndPresentationTicket]' passed (0.000 seconds).
+Test Case '-[main.PipelineSmokeTests testPipelineClockFreshnessUsesCallbackReceiptWithFuturePhysicalTimestamp]' started.
+Test Case '-[main.PipelineSmokeTests testPipelineClockFreshnessUsesCallbackReceiptWithFuturePhysicalTimestamp]' passed (0.000 seconds).
+Test Case '-[main.PipelineSmokeTests testPipelineConfirmedRefreshAndProfileRetireBudgetPreservingActualPresent]' started.
+Test Case '-[main.PipelineSmokeTests testPipelineConfirmedRefreshAndProfileRetireBudgetPreservingActualPresent]' passed (0.000 seconds).
+Test Case '-[main.PipelineSmokeTests testPipelineCostWindowBoundsAndExpiresSamples]' started.
+Test Case '-[main.PipelineSmokeTests testPipelineCostWindowBoundsAndExpiresSamples]' passed (0.000 seconds).
+Test Case '-[main.PipelineSmokeTests testPipelineDisplayClockUsesActualRateAndExpires]' started.
+Test Case '-[main.PipelineSmokeTests testPipelineDisplayClockUsesActualRateAndExpires]' passed (0.000 seconds).
+Test Case '-[main.PipelineSmokeTests testPipelineFormatChangeRenewsAcquiredDrawableWithoutRetry]' started.
+Test Case '-[main.PipelineSmokeTests testPipelineFormatChangeRenewsAcquiredDrawableWithoutRetry]' passed (0.000 seconds).
+Test Case '-[main.PipelineSmokeTests testPipelineGovernorUsesWindowsAndThermalMemoryLimits]' started.
+Test Case '-[main.PipelineSmokeTests testPipelineGovernorUsesWindowsAndThermalMemoryLimits]' passed (0.000 seconds).
+Test Case '-[main.PipelineSmokeTests testPipelineLatencyPolicyPersistenceAndBudget]' started.
+Test Case '-[main.PipelineSmokeTests testPipelineLatencyPolicyPersistenceAndBudget]' passed (0.000 seconds).
+Test Case '-[main.PipelineSmokeTests testPipelineProbeBurstIsBoundedAndRequiresActualRecoveryEvidence]' started.
+Test Case '-[main.PipelineSmokeTests testPipelineProbeBurstIsBoundedAndRequiresActualRecoveryEvidence]' passed (0.000 seconds).
+Test Case '-[main.PipelineSmokeTests testPipelineProbePresentationRequiresMeasuredBudgetAndDeadline]' started.
+Test Case '-[main.PipelineSmokeTests testPipelineProbePresentationRequiresMeasuredBudgetAndDeadline]' passed (0.000 seconds).
+Test Case '-[main.PipelineSmokeTests testPipelineRetiredEpochReleasesResourcesAndIsolatesCosts]' started.
+Test Case '-[main.PipelineSmokeTests testPipelineRetiredEpochReleasesResourcesAndIsolatesCosts]' passed (0.000 seconds).
+Test Case '-[main.PipelineSmokeTests testPipelineRetiredScopeAndInvalidTimeHaveSeparateCounters]' started.
+Test Case '-[main.PipelineSmokeTests testPipelineRetiredScopeAndInvalidTimeHaveSeparateCounters]' passed (0.000 seconds).
+Test Case '-[main.PipelineSmokeTests testPipelineSpatialMemoryIncludesRetiredLeases]' started.
+Test Case '-[main.PipelineSmokeTests testPipelineSpatialMemoryIncludesRetiredLeases]' passed (0.000 seconds).
+Test Case '-[main.PipelineSmokeTests testPipelineStaleCandidateKeepsMeasuredCostAndUsesExplicitProbe]' started.
+Test Case '-[main.PipelineSmokeTests testPipelineStaleCandidateKeepsMeasuredCostAndUsesExplicitProbe]' passed (0.000 seconds).
+Test Case '-[main.PipelineSmokeTests testPipelineThermalAndLatencyBudgetDisableProbeHolding]' started.
+Test Case '-[main.PipelineSmokeTests testPipelineThermalAndLatencyBudgetDisableProbeHolding]' passed (0.000 seconds).
+Test Case '-[main.PipelineSmokeTests testPipelineThroughputAndInsufficientRefreshProtectOriginal]' started.
+Test Case '-[main.PipelineSmokeTests testPipelineThroughputAndInsufficientRefreshProtectOriginal]' passed (0.000 seconds).
+Test Case '-[main.PipelineSmokeTests testPipelineWarmCostsSeparateColdSamplesAndPreserveAdmission]' started.
+Test Case '-[main.PipelineSmokeTests testPipelineWarmCostsSeparateColdSamplesAndPreserveAdmission]' passed (0.000 seconds).
+Test Case '-[main.PipelineSmokeTests testPresentationSchedulerContinuousCadenceWithMeasuredPhase]' started.
+Test Case '-[main.PipelineSmokeTests testPresentationSchedulerContinuousCadenceWithMeasuredPhase]' passed (0.005 seconds).
+Test Case '-[main.PipelineSmokeTests testPresentationSchedulerDeadlineProtectsOriginalOpportunity]' started.
+Test Case '-[main.PipelineSmokeTests testPresentationSchedulerDeadlineProtectsOriginalOpportunity]' passed (0.000 seconds).
+Test Case '-[main.PipelineSmokeTests testPresentationSchedulerPresentedBeforeCompletionAndFailure]' started.
+Test Case '-[main.PipelineSmokeTests testPresentationSchedulerPresentedBeforeCompletionAndFailure]' passed (0.000 seconds).
+Test Case '-[main.PipelineSmokeTests testPresentationSchedulerRequestOrderAndImmutableTicket]' started.
+Test Case '-[main.PipelineSmokeTests testPresentationSchedulerRequestOrderAndImmutableTicket]' passed (0.000 seconds).
+Test Case '-[main.PipelineSmokeTests testPresentationSchedulerReservesOriginalOpportunityAtCapacity]' started.
+Test Case '-[main.PipelineSmokeTests testPresentationSchedulerReservesOriginalOpportunityAtCapacity]' passed (0.000 seconds).
+Test Case '-[main.PipelineSmokeTests testPresentationSchedulerResetKeepsOldResourcesAndIsolatesClock]' started.
+Test Case '-[main.PipelineSmokeTests testPresentationSchedulerResetKeepsOldResourcesAndIsolatesClock]' passed (0.000 seconds).
+Test Case '-[main.PipelineSmokeTests testPresentationSchedulerSeparatesGpuAndDrawableCapacity]' started.
+Test Case '-[main.PipelineSmokeTests testPresentationSchedulerSeparatesGpuAndDrawableCapacity]' passed (0.000 seconds).
+Test Suite 'PipelineSmokeTests' passed at 2026-12-10 15:04:47.447.
+	 Executed 41 tests, with 0 failures (0 unexpected) in 0.027 (0.031) seconds
+CONTINUOUS_SCHEDULER mode=fps30To60 originals=180 generatedSteady=160/160
+CONTINUOUS_SCHEDULER mode=fps60To120 originals=180 generatedSteady=160/160
+PRODUCTION_PIPELINE_SMOKE_PASS tests=41

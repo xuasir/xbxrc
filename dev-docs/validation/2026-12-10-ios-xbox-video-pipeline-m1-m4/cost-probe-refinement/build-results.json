@@ -1,0 +1,91 @@
+{
+  "actionTitle" : "Build for Testing \"XBXRC\"",
+  "analyzerWarningCount" : 0,
+  "analyzerWarnings" : [
+
+  ],
+  "destination" : {
+    "architecture" : "undefined_arch",
+    "deviceId" : "dvtdevice-DVTiPhonePlaceholder-iphoneos:placeholder",
+    "deviceName" : "Any iOS Device",
+    "modelName" : "GenericiOS",
+    "osVersion" : "",
+    "platform" : "iOS"
+  },
+  "endTime" : 1796886097.303,
+  "errorCount" : 0,
+  "errors" : [
+
+  ],
+  "startTime" : 1796886071.719,
+  "status" : "succeeded",
+  "warningCount" : 11,
+  "warnings" : [
+    {
+      "className" : "DVTTextDocumentLocation",
+      "issueType" : "Swift Compiler Warning",
+      "message" : "Left side of nil coalescing operator '??' has non-optional type 'String', so the right side is never used",
+      "sourceURL" : "file:///Users/guo.xu/Documents/code/games/xbxrc/iosapp/XBXRC/App/PCPageUITestFixtures.swift#EndingColumnNumber=46&EndingLineNumber=297&StartingColumnNumber=46&StartingLineNumber=297&Timestamp=818578871.739424"
+    },
+    {
+      "className" : "DVTTextDocumentLocation",
+      "issueType" : "SendableClosureCaptures",
+      "message" : "Capture of 'effect' with non-Sendable type '(texture: (any MTLTexture)?, retained: [AnyObject])' in a '@Sendable' closure",
+      "sourceURL" : "file:///Users/guo.xu/Documents/code/games/xbxrc/iosapp/XBXRC/Platform/Streaming/StreamingRenderWorker.swift#EndingColumnNumber=64&EndingLineNumber=1108&StartingColumnNumber=64&StartingLineNumber=1108&Timestamp=818578871.739424"
+    },
+    {
+      "className" : "DVTTextDocumentLocation",
+      "issueType" : "SendableClosureCaptures",
+      "message" : "Capture of 'effect' with non-Sendable type '(texture: (any MTLTexture)?, retained: [AnyObject])' in a '@Sendable' closure",
+      "sourceURL" : "file:///Users/guo.xu/Documents/code/games/xbxrc/iosapp/XBXRC/Platform/Streaming/StreamingRenderWorker.swift#EndingColumnNumber=83&EndingLineNumber=1128&StartingColumnNumber=83&StartingLineNumber=1128&Timestamp=818578871.739424"
+    },
+    {
+      "className" : "DVTTextDocumentLocation",
+      "issueType" : "NoUsage",
+      "message" : "Capture 'self' was never used",
+      "sourceURL" : "file:///Users/guo.xu/Documents/code/games/xbxrc/iosapp/XBXRC/Platform/Streaming/StreamingFrameInterpolator.swift#EndingColumnNumber=45&EndingLineNumber=608&StartingColumnNumber=45&StartingLineNumber=608&Timestamp=818578871.739424"
+    },
+    {
+      "className" : "DVTTextDocumentLocation",
+      "issueType" : "WeakMutability",
+      "message" : "Weak variable 'releasedWriter' was never mutated; consider changing to 'let' constant",
+      "sourceURL" : "file:///Users/guo.xu/Documents/code/games/xbxrc/iosapp/XBXRCTests/SettingsAndPersistenceTests.swift#EndingColumnNumber=17&EndingLineNumber=989&StartingColumnNumber=17&StartingLineNumber=989&Timestamp=818578871.739424"
+    },
+    {
+      "className" : "DVTTextDocumentLocation",
+      "issueType" : "Swift Compiler Warning",
+      "message" : "'preferences' mutated after capture by sendable closure",
+      "sourceURL" : "file:///Users/guo.xu/Documents/code/games/xbxrc/iosapp/XBXRCTests/SettingsAndPersistenceTests.swift#EndingColumnNumber=44&EndingLineNumber=132&StartingColumnNumber=44&StartingLineNumber=132&Timestamp=818578871.739424"
+    },
+    {
+      "className" : "DVTTextDocumentLocation",
+      "issueType" : "Swift Compiler Warning",
+      "message" : "'selected' mutated after capture by sendable closure",
+      "sourceURL" : "file:///Users/guo.xu/Documents/code/games/xbxrc/iosapp/XBXRCTests/SettingsAndPersistenceTests.swift#EndingColumnNumber=21&EndingLineNumber=139&StartingColumnNumber=21&StartingLineNumber=139&Timestamp=818578871.739424"
+    },
+    {
+      "className" : "DVTTextDocumentLocation",
+      "issueType" : "Swift Compiler Warning",
+      "message" : "'controller' mutated after capture by sendable closure",
+      "sourceURL" : "file:///Users/guo.xu/Documents/code/games/xbxrc/iosapp/XBXRCTests/SettingsAndPersistenceTests.swift#EndingColumnNumber=19&EndingLineNumber=160&StartingColumnNumber=19&StartingLineNumber=160&Timestamp=818578871.739424"
+    },
+    {
+      "className" : "DVTTextDocumentLocation",
+      "issueType" : "Swift Compiler Warning",
+      "message" : "'selected' mutated after capture by sendable closure",
+      "sourceURL" : "file:///Users/guo.xu/Documents/code/games/xbxrc/iosapp/XBXRCTests/SettingsAndPersistenceTests.swift#EndingColumnNumber=17&EndingLineNumber=180&StartingColumnNumber=17&StartingLineNumber=180&Timestamp=818578871.739424"
+    },
+    {
+      "className" : "DVTTextDocumentLocation",
+      "issueType" : "Swift Compiler Warning",
+      "message" : "'selected' mutated after capture by sendable closure",
+      "sourceURL" : "file:///Users/guo.xu/Documents/code/games/xbxrc/iosapp/XBXRCTests/SettingsAndPersistenceTests.swift#EndingColumnNumber=17&EndingLineNumber=271&StartingColumnNumber=17&StartingLineNumber=271&Timestamp=818578871.739424"
+    },
+    {
+      "className" : "DVTTextDocumentLocation",
+      "issueType" : "DeprecatedDeclaration",
+      "message" : "'init(frame:)' was deprecated in iOS 26.0: Use init(windowScene:) instead.",
+      "sourceURL" : "file:///Users/guo.xu/Documents/code/games/xbxrc/iosapp/XBXRCTests/TouchLayoutCustomizationTests.swift#EndingColumnNumber=21&EndingLineNumber=337&StartingColumnNumber=21&StartingLineNumber=337&Timestamp=818578871.739424"
+    }
+  ]
+}

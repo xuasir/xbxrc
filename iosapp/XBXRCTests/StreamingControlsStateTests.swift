@@ -6,120 +6,46 @@ import XCTest
 @testable import XBXRC
 
 final class StreamingControlsStateTests: XCTestCase {
-    func testTwoFingerInwardGestureRecognizesSymmetricMovement() {
-        XCTAssertTrue(
-            StreamingInwardGesturePolicy.recognizes(
-                sample(
-                    leftStart: CGPoint(x: 30, y: 120),
-                    rightStart: CGPoint(x: 970, y: 118),
-                    leftEnd: CGPoint(x: 130, y: 128),
-                    rightEnd: CGPoint(x: 870, y: 124)
-                )
-            )
-        )
+    func testControlCenterShowsCompleteHomeAndCloudActionsInThreeRows() {
+        let home = StreamingControlCenterLayout(
+            capabilities: .init(canMuteAudio: true, canSendText: true, canPowerOff: true))
+        XCTAssertEqual(home.operationRows.map(\.count), [6, 5])
+        XCTAssertEqual(home.sessionActions, [.exit, .powerOff, .resume])
+        XCTAssertEqual(home.operationRows.flatMap { $0 } + home.sessionActions, StreamingControlCenterAction.allCases)
+        let cloud = StreamingControlCenterLayout(
+            capabilities: .init(canMuteAudio: true, canSendText: false, canPowerOff: false))
+        XCTAssertEqual(cloud.operationRows.map(\.count), [6, 4])
+        XCTAssertEqual(cloud.sessionActions, [.exit, .resume])
+        XCTAssertFalse(cloud.operationRows.flatMap { $0 }.contains(.text))
     }
 
-    func testTwoFingerInwardGestureRejectsSameDirectionMovement() {
-        XCTAssertFalse(
-            StreamingInwardGesturePolicy.recognizes(
-                sample(
-                    leftStart: CGPoint(x: 30, y: 120),
-                    rightStart: CGPoint(x: 970, y: 118),
-                    leftEnd: CGPoint(x: 130, y: 128),
-                    rightEnd: CGPoint(x: 1_000, y: 124)
-                )
-            )
-        )
+    func testControlCenterLargeTextKeepsAllActionsAndExitReachable() {
+        let capabilities = StreamingControlCapabilities(
+            canMuteAudio: false, canSendText: true, canPowerOff: true)
+        for columns in [0, 1, 2, 3, 6] {
+            let layout = StreamingControlCenterLayout(
+                capabilities: capabilities, maximumColumns: columns)
+            XCTAssertTrue(layout.operationRows.allSatisfy { $0.count <= max(1, columns) })
+            XCTAssertEqual(layout.sessionActions, [.exit, .powerOff, .resume])
+            XCTAssertEqual(layout.operationRows.flatMap { $0 } + layout.sessionActions, StreamingControlCenterAction.allCases)
+        }
     }
 
-    func testTwoFingerInwardGestureRejectsVerticalDriftAndLateStart() {
-        XCTAssertFalse(
-            StreamingInwardGesturePolicy.recognizes(
-                sample(
-                    leftStart: CGPoint(x: 30, y: 120),
-                    rightStart: CGPoint(x: 970, y: 118),
-                    leftEnd: CGPoint(x: 130, y: 180),
-                    rightEnd: CGPoint(x: 870, y: 124)
-                )
-            )
-        )
-        XCTAssertFalse(
-            StreamingInwardGesturePolicy.recognizes(
-                sample(
-                    leftStart: CGPoint(x: 30, y: 120),
-                    rightStart: CGPoint(x: 970, y: 118),
-                    leftEnd: CGPoint(x: 130, y: 128),
-                    rightEnd: CGPoint(x: 870, y: 124),
-                    startDeltaMilliseconds: 121
-                )
-            )
-        )
-    }
-
-    func testTwoFingerInwardGestureRejectsInvalidStartRegionsAndDuration() {
-        XCTAssertFalse(
-            StreamingInwardGesturePolicy.recognizes(
-                sample(
-                    leftStart: CGPoint(x: 260, y: 120),
-                    rightStart: CGPoint(x: 970, y: 118),
-                    leftEnd: CGPoint(x: 360, y: 128),
-                    rightEnd: CGPoint(x: 870, y: 124)
-                )
-            )
-        )
-        XCTAssertFalse(
-            StreamingInwardGesturePolicy.recognizes(
-                sample(
-                    leftStart: CGPoint(x: 30, y: 120),
-                    rightStart: CGPoint(x: 970, y: 118),
-                    leftEnd: CGPoint(x: 130, y: 128),
-                    rightEnd: CGPoint(x: 870, y: 124),
-                    durationMilliseconds: 451
-                )
-            )
-        )
-    }
-
-    func testTwoFingerInwardGestureUsesAdaptiveMinimumTravel() {
-        XCTAssertFalse(
-            StreamingInwardGesturePolicy.recognizes(
-                sample(
-                    leftStart: CGPoint(x: 30, y: 120),
-                    rightStart: CGPoint(x: 970, y: 118),
-                    leftEnd: CGPoint(x: 101, y: 128),
-                    rightEnd: CGPoint(x: 899, y: 124)
-                )
-            )
-        )
-        XCTAssertTrue(
-            StreamingInwardGesturePolicy.recognizes(
-                sample(
-                    leftStart: CGPoint(x: 30, y: 120),
-                    rightStart: CGPoint(x: 970, y: 118),
-                    leftEnd: CGPoint(x: 120, y: 128),
-                    rightEnd: CGPoint(x: 880, y: 124)
-                )
-            )
-        )
-    }
-
-    func testControlsStateReturnsToDockAfterSheet() {
+    func testControlsStateReturnsToDockAfterEveryFunctionAndKeepsEntryAvailable() {
         var state = StreamingControlsState()
         XCTAssertTrue(state.quickControlsVisible)
-        state.hideAutomatically()
-        XCTAssertEqual(state.surface, .hidden)
-        XCTAssertFalse(state.quickControlsVisible)
-        state.revealQuickControls()
-        XCTAssertTrue(state.quickControlsVisible)
         state.reveal()
-        XCTAssertEqual(state.surface, .dock)
+        XCTAssertTrue(state.dockVisible)
         XCTAssertFalse(state.quickControlsVisible)
-        state.present(.debugSheet)
-        XCTAssertTrue(state.suspendsAutoHide)
-        state.revealQuickControls()
-        XCTAssertEqual(state.surface, .debugSheet)
-        state.dismissPresentedSurface()
-        XCTAssertEqual(state.surface, .dock)
+        for surface in [
+            StreamingControlsSurface.pictureSheet, .colorAdjustment, .debugSheet, .textSheet,
+            .touchLayoutPicker, .touchLayoutEditor, .sharing, .confirmingExit, .confirmingPowerOff,
+        ] {
+            state.present(surface)
+            XCTAssertFalse(state.quickControlsVisible)
+            state.dismissPresentedSurface()
+            XCTAssertTrue(state.dockVisible)
+        }
         state.hide()
         XCTAssertEqual(state.surface, .hidden)
         XCTAssertTrue(state.quickControlsVisible)
@@ -147,6 +73,75 @@ final class StreamingControlsStateTests: XCTestCase {
         XCTAssertEqual(next.presentedFps, 30)
         XCTAssertEqual(next.totalBitrateBps, 8_800_000)
         XCTAssertEqual(try XCTUnwrap(next.packetLossPercent), 100.0 / 1001, accuracy: 0.001)
+    }
+
+    private func measuredOverlaySample() throws -> (StreamingPeerStats, StreamingDisplayHealthSnapshot) {
+        let first = StreamingPlayoutWindow.Boundary(
+            atMs: 1_000, session: nil, renderEpoch: 1,
+            surface: 1, playoutEpoch: 1, originals: 10, generated: 5, observable: true)
+        let end = StreamingPlayoutWindow.Boundary(
+            atMs: 2_000, session: nil, renderEpoch: 1,
+            surface: 1, playoutEpoch: 1, originals: 40, generated: 33, observable: true)
+        let window = try XCTUnwrap(
+            StreamingPlayoutWindow(
+                start: first, end: end, lookaheadMs: 100.0 / 3,
+                ages: [50, 58, 65]))
+        let sample = metricDiagnostics(
+            at: 2_000, received: 160, decoded: 140, submitted: 120, presented: 100)
+        var display = try XCTUnwrap(sample.displayHealth)
+        display.renderEpoch = 1
+        display.surfaceRevision = 1
+        display.surfaceReady = true
+        display.videoPipeline.playoutEpoch = 1
+        display.presentationTimestampSource = "drawablePresented"
+        display.playoutWindow = window
+        var stats = StreamingPeerStats(
+            inboundVideoBytes: 100, inboundAudioBytes: 0, framesDecoded: 30, framesDropped: 0,
+            packetsLost: 0, roundTripTimeSeconds: 0.004, receiveBitrateBps: 8_000_000)
+        stats.observedAtMilliseconds = 2_000
+        stats.localVideoLatency = .init(
+            startMs: 1_000, endMs: 2_000, renderEpoch: 1, surfaceRevision: 1,
+            jitterBufferMeanMs: 8, decodeToPresentMeanMs: 52, originalSampleCount: 30)
+        return (stats, display)
+    }
+
+    func testOverlayShowsRTTAndLocalLatencyWithFrameGenerationOnAndOff() throws {
+        let (stats, sample) = try measuredOverlaySample()
+        var display = sample
+        var picture = MobilePicturePreferences()
+        picture.frameInterpolation = true
+        func model(_ at: Double) -> StreamingDiagnosticsModel {
+            .init(
+                diagnostics: .init(
+                    peerStats: stats, displayHealth: display, peer: nil, audioLifecycleState: nil,
+                    audioRoute: nil, audioTrackReady: false, updatedAtMilliseconds: at,
+                    metrics: .init(sampledAtMilliseconds: 2_000, presentedFps: 30)),
+                state: .playing, picture: picture, nowMilliseconds: at)
+        }
+        XCTAssertTrue(model(2_000).showsFrameGeneration)
+        XCTAssertEqual(model(2_000).presentFps, "30")
+        XCTAssertEqual(model(2_000).outputFps, "58")
+        XCTAssertEqual(model(2_000).localLatency, "≈60 ms")
+        XCTAssertEqual(model(2_000).rtt, "4.0 ms")
+        XCTAssertEqual(
+            model(2_000).rows(.display).first { $0.id == "frameLatencySamples" }?.value, "3")
+        let window = try XCTUnwrap(display.playoutWindow)
+        XCTAssertEqual(display.tracePayload()["playoutWindow"], .object(window.tracePayload()))
+        XCTAssertEqual(model(5_001).localLatency, "--")
+        picture.frameInterpolation = false
+        XCTAssertFalse(model(2_000).showsFrameGeneration)
+        display.videoPipeline.playoutEpoch += 1
+        XCTAssertEqual(model(2_000).localLatency, "≈60 ms")
+        XCTAssertFalse(model(2_000).rows(.display).contains { $0.id == "outputFPS" })
+        XCTAssertEqual(
+            model(2_000).rows(.display).first { $0.id == "decodeToPresent" }?.value, "52.0 ms")
+        display.surfaceRevision += 1
+        XCTAssertEqual(model(2_000).localLatency, "--")
+        display.surfaceRevision = 1
+        display.presentationTimestampSource = "gpuProxy"
+        XCTAssertEqual(model(2_000).outputFps, "--")
+        XCTAssertEqual(model(2_000).localLatency, "--")
+        XCTAssertEqual(model(2_000).rtt, "4.0 ms")
     }
 
     func testMetricsFirstDuplicateStaleAndCounterResetKeepMissingValues() {
@@ -287,17 +282,13 @@ final class StreamingControlsStateTests: XCTestCase {
         }
     }
 
-    func testDiagnosticsPlacementPreservesVisibleGameAreaAcrossOrientations() {
-        for available in [
-            CGSize(width: 390, height: 740), CGSize(width: 844, height: 350),
-            CGSize(width: 1194, height: 800),
-        ] {
-            let panel = StreamingDiagnosticsPlacement.size(in: available)
-            XCTAssertLessThan(panel.width * panel.height, available.width * available.height * 2 / 3)
-            XCTAssertLessThanOrEqual(panel.height, available.height * 2 / 3)
-            XCTAssertLessThan(panel.width, available.width)
-            XCTAssertLessThan(panel.height, available.height)
-        }
+    @MainActor
+    func testOverlayPagesLimitReadingWidthAndFitPortraitLandscapeAndKeyboard() {
+        let size = StreamingOverlayPage<EmptyView>.size(in:)
+        XCTAssertEqual(size(CGSize(width: 390, height: 740)), CGSize(width: 358, height: 540))
+        XCTAssertEqual(size(CGSize(width: 844, height: 350)), CGSize(width: 440, height: 334))
+        XCTAssertEqual(size(CGSize(width: 1194, height: 800)), CGSize(width: 440, height: 540))
+        XCTAssertEqual(size(CGSize(width: 320, height: 180)), CGSize(width: 288, height: 164))
     }
 
     @MainActor
@@ -321,28 +312,32 @@ final class StreamingControlsStateTests: XCTestCase {
 
     @MainActor
     func testStreamingPanelsRenderPhoneTabletAndEnglishLayouts() async throws {
-        var sampler = StreamingMetricsSampler()
-        _ = sampler.observe(
-            metricDiagnostics(at: 1_000, received: 100, decoded: 90, submitted: 80, presented: 70))
-        var diagnostics = metricDiagnostics(
-            at: 2_000, received: 160, decoded: 140, submitted: 120, presented: 100)
-        diagnostics.metrics = sampler.observe(diagnostics)
+        let (stats, display) = try measuredOverlaySample()
+        let diagnostics = StreamingSessionDiagnostics(
+            peerStats: stats, displayHealth: display, peer: nil, audioLifecycleState: "active",
+            audioRoute: nil, audioTrackReady: true, updatedAtMilliseconds: 2_000,
+            metrics: .init(sampledAtMilliseconds: 2_000, receivedFps: 60, decodedFps: 50,
+                submittedFps: 40, presentedFps: 30, totalBitrateBps: 8_800_000, packetLossPercent: 0))
         let model = StreamingDiagnosticsModel(
             diagnostics: diagnostics, state: .playing, picture: .init(), nowMilliseconds: 2_000)
         let defaults = try XCTUnwrap(UserDefaults(suiteName: "XBXRC.StreamingPanels.Tests"))
         defer { defaults.removePersistentDomain(forName: "XBXRC.StreamingPanels.Tests") }
         let settings = AppSettingsStore(defaults: defaults)
-        for (name, size, locale) in [
-            ("phone", CGSize(width: 390, height: 844), "zh-Hans"),
-            ("phone-landscape", CGSize(width: 844, height: 390), "zh-Hans"),
-            ("ipad", CGSize(width: 1194, height: 834), "en"),
+        for (name, size, locale, generation) in [
+            ("phone", CGSize(width: 390, height: 844), "zh-Hans", true),
+            ("phone-landscape", CGSize(width: 844, height: 390), "zh-Hans", false),
+            ("ipad", CGSize(width: 1194, height: 834), "en", true),
         ] {
             let session = StreamInputSession(controller: { nil })
+            var picture = model.picture
+            picture.frameInterpolation = generation
+            let overlay = StreamingDiagnosticsModel(
+                diagnostics: diagnostics, state: .playing, picture: picture, nowMilliseconds: 2_000)
             try await renderPanel(
                 ZStack(alignment: .top) {
                     Color.black.ignoresSafeArea()
                     TouchGamepadOverlay(input: session)
-                    StreamingRuntimeMetricsBar(model: model).padding(.horizontal, 64).padding(
+                    StreamingRuntimeMetricsBar(model: overlay).padding(.horizontal, 64).padding(
                         .top, 8)
                 }.environmentObject(settings).environmentObject(SavedTouchLayoutsStore())
                     .environment(\.locale, Locale(identifier: locale)),
@@ -416,25 +411,6 @@ final class StreamingControlsStateTests: XCTestCase {
             peerStats: stats, displayHealth: display, peer: nil, audioLifecycleState: "active",
             audioRoute: "private-device-route", audioTrackReady: true, updatedAtMilliseconds: at,
             connectedElapsedMilliseconds: 900, mediaReadyElapsedMilliseconds: 1_200)
-    }
-
-    private func sample(
-        leftStart: CGPoint,
-        rightStart: CGPoint,
-        leftEnd: CGPoint,
-        rightEnd: CGPoint,
-        startDeltaMilliseconds: Double = 20,
-        durationMilliseconds: Double = 260
-    ) -> StreamingInwardGestureSample {
-        StreamingInwardGestureSample(
-            leftStart: leftStart,
-            rightStart: rightStart,
-            leftEnd: leftEnd,
-            rightEnd: rightEnd,
-            startDeltaMilliseconds: startDeltaMilliseconds,
-            durationMilliseconds: durationMilliseconds,
-            viewWidth: 1_000
-        )
     }
 
     private func diagnostics(

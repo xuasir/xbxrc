@@ -1,0 +1,67 @@
+Test Case '-[XBXRCTests.StreamingControlsStateTests testConnectionSummaryKeepsRawMetricsOutOfUserState]' started.
+Test Case '-[XBXRCTests.StreamingControlsStateTests testConnectionSummaryKeepsRawMetricsOutOfUserState]' passed (0.003 seconds).
+Test Case '-[XBXRCTests.StreamingControlsStateTests testControlCenterLargeTextKeepsAllActionsAndExitReachable]' started.
+Test Case '-[XBXRCTests.StreamingControlsStateTests testControlCenterLargeTextKeepsAllActionsAndExitReachable]' passed (0.001 seconds).
+Test Case '-[XBXRCTests.StreamingControlsStateTests testControlCenterShowsCompleteHomeAndCloudActionsInThreeRows]' started.
+Test Case '-[XBXRCTests.StreamingControlsStateTests testControlCenterShowsCompleteHomeAndCloudActionsInThreeRows]' passed (0.002 seconds).
+Test Case '-[XBXRCTests.StreamingControlsStateTests testControlsStateReturnsToDockAfterEveryFunctionAndKeepsEntryAvailable]' started.
+Test Case '-[XBXRCTests.StreamingControlsStateTests testControlsStateReturnsToDockAfterEveryFunctionAndKeepsEntryAvailable]' passed (0.001 seconds).
+Test Case '-[XBXRCTests.StreamingControlsStateTests testDiagnosticClipboardUsesFourGroupsAndExcludesRoutes]' started.
+Test Case '-[XBXRCTests.StreamingControlsStateTests testDiagnosticClipboardUsesFourGroupsAndExcludesRoutes]' passed (0.006 seconds).
+Test Case '-[XBXRCTests.StreamingControlsStateTests testDiagnosticsPlacementPreservesVisibleGameAreaAcrossOrientations]' started.
+Test Case '-[XBXRCTests.StreamingControlsStateTests testDiagnosticsPlacementPreservesVisibleGameAreaAcrossOrientations]' passed (0.001 seconds).
+Test Case '-[XBXRCTests.StreamingControlsStateTests testMetricsFirstDuplicateStaleAndCounterResetKeepMissingValues]' started.
+Test Case '-[XBXRCTests.StreamingControlsStateTests testMetricsFirstDuplicateStaleAndCounterResetKeepMissingValues]' passed (0.001 seconds).
+Test Case '-[XBXRCTests.StreamingControlsStateTests testMetricsUseDistinctReceiveDecodeSubmitAndPresentCounters]' started.
+Test Case '-[XBXRCTests.StreamingControlsStateTests testMetricsUseDistinctReceiveDecodeSubmitAndPresentCounters]' passed (0.001 seconds).
+Test Case '-[XBXRCTests.StreamingControlsStateTests testMetricZeroProgressShowsZeroAndPartialStatsPreserveUnknown]' started.
+Test Case '-[XBXRCTests.StreamingControlsStateTests testMetricZeroProgressShowsZeroAndPartialStatsPreserveUnknown]' passed (0.000 seconds).
+Test Case '-[XBXRCTests.StreamingControlsStateTests testPortraitStreamingViewportPlacesAllGamepadControlsInLowerHalf]' started.
+Test Case '-[XBXRCTests.StreamingControlsStateTests testPortraitStreamingViewportPlacesAllGamepadControlsInLowerHalf]' passed (0.009 seconds).
+Test Case '-[XBXRCTests.StreamingControlsStateTests testStandardTouchLayoutSharesCatalogAndReleasesMultiPointerState]' started.
+Test Case '-[XBXRCTests.StreamingControlsStateTests testStandardTouchLayoutSharesCatalogAndReleasesMultiPointerState]' passed (0.018 seconds).
+Test Case '-[XBXRCTests.StreamingControlsStateTests testStreamingPanelsRenderPhoneTabletAndEnglishLayouts]' started.
+Test Case '-[XBXRCTests.StreamingControlsStateTests testStreamingPanelsRenderPhoneTabletAndEnglishLayouts]' passed (4.854 seconds).
+Test Case '-[XBXRCTests.StreamingControlsStateTests testStreamingTouchSurfacePassesEmptySpaceAndKeepsControlHitAreas]' started.
+Test Case '-[XBXRCTests.StreamingControlsStateTests testStreamingTouchSurfacePassesEmptySpaceAndKeepsControlHitAreas]' passed (0.018 seconds).
+Test Case '-[XBXRCTests.StreamingControlsStateTests testXboxGuideDrawsStandardAssetAndKeepsSymbolCached]' started.
+Test Case '-[XBXRCTests.StreamingControlsStateTests testXboxGuideDrawsStandardAssetAndKeepsSymbolCached]' passed (0.032 seconds).
+	 Executed 14 tests, with 0 failures (0 unexpected) in 4.948 (4.982) seconds
+Test Case '-[XBXRCTests.UIDesignContractTests testCloudCatalogFilterEngineSupportsPopularLeavingAndMouseKeyboard]' started.
+Test Case '-[XBXRCTests.UIDesignContractTests testCloudCatalogFilterEngineSupportsPopularLeavingAndMouseKeyboard]' passed (0.028 seconds).
+Test Case '-[XBXRCTests.UIDesignContractTests testCloudLanguageSupportSorterPrioritizesPreferredAndAppLocale]' started.
+Test Case '-[XBXRCTests.UIDesignContractTests testCloudLanguageSupportSorterPrioritizesPreferredAndAppLocale]' passed (0.003 seconds).
+Test Case '-[XBXRCTests.UIDesignContractTests testCloudShelfAndBrowserTitlesStayConsistent]' started.
+Test Case '-[XBXRCTests.UIDesignContractTests testCloudShelfAndBrowserTitlesStayConsistent]' passed (0.001 seconds).
+Test Case '-[XBXRCTests.UIDesignContractTests testGroupedRequestPlannerEmitsAtMostOneLoadingWhilePreservingAllFailures]' started.
+Test Case '-[XBXRCTests.UIDesignContractTests testGroupedRequestPlannerEmitsAtMostOneLoadingWhilePreservingAllFailures]' passed (0.003 seconds).
+Test Case '-[XBXRCTests.UIDesignContractTests testGroupedRequestPlannerSuppressesLoadingForSnapshotsPullRefreshAndSilentSources]' started.
+Test Case '-[XBXRCTests.UIDesignContractTests testGroupedRequestPlannerSuppressesLoadingForSnapshotsPullRefreshAndSilentSources]' passed (0.001 seconds).
+Test Case '-[XBXRCTests.UIDesignContractTests testHostSummaryExposesReadinessAndNetworkWarnings]' started.
+Test Case '-[XBXRCTests.UIDesignContractTests testHostSummaryExposesReadinessAndNetworkWarnings]' passed (0.001 seconds).
+Test Case '-[XBXRCTests.UIDesignContractTests testLibraryPresentationMetadataLocalizesForEnglishLocale]' started.
+Test Case '-[XBXRCTests.UIDesignContractTests testLibraryPresentationMetadataLocalizesForEnglishLocale]' passed (0.001 seconds).
+Test Case '-[XBXRCTests.UIDesignContractTests testLocalizableStringCatalogHasCompleteEnglishTranslationsForAllCJKKeys]' started.
+Test Case '-[XBXRCTests.UIDesignContractTests testLocalizableStringCatalogHasCompleteEnglishTranslationsForAllCJKKeys]' passed (0.231 seconds).
+Test Case '-[XBXRCTests.UIDesignContractTests testPaletteMeetsWCAGAAAcrossDarkAndLightSurfaces]' started.
+Test Case '-[XBXRCTests.UIDesignContractTests testPaletteMeetsWCAGAAAcrossDarkAndLightSurfaces]' passed (0.001 seconds).
+Test Case '-[XBXRCTests.UIDesignContractTests testSettingsRowHintSpacingAndLocalizedHintComposition]' started.
+Test Case '-[XBXRCTests.UIDesignContractTests testSettingsRowHintSpacingAndLocalizedHintComposition]' passed (0.005 seconds).
+Test Case '-[XBXRCTests.UIDesignContractTests testSettingsSearchCatalogFindsItemsAcrossGroups]' started.
+Test Case '-[XBXRCTests.UIDesignContractTests testSettingsSearchCatalogFindsItemsAcrossGroups]' passed (0.015 seconds).
+Test Case '-[XBXRCTests.UIDesignContractTests testStartupPagePreferenceResolvesCorrectPrimarySection]' started.
+Test Case '-[XBXRCTests.UIDesignContractTests testStartupPagePreferenceResolvesCorrectPrimarySection]' passed (0.006 seconds).
+	 Executed 12 tests, with 0 failures (0 unexpected) in 0.296 (0.300) seconds
+	 Executed 26 tests, with 0 failures (0 unexpected) in 5.244 (5.284) seconds
+	 Executed 26 tests, with 0 failures (0 unexpected) in 5.244 (5.287) seconds
+Test Case '-[XBXRCUITests.TouchLayoutInteractionTests testControlCenterEntryStaysAvailableAndGameGesturesKeepGameplayOwnership]' started.
+/Users/guo.xu/Documents/code/games/xbxrc/iosapp/XBXRCUITests/TouchLayoutInteractionTests.swift:543: error: -[XBXRCUITests.TouchLayoutInteractionTests testControlCenterEntryStaysAvailableAndGameGesturesKeepGameplayOwnership] : XCTAssertTrue failed
+Test Case '-[XBXRCUITests.TouchLayoutInteractionTests testControlCenterEntryStaysAvailableAndGameGesturesKeepGameplayOwnership]' failed (31.611 seconds).
+Test Case '-[XBXRCUITests.TouchLayoutInteractionTests testPortraitStreamingControlsStayBelowMidpointAndDiagnosticsRemainPartial]' started.
+Test Case '-[XBXRCUITests.TouchLayoutInteractionTests testPortraitStreamingControlsStayBelowMidpointAndDiagnosticsRemainPartial]' passed (27.424 seconds).
+Test Case '-[XBXRCUITests.TouchLayoutInteractionTests testStreamingDiagnosticMenuGroupsCopyAndMetricsVisibility]' started.
+Test Case '-[XBXRCUITests.TouchLayoutInteractionTests testStreamingDiagnosticMenuGroupsCopyAndMetricsVisibility]' passed (42.589 seconds).
+	 Executed 3 tests, with 1 failure (0 unexpected) in 101.624 (101.648) seconds
+	 Executed 3 tests, with 1 failure (0 unexpected) in 101.624 (101.650) seconds
+	 Executed 3 tests, with 1 failure (0 unexpected) in 101.624 (101.653) seconds
+** TEST FAILED **

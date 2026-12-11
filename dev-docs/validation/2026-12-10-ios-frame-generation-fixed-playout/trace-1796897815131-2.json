@@ -1,0 +1,259 @@
+{
+  "source": {
+    "file": "runtime-trace-ios-1796897815131-2.jsonl",
+    "schemaVersion": 3,
+    "rows": 965,
+    "seq": [
+      37,
+      1001
+    ],
+    "gate": "FAIL",
+    "gateCounts": {
+      "budgetViolations": 0,
+      "coverageViolations": 3,
+      "invalidRows": 0,
+      "noRows": 0,
+      "pairingViolations": 7,
+      "privacyViolations": 0,
+      "schemaViolations": 0,
+      "sequenceViolations": 0
+    },
+    "unpairedEvents": {
+      "imageCandidateStarted": 7
+    }
+  },
+  "postReset": {
+    "displaySeq": [
+      403,
+      475
+    ],
+    "rtcSeq": [
+      402,
+      474
+    ],
+    "seconds": 2.046285,
+    "scope": {
+      "peerEpoch": 1,
+      "renderEpoch": 2,
+      "surfaceRevision": 6
+    },
+    "playoutEpoch": 23,
+    "rtcDelta": {
+      "framesReceived": 59,
+      "framesDecoded": 59,
+      "framesDropped": 0,
+      "videoPacketsLost": 0,
+      "nackCount": 0,
+      "pliCount": 0,
+      "firCount": 0,
+      "freezeCount": 0
+    },
+    "displayDelta": {
+      "submitCount": 0,
+      "presentCount": 0,
+      "drawablePresentCount": 0,
+      "generatedDrawablePresentCount": 0
+    },
+    "dropDelta": {
+      "playoutExpired": 61,
+      "playoutReanchored": 0,
+      "playoutWindowFull": 0
+    },
+    "supplyDeltaPerSample": [
+      34,
+      25
+    ],
+    "end": {
+      "rttMs": 88,
+      "jitterMs": 31,
+      "decodeMs": 5.323279999999998,
+      "submitToDrawablePresentP95Ms": null,
+      "submitToPresentP95Ms": 1.6923333257436752,
+      "pipeline": {
+        "workHeight": 540,
+        "actualRefreshHz": 120,
+        "fixedLookaheadMs": 33.333333333333336,
+        "clientAgeMs": 37.4844166636467,
+        "clientAgeCapMs": 63.52070831829527,
+        "deliveryToAcceptMs": 0.02491667866706848,
+        "admissionCapMs": -516.7035416811705,
+        "estimatedGpuMsPerSecond": 212.1287492138799,
+        "thermalLevel": 0
+      },
+      "playoutWindow": {
+        "drawablePresentCountDelta": 0,
+        "endMonotonicMs": 117872904.68308336,
+        "fixedLookaheadMs": 33.333333333333336,
+        "frameLatencyP50Ms": null,
+        "frameLatencyP95Ms": null,
+        "frameLatencyP99Ms": null,
+        "frameLatencySampleCount": 0,
+        "generatedDrawablePresentCountDelta": 0,
+        "originalFPS": 0,
+        "outputFPS": 0,
+        "peerEpoch": 1,
+        "playoutEpoch": 23,
+        "renderEpoch": 2,
+        "startMonotonicMs": 117871848.40166669,
+        "surfaceRevision": 6
+      },
+      "originalTargetOffsetMs": null
+    },
+    "recoveryEvents": {
+      "357": "displayRecoverySelected",
+      "358": "presentationResetAcknowledged",
+      "359": "displayRecoveryActionCompleted",
+      "484": "displayRecoveryFailed"
+    },
+    "admissionCapMs": [
+      -422.33,
+      -500.06,
+      -516.7
+    ]
+  },
+  "steadySupply": {
+    "displaySeq": [
+      847,
+      951
+    ],
+    "rtcSeq": [
+      846,
+      950
+    ],
+    "seconds": 16.076184,
+    "scope": {
+      "peerEpoch": 2,
+      "renderEpoch": 2,
+      "surfaceRevision": 9
+    },
+    "playoutEpoch": 50,
+    "rtcDelta": {
+      "framesReceived": 482,
+      "framesDecoded": 482,
+      "framesDropped": 0,
+      "videoPacketsLost": 0,
+      "nackCount": 0,
+      "pliCount": 0,
+      "firCount": 0,
+      "freezeCount": 0
+    },
+    "displayDelta": {
+      "submitCount": 109,
+      "presentCount": 109,
+      "drawablePresentCount": 110,
+      "generatedDrawablePresentCount": 17
+    },
+    "dropDelta": {
+      "playoutExpired": 0,
+      "playoutReanchored": 0,
+      "playoutWindowFull": 373
+    },
+    "supplyDeltaPerSample": [
+      30,
+      30,
+      30,
+      30,
+      30,
+      30,
+      31,
+      30,
+      30,
+      30,
+      30,
+      30,
+      31,
+      30,
+      30,
+      30
+    ],
+    "end": {
+      "rttMs": 85,
+      "jitterMs": 2,
+      "decodeMs": 2.5680333333333456,
+      "submitToDrawablePresentP95Ms": 20.910166665911674,
+      "submitToPresentP95Ms": 2.410541668534279,
+      "pipeline": {
+        "workHeight": 540,
+        "actualRefreshHz": 120,
+        "fixedLookaheadMs": 33.333333333333336,
+        "clientAgeMs": 557.4070416688919,
+        "clientAgeCapMs": 63.15208281968565,
+        "deliveryToAcceptMs": 270.08545833826065,
+        "admissionCapMs": 214.8591255247593,
+        "estimatedGpuMsPerSecond": 181.19874992407858,
+        "thermalLevel": 0
+      },
+      "playoutWindow": {
+        "drawablePresentCountDelta": 7,
+        "endMonotonicMs": 117943694.96312504,
+        "fixedLookaheadMs": 33.333333333333336,
+        "frameLatencyP50Ms": 559.2329999953508,
+        "frameLatencyP95Ms": 563.4149999916553,
+        "frameLatencyP99Ms": 563.4149999916553,
+        "frameLatencySampleCount": 7,
+        "generatedDrawablePresentCountDelta": 1,
+        "originalFPS": 6.578016667605714,
+        "outputFPS": 7.51773333440653,
+        "peerEpoch": 2,
+        "playoutEpoch": 50,
+        "renderEpoch": 2,
+        "startMonotonicMs": 117942630.81258336,
+        "surfaceRevision": 9
+      },
+      "originalTargetOffsetMs": 0.012333318591117859
+    },
+    "fps": {
+      "decoded": 29.982,
+      "originalDrawable": 6.842,
+      "generatedDrawable": 1.057,
+      "outputDrawable": 7.9
+    }
+  },
+  "fixValidation": {
+    "xcode": "27.2",
+    "simulator": {
+      "device": "iPhone 18 Pro",
+      "os": "27.2",
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0,
+      "cases": [
+        "testFixedPlayoutComputesBeforeAAndRetiresOnlyMissedSlot",
+        "testFixedPlayoutIngressSharesFourCreditsAndKeepsNextPair",
+        "testFixedPlayoutLateOriginalUsesNextSlotWithoutPayingHoldTwice",
+        "testFixedPlayoutMetricsUseOneDrawableWindowAndInvalidateBoundaries",
+        "testFixedPlayoutPaysTargetSlotsAndPreservesRTPThroughBurstAndWrap",
+        "testFixedPlayoutRecoversColdThenWarmWithinAbsoluteDeadlines",
+        "testFixedPlayoutResumesOriginalCadenceAfterPhaseJumps",
+        "testFixedPlayoutSustainsOrderedTicketsAcrossBothCadences"
+      ]
+    },
+    "schedulerScenarios": {
+      "targetFPS": [
+        60,
+        120
+      ],
+      "fault": "450 ms delivery gap or 450 ms RTP progression across one source-frame delivery interval",
+      "stableIntervalsPerCase": {
+        "30to60": {
+          "sourceIntervals": 30,
+          "originalPresentationsIncludingBothEndpoints": 31,
+          "generatedPresentations": 30
+        },
+        "60to120": {
+          "sourceIntervals": 60,
+          "originalPresentationsIncludingBothEndpoints": 61,
+          "generatedPresentations": 60
+        }
+      },
+      "presentationSource": "simulated drawable receipts on a monotonically advancing clock"
+    },
+    "deviceBuild": {
+      "destination": "Any iOS Device",
+      "configuration": "Debug",
+      "status": "succeeded",
+      "errors": 0
+    },
+    "physicalStream": "待新包实机采样"
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "device": "Apple M2 Pro",
+  "identicalPixels": true,
+  "newCommitsPerCandidate": 1,
+  "newGpuMedianMs": 0.3791250055655837,
+  "newWallMedianMs": 0.605916662607342,
+  "oldCommitsPerCandidate": 3,
+  "oldGpuMedianMs": 0.4236666136421263,
+  "oldWallMedianMs": 1.0017083259299397,
+  "poolLease": true,
+  "samples": 8,
+  "sceneCut": true,
+  "spatial": {
+    "available": true,
+    "output": [
+      128,
+      128
+    ],
+    "singleFinalDither": true,
+    "solidColorMaxError8bit": 0.46010589599609375
+  },
+  "workSize": [
+    960,
+    540
+  ],
+  "gpuMedianReductionPercent": 10.513362781558989,
+  "wallMedianReductionPercent": 39.5116675260898,
+  "scope": "Apple M2 Pro, 8 warm static 960x540 BGRA pairs; physical iOS scheduling and sustained FPS require device validation"
+}

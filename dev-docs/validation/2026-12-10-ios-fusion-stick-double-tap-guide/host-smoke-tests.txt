@@ -1,0 +1,26 @@
+RESULT tests=11 failures=0
+Test Suite 'FusionGuideSmoke' started at 2026-12-10 09:59:34.965.
+Test Case '-[smoke.FusionGuideSmoke smoke_0]' started.
+Test Case '-[smoke.FusionGuideSmoke smoke_0]' passed (0.524 seconds).
+Test Case '-[smoke.FusionGuideSmoke smoke_1]' started.
+Test Case '-[smoke.FusionGuideSmoke smoke_1]' passed (0.002 seconds).
+Test Case '-[smoke.FusionGuideSmoke smoke_2]' started.
+Test Case '-[smoke.FusionGuideSmoke smoke_2]' passed (0.001 seconds).
+Test Case '-[smoke.FusionGuideSmoke smoke_3]' started.
+Test Case '-[smoke.FusionGuideSmoke smoke_3]' passed (0.002 seconds).
+Test Case '-[smoke.FusionGuideSmoke smoke_4]' started.
+Test Case '-[smoke.FusionGuideSmoke smoke_4]' passed (0.003 seconds).
+Test Case '-[smoke.FusionGuideSmoke smoke_5]' started.
+Test Case '-[smoke.FusionGuideSmoke smoke_5]' passed (0.075 seconds).
+Test Case '-[smoke.FusionGuideSmoke smoke_6]' started.
+Test Case '-[smoke.FusionGuideSmoke smoke_6]' passed (0.002 seconds).
+Test Case '-[smoke.FusionGuideSmoke smoke_7]' started.
+Test Case '-[smoke.FusionGuideSmoke smoke_7]' passed (0.006 seconds).
+Test Case '-[smoke.FusionGuideSmoke smoke_8]' started.
+Test Case '-[smoke.FusionGuideSmoke smoke_8]' passed (0.077 seconds).
+Test Case '-[smoke.FusionGuideSmoke smoke_9]' started.
+Test Case '-[smoke.FusionGuideSmoke smoke_9]' passed (0.044 seconds).
+Test Case '-[smoke.FusionGuideSmoke smoke_10]' started.
+Test Case '-[smoke.FusionGuideSmoke smoke_10]' passed (0.016 seconds).
+Test Suite 'FusionGuideSmoke' passed at 2026-12-10 09:59:35.723.
+	 Executed 11 tests, with 0 failures (0 unexpected) in 0.750 (0.757) seconds

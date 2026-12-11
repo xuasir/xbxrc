@@ -279,7 +279,9 @@ final class TouchInputAccumulator {
         diagnostics.orphanSamples += 1
         return
       }
-      detach(sample.id, cancelled: sample.phase == .cancelled)
+      detach(
+        sample.id, cancelled: sample.phase == .cancelled,
+        timestamp: source ?? receivedAt, position: sample.position)
       positions.removeValue(forKey: sample.id)
     }
     if sample.phase == .ended || sample.phase == .cancelled {
@@ -347,9 +349,12 @@ final class TouchInputAccumulator {
     attachedControls[id] = socket.id
   }
 
-  private func detach(_ id: Int, cancelled: Bool) {
+  private func detach(
+    _ id: Int, cancelled: Bool, timestamp: TimeInterval? = nil, position: CGPoint? = nil
+  ) {
     guard let control = attachedControls.removeValue(forKey: id) else { return }
-    runtimes[control]?.end(pointerID: id, cancelled: cancelled)
+    runtimes[control]?.end(
+      pointerID: id, cancelled: cancelled, timestamp: timestamp, position: position)
   }
 
   private func move(_ id: Int, to point: CGPoint, timestamp: TimeInterval) {

@@ -75,6 +75,90 @@ struct StreamingDisplayConfiguration: Equatable, Sendable {
     var enhancementOutputHeight: Int? = nil
 }
 
+/// 两次单调采样之间收到的真实 drawable 回执；每张原帧的年龄来自同一张票据。
+struct StreamingPlayoutWindow: Equatable, Sendable {
+    struct Boundary: Equatable, Sendable {
+        let atMs: Double
+        let session: StreamingPresentationTraceContext?
+        let renderEpoch: UInt64
+        let surface: UInt64
+        let playoutEpoch: UInt64
+        let originals: Int64
+        let generated: Int64
+        let observable: Bool
+    }
+
+    let start: Boundary
+    let end: Boundary
+    let lookaheadMs: Double
+    let sampleCount: Int
+    let p50Ms: Double?
+    let p95Ms: Double?
+    let p99Ms: Double?
+    var originalDelta: Int64 { end.originals - start.originals }
+    var generatedDelta: Int64 { end.generated - start.generated }
+    var originalFPS: Double { Double(originalDelta) * 1_000 / (end.atMs - start.atMs) }
+    var outputFPS: Double {
+        Double(originalDelta + generatedDelta) * 1_000 / (end.atMs - start.atMs)
+    }
+
+    init?(start: Boundary?, end: Boundary, lookaheadMs: Double, ages: [Double]) {
+        guard let start, start.observable, end.observable, end.atMs > start.atMs,
+            end.atMs - start.atMs <= 3_000, start.session == end.session,
+            start.renderEpoch == end.renderEpoch, start.surface == end.surface,
+            start.playoutEpoch == end.playoutEpoch,
+            end.originals >= start.originals, end.generated >= start.generated
+        else { return nil }
+        self.start = start
+        self.end = end
+        self.lookaheadMs = lookaheadMs
+        let sorted = ages.sorted()
+        sampleCount = sorted.count
+        func quantile(_ q: Double) -> Double? {
+            sorted.isEmpty ? nil : sorted[Int(ceil(Double(sorted.count) * q)) - 1]
+        }
+        p50Ms = quantile(0.5)
+        p95Ms = quantile(0.95)
+        p99Ms = quantile(0.99)
+    }
+
+    func isFresh(at now: Double) -> Bool { (0...3_000).contains(now - end.atMs) }
+
+    func tracePayload() -> [String: IOSRuntimeTraceValue] {
+        [
+            "startMonotonicMs": .double(start.atMs), "endMonotonicMs": .double(end.atMs),
+            "peerEpoch": end.session.map { .integer(Int64(clamping: $0.peerEpoch)) } ?? .null,
+            "renderEpoch": .integer(Int64(clamping: end.renderEpoch)),
+            "surfaceRevision": .integer(Int64(clamping: end.surface)),
+            "playoutEpoch": .integer(Int64(clamping: end.playoutEpoch)),
+            "drawablePresentCountDelta": .integer(originalDelta),
+            "generatedDrawablePresentCountDelta": .integer(generatedDelta),
+            "outputFPS": .double(outputFPS), "originalFPS": .double(originalFPS),
+            "frameLatencySampleCount": .integer(Int64(sampleCount)),
+            "frameLatencyP50Ms": p50Ms.map(IOSRuntimeTraceValue.double) ?? .null,
+            "frameLatencyP95Ms": p95Ms.map(IOSRuntimeTraceValue.double) ?? .null,
+            "frameLatencyP99Ms": p99Ms.map(IOSRuntimeTraceValue.double) ?? .null,
+            "fixedLookaheadMs": .double(lookaheadMs),
+        ]
+    }
+}
+
+struct StreamingPlayoutLoss: Sendable, Equatable {
+    let sourceID: UInt64?
+    let rtp: UInt32?
+    let targetMs: Double?
+    let reason: String
+
+    var payload: IOSRuntimeTraceValue {
+        .object([
+            "sourceID": sourceID.map { .integer(Int64(clamping: $0)) } ?? .null,
+            "rtpTimestamp": rtp.map { .integer(Int64($0)) } ?? .null,
+            "targetMs": targetMs.map(IOSRuntimeTraceValue.double) ?? .null,
+            "reason": .string(reason),
+        ])
+    }
+}
+
 struct StreamingDisplayHealthSnapshot: Equatable, Sendable {
     let submitCount: Int64
     let presentCount: Int64
@@ -113,7 +197,11 @@ struct StreamingDisplayHealthSnapshot: Equatable, Sendable {
     var firstDisplayedAtMs: Double? = nil
     var lastDisplayedFrameID: UInt64? = nil
     var generatedDrawablePresentCount: Int64 = 0
+    var playoutWindow: StreamingPlayoutWindow?
+    var playoutLosses: [StreamingPlayoutLoss] = []
     var frameInterpolation: StreamingFrameInterpolationTrace.Snapshot?
+    var presentationScheduler = StreamingPresentationScheduler.Snapshot()
+    var videoPipeline = StreamingVideoPipelineSnapshot()
 
     var displayedCount: Int64 {
         presentationTimestampSource == "drawablePresented" ? drawablePresentCount : presentCount
@@ -168,6 +256,10 @@ struct StreamingDisplayHealthSnapshot: Equatable, Sendable {
                 ?? .null,
             "drawablePresentCount": .integer(drawablePresentCount),
             "generatedDrawablePresentCount": .integer(generatedDrawablePresentCount),
+            "playoutWindow": playoutWindow.map { .object($0.tracePayload()) } ?? .null,
+            "playoutSlotLosses": .array(playoutLosses.map(\.payload)),
+            "presentationScheduler": .object(presentationScheduler.tracePayload()),
+            "videoPipeline": .object(videoPipeline.tracePayload()),
             "debandingActive": .bool(configuration?.debandingActive ?? false),
             "enhancementOutputWidth": configuration?.enhancementOutputWidth.map {
                 .integer(Int64($0))
@@ -192,7 +284,7 @@ struct StreamingDisplayHealthSnapshot: Equatable, Sendable {
                 ?? .null,
         ]
         if let frameInterpolation {
-            payload["frameInterpolation"] = .object(frameInterpolation.tracePayload())
+            payload["frameInterpolation"] = .object(frameInterpolation.tracePayload(lookaheadMs: videoPipeline.additionalHoldMs, sourceFPS: videoPipeline.sourceFPS))
         }
         return payload
     }
@@ -315,6 +407,7 @@ func streamingPresentationContextDidChange(
 }
 
 enum StreamingVideoFrameDropReason: String {
+    case playoutWindowFull, playoutSourceOrder, playoutExpired, playoutReanchored
     case ingressCoalesced
     case unsupportedBufferType
     case unsupportedPixelFormat
@@ -360,6 +453,8 @@ struct StreamingDecodedFrameRef: @unchecked Sendable {
     let colorConfiguration: StreamingVideoColorConfiguration
     let traceContext: StreamingPresentationTraceContext?
     let frameFeedback: StreamingFrameFeedbackTicket?
+    var ingressCredit: StreamingIngressCredit?
+    var timing = StreamingVideoFrameTiming()
 }
 
 struct StreamingMailboxSubmissionResult {
@@ -389,16 +484,17 @@ enum StreamingRenderRetryPolicy {
 final class StreamingLatestFrameMailbox: @unchecked Sendable {
     private let lock = NSLock()
     private var inflightCurrent: StreamingDecodedFrameRef?
-    private var latestCandidate: StreamingDecodedFrameRef?
+    private var candidates: [StreamingDecodedFrameRef] = []
     private var mailboxOverwriteCount: Int64 = 0
     private var nextIdentifier: UInt64 = 0
 
     func reset() {
-        lock.lock()
-        inflightCurrent = nil
-        latestCandidate = nil
-        mailboxOverwriteCount = 0
-        lock.unlock()
+        lock.withLock {
+            inflightCurrent = nil
+            candidates.forEach { $0.ingressCredit?.finish() }
+            candidates.removeAll(keepingCapacity: true)
+            mailboxOverwriteCount = 0
+        }
     }
 
     func makeFrame(
@@ -438,73 +534,97 @@ final class StreamingLatestFrameMailbox: @unchecked Sendable {
     }
 
     func submit(_ frame: StreamingDecodedFrameRef) -> StreamingMailboxSubmissionResult {
-        lock.lock()
-        let overwroteCandidate = latestCandidate != nil
-        if overwroteCandidate { mailboxOverwriteCount += 1 }
-        latestCandidate = frame
-        lock.unlock()
-        return StreamingMailboxSubmissionResult(
-            overwroteCandidate: overwroteCandidate
-        )
+        lock.withLock {
+            let overwrite = frame.ingressCredit == nil && !candidates.isEmpty
+            if overwrite {
+                mailboxOverwriteCount += Int64(candidates.count)
+                candidates.forEach { $0.ingressCredit?.finish() }
+                candidates.removeAll(keepingCapacity: true)
+            }
+            candidates.append(frame)
+            return .init(overwroteCandidate: overwrite)
+        }
     }
 
     func beginRender() -> StreamingMailboxDrainResult {
-        lock.lock()
-        defer { lock.unlock() }
-        guard inflightCurrent == nil else {
-            return StreamingMailboxDrainResult(frame: nil, drawableBusy: true)
+        lock.withLock {
+            guard inflightCurrent == nil, !candidates.isEmpty else {
+                return .init(frame: nil, drawableBusy: inflightCurrent != nil)
+            }
+            inflightCurrent = candidates.removeFirst()
+            return .init(frame: inflightCurrent, drawableBusy: false)
         }
-        guard let latestCandidate else {
-            return StreamingMailboxDrainResult(frame: nil, drawableBusy: false)
-        }
-        inflightCurrent = latestCandidate
-        self.latestCandidate = nil
-        return StreamingMailboxDrainResult(frame: latestCandidate, drawableBusy: false)
     }
 
-    func finishRender(
-        identifier: UInt64,
-        requeueAsLatest: Bool
-    ) -> Bool {
-        lock.lock()
-        defer { lock.unlock() }
-        guard let inflightCurrent, inflightCurrent.identifier == identifier else {
-            return latestCandidate != nil
-        }
-        self.inflightCurrent = nil
-        if requeueAsLatest {
-            if StreamingMailboxRequeuePolicy.shouldRestoreInflight(
-                hasLatestCandidate: latestCandidate != nil
-            ) {
-                latestCandidate = inflightCurrent
+    @discardableResult
+    func finishRender(identifier: UInt64, requeueAsLatest: Bool) -> Bool {
+        lock.withLock {
+            guard let inflightCurrent, inflightCurrent.identifier == identifier else {
+                return !candidates.isEmpty
+            }
+            self.inflightCurrent = nil
+            if requeueAsLatest && (candidates.isEmpty || inflightCurrent.ingressCredit != nil) {
+                candidates.insert(inflightCurrent, at: 0)
             } else {
+                if requeueAsLatest { mailboxOverwriteCount += 1 }
+                inflightCurrent.ingressCredit?.finish()
+            }
+            return !candidates.isEmpty
+        }
+    }
+
+    var pendingCount: Int { lock.withLock { candidates.count } }
+    func hasPendingFrame() -> Bool { pendingCount > 0 }
+    func pendingFrameIdentifier() -> UInt64? { lock.withLock { candidates.first?.identifier } }
+    func nextOriginalPair() -> (head: UInt64, next: UInt64)? {
+        lock.withLock {
+            guard candidates.count >= 2 else { return nil }
+            return (candidates[0].identifier, candidates[1].identifier)
+        }
+    }
+    func pendingFrame() -> StreamingDecodedFrameRef? { lock.withLock { candidates.first } }
+
+    func queuedFrames() -> [StreamingDecodedFrameRef] { lock.withLock { candidates } }
+
+    func adoptHead(_ credit: StreamingIngressCredit) {
+        lock.withLock { if !candidates.isEmpty { candidates[0].ingressCredit = credit } }
+    }
+
+    func retireBefore(_ id: UInt64, keeping hasPlan: (UInt64) -> Bool) -> [StreamingDecodedFrameRef] {
+        lock.withLock {
+            var retired: [StreamingDecodedFrameRef] = []
+            candidates.removeAll { frame in
+                guard frame.identifier < id, !hasPlan(frame.identifier) else { return false }
+                retired.append(frame)
+                return true
+            }
+            retired.forEach { $0.ingressCredit?.finish() }
+            return retired
+        }
+    }
+
+    func keepLatest() {
+        lock.withLock {
+            while candidates.count > 1 {
+                candidates.removeFirst().ingressCredit?.finish()
                 mailboxOverwriteCount += 1
             }
         }
-        return latestCandidate != nil
     }
-
-    func hasPendingFrame() -> Bool {
-        lock.lock()
-        let hasPending = latestCandidate != nil
-        lock.unlock()
-        return hasPending
-    }
-
-    func pendingFrameIdentifier() -> UInt64? { lock.withLock { latestCandidate?.identifier } }
 
     func clearCandidates(resetCounters: Bool = false) {
         lock.withLock {
-            latestCandidate = nil
+            candidates.forEach { $0.ingressCredit?.finish() }
+            candidates.removeAll(keepingCapacity: true)
             if resetCounters { mailboxOverwriteCount = 0 }
         }
     }
 
     func retainedFrameCount(including identifier: UInt64?) -> Int {
         lock.withLock {
-            let count = (inflightCurrent == nil ? 0 : 1) + (latestCandidate == nil ? 0 : 1)
+            let count = (inflightCurrent == nil ? 0 : 1) + candidates.count
             guard let identifier, identifier != inflightCurrent?.identifier,
-                identifier != latestCandidate?.identifier
+                !candidates.contains(where: { $0.identifier == identifier })
             else { return count }
             return count + 1
         }
@@ -565,8 +685,42 @@ final class StreamingDisplayTelemetry: Sendable {
     private nonisolated(unsafe) var lastDisplayedFrameID: UInt64?
     private nonisolated(unsafe) var generatedDrawablePresentCount: Int64 = 0
     private nonisolated(unsafe) var frameInterpolationTrace: StreamingFrameInterpolationTrace?
-    private nonisolated(unsafe) var interpolationPresentationClock =
-        StreamingFrameInterpolationPresentationClock()
+    private nonisolated(unsafe) var presentationScheduler =
+        StreamingPresentationScheduler.Snapshot()
+    private nonisolated(unsafe) var videoPipeline = StreamingVideoPipelineSnapshot()
+
+    private nonisolated(unsafe) var sessionContext: StreamingPresentationTraceContext?
+    private nonisolated(unsafe) var playoutBoundary: StreamingPlayoutWindow.Boundary?
+    private nonisolated(unsafe) var playoutWindow: StreamingPlayoutWindow?
+    private nonisolated(unsafe) var originalAges = StreamingBoundedRing<Double>(capacity: 240)
+    private nonisolated(unsafe) var slotLosses = StreamingBoundedRing<StreamingPlayoutLoss>(
+        capacity: 120)
+    private nonisolated(unsafe) var lastSlotLosses: [StreamingPlayoutLoss] = []
+
+    private func invalidatePlayoutWindowLocked() {
+        playoutBoundary = nil
+        playoutWindow = nil
+        originalAges.removeAll()
+    }
+
+    func recordIngressLoss(timestamp: UInt32, reason: StreamingVideoFrameDropReason) {
+        lock.withLock {
+            dropCountByReason[reason.rawValue, default: 0] += 1
+            slotLosses.append(
+                .init(sourceID: nil, rtp: timestamp, targetMs: nil, reason: reason.rawValue))
+        }
+    }
+
+    func recordSlotLoss(
+        sourceID: UInt64, targetMs: Double?, reason: String, scope: StreamExecutionScope
+    ) {
+        lock.withLock {
+            guard active, scopeEpoch == scope.renderEpoch, surfaceRevision == scope.surfaceRevision
+            else { return }
+            slotLosses.append(
+                .init(sourceID: sourceID, rtp: nil, targetMs: targetMs, reason: reason))
+        }
+    }
 
     @discardableResult
     func reset(preservePeerCounters: Bool = false) -> StreamingDisplayHealthSnapshot {
@@ -597,8 +751,10 @@ final class StreamingDisplayTelemetry: Sendable {
         lastDisplayedFrameID = nil
         generatedDrawablePresentCount = 0
         frameInterpolationTrace = nil
-        interpolationPresentationClock = .init()
         acquireAtMs = nil
+        invalidatePlayoutWindowLocked()
+        slotLosses.removeAll()
+        lastSlotLosses = []
         let result = makeSnapshotLocked()
         lock.unlock()
         return result
@@ -658,7 +814,9 @@ final class StreamingDisplayTelemetry: Sendable {
             if firstDisplayedAtMs == nil { firstDisplayedAtMs = timestampMilliseconds }
             lastDisplayedFrameID = identifier
         #endif
-        lastPresentDelta = 1
+        #if targetEnvironment(simulator)
+            lastPresentDelta = 1
+        #endif
         frameInterval.observe(timestampMilliseconds)
         lastPresentAtMilliseconds = timestampMilliseconds
         if let submittedAt = pendingSubmissionAtMilliseconds.removeValue(forKey: identifier) {
@@ -675,7 +833,7 @@ final class StreamingDisplayTelemetry: Sendable {
 
     func recordDrawablePresent(
         submittedAt: Double, presentedAt: Double, frameID: UInt64? = nil, targetAtMs: Double? = nil,
-        requestedAtMs: Double? = nil
+        requestedAtMs: Double? = nil, deliveredAtMs: Double? = nil, playoutEpoch: UInt64? = nil
     )
         -> StreamingDisplayHealthSnapshot
     {
@@ -687,7 +845,6 @@ final class StreamingDisplayTelemetry: Sendable {
         frameInterpolationTrace?.record(
             .displayed(.original, atMs: presentedAt, targetMs: targetAtMs))
         if let requestedAtMs, let targetAtMs, let frameID {
-            recordInterpolationClock(requestedAtMs: requestedAtMs, presentedAtMs: presentedAt)
             frameInterpolationTrace?.record(
                 .originalPresentation(
                     .init(
@@ -696,6 +853,13 @@ final class StreamingDisplayTelemetry: Sendable {
                         requestedAtMs: requestedAtMs)))
         }
         drawablePresentCount += 1
+        if let playoutEpoch, playoutEpoch != videoPipeline.playoutEpoch {
+            invalidatePlayoutWindowLocked()
+        } else if let deliveredAtMs, deliveredAtMs.isFinite, deliveredAtMs >= 0,
+            deliveredAtMs <= submittedAt {
+            originalAges.append(presentedAt - deliveredAtMs)
+        }
+        lastPresentDelta = 1
         if firstDisplayedAtMs == nil { firstDisplayedAtMs = presentedAt }
         lastDisplayedFrameID = frameID
         lastDrawablePresentAtMs = presentedAt
@@ -713,33 +877,21 @@ final class StreamingDisplayTelemetry: Sendable {
     }
 
     func recordFrameInterpolation(
-        _ event: StreamingFrameInterpolationTrace.Event, scope: StreamExecutionScope
+        _ event: StreamingFrameInterpolationTrace.Event, scope: StreamExecutionScope, playoutEpoch: UInt64? = nil
     ) {
         lock.withLock {
             guard active, scopeEpoch == scope.renderEpoch, surfaceRevision == scope.surfaceRevision
             else { return }
             if frameInterpolationTrace == nil { frameInterpolationTrace = .init() }
-            if case .presented(let sample) = event, let requested = sample.requestedAtMs {
-                recordInterpolationClock(
-                    requestedAtMs: requested, presentedAtMs: sample.presentedAtMs)
-            }
             frameInterpolationTrace?.record(
                 event, atMs: StreamingFrameFeedbackClock.nowMilliseconds)
-            if case .presented = event { generatedDrawablePresentCount += 1 }
+            if case .presented = event {
+                generatedDrawablePresentCount += 1
+                if let playoutEpoch, playoutEpoch != videoPipeline.playoutEpoch {
+                    invalidatePlayoutWindowLocked()
+                }
+            }
         }
-    }
-
-    private func recordInterpolationClock(requestedAtMs: Double, presentedAtMs: Double) {
-        interpolationPresentationClock.observe(
-            requestedAtMs: requestedAtMs, presentedAtMs: presentedAtMs)
-        frameInterpolationTrace?.record(
-            .presentationClock(
-                advanceMs: interpolationPresentationClock.advanceMs,
-                sampleCount: interpolationPresentationClock.sampleCount))
-    }
-
-    func frameInterpolationPresentationAdvance(mode: StreamingFrameInterpolationMode) -> Double {
-        lock.withLock { interpolationPresentationClock.advanceMs(for: mode) }
     }
 
     func frameInterpolationBudget(workHeight: Int) -> Double {
@@ -751,6 +903,32 @@ final class StreamingDisplayTelemetry: Sendable {
                 candidateP95Ms: frameInterpolationTrace?.snapshot.timings[.candidateTotal]?.p95Ms,
                 drawableAcquireP95Ms: frameInterpolationTrace?.snapshot.timings[.drawableAcquire]?
                     .p95Ms)
+        }
+    }
+
+    /// 一次候选完成只取一次锁；成本采样先于诊断写入，保留真实回派等待。
+    func recordCandidateCompletion(
+        _ cost: StreamingPresentationScheduler.CandidateCost,
+        timing: StreamingFrameGenerationTiming?, scope: StreamExecutionScope
+    ) {
+        lock.withLock {
+            guard active, scopeEpoch == scope.renderEpoch, surfaceRevision == scope.surfaceRevision
+            else { return }
+            if frameInterpolationTrace == nil { frameInterpolationTrace = .init() }
+            if let timing {
+                if timing.stageTimingsAvailable {
+                    frameInterpolationTrace?.record(.timing(.pyramidGPU, timing.pyramidMs))
+                    frameInterpolationTrace?.record(.timing(.opticalFlowGPU, timing.opticalFlowMs))
+                    frameInterpolationTrace?.record(.timing(.warpGPU, timing.warpMs))
+                }
+                frameInterpolationTrace?.record(.timing(.totalGPU, timing.totalGPUMs))
+                frameInterpolationTrace?.record(.pyramidReused(timing.reusedPyramid))
+            }
+            frameInterpolationTrace?.record(.timing(.candidateTotal, cost.ms), atMs: cost.atMs)
+            frameInterpolationTrace?.record(.timing(.candidateEncode, cost.encodeMs))
+            frameInterpolationTrace?.record(.timing(.candidateGpuQueue, cost.gpuQueueMs))
+            frameInterpolationTrace?.record(
+                .timing(.candidateCompletionDispatch, cost.completionDispatchMs))
         }
     }
 
@@ -806,7 +984,9 @@ final class StreamingDisplayTelemetry: Sendable {
             resourceCounters: resourceCounters,
             firstDisplayedAtMs: firstDisplayedAtMs, lastDisplayedFrameID: lastDisplayedFrameID,
             generatedDrawablePresentCount: generatedDrawablePresentCount,
-            frameInterpolation: frameInterpolationTrace?.snapshot
+            playoutWindow: playoutWindow, playoutLosses: lastSlotLosses,
+            frameInterpolation: frameInterpolationTrace?.snapshot,
+            presentationScheduler: presentationScheduler, videoPipeline: videoPipeline
         )
     }
 
@@ -819,13 +999,18 @@ final class StreamingDisplayTelemetry: Sendable {
     }
 
     func setPresentationScope(
-        epoch: UInt64, surfaceRevision: UInt64, active: Bool, surfaceReady: Bool
+        epoch: UInt64, surfaceRevision: UInt64, active: Bool, surfaceReady: Bool,
+        session: StreamingPresentationTraceContext? = nil
     ) {
         lock.withLock {
-            if scopeEpoch != epoch || self.surfaceRevision != surfaceRevision || !active {
+            if scopeEpoch != epoch || self.surfaceRevision != surfaceRevision || !active
+                || sessionContext != session || self.surfaceReady != surfaceReady {
+                invalidatePlayoutWindowLocked()
+                slotLosses.removeAll()
+                lastSlotLosses = []
                 frameInterpolationTrace = nil
-                interpolationPresentationClock = .init()
             }
+            sessionContext = session
             scopeEpoch = epoch
             self.surfaceRevision = surfaceRevision
             self.active = active
@@ -836,6 +1021,15 @@ final class StreamingDisplayTelemetry: Sendable {
     func setDrawableAcquire(_ startedAt: Double?) { lock.withLock { acquireAtMs = startedAt } }
     func setResources(_ counters: StreamingRenderResourceCounters) {
         lock.withLock { resourceCounters = counters }
+    }
+    func setPresentationResources(_ snapshot: StreamingPresentationScheduler.Snapshot) {
+        lock.withLock { presentationScheduler = snapshot }
+    }
+    func setPipeline(_ snapshot: StreamingVideoPipelineSnapshot) {
+        lock.withLock {
+            if videoPipeline.playoutEpoch != snapshot.playoutEpoch { invalidatePlayoutWindowLocked() }
+            videoPipeline = snapshot
+        }
     }
     func currentSnapshot() -> StreamingDisplayHealthSnapshot {
         lock.withLock { makeSnapshotLocked() }
@@ -855,26 +1049,40 @@ final class StreamingDisplayTelemetry: Sendable {
                 epoch: UInt64, surface: UInt64, gpu: [StreamingLatencySample],
                 drawable: [StreamingLatencySample],
                 interpolation: [StreamingFrameInterpolationTrace.Stage: [Double]]?,
-                timingRevision: UInt64?
+                timingRevision: UInt64?, previous: StreamingPlayoutWindow.Boundary?,
+                end: StreamingPlayoutWindow.Boundary, hold: Double, ages: [Double]
             )? = lock.withLock {
                 guard now - lastPercentileAtMs >= 1_000 || lastPercentileAtMs == 0 else {
                     return nil
                 }
                 lastPercentileAtMs = now
+                let previous = playoutBoundary
+                let end = StreamingPlayoutWindow.Boundary(atMs: now, session: sessionContext,
+                    renderEpoch: scopeEpoch, surface: surfaceRevision, playoutEpoch: videoPipeline.playoutEpoch,
+                    originals: drawablePresentCount, generated: generatedDrawablePresentCount,
+                    observable: active && surfaceReady && presentationSource == "drawablePresented")
+                playoutBoundary = end
+                let ages = originalAges.values()
+                originalAges.removeAll()
+                lastSlotLosses = slotLosses.values()
+                slotLosses.removeAll()
                 return (
                     scopeEpoch, surfaceRevision, submitToPresentSamples.values(),
                     drawableSamples.values(),
                     frameInterpolationTrace?.timingSamples(),
-                    frameInterpolationTrace?.snapshot.timingRevision
+                    frameInterpolationTrace?.snapshot.timingRevision, previous, end, videoPipeline.additionalHoldMs, ages
                 )
             }
         if let batch {
+            let window = StreamingPlayoutWindow(start: batch.previous, end: batch.end,
+                lookaheadMs: batch.hold, ages: batch.ages)
             let gpu = batch.gpu.map(\.ms).sorted()
             let drawable = batch.drawable.map(\.ms).sorted()
             let interpolation = batch.interpolation?.compactMapValues {
                 StreamingFrameInterpolationTrace.Timing($0)
             }
             lock.withLock {
+                if playoutBoundary == batch.end { playoutWindow = window }
                 if scopeEpoch == batch.epoch {
                     gpuPercentiles = gpu
                     drawablePercentiles = drawable
@@ -914,9 +1122,25 @@ struct StreamingFragmentUniforms: Sendable {
     var effects = SIMD4<Float>(1, 1, 1, 0)
 }
 
+/// 入口与 mailbox 共用的源帧额度，交接后一直保留到提交、丢弃或作用域退役。
+final class StreamingIngressCredit: @unchecked Sendable {
+    private let lock = NSLock()
+    private var release: (@Sendable () -> Void)?
+    init(_ release: @escaping @Sendable () -> Void) { self.release = release }
+    func finish() {
+        let callback = lock.withLock {
+            defer { release = nil }
+            return release
+        }
+        callback?()
+    }
+    deinit { finish() }
+}
+
 struct StreamingLatestIngressDelivery<Value>: @unchecked Sendable {
     let value: Value
     let replacedCount: Int64
+    var credit: StreamingIngressCredit?
 }
 
 struct StreamingIngressDrainTicket: Equatable, Sendable {
@@ -925,75 +1149,147 @@ struct StreamingIngressDrainTicket: Equatable, Sendable {
 }
 
 final class StreamingLatestIngressSlot<Value>: @unchecked Sendable {
+    private struct Entry {
+        let value: Value
+        let timestamp: UInt32
+        let deliveredAtMs: Double
+    }
     private let lock = NSLock()
-    private var pendingValue: Value?
+    private var pending: [Entry] = []
+    private var paired = false
+    private var parked = false
+    private var transferred = 0
+    private var epoch: UInt64 = 0
+    private var lastTaken: (rtp: UInt32, at: Double)?
     private var scheduledDrain: StreamingIngressDrainTicket?
     private var nextDrainIdentifier: UInt64 = 0
     private var replacedCount: Int64 = 0
 
+    var pendingCount: Int { lock.withLock { pending.count } }
+
+    @discardableResult
+    func setPaired(_ enabled: Bool, adoptingHead: Bool = false) -> StreamingIngressCredit? {
+        lock.withLock {
+            guard paired != enabled else { return nil }
+            paired = enabled
+            lastTaken = nil
+            if !enabled, let last = pending.last {
+                replacedCount += Int64(pending.count - 1)
+                pending = [last]
+            }
+            return enabled && adoptingHead ? reserveCredit() : nil
+        }
+    }
+
     func submit(
-        _ value: Value, scheduledAtMs: Double = StreamingFrameFeedbackClock.nowMilliseconds
+        _ value: Value, scheduledAtMs: Double = StreamingFrameFeedbackClock.nowMilliseconds,
+        timestamp: UInt32 = 0,
+        onDiscard: (UInt32, StreamingVideoFrameDropReason) -> Void = { _, _ in }
     ) -> StreamingIngressDrainTicket? {
-        lock.lock()
-        defer { lock.unlock() }
-        if pendingValue != nil { replacedCount += 1 }
-        pendingValue = value
-        guard scheduledDrain == nil else { return nil }
-        return makeDrainTicket(scheduledAtMs: scheduledAtMs)
+        var loss: (UInt32, StreamingVideoFrameDropReason)?
+        let ticket: StreamingIngressDrainTicket? = lock.withLock {
+            let entry = Entry(value: value, timestamp: timestamp, deliveredAtMs: scheduledAtMs)
+            if paired {
+                // 32位RTP环形排序。短乱序只能插入尚未交给渲染器的区间。
+                let late =
+                    lastTaken.map {
+                        scheduledAtMs - $0.at < 500
+                            && (-45_000...0).contains(Int32(bitPattern: timestamp &- $0.rtp))
+                    } ?? false
+                if late || pending.contains(where: { $0.timestamp == timestamp }) {
+                    loss = (timestamp, .playoutSourceOrder)
+                    return nil
+                }
+                if let index = pending.firstIndex(where: { scheduledAtMs - $0.deliveredAtMs >= 500 }
+                ) {
+                    loss = (pending.remove(at: index).timestamp, .playoutExpired)
+                }
+                let index = pending.firstIndex { Int32(bitPattern: timestamp &- $0.timestamp) < 0 }
+                pending.insert(entry, at: index ?? pending.endIndex)
+                if pending.count + transferred > 4 {
+                    // 已交接的 A/B 仍由渲染器持有，溢出时保留入口里最新的连续源帧。
+                    loss = (pending.removeFirst().timestamp, .playoutWindowFull)
+                    parked = false
+                }
+            } else {
+                replacedCount += Int64(pending.count)
+                pending = [entry]
+            }
+            guard scheduledDrain == nil, !parked, !pending.isEmpty else { return nil }
+            return makeDrainTicket(scheduledAtMs: scheduledAtMs)
+        }
+        if let (rtp, reason) = loss { onDiscard(rtp, reason) }
+        return ticket
+    }
+
+    private func pop() -> StreamingLatestIngressDelivery<Value>? {
+        guard !pending.isEmpty else { return nil }
+        let entry = pending.removeFirst()
+        var credit: StreamingIngressCredit?
+        if paired {
+            lastTaken = (entry.timestamp, entry.deliveredAtMs)
+            credit = reserveCredit()
+        }
+        defer { replacedCount = 0 }
+        return .init(value: entry.value, replacedCount: replacedCount, credit: credit)
+    }
+
+    private func reserveCredit() -> StreamingIngressCredit {
+        transferred += 1
+        let currentEpoch = epoch
+        return .init { [weak self] in
+            guard let self else { return }
+            self.lock.withLock { if self.epoch == currentEpoch { self.transferred -= 1 } }
+        }
     }
 
     func take(_ ticket: StreamingIngressDrainTicket) -> StreamingLatestIngressDelivery<Value>? {
-        lock.lock()
-        defer { lock.unlock() }
-        guard scheduledDrain?.identifier == ticket.identifier, let pendingValue else { return nil }
-        let delivery = StreamingLatestIngressDelivery(
-            value: pendingValue,
-            replacedCount: replacedCount
-        )
-        self.pendingValue = nil
-        replacedCount = 0
-        return delivery
+        lock.withLock { scheduledDrain == ticket ? pop() : nil }
     }
 
     func finishDelivery(
         _ ticket: StreamingIngressDrainTicket,
-        scheduledAtMs: Double = StreamingFrameFeedbackClock.nowMilliseconds
+        scheduledAtMs: Double = StreamingFrameFeedbackClock.nowMilliseconds,
+        canContinue: Bool = true
     ) -> StreamingIngressDrainTicket? {
-        lock.lock()
-        defer { lock.unlock() }
-        guard scheduledDrain?.identifier == ticket.identifier else { return nil }
-        guard pendingValue != nil else {
+        lock.withLock {
+            guard scheduledDrain == ticket else { return nil }
             scheduledDrain = nil
-            return nil
+            parked = !canContinue
+            guard !parked, !pending.isEmpty else { return nil }
+            return makeDrainTicket(scheduledAtMs: scheduledAtMs)
         }
-        return makeDrainTicket(scheduledAtMs: scheduledAtMs)
+    }
+
+    func resumeIfParked() -> StreamingIngressDrainTicket? {
+        lock.withLock {
+            guard parked else { return nil }
+            parked = false
+            guard scheduledDrain == nil, !pending.isEmpty else { return nil }
+            return makeDrainTicket(scheduledAtMs: StreamingFrameFeedbackClock.nowMilliseconds)
+        }
     }
 
     func drain(
         _ ticket: StreamingIngressDrainTicket,
+        canConsume: () -> Bool = { true },
         consume: (StreamingLatestIngressDelivery<Value>) -> Void
     ) -> StreamingIngressDrainTicket? {
-        // 同次处理接续最多两帧，减少补送排队并保留 UI 的执行机会。
         for _ in 0..<2 {
-            guard let delivery = take(ticket) else { break }
+            guard canConsume(), let delivery = take(ticket) else { break }
             consume(delivery)
         }
-        return finishDelivery(ticket)
+        return finishDelivery(ticket, canContinue: canConsume())
     }
 
     func takePending() -> StreamingLatestIngressDelivery<Value>? {
         lock.withLock {
-            guard let pendingValue else { return nil }
-            let result = StreamingLatestIngressDelivery(
-                value: pendingValue, replacedCount: replacedCount)
-            self.pendingValue = nil
+            guard !paired, !pending.isEmpty else { return nil }
             scheduledDrain = nil
-            replacedCount = 0
-            return result
+            return pop()
         }
     }
 
-    // 调用方持锁；每次续排都换 ticket，隔离 reset 和重复投递的旧任务。
     private func makeDrainTicket(scheduledAtMs: Double) -> StreamingIngressDrainTicket {
         nextDrainIdentifier &+= 1
         let ticket = StreamingIngressDrainTicket(
@@ -1003,10 +1299,14 @@ final class StreamingLatestIngressSlot<Value>: @unchecked Sendable {
     }
 
     func reset() {
-        lock.lock()
-        pendingValue = nil
-        scheduledDrain = nil
-        replacedCount = 0
-        lock.unlock()
+        lock.withLock {
+            pending.removeAll(keepingCapacity: true)
+            scheduledDrain = nil
+            parked = false
+            lastTaken = nil
+            transferred = 0
+            epoch &+= 1
+            replacedCount = 0
+        }
     }
 }

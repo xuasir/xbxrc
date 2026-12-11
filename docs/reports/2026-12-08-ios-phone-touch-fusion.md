@@ -2,10 +2,14 @@
 
 「触屏融合」与「通用 Xbox」并列于控制器设置和 Cloud / Home 串流布局选择器，共用加载、切换、编辑保存和旧输入释放。Home 读取控制器设置中的布局偏好。Cloud 沿现有会话选择和游戏布局逻辑处理，快捷入口在通用布局与最近使用布局间切换。 [RFC](../rfcs/2026-12-08-ios-phone-touch-fusion.md)
 
-左侧以落指处为移动原点，右侧以滑动速度驱动视角，停手后右轴归零。左右区和 17 个游戏键各自管理触点，View、Menu、Guide 固定在操作区右上角。按键、区域提示和外观可保存为个人模板，横竖屏位置分别记录。竖屏触控沿用画面下半区。
+左右两侧以落指处为摇杆原点，拖住偏移时持续输出，返回原点或松手时归零。触点圆跟随手指，双击按住显示 L3/R3。方向键与 ABXY 同宽，肩键随所在侧一起内收。右上 View、Menu、Guide 空闲 3 秒收起，点击原区域唤回，再次点键发送手柄输入。编辑时可拖动 15 个按键，个人模板分别保存横竖屏按键位置和外观。竖屏触控沿用画面下半区。
 
 ## 验证
 
-63 组命中与安全区配置、34 组按键和双轴组合、取消及模板回存通过主机冒烟。iOS 26 Device 和 Simulator 应用源码及 Simulator XCTest 源码通过 Swift 6 类型检查。本机缺少 Metal Toolchain，完整 App 构建和 Simulator XCTest 执行待验。 [验证记录](../../dev-docs/validation/2026-12-08-phone-touch-fusion/README.md#原生工程冒烟)
+2026-12-08：63 组命中与安全区配置、34 组按键和双轴组合、取消及模板回存通过主机冒烟。iOS 26 Device 和 Simulator 应用源码及 Simulator XCTest 源码通过 Swift 6 类型检查。当时本机缺少 Metal Toolchain，完整 App 构建和 Simulator XCTest 执行进入后续验收。 [验证记录](../../dev-docs/validation/2026-12-08-phone-touch-fusion/README.md#原生工程冒烟)
 
 真机先横屏分别进入 Cloud 和 Home，选择「触屏融合」并试左移、右瞄、同时按 RT，再打开 XBXRC 菜单核对输入归零。竖屏补验操作区、系统三键和安全区。
+
+2026-12-10 持续推杆修正：旧右区 touchpad 在静止 21ms 的回放中从 0.4 归零，左轴保持 0.5；右区已改为现有相对 joystick。6 项生产输入/XCTest 主机测试通过，包含双轴时间推进 60 秒保持与右轴局部释放，generic iOS 工程和测试源码编译通过。实际游戏内长推、细瞄和手感由真机验收承接。[本轮证据](../../dev-docs/validation/2026-12-10-ios-fusion-right-stick-hold/README.md)。
+
+2026-12-10 双击与试按教学：按用户选择移除独立 L3/R3，左右触摸区双击输出相应摇杆按下，第二下持续按住可同时推杆，松手即时释放。控制器设置中的融合布局试按仅在左右触屏区域附加操作文字；区域说明根据落指、移动、双击保持及释放切换；普通按键沿用现有图标与尺寸。真实串流关闭教学显示。最终验证与交互边界见[本轮证据](../../dev-docs/validation/2026-12-10-ios-fusion-stick-double-tap-guide/README.md)。

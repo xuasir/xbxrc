@@ -1,0 +1,14 @@
+AUDIO_PLAYOUT_SMOKE_PASS tests=5
+Test Suite 'AudioPlayoutSmokeTests' started at 2026-12-10 14:49:45.434.
+Test Case '-[main.AudioPlayoutSmokeTests testAudioPlayoutMissingSilentAndOverflowCountersStayUnknown]' started.
+Test Case '-[main.AudioPlayoutSmokeTests testAudioPlayoutMissingSilentAndOverflowCountersStayUnknown]' passed (0.004 seconds).
+Test Case '-[main.AudioPlayoutSmokeTests testAudioPlayoutWeightsCompleteWindowAndKeepsPacketRecoverySigned]' started.
+Test Case '-[main.AudioPlayoutSmokeTests testAudioPlayoutWeightsCompleteWindowAndKeepsPacketRecoverySigned]' passed (0.000 seconds).
+Test Case '-[main.AudioPlayoutSmokeTests testAudioPlayoutWeightsStreamsAndResetsReplacementGapAndRollback]' started.
+Test Case '-[main.AudioPlayoutSmokeTests testAudioPlayoutWeightsStreamsAndResetsReplacementGapAndRollback]' passed (0.000 seconds).
+Test Case '-[main.AudioPlayoutSmokeTests testSDKPlayoutClocksMissingInvalidAndMultipleStreamsStayExplicit]' started.
+Test Case '-[main.AudioPlayoutSmokeTests testSDKPlayoutClocksMissingInvalidAndMultipleStreamsStayExplicit]' passed (0.000 seconds).
+Test Case '-[main.AudioPlayoutSmokeTests testSDKPlayoutClocksPreserveNTPMillisecondsAndSignedEstimate]' started.
+Test Case '-[main.AudioPlayoutSmokeTests testSDKPlayoutClocksPreserveNTPMillisecondsAndSignedEstimate]' passed (0.000 seconds).
+Test Suite 'AudioPlayoutSmokeTests' passed at 2026-12-10 14:49:45.441.
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.005 (0.007) seconds

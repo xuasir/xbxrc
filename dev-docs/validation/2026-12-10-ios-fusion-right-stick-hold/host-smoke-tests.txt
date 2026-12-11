@@ -1,0 +1,16 @@
+Test Suite 'FusionHoldSmoke' started at 2026-12-10 09:44:19.377.
+Test Case '-[smoke.FusionHoldSmokeTests smoke_0]' started.
+Test Case '-[smoke.FusionHoldSmokeTests smoke_0]' passed (0.185 seconds).
+Test Case '-[smoke.FusionHoldSmokeTests smoke_1]' started.
+Test Case '-[smoke.FusionHoldSmokeTests smoke_1]' passed (0.002 seconds).
+Test Case '-[smoke.FusionHoldSmokeTests smoke_2]' started.
+Test Case '-[smoke.FusionHoldSmokeTests smoke_2]' passed (0.001 seconds).
+Test Case '-[smoke.FusionHoldSmokeTests smoke_3]' started.
+Test Case '-[smoke.FusionHoldSmokeTests smoke_3]' passed (0.001 seconds).
+Test Case '-[smoke.FusionHoldSmokeTests smoke_4]' started.
+Test Case '-[smoke.FusionHoldSmokeTests smoke_4]' passed (0.002 seconds).
+Test Case '-[smoke.FusionHoldSmokeTests smoke_5]' started.
+Test Case '-[smoke.FusionHoldSmokeTests smoke_5]' passed (0.074 seconds).
+Test Suite 'FusionHoldSmoke' passed at 2026-12-10 09:44:19.649.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.265 (0.271) seconds
+RESULT tests=6 failures=0

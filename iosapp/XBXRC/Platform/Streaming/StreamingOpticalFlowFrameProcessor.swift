@@ -1,6 +1,7 @@
 import CoreVideo
 import Foundation
 @preconcurrency import Metal
+import QuartzCore
 import simd
 
 struct StreamingFrameGenerationTiming: Sendable {
@@ -9,8 +10,12 @@ struct StreamingFrameGenerationTiming: Sendable {
     let warpMs: Double
     let reusedPyramid: Bool
     let sceneCut: Bool
+    var gpuTotalMs: Double? = nil
+    var stageTimingsAvailable = true
+    var cpuEncodeMs: Double = 0
+    var gpuQueueMs: Double = 0
 
-    var totalGPUMs: Double { pyramidMs + opticalFlowMs + warpMs }
+    var totalGPUMs: Double { gpuTotalMs ?? (pyramidMs + opticalFlowMs + warpMs) }
 }
 
 #if !targetEnvironment(simulator)
@@ -34,19 +39,24 @@ struct StreamingFrameGenerationTiming: Sendable {
     final class StreamingGeneratedTexturePool: @unchecked Sendable {
         private let lock = NSLock()
         private let textures: [any MTLTexture]
-        private var occupied: Set<Int> = []
+        private var occupied: UInt8 = 0
 
-        init(textures: [any MTLTexture]) { self.textures = textures }
+        init(textures: [any MTLTexture]) {
+            precondition(textures.count <= 8)
+            self.textures = textures
+        }
 
         func acquire() -> StreamingGeneratedTextureLease? {
             lock.withLock {
-                guard let index = textures.indices.first(where: { !occupied.contains($0) }) else {
-                    return nil
+                for index in textures.indices {
+                    let bit: UInt8 = 1 << index
+                    guard occupied & bit == 0 else { continue }
+                    occupied |= bit
+                    return StreamingGeneratedTextureLease(texture: textures[index]) { [self] in
+                        lock.withLock { occupied &= ~bit }
+                    }
                 }
-                occupied.insert(index)
-                return StreamingGeneratedTextureLease(texture: textures[index]) { [self] in
-                    _ = lock.withLock { occupied.remove(index) }
-                }
+                return nil
             }
         }
     }
@@ -93,6 +103,15 @@ struct StreamingFrameGenerationTiming: Sendable {
             var padding: UInt32
         }
 
+        /// 最多缓存一张解码源映射；CV引用与帧共同持有IOSurface，连续对直接复用。
+        private struct ImportedSource: @unchecked Sendable {
+            let frame: StreamingDecodedFrameRef
+            let primary: any MTLTexture
+            let chroma: (any MTLTexture)?
+            let isBgra: Bool
+            let references: [CVMetalTexture]
+        }
+
         let workWidth: Int
         let workHeight: Int
         private let commandQueue: any MTLCommandQueue
@@ -114,6 +133,7 @@ struct StreamingFrameGenerationTiming: Sendable {
         private let sceneCutBuffer: any MTLBuffer
         private let outputPool: StreamingGeneratedTexturePool
         private var cachedFrameID: UInt64?
+        private var cachedSource: ImportedSource?
 
         init(device: any MTLDevice, workWidth: Int, workHeight: Int) throws {
             self.workWidth = workWidth
@@ -194,9 +214,12 @@ struct StreamingFrameGenerationTiming: Sendable {
             outputPool = StreamingGeneratedTexturePool(textures: outputs)
         }
 
-        func invalidateHistory() { cachedFrameID = nil }
+        func invalidateHistory() {
+            cachedFrameID = nil
+            cachedSource = nil
+        }
 
-        /// 异步编码并在单一专用 Metal 队列提交三段轻量 CommandBuffer，零阻塞等待 GPU。
+        /// 异步编码并在单一专用 Metal 队列提交一个 CommandBuffer，零阻塞等待 GPU。
         func generateAsync(
             previous: StreamingDecodedFrameRef,
             current: StreamingDecodedFrameRef,
@@ -204,6 +227,7 @@ struct StreamingFrameGenerationTiming: Sendable {
             phase: Float = 0.5,
             completion: @escaping @Sendable (Result<StreamingFrameGenerationResult, Error>) -> Void
         ) {
+            let encodeStartedAt = CACurrentMediaTime() * 1_000
             guard let output = outputPool.acquire() else {
                 completion(.failure(Failure.outputPoolExhausted))
                 return
@@ -211,14 +235,16 @@ struct StreamingFrameGenerationTiming: Sendable {
             let reused = cachedFrameID == previous.identifier
             if reused { swap(&prevPyramid, &currPyramid) }
 
-            var retained: [CVMetalTexture] = []
             do {
-                let prevImported = try importPlanes(previous, retained: &retained)
-                let currImported = try importPlanes(current, retained: &retained)
+                let prevImported: ImportedSource
+                if reused, let cachedSource {
+                    prevImported = cachedSource
+                } else {
+                    prevImported = try importPlanes(previous)
+                }
+                let currImported = try importPlanes(current)
 
-                guard let pyramidCB = commandQueue.makeCommandBuffer(),
-                    let flowCB = commandQueue.makeCommandBuffer(),
-                    let warpCB = commandQueue.makeCommandBuffer()
+                guard let pyramidCB = commandQueue.makeCommandBuffer()
                 else { throw Failure.commandBuffer }
 
                 // 1. 构建亮度金字塔（连续帧复用前帧金字塔，仅建当前帧）
@@ -241,12 +267,10 @@ struct StreamingFrameGenerationTiming: Sendable {
                 pyrEncoder.dispatchThreadgroups(
                     MTLSize(width: 1, height: 1, depth: 1),
                     threadsPerThreadgroup: MTLSize(width: 8, height: 8, depth: 1))
-                pyrEncoder.endEncoding()
+                pyrEncoder.memoryBarrier(scope: [.textures, .buffers])
 
                 // 2. 双向粗到细光流估计 + L0 双边空间平滑（单 ComputeEncoder 顺序编码）
-                guard let flowEncoder = flowCB.makeComputeCommandEncoder() else {
-                    throw Failure.encoder
-                }
+                let flowEncoder = pyrEncoder
                 // 60->120 帧间位移减半，粗层搜索半径收缩以进一步压低 GPU 耗时。
                 let coarseRadii: [Int32] = isHighFrameRate ? [0, 1, 1, 2] : [0, 1, 2, 3]
                 // Forward: curr -> prev
@@ -257,12 +281,10 @@ struct StreamingFrameGenerationTiming: Sendable {
                 encodeFlowDirection(
                     encoder: flowEncoder, sourceLevels: prevPyramid, targetLevels: currPyramid,
                     flowLevels: flowBwd, smoothOutput: flowBwdSmooth, coarseRadii: coarseRadii)
-                flowEncoder.endEncoding()
+                flowEncoder.memoryBarrier(scope: [.textures, .buffers])
 
                 // 3. 单 Pass 双向 NV12/BGRA 直接 Warp + 遮挡融合 + 静态 HUD 保护
-                guard let warpEncoder = warpCB.makeComputeCommandEncoder() else {
-                    throw Failure.encoder
-                }
+                let warpEncoder = flowEncoder
                 let conversion = current.colorConfiguration.conversion
                 var uniforms = OpticalFlowWarpUniforms(
                     colorMatrix: conversion.matrix,
@@ -287,38 +309,40 @@ struct StreamingFrameGenerationTiming: Sendable {
                 warpEncoder.endEncoding()
 
                 cachedFrameID = current.identifier
-                let sceneCutPtr = sceneCutBuffer.contents()
-                    .assumingMemoryBound(to: OpticalFlowSceneCutState.self)
-                let retainedRefs = (previous, current, retained)
+                cachedSource = currImported
+                let retainedRefs = (prevImported, currImported)
+                let submittedAt = CACurrentMediaTime() * 1_000
+                let encodeMs = submittedAt - encodeStartedAt
 
-                warpCB.addCompletedHandler { [self] finalBuffer in
+                pyramidCB.addCompletedHandler { [self] finalBuffer in
                     withExtendedLifetime(retainedRefs) {}
-                    guard pyramidCB.status == .completed, flowCB.status == .completed,
-                        finalBuffer.status == .completed
+                    guard finalBuffer.status == .completed
                     else {
                         let error =
-                            pyramidCB.error ?? flowCB.error ?? finalBuffer.error
+                            finalBuffer.error
                             ?? Failure.gpuFailed
                         completion(.failure(error))
                         return
                     }
-                    let pyramidMs = Self.gpuDurationMs(pyramidCB)
-                    let flowMs = Self.gpuDurationMs(flowCB)
-                    let warpMs = Self.gpuDurationMs(finalBuffer)
-                    let isSceneCut = sceneCutPtr.pointee.isSceneCut != 0
+                    let isSceneCut =
+                        sceneCutBuffer.contents()
+                        .assumingMemoryBound(to: OpticalFlowSceneCutState.self).pointee.isSceneCut
+                        != 0
                     let timing = StreamingFrameGenerationTiming(
-                        pyramidMs: pyramidMs, opticalFlowMs: flowMs, warpMs: warpMs,
-                        reusedPyramid: reused, sceneCut: isSceneCut)
+                        pyramidMs: 0, opticalFlowMs: 0, warpMs: 0,
+                        reusedPyramid: reused, sceneCut: isSceneCut,
+                        gpuTotalMs: Self.gpuDurationMs(finalBuffer), stageTimingsAvailable: false,
+                        cpuEncodeMs: encodeMs,
+                        gpuQueueMs: finalBuffer.gpuStartTime > 0
+                            ? max(0, finalBuffer.gpuStartTime * 1_000 - submittedAt) : 0)
                     completion(
                         .success(
                             .init(output: isSceneCut ? nil : output, timing: timing)))
                 }
 
                 pyramidCB.commit()
-                flowCB.commit()
-                warpCB.commit()
             } catch {
-                cachedFrameID = nil
+                invalidateHistory()
                 completion(.failure(error))
             }
         }
@@ -399,20 +423,24 @@ struct StreamingFrameGenerationTiming: Sendable {
         }
 
         private func importPlanes(
-            _ frame: StreamingDecodedFrameRef, retained: inout [CVMetalTexture]
-        ) throws -> (primary: any MTLTexture, chroma: (any MTLTexture)?, isBgra: Bool) {
+            _ frame: StreamingDecodedFrameRef
+        ) throws -> ImportedSource {
             guard case .pixelBuffer(let buffer) = frame.storage else {
                 throw Failure.invalidStorage
             }
             let pixelFormat = CVPixelBufferGetPixelFormatType(buffer)
             let isBgra = pixelFormat == kCVPixelFormatType_32BGRA
+            var retained: [CVMetalTexture] = []
+            retained.reserveCapacity(isBgra ? 1 : 2)
             let primary = try importTexture(
                 buffer, format: isBgra ? .bgra8Unorm : .r8Unorm, plane: 0, retained: &retained)
             let chroma =
                 isBgra
                 ? nil
                 : try importTexture(buffer, format: .rg8Unorm, plane: 1, retained: &retained)
-            return (primary, chroma, isBgra)
+            return .init(
+                frame: frame, primary: primary, chroma: chroma, isBgra: isBgra, references: retained
+            )
         }
 
         private func importTexture(

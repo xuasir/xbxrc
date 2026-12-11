@@ -1,0 +1,72 @@
+{
+  "kind": "production pure-type continuous-pair probe",
+  "assumptions": [
+    "uniform RTP and decoded source arrivals",
+    "all prior originals submitted with the prior logical target",
+    "no surface/GPU simulation",
+    "measured phase from user trace",
+    "0.4ms is an illustrative dispatch delay"
+  ],
+  "scenarios": [
+    {
+      "admissible": 119,
+      "appliedAdvanceMs": 8.333333333333334,
+      "dispatchDelayMs": 0,
+      "maxRemainingMs": 6.53333333333353,
+      "measuredRequestToPresentMs": 18.52983333915472,
+      "minRemainingMs": 6.533333333324208,
+      "name": "60fps_1080_default_no_dispatch_delay",
+      "pairs": 119,
+      "requiredMs": 6.25,
+      "sourceIntervalMs": 16.666666666666668
+    },
+    {
+      "admissible": 0,
+      "appliedAdvanceMs": 8.333333333333334,
+      "dispatchDelayMs": 0.4,
+      "maxRemainingMs": 6.13333333333353,
+      "measuredRequestToPresentMs": 18.52983333915472,
+      "minRemainingMs": 6.133333333324208,
+      "name": "60fps_1080_default_0.4ms_dispatch_delay",
+      "pairs": 119,
+      "requiredMs": 6.25,
+      "sourceIntervalMs": 16.666666666666668
+    },
+    {
+      "admissible": 0,
+      "appliedAdvanceMs": 8.333333333333334,
+      "dispatchDelayMs": 0,
+      "maxRemainingMs": 6.53333333333353,
+      "measuredRequestToPresentMs": 18.52983333915472,
+      "minRemainingMs": 6.533333333324208,
+      "name": "60fps_1080_required10.394ms",
+      "pairs": 119,
+      "requiredMs": 10.39370834082365,
+      "sourceIntervalMs": 16.666666666666668
+    },
+    {
+      "admissible": 119,
+      "appliedAdvanceMs": 8.333333333333334,
+      "dispatchDelayMs": 0.4,
+      "maxRemainingMs": 4.8500000000047745,
+      "measuredRequestToPresentMs": 18.52983333915472,
+      "minRemainingMs": 4.849999999995452,
+      "name": "60fps_720_default_0.4ms_dispatch_delay",
+      "pairs": 119,
+      "requiredMs": 4.25,
+      "sourceIntervalMs": 16.666666666666668
+    },
+    {
+      "admissible": 119,
+      "appliedAdvanceMs": 16.666666666666668,
+      "dispatchDelayMs": 0.4,
+      "maxRemainingMs": 6.850000000006821,
+      "measuredRequestToPresentMs": 18.52983333915472,
+      "minRemainingMs": 6.849999999997271,
+      "name": "30fps_1080_default_0.4ms_dispatch_delay",
+      "pairs": 119,
+      "requiredMs": 6.25,
+      "sourceIntervalMs": 33.333333333333336
+    }
+  ]
+}

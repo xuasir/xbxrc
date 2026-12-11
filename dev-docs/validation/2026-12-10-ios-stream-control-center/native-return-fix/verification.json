@@ -1,0 +1,64 @@
+{
+  "date": "2026-12-10",
+  "nativeUi": {
+    "passedTests": 1,
+    "failedTests": 0,
+    "returnPaths": 10,
+    "testDurationSeconds": 72.998,
+    "totalDurationSeconds": 136.316,
+    "scope": "personal and saved editors: return/discard/save; picker/picture/text/diagnostics: close"
+  },
+  "sourceAudit": {
+    "controlCenterEntrypoints": 14,
+    "owner": "StreamingControlsOverlay.layoutEditor",
+    "editorClose": "explicit onClose clears presentation binding",
+    "loadFailureAndDeleteExit": "source checked"
+  },
+  "checks": [
+    "Swift syntax parsed",
+    "swift-format strict lint passed using current file indentation",
+    "streaming session boundary passed",
+    "prototype JavaScript syntax passed",
+    "git diff --check passed"
+  ],
+  "prototype": {
+    "returnChecks": [
+      {
+        "action": "layout",
+        "returned": true
+      },
+      {
+        "action": "edit",
+        "returned": true
+      },
+      {
+        "action": "picture",
+        "returned": true
+      },
+      {
+        "action": "diagnostics",
+        "returned": true
+      },
+      {
+        "action": "text",
+        "returned": true
+      },
+      {
+        "action": "export",
+        "returned": true
+      },
+      {
+        "action": "exit",
+        "returned": true
+      },
+      {
+        "action": "power",
+        "returned": true
+      }
+    ],
+    "consoleErrors": [],
+    "keyboardValidation": "键盘自动化调用超时；修复后指针返回通过。"
+  },
+  "initialFailure": "saved layout slider gesture retained initial normalized appearance; endpoint gesture plus explicit value-change assertion passed on rerun",
+  "manualAcceptance": "用户真机安装更新后的 iOS 构建并确认返回体验。"
+}

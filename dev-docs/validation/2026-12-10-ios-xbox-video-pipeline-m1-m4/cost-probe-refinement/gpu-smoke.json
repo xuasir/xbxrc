@@ -1,0 +1,32 @@
+{
+  "bgraStaticAndMotionPairs" : 9,
+  "decodedSourceCacheCapacity" : 1,
+  "device" : "Apple M2 Pro",
+  "identicalPixels" : true,
+  "newCommitsPerCandidate" : 1,
+  "newEncodersPerCandidate" : 1,
+  "newGpuMedianMs" : 0.35887499689124525,
+  "newWallMedianMs" : 0.84054167382419109,
+  "nv12MotionPairs" : 3,
+  "nv12WarmReuseCount" : 2,
+  "oldCommitsPerCandidate" : 1,
+  "oldEncodersPerCandidate" : 3,
+  "oldGpuMedianMs" : 0.38412498543038964,
+  "oldWallMedianMs" : 1.41704166890122,
+  "poolLease" : true,
+  "samples" : 8,
+  "sceneCut" : true,
+  "spatial" : {
+    "available" : true,
+    "output" : [
+      128,
+      128
+    ],
+    "singleFinalDither" : true,
+    "solidColorMaxError8bit" : 0.46010589599609375
+  },
+  "workSize" : [
+    960,
+    540
+  ]
+}

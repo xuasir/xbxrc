@@ -17,6 +17,7 @@ struct PresentationSurfaceLease: @unchecked Sendable {
     let fenceRevision: UInt64
     var attachedToWindow = true
     var maximumFramesPerSecond = 60
+    var displayClock: StreamingDisplayClockBridge? = nil
 
     var isValid: Bool { fence.accepts(fenceRevision) }
     var isDrawableReady: Bool { isValid && attachedToWindow }
@@ -56,6 +57,10 @@ final class StreamingPresentationSession: Sendable {
     private nonisolated(unsafe) var droppedFacts: UInt64 = 0
     private nonisolated(unsafe) var resetActionID: UInt64?
     private nonisolated(unsafe) var nextRenderEpoch: UInt64 = 0
+    // 120 FPS 下可覆盖完整的 RTC 统计窗（最长 1.5 秒）及回调交接。
+    private nonisolated(unsafe) var originalTimings = StreamingBoundedRing<StreamingOriginalDisplayTiming>(
+        capacity: 240)
+    private nonisolated(unsafe) var timingStartMs: Double = 0
 
     var snapshot: RuntimeObservationSnapshot? { lock.withLock { observation } }
 
@@ -74,15 +79,31 @@ final class StreamingPresentationSession: Sendable {
     ) {
         lock.withLock {
             resetHandler = reset
+            let now = StreamingFrameFeedbackClock.nowMilliseconds
+            if observation?.scope.presentation != scope.presentation
+                || observation?.scope.renderEpoch != scope.renderEpoch
+                || observation?.scope.surfaceRevision != scope.surfaceRevision
+                || observation?.active != active || observation?.surfaceReady != surfaceReady {
+                resetOriginalTimings(at: now)
+            }
             observation = .init(
-                scope: scope, sampledAtMs: StreamingFrameFeedbackClock.nowMilliseconds,
+                scope: scope, sampledAtMs: now,
                 active: active, surfaceReady: surfaceReady, health: observation?.health ?? .zero)
         }
     }
 
-    func publish(scope: StreamExecutionScope, health: StreamingDisplayHealthSnapshot) {
+    func publish(
+        scope: StreamExecutionScope, health: StreamingDisplayHealthSnapshot,
+        original: StreamingOriginalDisplayTiming? = nil
+    ) {
         lock.withLock {
             guard let current = observation, current.scope == scope else { return }
+            if let original, current.active, current.surfaceReady,
+                health.presentationTimestampSource == "drawablePresented", original.presentedAtMs > timingStartMs {
+                if let evicted = originalTimings.append(original) {
+                    timingStartMs = max(timingStartMs, evicted.presentedAtMs)
+                }
+            }
             if current.health.renderEpoch == scope.renderEpoch,
                 health.sampledAtMs < current.health.sampledAtMs
                     || health.submitCount < current.health.submitCount
@@ -99,8 +120,10 @@ final class StreamingPresentationSession: Sendable {
     func setActive(_ active: Bool) {
         lock.withLock {
             guard let current = observation else { return }
+            let now = StreamingFrameFeedbackClock.nowMilliseconds
+            if active != current.active { resetOriginalTimings(at: now) }
             observation = .init(
-                scope: current.scope, sampledAtMs: StreamingFrameFeedbackClock.nowMilliseconds,
+                scope: current.scope, sampledAtMs: now,
                 active: active, surfaceReady: current.surfaceReady, health: current.health)
         }
     }
@@ -108,9 +131,49 @@ final class StreamingPresentationSession: Sendable {
     func setSurfaceReady(_ ready: Bool) {
         lock.withLock {
             guard let current = observation else { return }
+            let now = StreamingFrameFeedbackClock.nowMilliseconds
+            if ready != current.surfaceReady { resetOriginalTimings(at: now) }
             observation = .init(
-                scope: current.scope, sampledAtMs: StreamingFrameFeedbackClock.nowMilliseconds,
+                scope: current.scope, sampledAtMs: now,
                 active: current.active, surfaceReady: ready, health: current.health)
+        }
+    }
+
+    private func resetOriginalTimings(at now: Double) {
+        originalTimings.removeAll()
+        timingStartMs = now
+    }
+
+    func localVideoLatency(for stats: StreamingPeerStats, context: StreamingPresentationTraceContext)
+        -> StreamingLocalVideoLatency?
+    {
+        guard let end = stats.observedAtMilliseconds, end.isFinite,
+            let duration = stats.videoTiming.windowMilliseconds, duration.isFinite, duration > 0,
+            let buffer = stats.videoTiming.jitterBufferMilliseconds, buffer.isFinite, buffer >= 0
+        else { return nil }
+        let start = end - duration
+        return lock.withLock {
+            guard let current = observation, current.active, current.surfaceReady,
+                current.scope.presentation == context,
+                current.health.presentationTimestampSource == "drawablePresented",
+                current.health.renderEpoch == current.scope.renderEpoch,
+                current.health.surfaceRevision == current.scope.surfaceRevision,
+                start >= timingStartMs
+            else { return nil }
+            // 用 RTC 窗口筛选实际呈现时刻，两端使用同一本机单调时钟。
+            var total = 0.0
+            var count = 0
+            originalTimings.forEach { timing in
+                if timing.presentedAtMs > start && timing.presentedAtMs <= end {
+                    total += timing.decodeToPresentMs
+                    count += 1
+                }
+            }
+            guard count > 0 else { return nil }
+            return .init(
+                startMs: start, endMs: end, renderEpoch: current.scope.renderEpoch,
+                surfaceRevision: current.scope.surfaceRevision, jitterBufferMeanMs: buffer,
+                decodeToPresentMeanMs: total / Double(count), originalSampleCount: count)
         }
     }
 

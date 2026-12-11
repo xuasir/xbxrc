@@ -1,0 +1,62 @@
+{
+  "ownedChanges": [
+    {
+      "path": "iosapp/XBXRC/Platform/Streaming/StreamingVideoPipeline.swift",
+      "before": "2d58cd14693c4b7088d9da577ef6c71e3585492f9eb6c61f694302347cb55493",
+      "after": "edd4505bc339a814327b5218830d01879aaaec70ff2671013041bf45da6a65fd"
+    },
+    {
+      "path": "iosapp/XBXRC/Platform/Streaming/StreamingPresentationScheduler.swift",
+      "before": "b9d82241fb35ecac7599f101793ac66844c17017af33891a03cba9df55f8372a",
+      "after": "dd401378bd9e1553ebf23c97b5cb69edd2040613da597c5bb91ddde221984160"
+    },
+    {
+      "path": "iosapp/XBXRC/Platform/Streaming/StreamingFrameInterpolator.swift",
+      "before": "7e72caae9a1cb3bfa6f26cc8188584072739979fe868b9828520c86f1c32d562",
+      "after": "e62ff5a0f44341cbd46c73fbd261d6cccc6d3cdd882af3850541409939728f6a"
+    },
+    {
+      "path": "iosapp/XBXRC/Platform/Streaming/StreamingOpticalFlowFrameProcessor.swift",
+      "before": "ea6345f78f27f0c8517ba6da9d209e8a927d923dc280457cb2f8c7098a033002",
+      "after": "9e093c589786b7f07275f33e4ebed315261abf941b6644a6dff7764404cc68e3"
+    },
+    {
+      "path": "iosapp/XBXRC/Platform/Streaming/StreamingRenderWorker.swift",
+      "before": "11419d231120f697dbb6217257d17057435f94cfffa0a0ee3ceef6bad719b43f",
+      "after": "ee7e0426890269a3e3644b555c26c7700d55e28645acf145671eeb74b5255692"
+    },
+    {
+      "path": "iosapp/XBXRC/Platform/Streaming/StreamingMetalRenderer.swift",
+      "before": "dee5fbd5bdb4735f31e696b9abb5e54167de9577731ee97b5d6b9fe93e6ebc40",
+      "after": "12df7b3de2586f457512240068261c41307877b2d553e931f4f4b21790c3fb19"
+    },
+    {
+      "path": "iosapp/XBXRC/Platform/Streaming/StreamingMetalVideoSurfaceView.swift",
+      "before": "452cdecbf9b1e93da88a9405d0041d7811a0ff2e3fd699d8faaa49badc128bf6",
+      "after": "58ee4993088367bb0caaf5f5f05a66287a98e287c7126094362a9b8890836b68"
+    },
+    {
+      "path": "iosapp/XBXRC/Platform/Streaming/StreamingFrameInterpolationTrace.swift",
+      "before": "1c64e46187f84c74c1501d856f775630d9814cde91a2b1d67a2c033e67df8782",
+      "after": "cc1240eda32ae04ff419eb6a26bef9e90ba1d0b1042b0177c00be257c33b6e1f"
+    },
+    {
+      "path": "iosapp/XBXRCTests/StreamingExecutionTests.swift",
+      "before": "111c4ca7795b127dec1d4952cff9adf3dd8b5956b00a639de45d99b08490fd70",
+      "after": "bd18c0704fd9f5b66f4e88e5f0a31523a7d248b848111a90a7bdd4a41fd8714f"
+    },
+    {
+      "path": "docs/project-task.md",
+      "before": "54beefcfb787406ff4db2f1ff5addbcfe1940881a9b6e50a3fb17c2abac66d04",
+      "after": "7fbb58d98fc7f8763e849010758b2c8fef9a244dd94ec78cc800c353564e31a2"
+    },
+    {
+      "path": "docs/rfcs/2026-12-10-ios-xbox-video-pipeline-redesign.md",
+      "before": "0dfc738d23613f043bb3791f07b2a3056dddf1c1ae29b73e6b9a50ee716c475d",
+      "after": "ecc5c45789d54a6f4a28e42fa5759d9c5654839833ecbcb5cca450b59b0c69b7"
+    }
+  ],
+  "sharedEditsPreserved": true,
+  "originalLog": "/Users/guo.xu/Downloads/runtime-trace-ios-1796882156630-2.jsonl",
+  "sourceLogReadOnly": true
+}
