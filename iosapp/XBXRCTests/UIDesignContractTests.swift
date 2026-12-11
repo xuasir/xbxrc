@@ -199,6 +199,46 @@ final class UIDesignContractTests: XCTestCase {
         XCTAssertTrue(missing.isEmpty, "Missing English translations in Localizable.xcstrings: \(missing.sorted())")
     }
 
+    func testStreamingInteractionCopyHasExplicitBilingualTranslations() throws {
+        let catalogURL = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("XBXRC/Resources/Localizable.xcstrings")
+        let root = try XCTUnwrap(
+            JSONSerialization.jsonObject(with: Data(contentsOf: catalogURL)) as? [String: Any])
+        let strings = try XCTUnwrap(root["strings"] as? [String: [String: Any]])
+        let translations = [
+            "已恢复标准画面": "Standard picture restored",
+            "已恢复应用默认画面": "App default picture restored",
+            "已保存为下次串流默认画面": "Saved as the default picture for future streams",
+            "画面比例：%@": "Aspect ratio: %@",
+            "返回串流菜单": "Return to streaming menu",
+            "返回画面设置": "Return to picture settings",
+            "收起选项": "Collapse options",
+            "展开选项": "Expand options",
+            "重置亮度": "Reset brightness",
+            "重置对比度": "Reset contrast",
+            "重置饱和度": "Reset saturation",
+            "清除搜索": "Clear search",
+            "已展开": "Expanded",
+            "已收起": "Collapsed",
+            "已恢复声音": "Audio unmuted",
+        ]
+        for (key, english) in translations {
+            let entry = try XCTUnwrap(strings[key], "Missing streaming copy: \(key)")
+            XCTAssertNotEqual(entry["extractionState"] as? String, "stale", key)
+            let localizations = try XCTUnwrap(entry["localizations"] as? [String: [String: Any]])
+            for (language, expected) in [("en", english), ("zh-Hans", key)] {
+                let unit = try XCTUnwrap(localizations[language]?["stringUnit"] as? [String: String])
+                XCTAssertEqual(unit["state"], "translated", "\(key): \(language)")
+                XCTAssertEqual(unit["value"], expected, "\(key): \(language)")
+                XCTAssertEqual(appLocalizedString(key, locale: Locale(identifier: language)), expected)
+            }
+        }
+        XCTAssertEqual(
+            appLocalizedFormat("画面比例：%@", locale: Locale(identifier: "en"), "Fit"),
+            "Aspect ratio: Fit")
+    }
+
     // MARK: - PC Brand & Feature Parity Contracts
 
     func testStartupPagePreferenceResolvesCorrectPrimarySection() {

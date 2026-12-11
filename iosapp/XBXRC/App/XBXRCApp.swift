@@ -28,7 +28,10 @@ struct XBXRCApp: App {
                     defaults.removePersistentDomain(forName: "XBXRC.SettingsUITests")
                 }
                 settingsStore = AppSettingsStore(defaults: defaults)
-                settingsStore.mobile.appLanguage = .chinese
+                // 应用语言优先于 AppleLanguages；显式参数仅作用于隔离的 DEBUG UI fixture。
+                settingsStore.mobile.appLanguage = ProcessInfo.processInfo.environment[
+                    "XBXRC_UI_TEST_LANGUAGE"
+                ].flatMap(MobileAppLanguage.init(rawValue:)) ?? .chinese
             } else {
                 settingsStore = AppSettingsStore()
             }

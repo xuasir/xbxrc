@@ -1,6 +1,6 @@
 # iOS 串流控制中心与原位子页
 
-2026-12-11 · 已实施并通过原生模拟器验收。[设计稿](../isu/2026-12-11-ios-stream-controls-psrc-design.md) · [实施报告](../reports/2026-12-11-ios-stream-controls-psrc.md)
+2026-12-11 · 基础实施与 XBX UI／交互整改已通过定向冒烟；设备验收待续（Validation Pending）。[设计稿](../isu/2026-12-11-ios-stream-controls-psrc-design.md) · [实施报告](../reports/2026-12-11-ios-stream-controls-psrc.md)
 
 ## 实施边界
 
@@ -10,4 +10,16 @@
 
 ## 验收
 
-iPhone 18 Pro Max 模拟器通过 16 项单元测试和 5 项交互测试。真实 Xbox 串流中的亮暗画面和握持手感留待设备体验。[截图与验证记录](../../dev-docs/validation/2026-12-11-ios-stream-controls-psrc/README.md)
+基础实施在 iPhone 18 Pro Max 模拟器通过 16 项单元测试和 5 项交互测试。[基础截图与验证记录](../../dev-docs/validation/2026-12-11-ios-stream-controls-psrc/README.md)
+
+## XBX UI／交互整改：本轮收口
+
+- 用户已要求接续本 RFC。本轮聚焦色彩页按钮命中，保留现有画面参数、布局编辑与串流协议边界。
+- 原生诊断确认通道的实际点击可以选中，辅助功能命中仍失败。色彩按钮改由私有 `UIButton` 适配提供原生选中、禁用及命中语义；SwiftUI 继续持有通道、参数绑定和返回动作。模态范围收敛到实际操作区，透明预览与背景返回保持原位。
+- 诊断代码及无效的底部容器、触摸面、按钮表面和按压样式实验已撤回。布局编辑器、布局加载业务、串流链路和 Rust 保持既有实现；验收保留通道的真实命中断言，并补齐启用后重置及完成按钮的命中断言。
+- 最终色彩用例 1／1 通过：三通道唯一节点、44pt 触点、实际命中、选中、调整、重置、完成返回和三类默认画面反馈均通过。此前本轮 29 项单元与英文交互通过，回游戏输入在独立定向轮通过；各阶段结果在验收摘要中分别记录。[验收摘要与最终截图](../../dev-docs/validation/2026-12-11-ios-stream-xbx-design-fixes/README.md)
+- 原生 iPad UI、Reduce Motion／Reduce Transparency 系统开关和真实 Xbox 亮暗画面、握持体验继续作为设备验收项。本轮临时构建、结果包、录屏及诊断导出已清理约 1.63 GiB，必要证据和工作区修改保留。
+
+## 历史暂停节点
+
+此前第六轮因亮度和完成按钮的辅助功能命中失败暂停，滑块可命中；英文反馈、搜索清除及返回链已在第五轮通过。必要失败诊断与最终通过结果见[验收摘要](../../dev-docs/validation/2026-12-11-ios-stream-xbx-design-fixes/README.md#历史问题)。
