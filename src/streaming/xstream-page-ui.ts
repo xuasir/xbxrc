@@ -14,6 +14,7 @@ interface UseXStreamPageUiOptions {
   getHasError: () => boolean
   getErrorKind: () => StreamErrorKind
   getWarningVisible: () => boolean
+  getMkbEnabled?: () => boolean
 }
 
 const CHROME_HIDE_DELAY_MS = 2_000
@@ -121,6 +122,12 @@ export function useXStreamPageUi(options: UseXStreamPageUiOptions) {
     }, CHROME_HIDE_DELAY_MS)
   }
 
+  function revealFromInput(): void {
+    if (options.getMkbEnabled?.() && options.getIsConnected() && !hasOverlay.value)
+      return
+    revealChrome()
+  }
+
   function revealChrome(): void {
     chromeVisible.value = true
     scheduleChromeHide()
@@ -212,7 +219,7 @@ export function useXStreamPageUi(options: UseXStreamPageUiOptions) {
 
   onMounted(() => {
     for (const eventName of REVEAL_EVENTS) {
-      window.addEventListener(eventName, revealChrome)
+      window.addEventListener(eventName, revealFromInput)
     }
   })
 
@@ -220,7 +227,7 @@ export function useXStreamPageUi(options: UseXStreamPageUiOptions) {
     clearChromeTimer()
     syncStreamUiInputMode(true, false)
     for (const eventName of REVEAL_EVENTS) {
-      window.removeEventListener(eventName, revealChrome)
+      window.removeEventListener(eventName, revealFromInput)
     }
   })
 

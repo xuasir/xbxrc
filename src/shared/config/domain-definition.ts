@@ -430,17 +430,38 @@ export const CONFIG_FIELD_DEFINITIONS: Record<string, SettingFieldDefinition> = 
     control: 'toggle',
   },
   display_options: {
-    label: 'Rendering and picture',
-    description: 'Set the default rendering mode and picture for new streams.',
+    label: 'Picture enhancement',
+    description: 'Set the default picture enhancement for new streams.',
     control: 'singleSelect',
   },
-  render_compatibility_mode: {
-    label: 'Compatibility rendering',
+  picture_sharpening: {
+    label: 'Sharpening',
+    description: 'Soft lightly enhances edges; Clear adds stronger detail.',
+    control: 'singleSelect',
+    options: [
+      { value: 'off', label: 'Off' },
+      { value: 'soft', label: 'Soft' },
+      { value: 'clear', label: 'Clear' },
+    ],
+  },
+  picture_color_style: {
+    label: 'Color style',
+    description: 'Choose the default color look for streaming video.',
+    control: 'singleSelect',
+    options: [
+      { value: 'standard', label: 'Standard' },
+      { value: 'clear', label: 'Vivid' },
+      { value: 'soft', label: 'Soft' },
+    ],
+  },
+  picture_debanding: {
+    label: 'Debanding',
+    description: 'Reduces visible color bands in shadows and gradients.',
     control: 'toggle',
   },
   super_resolution_experimental: {
-    label: 'Super Resolution (Experimental)',
-    description: 'Native spatial upscale; may increase GPU load. Uses direct native presentation when unavailable.',
+    label: 'Super Resolution (SR)',
+    description: 'Reconstructs lower resolution details when upscaling; passes through automatically once at target.',
     control: 'toggle',
   },
   frame_generation_enabled: {

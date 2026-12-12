@@ -1,0 +1,11 @@
+   Compiling xbxrc v0.1.0 (/Users/guo.xu/Documents/code/games/xbxrc/src-tauri)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 20.64s
+     Running unittests src/lib.rs (target/native/debug/deps/xbxrc_lib-2b64ca2456640a75)
+
+running 3 tests
+test shell::streaming_desktop::environment_policy::tests::session_sleep_close_and_roaming_are_bounded ... ok
+test shell::streaming_desktop::overlay_policy::tests::hidden_webview_wake_survives_stale_ui_and_focus_roundtrip ... ok
+test shell::streaming_desktop::mkb_input::tests::backpressure_preserves_edges_and_ui_handoff_releases_remote_keys ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 248 filtered out; finished in 0.00s
+

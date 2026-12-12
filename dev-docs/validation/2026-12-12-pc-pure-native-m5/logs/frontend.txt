@@ -1,0 +1,10 @@
+$ vitest run src/streaming/xstream-page-ui.test.ts src/shared/gamepad/keyboard-fallback-bridge.test.ts src/shared/gamepad/native-backend.test.ts src/streaming/runtime/native-runtime.test.ts
+
+ RUN  v4.1.4 /Users/guo.xu/Documents/code/games/xbxrc
+
+
+ Test Files  4 passed (4)
+      Tests  33 passed (33)
+   Start at  23:50:49
+   Duration  289ms (transform 468ms, setup 0ms, import 588ms, tests 69ms, environment 1ms)
+

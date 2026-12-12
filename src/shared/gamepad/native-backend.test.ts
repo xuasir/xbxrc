@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { NativeGamepadBackend } from './native-backend'
+import { hasNativeKeyboard } from './native-keyboard-context'
 import { neutralState } from './state'
 
 const harness = vi.hoisted(() => ({
@@ -44,6 +45,7 @@ describe('native shortcut event delivery', () => {
       devices: [],
       activeDeviceId: null,
       physicalState: neutralState(),
+      nativeKeyboardAvailable: true,
       gameState: game,
       uiState: ui,
       sequence: 1,
@@ -52,11 +54,13 @@ describe('native shortcut event delivery', () => {
     const backend = new NativeGamepadBackend()
     const snapshot = vi.fn()
     await backend.start(snapshot)
+    expect(hasNativeKeyboard()).toBe(true)
     expect(snapshot.mock.lastCall?.[0]).toMatchObject({
       authoritativeGameState: game,
       authoritativeUiState: ui,
     })
     await backend.stop()
+    expect(hasNativeKeyboard()).toBe(false)
   })
 
   it('forwards menu and diagnostics events and detaches them when stopping', async () => {

@@ -258,7 +258,7 @@ export function useStreamExecution(options: UseStreamExecutionOptions) {
       resolutionMode: streamResolutionMode.value,
       runtimeMode: streamRuntimeMode.value,
       i18n: streamPanelI18n.value,
-      frameGenerationEnabled: renderControlsState.active.value.frameGenerationEnabled && !renderControlsState.active.value.compatibilityMode,
+      frameGenerationEnabled: renderControlsState.active.value.frameGenerationEnabled,
     }),
   )
   const nativeDiagnosticsViewModel = computed(() =>

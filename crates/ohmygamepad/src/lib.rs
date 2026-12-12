@@ -8,6 +8,7 @@
 pub mod business;
 pub mod driver;
 pub mod gcdb;
+pub mod keyboard;
 pub mod runtime;
 pub mod sony_hid;
 pub mod types;

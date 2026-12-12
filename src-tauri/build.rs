@@ -48,6 +48,35 @@ fn main() {
             println!("cargo:rustc-link-lib=framework={framework}");
         }
     }
+    #[cfg(feature = "pure-native")]
+    {
+        let target = std::env::var("CARGO_CFG_TARGET_OS").unwrap_or_default();
+        if target == "macos" {
+            let source = "src/shell/streaming_desktop/macos.m";
+            println!("cargo:rerun-if-changed={source}");
+            cc::Build::new()
+                .file(source)
+                .flag("-fobjc-arc")
+                .flag("-fblocks")
+                .flag("-mmacosx-version-min=26.0")
+                .compile("streaming_desktop");
+            for framework in ["Carbon", "SystemConfiguration"] {
+                println!("cargo:rustc-link-lib=framework={framework}");
+            }
+        } else if target == "windows" {
+            let source = "src/shell/streaming_desktop/windows.cpp";
+            println!("cargo:rerun-if-changed={source}");
+            cc::Build::new()
+                .cpp(true)
+                .file(source)
+                .flag_if_supported("/std:c++17")
+                .flag_if_supported("-std=c++17")
+                .compile("streaming_desktop");
+            for library in ["user32", "iphlpapi", "powrprof", "uuid"] {
+                println!("cargo:rustc-link-lib={library}");
+            }
+        }
+    }
     // Windows版本字符串从实际应用版本读取，预览版本与安装包保持一致。
     let config: serde_json::Value =
         serde_json::from_slice(&std::fs::read("tauri.conf.json").expect("app config"))

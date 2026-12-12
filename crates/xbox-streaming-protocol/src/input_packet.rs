@@ -4,8 +4,100 @@
 //! 供 Rust 原生串流链路零 IPC 闭环复用。
 
 pub const XBOX_INPUT_REPORT_TYPE_GAMEPAD: u16 = 2;
+pub const XBOX_INPUT_REPORT_TYPE_MOUSE: u16 = 32;
+pub const XBOX_INPUT_REPORT_TYPE_KEYBOARD: u16 = 64;
 pub const XBOX_INPUT_REPORT_TYPE_VIBRATION: u16 = 128;
 pub const XBOX_GAMEPAD_PACKET_BYTES: usize = 38;
+
+/// 校验可附带帧反馈的原始输入报告，统一手柄与键鼠报文。
+pub fn is_xbox_input_packet(packet: &[u8]) -> bool {
+    if packet.len() < 15 {
+        return false;
+    }
+    let report = u16::from_le_bytes([packet[0], packet[1]]);
+    if report == 0 || report & !(2 | 32 | 64) != 0 {
+        return false;
+    }
+    let mut offset = 14;
+    for (flag, bytes) in [(2, 23), (32, 18), (64, 3)] {
+        if report & flag != 0 {
+            let Some(count) = packet.get(offset) else {
+                return false;
+            };
+            if *count == 0 {
+                return false;
+            }
+            offset += 1 + usize::from(*count) * bytes;
+            if offset > packet.len() {
+                return false;
+            }
+        }
+    }
+    offset == packet.len()
+}
+
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct XboxMouseInputFrame {
+    pub x: i32,
+    pub y: i32,
+    pub wheel_x: i32,
+    pub wheel_y: i32,
+    pub buttons: u8,
+    pub relative: bool,
+}
+
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct XboxKeyboardInputFrame {
+    pub pressed: bool,
+    /// Windows virtual-key，与浏览器 KeyboardEvent.keyCode 使用同一线协议。
+    pub key_code: u8,
+}
+
+/// 报告按 Mouse → Keyboard 排列；计数和字段宽度与 InputPacketEncoder 一致。
+pub fn encode_xbox_mkb_input_packet(
+    sequence: u32,
+    timestamp_ms: f64,
+    mouse: &[XboxMouseInputFrame],
+    keyboard: &[XboxKeyboardInputFrame],
+) -> Option<Vec<u8>> {
+    if mouse.len() > 255 || keyboard.len() > 255 || (mouse.is_empty() && keyboard.is_empty()) {
+        return None;
+    }
+    let report = if mouse.is_empty() {
+        0
+    } else {
+        XBOX_INPUT_REPORT_TYPE_MOUSE
+    } | if keyboard.is_empty() {
+        0
+    } else {
+        XBOX_INPUT_REPORT_TYPE_KEYBOARD
+    };
+    let mut packet = Vec::with_capacity(14 + 1 + mouse.len() * 18 + 1 + keyboard.len() * 3);
+    packet.extend_from_slice(&report.to_le_bytes());
+    packet.extend_from_slice(&sequence.to_le_bytes());
+    let timestamp = if timestamp_ms.is_finite() && timestamp_ms >= 0.0 {
+        timestamp_ms
+    } else {
+        0.0
+    };
+    packet.extend_from_slice(&timestamp.to_le_bytes());
+    if !mouse.is_empty() {
+        packet.push(mouse.len() as u8);
+        for frame in mouse {
+            for value in [frame.x, frame.y, frame.wheel_x, frame.wheel_y] {
+                packet.extend_from_slice(&value.to_le_bytes());
+            }
+            packet.extend_from_slice(&[frame.buttons, u8::from(frame.relative)]);
+        }
+    }
+    if !keyboard.is_empty() {
+        packet.push(keyboard.len() as u8);
+        for frame in keyboard {
+            packet.extend_from_slice(&[2, u8::from(frame.pressed), frame.key_code]);
+        }
+    }
+    Some(packet)
+}
 
 const RUMBLE_KIND_FOUR_MOTOR: u8 = 0;
 const RUMBLE_PACKET_SIZE_PRE_V8: usize = 12;
@@ -252,6 +344,71 @@ fn decode_legacy_rumble(bytes: &[u8]) -> Option<Vec<XboxRumblePacketEffect>> {
 mod tests {
     use super::*;
     use crate::{append_xbox_stream_input_frame_metadata, XboxStreamFrameMetadata};
+
+    #[test]
+    fn mkb_matches_browser_encoder_vectors_and_preserves_frame_feedback() {
+        let vectors: serde_json::Value =
+            serde_json::from_str(include_str!("../tests/fixtures/mkb-browser-vectors.json"))
+                .unwrap();
+        for case in vectors["cases"].as_array().unwrap() {
+            let mouse: Vec<_> = case["mouse"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|frame| XboxMouseInputFrame {
+                    x: frame["X"].as_i64().unwrap() as i32,
+                    y: frame["Y"].as_i64().unwrap() as i32,
+                    wheel_x: frame["WheelX"].as_i64().unwrap() as i32,
+                    wheel_y: frame["WheelY"].as_i64().unwrap() as i32,
+                    buttons: frame["Buttons"].as_u64().unwrap() as u8,
+                    relative: frame["Relative"].as_u64().unwrap() != 0,
+                })
+                .collect();
+            let keyboard: Vec<_> = case["keyboard"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|frame| XboxKeyboardInputFrame {
+                    key_code: frame["keyCode"].as_u64().unwrap() as u8,
+                    pressed: frame["pressed"].as_bool().unwrap(),
+                })
+                .collect();
+            let packet = encode_xbox_mkb_input_packet(
+                case["sequence"].as_u64().unwrap() as u32,
+                case["timestamp"].as_f64().unwrap(),
+                &mouse,
+                &keyboard,
+            )
+            .unwrap();
+            let hex: String = packet.iter().map(|byte| format!("{byte:02x}")).collect();
+            assert_eq!(hex, case["hex"].as_str().unwrap(), "{}", case["name"]);
+            let merged = append_xbox_stream_input_frame_metadata(
+                &packet,
+                &[XboxStreamFrameMetadata {
+                    server_data_key: 9,
+                    arrival_time_ms: 10.0,
+                    submitted_time_ms: 11.0,
+                    decoded_time_ms: 12.0,
+                    rendered_time_ms: 13.0,
+                }],
+                case["timestamp"].as_f64().unwrap(),
+                false,
+            )
+            .unwrap();
+            assert_eq!(merged[0], packet[0] | 1);
+            assert_eq!(&merged[43..], &packet[14..]);
+            assert!(is_xbox_input_packet(&packet));
+            assert!(!is_xbox_input_packet(&packet[..packet.len() - 1]));
+        }
+        assert!(encode_xbox_mkb_input_packet(0, 0.0, &[], &[]).is_none());
+        assert!(encode_xbox_mkb_input_packet(
+            0,
+            0.0,
+            &vec![XboxMouseInputFrame::default(); 256],
+            &[]
+        )
+        .is_none());
+    }
 
     #[test]
     fn encodes_38_byte_gamepad_packet_with_inverted_y_and_feedback_compatibility() {

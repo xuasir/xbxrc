@@ -35,8 +35,9 @@ pub use types::{
     RtcConnectionState, RtcEvent, RtcStatsSnapshot, VideoPacketTiming, XboxDataChannelKind,
 };
 pub use xbox_streaming_protocol::{
-    decode_xbox_rumble_packet, encode_xbox_gamepad_input_packet, XboxGamepadInputFrame,
-    XboxRumblePacketEffect, XboxStreamFrameMetadata,
+    decode_xbox_rumble_packet, encode_xbox_gamepad_input_packet, encode_xbox_mkb_input_packet,
+    XboxGamepadInputFrame, XboxKeyboardInputFrame, XboxMouseInputFrame, XboxRumblePacketEffect,
+    XboxStreamFrameMetadata,
 };
 
 #[cfg(feature = "libwebrtc")]

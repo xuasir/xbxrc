@@ -240,6 +240,7 @@ export interface XBoxRpcSchema {
     setBackground: RpcMethod<{ isBackground: boolean | null }, void>
     setStreamReady: RpcMethod<{ ready: boolean }, void>
     setUiCapture: RpcMethod<{ key: string, active: boolean, exclusive?: boolean }, void>
+    setNativeKeyboardEditing: RpcMethod<{ editing: boolean }, void>
     setKeyboardObservation: RpcMethod<{ key: string, active: boolean }, void>
     setRawObservation: RpcMethod<{ enabled: boolean }, void>
     selectDevice: RpcMethod<{ id: string }, { selected: boolean }>
@@ -253,6 +254,7 @@ export interface XBoxRpcSchema {
     isEnabled: RpcMethod<void, { enabled: boolean }>
   }
   nativeRtc: {
+    updateDesktopUi: RpcMethod<{ sessionId: string, ready: boolean, hudVisible: boolean, modalVisible: boolean, mkbEnabled: boolean }, { state: 'PureDirect' | 'HudOverlay' | 'InteractiveModal' | 'Background' }>
     getCapabilities: RpcMethod<void, NativeRtcCapabilitiesResult>
     startSession: RpcMethod<NativeRtcStartParams, NativeRtcStartResult>
     closeSession: RpcMethod<NativeRtcCloseParams | void, NativeRtcCloseResult>

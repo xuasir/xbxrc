@@ -15,6 +15,9 @@ use crate::error::AppResult;
 
 #[async_trait]
 pub trait StreamingProvider: Send + Sync {
+    fn session_supports_mkb(&self, _session_id: &str) -> bool {
+        false
+    }
     async fn start_session(
         &self,
         params: StreamingStartSessionParams,

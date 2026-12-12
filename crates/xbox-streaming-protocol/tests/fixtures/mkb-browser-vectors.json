@@ -1,0 +1,77 @@
+{
+  "source": "main@b374d7659de9318e402c8d9d4d8ed808df34f3fa:src/player/protocol/input/InputPacketEncoder.ts",
+  "cases": [
+    {
+      "name": "relative-mouse-signed-wheel",
+      "sequence": 42,
+      "timestamp": 123.5,
+      "mouse": [
+        {
+          "X": -123,
+          "Y": 456,
+          "WheelX": 120,
+          "WheelY": -240,
+          "Buttons": 5,
+          "Relative": 1
+        }
+      ],
+      "keyboard": [],
+      "hex": "20002a0000000000000000e05e400185ffffffc80100007800000010ffffff0501"
+    },
+    {
+      "name": "keyboard-press-release",
+      "sequence": 43,
+      "timestamp": 124,
+      "mouse": [],
+      "keyboard": [
+        {
+          "keyCode": 65,
+          "pressed": true
+        },
+        {
+          "keyCode": 65,
+          "pressed": false
+        },
+        {
+          "keyCode": 17,
+          "pressed": true
+        }
+      ],
+      "hex": "40002b0000000000000000005f4003020141020041020111"
+    },
+    {
+      "name": "combined-multiple",
+      "sequence": 4294967295,
+      "timestamp": 999.75,
+      "mouse": [
+        {
+          "X": 10,
+          "Y": -20,
+          "WheelX": 0,
+          "WheelY": 0,
+          "Buttons": 1,
+          "Relative": 1
+        },
+        {
+          "X": 0,
+          "Y": 0,
+          "WheelX": -120,
+          "WheelY": 120,
+          "Buttons": 0,
+          "Relative": 0
+        }
+      ],
+      "keyboard": [
+        {
+          "keyCode": 16,
+          "pressed": true
+        },
+        {
+          "keyCode": 255,
+          "pressed": false
+        }
+      ],
+      "hex": "6000ffffffff00000000003e8f40020a000000ecffffff00000000000000000101000000000000000088ffffff780000000000020201100200ff"
+    }
+  ]
+}

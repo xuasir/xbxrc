@@ -24,8 +24,10 @@ import StreamTextSheet from '../components/stream/StreamTextSheet.vue'
 import StreamXboxButton from '../components/stream/StreamXboxButton.vue'
 import { inputUiTrace } from '../navigation/core/input-trace'
 import { SPATIAL_NAV_NODE_IDS, SPATIAL_NAV_SCOPE_IDS } from '../navigation/spatial-nav.constants'
+import { events } from '../services/events'
 import { rpc } from '../services/rpc'
 import { copyRenderControls } from '../shared/config/render-controls'
+import { setNativeMkbEnabled } from '../shared/gamepad/keyboard-fallback-bridge'
 import { resolveEnhancementBinding } from '../streaming/enhancements'
 import { renderStateLabel } from '../streaming/runtime/render-state'
 import { buildFailureClipboard, captureStreamFailure, failureDiagnosticRows, streamFailureBody, streamFailureTitle } from '../streaming/stream-errors'
@@ -87,6 +89,9 @@ const screenshotBusy = ref(false)
 const screenshotMessage = ref('')
 const screenshotError = ref(false)
 const quickActionsActive = ref(false)
+const mkbEnabled = ref(false)
+const mkbSupported = computed(() => execution.capabilities.value?.effectiveTitleSupportsMkb === true)
+let disposeNativeMenu: (() => void) | undefined
 let screenshotNoticeTimer: ReturnType<typeof setTimeout> | undefined
 const sendingText = computed(() => operations.pending.text === true)
 const exportingSrComparison = computed(() => operations.pending.export === true || exportInFlight.value)
@@ -139,6 +144,7 @@ const pageUi = useXStreamPageUi({
   getHasError: () => pageHasError.value,
   getErrorKind: () => errorKind.value,
   getWarningVisible: () => warningVisible.value,
+  getMkbEnabled: () => mkbEnabled.value,
 })
 const {
   state: pageState,
@@ -167,6 +173,18 @@ const {
 // 手柄导航或按键输出期间保持快捷区可见，完成后重新开始隐藏计时。
 const shouldShowQuickActions = computed(() => shouldShowChrome.value || quickActionsActive.value)
 const showBusyOverlay = computed(() => overlayState.value === 'loading' || (!pageHasError.value && (execution.closing.value || operations.pending.exit || operations.pending.powerOff)))
+
+watch(() => ({
+  sessionId: execution.sessionId.value,
+  ready: execution.hasPresentedFrame.value && !execution.closing.value,
+  hudVisible: shouldShowQuickActions.value || experienceMetricsVisible.value || warningVisible.value || screenshotMessage.value.length > 0,
+  modalVisible: hasInteractiveSheet.value || showBusyOverlay.value || pageHasError.value || showWarningSheet.value,
+  mkbEnabled: mkbEnabled.value && mkbSupported.value,
+}), (facts) => {
+  setNativeMkbEnabled(facts.mkbEnabled)
+  if (facts.sessionId)
+    void rpc.nativeRtc.updateDesktopUi(facts).catch(() => {})
+}, { flush: 'post', immediate: true })
 
 const diagnosticGroup = ref<StreamDiagnosticGroup | null>(null)
 
@@ -207,6 +225,10 @@ onMounted(() => {
     if (!pageDisposed)
       appVersion.value = version
   }).catch(() => {})
+  disposeNativeMenu = events.on('nativeRtc.event', (event) => {
+    if (event.kind === 'menuWakeRequested' && event.sessionId === execution.sessionId.value)
+      handleStreamMenuToggleRequested(new CustomEvent('stream-menu-toggle-requested', { detail: { target: event.target } }))
+  })
   window.addEventListener('stream-menu-toggle-requested', handleStreamMenuToggleRequested)
 })
 
@@ -214,6 +236,8 @@ onBeforeUnmount(() => {
   clearInterval(waitingTimer)
   clearTimeout(screenshotNoticeTimer)
   pageDisposed = true
+  disposeNativeMenu?.()
+  setNativeMkbEnabled(false)
   operations.invalidate(undefined, 'unmount')
   applyStreamUiWindowClass(false)
   void streamInputRouteController.resetOnLeaveStream()
@@ -316,6 +340,9 @@ const streamMenuActions = computed<StreamMenuActionViewModel[]>(() => {
   const items: StreamMenuActionViewModel[] = []
 
   items.push({ id: 'quickActions', label: t('streamPage.quickActions.navigate') })
+  if (mkbSupported.value) {
+    items.push({ id: 'mouseKeyboard', label: t('streamPage.actions.mouseKeyboard'), value: t(mkbEnabled.value ? 'streamPage.actions.mouseKeyboardOn' : 'streamPage.actions.mouseKeyboardOff') })
+  }
 
   if (ability.canPressNexus.value) {
     items.push({
@@ -418,7 +445,7 @@ const diagnosticsMenuActions = computed<StreamMenuActionViewModel[]>(() => {
         ? t('streamPage.actions.exportingSuperResolutionComparison')
         : t('streamPage.actions.exportSuperResolutionComparison'),
       busy: exportingSrComparison.value,
-      disabled: renderState.value.engine !== 'passthrough' || renderState.value.pending || renderControls.value.compatibilityMode,
+      disabled: renderState.value.engine !== 'passthrough' || renderState.value.pending,
     })
   }
   const capturing = diagnosticCapture.value?.state === 'active'
@@ -1052,6 +1079,11 @@ async function handleExportErrorAction(id: string): Promise<void> {
 }
 
 async function handleStreamMenuAction(id: string): Promise<void> {
+  if (id === 'mouseKeyboard') {
+    mkbEnabled.value = !mkbEnabled.value
+    closeSheet('menu')
+    return
+  }
   if (id === 'quickActions') {
     await engageQuickActions(true)
     return
@@ -1294,13 +1326,10 @@ async function handleDiagnosticsMenuAction(id: string): Promise<void> {
         :title="t('setting.renderControls.title')"
         :hint="t('setting.renderControls.sessionHint')"
         :current-value="renderControls"
-        :compatibility-active="renderState.engine === 'compatibility'"
-        :performance-warning="renderState.warning === 'performance'"
         configuration-scope="session"
         :value-source="renderControlsSource"
         :loading="operations.pending.display"
         :error="operations.errors.display"
-        @retry-rendering="actions.retryRendering()"
         @close="closeDisplaySheet"
         @change="handleDisplayPreview"
         @submit="handleDisplaySubmit"

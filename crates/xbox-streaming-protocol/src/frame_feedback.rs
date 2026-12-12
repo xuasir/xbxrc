@@ -2,6 +2,7 @@
 
 const MAX_DECODE_TIME_MS: f64 = 10.0;
 pub const XBOX_INPUT_MAX_FRAME_METADATA: usize = 29;
+#[cfg(test)]
 const GAMEPAD_PACKET_BYTES: usize = 38;
 const INPUT_HEADER_BYTES: usize = 14;
 
@@ -59,9 +60,7 @@ pub fn append_xbox_stream_input_frame_metadata(
     timestamp_ms: f64,
     prevent_resolution_drops: bool,
 ) -> Option<Vec<u8>> {
-    if gamepad_packet.len() != GAMEPAD_PACKET_BYTES
-        || gamepad_packet[..2] != 2u16.to_le_bytes()
-        || gamepad_packet[INPUT_HEADER_BYTES] != 1
+    if !crate::is_xbox_input_packet(gamepad_packet)
         || frames.is_empty()
         || frames.len() > XBOX_INPUT_MAX_FRAME_METADATA
         || !timestamp_ms.is_finite()
@@ -79,7 +78,8 @@ pub fn append_xbox_stream_input_frame_metadata(
         })
         .collect::<Option<Vec<_>>>()?;
     let mut packet = Vec::with_capacity(gamepad_packet.len() + 1 + frames.len() * 28);
-    packet.extend_from_slice(&3u16.to_le_bytes());
+    let report_type = u16::from_le_bytes([gamepad_packet[0], gamepad_packet[1]]) | 1;
+    packet.extend_from_slice(&report_type.to_le_bytes());
     packet.extend_from_slice(&gamepad_packet[2..6]);
     packet.extend_from_slice(&timestamp_ms.to_le_bytes());
     packet.push(frames.len() as u8);

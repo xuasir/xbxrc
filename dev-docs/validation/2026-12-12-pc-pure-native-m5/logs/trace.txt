@@ -1,0 +1,9 @@
+   Compiling xbxrc v0.1.0 (/Users/guo.xu/Documents/code/games/xbxrc/src-tauri)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 19.73s
+     Running unittests src/lib.rs (target/native/debug/deps/xbxrc_lib-2b64ca2456640a75)
+
+running 1 test
+test mods::native_rtc::service::tests::native_layered_trace_records_stay_within_4096_byte_budget ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 250 filtered out; finished in 0.00s
+

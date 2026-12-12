@@ -4,10 +4,10 @@
 
 ## Status
 
-- Completion: M1–M4（含 M3.5 G1–G5 与 M4 G6–G9）全部工程落地并通过自动化门禁；M5–M6（四态直显/系统治理/MKB、双端 60s 实机 A/B 验收）planned
-- Current State: validation-pending (M1–M4) / planned (M5–M6)
+- Completion: M1–M5 全部工程落地并通过自动化门禁（含 G1–G12、键盘模拟手柄原生采样）；M6 双端真机与 60s 六维 A/B 验收 planned
+- Current State: validation-pending (M1–M5) / planned (M6)
 - Owner: 主窗口（单窗口直接执行）
-- Branch / Worktree: `codex/macos-hybrid-present`
+- Branch / Worktree: `native`（M5；M1–M4 源自 `codex/macos-hybrid-present`）
 - Last Updated: 2026-12-12
 - Confirmed Decisions:
   1. **切换边界**：串流进行中禁止切换引擎，**仅允许在设置页（非串流态）切换**；
@@ -147,7 +147,7 @@ M1–M3 完成后对全链路代码逐项审计，识别出 **12 项尚未收口
    - **G8 原生六维诊断面板对齐**：将 `NativeStreamCoordinator` 输出的统一 `RuntimeSupervisionSnapshot`（含 `recoveryOwnerState`、`recoveryRfcFaultDomain`、`primaryIssueChain`、`videoHealth`、`presentationHealth`）及 `native_video` 分段延迟/超分/帧生成指标投影到 `StreamStats`，放开原生模式下的体验与诊断详情面板（不再受限于 `streamRuntimeMode === 'webrtc-direct'`）。
    - **G9 Trace 分层与自动化 Gate 接入**：按静态启动元信息 + 1Hz 动态增量指标分层写入 `RuntimeTraceRecorder`，确保单条记录与会话总预算严格满足 4096B 规则，并扩展 `validate-production-trace.mjs` 与 `test_streaming_session_lifecycle_gate.py` 覆盖 `native` 引擎路径。
 
-6. **M5 · 桌面系统级体验与输入完备性（planned · 覆盖 G10–G12）**
+6. **M5 · 桌面系统级体验与输入完备性（工程完成 · 覆盖 G10–G12）**
    - **G10 四态 `OverlayCoordinator` 全屏直显**：落地 `PureDirect ↔ HudOverlay ↔ InteractiveModal ↔ Background` 四态状态机，纯游玩态自动调用 `native_video_overlay(false)` 隐藏 WebView 以解锁 macOS `direct-to-display` 与 Windows Independent Flip / VRR；通过 `ohmygamepad` `shortcut_sink` 与原生全局热键保证任意状态下毫秒级零死锁唤醒菜单。
    - **G11 按需 `keepawake` 与 `SystemEnvironmentMonitor`**：将 `shell/mod.rs` 中的全局 `keepawake` 改为绑定活跃串流会话生命周期（开流启、关流停）；接入系统休眠/唤醒、网络接口漫游（触发快速 ICE Restart）、电源/温控降载（动态调整超分/帧生成档位）。
    - **G12 原生鼠标键盘（MKB）透传**：在 `crates/xbox-streaming-protocol/src/input_packet.rs` 补齐 `ReportTypes::Mouse` 与 `ReportTypes::Keyboard` 二进制编码（与 `InputPacketEncoder.ts` 字节级对齐），当标题支持 MKB 且用户启用键鼠模式时经 `native_rtc` 直发 `input` 通道。
@@ -165,7 +165,7 @@ M1–M3 完成后对全链路代码逐项审计，识别出 **12 项尚未收口
 - [x] **M3 门禁**：`pnpm lint`、`pnpm typecheck`、`pnpm test`（156 文件 / 1329 用例，含 `native-runtime.test.ts`、`runtime-host.test.ts` 双引擎路由、`runtime.test.ts` 手柄热切、`setting-validation.test.ts` 引擎可见性）、`pnpm test:navigation-coverage`（237/237，0 violations）全绿；Rust `cargo fmt --check`、`cargo test -p xbxrc --lib`（220/220）、`--features pure-native` `mods::config`（17/17）与 `mods::native_rtc`（5/5）、`--no-default-features --bin xbxrc` 及 `--features pure-native --bin xbxrc` 编译检查全部通过。
 - [x] **M3.5 门禁**：音频音量/静音 C++ 桥接与单测（`audio_output_volume_and_mute_apply_through_bridge_and_clamp`）通过；原生截图零 Base64 直写（`native_video_save_screenshot` → `DataProvider::save_local_screenshot_bytes` + `screenshot_tests`）通过；`authoritativeFromBackend` 防二次映射单测（`input-controller.test.ts`）通过；FG 参数透传与 `/titleinfo`/SystemUI 前端闭环（`native-runtime.test.ts`、`runtime-host.test.ts`、`Stream.vue`）全绿。
 - [x] **M4 门禁**：`NativeStreamCoordinator` 接入 `xbox_streaming::RuntimeSupervisionState` 联合仿真单测（L0/L1/L2/L3，12/12 `mods::native_rtc`）全绿；懒加载麦克风上行音轨（`local_audio_track_bound`、关麦解绑 + `StopRecording` 防蓝牙 HFP，18/18 `xbox-native-rtc --features libwebrtc`）全绿；原生六维诊断投影与体验/详情面板解锁（`pnpm test` 157 文件/1347 用例、`pnpm typecheck`、`pnpm lint`）全绿；静态/1Hz 动态分层 Trace 4096B 预算与自动化 Gate（`node scripts/validate-production-trace.mjs` 3/3、`tests/runtime-trace` 39/39、`cargo test -p xbxrc --lib --features pure-native` 与默认版型 `221/221`、双版型 `--bin xbxrc` check）全绿。
-- [ ] **M5 门禁**：四态 `OverlayCoordinator` 状态机与菜单零死锁唤醒验证通过；`keepawake` 随串流启停单测通过；MKB 协议编码与前端字节级向量对照单测全绿。
+- [x] **M5 工程门禁**：四态锁存/失焦与菜单唤醒护栏、按需 keepawake/休眠/漫游冷却、MKB 背压/释放单测通过（桌面 3/3）；键盘模拟手柄 Rust 映射与组合吸收/固定 UI/失焦/编辑抑制单测通过（1/1）；协议 15/15，含 main 原始 InputPacketEncoder 生成的 3 组字节级对照向量与 28B 反馈合批；RTC 13/13，含同会话 ICE Restart/信令 restart 去重；前端定向 33/33、lint:fix、typecheck、cargo fmt 与无默认特性编译通过；macOS 原生源编译、Windows SDK C++ 语法检查及原生 Trace 分层预算门禁通过。热键耗时、直显收益与硬件行为由 M6 真机确认。[证据](../../dev-docs/validation/2026-12-12-pc-pure-native-m5/README.md)。
 - [ ] **M6 实机门禁**：macOS arm64 与 Windows x64（含掌机与 D3D11/MFT SRV 复核）测试版双模式一键切换与 60s 六维真流 A/B 对照由用户实机验收。
 
 ---
@@ -177,12 +177,21 @@ M1–M3 完成后对全链路代码逐项审计，识别出 **12 项尚未收口
 - [x] M3: 前端 `NativeRuntime` 接入与设置页双引擎热切换（已具备 macOS 实机双模式测试条件）
 - [x] M3.5: 实机前高频体验收口（真实音频音量/静音、零 Base64 截图直写、防手柄双算、FG 参数透传、`/titleinfo` 与 SystemUI 闭环）
 - [x] M4: `NativeStreamCoordinator` 架构大收口（统一 `RuntimeSupervisionState` 六维监督、懒加载麦克风上行、原生六维诊断对齐、Trace 分层与 Gate）
-- [ ] M5: 四态 `OverlayCoordinator` 全屏直显、按需 `keepawake`/系统环境监听与原生 MKB 透传
+- [x] M5: 四态 `OverlayCoordinator` 全屏直显、按需 `keepawake`/系统环境监听与原生 MKB 透传
 - [ ] M6: 双平台真机专项核验（含 Windows MSVC & D3D11/MFT 回归）与 60s 六维 A/B 验收
 
 ---
 
 ## Execution Notes
+
+- Date: 2026-12-12 | Status: M5-engineering-complete / M6-validation-pending
+- Update: 在 native 分支完成四态直显、手柄进程内菜单唤醒与原生 Ctrl+Shift+M、按活跃 RTC 会话启停 keepawake、系统休眠/唤醒和网络变更触发同会话 ICE Restart、可恢复 SR/FG 降载，以及原生 MKB 与键盘模拟手柄。macOS 使用 thermalState/低电量事实，Windows 使用 ProcessorInformation.MhzLimit 的系统频率上限与省电事实；纯原生输入由 Rust 映射并持续注入既有 250Hz 采样，前端仅交付编辑焦点。复用原生 Trace 预算入口，保存字节向量和定向冒烟摘要；实机物理上屏与 60s 六维验收保留 M6。[M5 报告](../reports/2026-12-12-pc-pure-native-m5.md)。
+
+- Date: 2026-12-12 | Status: M5-keyboard-aligned
+- Update: 按用户补充要求，M5 同时完成键盘模拟手柄的原生采样和 Rust 映射。参考 `rust` 的 `OhMyGamepadKeyboardMapper`、`keyboard_desktop` 与 `macos_keyboard_hid`，沿用按键集合、映射替换、失焦清键、常规上负下正语义；当前实现通过 AppKit 聚焦本地事件与 Windows Raw Input 复用 M5 事件源，支持现有 2–4 键组合吸收和固定 UI 映射，接入现有 `GamepadService` 250Hz 采样。前端只提交文本编辑焦点事实，原生后端权威负责键盘状态；全屏 `PureDirect` 覆盖键盘模拟手柄与 MKB。
+
+- Date: 2026-12-12 | Status: M5-in-progress
+- Update: 用户授权实施 M5，按当前 `native` 单引擎分支装配。四态由 Rust `OverlayCoordinator` 统一控制，前端仅提交 HUD/弹窗事实；原生手柄快捷键与 Ctrl+Shift+M 菜单热键先恢复 WebView 再交付事件。`SystemEnvironmentMonitor` 绑定 RTC 活跃会话，消费原生休眠/唤醒、网络配置与电源/温控事实，复用既有 ICE Restart 并按压力限制 SR/FG；MKB 使用同一 `input` 通道，受标题能力、用户启用、窗口聚焦及 UI owner 门控。macOS 使用 AppKit 本地事件与系统通知，Windows 使用 Raw Input、RegisterHotKey 与电源通知；实机上屏/输入体验纳入 M6。
 
 - Date: 2026-12-12 | Status: in-progress
 - Update: 基于三核心落地现状与用户确认（仅设置页非串流态可切、正式版锁浏览器、测试版支持浏览器/原生切换、在 `codex/macos-hybrid-present` 实施）定稿 RFC，完成 M1 + M2 + M3 端到端工程落地与全量自动化验证，已就绪供 macOS 实机双模式对比测试。

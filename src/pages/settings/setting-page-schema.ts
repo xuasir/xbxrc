@@ -1,9 +1,9 @@
 import type { RuntimeFeatureCapabilities } from '@shared/config/runtime-features'
+import { colorPresetChoice, normalizeRenderControls, sharpeningChoice } from '@shared/config/render-controls'
 
 /**
  * 设置页展示 schema：与 CONFIG_GROUP_DEFINITIONS（后端分桶）解耦，仅描述导航与板块结构。
  */
-
 /** 与 `rpc.config.getGroups()` / grouping.rs 返回的分组键一致 */
 export type RpcConfigGroupKey = 'app' | 'streaming' | 'host' | 'xcloud' | 'input'
 
@@ -47,6 +47,9 @@ export const CONFIG_FIELD_RPC_GROUP: Record<string, RpcConfigGroupKey> = {
   xhome_resolution: 'streaming',
   video_format: 'streaming',
   display_options: 'streaming',
+  picture_sharpening: 'streaming',
+  picture_color_style: 'streaming',
+  picture_debanding: 'streaming',
   render_mode: 'streaming',
   enable_audio_control: 'streaming',
   xhome_bitrate_mode: 'streaming',
@@ -115,22 +118,26 @@ const PAGE_GENERAL: SettingSchemaSectionDef[] = [
 ]
 
 const PAGE_STREAMING: SettingSchemaSectionDef[] = [
-  { key: 'engine', labelKey: 'setting.experience.sections.engine', items: [
-  ] },
-  { key: 'menuShortcuts', labelKey: 'gamepadSettings.shortcutSection', items: [
-    { kind: 'action', actionId: 'streamShortcuts' },
-  ] },
   { key: 'resolution', labelKey: 'setting.experience.sections.resolution', items: [
     { kind: 'field', fieldKey: 'xhome_resolution' },
     { kind: 'field', fieldKey: 'resolution' },
     { kind: 'field', fieldKey: 'prevent_resolution_drops' },
-  ] },
-  { key: 'picture', labelKey: 'setting.experience.sections.picture', items: [
     { kind: 'field', fieldKey: 'video_format' },
-    { kind: 'field', fieldKey: 'display_options' },
+  ] },
+  { key: 'pictureEnhancement', labelKey: 'setting.experience.sections.pictureEnhancement', items: [
+    { kind: 'field', fieldKey: 'super_resolution_experimental' },
+    { kind: 'field', fieldKey: 'picture_sharpening' },
+    { kind: 'field', fieldKey: 'picture_color_style' },
+    { kind: 'field', fieldKey: 'picture_debanding' },
+  ] },
+  { key: 'frameGeneration', labelKey: 'setting.experience.sections.frameGeneration', items: [
+    { kind: 'field', fieldKey: 'frame_generation_enabled' },
+    { kind: 'field', fieldKey: 'frame_generation_preset' },
+    { kind: 'field', fieldKey: 'frame_generation_resolution' },
   ] },
   { key: 'sound', labelKey: 'setting.experience.sections.sound', items: [
     { kind: 'field', fieldKey: 'enable_audio_control' },
+    { kind: 'action', actionId: 'streamShortcuts' },
   ] },
   { key: 'advanced', labelKey: 'setting.experience.sections.streamingAdvanced', collapsible: true, items: [
     { kind: 'field', fieldKey: 'codec' },
@@ -142,7 +149,6 @@ const PAGE_STREAMING: SettingSchemaSectionDef[] = [
     { kind: 'field', fieldKey: 'audio_bitrate' },
   ] },
 ]
-
 const PAGE_CONNECTION: SettingSchemaSectionDef[] = [
   { key: 'cloud', labelKey: 'setting.cloudRegions.title', items: [
     { kind: 'field', fieldKey: 'force_region_ip' },
@@ -174,12 +180,14 @@ export function getSectionsForPage(pageKey: SettingPageKey): SettingSchemaSectio
   return PAGE_SECTIONS[pageKey]
 }
 
-/** 自动模式保留存储值，展示仅开放当前会消费的手动上限。 */
+/** 自动模式保留存储值，展示仅开放当前会消费的手动上限与已开启帧生成的子档位。 */
 export function isSettingFieldVisible(
   groups: Record<string, unknown> | null,
   fieldKey: string,
   _runtimeFeatures?: RuntimeFeatureCapabilities | null,
 ): boolean {
+  if (fieldKey === 'frame_generation_preset' || fieldKey === 'frame_generation_resolution')
+    return getConfigFieldValue(groups, 'frame_generation_enabled') === true
   const modeKeys: Record<string, string> = { xhome_bitrate: 'xhome_bitrate_mode', xcloud_bitrate: 'xcloud_bitrate_mode', audio_bitrate: 'audio_bitrate_mode' }
   const modeKey = modeKeys[fieldKey]
   return !modeKey || getConfigFieldValue(groups, modeKey) === 'Custom'
@@ -191,6 +199,15 @@ export function getConfigFieldValue(
 ): unknown {
   if (groups === null) {
     return undefined
+  }
+  if (fieldKey === 'picture_sharpening' || fieldKey === 'picture_color_style' || fieldKey === 'picture_debanding') {
+    const streaming = groups.streaming
+    const controls = normalizeRenderControls((typeof streaming === 'object' && streaming !== null ? streaming : {}) as Parameters<typeof normalizeRenderControls>[0])
+    if (fieldKey === 'picture_sharpening')
+      return sharpeningChoice(controls)
+    if (fieldKey === 'picture_color_style')
+      return colorPresetChoice(controls) ?? 'custom'
+    return controls.displayOptions.debanding === true
   }
   const groupKey = CONFIG_FIELD_RPC_GROUP[fieldKey]
   if (groupKey === undefined) {

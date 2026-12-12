@@ -144,6 +144,8 @@ typedef struct {
 @interface XbxMacSession : NSObject {
 @public
     VTDecompressionSessionRef decoder;
+    NSData *pendingSps;
+    NSData *pendingPps;
     CMVideoFormatDescriptionRef format;
     CVMetalTextureCacheRef textureCache;
     CVDisplayLinkRef displayLink;

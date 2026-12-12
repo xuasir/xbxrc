@@ -164,4 +164,5 @@ export type NativeRtcHostEvent
     | { kind: 'titleInfoChanged', sessionId: string, titleIdHex: string, titleId: number | null }
     | { kind: 'systemUiTransaction', sessionId: string, id: string, target: string, content: string }
     | { kind: 'warning', sessionId: string, code: string, message: string }
+    | { kind: 'menuWakeRequested', sessionId: string, target: 'menu' | 'diagnostics' }
     | { kind: 'sessionClosed', sessionId: string }

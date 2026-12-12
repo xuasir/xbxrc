@@ -1,6 +1,6 @@
 import { CONFIG_FIELD_DEFINITIONS } from '@shared/config/domain-definition'
 import { describe, expect, it } from 'vitest'
-import { getSectionsForPage, getSettingEffect, isSettingFieldVisible } from './setting-page-schema'
+import { getConfigFieldValue, getSectionsForPage, getSettingEffect, isSettingFieldVisible } from './setting-page-schema'
 import { validateCustomTurn, validateSettingNumber } from './setting-validation'
 
 describe('settings numeric contract', () => {
@@ -25,16 +25,48 @@ describe('custom TURN configuration', () => {
 })
 
 describe('settings organization and effect', () => {
-  it('shows manual bitrate only when its own mode is Custom', () => {
-    const groups = { streaming: { xhome_bitrate_mode: 'Auto', xcloud_bitrate_mode: 'Custom', audio_bitrate_mode: 'Auto' } }
+  it('shows manual bitrate only when its own mode is Custom and frame generation sub-options only when enabled', () => {
+    const groups = { streaming: { xhome_bitrate_mode: 'Auto', xcloud_bitrate_mode: 'Custom', audio_bitrate_mode: 'Auto', frame_generation_enabled: false } }
     expect(isSettingFieldVisible(groups, 'xhome_bitrate')).toBe(false)
     expect(isSettingFieldVisible(groups, 'xcloud_bitrate')).toBe(true)
     expect(isSettingFieldVisible(groups, 'audio_bitrate')).toBe(false)
     expect(isSettingFieldVisible(groups, 'resolution')).toBe(true)
+    expect(isSettingFieldVisible(groups, 'prevent_resolution_drops')).toBe(true)
+    expect(isSettingFieldVisible(groups, 'frame_generation_preset')).toBe(false)
+    expect(isSettingFieldVisible(groups, 'frame_generation_resolution')).toBe(false)
+    const fgEnabled = { streaming: { ...groups.streaming, frame_generation_enabled: true } }
+    expect(isSettingFieldVisible(fgEnabled, 'frame_generation_preset')).toBe(true)
+    expect(isSettingFieldVisible(fgEnabled, 'frame_generation_resolution')).toBe(true)
+  })
+  it('flattens picture enhancement and frame generation in streamingExperience without compatibility fallback', () => {
+    const streamingSections = getSectionsForPage('streamingExperience')
+    expect(streamingSections.map(section => section.key)).toEqual(['resolution', 'pictureEnhancement', 'frameGeneration', 'sound', 'advanced'])
+    expect(streamingSections.find(section => section.key === 'resolution')?.items).toContainEqual({ kind: 'field', fieldKey: 'prevent_resolution_drops' })
+    expect(streamingSections.find(section => section.key === 'pictureEnhancement')?.items).toEqual([
+      { kind: 'field', fieldKey: 'super_resolution_experimental' },
+      { kind: 'field', fieldKey: 'picture_sharpening' },
+      { kind: 'field', fieldKey: 'picture_color_style' },
+      { kind: 'field', fieldKey: 'picture_debanding' },
+    ])
+    expect(streamingSections.find(section => section.key === 'frameGeneration')?.items).toEqual([
+      { kind: 'field', fieldKey: 'frame_generation_enabled' },
+      { kind: 'field', fieldKey: 'frame_generation_preset' },
+      { kind: 'field', fieldKey: 'frame_generation_resolution' },
+    ])
+    const allStreamingFields = streamingSections.flatMap(section => section.items)
+    expect(allStreamingFields).not.toContainEqual({ kind: 'field', fieldKey: 'render_compatibility_mode' })
+    expect(allStreamingFields).not.toContainEqual({ kind: 'field', fieldKey: 'display_options' })
+    const groups = { streaming: { render_compatibility_mode: false, display_options: { sharpness: 1, saturation: 105, contrast: 105, brightness: 100, debanding: true } } }
+    expect(getConfigFieldValue(groups, 'picture_sharpening')).toBe('soft')
+    expect(getConfigFieldValue(groups, 'picture_color_style')).toBe('clear')
+    expect(getConfigFieldValue(groups, 'picture_debanding')).toBe(true)
   })
   it('reports authorization, connection, launch, and immediate setting effects', () => {
     expect(getSettingEffect('fullscreen')).toBe('nextLaunch')
     expect(getSettingEffect('resolution')).toBe('nextConnection')
+    expect(getSettingEffect('picture_sharpening')).toBe('nextConnection')
+    expect(getSettingEffect('picture_color_style')).toBe('nextConnection')
+    expect(getSettingEffect('picture_debanding')).toBe('nextConnection')
     expect(getSettingEffect('force_region_ip')).toBe('nextAuthorization')
     expect(getSettingEffect('xcloud_region_name')).toBe('nextConnection')
     expect(getSettingEffect('theme')).toBe('instant')

@@ -1,4 +1,4 @@
-use std::sync::atomic::{AtomicBool, AtomicU64};
+use std::sync::atomic::{AtomicBool, AtomicU32, AtomicU64};
 use std::sync::Arc;
 
 use parking_lot::Mutex;
@@ -19,6 +19,7 @@ use crate::mods::streaming::clock;
 /// 单次活跃原生 WebRTC 会话的运行时上下文。
 pub struct ActiveNativeRtcSession {
     pub session_id: String,
+    pub closed: AtomicBool,
     pub config: Mutex<RtcSessionConfig>,
     pub session: Arc<dyn NativeRtcSession>,
     pub channels: Mutex<XboxChannelCoordinator>,
@@ -28,6 +29,10 @@ pub struct ActiveNativeRtcSession {
     pub pending_decoder_error: AtomicBool,
     pub pending_local_ice: Mutex<Vec<IceCandidateInit>>,
     pub video_frames_forwarded: AtomicU64,
+    pub input_sequence: AtomicU32,
+    pub restart_pending: AtomicBool,
+    pub signal_channel: Option<String>,
+    pub auto_signal: bool,
     pub input_packets_attempted: AtomicU64,
     pub input_packets_sent: AtomicU64,
     pub input_packets_refused: AtomicU64,
@@ -46,6 +51,9 @@ impl ActiveNativeRtcSession {
     }
 
     pub fn stop_and_close(&self) {
+        if self.closed.swap(true, std::sync::atomic::Ordering::Relaxed) {
+            return;
+        }
         self.stop_notify.notify_waiters();
         let tasks: Vec<JoinHandle<()>> = self.bg_tasks.lock().drain(..).collect();
         for task in tasks {

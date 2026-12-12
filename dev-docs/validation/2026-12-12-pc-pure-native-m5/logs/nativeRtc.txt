@@ -1,0 +1,22 @@
+   Compiling xbxrc v0.1.0 (/Users/guo.xu/Documents/code/games/xbxrc/src-tauri)
+   Compiling ohmygamepad v0.2.0 (/Users/guo.xu/Documents/code/games/xbxrc/crates/ohmygamepad)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 22.15s
+     Running unittests src/lib.rs (target/native/debug/deps/xbxrc_lib-2b64ca2456640a75)
+
+running 13 tests
+test mods::native_rtc::service::tests::native_rtc_host_event_serializes_struct_variant_fields_in_camel_case ... ok
+test mods::native_rtc::coordinator::tests::transitions_from_startup_priming_to_steady_healthy_l0 ... ok
+test mods::native_rtc::coordinator::tests::sustained_display_stall_triggers_l2_rebuild_and_supply_starved_domain ... ok
+test mods::native_rtc::coordinator::tests::decoder_error_triggers_l1_keyframe_with_cooldown_gate ... ok
+test mods::native_rtc::coordinator::tests::transport_failure_triggers_l3_reconnect_action ... ok
+test mods::native_rtc::service::tests::libwebrtc_feature_wires_real_libwebrtc_backend ... ok
+test mods::native_rtc::service::tests::native_layered_trace_records_stay_within_4096_byte_budget ... ok
+test mods::native_rtc::service::tests::report_rendered_frame_advances_frames_presented_and_display_stable ... ok
+test mods::native_rtc::video_bridge::tests::native_rtc_bridges_h264_to_native_video_feedback_and_pli ... ok
+test mods::native_rtc::service::tests::environment_restart_preserves_native_session_and_uses_restart_signaling ... ok
+test mods::native_rtc::service::tests::native_rtc_service_wires_signaling_video_sink_channels_and_controls ... ok
+test mods::native_rtc::input_bridge::tests::bridges_upstream_gamepad_with_feedback_coalescing_rumble_and_hotplug ... ok
+test mods::native_rtc::service::tests::native_rtc_maps_user_config_dynamic_turn_and_watches_prevent_drops ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 238 filtered out; finished in 0.03s
+

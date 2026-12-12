@@ -36,7 +36,7 @@ function effect(row: SettingIndexedRow) {
         <template v-for="(entry, i) in section.entries" :key="entry.kind === 'field' ? entry.row.key : i">
           <template v-if="entry.kind === 'field'">
             <SettingToggleRow v-if="entry.row.control === 'toggle'" :id="entry.row.nodeId" :scope-id="props.scopeId" :label="entry.row.label" :description="entry.row.description" :effect-label="effect(entry.row)" :enabled="entry.row.value === true" :busy="props.pendingActionKey !== null" @confirm="emit('rowConfirm', entry.row)" />
-            <div v-else-if="entry.row.control === 'singleSelect' && entry.row.key !== 'xcloud_region_name' && entry.row.options && entry.row.options.length <= 3" class="setting-panel__inline-field">
+            <div v-else-if="entry.row.control === 'singleSelect' && entry.row.key !== 'xcloud_region_name' && entry.row.options && (entry.row.options.length <= 3 || entry.row.key === 'frame_generation_resolution')" class="setting-panel__inline-field">
               <h3 class="setting-panel__inline-label">
                 {{ entry.row.label }}
               </h3>

@@ -65,6 +65,21 @@ async function fixture() {
 }
 
 describe('keyboard game controls', () => {
+  it('hands gameplay keys to native MKB and keeps menu navigation available', async () => {
+    const { c, key } = await fixture()
+    const { setNativeMkbEnabled } = await import('./keyboard-fallback-bridge')
+    c.setStreamReady(true)
+    key('keydown', 'KeyJ')
+    expect(c.getSnapshot().gameState.buttons.south).toBe(1)
+    setNativeMkbEnabled(true)
+    expect(c.getSnapshot().gameState).toEqual(neutralState())
+    key('keydown', 'KeyJ')
+    expect(c.getSnapshot().gameState).toEqual(neutralState())
+    c.setUiCapture('menu', true)
+    key('keydown', 'KeyJ')
+    expect(c.getSnapshot().keyboardState.buttons.south).toBe(1)
+    setNativeMkbEnabled(false)
+  })
   it('observes keyboard test input while gamepad is configured and keeps navigation and stream output neutral', async () => {
     const { c, key, configure } = await fixture()
     configure({ gamepad_control_source: 'gamepad' })
