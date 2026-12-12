@@ -6,7 +6,7 @@ import Foundation
 #endif
 
 /// 解耦源分辨率与中间帧工作分辨率：支持 720p / 1080p / 1440p（任意合法偶数尺寸）输入，
-/// 中间帧按用户所选 540p / 720p / 1080p 档位等比缩放并受源尺寸封顶，绝不反向放大。
+/// 中间帧按调度器确定的工作尺寸等比缩放，以源尺寸封顶。
 enum StreamingFrameInterpolationPolicy {
     static let minSourceWidth = 320
     static let minSourceHeight = 180
@@ -272,7 +272,6 @@ final class StreamingFrameInterpolator: Sendable {
             originalGpuBudgetMs: Double,
             maxDisplayRefreshHz: Int,
             pipelines: StreamingRenderPipelines,
-            resolutionPreference: MobileFrameInterpolationResolution,
             wake: @escaping @Sendable () -> Void
         ) {
             dispatchPrecondition(condition: .onQueue(renderQueue))
@@ -321,8 +320,17 @@ final class StreamingFrameInterpolator: Sendable {
                 lastCompletedPyramidSourceID = nil
                 processingQueue.async { [self] in session?.processor.invalidateHistory() }
             }
-            let initial = StreamingFrameInterpolationBudget.initialProcessingMs(
-                workHeight: min(frame.height, resolutionPreference.maxHeight))
+            let buffer: CVPixelBuffer
+            switch frame.storage {
+            case .pixelBuffer(let pixelBuffer): buffer = pixelBuffer
+            }
+            let srcW = CVPixelBufferGetWidth(buffer)
+            let srcH = CVPixelBufferGetHeight(buffer)
+            let work = StreamingFrameInterpolationPolicy.workSize(
+                sourceWidth: srcW, sourceHeight: srcH, preference: scheduler.workResolution)
+            // 设置切换会重排已接纳的原帧，成本与纹理使用本次排程的尺寸。
+            scheduler.updateWorkHeight(work.y)
+            let initial = StreamingFrameInterpolationBudget.initialProcessingMs(workHeight: work.y)
             var plan: StreamingFrameInterpolationTimeline.Plan?
             if let mode = observation.sourceMode {
                 if scheduler.needsAnchor, let before, before.frame.identifier == previousPendingID,
@@ -354,8 +362,7 @@ final class StreamingFrameInterpolator: Sendable {
                     reason: cause, scope: scope)
                 telemetry.recordFrameInterpolation(.skipped(reason), scope: scope)
             }
-            guard case .pixelBuffer(let buffer) = frame.storage,
-                CVPixelBufferGetIOSurface(buffer) != nil,
+            guard CVPixelBufferGetIOSurface(buffer) != nil,
                 StreamingFrameInterpolationPolicy.supportedPixelFormats.contains(
                     CVPixelBufferGetPixelFormatType(buffer))
             else {
@@ -365,8 +372,6 @@ final class StreamingFrameInterpolator: Sendable {
                 skip(.sourceFormat)
                 return
             }
-            let srcW = CVPixelBufferGetWidth(buffer)
-            let srcH = CVPixelBufferGetHeight(buffer)
             guard StreamingFrameInterpolationPolicy.accepts(width: srcW, height: srcH)
             else {
                 previous = nil
@@ -375,8 +380,6 @@ final class StreamingFrameInterpolator: Sendable {
                 skip(.sourceSize)
                 return
             }
-            let work = StreamingFrameInterpolationPolicy.workSize(
-                sourceWidth: srcW, sourceHeight: srcH, preference: resolutionPreference)
             let format = Format(
                 sourceWidth: srcW, sourceHeight: srcH, workWidth: work.x, workHeight: work.y,
                 pixelFormat: CVPixelBufferGetPixelFormatType(buffer))

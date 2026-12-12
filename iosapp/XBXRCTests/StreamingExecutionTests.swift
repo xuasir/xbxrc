@@ -300,19 +300,22 @@ final class StreamingExecutionTests: XCTestCase {
 
     func testPipelineGovernorUsesWindowsAndThermalMemoryLimits() {
         var governor = StreamingEnhancementGovernor()
+        XCTAssertEqual(governor.automaticWorkResolution, .p1080)
         for second in 0..<4 {
             governor.update(at: 100 + Double(second) * 1_000, thermalLevel: 0)
             for _ in 0..<60 { governor.observe(overBudget: true) }
         }
         XCTAssertEqual(governor.level, 1)
         XCTAssertFalse(governor.allowsGeneratedSR)
+        governor.update(at: 4_100, thermalLevel: 1)
+        XCTAssertEqual(governor.automaticWorkResolution, .p720)
         governor.update(at: 5_100, thermalLevel: 2)
         XCTAssertFalse(governor.mayGenerate(at: 5_100))
         governor.memoryPressure(at: 5_100)
         governor.update(at: 6_100, thermalLevel: 0)
         XCTAssertFalse(governor.mayGenerate(at: 6_100))
         XCTAssertTrue(governor.mayGenerate(at: 8_200))
-        XCTAssertEqual(governor.workResolution(.p1080), .p540)
+        XCTAssertEqual(governor.automaticWorkResolution, .p540)
     }
 
     func testPipelineSpatialMemoryIncludesRetiredLeases() {
@@ -345,7 +348,7 @@ final class StreamingExecutionTests: XCTestCase {
         }
     }
 
-   func testFrameInterpolationResolutionPreferenceAndOpticalFlowTrace() throws {
+    func testFrameInterpolationResolutionPreferenceAndOpticalFlowTrace() throws {
         var picture = try JSONDecoder().decode(
             MobilePicturePreferences.self,
             from: Data(
@@ -354,10 +357,15 @@ final class StreamingExecutionTests: XCTestCase {
         XCTAssertTrue(picture.superResolution)
         XCTAssertTrue(picture.debanding)
         XCTAssertEqual(picture.frameInterpolationResolution, .p720)
-        picture.frameInterpolationResolution = .p540
-        let restored = try JSONDecoder().decode(
-            MobilePicturePreferences.self, from: JSONEncoder().encode(picture))
-        XCTAssertEqual(restored, picture)
+        for option in MobileFrameInterpolationResolution.allCases {
+            let saved = Data("{\"frameInterpolationResolution\":\(option.rawValue)}".utf8)
+            let restored = try JSONDecoder().decode(MobilePicturePreferences.self, from: saved)
+            XCTAssertEqual(restored.frameInterpolationResolution, option)
+            picture.frameInterpolationResolution = option
+            XCTAssertEqual(
+                try JSONDecoder().decode(MobilePicturePreferences.self, from: JSONEncoder().encode(picture)),
+                picture)
+        }
 
         var trace = StreamingFrameInterpolationTrace()
         trace.record(.modeChanged(.fps60To120))
@@ -718,7 +726,8 @@ final class StreamingExecutionTests: XCTestCase {
             _ = scheduler.updateDisplay(
                 .init(
                     epoch: 1, sampledAtMs: at, nextDisplayAtMs: at + tick,
-                    intervalMs: tick, sampleCount: 4, maximumHz: 120), at: at, profile: policy)
+                    intervalMs: tick, sampleCount: 4, maximumHz: 120), at: at, profile: policy,
+                resolution: .automatic)
         }
         func offer(_ n: Int, _ at: Double, _ warm: Bool = false) {
             scheduler.schedule(
@@ -730,7 +739,7 @@ final class StreamingExecutionTests: XCTestCase {
         scheduler.observeCandidate(45, gpuMs: 19, at: 100)
         clock(1_500)
         scheduler.updateEnvironment(at: 1_500, thermalLevel: 0)
-        XCTAssertEqual(scheduler.workResolution(.p1080), .p540)
+        XCTAssertEqual(scheduler.workResolution, .p540)
         offer(1, 1_500)
         clock(1_516.667)
         offer(2, 1_516.667)
@@ -757,6 +766,48 @@ final class StreamingExecutionTests: XCTestCase {
         clock(4_600, 60)
         offer(6, 4_600)
         XCTAssertEqual(scheduler.pipelineSnapshot.admissionReason, "display-limited")
+    }
+
+    func testManualInterpolationResolutionSurvivesReanchorAndMissedSlot() throws {
+        for resolution in [MobileFrameInterpolationResolution.p540, .p720, .p1080] {
+            var scheduler = StreamingPresentationScheduler()
+            func clock(_ at: Double, thermalLevel: Int = 0) {
+                _ = scheduler.updateDisplay(
+                    .init(epoch: 1, sampledAtMs: at, nextDisplayAtMs: at + 8.333,
+                        intervalMs: 8.333, sampleCount: 4, maximumHz: 120),
+                    at: at, profile: .lowLatency, resolution: resolution)
+                scheduler.updateEnvironment(at: at, thermalLevel: thermalLevel)
+            }
+            func offer(_ id: UInt64, rtp: UInt32, at: Double) -> StreamingFrameInterpolationTimeline.Plan? {
+                scheduler.schedule(sourceID: id, timestamp: rtp, mode: .fps30To60,
+                    arrivalMs: at, generationBudgetMs: 4, originalGpuBudgetMs: 2)
+            }
+            clock(100)
+            XCTAssertEqual(scheduler.workResolution, resolution)
+            scheduler.updateWorkHeight(resolution.maxHeight)
+            _ = try XCTUnwrap(offer(1, rtp: 0, at: 100))
+            clock(550)
+            let anchor = try XCTUnwrap(offer(2, rtp: 3_000, at: 550))
+            XCTAssertTrue(anchor.reanchored)
+            XCTAssertEqual(scheduler.pipelineSnapshot.phaseBehindReanchorCount, 1)
+            XCTAssertEqual(scheduler.workResolution, resolution)
+            clock(583.333, thermalLevel: 1)
+            let next = try XCTUnwrap(offer(3, rtp: 6_000, at: 583.333))
+            let deadline = scheduler.generatedDeadline(for: next).atMs
+            XCTAssertNil(scheduler.startCandidate(sourceID: 3, at: deadline))
+            XCTAssertTrue(scheduler.hasOriginalPlan(3))
+            XCTAssertEqual(scheduler.workResolution, resolution)
+            XCTAssertEqual(scheduler.pipelineSnapshot.tracePayload()["resolutionPreference"],
+                .string("\(resolution.rawValue)p"))
+            scheduler.observeCandidate(40, gpuMs: 35, at: 590)
+            clock(616.667)
+            _ = offer(4, rtp: 9_000, at: 616.667)
+            clock(700)
+            XCTAssertNil(offer(5, rtp: 15_000, at: 700))
+            XCTAssertEqual(scheduler.pipelineSnapshot.admissionReason, "gpu-throughput")
+            XCTAssertEqual(scheduler.originalWaitMs(for: 5, nowMs: 700), 0)
+            XCTAssertEqual(scheduler.workResolution, resolution)
+        }
     }
 
     func testFixedPlayoutSustainsOrderedTicketsAcrossBothCadences() throws {

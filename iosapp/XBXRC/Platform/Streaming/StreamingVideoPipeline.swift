@@ -169,13 +169,11 @@ struct StreamingEnhancementGovernor: Sendable {
     var allowsGeneratedSR: Bool { level == 0 && thermalLevel < 1 }
     var allowsOriginalSR: Bool { thermalLevel < 3 }
 
-    func workResolution(_ preferred: MobileFrameInterpolationResolution)
-        -> MobileFrameInterpolationResolution
-    {
+    var automaticWorkResolution: MobileFrameInterpolationResolution {
         let effectiveLevel = max(level, thermalLevel >= 1 ? 2 : 0)
         if effectiveLevel >= 3 { return .p540 }
-        if effectiveLevel >= 2 { return preferred == .p1080 ? .p720 : .p540 }
-        return preferred
+        if effectiveLevel >= 2 { return .p720 }
+        return .p1080
     }
 
     mutating func update(at nowMs: Double, thermalLevel: Int) {
@@ -253,6 +251,7 @@ struct StreamingVideoPipelineSnapshot: Equatable, Sendable {
     var clockPhaseSampleAgeMs: Double?
     var sourceFPS = 0
     var profile = MobileEnhancementLatencyPolicy.balanced
+    var resolutionPreference = MobileFrameInterpolationResolution.p720
     var state = "warming"
     var qualityLevel = 0
     var workHeight = 720
@@ -331,6 +330,7 @@ struct StreamingVideoPipelineSnapshot: Equatable, Sendable {
             "transportFPS": .integer(Int64(sourceFPS)),
             "contentCadence": .string("unclassified"),
             "profile": .string(profile.rawValue), "state": .string(state),
+            "resolutionPreference": .string(resolutionPreference.traceValue),
             "qualityLevel": .integer(Int64(qualityLevel)),
             "workHeight": .integer(Int64(workHeight)),
             "baselineAgeMs": .double(baselineAgeMs),

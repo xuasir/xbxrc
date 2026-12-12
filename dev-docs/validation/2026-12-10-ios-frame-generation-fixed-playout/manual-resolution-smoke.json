@@ -1,0 +1,43 @@
+{
+  "date": "2026-12-11",
+  "deviceBuild": {
+    "destination": "generic/platform=iOS",
+    "configuration": "Debug",
+    "codeSigning": false,
+    "result": "succeeded"
+  },
+  "simulator": {
+    "device": "iPhone 18 Pro",
+    "iOS": "27.2",
+    "passed": 19,
+    "failed": 0,
+    "skipped": 0,
+    "streamingExecutionTests": [
+      "testFixedPlayoutComputesBeforeAAndRetiresOnlyMissedSlot",
+      "testFixedPlayoutRecoversColdThenWarmWithinAbsoluteDeadlines",
+      "testFrameInterpolationResolutionPreferenceAndOpticalFlowTrace",
+      "testFrameInterpolationSupportsHighResSourcesAndClampsWorkResolution",
+      "testManualInterpolationResolutionSurvivesReanchorAndMissedSlot",
+      "testPipelineCandidateCostEpochAndWorkSizeRejectOldEvidence",
+      "testPipelineGovernorUsesWindowsAndThermalMemoryLimits"
+    ],
+    "uiDesignContractTestsPassed": 12
+  },
+  "resolution": {
+    "manualHeights": [
+      540,
+      720,
+      1080
+    ],
+    "defaultHeight": 720,
+    "automaticHeights": [
+      540,
+      720,
+      1080
+    ],
+    "tracePreference": "videoPipeline.resolutionPreference",
+    "traceEffectiveHeight": "videoPipeline.workHeight"
+  },
+  "streamingSessionBoundary": "passed",
+  "physicalStream": "待新包实机采样"
+}

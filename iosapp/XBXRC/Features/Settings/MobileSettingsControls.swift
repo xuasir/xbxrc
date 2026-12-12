@@ -152,7 +152,7 @@ struct MobilePictureSettingsView: View {
             picturePicker("中间帧分辨率", selection: $picture.frameInterpolationResolution,
                           options: MobileFrameInterpolationResolution.allCases, title: \.title)
             .appSettingsHint(
-                "仅控制中间帧计算分辨率，自动不超过串流原分辨率；60→120 FPS 推荐使用 720p 或 540p。",
+                "手动档固定分辨率，超时跳过该中间帧。自动档随播放节奏和负载调节。各档均以原帧分辨率为上限。",
                 identifier: "picture-frame-interpolation-resolution")
         }
         picturePicker("锐化", selection: $picture.sharpness, options: [0, 1, 3]) {

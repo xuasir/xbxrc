@@ -235,19 +235,21 @@ enum MobileColorPreset: String, CaseIterable, Identifiable {
 }
 
 enum MobileFrameInterpolationResolution: Int, Codable, CaseIterable, Identifiable, Sendable {
+    case automatic = 0
     case p540 = 540
     case p720 = 720
     case p1080 = 1080
     var id: Int { rawValue }
     var title: String {
         switch self {
+        case .automatic: "自动"
         case .p540: "540p（省电 / 120 FPS）"
         case .p720: "720p（推荐）"
         case .p1080: "1080p（高画质）"
         }
     }
-    var shortTitle: String { "\(rawValue)p" }
-    var maxHeight: Int { rawValue }
+    var traceValue: String { self == .automatic ? "automatic" : "\(rawValue)p" }
+    var maxHeight: Int { self == .automatic ? Self.p1080.rawValue : rawValue }
 }
 
 enum MobileEnhancementLatencyPolicy: String, Codable, CaseIterable, Identifiable, Sendable {

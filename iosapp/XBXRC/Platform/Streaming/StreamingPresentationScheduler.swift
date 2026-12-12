@@ -320,23 +320,26 @@ struct StreamingPresentationScheduler: Sendable {
         reusingPyramid ? candidateWarm : candidate
     }
 
-    func workResolution(_ preferred: MobileFrameInterpolationResolution)
-        -> MobileFrameInterpolationResolution
-    { needsAnchor ? .p540 : governor.workResolution(preferred) }
+    var workResolution: MobileFrameInterpolationResolution {
+        let preference = pipeline.resolutionPreference
+        guard preference == .automatic else { return preference }
+        return needsAnchor ? .p540 : governor.automaticWorkResolution
+    }
 
     mutating func updateDisplay(
         _ next: StreamingDisplayClockSnapshot, at now: Double,
-        profile: MobileEnhancementLatencyPolicy
+        profile: MobileEnhancementLatencyPolicy, resolution: MobileFrameInterpolationResolution = .p720
     ) -> Bool {
         let rate = next.refreshHz(at: now)
         let epochChanged = displayClock.epoch != next.epoch
         let changed =
             epochChanged || (rate > 0 && confirmedRefreshHz != rate)
-            || self.profile != profile
+            || self.profile != profile || pipeline.resolutionPreference != resolution
         nowMs = now
         displayClock = next
         self.profile = profile
         pipeline.profile = profile
+        pipeline.resolutionPreference = resolution
         pipeline.displayEpoch = next.epoch
         pipeline.actualRefreshHz = rate
         if epochChanged || rate > 0 { confirmedRefreshHz = rate }
@@ -476,11 +479,14 @@ struct StreamingPresentationScheduler: Sendable {
         if let mode = timing.cadence?.sourceMode {
             pipeline.sourceFPS = mode.isHighFrameRate ? 60 : 30
         }
-        if pipeline.workHeight != workHeight {
-            pipeline.workHeight = workHeight
-            resetCandidateCosts()
-            generatedPreparation = .init()
-        }
+        updateWorkHeight(workHeight)
+    }
+
+    mutating func updateWorkHeight(_ height: Int) {
+        guard pipeline.workHeight != height else { return }
+        pipeline.workHeight = height
+        resetCandidateCosts()
+        generatedPreparation = .init()
     }
 
     mutating func observeAcquisition(_ costMs: Double, at now: Double) {
@@ -667,7 +673,8 @@ struct StreamingPresentationScheduler: Sendable {
             governor.recoverAtLowResolution()
             let since = gpuOverloadSinceMs ?? nowMs
             gpuOverloadSinceMs = since
-            if pipeline.workHeight <= 540 && nowMs - since >= 2 * period {
+            let atResolutionFloor = pipeline.resolutionPreference != .automatic || pipeline.workHeight <= 540
+            if atResolutionFloor && nowMs - since >= 2 * period {
                 if fixedPlayoutActive { resetTimeline() }
                 pipeline.state = "source-only"
                 pipeline.admissionReason = "gpu-throughput"
