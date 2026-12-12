@@ -1,5 +1,6 @@
 import type { StreamStats } from '../../player'
 import type { RenderControlsValue } from '../../shared/config/render-controls'
+import type { StreamingEngineMode } from '../../shared/config/runtime-features'
 import type {
   RuntimeLaunchSpec,
   StreamMicrophoneActivationSource,
@@ -13,10 +14,12 @@ import { computed, nextTick, ref, shallowRef } from 'vue'
 import { rpc } from '../../services/rpc'
 import { recordStreamTrace } from '../../services/runtime-trace'
 import { projectRenderControls } from '../../shared/config/render-controls'
+import { resolveEffectiveEngine } from '../../shared/config/runtime-features'
 import { monotonicNowMs } from '../clock'
 import { sleep } from '../utils'
 import { createBrowserRuntime } from './browser-runtime'
 import { createConnectionRecoveryCoordinator } from './connection-recovery'
+import { createNativeRuntime } from './native-runtime'
 import {
   buildRuntimeAttemptSpec,
   canRetryFallbackTurn,
@@ -74,6 +77,7 @@ export function useStreamRuntimeHost(options: UseStreamRuntimeHostOptions) {
   let pendingStopRuntime: RuntimePort | null = null
   let activeSessionId: string | null = null
   let activeMode: RuntimeLaunchSpec['runtime']['mode'] | null = null
+  let activeEngine: StreamingEngineMode | null = null
   let activeLaunchSpec: RuntimeLaunchSpec | null = null
   let activeConnected = false
   let fallbackRetryConsumed = false
@@ -120,7 +124,29 @@ export function useStreamRuntimeHost(options: UseStreamRuntimeHostOptions) {
     return token === runtimeToken
   }
 
-  function createRuntimePort(mode: RuntimeLaunchSpec['runtime']['mode']): RuntimePort {
+  async function resolveLaunchEngine(): Promise<StreamingEngineMode> {
+    if (typeof rpc.config?.getRuntimeFeatures !== 'function')
+      return 'browser'
+    try {
+      const features = await rpc.config.getRuntimeFeatures()
+      return resolveEffectiveEngine(features)
+    }
+    catch {
+      return 'browser'
+    }
+  }
+
+  function createRuntimePort(
+    mode: RuntimeLaunchSpec['runtime']['mode'],
+    engine: StreamingEngineMode,
+  ): RuntimePort {
+    if (engine === 'native') {
+      return createNativeRuntime({
+        playerElementId: options.playerElementId,
+        initialAudioVolume: audioVolume.value,
+      })
+    }
+
     if (mode !== 'webrtc-direct')
       throw new Error('runtimeUnavailable: browser edition')
 
@@ -305,6 +331,9 @@ export function useStreamRuntimeHost(options: UseStreamRuntimeHostOptions) {
     token: number,
     input: { directPathExhausted: boolean },
   ): Promise<boolean> {
+    // 纯原生引擎的 TURN 回退由 Rust NativeRtcService 统一处理，前端不重复按浏览器模式重连。
+    if (activeEngine === 'native')
+      return false
     const launchSpec = activeLaunchSpec
     if (!canRetryFallbackTurn({
       isTokenActive: isRuntimeTokenActive(token),
@@ -359,13 +388,17 @@ export function useStreamRuntimeHost(options: UseStreamRuntimeHostOptions) {
     })
   }
 
-  function ensureRuntime(mode: RuntimeLaunchSpec['runtime']['mode']): RuntimePort {
-    if (runtime.value !== null && activeMode === mode) {
+  function ensureRuntime(
+    mode: RuntimeLaunchSpec['runtime']['mode'],
+    engine: StreamingEngineMode,
+  ): RuntimePort {
+    if (runtime.value !== null && activeMode === mode && activeEngine === engine) {
       return runtime.value
     }
 
-    runtime.value = createRuntimePort(mode)
+    runtime.value = createRuntimePort(mode, engine)
     activeMode = mode
+    activeEngine = engine
     return runtime.value
   }
 
@@ -387,6 +420,7 @@ export function useStreamRuntimeHost(options: UseStreamRuntimeHostOptions) {
     if (!input?.preserveLaunchContext) {
       activeSessionId = null
       activeMode = null
+      activeEngine = null
       activeLaunchSpec = null
       activeConnected = false
       fallbackRetryConsumed = false
@@ -456,6 +490,9 @@ export function useStreamRuntimeHost(options: UseStreamRuntimeHostOptions) {
       ...attemptSpec,
       render: projectRenderControls(attemptSpec.render, controls),
       clientExperimentalSuperResolution: controls.superResolution,
+      frameGenerationEnabled: controls.frameGenerationEnabled,
+      frameGenerationPreset: controls.frameGenerationPreset,
+      frameGenerationResolution: controls.frameGenerationResolution,
     }
     void recordRuntimeTraceEvent('runtimeLaunchReadyToInvoke', {
       targetType: input.targetType,
@@ -473,11 +510,15 @@ export function useStreamRuntimeHost(options: UseStreamRuntimeHostOptions) {
     microphoneState.value = createIdleMicrophoneState(input.runtime.microphone)
     microphoneState.value.startWithSession = input.runtime.microphoneStartWithSession
     activeConnected = false
-    const nextRuntime = ensureRuntime(input.runtime.mode)
+    const engine = await resolveLaunchEngine()
+    if (!isRuntimeTokenActive(token) || generation !== launchGeneration || (operation && !operation.isCurrent()))
+      return false
+    const nextRuntime = ensureRuntime(input.runtime.mode, engine)
     bindRuntimeEvents(nextRuntime, token)
     void recordRuntimeTraceEvent('runtimeLaunchPortBound', {
       targetType: input.targetType,
       mode: input.runtime.mode,
+      engine,
       turnMode: launchSpec.runtime.turnServer === null ? 'direct' : 'fallback',
       useFallbackTurn: attempt.useFallbackTurn,
     }, input.sessionId)
@@ -528,6 +569,9 @@ export function useStreamRuntimeHost(options: UseStreamRuntimeHostOptions) {
       displayOptions: render.displayOptions,
       render,
       superResolutionExperimental: controls.superResolution,
+      frameGenerationEnabled: controls.frameGenerationEnabled,
+      frameGenerationPreset: controls.frameGenerationPreset,
+      frameGenerationResolution: controls.frameGenerationResolution,
     })
   }
 

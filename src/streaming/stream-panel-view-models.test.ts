@@ -10,6 +10,7 @@ import {
   experienceMetricValue,
   initialDiagnosticGroup,
   RUNTIME_METRIC_KEYS,
+  runtimeMetricKeys,
 } from './stream-panel-view-models'
 
 function createI18n(): { t: (key: string, values?: Record<string, unknown>) => string, te: (key: string) => boolean } {
@@ -104,6 +105,46 @@ describe('buildStreamExperienceMetricsViewModel', () => {
     expect(browserVm.relayNotice).toBe(rustVm.relayNotice)
     expect(browserVm.recoveringNotice).toBe(rustVm.recoveringNotice)
     expect(browserVm.noVideoNotice).toBe(rustVm.noVideoNotice)
+  })
+
+  it('surfaces Gen FPS and frameLatency in runtimeMetricKeys only when active and fresh', () => {
+    const base = buildStreamExperienceMetricsViewModel({
+      snapshot: { renderSourceWidth: 1920, renderSourceHeight: 1080, presentFps: 60, inboundVideoBitrateKbps: 15000, networkRttMs: 18, networkPacketLossRatio: 0 },
+      diagnostics: baseDiagnostics(),
+      runtimeMode: 'webrtc-direct',
+      i18n: createI18n(),
+    })
+    expect(runtimeMetricKeys(base)).toEqual([...RUNTIME_METRIC_KEYS])
+    expect(base.genFps).toBeUndefined()
+    expect(base.frameLatency).toBeUndefined()
+
+    const fgActive = buildStreamExperienceMetricsViewModel({
+      snapshot: { renderSourceWidth: 1920, renderSourceHeight: 1080, presentFps: 59.9, genFps: 59.6, frameLatencyMs: 28.4, inboundVideoBitrateKbps: 15000, networkRttMs: 18.2, networkPacketLossRatio: 0.001 },
+      diagnostics: baseDiagnostics(),
+      runtimeMode: 'webrtc-direct',
+      i18n: createI18n(),
+    })
+    expect(runtimeMetricKeys(fgActive)).toEqual(['resolution', 'presentFps', 'genFps', 'videoBitrate', 'rtt', 'frameLatency', 'packetLoss'])
+    expect(runtimeMetricKeys(fgActive).map(key => experienceMetricValue(fgActive, key))).toEqual(['1080p', '59.9', '59.6', '15.0 Mbps', '18 ms', '28 ms', '0.1%'])
+
+    const fgPriming = buildStreamExperienceMetricsViewModel({
+      snapshot: { renderSourceWidth: 1920, renderSourceHeight: 1080, presentFps: 60, frameLatencyMs: 24, inboundVideoBitrateKbps: 15000, networkRttMs: 18, networkPacketLossRatio: 0 },
+      diagnostics: baseDiagnostics(),
+      runtimeMode: 'webrtc-direct',
+      frameGenerationEnabled: true,
+      i18n: createI18n(),
+    })
+    expect(fgPriming.genFps).toBe('0')
+    expect(runtimeMetricKeys(fgPriming)).toEqual(['resolution', 'presentFps', 'genFps', 'videoBitrate', 'rtt', 'frameLatency', 'packetLoss'])
+    const stale = buildStreamExperienceMetricsViewModel({
+      snapshot: { renderSourceWidth: 1920, renderSourceHeight: 1080, presentFps: 60, genFps: 60, frameLatencyMs: 28, statsObservationState: 'stale' },
+      diagnostics: baseDiagnostics(),
+      runtimeMode: 'webrtc-direct',
+      i18n: createI18n(),
+    })
+    expect(stale.genFps).toBeUndefined()
+    expect(stale.frameLatency).toBeUndefined()
+    expect(runtimeMetricKeys(stale)).toEqual([...RUNTIME_METRIC_KEYS])
   })
 
   it('does not expose raw recovery owner state in status for owner statusCode', () => {

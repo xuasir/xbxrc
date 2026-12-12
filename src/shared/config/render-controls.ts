@@ -2,10 +2,15 @@ import type { StreamingDisplayOptionsValue, StreamingRenderProjection } from '..
 
 export type SharpeningChoice = 'off' | 'clear' | 'soft'
 export type ColorPreset = 'standard' | 'clear' | 'soft'
+export type FrameGenerationPreset = 'lowLatency' | 'balanced' | 'smooth'
+export type FrameGenerationResolution = 'auto' | '540p' | '720p' | '1080p'
 
 export interface RenderControlsValue {
   compatibilityMode: boolean
   superResolution: boolean
+  frameGenerationEnabled: boolean
+  frameGenerationPreset: FrameGenerationPreset
+  frameGenerationResolution: FrameGenerationResolution
   displayOptions: StreamingDisplayOptionsValue
 }
 
@@ -16,10 +21,21 @@ export const COLOR_PRESETS = {
   soft: { saturation: 96, contrast: 96, brightness: 102 },
 } as const
 
+export function normalizeFrameGenerationPreset(value: unknown): FrameGenerationPreset {
+  return value === 'lowLatency' || value === 'balanced' || value === 'smooth' ? value : 'balanced'
+}
+
+export function normalizeFrameGenerationResolution(value: unknown): FrameGenerationResolution {
+  return value === 'auto' || value === '540p' || value === '720p' || value === '1080p' ? value : 'auto'
+}
+
 export function normalizeRenderControls(config: {
   render_mode?: unknown
   render_compatibility_mode?: unknown
   super_resolution_experimental?: unknown
+  frame_generation_enabled?: unknown
+  frame_generation_preset?: unknown
+  frame_generation_resolution?: unknown
   display_options?: Partial<StreamingDisplayOptionsValue> | null
 }): RenderControlsValue {
   const value = config.display_options
@@ -32,6 +48,9 @@ export function normalizeRenderControls(config: {
   return {
     compatibilityMode: config.render_compatibility_mode === true,
     superResolution,
+    frameGenerationEnabled: config.frame_generation_enabled === true,
+    frameGenerationPreset: normalizeFrameGenerationPreset(config.frame_generation_preset),
+    frameGenerationResolution: normalizeFrameGenerationResolution(config.frame_generation_resolution),
     displayOptions: {
       sharpness: rawSharpness > 0 ? rawSharpness <= 2 ? SHARPENING_STRENGTH.soft : SHARPENING_STRENGTH.clear : 0,
       saturation: color(value?.saturation),
@@ -43,7 +62,14 @@ export function normalizeRenderControls(config: {
 }
 
 export function copyRenderControls(value: RenderControlsValue): RenderControlsValue {
-  return { compatibilityMode: value.compatibilityMode, superResolution: value.superResolution, displayOptions: { ...value.displayOptions } }
+  return {
+    compatibilityMode: value.compatibilityMode,
+    superResolution: value.superResolution,
+    frameGenerationEnabled: value.frameGenerationEnabled,
+    frameGenerationPreset: value.frameGenerationPreset,
+    frameGenerationResolution: value.frameGenerationResolution,
+    displayOptions: { ...value.displayOptions },
+  }
 }
 
 export function sharpeningChoice(value: RenderControlsValue): SharpeningChoice {
@@ -68,7 +94,14 @@ export function projectRenderControls(render: StreamingRenderProjection, value: 
 }
 
 export function renderControlsPatch(value: RenderControlsValue) {
-  return { render_compatibility_mode: value.compatibilityMode, super_resolution_experimental: value.superResolution, display_options: { ...value.displayOptions } }
+  return {
+    render_compatibility_mode: value.compatibilityMode,
+    super_resolution_experimental: value.superResolution,
+    frame_generation_enabled: value.frameGenerationEnabled,
+    frame_generation_preset: value.frameGenerationPreset,
+    frame_generation_resolution: value.frameGenerationResolution,
+    display_options: { ...value.displayOptions },
+  }
 }
 
 export function renderControlsLabel(value: RenderControlsValue, t: (key: string) => string): string {
@@ -77,6 +110,8 @@ export function renderControlsLabel(value: RenderControlsValue, t: (key: string)
   const parts: string[] = []
   if (value.superResolution)
     parts.push('SR')
+  if (value.frameGenerationEnabled)
+    parts.push(t('setting.renderControls.fgShort'))
   if (value.displayOptions.debanding)
     parts.push(t('setting.renderControls.debanding'))
   if (sharpeningChoice(value) !== 'off')

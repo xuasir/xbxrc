@@ -186,6 +186,21 @@ async fn build_services(
         data_service.clone(),
         runtime_trace.clone(),
     ));
+    #[cfg(feature = "native-rtc")]
+    let native_rtc_service: mods::native_rtc::NativeRtcServiceRef = {
+        let service = Arc::new(mods::native_rtc::NativeRtcService::new(
+            app_handle.clone(),
+            streaming_service.clone(),
+            config_provider.clone(),
+            runtime_trace.clone(),
+        ));
+        service.spawn_config_watcher();
+        service
+    };
+    #[cfg(all(feature = "native-rtc", feature = "native-hybrid"))]
+    if let Some(video_sessions) = app_handle.try_state::<mods::native_video::Sessions>() {
+        mods::native_rtc::attach_native_video_pipeline(&native_rtc_service, &video_sessions);
+    }
 
     let app_state_service: mods::app_state::AppStateProviderRef =
         Arc::new(mods::app_state::AppStateService::new(
@@ -193,6 +208,26 @@ async fn build_services(
             auth_provider.clone(),
             startup_flags.clone(),
         ));
+    #[cfg(feature = "native-gamepad")]
+    let gamepad_service: mods::gamepad::GamepadServiceRef = {
+        // 测试版（pure-native）在默认纯浏览器模式下延迟启动原生采集线程，避免抢占物理手柄句柄；
+        // 非 pure-native 的单模块开发构建仍保持启动即开启。
+        let initial_enabled = if mods::config::runtime_features::is_pure_native_compiled() {
+            config_provider.get_requested_engine_mode() == mods::config::EngineMode::Native
+        } else {
+            true
+        };
+        let service = Arc::new(mods::gamepad::GamepadService::new_with_initial_enabled(
+            Some(app_handle.clone()),
+            config_provider.clone(),
+            runtime_trace.clone(),
+            initial_enabled,
+        ));
+        service.spawn_config_watcher();
+        service
+    };
+    #[cfg(all(feature = "native-rtc", feature = "native-gamepad"))]
+    mods::native_rtc::attach_native_gamepad_pipeline(&native_rtc_service, &gamepad_service);
     let updater_service = Arc::new(mods::updater::UpdaterService::new(app_handle.clone()));
 
     let state = AppState {
@@ -200,7 +235,11 @@ async fn build_services(
         auth: auth_provider,
         config: config_provider,
         data: data_service,
+        #[cfg(feature = "native-gamepad")]
+        gamepad: gamepad_service,
         streaming: streaming_service,
+        #[cfg(feature = "native-rtc")]
+        native_rtc: native_rtc_service,
         runtime_trace,
         updater: updater_service,
         startup_flags,
@@ -272,6 +311,10 @@ pub async fn terminate(app_handle: &AppHandle) {
         }),
     );
 
+    #[cfg(feature = "native-rtc")]
+    state.native_rtc.shutdown().await;
+    #[cfg(feature = "native-gamepad")]
+    state.gamepad.shutdown();
     state.streaming.shutdown().await;
 
     let _ = app_handle.tauri_plugin_keepawake().stop(app_handle);

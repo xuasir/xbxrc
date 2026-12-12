@@ -8,6 +8,10 @@ typedef struct {
     double ingress, decode_start, decoded, submitted, gpu_completed, presented, target;
     uint32_t format_epoch, effect_epoch, display_clock_epoch, sr_active;
     uint64_t allocated_texture_bytes;
+    uint32_t frame_kind;
+    uint32_t fg_work_height;
+    float fg_gpu_ms;
+    uint32_t fg_scene_cut;
 } XbxPresent;
 
 typedef struct {
@@ -24,8 +28,14 @@ typedef struct {
     float color_row1[4];
     float color_row2[4];
     float color_offset[4];
+    uint32_t fg_enabled;
+    uint32_t fg_hold_slots;
+    uint32_t fg_work_height;
+    uint32_t fg_degrade_level;
 } XbxRenderParams;
 
+_Static_assert(sizeof(XbxPresent) == 128, "XbxPresent layout must match Rust PresentReceipt");
+_Static_assert(sizeof(XbxRenderParams) == 120, "XbxRenderParams layout must match Rust ShaderRenderParams");
 typedef struct {
     uint32_t epoch;
     uint32_t sample_count;

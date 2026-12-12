@@ -4,10 +4,23 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { normalizeRenderControls } from '../../shared/config/render-controls'
 import { INITIAL_CONNECTION_TIMEOUT_MS, useStreamRuntimeHost } from './runtime-host'
 
-const harness = vi.hoisted(() => ({ factory: vi.fn(), trace: vi.fn(), recovery: vi.fn() }))
-vi.mock('../../services/rpc', () => ({ rpc: { runtimeTrace: { recordEvent: harness.trace }, streaming: { decideRecovery: harness.recovery } } }))
+const harness = vi.hoisted(() => ({
+  factory: vi.fn(),
+  nativeFactory: vi.fn(),
+  trace: vi.fn(),
+  recovery: vi.fn(),
+  runtimeFeatures: vi.fn(),
+}))
+vi.mock('../../services/rpc', () => ({
+  rpc: {
+    config: { getRuntimeFeatures: harness.runtimeFeatures },
+    runtimeTrace: { recordEvent: harness.trace },
+    streaming: { decideRecovery: harness.recovery },
+  },
+}))
 vi.mock('../../services/runtime-trace', () => ({ recordStreamTrace: (_producer: string, params: unknown) => harness.trace(params) }))
 vi.mock('./browser-runtime', () => ({ createBrowserRuntime: harness.factory }))
+vi.mock('./native-runtime', () => ({ createNativeRuntime: harness.nativeFactory }))
 
 function deferred<T>() {
   let resolve!: (value: T) => void
@@ -46,6 +59,16 @@ beforeEach(() => {
   vi.clearAllMocks()
   harness.trace.mockResolvedValue(undefined)
   harness.recovery.mockResolvedValue({ shouldReconnect: true, reason: 'ice-failed' })
+  harness.runtimeFeatures.mockResolvedValue({
+    nativeMedia: false,
+    nativeVideo: false,
+    nativeGamepad: false,
+    nativeRtc: false,
+    pureNativeAvailable: false,
+    engineSwitchAllowed: false,
+    requestedEngine: 'browser',
+    effectiveEngine: 'browser',
+  })
 })
 afterEach(() => {
   vi.clearAllTimers()
@@ -346,5 +369,50 @@ describe('runtime host lifecycle', () => {
     grant.resolve({ shouldReconnect: true, reason: 'ice-failed' })
     await vi.advanceTimersByTimeAsync(0)
     expect(runtime.requestReconnect).toHaveBeenCalledTimes(0)
+  })
+})
+
+describe('runtime host dual-engine routing', () => {
+  it('routes to createNativeRuntime when runtime features resolve effectiveEngine to native', async () => {
+    const nativePort = port()
+    harness.nativeFactory.mockReturnValue(nativePort)
+    harness.runtimeFeatures.mockResolvedValue({
+      nativeMedia: true,
+      nativeVideo: true,
+      nativeGamepad: true,
+      nativeRtc: true,
+      pureNativeAvailable: true,
+      engineSwitchAllowed: true,
+      requestedEngine: 'native',
+      effectiveEngine: 'native',
+    })
+    const vm = host()
+    const launch = vm.startRuntime(spec('native-s1'))
+    await vi.advanceTimersByTimeAsync(500)
+    await launch
+    expect(harness.nativeFactory).toHaveBeenCalledTimes(1)
+    expect(harness.factory).not.toHaveBeenCalled()
+    expect(nativePort.launch).toHaveBeenCalledTimes(1)
+    await vm.closeRuntime()
+  })
+
+  it('stays on createBrowserRuntime when pureNativeAvailable is false even if effectiveEngine is native', async () => {
+    const browserPort = port()
+    harness.factory.mockReturnValue(browserPort)
+    harness.runtimeFeatures.mockResolvedValue({
+      nativeMedia: false,
+      nativeGamepad: false,
+      pureNativeAvailable: false,
+      engineSwitchAllowed: false,
+      requestedEngine: 'native',
+      effectiveEngine: 'native',
+    })
+    const vm = host()
+    const launch = vm.startRuntime(spec('browser-fallback'))
+    await vi.advanceTimersByTimeAsync(500)
+    await launch
+    expect(harness.factory).toHaveBeenCalledTimes(1)
+    expect(harness.nativeFactory).not.toHaveBeenCalled()
+    await vm.closeRuntime()
   })
 })

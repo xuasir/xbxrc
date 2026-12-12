@@ -39,10 +39,22 @@ pub fn clock_ms() -> f64 {
     }
 }
 
-/// 回执上下文：所有平台回执统一先经过 `UnifiedPresentationScheduler` 补齐代际与成本学习，再发往前端 Channel。
+/// 只读上屏回执观察者（例如供 `native_rtc` 将真实原帧回执自动回灌为 28B Xbox 帧反馈）。
+pub type PresentReceiptObserver = Arc<dyn Fn(&PresentReceipt) + Send + Sync>;
+
+/// 原生编码帧投递结果：区分无活跃视频会话与真实硬解错误，避免窗口未开时误触发 PLI。
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum NativeVideoIngressOutcome {
+    Submitted,
+    NoActiveSession,
+    DecodeFailed(String),
+}
+
+/// 回执上下文：所有平台回执统一先经过 `UnifiedPresentationScheduler` 补齐代际与成本学习，再发往前端 Channel 与可选宿主观察者。
 struct ReceiptBridge {
     scheduler: Arc<Mutex<UnifiedPresentationScheduler>>,
     channel: Channel<PresentReceipt>,
+    observer: Arc<Mutex<Option<PresentReceiptObserver>>>,
 }
 
 impl ReceiptBridge {
@@ -50,6 +62,10 @@ impl ReceiptBridge {
         let mut enriched = *receipt;
         self.scheduler.lock().observe_receipt(&mut enriched);
         let _ = self.channel.send(enriched);
+        let observer = self.observer.lock().clone();
+        if let Some(observer) = observer {
+            observer(&enriched);
+        }
     }
 }
 
@@ -78,10 +94,11 @@ impl SessionHandle {
     }
 
     fn decode(&self, au: &EncodedAccessUnit) -> Result<(), String> {
-        let (epochs, seed) = {
+        let (seed, dirty_params) = {
             let mut sch = self.scheduler.lock();
             sch.sync_display_clock(self.backend.display_clock_snapshot());
             let epochs = sch.epochs;
+            let dirty_params = sch.take_dirty_shader_params();
             let seed = PresentReceipt {
                 rtp: au.rtp,
                 ssrc: au.ssrc,
@@ -92,9 +109,11 @@ impl SessionHandle {
                 display_clock_epoch: epochs.display_clock,
                 ..Default::default()
             };
-            (epochs, seed)
+            (seed, dirty_params)
         };
-        let _ = epochs;
+        if let Some(params) = dirty_params {
+            let _ = self.backend.update_render_params(&params);
+        }
         self.backend.decode_frame(au, &seed)
     }
 
@@ -134,18 +153,70 @@ impl SessionHandle {
 }
 
 #[derive(Default)]
-pub struct Sessions(Mutex<Option<(u32, Option<Arc<SessionHandle>>)>>);
+struct SessionsInner {
+    active: Mutex<Option<(u32, Option<Arc<SessionHandle>>)>>,
+    receipt_observer: Arc<Mutex<Option<PresentReceiptObserver>>>,
+}
+
+#[derive(Clone, Default)]
+pub struct Sessions {
+    inner: Arc<SessionsInner>,
+}
 
 impl Sessions {
     pub fn reset(&self) {
-        let previous = self.0.lock().take();
+        let previous = self.inner.active.lock().take();
         if let Some((_, Some(handle))) = previous {
             handle.close();
         }
     }
 
+    /// 注册或清除上屏回执观察者（回调在释放内部锁后执行）。
+    pub fn set_receipt_observer(&self, observer: Option<PresentReceiptObserver>) {
+        *self.inner.receipt_observer.lock() = observer;
+    }
+
+    pub fn has_active_session(&self) -> bool {
+        matches!(self.inner.active.lock().as_ref(), Some((_, Some(_))))
+    }
+
+    /// 将 Rust 原生 WebRTC 透传出的 AVCC H.264 帧直接送入当前活跃的 `native_video` 硬解后端。
+    pub fn submit_encoded_frame(
+        &self,
+        rtp: u32,
+        ssrc: u32,
+        is_key: bool,
+        ingress_ms: f64,
+        target_ms: f64,
+        avcc_data: Vec<u8>,
+    ) -> NativeVideoIngressOutcome {
+        let current = {
+            let guard = self.inner.active.lock();
+            match guard.as_ref() {
+                Some((epoch, Some(handle))) => Some((*epoch, Arc::clone(handle))),
+                _ => None,
+            }
+        };
+        let Some((epoch, handle)) = current else {
+            return NativeVideoIngressOutcome::NoActiveSession;
+        };
+        let au = EncodedAccessUnit {
+            epoch,
+            rtp,
+            ssrc,
+            is_key,
+            ingress_ms,
+            target_ms,
+            data: avcc_data,
+        };
+        match handle.decode(&au) {
+            Ok(()) => NativeVideoIngressOutcome::Submitted,
+            Err(err) => NativeVideoIngressOutcome::DecodeFailed(err),
+        }
+    }
+
     fn active_handle(&self, epoch: u32) -> Result<Arc<SessionHandle>, String> {
-        let guard = self.0.lock();
+        let guard = self.inner.active.lock();
         let Some((current, Some(handle))) = guard.as_ref() else {
             return Err("native video session closed".to_owned());
         };
@@ -153,6 +224,21 @@ impl Sessions {
             return Err("expired native video session".to_owned());
         }
         Ok(Arc::clone(handle))
+    }
+
+    #[cfg(test)]
+    pub fn install_test_backend(&self, epoch: u32, backend: Arc<dyn NativeVideoBackend>) {
+        let scheduler = Arc::new(Mutex::new(UnifiedPresentationScheduler::new(epoch)));
+        let handle = SessionHandle::new(backend, scheduler);
+        *self.inner.active.lock() = Some((epoch, Some(handle)));
+    }
+
+    #[cfg(test)]
+    pub fn emit_test_receipt(&self, receipt: &PresentReceipt) {
+        let observer = self.inner.receipt_observer.lock().clone();
+        if let Some(observer) = observer {
+            observer(receipt);
+        }
     }
 }
 
@@ -179,7 +265,12 @@ pub async fn native_video_open(
 ) -> Result<(), String> {
     require_main(&window)?;
     let app = window.app_handle().clone();
-    let previous = app.state::<Sessions>().0.lock().replace((epoch, None));
+    let previous = app
+        .state::<Sessions>()
+        .inner
+        .active
+        .lock()
+        .replace((epoch, None));
     if let Some((_, Some(handle))) = previous {
         let _ = tokio::task::spawn_blocking(move || handle.close()).await;
     }
@@ -188,7 +279,7 @@ pub async fn native_video_open(
     if let Some(initial) = config {
         scheduler.lock().update_config(initial);
     }
-    let initial_params = scheduler.lock().render_plan.params;
+    let initial_params = scheduler.lock().effective_shader_params();
 
     #[cfg(target_os = "macos")]
     {
@@ -197,12 +288,14 @@ pub async fn native_video_open(
         window
             .with_webview(move |web| {
                 let state = app.state::<Sessions>();
-                let mut active = state.0.lock();
+                let observer = Arc::clone(&state.inner.receipt_observer);
+                let mut active = state.inner.active.lock();
                 let result = match active.as_mut() {
                     Some((current, slot)) if *current == epoch => {
                         let bridge = Box::into_raw(Box::new(ReceiptBridge {
                             scheduler: Arc::clone(&scheduler_clone),
                             channel: events,
+                            observer,
                         }))
                         .cast();
                         match unsafe {
@@ -235,16 +328,17 @@ pub async fn native_video_open(
 
     #[cfg(target_os = "windows")]
     {
+        let state = app.state::<Sessions>();
         let bridge = Arc::new(ReceiptBridge {
             scheduler: Arc::clone(&scheduler),
             channel: events,
+            observer: Arc::clone(&state.inner.receipt_observer),
         });
         let backend = windows::WindowsBackend::open(&window, move |receipt| {
             bridge.emit(&receipt);
         })?;
         let _ = backend.update_render_params(&initial_params);
-        let state = app.state::<Sessions>();
-        let mut active = state.0.lock();
+        let mut active = state.inner.active.lock();
         match active.as_mut() {
             Some((current, slot)) if *current == epoch => {
                 *slot = Some(SessionHandle::new(Arc::new(backend), scheduler));
@@ -365,7 +459,7 @@ pub async fn native_video_close(
 ) -> Result<(), String> {
     require_main(&window)?;
     let removed = {
-        let mut active = state.0.lock();
+        let mut active = state.inner.active.lock();
         if active
             .as_ref()
             .is_some_and(|(current, _)| *current == epoch)

@@ -194,6 +194,14 @@ pub fn run() {
             let _ = webview.eval(shell::build_external_link_patch_script());
         })
         .on_window_event(|window, event| {
+            #[cfg(feature = "native-gamepad")]
+            if window.label() == "main" {
+                if let tauri::WindowEvent::Focused(focused) = event {
+                    if let Some(state) = window.app_handle().try_state::<AppState>() {
+                        state.gamepad.on_window_focused(*focused);
+                    }
+                }
+            }
             #[cfg(target_os = "macos")]
             shell::handle_macos_window_event(window, event);
         })

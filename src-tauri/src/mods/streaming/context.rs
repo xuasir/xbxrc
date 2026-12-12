@@ -199,7 +199,10 @@ impl StreamingService {
         })
     }
 
-    async fn resolve_fallback_turn_server(&self, target_type: &str) -> Option<TurnServer> {
+    pub(super) async fn resolve_fallback_turn_server(
+        &self,
+        target_type: &str,
+    ) -> Option<TurnServer> {
         let mut provider = self.inner.fallback_turn_provider.lock().await;
         match provider.get_by_target_type(target_type).await {
             Ok(server) => server,

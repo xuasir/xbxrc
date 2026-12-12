@@ -173,6 +173,8 @@ export interface PresentedVideoFrameMetadata {
   sourceFrameIntervalMs?: number
   sourceFpsUnavailableReason?: VideoFrameSourceFpsUnavailableReason
   trackingSource?: VideoFrameTrackingSource | 'metalPresented'
+  /** 原生帧生成启用时区分真实原帧与插值生成帧；缺省视为 original。 */
+  frameKind?: 'original' | 'generated'
   droppedLike: boolean
 }
 
@@ -393,6 +395,9 @@ export interface RendererRuntimeConfig {
   superResolutionFallbackProcessing?: 'usm' | 'cas'
   /** 本会话内 SR attach 失败后置位，阻止再次选用 SR renderer。 */
   superResolutionInactiveAfterFailure?: boolean
+  frameGenerationEnabled?: boolean
+  frameGenerationPreset?: 'lowLatency' | 'balanced' | 'smooth'
+  frameGenerationResolution?: 'auto' | '540p' | '720p' | '1080p'
   renderOutputWidth?: number
   renderOutputHeight?: number
   renderViewportWidth?: number
@@ -443,6 +448,10 @@ export interface BrowserPlaybackStats {
   jitterBufferMs?: number
   statsCandidatePairId?: string
   videoPresentFps?: number
+  genFps?: number
+  frameLatencyMs?: number
+  fgWorkHeight?: number
+  fgGpuMs?: number
   videoPresentFramesTotal?: number
   videoCallbacksTotal?: number
   callbackGapCountTotal?: number

@@ -1212,6 +1212,12 @@ impl crate::mods::streaming::StreamingProvider for StreamingService {
         })
     }
 
+    async fn resolve_turn_server(&self, target_type: &str) -> Option<StreamingTurnServerConfig> {
+        self.resolve_fallback_turn_server(target_type)
+            .await
+            .map(Into::into)
+    }
+
     async fn shutdown(&self) {
         self.inner.flow.shutdown().await;
     }

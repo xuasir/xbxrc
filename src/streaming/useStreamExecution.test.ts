@@ -478,7 +478,7 @@ describe('stream execution resource lifecycle', () => {
     await vm.actions.saveRenderControls(soft)
     expect(harness.saveConfig).not.toHaveBeenCalled()
     await vm.actions.saveRenderControls(soft, true)
-    expect(harness.saveConfig).toHaveBeenCalledExactlyOnceWith({ patch: { render_compatibility_mode: false, super_resolution_experimental: false, display_options: soft.displayOptions } })
+    expect(harness.saveConfig).toHaveBeenCalledExactlyOnceWith({ patch: { render_compatibility_mode: false, super_resolution_experimental: false, frame_generation_enabled: false, frame_generation_preset: 'balanced', frame_generation_resolution: 'auto', display_options: soft.displayOptions } })
     expect(vm.execution.renderControlsSource.value).toBe('default')
     await vm.actions.saveRenderControls({ ...soft, superResolution: true, displayOptions: { ...soft.displayOptions, debanding: false } })
     vm.actions.restoreRenderDefaults()

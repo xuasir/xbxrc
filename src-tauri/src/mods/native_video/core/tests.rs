@@ -1,18 +1,22 @@
 use super::{
     budget::{CostWindow, MemoryBudget},
     clock::{DisplayClockBridge, PresentationClock},
+    frame_generation::{
+        fixed_hold_ms, resolve_fg_work_size, BudgetGovernor, FrameGenerationMode, PlayoutFrameKind,
+        GOVERNOR_DOWNGRADE_WINDOW_MS, GOVERNOR_UPGRADE_WINDOW_MS,
+    },
     ingress::{FrameHistoryWindow, IngressWindowMode},
     render_plan::{
         compute_aspect_scale, precompute_color_affine, resolve_sr_target, FrameExecutionPlan,
     },
-    scheduler::UnifiedPresentationScheduler,
+    scheduler::{SchedulerMode, UnifiedPresentationScheduler},
     source_descriptor::{SourceDescriptor, TransportCadence},
 };
 use crate::mods::native_video::types::{
-    NativeVideoRenderConfig, PresentReceipt, ShaderRenderParams, SharpeningAlgorithm, VideoFitMode,
-    SHADER_FLAG_COLOR, SHADER_FLAG_DEBANDING, SHADER_FLAG_DITHER,
+    FrameGenerationPreset, FrameGenerationResolution, NativeVideoRenderConfig, PresentReceipt,
+    ShaderRenderParams, SharpeningAlgorithm, VideoFitMode, SHADER_FLAG_COLOR,
+    SHADER_FLAG_DEBANDING, SHADER_FLAG_DITHER, SHADER_FLAG_FG,
 };
-
 #[test]
 fn color_affine_matches_scalar_formula() {
     let sat = 1.25f32;
@@ -255,9 +259,8 @@ fn sr_auto_fit_preserves_aspect_and_caps_at_4k_and_projects_diagnostics() {
     assert_eq!((w4k, h4k), (3840, 2160));
 
     // 校验跨 FFI 布局字节数与 macos.h 对齐
-    assert_eq!(std::mem::size_of::<PresentReceipt>(), 112);
-    assert_eq!(std::mem::size_of::<ShaderRenderParams>(), 104);
-
+    assert_eq!(std::mem::size_of::<PresentReceipt>(), 128);
+    assert_eq!(std::mem::size_of::<ShaderRenderParams>(), 120);
     // 校验调度器投影 sr_active_backend 与显存占用
     let mut sch = UnifiedPresentationScheduler::new(1);
     let mut r = PresentReceipt {
@@ -287,4 +290,295 @@ fn sr_auto_fit_preserves_aspect_and_caps_at_4k_and_projects_diagnostics() {
     let diag_off = sch.diagnostics(120.0);
     assert_eq!(diag_off.sr_active_backend, "off");
     assert_eq!(diag_off.allocated_texture_bytes, 0);
+}
+
+fn seed_display_clock(sch: &mut UnifiedPresentationScheduler, hz: u32, start_ms: f64) {
+    let interval = 1000.0 / f64::from(hz);
+    sch.display_clock.reset(hz);
+    for i in 0..4 {
+        let ts = start_ms + f64::from(i) * interval;
+        sch.display_clock.observe(ts, ts + interval);
+    }
+    sch.epochs.display_clock = sch.display_clock.snapshot().epoch;
+}
+
+#[test]
+fn fg_fixed_playout_30to60_and_60to120_wraparound_and_clean_disable() {
+    // 1) 30 -> 60 @ 60 Hz，覆盖 32-bit RTP 回绕
+    let mut sch = UnifiedPresentationScheduler::new(10);
+    seed_display_clock(&mut sch, 60, 0.0);
+    let mut cfg = NativeVideoRenderConfig::default();
+    cfg.frame_generation_enabled = true;
+    cfg.frame_generation_preset = Some("balanced".to_owned());
+    cfg.frame_generation_resolution = Some("auto".to_owned());
+    let plan = sch.update_config(cfg.clone()).expect("fg enabled");
+    assert_ne!(plan.params.flags & SHADER_FLAG_FG, 0);
+    assert_eq!(plan.params.fg_hold_slots, 2);
+    assert_eq!(plan.params.fg_work_height, 540); // Auto 冷启动从 540p 起步
+
+    let mut rtp = u32::MAX - 5000;
+    let mut t_ms = 50.0;
+    let mut generated_count = 0usize;
+    let mut last_target = 0.0f64;
+    for _ in 0..12 {
+        sch.display_clock.observe(t_ms, t_ms + 1000.0 / 60.0);
+        let admitted = sch.admit_decoded_frame(1, rtp, 1920, 1080, t_ms);
+        if admitted.mode == FrameGenerationMode::Fps30To60 {
+            assert_eq!(
+                sch.mode,
+                SchedulerMode::FixedPlayout {
+                    hold_slots: 2,
+                    target_fps: 60
+                }
+            );
+            assert_eq!(
+                sch.fg_ingress.mode(),
+                IngressWindowMode::OrderedRtpWindow { capacity: 4 }
+            );
+            if let Some(g) = admitted.generated_ticket {
+                assert_eq!(g.kind, PlayoutFrameKind::Generated);
+                assert_eq!(g.work_height, 540);
+                assert!(g.target_present_ms > last_target);
+                assert!(g.target_present_ms < admitted.original_ticket.target_present_ms);
+                assert!(admitted.prepare_job.is_some());
+                generated_count += 1;
+            }
+            last_target = admitted.original_ticket.target_present_ms;
+        }
+        // 消费所有到期票据，保证顺序递增
+        while let Some(ticket) = sch.pop_due_ticket(t_ms + 100.0) {
+            assert!(ticket.target_present_ms > 0.0);
+        }
+        rtp = rtp.wrapping_add(3000); // 30 FPS @ 90 kHz
+        t_ms += 33.333_333;
+    }
+    assert!(
+        generated_count >= 5,
+        "expected generated tickets in 30->60, got {generated_count}"
+    );
+
+    // 2) 60 -> 120 @ 144 Hz（非整倍高刷通过分数余量适配）
+    let mut sch120 = UnifiedPresentationScheduler::new(11);
+    seed_display_clock(&mut sch120, 144, 0.0);
+    cfg.frame_generation_preset = Some("lowLatency".to_owned());
+    cfg.frame_generation_resolution = Some("720p".to_owned());
+    sch120.update_config(cfg.clone());
+    assert!(
+        (fixed_hold_ms(
+            FrameGenerationPreset::LowLatency,
+            FrameGenerationMode::Fps60To120
+        ) - 8.3333)
+            .abs()
+            < 0.05
+    );
+
+    let mut rtp60 = 90_000u32;
+    let mut t60 = 40.0;
+    let mut gen120 = 0usize;
+    for _ in 0..14 {
+        sch120.display_clock.observe(t60, t60 + 1000.0 / 144.0);
+        let admitted = sch120.admit_decoded_frame(2, rtp60, 2560, 1440, t60);
+        if admitted.mode == FrameGenerationMode::Fps60To120 {
+            if let Some(g) = admitted.generated_ticket {
+                assert_eq!(g.work_height, 720);
+                assert!(g.target_present_ms < admitted.original_ticket.target_present_ms);
+                gen120 += 1;
+            }
+        }
+        while sch120.pop_due_ticket(t60 + 40.0).is_some() {}
+        rtp60 = rtp60.wrapping_add(1500);
+        t60 += 16.666_667;
+    }
+    assert!(
+        gen120 >= 6,
+        "expected generated tickets in 60->120, got {gen120}"
+    );
+
+    // 3) 关闭帧生成 1 帧内恢复零前瞻 DirectImmediate + 1 槽 LatestOnly
+    cfg.frame_generation_enabled = false;
+    let off_plan = sch120.update_config(cfg).expect("disable fg");
+    assert_eq!(off_plan.params.fg_enabled, 0);
+    assert_eq!(
+        sch120.mode,
+        SchedulerMode::DirectImmediate { max_in_flight: 2 }
+    );
+    assert_eq!(sch120.fg_ingress.mode(), IngressWindowMode::LatestOnly);
+    let direct = sch120.admit_decoded_frame(2, rtp60.wrapping_add(1500), 2560, 1440, t60 + 16.67);
+    assert_eq!(direct.mode, FrameGenerationMode::Off);
+    assert!(direct.generated_ticket.is_none());
+    assert!((direct.original_ticket.target_present_ms - (t60 + 16.67)).abs() < 1e-6);
+}
+
+#[test]
+fn fg_bidirectional_reanchor_scene_cut_and_format_switch() {
+    let mut sch = UnifiedPresentationScheduler::new(12);
+    seed_display_clock(&mut sch, 60, 0.0);
+    let mut cfg = NativeVideoRenderConfig::default();
+    cfg.frame_generation_enabled = true;
+    cfg.frame_generation_preset = Some("balanced".to_owned());
+    cfg.frame_generation_resolution = Some("1080p".to_owned());
+    sch.update_config(cfg);
+
+    let mut rtp = 3000u32;
+    let mut t = 50.0;
+    for _ in 0..6 {
+        sch.display_clock.observe(t, t + 1000.0 / 60.0);
+        sch.admit_decoded_frame(5, rtp, 1920, 1080, t);
+        while sch.pop_due_ticket(t + 100.0).is_some() {}
+        rtp += 3000;
+        t += 33.333_333;
+    }
+
+    // 模拟 450 ms 交付停顿（仍在 500 ms 连续窗内，RTP 落后于最早可提交时刻 -> Behind 重定锚）
+    t += 420.0;
+    sch.display_clock.observe(t, t + 1000.0 / 60.0);
+    let behind = sch.admit_decoded_frame(5, rtp, 1920, 1080, t);
+    assert!(behind.timeline.expect("timeline").reanchored);
+    assert!(sch.fg_reanchor_behind_count >= 1);
+    assert!(behind.generated_ticket.is_none()); // 重定锚帧直通原帧不强插
+
+    // 恢复正常一帧后，再模拟突发超前（RTP 步进 240 ms 但仅过 16 ms -> Ahead 重定锚）
+    rtp += 3000;
+    t += 33.333_333;
+    sch.display_clock.observe(t, t + 1000.0 / 60.0);
+    let normal = sch.admit_decoded_frame(5, rtp, 1920, 1080, t);
+    let gen_ticket = normal.generated_ticket.expect("normal pair generates");
+    // 场景切换：跳过 G 票据，不拖垮重定锚原帧与当前原帧 B
+    assert!(sch.skip_generated_ticket(gen_ticket.ticket_id, true));
+    assert_eq!(sch.fg_scene_cut_count, 1);
+    let popped_prev = sch
+        .pop_due_ticket(t + 200.0)
+        .expect("reanchored original still presentable");
+    assert_eq!(popped_prev.kind, PlayoutFrameKind::Original);
+    assert_eq!(popped_prev.rtp, rtp - 3000);
+    let popped = sch
+        .pop_due_ticket(t + 200.0)
+        .expect("original B still presentable");
+    assert_eq!(popped.kind, PlayoutFrameKind::Original);
+    assert_eq!(popped.rtp, rtp);
+    rtp += 27_000;
+    t += 10.0;
+    sch.display_clock.observe(t, t + 1000.0 / 60.0);
+    let ahead = sch.admit_decoded_frame(5, rtp, 1920, 1080, t);
+    assert!(ahead.timeline.expect("ahead timeline").reanchored);
+    assert!(sch.fg_reanchor_ahead_count >= 1);
+
+    // 动态切分辨率：仅递增 format_epoch，首张新分辨率原帧不生成脏帧对
+    rtp += 3000;
+    t += 33.333_333;
+    let prev_format_epoch = sch.epochs.format;
+    sch.display_clock.observe(t, t + 1000.0 / 60.0);
+    let resized = sch.admit_decoded_frame(5, rtp, 1280, 720, t);
+    assert_eq!(sch.epochs.format, prev_format_epoch + 1);
+    assert!(resized.generated_ticket.is_none());
+}
+
+#[test]
+fn fg_governor_3s_downgrade_5s_upgrade_forced_degrade_and_receipt_separation() {
+    // 校验工作尺寸对齐逻辑
+    assert_eq!(resolve_fg_work_size(1920, 1080, 720), Some((1280, 720)));
+    assert_eq!(resolve_fg_work_size(1280, 720, 1080), Some((1280, 720))); // 手动档受源高度封顶
+    assert_eq!(resolve_fg_work_size(1920, 1080, 0), None);
+
+    let mut gov = BudgetGovernor::default();
+    gov.reset_for_config(FrameGenerationResolution::Auto);
+    assert_eq!(
+        gov.effective_work_height(FrameGenerationResolution::Auto, 1080),
+        540
+    );
+
+    // 连续 5s 健康 -> 从 540p 升至 720p，再 5s 升至 1080p
+    assert!(!gov.observe(0.0, 2.0, 8.0, false, FrameGenerationResolution::Auto));
+    assert!(gov.observe(
+        GOVERNOR_UPGRADE_WINDOW_MS + 10.0,
+        2.0,
+        8.0,
+        false,
+        FrameGenerationResolution::Auto
+    ));
+    assert_eq!(
+        gov.effective_work_height(FrameGenerationResolution::Auto, 1080),
+        720
+    );
+    assert!(!gov.observe(6_000.0, 2.5, 8.0, false, FrameGenerationResolution::Auto));
+    assert!(gov.observe(
+        6_000.0 + GOVERNOR_UPGRADE_WINDOW_MS + 10.0,
+        2.5,
+        8.0,
+        false,
+        FrameGenerationResolution::Auto
+    ));
+    assert_eq!(
+        gov.effective_work_height(FrameGenerationResolution::Auto, 1080),
+        1080
+    );
+
+    // 连续 3s 超预算 -> 1080 -> 720 -> 540 -> SourceOnly(0)
+    assert!(!gov.observe(12_000.0, 11.0, 8.0, false, FrameGenerationResolution::Auto));
+    assert!(gov.observe(
+        12_000.0 + GOVERNOR_DOWNGRADE_WINDOW_MS + 10.0,
+        11.0,
+        8.0,
+        false,
+        FrameGenerationResolution::Auto
+    ));
+    assert_eq!(
+        gov.effective_work_height(FrameGenerationResolution::Auto, 1080),
+        720
+    );
+
+    // 校验 Scheduler 中原帧与生成帧回执严格分离，且强制降级立即可用
+    let mut sch = UnifiedPresentationScheduler::new(13);
+    seed_display_clock(&mut sch, 60, 0.0);
+    let mut cfg = NativeVideoRenderConfig::default();
+    cfg.frame_generation_enabled = true;
+    cfg.frame_generation_resolution = Some("auto".to_owned());
+    sch.update_config(cfg);
+
+    let mut rtp = 3000u32;
+    let mut t = 100.0;
+    for _ in 0..6 {
+        let mut orig = PresentReceipt {
+            rtp,
+            ssrc: 9,
+            width: 1920,
+            height: 1080,
+            submitted: t,
+            gpu_completed: t + 1.5,
+            presented: t + 18.0,
+            frame_kind: 0,
+            ..Default::default()
+        };
+        sch.observe_receipt(&mut orig);
+        let mut gen = PresentReceipt {
+            rtp,
+            ssrc: 9,
+            width: 1920,
+            height: 1080,
+            submitted: t + 8.0,
+            gpu_completed: t + 10.0,
+            presented: t + 26.0,
+            frame_kind: 1,
+            fg_work_height: 540,
+            fg_gpu_ms: 2.0,
+            ..Default::default()
+        };
+        sch.observe_receipt(&mut gen);
+        rtp += 3000;
+        t += 33.333_333;
+    }
+    let diag = sch.diagnostics(t);
+    assert!(diag.fg_enabled);
+    assert_eq!(diag.fg_original_presented_count, 6);
+    assert_eq!(diag.fg_generated_presented_count, 6);
+    // 生成帧绝不污染源帧率估算（保持 ~30 FPS 而非 60 FPS）
+    assert!((diag.source_fps_estimate.unwrap() - 30.0).abs() < 1.0);
+
+    // 强制降级后进入 SourceOnly 且触发参数脏标记
+    sch.set_forced_fg_degraded(true);
+    let dirty = sch
+        .take_dirty_shader_params()
+        .expect("dirty after forced degrade");
+    assert_eq!(dirty.fg_degrade_level, 3);
+    assert_eq!(dirty.fg_work_height, 0);
 }

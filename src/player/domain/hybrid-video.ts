@@ -19,6 +19,11 @@ export interface NativePresent {
   displayClockEpoch?: number
   srActive?: number
   allocatedTextureBytes?: number
+  /** 0 = 真实原帧（进入 Xbox 反馈与 FPS），1 = 生成中间帧（仅进入本地显示统计与 Gen FPS） */
+  frameKind?: number
+  fgWorkHeight?: number
+  fgGpuMs?: number
+  fgSceneCut?: number
 }
 
 export interface NativeVideoRenderConfigPayload {
@@ -34,6 +39,9 @@ export interface NativeVideoRenderConfigPayload {
   superResolutionAlgorithm?: 'auto' | 'fsr1'
   superResolutionOutputWidth?: number
   superResolutionOutputHeight?: number
+  frameGenerationEnabled?: boolean
+  frameGenerationPreset?: 'lowLatency' | 'balanced' | 'smooth'
+  frameGenerationResolution?: 'auto' | '540p' | '720p' | '1080p'
 }
 
 export type HybridMode = 'waiting-idr' | 'native' | 'failed'
@@ -60,10 +68,13 @@ export interface HybridObservation {
   skipped: number
   recoveries: number
   presented: number
+  originalPresented: number
+  generatedPresented: number
   undisplayed: number
   sourceWidth?: number
   sourceHeight?: number
   submittedCount?: number
+  originalSubmittedCount?: number
   replacedCount?: number
   reason?: string
   clockRttMs?: number
@@ -71,6 +82,10 @@ export interface HybridObservation {
   clockResets: number
   srBackend?: 'off' | 'metalfx' | 'fsr1'
   allocatedTextureBytes?: number
+  fgWorkHeight?: number
+  fgGpuMs?: number
+  fgSceneCutCount?: number
+  originalDecodeToPresentMeanMs?: number
   timingMs?: HybridTimingSummary
   last?: NativePresent
 }

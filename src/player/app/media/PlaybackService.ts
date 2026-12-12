@@ -77,28 +77,32 @@ export class PlaybackService {
         trace,
         failed,
         present: (frame, interval) => {
+          const isGenerated = (frame.frameKind ?? 0) === 1
           const next = `${frame.width}x${frame.height}`
           if (size !== next) {
             size = next
             this.emitter.emit('media.videoReady', { width: frame.width, height: frame.height })
           }
-          this.inputService.observeFrameFeedbackAvailability(true)
-          this.inputService.addProcessedFrame({
-            serverDataKey: frame.rtp,
-            firstFramePacketArrivalTimeMs: frame.ingress,
-            frameSubmittedTimeMs: frame.decodeStart,
-            frameDecodedTimeMs: frame.decoded,
-            frameRenderedTimeMs: frame.presented,
-            feedbackEligible: true,
-          })
+          if (!isGenerated) {
+            this.inputService.observeFrameFeedbackAvailability(true)
+            this.inputService.addProcessedFrame({
+              serverDataKey: frame.rtp,
+              firstFramePacketArrivalTimeMs: frame.ingress,
+              frameSubmittedTimeMs: frame.decodeStart,
+              frameDecodedTimeMs: frame.decoded,
+              frameRenderedTimeMs: frame.presented,
+              feedbackEligible: true,
+            })
+          }
           this.emitter.emit('media.videoFramePresented', {
             videoGeneration: generation,
             observedAtMs: frame.presented,
             trackingSource: 'metalPresented',
+            frameKind: isGenerated ? 'generated' : 'original',
             newFrame: true,
             presentedFramesDelta: 1,
             callbackIntervalMs: interval,
-            droppedLike: (interval ?? 0) > 90,
+            droppedLike: !isGenerated && (interval ?? 0) > 90,
           })
         },
       })
@@ -150,6 +154,9 @@ export class PlaybackService {
       superResolutionAlgorithm: srEnabled ? 'auto' : undefined,
       superResolutionOutputWidth: srEnabled ? config.superResolutionOutputWidth : undefined,
       superResolutionOutputHeight: srEnabled ? config.superResolutionOutputHeight : undefined,
+      frameGenerationEnabled: config.frameGenerationEnabled === true,
+      frameGenerationPreset: config.frameGenerationPreset,
+      frameGenerationResolution: config.frameGenerationResolution,
     }
   }
 
@@ -404,7 +411,8 @@ export class PlaybackService {
           frameRequests: 0,
           animationCallbacks: 0,
           captureWaiters: 0,
-          realtimeDrawCount: hybrid.submittedCount ?? last?.submitCount ?? 0,
+          // 原生混合路径仅以扣除生成帧后的原帧提交计数驱动 presentFps，既兼容遮挡(-203)又防止生成帧污染原帧 FPS。
+          realtimeDrawCount: hybrid.originalSubmittedCount ?? hybrid.submittedCount ?? last?.submitCount ?? 0,
           latestOverwriteCount: hybrid.replacedCount ?? last?.replacedCount ?? 0,
           lastDrawAtMs: last?.submitted,
         },

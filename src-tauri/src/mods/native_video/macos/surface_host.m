@@ -190,7 +190,10 @@ void *xbx_mac_open(
     p->renderParams.color_row0[0] = 1.0f;
     p->renderParams.color_row1[1] = 1.0f;
     p->renderParams.color_row2[2] = 1.0f;
-
+    p->renderParams.fg_enabled = 0;
+    p->renderParams.fg_hold_slots = 2;
+    p->renderParams.fg_work_height = 0;
+    p->renderParams.fg_degrade_level = 0;
     p.commands = [device newCommandQueue];
     p.captureCommands = [device newCommandQueue];
     if (!p.commands || !p.captureCommands) return NULL;
@@ -211,8 +214,12 @@ void *xbx_mac_open(
     p.capturePipelines = [NSMutableDictionary dictionaryWithCapacity:kXbxMaxCachedPipelines];
     p.srPrepPipelines = [NSMutableDictionary dictionaryWithCapacity:kXbxMaxCachedPipelines];
     p.srPresentPipelines = [NSMutableDictionary dictionaryWithCapacity:kXbxMaxCachedPipelines];
+    p.rgbaPresentPipelines = [NSMutableDictionary dictionaryWithCapacity:kXbxMaxCachedPipelines];
+    p.srPrepRgbaPipelines = [NSMutableDictionary dictionaryWithCapacity:kXbxMaxCachedPipelines];
     p.warmingKeys = [NSMutableSet set];
     p.srPool = [XbxSrPool new];
+    p.fgPool = [XbxFgPool new];
+    p.fgQueue = [NSMutableArray arrayWithCapacity:kXbxFgQueueCapacity];
     p.srPrepareBudgetMs = kXbxDefaultSrPrepareBudgetMs;
 
     if (CVMetalTextureCacheCreate(kCFAllocatorDefault, NULL, device, NULL, &p->textureCache) != kCVReturnSuccess) {
@@ -308,6 +315,8 @@ void xbx_mac_close(void *session) {
     [p stopDisplayClock];
     @synchronized (p) {
         p.latest = nil;
+        [p.fgQueue removeAllObjects];
+        p.fgPrevFrame = nil;
         if (p->lastDecodedPixel) {
             CVPixelBufferRelease(p->lastDecodedPixel);
             p->lastDecodedPixel = NULL;
@@ -316,6 +325,8 @@ void xbx_mac_close(void *session) {
     if (p.renderQueue) {
         dispatch_async(p.renderQueue, ^{
             [p.srPool releaseAll];
+            [p.fgPool releaseAll];
+            p.fgPrevFrame = nil;
         });
     }
     dispatch_async(dispatch_get_main_queue(), ^{

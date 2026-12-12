@@ -39,7 +39,11 @@ pub fn split_config_groups(config: &Map<String, Value>) -> Value {
             "performance_style",
             "display_options",
             "render_compatibility_mode",
-            "super_resolution_experimental"
+            "super_resolution_experimental",
+            "frame_generation_enabled",
+            "frame_generation_preset",
+            "frame_generation_resolution",
+            "streaming_engine"
         ]),
         "host": pick_group_values(config, &[]),
         // xcloud 组当前不承载策略字段，避免与 streaming policy 分组重复返回。
@@ -51,7 +55,9 @@ pub fn split_config_groups(config: &Map<String, Value>) -> Value {
             "gamepad_background_policy",
             "gamepad_control_source",
             "gamepad_game_controls",
-            "gamepad_keyboard_mapping"
+            "gamepad_keyboard_mapping",
+            "dualsense_trigger_rumble_emulation",
+            "gamepad_led_feedback"
         ])
     })
 }

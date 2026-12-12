@@ -33,8 +33,40 @@ const receive: Parameters<typeof inputController.subscribe>[0] = (next) => {
 }
 let dispose = inputController.subscribe(receive)
 const device = computed(() => snapshot.value.devices.find(item => item.id === snapshot.value.activeDeviceId))
+const rescanning = ref(false)
 function startLiveInput(): void {
   void router.push({ name: 'controller-tool', params: { tool: 'live' } })
+}
+async function rescanDevices(): Promise<void> {
+  if (rescanning.value)
+    return
+  rescanning.value = true
+  try {
+    await inputController.rescanDevices()
+  }
+  finally {
+    rescanning.value = false
+  }
+}
+function formatConnection(conn?: string): string {
+  switch (conn) {
+    case 'usb':
+      return t('gamepadSettings.connectionUsb')
+    case 'bluetooth':
+      return t('gamepadSettings.connectionBluetooth')
+    case 'wireless-dongle':
+      return t('gamepadSettings.connectionWirelessDongle')
+    case 'builtin-handheld':
+      return t('gamepadSettings.connectionBuiltinHandheld')
+    default:
+      return '—'
+  }
+}
+function formatBattery(): string {
+  if (!device.value || typeof device.value.batteryPercent !== 'number')
+    return '—'
+  const suffix = device.value.powerState === 'charging' ? t('gamepadSettings.chargingSuffix') : ''
+  return `${device.value.batteryPercent}%${suffix}`
 }
 onActivated(() => {
   dispose()
@@ -54,6 +86,8 @@ const details = computed(() => [
   [t('gamepadCard.runtime.sampling'), `${frequency.value} Hz`],
   [t('gamepadCard.detailLabels.mapping'), device.value ? t(device.value.standard ? 'gamepadCard.deviceTypes.standard' : 'gamepadSettings.nonstandard') : '—'],
   [t('gamepadCard.deviceCapabilities.rumble'), device.value ? t(device.value.rumble ? 'gamepadCard.values.yes' : 'gamepadCard.values.no') : '—'],
+  [t('gamepadSettings.connectionLabel'), formatConnection(device.value?.connection)],
+  [t('gamepadSettings.batteryLabel'), formatBattery()],
 ])
 </script>
 
@@ -77,6 +111,9 @@ const details = computed(() => [
       <h2>{{ t('gamepadSettings.device') }}</h2>
       <div class="controller-connection__group">
         <ControllerDeviceList :snapshot="snapshot" scope-id="controller.content" nav-node-base-id="controller.connection" />
+        <SettingRow v-if="snapshot.backend === 'native'" id="controller.connection.rescan" scope-id="controller.content" :label="t('gamepadSettings.rescanDevices')" :busy="rescanning" @click="rescanDevices">
+          {{ rescanning ? t('gamepadSettings.rescanning') : '' }}
+        </SettingRow>
       </div>
     </section>
     <section class="controller-connection__section" :aria-label="t('controllerPage.liveInput')">

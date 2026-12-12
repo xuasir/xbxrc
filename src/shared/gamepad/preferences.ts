@@ -41,6 +41,8 @@ export interface GamepadPreferences {
   vibrationChannels: Record<RumbleChannel, VibrationStrength>
   streamShortcuts: Record<StreamShortcut, ButtonKey[]>
   uiHaptics: boolean
+  dualsenseTriggerRumbleEmulation: boolean
+  gamepadLedFeedback: boolean
 }
 
 export const GAMEPAD_CONFIG_KEYS = [
@@ -53,6 +55,8 @@ export const GAMEPAD_CONFIG_KEYS = [
   'vibration_channels',
   'stream_menu_shortcuts',
   'ui_haptics',
+  'dualsense_trigger_rumble_emulation',
+  'gamepad_led_feedback',
 ] as const
 
 export function defaultGameControls(): GameControls {
@@ -130,6 +134,8 @@ export function parseGamepadPreferences(value: unknown): GamepadPreferences {
     vibrationChannels: Object.fromEntries(RUMBLE_CHANNELS.map(key => [key, ['realistic', 'enhanced', 'full'].includes(String(channels[key])) ? channels[key] : strength])) as Record<RumbleChannel, VibrationStrength>,
     streamShortcuts: { menu: shortcut('menu', ['menu', 'view']), diagnostics: shortcut('diagnostics', []) },
     uiHaptics: raw.ui_haptics === true,
+    dualsenseTriggerRumbleEmulation: raw.dualsense_trigger_rumble_emulation !== false,
+    gamepadLedFeedback: raw.gamepad_led_feedback !== false,
   }
 }
 

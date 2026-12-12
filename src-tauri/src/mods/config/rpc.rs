@@ -100,7 +100,24 @@ pub async fn handle_rpc(
     match command {
         ConfigCommand::Get { keys } => service.get_by_keys(&keys).map_err(Into::into),
         ConfigCommand::Set { patch } => {
-            let patch = apply_release_runtime_trace_patch_clamp(patch);
+            let mut patch = apply_release_runtime_trace_patch_clamp(patch);
+            if let Some(requested_raw) = patch.get("streaming_engine").and_then(Value::as_str) {
+                let current_mode = service.get_requested_engine_mode();
+                let next_mode = super::runtime_features::EngineMode::parse(Some(requested_raw));
+                let active_stream = has_active_streaming_session(&state).await;
+                validate_streaming_engine_patch(
+                    current_mode,
+                    next_mode,
+                    active_stream,
+                    super::runtime_features::is_pure_native_compiled(),
+                )?;
+                if !super::runtime_features::is_pure_native_compiled() {
+                    patch.insert(
+                        "streaming_engine".to_string(),
+                        Value::String("browser".to_string()),
+                    );
+                }
+            }
             let touch_runtime_trace = patch.contains_key("runtime_trace_mode")
                 || patch.contains_key("runtime_trace_dimensions");
             let lightweight = patch
@@ -118,8 +135,88 @@ pub async fn handle_rpc(
             Ok(result)
         }
         ConfigCommand::GetGroups => service.get_groups().map_err(Into::into),
-        ConfigCommand::GetRuntimeFeatures => Ok(serde_json::to_value(
-            super::runtime_features::runtime_feature_capabilities(),
-        )?),
+        ConfigCommand::GetRuntimeFeatures => {
+            let requested = service.get_requested_engine_mode();
+            Ok(serde_json::to_value(
+                super::runtime_features::resolve_runtime_feature_capabilities(Some(
+                    requested.as_str(),
+                )),
+            )?)
+        }
+    }
+}
+
+async fn has_active_streaming_session(state: &AppState) -> bool {
+    let flow_active = state
+        .streaming
+        .list_active_sessions(crate::mods::streaming::StreamingListActiveSessionsParams::default())
+        .await
+        .map(|res| !res.sessions.is_empty())
+        .unwrap_or(false);
+    if flow_active {
+        return true;
+    }
+    #[cfg(feature = "native-rtc")]
+    if state.native_rtc.snapshot().active_session_id.is_some() {
+        return true;
+    }
+    false
+}
+
+/// 校验串流引擎切换合法性：串流进行中禁止切换，正式版仅允许浏览器模式。
+fn validate_streaming_engine_patch(
+    current: super::runtime_features::EngineMode,
+    requested: super::runtime_features::EngineMode,
+    has_active_stream: bool,
+    pure_native_available: bool,
+) -> AppResult<()> {
+    if requested != current && has_active_stream {
+        return Err(crate::error::AppError::InvalidParams(
+            "串流进行中不允许切换引擎，请先退出当前串流后再在设置页切换".to_string(),
+        ));
+    }
+    if requested == super::runtime_features::EngineMode::Native && !pure_native_available {
+        return Err(crate::error::AppError::InvalidParams(
+            "当前发行版本仅支持浏览器引擎，不支持切换到纯原生引擎".to_string(),
+        ));
+    }
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::mods::config::runtime_features::EngineMode;
+
+    #[test]
+    fn engine_switch_guard_blocks_during_active_stream_and_in_browser_only_build() {
+        assert!(validate_streaming_engine_patch(
+            EngineMode::Browser,
+            EngineMode::Native,
+            true,
+            true
+        )
+        .is_err());
+        assert!(validate_streaming_engine_patch(
+            EngineMode::Browser,
+            EngineMode::Browser,
+            true,
+            true
+        )
+        .is_ok());
+        assert!(validate_streaming_engine_patch(
+            EngineMode::Browser,
+            EngineMode::Native,
+            false,
+            true
+        )
+        .is_ok());
+        assert!(validate_streaming_engine_patch(
+            EngineMode::Browser,
+            EngineMode::Native,
+            false,
+            false
+        )
+        .is_err());
     }
 }

@@ -251,6 +251,9 @@ function createPlayerClient(
       debanding: pipelineAllowsEffects && displayOptions.debanding === true,
       targetFps: render.initialTargetFps ?? 60,
       format: toRendererFormat(spec.render.videoFormat ?? undefined),
+      frameGenerationEnabled: pipelineAllowsEffects && spec.frameGenerationEnabled === true,
+      frameGenerationPreset: spec.frameGenerationPreset,
+      frameGenerationResolution: spec.frameGenerationResolution,
       ...srRenderer,
     },
     transport: {
@@ -764,6 +767,9 @@ export function createBrowserRuntime(options: {
     const patch = {
       ...planToRendererUpdatePatch({ plan, srAttachFailed: srState.attachFailed }),
       superResolutionConfiguredTargetTier: srState.outputFrozen ? `${srState.outputFrozen.configuredTier}` : undefined,
+      frameGenerationEnabled: plan.kind !== 'video' && currentDisplayState?.frameGenerationEnabled === true,
+      frameGenerationPreset: currentDisplayState?.frameGenerationPreset,
+      frameGenerationResolution: currentDisplayState?.frameGenerationResolution,
     }
     const attach = planToRendererAttachSpec(plan)
 
@@ -781,7 +787,7 @@ export function createBrowserRuntime(options: {
     const displayContext = resolveCurrentDisplayContext()
     const srIntent = resolveSuperResolutionIntent()
     const pipelineOverride = resolveRendererPipelineOverride()
-    renderHealth.setContext(JSON.stringify([srIntent, pipelineOverride, currentDisplayState.displayOptions, currentDisplayState.render.videoFormat, currentDisplayState.render.initialTargetFps, displayContext?.sourceWidth, displayContext?.sourceHeight, displayContext?.containerWidthCss, displayContext?.containerHeightCss, displayContext?.devicePixelRatio]))
+    renderHealth.setContext(JSON.stringify([srIntent, pipelineOverride, currentDisplayState.displayOptions, currentDisplayState.render.videoFormat, currentDisplayState.render.initialTargetFps, currentDisplayState.frameGenerationEnabled, currentDisplayState.frameGenerationPreset, currentDisplayState.frameGenerationResolution, displayContext?.sourceWidth, displayContext?.sourceHeight, displayContext?.containerWidthCss, displayContext?.containerHeightCss, displayContext?.devicePixelRatio]))
     lastDisplayContextDigest = buildDisplayContextDigest(displayContext)
     const plan = resolveBrowserRendererPlan({
       displayOptions: currentDisplayState.displayOptions,
@@ -1439,7 +1445,8 @@ export function createBrowserRuntime(options: {
           recordRuntimeTraceEvent(payload.reason === 'rendererExecutionObserved' ? 'renderExecutionObserved' : 'renderExecutionStopped', () => ({ ...payload.resources }))
           return
         }
-        const state = { ...observeRenderState(payload.resources), warning: renderHealth.warning }
+        const observed = observeRenderState(payload.resources)
+        const state = { ...observed, frameGeneration: observed.engine === 'passthrough' && currentDisplayState?.frameGenerationEnabled === true, warning: renderHealth.warning }
         const digest = JSON.stringify(state)
         if (digest !== renderStateDigest) {
           renderStateDigest = digest
@@ -1957,8 +1964,17 @@ export function createBrowserRuntime(options: {
     }
     const previousRenderWarning = renderHealth.warning
     const renderAction = renderHealth.observe(stats, now, warmupUntilMs)
-    if (previousRenderWarning !== renderHealth.warning && client)
-      emit({ type: 'renderStateChanged', state: { ...observeRenderState(client.snapshotMediaResources()), warning: renderHealth.warning } })
+    if (previousRenderWarning !== renderHealth.warning && client) {
+      const observed = observeRenderState(client.snapshotMediaResources())
+      emit({
+        type: 'renderStateChanged',
+        state: {
+          ...observed,
+          frameGeneration: observed.engine === 'passthrough' && currentDisplayState?.frameGenerationEnabled === true,
+          warning: renderHealth.warning,
+        },
+      })
+    }
     if (renderAction) {
       recordRuntimeTraceEvent('renderLocalActionPlanned', () => ({ ...renderAction, rendererGeneration: stats.rendererGeneration, sampleId: stats.statsSampleId }))
       // 持续吞吐不足保留诊断建议；兼容迁移由手动意图与硬故障驱动。
@@ -2362,6 +2378,9 @@ export function createBrowserRuntime(options: {
         displayOptions: normalizeDisplayOptions(spec.render.displayOptions),
         render: spec.render,
         superResolutionExperimental: spec.clientExperimentalSuperResolution,
+        frameGenerationEnabled: spec.frameGenerationEnabled,
+        frameGenerationPreset: spec.frameGenerationPreset,
+        frameGenerationResolution: spec.frameGenerationResolution,
       }
       reconnectPromise = null
       resetRuntimeState(resolveDefaultVideoBitrateKbps(spec))
@@ -2518,6 +2537,9 @@ export function createBrowserRuntime(options: {
         displayOptions: normalizeDisplayOptions(state.displayOptions),
         render: state.render,
         superResolutionExperimental: state.superResolutionExperimental,
+        frameGenerationEnabled: state.frameGenerationEnabled,
+        frameGenerationPreset: state.frameGenerationPreset,
+        frameGenerationResolution: state.frameGenerationResolution,
       }
       applyCurrentDisplayState()
       if (client !== null) {

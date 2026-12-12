@@ -43,6 +43,7 @@ export class InputController {
   private isBackground: boolean | undefined
   private captures = new Map<string, boolean>()
   private keyboardObservers = new Set<string>()
+  private rawObservers = new Set<string>()
   private keyboard = neutralState()
   private keyboardUi = neutralState()
   private virtual = neutralState()
@@ -99,6 +100,13 @@ export class InputController {
     })
     try {
       await this.starting
+      if (generation === this.generation && this.backend) {
+        void this.backend.configure?.(this.preferences)
+        void this.backend.setBackground?.(this.isBackground)
+        void this.backend.setStreamReady?.(this.streamReady)
+        if (this.rawObservers.size > 0)
+          void this.backend.setRawObservation?.(true)
+      }
     }
     catch (error) {
       if (generation === this.generation) {
@@ -161,6 +169,7 @@ export class InputController {
       || old.controlSource !== preferences.controlSource) {
       void this.stopRumble()
     }
+    void this.backend?.configure?.(preferences)
     this.publish()
   }
 
@@ -168,6 +177,7 @@ export class InputController {
     if (this.isBackground === isBackground)
       return
     this.isBackground = isBackground
+    void this.backend?.setBackground?.(isBackground)
     this.publish()
   }
 
@@ -179,6 +189,7 @@ export class InputController {
       this.virtual = neutralState()
       this.systemHome = false
     }
+    void this.backend?.setStreamReady?.(ready)
     this.publish()
   }
 
@@ -189,6 +200,7 @@ export class InputController {
       this.captures.set(key, exclusive)
     else
       this.captures.delete(key)
+    void this.backend?.setUiCapture?.(key, active, exclusive)
     this.rearm()
     this.publish()
   }
@@ -199,7 +211,22 @@ export class InputController {
     if (active)
       this.keyboardObservers.add(key)
     else this.keyboardObservers.delete(key)
+    void this.backend?.setKeyboardObservation?.(key, active)
     this.publish()
+  }
+
+  setRawObservation(key: string, active: boolean): void {
+    const before = this.rawObservers.size > 0
+    if (active)
+      this.rawObservers.add(key)
+    else this.rawObservers.delete(key)
+    const after = this.rawObservers.size > 0
+    if (before !== after)
+      void this.backend?.setRawObservation?.(after)
+  }
+
+  async rescanDevices(): Promise<void> {
+    await this.backend?.rescan?.()
   }
 
   selectDevice(id: string): boolean {
@@ -210,6 +237,7 @@ export class InputController {
       this.selectedId = id
       this.comboHeld = false
       this.diagnosticsComboHeld = false
+      void this.backend?.selectDevice?.(id)
       this.rearm()
       this.publish()
     }
@@ -221,16 +249,19 @@ export class InputController {
     this.keyboardUi = clonePadState(uiState)
     if (this.preferences.controlSource === 'keyboard')
       this.checkMenuCombo(true)
+    void this.backend?.setKeyboardState?.(this.keyboard, this.keyboardUi)
     this.publish()
   }
 
   setVirtualState(state: LogicalPadStateDto): void {
     this.virtual = clonePadState(state)
+    void this.backend?.setVirtualState?.(this.virtual)
     this.publish()
   }
 
   setSystemHome(pressed: boolean): void {
     this.systemHome = pressed
+    void this.backend?.setSystemHome?.(pressed)
     this.publish()
   }
 
@@ -245,6 +276,10 @@ export class InputController {
     if (source === 'test' && owner !== 'ui')
       return 'unsupported'
     const backend = this.backend
+    if (backend.rumbleWithSource) {
+      this.rumbleScheduler.cancel()
+      return backend.rumbleWithSource(effect, source)
+    }
     if (source === 'game') {
       return this.rumbleScheduler.play(effect, value => backend.rumble(activeDeviceId, gameRumbleEffect(value, this.preferences.vibrationStrength, this.preferences.vibrationChannels)))
     }

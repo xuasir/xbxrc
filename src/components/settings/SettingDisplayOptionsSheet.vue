@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { ColorPreset, RenderControlsValue, SharpeningChoice } from '@shared/config/render-controls'
+import type { ColorPreset, FrameGenerationPreset, FrameGenerationResolution, RenderControlsValue, SharpeningChoice } from '@shared/config/render-controls'
 import { COLOR_PRESETS, copyRenderControls, normalizeRenderControls, renderControlsLabel, selectSharpening, sharpeningChoice } from '@shared/config/render-controls'
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -47,6 +47,8 @@ const effectsDisabled = computed(() => draft.value.compatibilityMode || props.co
 const defaultFocusId = computed(() => `${props.scopeId}.${effectsDisabled.value ? 'compatibility' : 'sr'}`)
 const choices: SharpeningChoice[] = ['off', 'clear', 'soft']
 const presetKeys: ColorPreset[] = ['standard', 'clear', 'soft']
+const fgPresets: FrameGenerationPreset[] = ['lowLatency', 'balanced', 'smooth']
+const fgResolutions: FrameGenerationResolution[] = ['auto', '540p', '720p', '1080p']
 const selectedLabel = computed(() => renderControlsLabel(draft.value, t))
 const activeChoice = computed(() => sharpeningChoice(draft.value))
 const activePresetKey = computed<ColorPreset | null>(() => {
@@ -83,6 +85,27 @@ function toggleSr(): void {
   publish()
 }
 
+function toggleFrameGeneration(): void {
+  if (props.loading || effectsDisabled.value)
+    return
+  draft.value.frameGenerationEnabled = !draft.value.frameGenerationEnabled
+  publish()
+}
+
+function applyFrameGenerationPreset(preset: FrameGenerationPreset): void {
+  if (props.loading || effectsDisabled.value)
+    return
+  draft.value.frameGenerationPreset = preset
+  publish()
+}
+
+function applyFrameGenerationResolution(resolution: FrameGenerationResolution): void {
+  if (props.loading || effectsDisabled.value)
+    return
+  draft.value.frameGenerationResolution = resolution
+  publish()
+}
+
 function toggleDebanding(): void {
   if (props.loading || effectsDisabled.value)
     return
@@ -101,6 +124,7 @@ function useDefaultRendering(): void {
   if (props.loading)
     return
   draft.value.superResolution = false
+  draft.value.frameGenerationEnabled = false
   draft.value.displayOptions = { sharpness: 0, ...COLOR_PRESETS.standard, debanding: false }
   publish()
 }
@@ -138,7 +162,7 @@ watch(
 
 watch(effectsDisabled, (disabled) => {
   const focus = navigationEngine.getCurrentFocus()?.id
-  if (disabled && props.open && (focus === `${props.scopeId}.sr` || focus === `${props.scopeId}.debanding` || focus?.startsWith(`${props.scopeId}.sharpening.`) || focus?.startsWith(`${props.scopeId}.preset.`))) {
+  if (disabled && props.open && (focus === `${props.scopeId}.sr` || focus === `${props.scopeId}.frameGeneration` || focus === `${props.scopeId}.debanding` || focus?.startsWith(`${props.scopeId}.fgPreset.`) || focus?.startsWith(`${props.scopeId}.fgResolution.`) || focus?.startsWith(`${props.scopeId}.sharpening.`) || focus?.startsWith(`${props.scopeId}.preset.`))) {
     const target = document.getElementById(`${props.scopeId}.compatibility`)
     if (target)
       navigationEngine.focusElement(target)
@@ -172,6 +196,69 @@ watch(effectsDisabled, (disabled) => {
         :on-back="handleClose"
         @confirm="toggleSr"
       />
+      <SettingToggleRow
+        :id="`${props.scopeId}.frameGeneration`"
+        :scope-id="props.scopeId"
+        :label="t('setting.renderControls.frameGeneration')"
+        :description="t('setting.renderControls.frameGenerationHint')"
+        :enabled="draft.frameGenerationEnabled"
+        :disabled="effectsDisabled"
+        :busy="props.loading"
+        :on-back="handleClose"
+        @confirm="toggleFrameGeneration"
+      />
+      <template v-if="draft.frameGenerationEnabled">
+        <p class="setting-display-options-sheet__section-title">
+          {{ t('setting.renderControls.frameGenerationPreset') }}
+        </p>
+        <div class="setting-display-options-sheet__preset-list" role="group" :aria-label="t('setting.renderControls.frameGenerationPreset')">
+          <Focusable
+            v-for="preset in fgPresets"
+            :id="`${props.scopeId}.fgPreset.${preset}`"
+            :key="preset"
+            as="button"
+            type="button"
+            class="setting-display-options-sheet__preset"
+            :class="{ 'setting-display-options-sheet__preset--active': draft.frameGenerationPreset === preset }"
+            :aria-pressed="draft.frameGenerationPreset === preset"
+            :scope-id="props.scopeId"
+            :on-back="handleClose"
+            :busy="props.loading"
+            :disabled="effectsDisabled"
+            @click="applyFrameGenerationPreset(preset)"
+          >
+            {{ t(`setting.renderControls.frameGenerationPresets.${preset}`) }}
+          </Focusable>
+        </div>
+        <p class="setting-display-options-sheet__preset-help">
+          {{ t('setting.renderControls.frameGenerationPresetHint') }}
+        </p>
+        <p class="setting-display-options-sheet__section-title">
+          {{ t('setting.renderControls.frameGenerationResolution') }}
+        </p>
+        <div class="setting-display-options-sheet__preset-list setting-display-options-sheet__preset-list--4" role="group" :aria-label="t('setting.renderControls.frameGenerationResolution')">
+          <Focusable
+            v-for="res in fgResolutions"
+            :id="`${props.scopeId}.fgResolution.${res}`"
+            :key="res"
+            as="button"
+            type="button"
+            class="setting-display-options-sheet__preset"
+            :class="{ 'setting-display-options-sheet__preset--active': draft.frameGenerationResolution === res }"
+            :aria-pressed="draft.frameGenerationResolution === res"
+            :scope-id="props.scopeId"
+            :on-back="handleClose"
+            :busy="props.loading"
+            :disabled="effectsDisabled"
+            @click="applyFrameGenerationResolution(res)"
+          >
+            {{ t(`setting.renderControls.frameGenerationResolutions.${res}`) }}
+          </Focusable>
+        </div>
+        <p class="setting-display-options-sheet__preset-help">
+          {{ t('setting.renderControls.frameGenerationResolutionHint') }}
+        </p>
+      </template>
       <SettingToggleRow
         :id="`${props.scopeId}.debanding`"
         :scope-id="props.scopeId"
@@ -353,6 +440,7 @@ watch(effectsDisabled, (disabled) => {
 .setting-display-options-sheet__section + .setting-display-options-sheet__section { margin-top: var(--ui-space-xl); }
 .setting-display-options-sheet__section-title { margin: 0; font-size: var(--ui-settings-section-title-size); font-weight: var(--ui-font-weight-semibold); color: var(--color-text-secondary); }
 .setting-display-options-sheet__preset-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--ui-space-md); }
+.setting-display-options-sheet__preset-list--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .setting-display-options-sheet__preset { position: relative; min-height: var(--ui-settings-control-height); padding: var(--ui-space-sm) var(--ui-settings-control-padding); border: 1px solid transparent; border-radius: var(--ui-radius-md); background: transparent; color: var(--color-text-primary); font-size: var(--ui-settings-row-label-size); line-height: var(--ui-line-height-relaxed); font-weight: var(--ui-font-weight-medium); transition: all var(--ui-motion-fast); }
 .setting-display-options-sheet__preset--active { background: var(--ui-material-selected); }
 .setting-display-options-sheet__preset[data-focused='true'] { border-color: transparent; background: var(--ui-material-hover); color: var(--ui-focus-text); box-shadow: var(--shadow-xbox-focus); z-index: 10; }

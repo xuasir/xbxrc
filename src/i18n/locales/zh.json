@@ -204,6 +204,8 @@
         "recvFps": "接收 FPS",
         "decodeFps": "解码 FPS",
         "presentFps": "呈现 FPS",
+        "genFps": "Gen FPS",
+        "frameLatency": "帧延迟",
         "packetLoss": "丢包",
         "videoBitrate": "视频下行",
         "totalBitrate": "总下行",
@@ -1005,6 +1007,24 @@
       "selected": "所选：{mode}",
       "sr": "SR（实验性）",
       "srHint": "提升低分辨率画面的细节，可与锐化和风格同时使用。",
+      "fgShort": "帧生成",
+      "frameGeneration": "帧生成（实验性）",
+      "frameGenerationHint": "使用原生双向光流插帧提升流畅度（30→60 / 60→120），会引入少量固定前瞻延迟，可与 SR、锐化与风格同时使用。",
+      "frameGenerationPreset": "帧生成前瞻档位",
+      "frameGenerationPresetHint": "低延迟采用 1 帧前瞻响应更快；均衡采用 2 帧前瞻兼顾稳定；流畅采用 3 帧前瞻减少抖动。",
+      "frameGenerationPresets": {
+        "lowLatency": "低延迟",
+        "balanced": "均衡",
+        "smooth": "流畅"
+      },
+      "frameGenerationResolution": "光流工作分辨率",
+      "frameGenerationResolutionHint": "自动模式按 GPU 帧耗时动态调整分辨率（540p / 720p / 1080p）。",
+      "frameGenerationResolutions": {
+        "auto": "自动",
+        "540p": "540p",
+        "720p": "720p",
+        "1080p": "1080p"
+      },
       "debanding": "去色带",
       "debandingHint": "减轻暗部与渐变中的色阶条带。",
       "sharpening": "锐化",
@@ -1298,6 +1318,20 @@
         "label": "界面音效反馈",
         "description": "在界面导航和确认操作时播放提示音。"
       },
+      "streaming_engine": {
+        "label": "串流引擎",
+        "description": "在稳定浏览器模式与纯原生低延迟模式之间切换。仅限未串流时切换；手柄后端即时生效，画面与传输将在下次串流生效。",
+        "options": {
+          "browser": {
+            "label": "纯浏览器（稳定）",
+            "description": "标准 WebRTC、WebView 播放与浏览器手柄"
+          },
+          "native": {
+            "label": "纯原生（Beta）",
+            "description": "Rust libwebrtc、Metal/D3D11 直出与原生手柄"
+          }
+        }
+      },
       "resolution": {
         "label": "云游戏最高分辨率",
         "options": {
@@ -1579,6 +1613,50 @@
         "label": "超分辨率（实验）",
         "description": "提升画面细节，可能增加渲染负载；失败时使用默认渲染。"
       },
+      "frame_generation_enabled": {
+        "label": "帧生成（实验）",
+        "description": "使用原生双向光流与固定前瞻生成中间帧，提升画面流畅度。"
+      },
+      "frame_generation_preset": {
+        "label": "帧生成前瞻档位",
+        "description": "在输入响应与画面平滑度之间权衡。",
+        "options": {
+          "lowLatency": {
+            "label": "低延迟",
+            "description": "1 帧前瞻"
+          },
+          "balanced": {
+            "label": "均衡",
+            "description": "2 帧前瞻"
+          },
+          "smooth": {
+            "label": "流畅",
+            "description": "3 帧前瞻"
+          }
+        }
+      },
+      "frame_generation_resolution": {
+        "label": "光流工作分辨率",
+        "description": "控制光流估计的工作分辨率；自动模式根据 GPU 预算自适应升降档。",
+        "options": {
+          "auto": {
+            "label": "自动",
+            "description": "预算自适应"
+          },
+          "540p": {
+            "label": "540p",
+            "description": "最低 GPU 负载"
+          },
+          "720p": {
+            "label": "720p",
+            "description": "均衡画质"
+          },
+          "1080p": {
+            "label": "1080p",
+            "description": "最高光流精度"
+          }
+        }
+      },
       "display_options": {
         "label": "渲染与画面",
         "description": "设置新串流的默认渲染模式与画面。",
@@ -1706,6 +1784,7 @@
       "sections": {
         "startup": "启动",
         "feedback": "界面反馈",
+        "engine": "串流引擎",
         "resolution": "分辨率",
         "picture": "画面",
         "sound": "声音",
@@ -1962,7 +2041,21 @@
     "sourceMappingDescription": "将键盘、手柄按键与背键映射到 Xbox 输出。",
     "detectedInput": "当前输入",
     "recordingShort": "录入中，松开完成",
-    "keyboardSimulation": "键盘模拟输入"
+    "keyboardSimulation": "键盘模拟输入",
+    "rescanDevices": "重新扫描设备",
+    "rescanning": "正在扫描…",
+    "connectionLabel": "连接方式",
+    "batteryLabel": "电量",
+    "connectionUsb": "USB 有线",
+    "connectionBluetooth": "蓝牙",
+    "connectionWirelessDongle": "无线接收器",
+    "connectionBuiltinHandheld": "掌机内置",
+    "connectionUnknown": "未知",
+    "chargingSuffix": "（充电中）",
+    "dualsenseTriggerRumble": "DualSense 扳机震动模拟",
+    "dualsenseTriggerRumbleDescription": "将 Xbox 扳机震动转译为 DualSense 自适应扳机振动反馈。",
+    "gamepadLedFeedback": "手柄 LED 状态灯反馈",
+    "gamepadLedFeedbackDescription": "通过 DualSense / DualShock 4 灯条指示连接、串流与低电量状态。"
   },
   "shell": {
     "brand": "XBXRC",

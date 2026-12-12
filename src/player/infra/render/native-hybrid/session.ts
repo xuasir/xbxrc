@@ -68,18 +68,27 @@ export class NativeHybridSession {
   private queueDrops = 0
   private recoveries = 0
   private presented = 0
+  private originalPresented = 0
+  private generatedPresented = 0
   private undisplayed = 0
   private sourceWidth?: number
   private sourceHeight?: number
   private submittedCount = 0
+  private generatedSubmittedCount = 0
+  private lastSeenSubmitCount = 0
   private replacedCount = 0
   private decodeErrors = 0
+  private fgWorkHeight?: number
+  private fgGpuMs?: number
+  private fgSceneCutCount = 0
   private readonly ingressToDecodeStartMs: number[] = []
   private readonly decodeMs: number[] = []
   private readonly decodeToSubmitMs: number[] = []
   private readonly submitToPresentMs: number[] = []
   private readonly ingressToPresentMs: number[] = []
+  private readonly originalDecodeToPresentMs: number[] = []
   private last?: NativePresent
+  private lastOriginal?: NativePresent
   private reason?: string
   private busy = false
   private disposed = false
@@ -316,6 +325,11 @@ export class NativeHybridSession {
       this.sourceWidth = native.width
       this.sourceHeight = native.height
     }
+    if (native.submitCount > this.lastSeenSubmitCount) {
+      this.lastSeenSubmitCount = native.submitCount
+      if ((native.frameKind ?? 0) === 1)
+        this.generatedSubmittedCount++
+    }
     this.submittedCount = Math.max(this.submittedCount, native.submitCount)
     this.replacedCount = Math.max(this.replacedCount, native.replacedCount)
     if (native.status === -203) {
@@ -344,8 +358,24 @@ export class NativeHybridSession {
       presented: native.presented - offset,
       target: native.target - offset,
     }
-    const interval = this.last ? frame.presented - this.last.presented : undefined
-    this.recordTiming(frame)
+    const isGenerated = (frame.frameKind ?? 0) === 1
+    const prevRef = isGenerated ? this.last : this.lastOriginal
+    const interval = prevRef ? frame.presented - prevRef.presented : undefined
+    if (isGenerated) {
+      this.generatedPresented++
+      if (frame.fgWorkHeight && frame.fgWorkHeight > 0)
+        this.fgWorkHeight = frame.fgWorkHeight
+      if (frame.fgGpuMs !== undefined && Number.isFinite(frame.fgGpuMs) && frame.fgGpuMs > 0)
+        this.fgGpuMs = Number(frame.fgGpuMs.toFixed(2))
+      if ((frame.fgSceneCut ?? 0) !== 0)
+        this.fgSceneCutCount++
+    }
+    else {
+      this.originalPresented++
+      this.recordTiming(frame)
+      this.pushWindow(this.originalDecodeToPresentMs, frame.presented - frame.decodeStart)
+      this.lastOriginal = frame
+    }
     this.last = frame
     this.lastProgress = performance.now()
     this.presented++
@@ -435,10 +465,13 @@ export class NativeHybridSession {
       skipped: this.workerSkipped + this.queueDrops,
       recoveries: this.recoveries,
       presented: this.presented,
+      originalPresented: this.originalPresented,
+      generatedPresented: this.generatedPresented,
       undisplayed: this.undisplayed,
       sourceWidth: this.sourceWidth ?? this.last?.width,
       sourceHeight: this.sourceHeight ?? this.last?.height,
       submittedCount: this.submittedCount,
+      originalSubmittedCount: Math.max(0, this.submittedCount - this.generatedSubmittedCount),
       replacedCount: this.replacedCount,
       reason: this.reason,
       clockRttMs: this.clock?.rtt,
@@ -446,6 +479,12 @@ export class NativeHybridSession {
       clockResets: this.phase.resets,
       srBackend: this.last?.srActive === 1 ? 'metalfx' : this.last?.srActive === 2 ? 'fsr1' : 'off',
       allocatedTextureBytes: this.last?.allocatedTextureBytes ?? 0,
+      fgWorkHeight: this.fgWorkHeight,
+      fgGpuMs: this.fgGpuMs,
+      fgSceneCutCount: this.fgSceneCutCount,
+      originalDecodeToPresentMeanMs: this.originalDecodeToPresentMs.length
+        ? Number((this.originalDecodeToPresentMs.reduce((acc, v) => acc + v, 0) / this.originalDecodeToPresentMs.length).toFixed(2))
+        : undefined,
       timingMs: this.timingSummary(),
       last: this.last,
     }

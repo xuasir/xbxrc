@@ -1,6 +1,6 @@
 use serde_json::{json, Map, Value};
 
-pub const APP_CONFIG_KEYS: [&str; 45] = [
+pub const APP_CONFIG_KEYS: [&str; 51] = [
     "locale",
     "theme",
     "fullscreen",
@@ -36,6 +36,9 @@ pub const APP_CONFIG_KEYS: [&str; 45] = [
     "display_options",
     "render_compatibility_mode",
     "super_resolution_experimental",
+    "frame_generation_enabled",
+    "frame_generation_preset",
+    "frame_generation_resolution",
     "ui_haptics",
     "ui_audio",
     "debug",
@@ -46,6 +49,9 @@ pub const APP_CONFIG_KEYS: [&str; 45] = [
     "gamepad_control_source",
     "gamepad_game_controls",
     "gamepad_keyboard_mapping",
+    "dualsense_trigger_rumble_emulation",
+    "gamepad_led_feedback",
+    "streaming_engine",
 ];
 
 pub fn default_config_map() -> Map<String, Value> {
@@ -96,6 +102,9 @@ pub fn default_config_map() -> Map<String, Value> {
             "debanding": false
         },
         "super_resolution_experimental": false,
+        "frame_generation_enabled": false,
+        "frame_generation_preset": "balanced",
+        "frame_generation_resolution": "auto",
         "render_compatibility_mode": false,
         "ui_haptics": false,
         "ui_audio": true,
@@ -106,7 +115,10 @@ pub fn default_config_map() -> Map<String, Value> {
         "gamepad_background_policy": "keep-active",
         "gamepad_control_source": "gamepad",
         "gamepad_game_controls": { "buttons": {}, "leftDeadzone": 0.1, "rightDeadzone": 0.1, "invertLeftY": false, "invertRightY": false, "extraButtons": [], "deviceMappings": [] },
-        "gamepad_keyboard_mapping": default_keyboard_mapping_value()
+        "gamepad_keyboard_mapping": default_keyboard_mapping_value(),
+        "dualsense_trigger_rumble_emulation": true,
+        "gamepad_led_feedback": true,
+        "streaming_engine": "browser"
     });
 
     let mut map = value.as_object().cloned().unwrap_or_default();

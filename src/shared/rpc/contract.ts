@@ -1,7 +1,19 @@
 import type { RuntimeFeatureCapabilities } from '../config/runtime-features'
+import type { RumbleResult } from '../gamepad/backend'
+import type { GamepadRumbleEffectDto, LogicalPadStateDto } from '../gamepad/contract'
+import type { NativeInputSnapshotDto } from '../gamepad/native-backend'
 import type { CloudCatalog, CloudCatalogStatus, CloudDetail, CloudPreferences, CloudTitle, CloudTitleSummary, CloudWait } from './cloud'
 import type { HostsSnapshot, HostSummary } from './hosts'
 import type { ConsoleLibrary, LibraryAchievement, LibraryGame, LibraryMedia, LibraryPage, LocalLibraryMedia, MediaKind, PersonalAccount, Playtime, QueryResult } from './library'
+import type {
+  NativeRtcCapabilitiesResult,
+  NativeRtcCloseParams,
+  NativeRtcCloseResult,
+  NativeRtcSnapshotResult,
+  NativeRtcStartParams,
+  NativeRtcStartResult,
+  NativeRtcUpdateControlsParams,
+} from './nativeRtc'
 import type { PlayPreferences, PlayPreferencesPatch } from './play'
 import type {
   DiagnosticCapture,
@@ -220,6 +232,39 @@ export interface XBoxRpcSchema {
     flush: RpcMethod<void, RuntimeTraceFlushResult>
     getStatus: RpcMethod<void, RuntimeTraceStatus>
     exportBundle: RpcMethod<void, RuntimeTraceExport>
+  }
+  gamepad: {
+    getSnapshot: RpcMethod<void, NativeInputSnapshotDto>
+    configure: RpcMethod<Record<string, unknown>, void>
+    syncConfig: RpcMethod<void, void>
+    setBackground: RpcMethod<{ isBackground: boolean | null }, void>
+    setStreamReady: RpcMethod<{ ready: boolean }, void>
+    setUiCapture: RpcMethod<{ key: string, active: boolean, exclusive?: boolean }, void>
+    setKeyboardObservation: RpcMethod<{ key: string, active: boolean }, void>
+    setRawObservation: RpcMethod<{ enabled: boolean }, void>
+    selectDevice: RpcMethod<{ id: string }, { selected: boolean }>
+    setKeyboardState: RpcMethod<{ state: LogicalPadStateDto, uiState?: LogicalPadStateDto | null }, void>
+    setVirtualState: RpcMethod<{ state: LogicalPadStateDto }, void>
+    setSystemHome: RpcMethod<{ pressed: boolean }, void>
+    rumble: RpcMethod<{ effect: GamepadRumbleEffectDto, source: 'game' | 'ui' | 'test' }, RumbleResult>
+    stopRumble: RpcMethod<void, void>
+    rescan: RpcMethod<void, void>
+    setEnabled: RpcMethod<{ enabled: boolean }, { enabled: boolean }>
+    isEnabled: RpcMethod<void, { enabled: boolean }>
+  }
+  nativeRtc: {
+    getCapabilities: RpcMethod<void, NativeRtcCapabilitiesResult>
+    startSession: RpcMethod<NativeRtcStartParams, NativeRtcStartResult>
+    closeSession: RpcMethod<NativeRtcCloseParams | void, NativeRtcCloseResult>
+    getSnapshot: RpcMethod<void, NativeRtcSnapshotResult>
+    updateControls: RpcMethod<NativeRtcUpdateControlsParams, NativeRtcSnapshotResult>
+    setMicrophoneEnabled: RpcMethod<{ enabled: boolean }, NativeRtcSnapshotResult>
+    sendInputPacket: RpcMethod<{ payload: number[] }, { accepted: boolean }>
+    sendGamepadChanged: RpcMethod<{ added: boolean }, { sent: boolean }>
+    sendTransaction: RpcMethod<{ id: string, data: unknown }, { sent: boolean }>
+    sendText: RpcMethod<{ id: string, text: string }, { sent: boolean }>
+    updateViewport: RpcMethod<{ width: number, height: number }, { sent: boolean }>
+    requestKeyframe: RpcMethod<{ reason?: string } | void, { requested: boolean }>
   }
   system: {
     openExternal: RpcMethod<{ url: string }, void>

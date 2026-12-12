@@ -161,6 +161,98 @@ pub(crate) fn build_message_payload(target: &str, content: serde_json::Value) ->
     .to_string()
 }
 
+/// Xbox `message` 通道解析出的结构化下行事件。
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum XboxStreamMessageEvent {
+    HandshakeAck,
+    TitleInfo {
+        title_id_hex: String,
+        title_id: Option<u32>,
+    },
+    TransactionStart {
+        id: String,
+        target: String,
+        content: String,
+    },
+    GenericMessage {
+        target: String,
+        content: String,
+    },
+}
+
+/// 构造 `message` 通道事务完成报文（对应前端 `MessageChannel.sendTransaction`）。
+pub fn build_xbox_stream_message_transaction_complete(
+    id: &str,
+    data: &serde_json::Value,
+) -> String {
+    serde_json::json!({
+        "type": "TransactionComplete",
+        "content": data.to_string(),
+        "id": id,
+        "cv": "",
+    })
+    .to_string()
+}
+
+/// 构造 `message` 通道虚拟键盘文本输入事务回执。
+pub fn build_xbox_stream_text_input_transaction(id: &str, text: &str) -> String {
+    build_xbox_stream_message_transaction_complete(id, &serde_json::json!({ "Text": text }))
+}
+
+/// 解析 `message` 通道文本下行事件（`HandshakeAck` / `/titleinfo` / `TransactionStart`）。
+pub fn parse_xbox_stream_message_event(raw: &str) -> Option<XboxStreamMessageEvent> {
+    let json: serde_json::Value = serde_json::from_str(raw).ok()?;
+    let msg_type = json
+        .get("type")
+        .and_then(|v| v.as_str())
+        .unwrap_or_default();
+    if msg_type == "HandshakeAck" {
+        return Some(XboxStreamMessageEvent::HandshakeAck);
+    }
+
+    let target = json
+        .get("target")
+        .and_then(|v| v.as_str())
+        .unwrap_or_default()
+        .to_string();
+    let content = json
+        .get("content")
+        .and_then(|v| v.as_str())
+        .unwrap_or_default()
+        .to_string();
+
+    if target.contains("/titleinfo") || raw.contains("/titleinfo") {
+        if let Ok(parsed) = serde_json::from_str::<serde_json::Value>(&content) {
+            if let Some(hex) = parsed.get("titleid").and_then(|v| v.as_str()) {
+                let trimmed = hex.trim().trim_start_matches("0x").trim_start_matches("0X");
+                let title_id = u32::from_str_radix(trimmed, 16).ok();
+                return Some(XboxStreamMessageEvent::TitleInfo {
+                    title_id_hex: hex.to_string(),
+                    title_id,
+                });
+            }
+        }
+    }
+
+    if msg_type == "TransactionStart" {
+        let id = json
+            .get("id")
+            .and_then(|v| v.as_str())
+            .unwrap_or_default()
+            .to_string();
+        return Some(XboxStreamMessageEvent::TransactionStart {
+            id,
+            target,
+            content,
+        });
+    }
+
+    if !target.is_empty() {
+        return Some(XboxStreamMessageEvent::GenericMessage { target, content });
+    }
+    None
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -197,5 +289,33 @@ mod tests {
         let payload = build_xbox_stream_dimensions_changed_payload(0, 0);
         assert!(payload.contains(r#"\"horizontal\":1"#));
         assert!(payload.contains(r#"\"vertical\":1"#));
+    }
+
+    #[test]
+    fn parses_titleinfo_transaction_and_builds_transaction_complete() {
+        let title_msg = r#"{"type":"Message","target":"/streaming/properties/titleinfo","content":"{\"titleid\":\"1b849b2f\"}"}"#;
+        assert_eq!(
+            parse_xbox_stream_message_event(title_msg),
+            Some(XboxStreamMessageEvent::TitleInfo {
+                title_id_hex: "1b849b2f".to_string(),
+                title_id: Some(0x1b84_9b2f),
+            })
+        );
+
+        let tx_msg = r#"{"type":"TransactionStart","id":"tx-1","target":"/streaming/systemUi/messages/ShowVirtualKeyboard","content":"{}"}"#;
+        assert_eq!(
+            parse_xbox_stream_message_event(tx_msg),
+            Some(XboxStreamMessageEvent::TransactionStart {
+                id: "tx-1".to_string(),
+                target: "/streaming/systemUi/messages/ShowVirtualKeyboard".to_string(),
+                content: "{}".to_string(),
+            })
+        );
+
+        let complete = build_xbox_stream_text_input_transaction("tx-1", "hello");
+        let parsed: serde_json::Value = serde_json::from_str(&complete).unwrap();
+        assert_eq!(parsed["type"], "TransactionComplete");
+        assert_eq!(parsed["id"], "tx-1");
+        assert!(parsed["content"].as_str().unwrap().contains("hello"));
     }
 }

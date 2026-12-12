@@ -2,10 +2,10 @@
 
 use crate::mods::native_video::core::budget::DEFAULT_DESKTOP_TEXTURE_BUDGET_BYTES;
 use crate::mods::native_video::types::{
-    NativeVideoRenderConfig, ShaderRenderParams, SharpeningAlgorithm, SuperResolutionMode,
-    VideoFitMode, SHADER_FLAG_COLOR, SHADER_FLAG_DEBANDING, SHADER_FLAG_DITHER, SHADER_FLAG_SR,
+    FrameGenerationPreset, FrameGenerationResolution, NativeVideoRenderConfig, ShaderRenderParams,
+    SharpeningAlgorithm, SuperResolutionMode, VideoFitMode, SHADER_FLAG_COLOR,
+    SHADER_FLAG_DEBANDING, SHADER_FLAG_DITHER, SHADER_FLAG_FG, SHADER_FLAG_SR,
 };
-
 const LUMA_R: f32 = 0.2126;
 const LUMA_G: f32 = 0.7152;
 const LUMA_B: f32 = 0.0722;
@@ -22,6 +22,9 @@ pub struct FrameExecutionPlan {
     pub fit_mode: VideoFitMode,
     pub sharpening: SharpeningAlgorithm,
     pub sr_mode: SuperResolutionMode,
+    pub fg_enabled: bool,
+    pub fg_preset: FrameGenerationPreset,
+    pub fg_resolution: FrameGenerationResolution,
     pub uses_color: bool,
     pub uses_debanding: bool,
     pub params: ShaderRenderParams,
@@ -42,8 +45,10 @@ impl FrameExecutionPlan {
         let sharpen_strength = config.effective_sharpen_strength();
         let sharpening = config.effective_sharpening();
         let sr_mode = config.super_resolution_mode();
+        let fg_enabled = config.frame_generation_enabled;
+        let fg_preset = config.frame_generation_preset();
+        let fg_resolution = config.frame_generation_resolution();
         let uses_debanding = config.debanding;
-
         let sat = (config.saturation.clamp(0, 200) as f32) / 100.0;
         let con = (config.contrast.clamp(0, 200) as f32) / 100.0;
         let bri = (config.brightness.clamp(0, 200) as f32) / 100.0;
@@ -71,7 +76,9 @@ impl FrameExecutionPlan {
         if sr_mode != SuperResolutionMode::Off {
             flags |= SHADER_FLAG_SR;
         }
-
+        if fg_enabled {
+            flags |= SHADER_FLAG_FG;
+        }
         let sr_output_width = config
             .super_resolution_output_width
             .unwrap_or(0)
@@ -82,14 +89,16 @@ impl FrameExecutionPlan {
             .min(SR_MAX_OUTPUT_HEIGHT);
 
         let program_key = format!(
-            "nv12:fit={}:sharp={}:color={}:deband={}:sr={}",
+            "nv12:fit={}:sharp={}:color={}:deband={}:sr={}:fg={}:{}:{}",
             fit_mode.as_u32(),
             sharpening.as_u32(),
             u8::from(uses_color),
             u8::from(uses_debanding),
-            sr_mode.as_u32()
+            sr_mode.as_u32(),
+            u8::from(fg_enabled),
+            fg_preset.hold_slots(),
+            fg_resolution.work_height_hint()
         );
-
         let params = ShaderRenderParams {
             fit_mode: fit_mode.as_u32(),
             sharpen_mode: sharpening.as_u32(),
@@ -104,8 +113,15 @@ impl FrameExecutionPlan {
             color_row1,
             color_row2,
             color_offset,
+            fg_enabled: u32::from(fg_enabled),
+            fg_hold_slots: u32::from(fg_preset.hold_slots()),
+            fg_work_height: fg_resolution.work_height_hint(),
+            fg_degrade_level: if fg_enabled && fg_resolution == FrameGenerationResolution::Auto {
+                2
+            } else {
+                0
+            },
         };
-
         Self {
             program_key,
             passes: if sr_mode == SuperResolutionMode::Off {
@@ -116,6 +132,9 @@ impl FrameExecutionPlan {
             fit_mode,
             sharpening,
             sr_mode,
+            fg_enabled,
+            fg_preset,
+            fg_resolution,
             uses_color,
             uses_debanding,
             params,

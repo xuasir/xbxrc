@@ -16,7 +16,7 @@ static const uint32_t kXbxSrMaxWidth = 3840;
 static const uint32_t kXbxSrMaxHeight = 2160;
 static const uint64_t kXbxDefaultSrBudgetBytes = 256ULL * 1024ULL * 1024ULL;
 static const double kXbxDefaultSrPrepareBudgetMs = 8.0;
-
+static const NSUInteger kXbxFgQueueCapacity = 4;
 typedef struct {
     float scale[2];
 } XbxScaleUniform;
@@ -42,6 +42,27 @@ typedef struct {
     float invOutSize[2];
 } XbxFsr1Uniform;
 
+typedef struct {
+    float yuvRow0[4];
+    float yuvRow1[4];
+    float yuvRow2[4];
+    float yuvOffset[4];
+    uint32_t srcSize[2];
+    uint32_t workSize[2];
+    uint32_t levelSize[2];
+    uint32_t prevLevelSize[2];
+    float phase;
+    float flowScale;
+    float hudDecay;
+    float sceneCutThreshold;
+} XbxFgUniform;
+
+typedef struct {
+    uint32_t sadAccum;
+    uint32_t highDiffCount;
+    uint32_t pixelCount;
+    uint32_t _pad;
+} XbxFgSceneCutStats;
 @interface XbxMetalView : NSView
 @property(nonatomic, copy) void (^onDisplayClockReset)(uint32_t maxHz);
 - (void)resizeDrawable;
@@ -81,6 +102,45 @@ typedef struct {
 - (void)releaseAll;
 @end
 
+/// 桌面 Tier 1 双向光流私有纹理池（由 renderQueue 独占访问，与 XbxSrPool 共享 256 MiB 显存硬预算）。
+@interface XbxFgPool : NSObject
+@property(nonatomic) uint32_t srcWidth;
+@property(nonatomic) uint32_t srcHeight;
+@property(nonatomic) uint32_t workWidth;
+@property(nonatomic) uint32_t workHeight;
+@property(nonatomic) uint64_t allocatedBytes;
+@property(nonatomic) NSUInteger hudIndex;
+@property(nonatomic) NSUInteger interpIndex;
+@property(nonatomic, strong) id<MTLTexture> prevL0;
+@property(nonatomic, strong) id<MTLTexture> prevL1;
+@property(nonatomic, strong) id<MTLTexture> prevL2;
+@property(nonatomic, strong) id<MTLTexture> prevL3;
+@property(nonatomic, strong) id<MTLTexture> currL0;
+@property(nonatomic, strong) id<MTLTexture> currL1;
+@property(nonatomic, strong) id<MTLTexture> currL2;
+@property(nonatomic, strong) id<MTLTexture> currL3;
+@property(nonatomic, strong) id<MTLTexture> flowF3;
+@property(nonatomic, strong) id<MTLTexture> flowB3;
+@property(nonatomic, strong) id<MTLTexture> flowF2;
+@property(nonatomic, strong) id<MTLTexture> flowB2;
+@property(nonatomic, strong) id<MTLTexture> flowF1;
+@property(nonatomic, strong) id<MTLTexture> flowB1;
+@property(nonatomic, strong) id<MTLTexture> flowF0;
+@property(nonatomic, strong) id<MTLTexture> flowB0;
+@property(nonatomic, strong) id<MTLTexture> flowFSmooth;
+@property(nonatomic, strong) id<MTLTexture> flowBSmooth;
+@property(nonatomic, strong) NSMutableArray<id<MTLTexture>> *hudProbs;
+@property(nonatomic, strong) NSMutableArray<id<MTLTexture>> *interpTextures;
+@property(nonatomic, strong) id<MTLBuffer> sceneCutBuffer;
+- (BOOL)ensureForDevice:(id<MTLDevice>)device
+                   srcW:(uint32_t)srcW
+                   srcH:(uint32_t)srcH
+                  workW:(uint32_t)workW
+                  workH:(uint32_t)workH
+            budgetBytes:(uint64_t)budgetBytes;
+- (void)resetTemporalHistoryWithQueue:(id<MTLCommandQueue>)queue;
+- (void)releaseAll;
+@end
 @interface XbxMacSession : NSObject {
 @public
     VTDecompressionSessionRef decoder;
@@ -113,17 +173,38 @@ typedef struct {
 @property(nonatomic, strong) NSMutableDictionary<NSNumber *, id<MTLRenderPipelineState>> *capturePipelines;
 @property(nonatomic, strong) NSMutableDictionary<NSNumber *, id<MTLRenderPipelineState>> *srPrepPipelines;
 @property(nonatomic, strong) NSMutableDictionary<NSNumber *, id<MTLRenderPipelineState>> *srPresentPipelines;
+@property(nonatomic, strong) NSMutableDictionary<NSNumber *, id<MTLRenderPipelineState>> *rgbaPresentPipelines;
+@property(nonatomic, strong) NSMutableDictionary<NSNumber *, id<MTLRenderPipelineState>> *srPrepRgbaPipelines;
 @property(nonatomic, strong) id<MTLComputePipelineState> fsr1Pipeline;
+@property(nonatomic, strong) id<MTLComputePipelineState> fgPyramidL0Pso;
+@property(nonatomic, strong) id<MTLComputePipelineState> fgPyramidDownPso;
+@property(nonatomic, strong) id<MTLComputePipelineState> fgSceneCutPso;
+@property(nonatomic, strong) id<MTLComputePipelineState> fgCoarsePso;
+@property(nonatomic, strong) id<MTLComputePipelineState> fgRefineLkPso;
+@property(nonatomic, strong) id<MTLComputePipelineState> fgBilateralPso;
+@property(nonatomic, strong) id<MTLComputePipelineState> fgHudMaskPso;
+@property(nonatomic, strong) id<MTLComputePipelineState> fgWarpPso;
 @property(nonatomic, strong) NSMutableSet<NSNumber *> *warmingKeys;
 @property(nonatomic, strong) id<MTLRenderPipelineState> lastLivePipeline;
 @property(nonatomic) uint32_t lastLiveEffectEpoch;
 @property(nonatomic, strong) XbxSrPool *srPool;
+@property(nonatomic, strong) XbxFgPool *fgPool;
 @property(nonatomic) double srPrepareBudgetMs;
 @property(nonatomic, strong) dispatch_queue_t renderQueue;
 @property(nonatomic, strong) dispatch_queue_t captureQueue;
 @property(nonatomic, strong) dispatch_queue_t psoWarmQueue;
 @property(nonatomic, strong) XbxCandidate *latest;
+@property(nonatomic, strong) NSMutableArray<XbxCandidate *> *fgQueue;
+@property(nonatomic, strong) XbxCandidate *fgPrevFrame;
 @property(nonatomic, strong) NSMutableArray<XbxCandidate *> *inFlight;
+@property(nonatomic) double fgLastTargetMs;
+@property(nonatomic) double fgLastArrivalMs;
+@property(nonatomic) double fgSourceIntervalMs;
+@property(nonatomic) double fgLastGpuMs;
+@property(nonatomic) uint32_t fgLastRtp;
+@property(nonatomic) uint32_t fgLastFormatEpoch;
+@property(nonatomic) uint32_t fgLastSceneCut;
+@property(nonatomic) BOOL fgTimelinePrimed;
 @property(nonatomic, strong) NSData *sps;
 @property(nonatomic, strong) NSData *pps;
 @property(nonatomic, strong) NSColor *oldColor;

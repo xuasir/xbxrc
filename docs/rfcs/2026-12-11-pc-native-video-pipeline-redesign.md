@@ -4,7 +4,7 @@
 
 ## Status
 
-- Completion: Phase 0–3 工程完成（macOS / Windows 实机真流验收待验）；Phase 4–5 planned
+- Completion: Phase 0–4 工程完成（macOS / Windows 实机真流验收待验）；Phase 5 planned
 - Current State: in-progress
 - Owner: 主窗口（单窗口直接执行）
 - Last Updated: 2026-12-11
@@ -235,7 +235,7 @@
 - [x] Phase 1: macOS 单 Pass 画质增强完全体与异步截图（落地于 `codex/macos-hybrid-present`；12 变体真机 Metal GPU 冒烟通过）
 - [x] Phase 2: Windows 三项前置探针脚手架与零 FFmpeg 对称底座落地（`x86_64-pc-windows-msvc` 类型检查 0 错 0 告警；Windows 实机探针与 60s 真流待验）
 - [x] Phase 3: 离屏准备池与空间超分（Tier 0–1；落地于 `codex/macos-hybrid-present`，含 PSO 无锁/异步预热修复与 Apple M2 Pro MetalFX/FSR1 真机 GPU 冒烟通过）
-- [ ] Phase 4: 帧生成固定前瞻与桌面增强光流（Tier 1）
+- [x] Phase 4: 帧生成固定前瞻与桌面增强光流（Tier 1；落地于 `codex/macos-hybrid-present`，含 Rust 固定前瞻/治理核心、macOS Metal 8 Kernel + RGBA16F 对称管线、Windows D3D11 HLSL 对称移植与前端分离统计/串流横条）
 - [ ] Phase 5: 接轨 `rust` 线全原生直显、60 载 30 与高级 GPU 阶梯（Tier 2–4）
 
 ---
@@ -250,3 +250,11 @@
 - Update: 在 `codex/macos-hybrid-present` 修复切画质冷编译 PSO 持锁导致的 `compressedQueueFull`（`MacOsBackend` 拆分为 `RwLock + decode_lock`，`metal_engine.m` 改为锁外编译 + `psoWarmQueue` 后台预热 + `lastLivePipeline` 无停顿过渡），并衔接完成 Phase 3 双端空间超分：macOS 落地 `XbxSrPool`（256 MiB 显存硬预算、动态分辨率/关闭即回收）与双 CB 离屏 `MTLFXSpatialScaler`（自动回退 `xbx_fsr1_easu`）及放大后 USM/CAS 锐化/单次抖动、CPU/GPU 超期回退直通；Windows 对称落地 `D3d11Engine` 离屏 `RGBA16F` 池与 HLSL `xbx_fsr1_easu` CS 5.0；前端 `native-hybrid` 接通超分 `auto` 下发与实际后端/显存占用回传。
 - Verification: Rust 225/225（`native_video::core` 9/9）与默认非 hybrid `cargo check` 全绿；`x86_64-pc-windows-msvc` 隔离类型检查 0 错 0 告警；Apple M2 Pro 真机 GPU 冒烟通过（720p→1440p MetalFX 2.521 ms / FSR1 2.528 ms，1080p→4K MetalFX 5.572 ms / FSR1 5.102 ms）；`engine_harness` 并发切 8 个冷画质变体时 `offer:` 最大耗时 0.016 ms 且预算收紧/释放零残留；前端 5 文件 46/46 Vitest + `eslint --fix` + `vue-tsc --noEmit` 全绿。
 - Risk/Blocker: macOS 720p/1080p→1440p/4K xHome 实机真流切画质/动态切分辨率验收，以及 Windows 实机 MSVC 编译与 Probe 1–3 / FSR1 真流待验。
+- Date: 2026-12-12 | Status: in-progress
+- Update: 在 `codex/macos-hybrid-present` 完成 Phase 4 工程落地：Rust `core/frame_generation.rs` 与 `core/scheduler.rs` 实现 30→60 / 60→120 固定前瞻时间轴（90 kHz RTP 展开、1/2/3 周期档位、双向越界重定锚）、4 槽 RTP 有序窗口切换、3s 降档 / 5s 升档 `BudgetGovernor` 与原帧/生成帧回执分离（FFI ABI 锁定 `PresentReceipt = 128 B`、`ShaderRenderParams = 120 B`）；macOS 后端落地 `XbxFgPool`（与 `XbxSrPool` 共享 256 MiB 预算）、单 CB 8 Kernel Tier 1 双向光流与 `RGBA16F` 对称画质/MetalFX/FSR1 呈现；Windows 后端在 `windows/shaders/streaming.hlsl`、`d3d11_engine.rs`、`windows/mod.rs` 对称移植 8 个 CS 5.0 光流 Kernel、2 个 RGBA16F Pixel Shader、双缓冲非阻塞 GPU Timestamp/切镜统计回读与固定前瞻调度；前端 `native-hybrid`、`PlaybackService`、`StatsService` 与 `StreamExperiencePanel` 完成配置透传、生成帧严格隔离于 Xbox 反馈与原帧 FPS，并在横条按需展示 `Gen FPS`、`RTT` 与 `帧延迟`。
+- Verification: Rust 全量 `cargo test --features native-hybrid` 228/228 通过（含 `native_video::core` 12/12）、默认非 hybrid `cargo check` 通过；Apple M2 Pro 运行时 Metal 编译冒烟 9 Compute PSO + 5 Render PSO 全部通过；Windows D3D11 API 逐项核对 `windows-0.61.3` 源码签名；前端 `vue-tsc --noEmit` 0 错、`eslint` 0 错 0 告警、Vitest 95 文件 930/930 通过。
+- Risk/Blocker: macOS 30→60 / 60→120 实机真流（含动态切镜、开/关 FG 平滑恢复直通、联动 MetalFX/FSR1）与 Windows 主机实机 MSVC 编译及 D3D11 光流真流待实机验收。
+- Date: 2026-12-12 | Status: in-progress
+- Update: 补齐 Phase 4 用户可见配置全链路与全路径串流横条指标：Rust 配置中心（`defaults.rs` / `config_policy.rs` / `grouping.rs`）新增持久化键 `frame_generation_enabled`、`frame_generation_preset`（`lowLatency` / `balanced` / `smooth`）与 `frame_generation_resolution`（`auto` / `540p` / `720p` / `1080p`）；前端 `render-controls.ts`、`domain-definition.ts`、`setting-page-schema.ts`、`SettingDisplayOptionsSheet.vue` 与中英文文案在「设置 → 串流体验 → 渲染与画面」及「串流内画质菜单」统一暴露帧生成开关、前瞻档位与光流工作分辨率并支持热切换/恢复默认；双引擎运行时（`runtime-host.ts` / `browser-runtime.ts` / `native-runtime.ts`）均接通配置下发，并在 `native-runtime.ts` 与 `StatsService.ts` / `stream-panel-view-models.ts` 补齐原帧/生成帧分离统计与全路径 `Gen FPS` / `帧延迟` 横条显示。
+- Verification: Rust `cargo test --features native-hybrid` 233/233 通过、默认非 hybrid `cargo check` 通过；前端 `vue-tsc --noEmit` 0 错、`eslint` 0 错 0 告警、全量 Vitest 156 文件 1334/1334 通过。
+- Risk/Blocker: 同上，实机真流（macOS / Windows）待用户实测验收。

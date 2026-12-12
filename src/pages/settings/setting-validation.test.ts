@@ -32,6 +32,13 @@ describe('settings organization and effect', () => {
     expect(isSettingFieldVisible(groups, 'audio_bitrate')).toBe(false)
     expect(isSettingFieldVisible(groups, 'resolution')).toBe(true)
   })
+  it('shows streaming_engine only when runtime features allow engine switching', () => {
+    const groups = { streaming: { streaming_engine: 'browser' } }
+    expect(isSettingFieldVisible(groups, 'streaming_engine')).toBe(false)
+    expect(isSettingFieldVisible(groups, 'streaming_engine', { nativeMedia: false, nativeGamepad: false, engineSwitchAllowed: false })).toBe(false)
+    expect(isSettingFieldVisible(groups, 'streaming_engine', { nativeMedia: false, nativeGamepad: false, engineSwitchAllowed: true })).toBe(true)
+    expect(getSettingEffect('streaming_engine')).toBe('nextConnection')
+  })
   it('reports authorization, connection, launch, and immediate setting effects', () => {
     expect(getSettingEffect('fullscreen')).toBe('nextLaunch')
     expect(getSettingEffect('resolution')).toBe('nextConnection')

@@ -204,6 +204,8 @@
         "recvFps": "Receive FPS",
         "decodeFps": "Decode FPS",
         "presentFps": "Present FPS",
+        "genFps": "Gen FPS",
+        "frameLatency": "Frame latency",
         "packetLoss": "Packet loss",
         "videoBitrate": "Video download",
         "totalBitrate": "Total download",
@@ -1005,6 +1007,24 @@
       "selected": "Selected: {mode}",
       "sr": "SR (Experimental)",
       "srHint": "Reconstructs lower resolution details. Works with sharpening and color styles.",
+      "fgShort": "FG",
+      "frameGeneration": "Frame Generation (Experimental)",
+      "frameGenerationHint": "Synthesizes intermediate frames (30→60 / 60→120) with native bidirectional optical flow and fixed lookahead. Works with SR, sharpening, and color styles.",
+      "frameGenerationPreset": "Frame generation lookahead",
+      "frameGenerationPresetHint": "Low latency uses 1-frame lookahead for faster response; Balanced uses 2-frame lookahead; Smooth uses 3-frame lookahead for steadier pacing.",
+      "frameGenerationPresets": {
+        "lowLatency": "Low latency",
+        "balanced": "Balanced",
+        "smooth": "Smooth"
+      },
+      "frameGenerationResolution": "Optical flow resolution",
+      "frameGenerationResolutionHint": "Auto adapts working height (540p / 720p / 1080p) based on GPU timing budget.",
+      "frameGenerationResolutions": {
+        "auto": "Auto",
+        "540p": "540p",
+        "720p": "720p",
+        "1080p": "1080p"
+      },
       "debanding": "Debanding",
       "debandingHint": "Reduces visible color bands in shadows and gradients.",
       "sharpening": "Sharpening",
@@ -1298,6 +1318,20 @@
         "label": "UI sound feedback",
         "description": "Play sound feedback during UI navigation and confirm actions."
       },
+      "streaming_engine": {
+        "label": "Streaming engine",
+        "description": "Switch between the stable browser pipeline and the pure native low-latency engine. Only available while not streaming; controller backend switches immediately and video/transport apply on next stream.",
+        "options": {
+          "browser": {
+            "label": "Pure Browser (Stable)",
+            "description": "Standard WebRTC, WebView playback, and browser gamepad"
+          },
+          "native": {
+            "label": "Pure Native (Beta)",
+            "description": "Rust libwebrtc, Metal/D3D11 direct present, and native gamepad"
+          }
+        }
+      },
       "resolution": {
         "label": "Cloud gaming max resolution",
         "options": {
@@ -1579,6 +1613,50 @@
         "label": "Super Resolution (Experimental)",
         "description": "Enhances picture detail and may increase rendering load. Uses default rendering on failure."
       },
+      "frame_generation_enabled": {
+        "label": "Frame Generation (Experimental)",
+        "description": "Synthesizes intermediate frames with native bidirectional optical flow and fixed lookahead."
+      },
+      "frame_generation_preset": {
+        "label": "Frame generation lookahead",
+        "description": "Balance input responsiveness and smoothness.",
+        "options": {
+          "lowLatency": {
+            "label": "Low latency",
+            "description": "1-frame lookahead"
+          },
+          "balanced": {
+            "label": "Balanced",
+            "description": "2-frame lookahead"
+          },
+          "smooth": {
+            "label": "Smooth",
+            "description": "3-frame lookahead"
+          }
+        }
+      },
+      "frame_generation_resolution": {
+        "label": "Optical flow resolution",
+        "description": "Working resolution for optical flow estimation. Auto adapts to GPU budget.",
+        "options": {
+          "auto": {
+            "label": "Auto",
+            "description": "Adaptive budget"
+          },
+          "540p": {
+            "label": "540p",
+            "description": "Lowest GPU load"
+          },
+          "720p": {
+            "label": "720p",
+            "description": "Balanced quality"
+          },
+          "1080p": {
+            "label": "1080p",
+            "description": "Highest precision"
+          }
+        }
+      },
       "display_options": {
         "label": "Rendering and picture",
         "description": "Set the default rendering mode and picture for new streams.",
@@ -1706,6 +1784,7 @@
       "sections": {
         "startup": "Startup",
         "feedback": "Interface feedback",
+        "engine": "Streaming engine",
         "resolution": "Resolution",
         "picture": "Picture",
         "sound": "Audio",
@@ -1962,7 +2041,21 @@
     "sourceMappingDescription": "Map keyboard keys, controller buttons and rear buttons to Xbox output.",
     "detectedInput": "Current input",
     "recordingShort": "Release to finish",
-    "keyboardSimulation": "Keyboard game input"
+    "keyboardSimulation": "Keyboard game input",
+    "rescanDevices": "Rescan controllers",
+    "rescanning": "Scanning…",
+    "connectionLabel": "Connection",
+    "batteryLabel": "Battery",
+    "connectionUsb": "USB",
+    "connectionBluetooth": "Bluetooth",
+    "connectionWirelessDongle": "Wireless Dongle",
+    "connectionBuiltinHandheld": "Built-in Handheld",
+    "connectionUnknown": "Unknown",
+    "chargingSuffix": " (Charging)",
+    "dualsenseTriggerRumble": "DualSense trigger rumble emulation",
+    "dualsenseTriggerRumbleDescription": "Translate Xbox trigger rumble into DualSense adaptive trigger vibration.",
+    "gamepadLedFeedback": "Controller LED status feedback",
+    "gamepadLedFeedbackDescription": "Show connection, streaming, and low-battery status on DualSense / DualShock 4 LEDs."
   },
   "shell": {
     "brand": "XBXRC",

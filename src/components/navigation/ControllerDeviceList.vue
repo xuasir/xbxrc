@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { InputDevice } from '@shared/gamepad/backend'
 import type { InputSnapshot } from '@shared/gamepad/input-controller'
 import { inputController } from '@shared/gamepad/runtime'
 import { useI18n } from 'vue-i18n'
@@ -6,13 +7,41 @@ import { Focusable } from '@/navigation/core/vue'
 
 const props = defineProps<{ snapshot: InputSnapshot, scopeId: string, navNodeBaseId: string }>()
 const { t } = useI18n()
+
+function connectionText(device: InputDevice): string {
+  switch (device.connection) {
+    case 'usb':
+      return t('gamepadSettings.connectionUsb')
+    case 'bluetooth':
+      return t('gamepadSettings.connectionBluetooth')
+    case 'wireless-dongle':
+      return t('gamepadSettings.connectionWirelessDongle')
+    case 'builtin-handheld':
+      return t('gamepadSettings.connectionBuiltinHandheld')
+    default:
+      return ''
+  }
+}
+
+function deviceMeta(device: InputDevice): string {
+  const parts: string[] = []
+  const conn = connectionText(device)
+  if (conn)
+    parts.push(conn)
+  if (typeof device.batteryPercent === 'number') {
+    const suffix = device.powerState === 'charging' ? t('gamepadSettings.chargingSuffix') : ''
+    parts.push(`${device.batteryPercent}%${suffix}`)
+  }
+  parts.push(device.id === props.snapshot.activeDeviceId ? t('gamepadSettings.selected') : device.standard ? t('gamepadSettings.select') : t('gamepadSettings.nonstandard'))
+  return parts.join(' · ')
+}
 </script>
 
 <template>
   <div class="gamepad-devices" role="radiogroup" :aria-label="t('gamepadSettings.device')">
     <Focusable v-for="device in props.snapshot.devices" :id="`${props.navNodeBaseId}.device.${device.id}`" :key="device.id" as="button" :scope-id="props.scopeId" role="radio" :aria-checked="device.id === props.snapshot.activeDeviceId" :class="{ 'gamepad-devices__selected': device.id === props.snapshot.activeDeviceId }" @click="inputController.selectDevice(device.id)">
       <span>{{ device.name }}</span>
-      <span class="gamepad-devices__status">{{ device.id === props.snapshot.activeDeviceId ? t('gamepadSettings.selected') : device.standard ? t('gamepadSettings.select') : t('gamepadSettings.nonstandard') }}</span>
+      <span class="gamepad-devices__status">{{ deviceMeta(device) }}</span>
     </Focusable>
     <p v-if="!props.snapshot.devices.length" class="gamepad-devices__empty">
       {{ t('gamepadSettings.noDevice') }}

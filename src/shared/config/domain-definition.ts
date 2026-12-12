@@ -24,6 +24,11 @@ export interface SettingFieldInputDefinition {
   step?: number
 }
 
+const STREAMING_ENGINE_OPTIONS = [
+  { value: 'browser', label: 'Pure Browser (Stable)', description: 'Standard WebRTC, WebView playback, and browser gamepad' },
+  { value: 'native', label: 'Pure Native (Beta)', description: 'Rust libwebrtc, Metal/D3D11 direct present, and native gamepad' },
+] as const satisfies readonly SettingSelectOptionDefinition[]
+
 const BITRATE_MODE_OPTIONS = [
   { value: 'Auto', label: 'Auto', description: 'Automatic' },
   { value: 'Custom', label: 'Manual', description: 'Use limit below' },
@@ -158,6 +163,7 @@ export const CONFIG_GROUP_DEFINITIONS: Record<string, SettingGroupDefinition> = 
         key: 'default',
         label: 'Default',
         keys: [
+          'streaming_engine',
           'resolution',
           'xhome_resolution',
           'preferred_game_language',
@@ -182,6 +188,9 @@ export const CONFIG_GROUP_DEFINITIONS: Record<string, SettingGroupDefinition> = 
           'xhome_turn_fallback',
           'display_options',
           'super_resolution_experimental',
+          'frame_generation_enabled',
+          'frame_generation_preset',
+          'frame_generation_resolution',
           'render_compatibility_mode',
         ],
       },
@@ -269,6 +278,12 @@ export const CONFIG_FIELD_DEFINITIONS: Record<string, SettingFieldDefinition> = 
       { value: 'xcloud', label: 'Cloud gaming' },
       { value: 'last', label: 'Last main page' },
     ],
+  },
+  streaming_engine: {
+    label: 'Streaming engine',
+    description: 'Choose between the stable browser pipeline and the pure native low-latency engine. Switching is only allowed while idle.',
+    control: 'singleSelect',
+    options: STREAMING_ENGINE_OPTIONS,
   },
   resolution: {
     label: 'Cloud gaming max resolution',
@@ -439,6 +454,32 @@ export const CONFIG_FIELD_DEFINITIONS: Record<string, SettingFieldDefinition> = 
     label: 'Super Resolution (Experimental)',
     description: 'Browser FSR1 spatial upscale; may increase GPU load. Falls back to default rendering on failure.',
     control: 'toggle',
+  },
+  frame_generation_enabled: {
+    label: 'Frame Generation (Experimental)',
+    description: 'Uses native bidirectional optical flow with fixed lookahead to synthesize intermediate frames.',
+    control: 'toggle',
+  },
+  frame_generation_preset: {
+    label: 'Frame generation lookahead',
+    description: 'Balance input responsiveness and smoothness when frame generation is enabled.',
+    control: 'singleSelect',
+    options: [
+      { value: 'lowLatency', label: 'Low latency', description: '1-frame lookahead' },
+      { value: 'balanced', label: 'Balanced', description: '2-frame lookahead' },
+      { value: 'smooth', label: 'Smooth', description: '3-frame lookahead' },
+    ],
+  },
+  frame_generation_resolution: {
+    label: 'Optical flow resolution',
+    description: 'Working height for optical flow estimation. Auto adapts to GPU budget.',
+    control: 'singleSelect',
+    options: [
+      { value: 'auto', label: 'Auto', description: 'Adaptive budget governor' },
+      { value: '540p', label: '540p', description: 'Lowest GPU load' },
+      { value: '720p', label: '720p', description: 'Balanced quality' },
+      { value: '1080p', label: '1080p', description: 'Highest precision' },
+    ],
   },
   ui_haptics: {
     label: 'UI haptic feedback',

@@ -11,6 +11,7 @@ import type {
   StreamingTurnServerConfig,
 } from '@shared/rpc/streaming'
 import type { BrowserPlaybackStats, VideoFrameSourceFpsUnavailableReason, VideoFrameTrackingSource } from '../player/domain/media'
+import type { FrameGenerationPreset, FrameGenerationResolution } from '../shared/config/render-controls'
 
 export type StreamingSession = StreamingSessionSnapshot
 export type StreamingSessionExecution = StreamingSessionExecutionSnapshot
@@ -51,6 +52,9 @@ export interface RuntimeLaunchSpec {
   render: StreamRenderProjection
   /** 浏览器侧注入：实验性超分开关，不随 execution.render 下发。 */
   clientExperimentalSuperResolution?: boolean
+  frameGenerationEnabled?: boolean
+  frameGenerationPreset?: FrameGenerationPreset
+  frameGenerationResolution?: FrameGenerationResolution
 }
 
 export type DisplayOptionsValue = StreamingDisplayOptionsValue
@@ -449,6 +453,8 @@ export interface StreamExperienceMetricsViewModel {
   recvFps: string
   decodeFps: string
   presentFps: string
+  genFps?: string
+  frameLatency?: string
   packetLoss: string
   videoBitrate: string
   totalBitrate: string
@@ -602,6 +608,9 @@ export interface StreamConfigSnapshot {
   display_options?: DisplayOptionsValue
   render_compatibility_mode?: boolean
   super_resolution_experimental?: boolean
+  frame_generation_enabled?: boolean
+  frame_generation_preset?: FrameGenerationPreset
+  frame_generation_resolution?: FrameGenerationResolution
   performance_style?: boolean
   stream_runtime_mode?: 'webrtc-direct' | 'rust-owned'
   ice_policy_enabled?: boolean

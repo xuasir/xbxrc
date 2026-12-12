@@ -4,7 +4,7 @@ import { applyDeviceMapping } from './device-mapping'
 import { createGamepadExitReader } from './settings-model'
 import { neutralState } from './state'
 
-type LockInput = Pick<InputController, 'getSnapshot' | 'subscribe' | 'setUiCapture' | 'stopRumble'> & Partial<Pick<InputController, 'setKeyboardObservation'>>
+type LockInput = Pick<InputController, 'getSnapshot' | 'subscribe' | 'setUiCapture' | 'stopRumble'> & Partial<Pick<InputController, 'setKeyboardObservation' | 'setRawObservation'>>
 export type InputLockExit = 'combo' | 'keyboard' | 'device-changed' | 'background'
 let nextLockId = 0
 
@@ -55,6 +55,7 @@ export function createLockedInputSession(input: LockInput, onExit: (reason: Inpu
       window.removeEventListener('keydown', key, true)
     input.setUiCapture(captureId, false)
     input.setKeyboardObservation?.(captureId, false)
+    input.setRawObservation?.(captureId, false)
   }
 
   function exit(reason: InputLockExit): void {
@@ -118,6 +119,7 @@ export function createLockedInputSession(input: LockInput, onExit: (reason: Inpu
     locked.value = true
     if (observeKeyboard)
       input.setKeyboardObservation?.(captureId, true)
+    input.setRawObservation?.(captureId, true)
     input.setUiCapture(captureId, true, true)
     // 捕获发布可同步触发断开或停用，已结束的会话保持资源清空。
     if (!locked.value || disposed)

@@ -280,6 +280,7 @@ export function useStreamExecution(options: UseStreamExecutionOptions) {
       resolutionMode: streamResolutionMode.value,
       runtimeMode: streamRuntimeMode.value,
       i18n: streamPanelI18n.value,
+      frameGenerationEnabled: renderControlsState.active.value.frameGenerationEnabled && !renderControlsState.active.value.compatibilityMode,
     }),
   )
   const browserDiagnosticsViewModel = computed(() =>
@@ -322,6 +323,9 @@ export function useStreamExecution(options: UseStreamExecutionOptions) {
       },
       render: projectRenderControls(execution.render, renderControlsState.active.value),
       clientExperimentalSuperResolution: renderControlsState.active.value.superResolution,
+      frameGenerationEnabled: renderControlsState.active.value.frameGenerationEnabled,
+      frameGenerationPreset: renderControlsState.active.value.frameGenerationPreset,
+      frameGenerationResolution: renderControlsState.active.value.frameGenerationResolution,
     }
   })
 

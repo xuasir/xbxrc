@@ -68,6 +68,26 @@ async function toggleKeyboard(): Promise<void> {
   catch { message.value = tr('saveFailed') }
   finally { saving.value = false }
 }
+async function toggleDualsenseTriggerRumble(): Promise<void> {
+  if (saving.value)
+    return
+  saving.value = true
+  try {
+    await saveGamepadConfig({ dualsense_trigger_rumble_emulation: !prefs.value.dualsenseTriggerRumbleEmulation })
+  }
+  catch { message.value = tr('saveFailed') }
+  finally { saving.value = false }
+}
+async function toggleLedFeedback(): Promise<void> {
+  if (saving.value)
+    return
+  saving.value = true
+  try {
+    await saveGamepadConfig({ gamepad_led_feedback: !prefs.value.gamepadLedFeedback })
+  }
+  catch { message.value = tr('saveFailed') }
+  finally { saving.value = false }
+}
 </script>
 
 <template>
@@ -85,6 +105,8 @@ async function toggleKeyboard(): Promise<void> {
         <SettingRow :id="`${props.navNodeBaseId}.background`" :scope-id="props.scopeId" :label="tr('background')" :busy="saving" select @click="choiceOpen = true">
           {{ tr(prefs.backgroundPolicy === 'keep-active' ? 'keepActive' : 'followApp') }}
         </SettingRow>
+        <SettingToggleRow :id="`${props.navNodeBaseId}.dualsenseTriggerRumble`" :scope-id="props.scopeId" :label="tr('dualsenseTriggerRumble')" :description="tr('dualsenseTriggerRumbleDescription')" :enabled="prefs.dualsenseTriggerRumbleEmulation" :busy="saving" @confirm="toggleDualsenseTriggerRumble" />
+        <SettingToggleRow :id="`${props.navNodeBaseId}.gamepadLedFeedback`" :scope-id="props.scopeId" :label="tr('gamepadLedFeedback')" :description="tr('gamepadLedFeedbackDescription')" :enabled="prefs.gamepadLedFeedback" :busy="saving" @confirm="toggleLedFeedback" />
       </div>
     </section>
     <section class="setting-panel__section">

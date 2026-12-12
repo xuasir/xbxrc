@@ -557,7 +557,7 @@ async function testRumble(channel?: RumbleChannel): Promise<void> {
   }
 }
 async function resetPreferences(): Promise<void> {
-  if (await persist({ gamepad_background_policy: 'keep-active', gamepad_control_source: 'gamepad', gamepad_game_controls: defaultGameControls(), gamepad_keyboard_mapping: structuredClone(DEFAULT_KEYBOARD_MAPPING), vibration: true, vibration_strength: 'realistic', vibration_channels: null }))
+  if (await persist({ gamepad_background_policy: 'keep-active', gamepad_control_source: 'gamepad', gamepad_game_controls: defaultGameControls(), gamepad_keyboard_mapping: structuredClone(DEFAULT_KEYBOARD_MAPPING), vibration: true, vibration_strength: 'realistic', vibration_channels: null, dualsense_trigger_rumble_emulation: true, gamepad_led_feedback: true }))
     closePane()
 }
 function exportDiagnostic(): void {

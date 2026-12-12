@@ -27,4 +27,35 @@ describe('直通引擎与独立画面处理', () => {
     expect(projectRenderControls(projected, { ...combined, compatibilityMode: false })).toMatchObject({ pipelinePreference: 'webgl2', superResolutionPreference: 'fsr1Experimental', displayOptions: combined.displayOptions })
     expect(projectRenderControls(projected, normalizeRenderControls({}))).toMatchObject({ pipelinePreference: 'webgl2', superResolutionPreference: 'off', displayOptions: { sharpness: 0 } })
   })
+
+  it('normalizes frame generation options and preserves them through patch and label', () => {
+    const defaults = normalizeRenderControls({})
+    expect(defaults).toMatchObject({
+      frameGenerationEnabled: false,
+      frameGenerationPreset: 'balanced',
+      frameGenerationResolution: 'auto',
+    })
+    const enabled = normalizeRenderControls({
+      render_compatibility_mode: false,
+      frame_generation_enabled: true,
+      frame_generation_preset: 'lowLatency',
+      frame_generation_resolution: '720p',
+    })
+    expect(enabled).toMatchObject({
+      frameGenerationEnabled: true,
+      frameGenerationPreset: 'lowLatency',
+      frameGenerationResolution: '720p',
+    })
+    expect(normalizeRenderControls(renderControlsPatch(enabled))).toEqual(enabled)
+    expect(renderControlsLabel(enabled, key => key)).toContain('setting.renderControls.fgShort')
+    expect(normalizeRenderControls({
+      frame_generation_enabled: 'invalid',
+      frame_generation_preset: 'extreme',
+      frame_generation_resolution: '4k',
+    })).toMatchObject({
+      frameGenerationEnabled: false,
+      frameGenerationPreset: 'balanced',
+      frameGenerationResolution: 'auto',
+    })
+  })
 })

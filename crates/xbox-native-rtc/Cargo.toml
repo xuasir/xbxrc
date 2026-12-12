@@ -1,0 +1,28 @@
+[package]
+name = "xbox-native-rtc"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+build = "build.rs"
+
+[features]
+default = []
+# 启用真实预编译 libwebrtc 静态库链接（macOS arm64 / Windows x64）。
+# 默认关闭以保持 main Browser 发行线和离线单测的轻量构建。
+libwebrtc = ["dep:cc"]
+
+[build-dependencies]
+cc = { version = "1", optional = true }
+serde.workspace = true
+serde_json.workspace = true
+
+[dependencies]
+bytes.workspace = true
+log.workspace = true
+parking_lot.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+xbox-streaming-protocol = { path = "../xbox-streaming-protocol" }

@@ -19,8 +19,14 @@ crate-type = [
 ]
 
 [features]
+default = ["native-gamepad"]
+native-gamepad = ["dep:ohmygamepad"]
 native-hybrid = ["dep:cc"]
 mac-hybrid = ["native-hybrid"]
+native-rtc = ["dep:xbox-native-rtc"]
+native-rtc-libwebrtc = ["native-rtc", "xbox-native-rtc/libwebrtc"]
+# 测试版全原生能力聚合特性：同时保留纯浏览器基线与纯原生引擎，由设置页 streaming_engine 切换。
+pure-native = ["native-gamepad", "native-hybrid", "native-rtc-libwebrtc"]
 
 [build-dependencies]
 cc = { version = "1", optional = true }
@@ -79,9 +85,11 @@ tauri-plugin-process = "2"
 
 tokio.workspace = true
 
+ohmygamepad = { path = "../crates/ohmygamepad", optional = true }
 xbox-auth-flow = { path = "../crates/xbox-auth-flow" }
 xbox-cloud-catalog-flow = { path = "../crates/xbox-cloud-catalog-flow" }
 xbox-streaming = { path = "../crates/xbox-streaming" }
+xbox-native-rtc = { path = "../crates/xbox-native-rtc", optional = true }
 xbox-webapi = { path = "../crates/xbox-webapi" }
 
 thiserror.workspace = true

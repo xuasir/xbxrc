@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import type { SettingFieldDefinition, SettingSelectOptionDefinition } from '@shared/config/domain-definition'
 import type { RenderControlsValue } from '@shared/config/render-controls'
+import type { RuntimeFeatureCapabilities } from '@shared/config/runtime-features'
 import type { SettingTabKey } from '../navigation/spatial-nav.constants'
 import type { SettingPageKey } from './settings/setting-page-schema'
 import type { SettingIndexedRow, SettingIndexedSection, SettingSectionEntry, SettingTabNavItem } from './settings/setting-types'
 import { CONFIG_FIELD_DEFINITIONS } from '@shared/config/domain-definition'
 import { normalizeRenderControls, renderControlsLabel, renderControlsPatch } from '@shared/config/render-controls'
-import { gamepadConfig, saveGamepadConfig } from '@shared/gamepad/runtime'
+import { BROWSER_ONLY_FEATURES } from '@shared/config/runtime-features'
+import { gamepadConfig, saveGamepadConfig, syncGamepadBackendForRuntimeFeatures } from '@shared/gamepad/runtime'
 import { computed, nextTick, onActivated, onDeactivated, onMounted, onUnmounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
@@ -48,6 +50,7 @@ const initialTab = route.query.tab
 const activeTabKey = ref<SettingTabKey>(typeof initialTab === 'string' && SETTING_PAGE_ORDER.includes(initialTab as SettingPageKey) ? initialTab as SettingTabKey : 'general')
 const panelDirection = ref<'forward' | 'back'>('forward')
 const groupState = ref<SettingGroupMap | null>(null)
+const runtimeFeatures = ref<RuntimeFeatureCapabilities>({ ...BROWSER_ONLY_FEATURES })
 const isLoading = ref(true)
 const loadError = ref('')
 const loadIssueId = ref<string>()
@@ -226,7 +229,7 @@ function buildPageSections(pageKey: SettingPageKey): SettingIndexedSection[] {
   return getSectionsForPage(pageKey).map((section) => {
     const entries: SettingSectionEntry[] = []
     for (const item of section.items) {
-      if (item.kind === 'field' && isSettingFieldVisible(groupState.value, item.fieldKey)) {
+      if (item.kind === 'field' && isSettingFieldVisible(groupState.value, item.fieldKey, runtimeFeatures.value)) {
         const definition = getTranslatedFieldDefinition(item.fieldKey)
         const value = getConfigFieldValue(groupState.value, item.fieldKey)
         entries.push({ kind: 'field', row: {
@@ -253,7 +256,7 @@ function buildPageSections(pageKey: SettingPageKey): SettingIndexedSection[] {
       }
     }
     return { key: section.key, label: t(section.labelKey), collapsible: section.collapsible, entries }
-  })
+  }).filter(section => section.entries.length > 0)
 }
 const activeSections = computed<SettingIndexedSection[]>(() => {
   const query = normalizedSearch.value
@@ -335,9 +338,24 @@ function applyAppearance() {
   applyTheme(app.theme as 'dark' | 'light')
   syncHapticsConfig(app.ui_haptics === true, app.ui_audio !== false)
 }
+async function loadRuntimeFeatures(): Promise<RuntimeFeatureCapabilities> {
+  try {
+    const features = await rpc.config.getRuntimeFeatures()
+    runtimeFeatures.value = features
+    return features
+  }
+  catch {
+    runtimeFeatures.value = { ...BROWSER_ONLY_FEATURES }
+    return runtimeFeatures.value
+  }
+}
 async function refreshConfig() {
   try {
-    groupState.value = await rpc.config.getGroups()
+    const [groups] = await Promise.all([
+      rpc.config.getGroups(),
+      loadRuntimeFeatures(),
+    ])
+    groupState.value = groups
     applyAppearance()
   }
   catch (error) {
@@ -350,7 +368,11 @@ async function loadConfigGroups() {
   isLoading.value = true
   loadError.value = ''
   try {
-    groupState.value = await rpc.config.getGroups()
+    const [groups] = await Promise.all([
+      rpc.config.getGroups(),
+      loadRuntimeFeatures(),
+    ])
+    groupState.value = groups
     applyAppearance()
   }
   catch (error) {
@@ -391,6 +413,11 @@ async function persistRowValue(row: SettingIndexedRow, value: string | number | 
     applyAppearance()
     if (row.key === 'fullscreen')
       restartPending.value = true
+    if (row.key === 'streaming_engine') {
+      // 引擎切换后刷新运行时能力并即时热切换前端手柄后端，无需重启应用。
+      const nextFeatures = await loadRuntimeFeatures()
+      await syncGamepadBackendForRuntimeFeatures(nextFeatures)
+    }
     statusMessage.value = t(`setting.experience.saved.${row.effect ?? 'instant'}`)
     if (row.key === 'force_region_ip')
       invalidateRegions()

@@ -2,6 +2,10 @@ pub mod app_state;
 pub mod auth;
 pub mod config;
 pub mod data;
+#[cfg(feature = "native-gamepad")]
+pub mod gamepad;
+#[cfg(feature = "native-rtc")]
+pub mod native_rtc;
 #[cfg(feature = "native-hybrid")]
 pub mod native_video;
 pub mod runtime_trace;

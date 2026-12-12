@@ -14,6 +14,18 @@ impl DataService {
             .await
     }
 
+    /// 进程内零 Base64 PNG 截图直写入库，供原生视频异步截图调用。
+    pub async fn save_local_screenshot_bytes(
+        &self,
+        png_bytes: &[u8],
+        title: String,
+        title_id: Option<String>,
+    ) -> Result<LocalMedia, DataError> {
+        let store = LocalMediaRepository::open(&self.app_handle).await?;
+        let item = store.save_png_bytes(png_bytes, title, title_id).await?;
+        store.get(&self.app_handle, &item.media.id).await
+    }
+
     pub(super) async fn local_screenshot(
         &self,
         png: String,

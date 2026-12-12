@@ -2,6 +2,7 @@
 
 pub mod budget;
 pub mod clock;
+pub mod frame_generation;
 pub mod ingress;
 pub mod render_plan;
 pub mod scheduler;

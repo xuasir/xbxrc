@@ -1,22 +1,67 @@
 use serde_json::{Map, Value};
 use tauri::AppHandle;
+use tokio::sync::watch;
 
 use super::config_policy::{cloud_region_migration, filter_patch, normalize_config, split_groups};
+use super::defaults::default_config_map;
 use super::storage_repository::ConfigStorageRepository;
 use super::ConfigProvider;
 use crate::mods::streaming::types::{StreamingConfigSnapshot, StreamingDisplayOptionsValue};
 
+/// 归一化配置快照（带单调递增版本号，供原生模块响应式热订阅）。
+#[derive(Clone, Debug, PartialEq)]
+pub struct ConfigSnapshot {
+    pub revision: u64,
+    pub values: Map<String, Value>,
+}
+
+impl Default for ConfigSnapshot {
+    fn default() -> Self {
+        Self {
+            revision: 0,
+            values: default_config_map(),
+        }
+    }
+}
+
 pub struct ConfigService {
     storage_repository: ConfigStorageRepository,
     mutation: std::sync::Mutex<()>,
+    bus: watch::Sender<ConfigSnapshot>,
 }
 
 impl ConfigService {
     pub fn new(app_handle: AppHandle) -> Self {
+        let storage_repository = ConfigStorageRepository::new(app_handle);
+        let initial_values = storage_repository
+            .get_all_settings()
+            .map(normalize_config)
+            .unwrap_or_else(|_| default_config_map());
+        let (bus, _) = watch::channel(ConfigSnapshot {
+            revision: 1,
+            values: initial_values,
+        });
         Self {
-            storage_repository: ConfigStorageRepository::new(app_handle),
+            storage_repository,
             mutation: std::sync::Mutex::new(()),
+            bus,
         }
+    }
+
+    pub fn subscribe(&self) -> watch::Receiver<ConfigSnapshot> {
+        self.bus.subscribe()
+    }
+
+    pub fn current_revision(&self) -> u64 {
+        self.bus.borrow().revision
+    }
+
+    fn publish_snapshot(&self, values: &Map<String, Value>) {
+        let next_revision = self.bus.borrow().revision.saturating_add(1);
+        let _ = self.bus.send(ConfigSnapshot {
+            revision: next_revision,
+            values: values.clone(),
+        });
     }
 
     pub fn get_by_keys(&self, keys: &[String]) -> Result<Value, String> {
@@ -43,7 +88,12 @@ impl ConfigService {
             self.storage_repository.set_by_patch(&filtered_patch)?;
         }
 
-        Ok(Value::Object(self.get_normalized_config()?))
+        let normalized = self.get_normalized_config()?;
+        if !filtered_patch.is_empty() {
+            self.publish_snapshot(&normalized);
+        }
+
+        Ok(Value::Object(normalized))
     }
 
     pub fn get_groups(&self) -> Result<Value, String> {
@@ -264,5 +314,9 @@ impl ConfigProvider for ConfigService {
 
     fn get_groups(&self) -> Result<serde_json::Value, String> {
         self.get_groups()
+    }
+
+    fn subscribe_changes(&self) -> Option<watch::Receiver<ConfigSnapshot>> {
+        Some(self.subscribe())
     }
 }

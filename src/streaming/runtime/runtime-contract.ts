@@ -1,6 +1,6 @@
 import type { StreamStats } from '../../player'
 import type { RendererFallbackReason } from '../../player/domain/media'
-import type { ColorPreset } from '../../shared/config/render-controls'
+import type { ColorPreset, FrameGenerationPreset, FrameGenerationResolution } from '../../shared/config/render-controls'
 import type {
   DisplayOptionsValue,
   RuntimeLaunchSpec,
@@ -30,6 +30,7 @@ export interface StreamRenderState {
   engine: 'passthrough' | 'compatibility' | null
   superResolution: boolean
   superResolutionActive?: boolean
+  frameGeneration?: boolean
   sharpening?: 'clear' | 'soft'
   style?: ColorPreset | 'custom'
   warning?: 'performance'
@@ -42,6 +43,9 @@ export interface RuntimeDisplayState {
   render: StreamRenderProjection
   /** 与 display_options 分离的实验性超分开关（来自 stream config）。 */
   superResolutionExperimental?: boolean
+  frameGenerationEnabled?: boolean
+  frameGenerationPreset?: FrameGenerationPreset
+  frameGenerationResolution?: FrameGenerationResolution
 }
 
 export type RuntimeEvent

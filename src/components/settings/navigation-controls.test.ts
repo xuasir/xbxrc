@@ -144,6 +144,33 @@ describe('渲染控制与可开关顶部指标栏', () => {
     expect(change.mock.calls.at(-1)?.[0]).toMatchObject({ superResolution: true, displayOptions: { sharpness: 1, saturation: 105, contrast: 105 } })
   })
 
+  it('帧生成开关展开前瞻档位与光流分辨率并实时发布草稿，恢复原画同时关闭帧生成', async () => {
+    const f = fixture()
+    const change = vi.fn()
+    f.render(h(SettingDisplayOptionsSheet, { open: true, scopeId: 'render', title: '画面', currentValue: normalizeRenderControls({}), onChange: change }))
+    await settle()
+    expect(document.getElementById('render.fgPreset.lowLatency')).toBeNull()
+    f.fireClick(f.find('render.frameGeneration'), 'mouse')
+    await settle()
+    expect(change.mock.calls.at(-1)?.[0]).toMatchObject({
+      frameGenerationEnabled: true,
+      frameGenerationPreset: 'balanced',
+      frameGenerationResolution: 'auto',
+    })
+    f.fireClick(f.find('render.fgPreset.lowLatency'), 'mouse')
+    await settle()
+    f.fireClick(f.find('render.fgResolution.720p'), 'mouse')
+    await settle()
+    expect(change.mock.calls.at(-1)?.[0]).toMatchObject({
+      frameGenerationEnabled: true,
+      frameGenerationPreset: 'lowLatency',
+      frameGenerationResolution: '720p',
+    })
+    f.fireClick(f.find('render.video'), 'mouse')
+    await settle()
+    expect(change.mock.calls.at(-1)?.[0]).toMatchObject({ frameGenerationEnabled: false })
+  })
+
   it('本次应用与显式默认保存分开提交，busy 期间保持焦点并吸收重复操作', async () => {
     const f = fixture()
     const loading = ref(false)

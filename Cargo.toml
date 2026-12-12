@@ -1,6 +1,8 @@
 [workspace]
 members = [
+  "crates/ohmygamepad",
   "crates/xbox-streaming-protocol",
+  "crates/xbox-native-rtc",
   "crates/xbox-auth-flow",
   "crates/xbox-cloud-catalog-flow",
   "crates/xbox-touch-layouts",

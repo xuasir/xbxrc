@@ -25,6 +25,8 @@ export function renderStateLabel(state: StreamRenderState, t: (key: string) => s
   const parts: string[] = state.engine === 'compatibility' ? [t('setting.renderControls.compatibilityRendering')] : []
   if (state.superResolution)
     parts.push(state.superResolutionActive === false ? t('setting.renderControls.srAtTarget') : 'SR')
+  if (state.frameGeneration)
+    parts.push(t('setting.renderControls.fgShort'))
   if (state.sharpening)
     parts.push(`${t('setting.renderControls.sharpening')}${t(`setting.renderControls.choices.${state.sharpening}`)}`)
   if (state.style && state.style !== 'standard')

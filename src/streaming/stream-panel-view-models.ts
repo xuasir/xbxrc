@@ -34,6 +34,7 @@ export function buildStreamExperienceMetricsViewModel(input: {
   diagnostics: StreamSessionDiagnosticsSnapshot
   resolutionMode?: number
   runtimeMode: 'webrtc-direct' | 'rust-owned'
+  frameGenerationEnabled?: boolean
   i18n: StreamPanelI18n
 }): StreamExperienceMetricsViewModel {
   const { snapshot, diagnostics, i18n } = input
@@ -45,6 +46,8 @@ export function buildStreamExperienceMetricsViewModel(input: {
   const usable = observationState === 'fresh' ? snapshot : null
   const rtt = panelNumericValue(usable?.networkRttMs ?? usable?.rtt)
   const bitrate = panelNumericValue(usable?.inboundVideoBitrateKbps)
+  const genFpsVal = panelNumericValue(usable?.genFps)
+  const frameLatencyVal = panelNumericValue(usable?.frameLatencyMs)
 
   return {
     observationState,
@@ -67,6 +70,10 @@ export function buildStreamExperienceMetricsViewModel(input: {
     decodeFps: formatPanelFps(snapshot?.decodeFps),
     // 呈现 FPS 只认渲染侧实测值：回退到 `fps`（接收帧率）会把两个指标显示成同一个数。
     presentFps: formatPanelFps(usable?.presentFps),
+    genFps: genFpsVal !== undefined && genFpsVal > 0
+      ? formatPanelFps(genFpsVal)
+      : (usable !== null && input.frameGenerationEnabled === true ? '0' : undefined),
+    frameLatency: frameLatencyVal !== undefined ? `${Math.round(frameLatencyVal)} ms` : undefined,
     packetLoss: formatRuntimeLoss(usable),
     videoBitrate: bitrate === undefined ? '--' : `${(bitrate / 1000).toFixed(1)} Mbps`,
     totalBitrate: formatPanelKbps(snapshot?.inboundBitrateKbps),
@@ -206,16 +213,32 @@ export const EXPERIENCE_METRIC_KEYS = [
   'status',
   'resolution',
   'rtt',
+  'frameLatency',
   'jit',
   'recvFps',
   'decodeFps',
   'presentFps',
+  'genFps',
   'packetLoss',
   'videoBitrate',
   'totalBitrate',
   'connectedElapsed',
   'mediaReadyElapsed',
 ] as const
+
+export type StreamRuntimeBarMetricKey = (typeof RUNTIME_METRIC_KEYS)[number] | 'genFps' | 'frameLatency'
+
+/** 动态返回顶部横条可见指标键：关闭帧生成或无帧延迟测量时严格保持 `RUNTIME_METRIC_KEYS` 原序。 */
+export function runtimeMetricKeys(vm: StreamExperienceMetricsViewModel): StreamRuntimeBarMetricKey[] {
+  const keys: StreamRuntimeBarMetricKey[] = ['resolution', 'presentFps']
+  if (vm.genFps !== undefined)
+    keys.push('genFps')
+  keys.push('videoBitrate', 'rtt')
+  if (vm.frameLatency !== undefined)
+    keys.push('frameLatency')
+  keys.push('packetLoss')
+  return keys
+}
 
 export type StreamExperienceMetricKey = typeof EXPERIENCE_METRIC_KEYS[number]
 
@@ -235,6 +258,10 @@ export function experienceMetricValue(vm: StreamExperienceMetricsViewModel, key:
       return vm.decodeFps
     case 'presentFps':
       return vm.presentFps
+    case 'genFps':
+      return vm.genFps ?? '--'
+    case 'frameLatency':
+      return vm.frameLatency ?? '--'
     case 'packetLoss':
       return vm.packetLoss
     case 'videoBitrate':

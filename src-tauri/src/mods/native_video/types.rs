@@ -29,6 +29,14 @@ pub struct PresentReceipt {
     /// 0 = 关闭/直通, 1 = MetalFX Spatial, 2 = FSR1 EASU
     pub sr_active: u32,
     pub allocated_texture_bytes: u64,
+    /// 0 = 真实原帧（进入 Xbox 反馈与 FPS），1 = 生成中间帧（仅进入本地显示统计与 Gen FPS）
+    pub frame_kind: u32,
+    /// 帧生成实际工作高度（0 = 关闭/原帧，540 / 720 / 1080）
+    pub fg_work_height: u32,
+    /// 单次光流+Warp GPU 耗时（毫秒）
+    pub fg_gpu_ms: f32,
+    /// 0 = 正常，1 = 本对命中场景切换跳过中间帧
+    pub fg_scene_cut: u32,
 }
 
 /// 画面缩放/填充模式。
@@ -127,6 +135,70 @@ impl SuperResolutionMode {
     }
 }
 
+/// 帧生成固定前瞻档位（以目标输出周期 S = 1000 / targetFps 计）。
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum FrameGenerationPreset {
+    LowLatency,
+    #[default]
+    Balanced,
+    Smooth,
+}
+
+impl FrameGenerationPreset {
+    pub fn from_wire(value: Option<&str>) -> Self {
+        match value
+            .unwrap_or("balanced")
+            .trim()
+            .to_ascii_lowercase()
+            .as_str()
+        {
+            "lowlatency" | "low_latency" | "low-latency" | "1" | "1s" => Self::LowLatency,
+            "smooth" | "3" | "3s" => Self::Smooth,
+            _ => Self::Balanced,
+        }
+    }
+
+    pub fn hold_slots(self) -> u8 {
+        match self {
+            Self::LowLatency => 1,
+            Self::Balanced => 2,
+            Self::Smooth => 3,
+        }
+    }
+}
+
+/// 帧生成工作分辨率偏好（Auto 为冷启动 540p + 540/720/1080 质量阶梯；手动档受源尺寸封顶）。
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum FrameGenerationResolution {
+    #[default]
+    Auto,
+    P540,
+    P720,
+    P1080,
+}
+
+impl FrameGenerationResolution {
+    pub fn from_wire(value: Option<&str>) -> Self {
+        match value.unwrap_or("auto").trim().to_ascii_lowercase().as_str() {
+            "540p" | "p540" | "540" => Self::P540,
+            "720p" | "p720" | "720" => Self::P720,
+            "1080p" | "p1080" | "1080" => Self::P1080,
+            _ => Self::Auto,
+        }
+    }
+
+    pub fn work_height_hint(self) -> u32 {
+        match self {
+            Self::Auto => 0,
+            Self::P540 => 540,
+            Self::P720 => 720,
+            Self::P1080 => 1080,
+        }
+    }
+}
+
 /// 前端下发的原生画质、画幅与空间超分配置。
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -157,6 +229,12 @@ pub struct NativeVideoRenderConfig {
     pub super_resolution_output_width: Option<u32>,
     #[serde(default)]
     pub super_resolution_output_height: Option<u32>,
+    #[serde(default)]
+    pub frame_generation_enabled: bool,
+    #[serde(default)]
+    pub frame_generation_preset: Option<String>,
+    #[serde(default)]
+    pub frame_generation_resolution: Option<String>,
 }
 
 fn default_percent() -> i16 {
@@ -178,6 +256,9 @@ impl Default for NativeVideoRenderConfig {
             super_resolution_algorithm: None,
             super_resolution_output_width: None,
             super_resolution_output_height: None,
+            frame_generation_enabled: false,
+            frame_generation_preset: None,
+            frame_generation_resolution: None,
         }
     }
 }
@@ -211,6 +292,14 @@ impl NativeVideoRenderConfig {
             self.super_resolution_enabled,
             self.super_resolution_algorithm.as_deref(),
         )
+    }
+
+    pub fn frame_generation_preset(&self) -> FrameGenerationPreset {
+        FrameGenerationPreset::from_wire(self.frame_generation_preset.as_deref())
+    }
+
+    pub fn frame_generation_resolution(&self) -> FrameGenerationResolution {
+        FrameGenerationResolution::from_wire(self.frame_generation_resolution.as_deref())
     }
 }
 
@@ -292,12 +381,21 @@ pub struct ShaderRenderParams {
     pub color_row1: [f32; 4],
     pub color_row2: [f32; 4],
     pub color_offset: [f32; 4],
+    /// 0 = 关闭帧生成，1 = 开启固定前瞻帧生成（Tier 1 桌面增强双向光流）
+    pub fg_enabled: u32,
+    /// 固定前瞻目标周期数：1 (低延迟) / 2 (平衡) / 3 (流畅优先)
+    pub fg_hold_slots: u32,
+    /// 帧生成工作高度：0 = Auto，否则 540 / 720 / 1080（运行时受源高度封顶）
+    pub fg_work_height: u32,
+    /// 治理降档等级（0 = 1080p, 1 = 720p, 2 = 540p, 3 = SourceOnly 仅输出原帧）
+    pub fg_degrade_level: u32,
 }
 
 pub const SHADER_FLAG_COLOR: u32 = 1 << 0;
 pub const SHADER_FLAG_DEBANDING: u32 = 1 << 1;
 pub const SHADER_FLAG_DITHER: u32 = 1 << 2;
 pub const SHADER_FLAG_SR: u32 = 1 << 3;
+pub const SHADER_FLAG_FG: u32 = 1 << 4;
 
 impl Default for ShaderRenderParams {
     fn default() -> Self {
@@ -316,6 +414,10 @@ impl Default for ShaderRenderParams {
             color_row1: [0.0, 1.0, 0.0, 0.0],
             color_row2: [0.0, 0.0, 1.0, 0.0],
             color_offset: [0.0, 0.0, 0.0, 0.0],
+            fg_enabled: 0,
+            fg_hold_slots: 2,
+            fg_work_height: 0,
+            fg_degrade_level: 0,
         }
     }
 }
@@ -336,4 +438,14 @@ pub struct PipelineDiagnosticsSnapshot {
     pub prepare_cost_p95_ms: f64,
     pub allocated_texture_bytes: u64,
     pub texture_budget_bytes: u64,
+    pub fg_enabled: bool,
+    pub fg_mode: &'static str,
+    pub fg_hold_slots: u8,
+    pub fg_work_height: u32,
+    pub fg_degrade_level: u8,
+    pub fg_reanchor_ahead_count: u64,
+    pub fg_reanchor_behind_count: u64,
+    pub fg_scene_cut_count: u64,
+    pub fg_generated_presented_count: u64,
+    pub fg_original_presented_count: u64,
 }

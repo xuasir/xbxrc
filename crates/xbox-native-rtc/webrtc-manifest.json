@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "provider": "livekit/rust-sdks",
+  "releaseTag": "webrtc-a6e4448",
+  "license": "BSD-3-Clause (WebRTC) / Apache-2.0 (LiveKit build scripts)",
+  "notes": "固定预编译桌面 libwebrtc 静态库，与系统 libc++ (macOS arm64) / MSVC (Windows x64) 兼容，支持 H.264/Opus/SCTP/Internal ADM。",
+  "artifacts": {
+    "mac-arm64": {
+      "target": "aarch64-apple-darwin",
+      "archiveName": "webrtc-mac-arm64-release.zip",
+      "extractedRoot": "mac-arm64-release",
+      "libraryRelativePath": "lib/libwebrtc.a",
+      "url": "https://github.com/livekit/rust-sdks/releases/download/webrtc-a6e4448/webrtc-mac-arm64-release.zip",
+      "sha256": "60a360bf5789ba95d3291b5f6686c4356cf64592f4bd41373ee59c6f45044546",
+      "cppStd": "c++20",
+      "useCustomLibcxx": false
+    },
+    "win-x64": {
+      "target": "x86_64-pc-windows-msvc",
+      "archiveName": "webrtc-win-x64-release.zip",
+      "extractedRoot": "win-x64-release",
+      "libraryRelativePath": "lib/webrtc.lib",
+      "url": "https://github.com/livekit/rust-sdks/releases/download/webrtc-a6e4448/webrtc-win-x64-release.zip",
+      "sha256": "464c2aff2ff84f78e08c205a21cff82ef093a2532cf0bd800bb34347a0f0360c",
+      "cppStd": "c++20",
+      "useCustomLibcxx": false
+    }
+  }
+}

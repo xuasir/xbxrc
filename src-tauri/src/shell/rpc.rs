@@ -84,6 +84,14 @@ pub async fn rpc_invoke(payload: RpcInvokePayload, app_handle: tauri::AppHandle)
                 .await
                 .map_err(Into::into)
         }
+        #[cfg(feature = "native-gamepad")]
+        "gamepad" => mods::gamepad::rpc::handle_rpc(
+            payload.method.as_str(),
+            payload.params,
+            app_handle.clone(),
+        )
+        .await
+        .map_err(Into::into),
         "data" => {
             mods::data::rpc::handle_rpc(payload.method.as_str(), payload.params, app_handle.clone())
                 .await
@@ -95,6 +103,14 @@ pub async fn rpc_invoke(payload: RpcInvokePayload, app_handle: tauri::AppHandle)
                 })
         }
         "streaming" => mods::streaming::rpc::handle_rpc(
+            payload.method.as_str(),
+            payload.params,
+            app_handle.clone(),
+        )
+        .await
+        .map_err(Into::into),
+        #[cfg(feature = "native-rtc")]
+        "nativeRtc" => mods::native_rtc::rpc::handle_rpc(
             payload.method.as_str(),
             payload.params,
             app_handle.clone(),
@@ -239,7 +255,15 @@ fn diagnostic_developer_tool(
 fn diagnostic_rpc_operation(namespace: &str, method: &str) -> String {
     let namespace = if matches!(
         namespace,
-        "app" | "config" | "auth" | "data" | "streaming" | "system" | "updater"
+        "app"
+            | "config"
+            | "auth"
+            | "data"
+            | "gamepad"
+            | "streaming"
+            | "nativeRtc"
+            | "system"
+            | "updater"
     ) {
         namespace
     } else {

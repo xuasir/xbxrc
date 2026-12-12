@@ -181,13 +181,14 @@ impl LocalMediaRepository {
         self.read(&record.media.id).await
     }
 
-    pub async fn screenshot(
+    /// 进程内零 Base64 直写 PNG 截图，供原生渲染管线异步 Staging Readback 直接入库。
+    pub async fn save_png_bytes(
         &self,
-        png_base64: &str,
+        bytes: &[u8],
         title: String,
         xbox_title_id: Option<String>,
     ) -> Result<LocalMedia, DataError> {
-        let bytes = screenshot_bytes(png_base64)?;
+        validate_png_bytes(bytes)?;
         let pending = self.pending();
         tokio::fs::write(&pending.0, bytes)
             .await
@@ -205,15 +206,19 @@ impl LocalMediaRepository {
         };
         self.commit(media, "png", &pending).await
     }
+
+    pub async fn screenshot(
+        &self,
+        png_base64: &str,
+        title: String,
+        xbox_title_id: Option<String>,
+    ) -> Result<LocalMedia, DataError> {
+        let bytes = screenshot_bytes(png_base64)?;
+        self.save_png_bytes(&bytes, title, xbox_title_id).await
+    }
 }
 
-fn screenshot_bytes(encoded: &str) -> Result<Vec<u8>, DataError> {
-    if encoded.len() > 90 * 1024 * 1024 {
-        return Err("截图超过保存上限".into());
-    }
-    let bytes = base64::engine::general_purpose::STANDARD
-        .decode(encoded)
-        .map_err(|_| "截图数据无效")?;
+fn validate_png_bytes(bytes: &[u8]) -> Result<(), DataError> {
     if bytes.len() > 64 * 1024 * 1024
         || !bytes.starts_with(b"\x89PNG\r\n\x1a\n")
         || bytes.get(12..16) != Some(b"IHDR")
@@ -226,6 +231,17 @@ fn screenshot_bytes(encoded: &str) -> Result<Vec<u8>, DataError> {
     if width == 0 || height == 0 || width > 16384 || height > 16384 {
         return Err("截图尺寸无效".into());
     }
+    Ok(())
+}
+
+fn screenshot_bytes(encoded: &str) -> Result<Vec<u8>, DataError> {
+    if encoded.len() > 90 * 1024 * 1024 {
+        return Err("截图超过保存上限".into());
+    }
+    let bytes = base64::engine::general_purpose::STANDARD
+        .decode(encoded)
+        .map_err(|_| "截图数据无效")?;
+    validate_png_bytes(&bytes)?;
     Ok(bytes)
 }
 

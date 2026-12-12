@@ -332,6 +332,7 @@ fn normalize_device_mappings(value: Option<&Value>, buttons: &[&str]) -> Vec<Val
 fn normalize_value(key: &str, value: &Value, fallback: &Value) -> Value {
     match key {
         "startup_page" => normalize_string_enum(key, value, "xhome", &["xhome", "xcloud", "last"]),
+        "streaming_engine" => normalize_string_enum(key, value, "browser", &["browser", "native"]),
         "locale"
         | "theme"
         | "preferred_game_language"
@@ -360,8 +361,11 @@ fn normalize_value(key: &str, value: &Value, fallback: &Value) -> Value {
         | "performance_style"
         | "background_keepalive"
         | "super_resolution_experimental"
+        | "frame_generation_enabled"
         | "render_compatibility_mode"
         | "ui_haptics"
+        | "dualsense_trigger_rumble_emulation"
+        | "gamepad_led_feedback"
         | "ui_audio"
         | "debug"
         | "diagnostics_lightweight" => {
@@ -392,6 +396,18 @@ fn normalize_value(key: &str, value: &Value, fallback: &Value) -> Value {
                 &["Auto", "Custom"],
             )
         }
+        "frame_generation_preset" => normalize_string_enum(
+            key,
+            value,
+            fallback.as_str().unwrap_or("balanced"),
+            &["lowLatency", "balanced", "smooth"],
+        ),
+        "frame_generation_resolution" => normalize_string_enum(
+            key,
+            value,
+            fallback.as_str().unwrap_or("auto"),
+            &["auto", "540p", "720p", "1080p"],
+        ),
         "runtime_trace_mode" => normalize_runtime_trace_mode(value, fallback),
         "display_options" => normalize_display_options(key, value, fallback),
         "gamepad_background_policy" => {
@@ -655,6 +671,42 @@ mod tests {
     }
 
     #[test]
+    fn frame_generation_keys_default_validate_and_survive_patch() {
+        let defaults = normalize_config(Map::new());
+        assert_eq!(defaults["frame_generation_enabled"], false);
+        assert_eq!(defaults["frame_generation_preset"], "balanced");
+        assert_eq!(defaults["frame_generation_resolution"], "auto");
+
+        let valid_patch = filter_patch(
+            json!({
+                "frame_generation_enabled": true,
+                "frame_generation_preset": "lowLatency",
+                "frame_generation_resolution": "720p"
+            })
+            .as_object()
+            .unwrap(),
+        );
+        let valid = normalize_config(valid_patch);
+        assert_eq!(valid["frame_generation_enabled"], true);
+        assert_eq!(valid["frame_generation_preset"], "lowLatency");
+        assert_eq!(valid["frame_generation_resolution"], "720p");
+
+        let invalid = normalize_config(
+            json!({
+                "frame_generation_enabled": "yes",
+                "frame_generation_preset": "ultra",
+                "frame_generation_resolution": "4k"
+            })
+            .as_object()
+            .unwrap()
+            .clone(),
+        );
+        assert_eq!(invalid["frame_generation_enabled"], false);
+        assert_eq!(invalid["frame_generation_preset"], "balanced");
+        assert_eq!(invalid["frame_generation_resolution"], "auto");
+    }
+
+    #[test]
     fn device_mappings_normalize_raw_axes_chords_and_layout_isolation() {
         let controls = json!({"deviceMappings":[{"layout":"raw","bindings":[
             {"target":"home","kind":"buttons","buttons":[0,127],"mode":"all"},
@@ -841,5 +893,16 @@ mod tests {
         let mut source = Map::new();
         source.insert("xhome_resolution".to_owned(), json!(2160));
         assert_eq!(normalize_config(source)["xhome_resolution"], 1440);
+    }
+
+    #[test]
+    fn streaming_engine_defaults_to_browser_and_normalizes_enum() {
+        assert_eq!(normalize_config(Map::new())["streaming_engine"], "browser");
+        let mut valid = Map::new();
+        valid.insert("streaming_engine".to_owned(), json!("native"));
+        assert_eq!(normalize_config(valid)["streaming_engine"], "native");
+        let mut invalid = Map::new();
+        invalid.insert("streaming_engine".to_owned(), json!("hybrid"));
+        assert_eq!(normalize_config(invalid)["streaming_engine"], "browser");
     }
 }

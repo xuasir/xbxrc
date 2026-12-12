@@ -355,3 +355,139 @@ it('空间超分配置以 auto 下发给原生后端，并从呈现回执投影 
     playback.destroy()
   }
 })
+
+it('帧生成配置准确透传，生成帧严禁进入 Xbox 反馈与原帧 FPS，且独立统计 Gen FPS 与原帧解码到呈现均值', async () => {
+  let notice!: (event: { data: unknown }) => void
+  const commands = vi.fn()
+  vi.stubGlobal('Worker', class {
+    get onmessage() { return notice }
+    set onmessage(cb: typeof notice) { notice = cb }
+    postMessage = commands
+    terminate = vi.fn()
+  })
+  vi.stubGlobal('RTCRtpScriptTransform', class {})
+  vi.stubGlobal('window', new EventTarget())
+  vi.stubGlobal('navigator', { mediaDevices: new EventTarget() })
+  vi.stubGlobal('document', { createElement: vi.fn() })
+  bridge.call.mockImplementation(async (cmd: string) => cmd === 'native_video_clock' ? 1000 : undefined)
+
+  const config: RendererRuntimeConfig = {
+    enabled: true,
+    pipelineType: 'video',
+    mode: 'native',
+    processing: 'usm',
+    processingMode: 'quality',
+    sharpness: 0,
+    targetFps: 60,
+    format: 'Contain',
+    brightness: 100,
+    contrast: 100,
+    saturation: 100,
+    frameGenerationEnabled: true,
+    frameGenerationPreset: 'balanced',
+    frameGenerationResolution: '720p',
+  }
+  const bus = new TypedEventEmitter<PlayerEvents>()
+  const presentedEvents: Array<{ frameKind?: string }> = []
+  bus.on('media.videoFramePresented', e => presentedEvents.push({ frameKind: e.frameKind }))
+  const input = { observeFrameFeedbackAvailability: vi.fn(), addProcessedFrame: vi.fn() }
+  const playback = new PlaybackService(() => ({} as HTMLElement), input as unknown as InputService, bus, config, deriveRendererAttachSpec(config))
+  const receiver = {} as RTCRtpReceiver
+  try {
+    playback.bindHybridReceiver('video', receiver, vi.fn())
+    await vi.waitFor(() => expect(commands).toHaveBeenCalledWith('ready'))
+    expect(bridge.call).toHaveBeenCalledWith('native_video_open', expect.objectContaining({
+      config: expect.objectContaining({
+        frameGenerationEnabled: true,
+        frameGenerationPreset: 'balanced',
+        frameGenerationResolution: '720p',
+      }),
+    }))
+
+    notice({ data: { kind: 'key', ssrc: 99 } })
+
+    // 原帧 1（decodeStart=1010 -> presented=1022 => d2p = 12ms）
+    bridge.event!({
+      ssrc: 99,
+      rtp: 3000,
+      width: 1920,
+      height: 1080,
+      decodedCount: 1,
+      replacedCount: 0,
+      submitCount: 1,
+      status: 0,
+      ingress: 1008,
+      decodeStart: 1010,
+      decoded: 1012,
+      submitted: 1014,
+      gpuCompleted: 1018,
+      presented: 1022,
+      target: 1022,
+      frameKind: 0,
+    })
+
+    // 生成中间帧 G(1,2)：严禁进入 Xbox addProcessedFrame，也不污染原帧延迟均值与 realtimeDrawCount
+    bridge.event!({
+      ssrc: 99,
+      rtp: 6000,
+      width: 1920,
+      height: 1080,
+      decodedCount: 2,
+      replacedCount: 0,
+      submitCount: 2,
+      status: 0,
+      ingress: 1024,
+      decodeStart: 1025,
+      decoded: 1026,
+      submitted: 1027,
+      gpuCompleted: 1029,
+      presented: 1039,
+      target: 1039,
+      frameKind: 1,
+      fgWorkHeight: 720,
+      fgGpuMs: 1.45,
+      fgSceneCut: 0,
+    })
+
+    // 原帧 2（decodeStart=1040 -> presented=1056 => d2p = 16ms；原帧均值应为 (12+16)/2 = 14ms）
+    bridge.event!({
+      ssrc: 99,
+      rtp: 6000,
+      width: 1920,
+      height: 1080,
+      decodedCount: 2,
+      replacedCount: 0,
+      submitCount: 3,
+      status: 0,
+      ingress: 1038,
+      decodeStart: 1040,
+      decoded: 1042,
+      submitted: 1046,
+      gpuCompleted: 1050,
+      presented: 1056,
+      target: 1056,
+      frameKind: 0,
+    })
+
+    expect(input.addProcessedFrame).toHaveBeenCalledTimes(2)
+    expect(presentedEvents.map(e => e.frameKind)).toEqual(['original', 'generated', 'original'])
+
+    const obs = playback.snapshotRendererObservation()
+    expect(obs?.resources.realtimeDrawCount).toBe(2)
+    expect(obs?.hybrid?.presented).toBe(3)
+    expect(obs?.hybrid?.originalPresented).toBe(2)
+    expect(obs?.hybrid?.generatedPresented).toBe(1)
+    expect(obs?.hybrid?.fgWorkHeight).toBe(720)
+    expect(obs?.hybrid?.fgGpuMs).toBe(1.45)
+    expect(obs?.hybrid?.originalDecodeToPresentMeanMs).toBe(14)
+
+    // 动态关闭帧生成应下发 frameGenerationEnabled: false
+    playback.updateRendererConfig({ frameGenerationEnabled: false })
+    expect(bridge.call).toHaveBeenCalledWith('native_video_config', expect.objectContaining({
+      config: expect.objectContaining({ frameGenerationEnabled: false }),
+    }))
+  }
+  finally {
+    playback.destroy()
+  }
+})

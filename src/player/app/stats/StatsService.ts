@@ -187,7 +187,7 @@ export class StatsService {
   private fpsCounts: FpsStats = { video: 0, input: 0, metadata: 0 }
   private fpsStartedAt = 0
   private readonly unsubscribeFns: Array<() => void>
-  private presentation = { videoGeneration: undefined as number | undefined, localSequence: undefined as number | undefined, frames: 0, callbacks: 0, sampledFrames: 0, sampledCallbacks: 0, sampledAtMs: undefined as number | undefined, lastFrameAtMs: undefined as number | undefined, gaps: 0, jumps: 0, maxGap: 0, maxJump: 0 }
+  private presentation = { videoGeneration: undefined as number | undefined, localSequence: undefined as number | undefined, frames: 0, generatedFrames: 0, callbacks: 0, sampledFrames: 0, sampledGeneratedFrames: 0, sampledCallbacks: 0, sampledAtMs: undefined as number | undefined, lastFrameAtMs: undefined as number | undefined, gaps: 0, jumps: 0, maxGap: 0, maxJump: 0 }
   private lastRendererObservation?: RendererObservationSnapshot
   private videoDimensions?: { width: number, height: number }
 
@@ -258,7 +258,7 @@ export class StatsService {
     this.audioRecoveryWindow.reset()
     this.connectedAtMs = undefined
     this.milestones.clear()
-    this.presentation = { videoGeneration: undefined, localSequence: undefined, frames: 0, callbacks: 0, sampledFrames: 0, sampledCallbacks: 0, sampledAtMs: undefined, lastFrameAtMs: undefined, gaps: 0, jumps: 0, maxGap: 0, maxJump: 0 }
+    this.presentation = { videoGeneration: undefined, localSequence: undefined, frames: 0, generatedFrames: 0, callbacks: 0, sampledFrames: 0, sampledGeneratedFrames: 0, sampledCallbacks: 0, sampledAtMs: undefined, lastFrameAtMs: undefined, gaps: 0, jumps: 0, maxGap: 0, maxJump: 0 }
     this.lastRendererObservation = undefined
     this.videoDimensions = undefined
   }
@@ -271,6 +271,7 @@ export class StatsService {
       return
     if (p.videoGeneration !== frame.videoGeneration) {
       p.frames = p.sampledFrames = 0
+      p.generatedFrames = p.sampledGeneratedFrames = 0
       p.callbacks = p.sampledCallbacks = 0
       p.sampledAtMs = undefined
       p.lastFrameAtMs = undefined
@@ -283,6 +284,10 @@ export class StatsService {
     p.localSequence = frame.localSequence
     if (frame.newFrame === false)
       return
+    if (frame.frameKind === 'generated') {
+      p.generatedFrames += frame.presentedFramesDelta !== undefined ? Math.max(0, frame.presentedFramesDelta) : 1
+      return
+    }
     p.callbacks++
     if ((frame.callbackIntervalMs ?? 0) > 100)
       p.gaps++
@@ -422,7 +427,10 @@ export class StatsService {
         presentFps: renderer ? rendererSubmitFps : videoPresentFps,
         presentAgeMs: renderer ? rendererSubmitAgeMs : videoPresentAgeMs,
       }
+      const generatedFramesDelta = Math.max(0, p.generatedFrames - p.sampledGeneratedFrames)
+      const genFpsFromEvents = elapsed > 0 && p.generatedFrames > 0 ? generatedFramesDelta * 1000 / elapsed : undefined
       p.sampledFrames = p.frames
+      p.sampledGeneratedFrames = p.generatedFrames
       p.sampledCallbacks = p.callbacks
       p.sampledAtMs = sample.sampledAtMs
       this.lastRendererObservation = renderer ? { ...renderer, resources: { ...renderer.resources } } : undefined
@@ -441,11 +449,31 @@ export class StatsService {
               : undefined,
           }
         : sample
+      const projectedStats = this.projection.observe(projected, presentation)
+      const hybridGenDelta = hybrid && previous && comparable ? Math.max(0, hybrid.generatedPresented - previous.generatedPresented) : undefined
+      const genFps = hybridGenDelta !== undefined && elapsed > 0 && (hybrid?.generatedPresented ?? 0) > 0
+        ? hybridGenDelta * 1000 / elapsed
+        : genFpsFromEvents
+      const jitterMs = projectedStats.jitterBufferMs
+      const origD2pMs = hybrid?.originalDecodeToPresentMeanMs
+      const parsedDecodeMs = projectedStats.decode ? Number.parseFloat(projectedStats.decode) : undefined
+      const browserProcMs = projectedStats.processingDelayMs
+        ?? (parsedDecodeMs !== undefined && Number.isFinite(parsedDecodeMs) ? parsedDecodeMs : undefined)
+      const drawMs = presentation.renderDrawDurationMsAvg
+      const frameLatencyMs = origD2pMs !== undefined
+        ? Number(((jitterMs ?? 0) + origD2pMs).toFixed(2))
+        : (jitterMs !== undefined || browserProcMs !== undefined)
+            ? Number(((jitterMs ?? 0) + (browserProcMs ?? 0) + (drawMs ?? 0)).toFixed(2))
+            : undefined
       this.latest = {
         ...emptyStats(),
         hybridVideo: hybrid,
-        ...this.projection.observe(projected, presentation),
+        ...projectedStats,
         ...presentation,
+        genFps,
+        frameLatencyMs,
+        fgWorkHeight: hybrid?.fgWorkHeight,
+        fgGpuMs: hybrid?.fgGpuMs,
         audioPlayback: audioObservation,
         audioStats,
         inboundAudioBytesTotal: sample.inboundAudio?.bytesReceived,
