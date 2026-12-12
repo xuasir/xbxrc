@@ -23,6 +23,8 @@ struct StreamingControlsOverlay: View {
     @State private var videoContentMode: StreamingVideoContentMode = .fit
     @State private var capabilities = StreamingControlCapabilities.unavailable
     @State private var message: String?
+    @State private var localMessage: String?
+    @State private var localMessageTask: Task<Void, Never>?
     @State private var confirmExit = false
     @State private var confirmPowerOff = false
     @State private var capturing = false
@@ -32,6 +34,7 @@ struct StreamingControlsOverlay: View {
     @State private var messageTask: Task<Void, Never>?
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.locale) private var locale
     @ScaledMetric(relativeTo: .caption) private var commandWidth = 64.0
 
     var body: some View {
@@ -42,7 +45,7 @@ struct StreamingControlsOverlay: View {
                         StreamingControlCenterButton(
                             systemName: "line.3.horizontal", title: "串流",
                             label: "打开串流菜单", identifier: "stream-controls-open",
-                            width: 52, showsTitle: false
+                            width: 52, showsTitle: false, lightweightEntry: true
                         ) { reveal(source: .button) }
                         Spacer(minLength: 0)
                     }
@@ -51,8 +54,8 @@ struct StreamingControlsOverlay: View {
                 .padding(12)
             }
             if controls.dockVisible {
-                // 轻蒙层压低游戏画面亮度并接住关闭触点，菜单期间游戏输入保持释放。
-                AppThemePalette.canvas.opacity(0.12)
+                // 轻压暗游戏画面以保障高亮场景下的标签可读性并接住关闭触点，菜单期间游戏输入保持释放。
+                AppThemePalette.canvas.opacity(0.32)
                     .ignoresSafeArea()
                     .contentShape(Rectangle())
                     .onTapGesture(perform: hideDock)
@@ -61,16 +64,20 @@ struct StreamingControlsOverlay: View {
                 controlCenter
                     .transition(.opacity)
             }
-            if let message {
+            if let message = localMessage ?? message {
                 VStack {
-                    Text(LocalizedStringKey(message))
+                    Text(appLocalizedString(message, locale: locale))
                         .appFont(.bodySmall, weight: .semibold)
                         .foregroundStyle(AppThemePalette.textPrimary)
                         .lineLimit(2).padding(.horizontal, 14).padding(.vertical, 9)
-                        .background(AppThemePalette.panel.opacity(0.9), in: Capsule())
+                        .accessibilityIdentifier("stream-feedback-toast")
+                        .background {
+                            StreamingOverlayShapeSurface(shape: Capsule(), prominent: true)
+                        }
                     Spacer()
                 }.padding(.top, 18).padding(.horizontal, 64)
                     .allowsHitTesting(false)
+                    .zIndex(2)
             }
             if controls.surface == .textSheet {
                 StreamingTextInputPanel(onClose: resumeDock) { text in
@@ -90,7 +97,10 @@ struct StreamingControlsOverlay: View {
             }
             if controls.surface == .pictureSheet {
                 StreamingPictureControlsPanel(
-                    store: store, onAdjustColor: { controls.present(.colorAdjustment) }, onClose: resumeDock)
+                    store: store,
+                    onAdjustColor: { controls.present(.colorAdjustment) },
+                    onFeedback: showLocalToast,
+                    onClose: resumeDock)
             }
             if controls.surface == .colorAdjustment {
                 StreamingColorAdjustmentPanel(store: store) { controls.present(.pictureSheet) }
@@ -207,6 +217,7 @@ struct StreamingControlsOverlay: View {
         }
         .onDisappear {
             messageTask?.cancel()
+            localMessageTask?.cancel()
             editorTask?.cancel()
             if store.state != .playing || (layoutEditor == nil && sharedTrace == nil) {
                 store.input.setSuppressed(false)
@@ -231,7 +242,7 @@ struct StreamingControlsOverlay: View {
                         .scrollBounceBehavior(.basedOnSize)
                         .accessibilityIdentifier("stream-control-operations")
                 }
-                Rectangle().fill(AppThemePalette.textPrimary.opacity(0.17))
+                Rectangle().fill(AppThemePalette.textPrimary.opacity(0.24))
                     .frame(height: 0.5).padding(.horizontal, 22)
                 commandRows([layout.sessionActions], width: min(commandWidth, (width - 12) / CGFloat(layout.sessionActions.count)))
                     .fixedSize(horizontal: false, vertical: true)
@@ -291,12 +302,14 @@ struct StreamingControlsOverlay: View {
                 action, "arrow.up.left.and.arrow.down.right", "画面比例", "画面比例", "stream-aspect-toggle", width: width, value: videoContentMode.title
             ) {
                 store.toggleVideoContentMode()
+                let modeTitle = appLocalizedString(store.videoContentMode.title, locale: locale)
+                showLocalToast(appLocalizedFormat("画面比例：%@", locale: locale, modeTitle))
             }
         case .audio:
             commandButton(
                 action, audioMuted ? "speaker.slash.fill" : "speaker.wave.2.fill", audioMuted ? "已静音" : "声音",
                 audioMuted ? "恢复声音" : "静音",
-                "stream-audio-toggle", width: width, active: audioMuted
+                "stream-audio-toggle", width: width, tone: audioMuted ? .caution : .neutral
             ) {
                 let nextMuted = !audioMuted
                 store.setAudioMuted(nextMuted)
@@ -307,7 +320,7 @@ struct StreamingControlsOverlay: View {
                 action, microphoneEnabled ? "mic.fill" : "mic.slash", "麦克风",
                 microphonePending ? "取消开启麦克风" : (microphoneEnabled ? "关闭麦克风" : "开启麦克风"),
                 "stream-microphone-toggle", width: width,
-                active: microphoneEnabled || microphonePending
+                tone: (microphoneEnabled || microphonePending) ? .active : .neutral
             ) {
                 store.setMicrophoneEnabled(!microphoneEnabled && !microphonePending)
             }
@@ -323,7 +336,7 @@ struct StreamingControlsOverlay: View {
                 action, "chart.bar", "运行指标",
                 settings.mobile.compactPerformanceOverlay ? "隐藏运行指标" : "显示运行指标",
                 "stream-metrics-toggle", width: width,
-                active: settings.mobile.compactPerformanceOverlay
+                tone: settings.mobile.compactPerformanceOverlay ? .active : .neutral
             ) {
                 settings.mobile.compactPerformanceOverlay.toggle()
             }
@@ -335,7 +348,9 @@ struct StreamingControlsOverlay: View {
             commandButton(
                 action, capturing ? "stop.circle" : "record.circle", capturing ? "录制中" : "诊断录制",
                 capturing ? "停止并导出诊断录制" : "开始诊断录制",
-                "stream-record-toggle", width: width, active: capturing
+                "stream-record-toggle", width: width,
+                tone: capturing ? .recording : .neutral,
+                busy: exporting && capturing
             ) {
                 performExport {
                     if IOSRuntimeTrace.isCapturing { return await IOSRuntimeTrace.stopCapture() }
@@ -346,21 +361,22 @@ struct StreamingControlsOverlay: View {
         case .export:
             commandButton(
                 action, "square.and.arrow.up", "导出日志", "导出运行日志", "stream-trace-export",
-                width: width
+                width: width, busy: exporting && !capturing
             ) {
                 performExport { try await IOSRuntimeTrace.prepareExport(allFiles: false) }
             }.disabled(exporting)
         case .exit:
             commandButton(
                 action, "rectangle.portrait.and.arrow.right", "结束串流", "结束串流", "stream-exit",
-                width: width
+                width: width, tone: .destructive
             ) {
                 controls.present(.confirmingExit)
                 confirmExit = true
             }
         case .powerOff:
             commandButton(
-                action, "power", "关闭主机", "关闭主机并结束", "stream-power-off", width: width
+                action, "power", "关闭主机", "关闭主机并结束", "stream-power-off",
+                width: width, tone: .destructive
             ) {
                 controls.present(.confirmingPowerOff)
                 confirmPowerOff = true
@@ -375,13 +391,15 @@ struct StreamingControlsOverlay: View {
 
     private func commandButton(
         _ kind: StreamingControlCenterAction, _ icon: String, _ title: String, _ label: String, _ identifier: String,
-        width: CGFloat, active: Bool = false, value: String = "", action: @escaping () -> Void
+        width: CGFloat, tone: StreamingControlCenterButton.Tone = .neutral, busy: Bool = false,
+        value: String = "", action: @escaping () -> Void
     ) -> some View {
         StreamingControlCenterButton(
             systemName: icon, title: title, label: label, identifier: identifier,
-            width: width, destructive: kind == .exit || kind == .powerOff, active: active, value: value
+            width: width, tone: tone, busy: busy, value: value
         ) {
             returnAction = kind
+            MobileInteractionFeedback.play(settings.mobile)
             action()
         }
     }
@@ -438,12 +456,13 @@ struct StreamingControlsOverlay: View {
     }
 
     private func showLocalToast(_ text: String) {
-        messageTask?.cancel()
-        message = text
-        messageTask = Task { @MainActor in
+        // 操作反馈优先展示，不能被同次操作异步发布的底层消息覆盖。
+        localMessageTask?.cancel()
+        localMessage = text
+        localMessageTask = Task { @MainActor in
             try? await Task.sleep(for: .seconds(1.8))
-            guard !Task.isCancelled, message == text else { return }
-            message = nil
+            guard !Task.isCancelled, localMessage == text else { return }
+            localMessage = nil
         }
     }
 
@@ -480,56 +499,125 @@ struct StreamingControlsOverlay: View {
 }
 
 private struct StreamingControlCenterButton: View {
+    enum Tone: Equatable {
+        case neutral
+        case active
+        case caution
+        case recording
+        case destructive
+    }
+
     let systemName: String
     let title: String
     let label: String
     let identifier: String
     let width: CGFloat
-    var destructive = false
+    var tone: Tone = .neutral
     var showsTitle = true
-    var active = false
+    var lightweightEntry = false
+    var busy = false
     var value = ""
     let action: () -> Void
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+    @Environment(\.isEnabled) private var isEnabled
     @ScaledMetric(relativeTo: .caption) private var titleHeight = 28.0
 
+    private var isSelectedState: Bool {
+        tone == .active || tone == .caution || tone == .recording
+    }
+
     private var iconColor: Color {
-        if destructive { return AppThemePalette.danger }
-        return active ? AppThemePalette.brandAccent : AppThemePalette.icon
+        switch tone {
+        case .neutral: AppThemePalette.icon
+        case .active: AppThemePalette.onBrand
+        case .caution: AppThemePalette.warning
+        case .recording, .destructive: AppThemePalette.danger
+        }
+    }
+
+    private var titleColor: Color {
+        switch tone {
+        case .destructive: AppThemePalette.danger
+        case .recording: AppThemePalette.danger
+        case .caution: AppThemePalette.warning
+        case .neutral, .active: AppThemePalette.textPrimary
+        }
     }
 
     var body: some View {
         Button(action: action) {
             VStack(spacing: 5) {
-                Image(systemName: systemName)
-                    .font(.system(size: 21, weight: .medium))
-                    .foregroundStyle(iconColor)
-                    .shadow(color: AppThemePalette.canvas.opacity(0.3), radius: 1)
-                    .frame(width: min(48, width), height: min(48, width))
-                    .background {
-                        Circle().fill(reduceTransparency ? AppThemePalette.panel : AppThemePalette.canvas.opacity(0.28))
-                            .overlay { if active { Circle().fill(AppThemePalette.brandAccent.opacity(0.24)) } }
+                Group {
+                    if busy {
+                        ProgressView()
+                            .tint(iconColor)
+                            .scaleEffect(0.85)
+                    } else {
+                        Image(systemName: systemName)
+                            .font(.system(size: 21, weight: .medium))
+                            .foregroundStyle(iconColor)
+                            .shadow(color: AppThemePalette.canvas.opacity(0.3), radius: 1)
                     }
+                }
+                .frame(width: min(48, width), height: min(48, width))
+                .background {
+                    circleBackdrop.allowsHitTesting(false)
+                }
                 if showsTitle {
                     Text(LocalizedStringKey(title))
                         .appFont(.caption, weight: .medium)
-                        .foregroundStyle(destructive ? AppThemePalette.danger : AppThemePalette.textPrimary)
+                        .foregroundStyle(titleColor)
                         .multilineTextAlignment(.center)
                         .fixedSize(horizontal: false, vertical: true)
-                        .padding(.horizontal, reduceTransparency ? 2 : 0)
-                        .background(reduceTransparency ? AppThemePalette.panel : .clear)
+                        .padding(.horizontal, reduceTransparency ? 4 : 0)
+                        .background(
+                            reduceTransparency ? AppThemePalette.panel : .clear,
+                            in: RoundedRectangle(cornerRadius: 4, style: .continuous))
                         .shadow(color: AppThemePalette.canvas.opacity(0.95), radius: 2, y: 1)
                         .frame(minHeight: titleHeight, alignment: .top)
                 }
             }
             .frame(width: width)
             .contentShape(Rectangle())
+            .opacity(isEnabled ? 1 : 0.38)
         }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(active ? .isSelected : [])
+        .buttonStyle(StreamingOverlayPressButtonStyle())
+        .accessibilityAddTraits(isSelectedState ? .isSelected : [])
         .accessibilityLabel(Text(LocalizedStringKey(label)))
-        .accessibilityValue(Text(LocalizedStringKey(value.isEmpty ? (active ? "已开启" : "") : value)))
+        .accessibilityValue(Text(LocalizedStringKey(value.isEmpty ? (isSelectedState ? "已开启" : "") : value)))
         .accessibilityIdentifier(identifier)
+    }
+
+    @ViewBuilder private var circleBackdrop: some View {
+        if lightweightEntry {
+            Circle()
+                .fill(reduceTransparency ? AppThemePalette.panel.opacity(0.9) : AppThemePalette.canvas.opacity(0.32))
+                .overlay {
+                    Circle().strokeBorder(AppThemePalette.border, lineWidth: 0.5)
+                }
+        } else {
+            switch tone {
+            case .active:
+                Circle()
+                    .fill(AppThemePalette.brand)
+                    .overlay {
+                        Circle().strokeBorder(AppThemePalette.brandAccent.opacity(0.45), lineWidth: 1)
+                    }
+                    .shadow(color: .black.opacity(0.28), radius: 8, y: 3)
+            case .caution:
+                StreamingOverlayShapeSurface(
+                    shape: Circle(),
+                    fillOverlay: AppThemePalette.warning.opacity(0.18),
+                    borderOverride: AppThemePalette.warning.opacity(0.55))
+            case .recording:
+                StreamingOverlayShapeSurface(
+                    shape: Circle(),
+                    fillOverlay: AppThemePalette.danger.opacity(0.22),
+                    borderOverride: AppThemePalette.danger.opacity(0.65))
+            case .neutral, .destructive:
+                StreamingOverlayShapeSurface(shape: Circle())
+            }
+        }
     }
 }
 
@@ -537,8 +625,11 @@ private struct StreamingTextInputPanel: View {
     let onClose: () -> Void
     let onSend: (String) -> Void
     @State private var draft = ""
-
     @FocusState private var editing: Bool
+
+    private var canSend: Bool {
+        !draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
 
     var body: some View {
         StreamingOverlayPage(
@@ -546,27 +637,44 @@ private struct StreamingTextInputPanel: View {
             closesOnBackdrop: false, onClose: onClose
         ) {
             ScrollView {
-                VStack(alignment: .leading, spacing: 4) {
+                VStack(alignment: .leading, spacing: 12) {
                     TextField("输入要发送的文字", text: $draft, axis: .vertical)
                         .lineLimit(1...4).textFieldStyle(.plain)
+                        .appFont(.body)
                         .focused($editing)
-                        .frame(minHeight: 44)
+                        .padding(.horizontal, AppLayoutPolicy.rowInset)
+                        .padding(.vertical, 10)
+                        .frame(minHeight: 44, alignment: .leading)
+                        .streamingOverlaySurface(radius: AppLayoutPolicy.rowRadius)
                         .accessibilityLabel("输入要发送的文字")
                         .accessibilityIdentifier("stream-text-input")
                         .onChange(of: draft) { _, value in
                             if value.count > 512 { draft = String(value.prefix(512)) }
                         }
-                    Divider()
-                    HStack {
+                    HStack(spacing: 12) {
                         PasteButton(payloadType: String.self) { values in
                             if let text = values.first { draft = String(text.prefix(512)) }
                         }
-                        Spacer()
+                        .tint(AppThemePalette.filterSelection)
+                        Text(verbatim: "\(draft.count)/512")
+                            .appFont(.caption)
+                            .monospacedDigit()
+                            .foregroundStyle(
+                                draft.count >= 460 ? AppThemePalette.warning : AppThemePalette.textSecondary)
+                        Spacer(minLength: 8)
                         Button { onSend(draft) } label: {
                             Text("发送").appFont(.body, weight: .semibold)
-                                .frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+                                .padding(.horizontal, 18)
+                                .frame(minWidth: 44, minHeight: 44)
+                                .foregroundStyle(AppThemePalette.onBrand)
+                                .background(
+                                    AppThemePalette.brand,
+                                    in: RoundedRectangle(cornerRadius: AppLayoutPolicy.rowRadius, style: .continuous))
+                                .contentShape(Rectangle())
                         }
-                        .disabled(draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                        .buttonStyle(StreamingOverlayPressButtonStyle())
+                        .disabled(!canSend)
+                        .opacity(canSend ? 1 : 0.45)
                         .accessibilityIdentifier("stream-text-send")
                     }
                 }
@@ -580,13 +688,20 @@ private struct StreamingPictureControlsPanel: View {
     @EnvironmentObject private var settings: AppSettingsStore
     let store: StreamingFeatureStore
     let onAdjustColor: () -> Void
+    let onFeedback: (String) -> Void
     let onClose: () -> Void
     @State private var picture: MobilePicturePreferences
     @State private var contentMode: StreamingVideoContentMode
 
-    init(store: StreamingFeatureStore, onAdjustColor: @escaping () -> Void, onClose: @escaping () -> Void) {
+    init(
+        store: StreamingFeatureStore,
+        onAdjustColor: @escaping () -> Void,
+        onFeedback: @escaping (String) -> Void,
+        onClose: @escaping () -> Void
+    ) {
         self.store = store
         self.onAdjustColor = onAdjustColor
+        self.onFeedback = onFeedback
         self.onClose = onClose
         _picture = State(initialValue: store.picture)
         _contentMode = State(initialValue: store.videoContentMode)
@@ -598,8 +713,16 @@ private struct StreamingPictureControlsPanel: View {
             MobilePictureSettingsView(
                 picture: Binding(get: { picture }, set: { picture = $0; store.picture = $0 }),
                 videoContentMode: Binding(get: { contentMode }, set: { contentMode = $0; store.setVideoContentMode($0) }),
-                onSaveDefault: { settings.mobile.picture = store.picture },
-                onRestoreDefault: { store.picture = settings.mobile.picture }, onAdjustColor: onAdjustColor
+                onSaveDefault: {
+                    settings.mobile.picture = store.picture
+                    onFeedback("已保存为下次串流默认画面")
+                },
+                onRestoreDefault: {
+                    store.picture = settings.mobile.picture
+                    onFeedback("已恢复应用默认画面")
+                },
+                onAdjustColor: onAdjustColor,
+                onFeedback: onFeedback
             )
         }
         .onReceive(store.$picture.removeDuplicates()) { picture = $0 }
@@ -618,8 +741,25 @@ private struct StreamingColorAdjustmentPanel: View {
             case .saturation: \.saturation
             }
         }
+
+        var identifier: String {
+            switch self {
+            case .brightness: "brightness"
+            case .contrast: "contrast"
+            case .saturation: "saturation"
+            }
+        }
+
+        var resetTitle: String {
+            switch self {
+            case .brightness: "重置亮度"
+            case .contrast: "重置对比度"
+            case .saturation: "重置饱和度"
+            }
+        }
     }
 
+    @EnvironmentObject private var settings: AppSettingsStore
     let store: StreamingFeatureStore
     let onClose: () -> Void
     @State private var channel = Channel.brightness
@@ -632,50 +772,174 @@ private struct StreamingColorAdjustmentPanel: View {
         _picture = State(initialValue: store.picture)
     }
 
+    private var currentValue: Double { picture[keyPath: channel.keyPath] }
+    private var canResetChannel: Bool { abs(currentValue - 100) > 0.5 }
+
     var body: some View {
-        ZStack(alignment: .bottom) {
-            Color.clear.contentShape(Rectangle()).onTapGesture(perform: onClose)
-                .ignoresSafeArea().accessibilityHidden(true)
-            VStack(spacing: 0) {
-                HStack {
-                    Picker("色彩调节", selection: $channel) {
-                        ForEach(Channel.allCases, id: \.self) { Text(LocalizedStringKey($0.rawValue)).tag($0) }
-                    }.pickerStyle(.menu)
-                    Text(picture[keyPath: channel.keyPath] / 100, format: .percent)
-                        .monospacedDigit()
-                    Spacer()
-                    Button(action: onClose) {
-                        Text("完成").frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
-                    }.accessibilityIdentifier("stream-color-done")
+        VStack(spacing: 6) {
+            HStack(spacing: 10) {
+                // 色彩通道仅保留一套按钮，窄宽度下可横向滚动。
+                ScrollView(.horizontal) {
+                    channelPicker
                 }
-                Slider(value: Binding(get: { picture[keyPath: channel.keyPath] }, set: { value in
+                .scrollIndicators(.hidden)
+                .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 4)
+                StreamingColorButton(
+                    title: "完成", identifier: "stream-color-done",
+                    foreground: AppThemePalette.brandAccent, isPrimary: true,
+                    hint: "返回画面设置"
+                ) {
+                    MobileInteractionFeedback.play(settings.mobile)
+                    onClose()
+                }
+            }
+            HStack(spacing: 10) {
+                Text(currentValue / 100, format: .percent)
+                    .appFont(.bodySmall, weight: .medium)
+                    .monospacedDigit()
+                    .foregroundStyle(AppThemePalette.textSecondary)
+                    .frame(minWidth: 44, alignment: .leading)
+                Slider(value: Binding(get: { currentValue }, set: { value in
                     store.picture[keyPath: channel.keyPath] = value
                 }), in: 0...200, step: 1)
-                    .frame(minHeight: 44).accessibilityLabel(Text(LocalizedStringKey(channel.rawValue)))
+                    .frame(minHeight: 44)
+                    .accessibilityLabel(Text(LocalizedStringKey(channel.rawValue)))
                     .accessibilityIdentifier("stream-color-slider")
-            }
-            .frame(maxWidth: 440).padding(.horizontal, 16).padding(.vertical, 4)
-            .frame(maxWidth: .infinity)
-            .background(alignment: .bottom) {
-                Group {
-                    if reduceTransparency {
-                        AppThemePalette.canvas
-                    } else {
-                        LinearGradient(
-                            stops: [
-                                .init(color: AppThemePalette.canvas.opacity(0), location: 0),
-                                .init(color: AppThemePalette.canvas.opacity(0.85), location: 0.4),
-                                .init(color: AppThemePalette.canvas, location: 1),
-                            ], startPoint: .top, endPoint: .bottom)
-                            .padding(.top, -32)
-                    }
-                }.ignoresSafeArea(.container, edges: [.horizontal, .bottom])
+                    .accessibilityValue(Text(currentValue / 100, format: .percent))
+                StreamingColorButton(
+                    title: "重置", identifier: "stream-color-reset",
+                    isEnabled: canResetChannel, label: channel.resetTitle
+                ) {
+                    store.picture[keyPath: channel.keyPath] = 100
+                    MobileInteractionFeedback.play(settings.mobile)
+                }
             }
         }
-        .foregroundStyle(AppThemePalette.textPrimary).tint(AppThemePalette.brandAccent)
+        .frame(maxWidth: 440).padding(.horizontal, 16).padding(.vertical, 6)
+        .frame(maxWidth: .infinity)
+        .background(alignment: .bottom) {
+            Group {
+                if reduceTransparency {
+                    AppThemePalette.canvas
+                        .overlay(alignment: .top) {
+                            Rectangle().fill(AppThemePalette.border).frame(height: 1)
+                        }
+                } else {
+                    LinearGradient(
+                        stops: [
+                            .init(color: AppThemePalette.canvas.opacity(0), location: 0),
+                            .init(color: AppThemePalette.canvas.opacity(0.76), location: 0.35),
+                            .init(color: AppThemePalette.canvas.opacity(0.94), location: 1),
+                        ], startPoint: .top, endPoint: .bottom)
+                        .padding(.top, -28)
+                }
+            }
+            .ignoresSafeArea(.container, edges: [.horizontal, .bottom])
+            .allowsHitTesting(false)
+        }
+        // 模态读屏范围只包含实际操作区，让透明预览背景与按钮保持独立的命中层级。
         .accessibilityElement(children: .contain).accessibilityAddTraits(.isModal)
         .accessibilityAction(.escape, onClose)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
+        .background {
+            Color.clear.contentShape(Rectangle()).onTapGesture(perform: onClose)
+                .ignoresSafeArea().accessibilityHidden(true)
+        }
+        .foregroundStyle(AppThemePalette.textPrimary).tint(AppThemePalette.brandAccent)
         .onReceive(store.$picture.removeDuplicates()) { picture = $0 }
+    }
+
+    private var channelPicker: some View {
+        HStack(spacing: 2) {
+            ForEach(Channel.allCases, id: \.self) { item in
+                let selected = item == channel
+                StreamingColorButton(
+                    title: item.rawValue, identifier: "stream-color-channel-\(item.identifier)",
+                    foreground: selected ? AppThemePalette.textPrimary : AppThemePalette.textSecondary,
+                    isSelected: selected
+                ) {
+                    channel = item
+                    MobileInteractionFeedback.play(settings.mobile)
+                }
+            }
+        }
+        .padding(3)
+        .background {
+            RoundedRectangle(cornerRadius: AppLayoutPolicy.rowRadius, style: .continuous)
+                .fill(AppThemePalette.filterTrack)
+                .overlay {
+                    RoundedRectangle(cornerRadius: AppLayoutPolicy.rowRadius, style: .continuous)
+                        .strokeBorder(AppThemePalette.border, lineWidth: 1)
+                }
+        }
+    }
+}
+
+/// 色彩预览区的按钮使用原生控件提供稳定的辅助功能命中，参数和动作继续由 SwiftUI 持有。
+private struct StreamingColorButton: UIViewRepresentable {
+    let title: String
+    let identifier: String
+    var foreground = AppThemePalette.textPrimary
+    var isPrimary = false
+    var isSelected = false
+    var isEnabled = true
+    var label: String?
+    var hint: String?
+    let action: () -> Void
+    @Environment(\.locale) private var locale
+
+    func makeCoordinator() -> Coordinator { Coordinator(action: action) }
+
+    func makeUIView(context: Context) -> UIButton {
+        let button = UIButton(type: .custom)
+        button.addTarget(
+            context.coordinator, action: #selector(Coordinator.activate), for: .touchUpInside)
+        button.configurationUpdateHandler = { button in
+            button.alpha = button.isEnabled ? (button.isHighlighted ? 0.78 : 1) : 0.35
+        }
+        return button
+    }
+
+    func updateUIView(_ button: UIButton, context: Context) {
+        context.coordinator.action = action
+        button.isEnabled = isEnabled
+        button.isSelected = isSelected
+        let font = UIFont.systemFont(
+            ofSize: isPrimary ? 14 : 13, weight: isPrimary || isSelected ? .semibold : .regular)
+        var attributes = AttributeContainer()
+        attributes.font = UIFontMetrics(forTextStyle: isPrimary ? .body : .subheadline)
+            .scaledFont(for: font, compatibleWith: button.traitCollection)
+        var configuration = UIButton.Configuration.plain()
+        configuration.attributedTitle = AttributedString(
+            appLocalizedString(title, locale: locale), attributes: attributes)
+        configuration.baseForegroundColor = UIColor(foreground)
+        configuration.contentInsets = .init(
+            top: 0, leading: isPrimary ? 12 : 10, bottom: 0, trailing: isPrimary ? 12 : 10)
+        configuration.background.cornerRadius = AppLayoutPolicy.rowRadius
+        configuration.background.backgroundColor =
+            isSelected ? UIColor(AppThemePalette.filterSelection) : .clear
+        configuration.background.strokeColor =
+            isSelected ? UIColor(AppThemePalette.surfaceEdge) : .clear
+        configuration.background.strokeWidth = isSelected ? 1 : 0
+        button.configuration = configuration
+        button.accessibilityIdentifier = identifier
+        button.accessibilityLabel = appLocalizedString(label ?? title, locale: locale)
+        button.accessibilityHint = hint.map { appLocalizedString($0, locale: locale) }
+        button.accessibilityTraits = isSelected ? [.button, .selected] : .button
+        if !isEnabled { button.accessibilityTraits.insert(.notEnabled) }
+        button.invalidateIntrinsicContentSize()
+    }
+
+    func sizeThatFits(_ proposal: ProposedViewSize, uiView: UIButton, context: Context) -> CGSize? {
+        let size = uiView.intrinsicContentSize
+        return CGSize(width: max(44, size.width), height: max(44, size.height))
+    }
+
+    @MainActor final class Coordinator: NSObject {
+        var action: () -> Void
+        init(action: @escaping () -> Void) { self.action = action }
+        @objc func activate() { action() }
     }
 }
 

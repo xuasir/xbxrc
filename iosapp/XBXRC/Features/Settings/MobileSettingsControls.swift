@@ -34,12 +34,14 @@ struct MobileIntegerSetting: View {
 }
 
 struct MobilePictureSettingsView: View {
+    @EnvironmentObject private var settings: AppSettingsStore
     @Binding var picture: MobilePicturePreferences
     var videoContentMode: Binding<StreamingVideoContentMode>? = nil
     var onSaveDefault: (() -> Void)? = nil
     var onRestoreDefault: (() -> Void)? = nil
     var showsBack = true
     var onAdjustColor: (() -> Void)? = nil
+    var onFeedback: ((String) -> Void)? = nil
     @State private var enhancementExpanded = false
     @State private var expandedPicker: String?
 
@@ -48,14 +50,18 @@ struct MobilePictureSettingsView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
                     ForEach(sections: sections) { section in
-                        VStack(alignment: .leading, spacing: 2) {
-                            section.header.appFont(.caption, weight: .semibold)
-                                .foregroundStyle(AppThemePalette.textSecondary)
+                        VStack(alignment: .leading, spacing: 4) {
+                            if !section.header.isEmpty {
+                                section.header.appFont(.caption, weight: .semibold)
+                                    .foregroundStyle(AppThemePalette.textSecondary)
+                                    .padding(.horizontal, 4)
+                            }
                             StreamingPictureRows { section.content }
+                                .streamingOverlaySurface()
                         }
                     }
                 }.padding(.bottom, 12)
-            }.scrollBounceBehavior(.basedOnSize)
+            }.scrollBounceBehavior(.basedOnSize).appFont(.body)
         } else {
             AppSettingsForm { sections }.appPageToolbar("画面调节", showsBack: showsBack)
         }
@@ -74,15 +80,39 @@ struct MobilePictureSettingsView: View {
         }
         if onAdjustColor != nil {
             Section {
-                DisclosureGroup(isExpanded: $enhancementExpanded) {
-                    StreamingPictureRows { enhancementRows }
-                } label: {
-                    Text("画质增强").frame(minHeight: 44)
+                VStack(spacing: 0) {
+                    Button {
+                        enhancementExpanded.toggle()
+                        MobileInteractionFeedback.play(settings.mobile)
+                    } label: {
+                        HStack(spacing: 8) {
+                            Text("画质增强")
+                                .foregroundStyle(AppThemePalette.textPrimary)
+                            Spacer()
+                            Image(systemName: enhancementExpanded ? "chevron.up" : "chevron.down")
+                                .font(.caption)
+                                .foregroundStyle(AppThemePalette.textSecondary)
+                        }
+                        .padding(.horizontal, AppLayoutPolicy.rowInset)
+                        .frame(minHeight: 44)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(StreamingOverlayPressButtonStyle(scale: 0.98))
+                    .accessibilityValue(enhancementExpanded ? Text("已展开") : Text("已收起"))
+                    .accessibilityIdentifier("stream-picture-enhancement")
+                    if enhancementExpanded {
+                        Divider().opacity(0.45).padding(.horizontal, AppLayoutPolicy.rowInset)
+                        StreamingPictureRows { enhancementRows }.tint(AppThemePalette.brandAccent)
+                    }
                 }
-            }.disabled(picture.compatibilityMode)
+                .containerValue(\.appSettingsRowOwnsPadding, true)
+            }
+            .disabled(picture.compatibilityMode)
+            .opacity(picture.compatibilityMode ? 0.45 : 1)
         } else {
             Section { enhancementRows } header: { Text("画质增强") }
                 .disabled(picture.compatibilityMode)
+                .opacity(picture.compatibilityMode ? 0.45 : 1)
         }
         Section {
             picturePicker(
@@ -98,13 +128,24 @@ struct MobilePictureSettingsView: View {
                 options: MobileColorPreset.allCases.map(\.rawValue) + (picture.colorPreset == nil ? ["custom"] : []),
                 title: { MobileColorPreset(rawValue: $0)?.title ?? "自定义" })
             if let onAdjustColor {
-                Button(action: onAdjustColor) {
-                    HStack {
+                Button {
+                    MobileInteractionFeedback.play(settings.mobile)
+                    onAdjustColor()
+                } label: {
+                    HStack(spacing: 8) {
                         Text("色彩调节")
                         Spacer()
-                        Image(systemName: "chevron.right").foregroundStyle(AppThemePalette.textSecondary)
-                    }.frame(minHeight: 44).contentShape(Rectangle())
-                }.buttonStyle(.plain).accessibilityIdentifier("stream-picture-color")
+                        Image(systemName: "chevron.right")
+                            .font(.caption)
+                            .foregroundStyle(AppThemePalette.textSecondary)
+                    }
+                    .padding(.horizontal, AppLayoutPolicy.rowInset)
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(StreamingOverlayPressButtonStyle(scale: 0.98))
+                .containerValue(\.appSettingsRowOwnsPadding, true)
+                .accessibilityIdentifier("stream-picture-color")
             } else {
                 colorSlider("饱和度", value: $picture.saturation)
                 colorSlider("对比度", value: $picture.contrast)
@@ -114,8 +155,12 @@ struct MobilePictureSettingsView: View {
             Text("色彩")
         }
         .disabled(picture.compatibilityMode)
+        .opacity(picture.compatibilityMode ? 0.45 : 1)
         Section {
-            AppSettingsActionButton("恢复标准画面") { picture = MobilePicturePreferences() }
+            AppSettingsActionButton("恢复标准画面") {
+                picture = MobilePicturePreferences()
+                onFeedback?("已恢复标准画面")
+            }
             if let onRestoreDefault {
                 AppSettingsActionButton("恢复应用默认画面", action: onRestoreDefault)
             }
@@ -168,36 +213,64 @@ struct MobilePictureSettingsView: View {
             VStack(spacing: 0) {
                 Button {
                     expandedPicker = expandedPicker == name ? nil : name
+                    MobileInteractionFeedback.play(settings.mobile)
                 } label: {
-                    HStack {
+                    HStack(spacing: 8) {
                         Text(LocalizedStringKey(name))
                         Spacer()
-                        Text(LocalizedStringKey(current)).foregroundStyle(AppThemePalette.textSecondary)
+                        Text(LocalizedStringKey(current)).appFont(.bodySmall)
+                            .foregroundStyle(AppThemePalette.textSecondary)
                         Image(systemName: expandedPicker == name ? "chevron.up" : "chevron.down")
                             .font(.caption).foregroundStyle(AppThemePalette.textSecondary)
-                    }.frame(minHeight: 44).contentShape(Rectangle())
+                    }
+                    .padding(.horizontal, AppLayoutPolicy.rowInset)
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
                 }
+                .buttonStyle(StreamingOverlayPressButtonStyle(scale: 0.98))
+                .accessibilityHint(expandedPicker == name ? Text("收起选项") : Text("展开选项"))
                 .accessibilityLabel(Text(LocalizedStringKey(name)))
                 .accessibilityValue(Text(LocalizedStringKey(current)))
                 .accessibilityIdentifier("settings-picker-\(name)")
                 if expandedPicker == name {
-                    ForEach(options, id: \.self) { option in
-                        Button {
-                            selection.wrappedValue = option
-                            expandedPicker = nil
-                        } label: {
-                            HStack {
-                                Text(LocalizedStringKey(title(option)))
-                                Spacer()
-                                if selection.wrappedValue == option {
-                                    Image(systemName: "checkmark").foregroundStyle(AppThemePalette.brandAccent)
+                    VStack(spacing: 2) {
+                        ForEach(options, id: \.self) { option in
+                            let isSelected = selection.wrappedValue == option
+                            Button {
+                                selection.wrappedValue = option
+                                expandedPicker = nil
+                                MobileInteractionFeedback.play(settings.mobile)
+                            } label: {
+                                HStack(spacing: 8) {
+                                    Text(LocalizedStringKey(title(option)))
+                                        .foregroundStyle(
+                                            isSelected ? AppThemePalette.textPrimary : AppThemePalette.textSecondary)
+                                    Spacer()
+                                    if isSelected {
+                                        Image(systemName: "checkmark")
+                                            .font(.caption.weight(.semibold))
+                                            .foregroundStyle(AppThemePalette.brandAccent)
+                                    }
                                 }
-                            }.padding(.leading, 14).frame(minHeight: 44).contentShape(Rectangle())
+                                .padding(.horizontal, AppLayoutPolicy.rowInset)
+                                .frame(minHeight: 44)
+                                .appFont(.bodySmall, weight: isSelected ? .medium : .regular)
+                                .background {
+                                    RoundedRectangle(cornerRadius: AppLayoutPolicy.rowRadius, style: .continuous)
+                                        .fill(isSelected ? AppThemePalette.filterSelection : .clear)
+                                }
+                                .contentShape(Rectangle())
+                            }
+                            .buttonStyle(StreamingOverlayPressButtonStyle(scale: 0.98))
+                            .accessibilityIdentifier("stream-picture-choice-\(name)-\(title(option))")
+                            .accessibilityAddTraits(isSelected ? .isSelected : [])
                         }
-                        .accessibilityAddTraits(selection.wrappedValue == option ? .isSelected : [])
                     }
+                    .padding(.horizontal, 6)
+                    .padding(.bottom, 6)
                 }
-            }.buttonStyle(.plain)
+            }
+            .containerValue(\.appSettingsRowOwnsPadding, true)
         } else {
             AppSettingsPicker(name, selection: selection, selectedTitle: current) {
                 ForEach(options, id: \.self) { option in Text(LocalizedStringKey(title(option))).tag(option) }
@@ -231,14 +304,22 @@ private struct StreamingPictureRows<Content: View>: View {
     @ViewBuilder let content: () -> Content
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            ForEach(subviews: content()) { row in
-                row.frame(maxWidth: .infinity, alignment: .leading)
-                if let hint = row.containerValues.appSettingsHintText {
-                    Text(LocalizedStringKey(hint)).appFont(.caption)
-                        .foregroundStyle(AppThemePalette.textSecondary)
-                        .padding(.bottom, 8)
+            Group(subviews: content()) { subviews in
+                ForEach(Array(subviews.enumerated()), id: \.offset) { index, row in
+                    let ownsPadding = row.containerValues.appSettingsRowOwnsPadding
+                    row
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.horizontal, ownsPadding ? 0 : AppLayoutPolicy.rowInset)
+                    if let hint = row.containerValues.appSettingsHintText {
+                        Text(LocalizedStringKey(hint)).appFont(.caption)
+                            .foregroundStyle(AppThemePalette.textSecondary)
+                            .padding(.horizontal, AppLayoutPolicy.rowInset)
+                            .padding(.bottom, 10)
+                    }
+                    if index < subviews.count - 1 {
+                        Divider().opacity(0.45).padding(.horizontal, AppLayoutPolicy.rowInset)
+                    }
                 }
-                Divider()
             }
         }
     }

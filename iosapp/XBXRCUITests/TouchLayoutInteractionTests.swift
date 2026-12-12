@@ -419,9 +419,12 @@ final class TouchLayoutInteractionTests: XCTestCase {
       XCTAssertTrue(row.waitForExistence(timeout: 5), title)
     }
     app.scrollViews["stream-diagnostic-rows"].swipeUp()
-    app.buttons["stream-diagnostic-copy"].tap()
-    XCTAssertTrue(app.staticTexts["已复制"].waitForExistence(timeout: 3))
+    let copy = app.buttons["stream-diagnostic-copy"]
+    copy.tap()
+    XCTAssertTrue(app.staticTexts["stream-diagnostic-copy-status"].waitForExistence(timeout: 3))
+    XCTAssertEqual(copy.value as? String, "已复制")
     save(app, "streaming-diagnostics-page")
+    XCTAssertEqual(app.buttons["stream-diagnostics-close"].label, "返回串流菜单")
     app.buttons["stream-diagnostics-close"].tap()
     XCTAssertTrue(metrics.waitForExistence(timeout: 5))
     metrics.tap()
@@ -447,28 +450,82 @@ final class TouchLayoutInteractionTests: XCTestCase {
     entry.tap()
     app.buttons["stream-picture-settings"].tap()
     XCTAssertTrue(app.buttons["stream-picture-close"].waitForExistence(timeout: 5))
+    XCTAssertEqual(app.buttons["stream-picture-close"].label, "返回串流菜单")
+    let enhancement = app.buttons["stream-picture-enhancement"]
+    XCTAssertEqual(enhancement.value as? String, "已收起")
+    enhancement.tap()
+    XCTAssertEqual(enhancement.value as? String, "已展开")
+    enhancement.tap()
     save(app, "streaming-picture-page")
     let ratio = app.buttons["settings-picker-画面比例"]
     let target = ratio.value as? String == "填充" ? "适应" : "填充"
     ratio.tap()
-    app.buttons[target].tap()
+    let selected = app.buttons["stream-picture-choice-画面比例-\(ratio.value as? String ?? "")"]
+    XCTAssertTrue(selected.isSelected)
+    let choice = app.buttons["stream-picture-choice-画面比例-\(target)"]
+    XCTAssertGreaterThanOrEqual(choice.frame.height, 44)
+    choice.tap()
     XCTAssertEqual(ratio.value as? String, target)
     let compatibility = app.switches["settings-toggle-兼容显示"]
     let color = app.buttons["stream-picture-color"]
     compatibility.tap()
     XCTAssertFalse(color.isEnabled)
+    XCTAssertFalse(enhancement.isEnabled)
     compatibility.tap()
     XCTAssertTrue(color.isEnabled)
     if !color.isHittable { app.scrollViews.firstMatch.swipeUp() }
     color.tap()
     let slider = app.sliders["stream-color-slider"]
     XCTAssertTrue(slider.waitForExistence(timeout: 5))
-    let initial = slider.value as? String
-    slider.adjust(toNormalizedSliderPosition: 0.75)
-    XCTAssertNotEqual(slider.value as? String, initial)
-    save(app, "streaming-color-adjustment")
+    let reset = app.buttons["stream-color-reset"]
+    let channels = ["brightness", "contrast", "saturation"]
+    saveAccessibility(app, "streaming-color-channels-accessibility")
+    for (index, identifier) in channels.enumerated() {
+      XCTAssertEqual(app.buttons.matching(identifier: "stream-color-channel-\(identifier)").count, 1)
+      let channel = app.buttons["stream-color-channel-\(identifier)"]
+      XCTAssertTrue(
+        channel.isHittable,
+        "\(identifier): \(channel.frame); done=\(app.buttons["stream-color-done"].isHittable), slider=\(slider.isHittable)")
+      XCTAssertGreaterThanOrEqual(channel.frame.width, 44)
+      XCTAssertGreaterThanOrEqual(channel.frame.height, 44)
+      if index > 0 {
+        XCTAssertFalse(
+          channel.frame.intersects(app.buttons["stream-color-channel-\(channels[index - 1])"].frame))
+      }
+      channel.tap()
+      XCTAssertTrue(channel.isSelected)
+      for other in channels where other != identifier {
+        XCTAssertFalse(app.buttons["stream-color-channel-\(other)"].isSelected)
+      }
+      XCTAssertEqual(reset.label, "重置\(channel.label)")
+      if reset.isEnabled { reset.tap() }
+      XCTAssertFalse(reset.isEnabled)
+      XCTAssertEqual(slider.value as? String, "100%")
+      slider.adjust(toNormalizedSliderPosition: 0.75)
+      XCTAssertTrue(reset.isEnabled)
+      XCTAssertTrue(reset.isHittable)
+      XCTAssertNotEqual(slider.value as? String, "100%")
+      save(app, "streaming-color-\(identifier)-adjusted")
+      reset.tap()
+      XCTAssertFalse(reset.isEnabled)
+      XCTAssertEqual(slider.value as? String, "100%")
+    }
+    XCTAssertTrue(app.buttons["stream-color-done"].isHittable)
     app.buttons["stream-color-done"].tap()
     XCTAssertTrue(app.buttons["stream-picture-close"].waitForExistence(timeout: 5))
+    for (action, feedback) in [
+      ("保存为下次串流默认画面", "已保存为下次串流默认画面"),
+      ("恢复应用默认画面", "已恢复应用默认画面"),
+      ("恢复标准画面", "已恢复标准画面"),
+    ] {
+      let button = app.buttons["settings-action-\(action)"]
+      if !button.isHittable { app.scrollViews.firstMatch.swipeUp() }
+      button.tap()
+      let toast = app.staticTexts["stream-feedback-toast"]
+      XCTAssertTrue(toast.waitForExistence(timeout: 3))
+      XCTAssertEqual(toast.label, feedback)
+    }
+    save(app, "streaming-picture-reset-feedback")
     app.buttons["stream-picture-close"].tap()
     XCTAssertTrue(app.buttons["stream-controls-close"].waitForExistence(timeout: 5))
     app.buttons["stream-controls-close"].tap()
@@ -675,6 +732,17 @@ final class TouchLayoutInteractionTests: XCTestCase {
     XCTAssertTrue(search.waitForExistence(timeout: 5))
     search.tap()
     search.typeText("标准操作\n")
+    let clear = app.buttons["stream-touch-layout-clear-search"]
+    XCTAssertTrue(clear.waitForExistence(timeout: 3))
+    saveAccessibility(app, "streaming-layout-search-accessibility")
+    XCTAssertTrue(clear.isHittable)
+    XCTAssertGreaterThanOrEqual(clear.frame.width, 44)
+    XCTAssertGreaterThanOrEqual(clear.frame.height, 44)
+    XCTAssertEqual(clear.label, "清除搜索")
+    clear.tap()
+    XCTAssertFalse(clear.exists)
+    search.tap()
+    search.typeText("标准操作\n")
     let saved = app.buttons.matching(
       NSPredicate(format: "identifier BEGINSWITH %@", "stream-touch-layout-choice-official:")
     ).firstMatch
@@ -717,11 +785,67 @@ final class TouchLayoutInteractionTests: XCTestCase {
     ] {
       app.buttons[open].tap()
       XCTAssertTrue(app.buttons[close].waitForExistence(timeout: 5), open)
+      XCTAssertEqual(app.buttons[close].label, "返回串流菜单", open)
       app.buttons[close].tap()
       XCTAssertTrue(centerClose.waitForExistence(timeout: 5), close)
     }
     centerClose.tap()
     XCTAssertTrue(entry.waitForExistence(timeout: 5))
+  }
+
+  func testStreamingEnglishFeedbackAndLayoutSearchClear() {
+    continueAfterFailure = false
+    defer { XCUIDevice.shared.orientation = .portrait }
+    let app = XCUIApplication()
+    app.launchArguments = [
+      "--settings-ui-test", "--streaming-panels-ui-test", "--official-touch-layouts-ui-test",
+      "--streaming-player-orientation-ui-test", "--no-controller-streaming-ui-test",
+      "--seed-saved-touch-layouts", "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
+    ]
+    app.launchEnvironment["XBXRC_UI_TEST_LANGUAGE"] = "en"
+    app.launch()
+    let entry = app.buttons["stream-controls-open"]
+    XCTAssertTrue(entry.waitForExistence(timeout: 10))
+    waitForOrientation(app, landscape: true)
+    entry.tap()
+    app.buttons["stream-aspect-toggle"].tap()
+    let toast = app.staticTexts["stream-feedback-toast"]
+    XCTAssertTrue(toast.waitForExistence(timeout: 3))
+    let ratioFeedback = toast.label
+    XCTAssertTrue(ratioFeedback.hasPrefix("Aspect ratio: "), ratioFeedback)
+    app.buttons["stream-picture-settings"].tap()
+    let close = app.buttons["stream-picture-close"]
+    XCTAssertTrue(close.waitForExistence(timeout: 5))
+    XCTAssertEqual(close.label, "Return to streaming menu")
+    let restore = app.buttons["settings-action-恢复标准画面"]
+    if !restore.isHittable { app.scrollViews.firstMatch.swipeUp() }
+    restore.tap()
+    XCTAssertTrue(toast.waitForExistence(timeout: 3))
+    XCTAssertEqual(toast.label, "Standard picture restored")
+    save(app, "streaming-english-picture-feedback")
+    close.tap()
+    app.buttons["stream-touch-layout-open"].tap()
+    let search = app.textFields["stream-touch-layout-search"]
+    XCTAssertTrue(search.waitForExistence(timeout: 5))
+    search.tap()
+    search.typeText("no-matching-layout-xyz\n")
+    let clear = app.buttons["stream-touch-layout-clear-search"]
+    XCTAssertTrue(clear.waitForExistence(timeout: 3))
+    saveAccessibility(app, "streaming-english-layout-search-accessibility")
+    XCTAssertTrue(clear.isHittable)
+    XCTAssertEqual(clear.label, "Clear search")
+    XCTAssertGreaterThanOrEqual(clear.frame.width, 44)
+    XCTAssertGreaterThanOrEqual(clear.frame.height, 44)
+    clear.tap()
+    XCTAssertFalse(clear.exists)
+    let choices = app.buttons.matching(
+      NSPredicate(format: "identifier BEGINSWITH %@", "stream-touch-layout-choice-"))
+    XCTAssertGreaterThan(choices.count, 0)
+    save(app, "streaming-english-layout-search-cleared")
+    let layoutClose = app.buttons["stream-touch-layout-close"]
+    XCTAssertEqual(layoutClose.label, "Return to streaming menu")
+    layoutClose.tap()
+    XCTAssertTrue(app.buttons["stream-controls-close"].waitForExistence(timeout: 3))
   }
 
   func testCloudLargeTextKeepsSessionActionsFixed() {
@@ -848,6 +972,13 @@ final class TouchLayoutInteractionTests: XCTestCase {
 
   private func save(_ app: XCUIApplication, _ name: String) {
     let attachment = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+    attachment.name = name
+    attachment.lifetime = .keepAlways
+    add(attachment)
+  }
+
+  private func saveAccessibility(_ app: XCUIApplication, _ name: String) {
+    let attachment = XCTAttachment(string: app.debugDescription)
     attachment.name = name
     attachment.lifetime = .keepAlways
     add(attachment)

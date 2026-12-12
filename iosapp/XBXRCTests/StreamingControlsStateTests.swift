@@ -356,6 +356,45 @@ final class StreamingControlsStateTests: XCTestCase {
     }
 
     @MainActor
+    func testStreamingPictureSettingsRenderNarrowLightAndAccessibilityLayouts() async throws {
+        let suite = "XBXRC.StreamingPictureDesign.Tests"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let settings = AppSettingsStore(defaults: defaults)
+        for (name, size, locale, scheme, type, compatibility) in [
+            (
+                "narrow-dark", CGSize(width: 320, height: 700), "zh-Hans", ColorScheme.dark,
+                DynamicTypeSize.large, false
+            ),
+            (
+                "narrow-light-disabled", CGSize(width: 320, height: 700), "en", ColorScheme.light,
+                DynamicTypeSize.large, true
+            ),
+            (
+                "ipad-accessibility", CGSize(width: 1194, height: 834), "en", ColorScheme.dark,
+                DynamicTypeSize.accessibility3, false
+            ),
+        ] {
+            var picture = MobilePicturePreferences()
+            picture.compatibilityMode = compatibility
+            try await renderPanel(
+                StreamingOverlayPage(
+                    title: "画面设置", identifier: "stream-picture-panel",
+                    closeIdentifier: "stream-picture-close", onClose: {}
+                ) {
+                    MobilePictureSettingsView(
+                        picture: .constant(picture), videoContentMode: .constant(.fit),
+                        onAdjustColor: {})
+                }
+                .environmentObject(settings)
+                .environment(\.locale, Locale(identifier: locale))
+                .environment(\.colorScheme, scheme)
+                .environment(\.dynamicTypeSize, type),
+                size: size, name: "\(name)-streaming-picture-settings")
+        }
+    }
+
+    @MainActor
     private func renderPanel<Content: View>(_ content: Content, size: CGSize, name: String)
         async throws
     {

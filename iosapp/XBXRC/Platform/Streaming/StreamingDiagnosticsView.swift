@@ -62,11 +62,12 @@ struct StreamingRuntimeMetricsBar: View {
                 }
             }.fixedSize()
         }
-        .font(.system(size: 12, weight: .medium))
+        .appFont(.caption, weight: .medium)
         .monospacedDigit()
-        .foregroundStyle(.white.opacity(0.9))
+        .foregroundStyle(AppThemePalette.textPrimary.opacity(0.9))
         .padding(.horizontal, 10).padding(.vertical, 6)
-        .background(.black.opacity(0.62), in: RoundedRectangle(cornerRadius: 6))
+        .background(AppThemePalette.canvas.opacity(0.82), in: RoundedRectangle(cornerRadius: AppLayoutPolicy.rowRadius))
+        .environment(\.colorScheme, .dark)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("compact-performance-overlay")
         .allowsHitTesting(false)
@@ -95,7 +96,7 @@ struct StreamingRuntimeMetricsBar: View {
     }
     @ViewBuilder private var bitrate: some View {
         if let notice = model.notice {
-            Text(LocalizedStringKey(notice)).foregroundStyle(.orange)
+            Text(LocalizedStringKey(notice)).foregroundStyle(AppThemePalette.warning)
         } else {
             Text(verbatim: model.videoBitrate).accessibilityIdentifier(
                 "stream-metric-video-bitrate")
@@ -135,7 +136,7 @@ struct StreamingDiagnosticsView: View {
                     diagnostics: store.diagnostics, state: store.state, picture: store.picture)
                 StreamingDiagnosticsPanel(
                     model: model, group: $group, copied: $copied,
-                    compact: geometry.size.height < 420)
+                    compact: geometry.size.height < 420, overlayStyle: true)
             }
         }
         .onAppear {
@@ -149,10 +150,14 @@ struct StreamingDiagnosticsView: View {
 }
 
 struct StreamingDiagnosticsPanel: View {
+    @EnvironmentObject private var settings: AppSettingsStore
     let model: StreamingDiagnosticsModel
     @Binding var group: StreamingDiagnosticGroup
     @Binding var copied: Bool
     var compact = false
+    var overlayStyle = false
+
+    private var usesOverlayStyle: Bool { compact || overlayStyle }
 
     var body: some View {
         VStack(spacing: compact ? 6 : 12) {
@@ -165,29 +170,35 @@ struct StreamingDiagnosticsPanel: View {
             .accessibilityIdentifier("stream-diagnostic-groups")
             ScrollView {
                 LazyVStack(spacing: 0) {
-                    ForEach(model.rows(group)) { row in
+                    let rows = model.rows(group)
+                    ForEach(Array(rows.enumerated()), id: \.element.id) { index, row in
                         HStack(alignment: .firstTextBaseline, spacing: 16) {
                             Text(LocalizedStringKey(row.title))
                                 .foregroundStyle(AppThemePalette.textSecondary)
                             Spacer(minLength: 0)
                             Text(LocalizedStringKey(row.value))
+                                .monospaced(usesOverlayStyle)
                                 .monospacedDigit().multilineTextAlignment(.trailing)
                                 .textSelection(.enabled)
                         }
                         .appFont(.bodySmall)
-                        .padding(.vertical, compact ? 6 : 12).padding(.horizontal, 4)
+                        .padding(.vertical, compact ? 6 : 12)
+                        .padding(.horizontal, AppLayoutPolicy.rowInset)
                         .accessibilityElement(children: .combine)
                         .accessibilityIdentifier("stream-diagnostic-\(row.id)")
-                        Divider().opacity(0.35)
+                        if index < rows.count - 1 {
+                            Divider().opacity(0.35).padding(.horizontal, AppLayoutPolicy.rowInset)
+                        }
                     }
                     if compact {
                         Text(LocalizedStringKey(group.hint))
                             .appFont(.caption).foregroundStyle(AppThemePalette.textSecondary)
-                            .frame(maxWidth: .infinity, alignment: .leading).padding(.vertical, 8)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(.horizontal, AppLayoutPolicy.rowInset).padding(.vertical, 8)
                     }
                 }
-                .padding(.horizontal, 2)
             }
+            .streamingOverlaySurface(isEnabled: usesOverlayStyle)
             .id(group)
             .accessibilityIdentifier("stream-diagnostic-rows")
             if !compact {
@@ -199,12 +210,20 @@ struct StreamingDiagnosticsPanel: View {
                 Button {
                     UIPasteboard.general.string = model.clipboardSummary
                     copied = true
+                    MobileInteractionFeedback.play(settings.mobile)
                 } label: {
                     Label("复制诊断摘要", systemImage: "doc.on.doc")
                         .frame(minHeight: 44).contentShape(Rectangle())
+                        .foregroundStyle(usesOverlayStyle ? AppThemePalette.textPrimary : AppThemePalette.brandAccent)
                 }
+                .buttonStyle(StreamingOverlayPressButtonStyle(scale: 0.98))
+                .accessibilityValue(copied ? Text("已复制") : Text(""))
                 .accessibilityIdentifier("stream-diagnostic-copy")
-                if copied { Text("已复制").appFont(.caption) }
+                if copied {
+                    Text("已复制").appFont(.caption)
+                        .foregroundStyle(usesOverlayStyle ? AppThemePalette.brandAccent : AppThemePalette.textPrimary)
+                        .accessibilityIdentifier("stream-diagnostic-copy-status")
+                }
                 Spacer()
             }
             .frame(minHeight: 44)
@@ -212,19 +231,34 @@ struct StreamingDiagnosticsPanel: View {
     }
 
     private var groupButtons: some View {
-        HStack(spacing: 10) {
+        HStack(spacing: 2) {
             ForEach(StreamingDiagnosticGroup.allCases) { item in
-                Button { group = item } label: {
+                Button {
+                    group = item
+                    MobileInteractionFeedback.play(settings.mobile)
+                } label: {
                     Text(LocalizedStringKey(item.title))
                         .appFont(.bodySmall, weight: item == group ? .semibold : .regular)
-                        .foregroundStyle(item == group ? AppThemePalette.brandAccent : AppThemePalette.textSecondary)
+                        .foregroundStyle(item == group ? AppThemePalette.textPrimary : AppThemePalette.textSecondary)
                         .fixedSize(horizontal: true, vertical: false)
+                        .padding(.horizontal, 10)
                         .frame(minWidth: 44, minHeight: 44)
+                        .background {
+                            if item == group {
+                                RoundedRectangle(cornerRadius: AppLayoutPolicy.rowRadius)
+                                    .fill(AppThemePalette.filterSelection)
+                            }
+                        }
                         .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(StreamingOverlayPressButtonStyle(scale: 0.98))
                 .accessibilityAddTraits(item == group ? .isSelected : [])
+                .accessibilityIdentifier("stream-diagnostic-group-\(item.rawValue)")
             }
+        }
+        .padding(3)
+        .background {
+            RoundedRectangle(cornerRadius: AppLayoutPolicy.rowRadius).fill(AppThemePalette.filterTrack)
         }
     }
 }

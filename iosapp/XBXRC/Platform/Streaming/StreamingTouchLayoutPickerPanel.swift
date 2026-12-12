@@ -51,18 +51,33 @@ struct StreamingTouchLayoutPickerPanel: View {
                 LazyVStack(alignment: .leading, spacing: 0) {
                     Text("当前：\(currentName)").appFont(.caption)
                         .foregroundStyle(AppThemePalette.textSecondary)
+                        .padding(.horizontal, AppLayoutPolicy.rowInset).padding(.vertical, 8)
                         .accessibilityIdentifier("stream-touch-current-layout")
                     HStack {
                         Image(systemName: "magnifyingglass").accessibilityHidden(true)
+                            .foregroundStyle(AppThemePalette.textSecondary)
                         TextField("搜索游戏或布局", text: $search).submitLabel(.search)
                             .focused($searching).onSubmit { searching = false }
                             .accessibilityIdentifier("stream-touch-layout-search")
                         if !search.isEmpty {
-                            Button { search = "" } label: {
+                            Button {
+                                search = ""
+                                MobileInteractionFeedback.play(settings.mobile)
+                            } label: {
                                 Image(systemName: "xmark.circle.fill").frame(width: 44, height: 44)
-                            }.buttonStyle(.plain).accessibilityLabel("清除搜索")
+                                    .foregroundStyle(AppThemePalette.textSecondary)
+                                    .contentShape(Rectangle())
+                            }
+                            .buttonStyle(StreamingOverlayPressButtonStyle())
+                            .accessibilityLabel("清除搜索")
+                            .accessibilityIdentifier("stream-touch-layout-clear-search")
                         }
                     }.frame(minHeight: 44)
+                    .padding(.leading, AppLayoutPolicy.rowInset)
+                    .padding(.trailing, search.isEmpty ? AppLayoutPolicy.rowInset : 0)
+                    .background(AppThemePalette.filterTrack,
+                                in: RoundedRectangle(cornerRadius: AppLayoutPolicy.rowRadius))
+                    .padding(.horizontal, AppLayoutPolicy.rowInset).padding(.bottom, 8)
                     Divider()
                     ForEach(matchingPresets) { base in
                         row(
@@ -179,6 +194,8 @@ struct StreamingTouchLayoutPickerPanel: View {
                     }
                 }
             }
+            .appFont(.body)
+            .streamingOverlaySurface()
             .scrollDismissesKeyboard(.interactively)
             .accessibilityIdentifier("stream-touch-layout-scroll")
         }
@@ -302,13 +319,14 @@ struct StreamingTouchLayoutPickerPanel: View {
     ) -> some View {
         let selected = controller.effectiveSelection(preferences: settings.mobile) == selection
         return Button {
+            MobileInteractionFeedback.play(settings.mobile)
             choose(selection)
         } label: {
             HStack(spacing: 12) {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(verbatim: name).font(.subheadline.weight(.medium))
+                    Text(verbatim: name).appFont(.body, weight: .medium)
                     if let detail {
-                        Text(verbatim: detail).font(.caption).foregroundStyle(AppThemePalette.textSecondary)
+                        Text(verbatim: detail).appFont(.caption).foregroundStyle(AppThemePalette.textSecondary)
                     }
                 }
                 Spacer(minLength: 8)
@@ -319,11 +337,16 @@ struct StreamingTouchLayoutPickerPanel: View {
                         AppThemePalette.brandAccent)
                 }
             }
-            .padding(.vertical, 5).frame(minHeight: 48)
-            .overlay(alignment: .bottom) { Divider() }
+            .foregroundStyle(AppThemePalette.textPrimary)
+            .padding(.horizontal, AppLayoutPolicy.rowInset)
+            .padding(.vertical, 8).frame(minHeight: 48)
+            .background {
+                RoundedRectangle(cornerRadius: AppLayoutPolicy.rowRadius)
+                    .fill(selected ? AppThemePalette.filterSelection : .clear)
+            }
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(StreamingOverlayPressButtonStyle(scale: 0.98))
         .accessibilityAddTraits(selected ? .isSelected : [])
         .accessibilityIdentifier("stream-touch-layout-choice-\(identifier)")
     }
