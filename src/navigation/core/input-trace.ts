@@ -23,7 +23,7 @@ const SCOPES: Record<string, string> = {
   'stream.failed-sheet': 'failed',
   'stream.warning-sheet': 'warning',
 }
-const ACTIONS = new Set(['display', 'audio', 'sendText', 'pressNexus', 'longPressNexus', 'microphone', 'fullscreen', 'powerOffExit', 'exit', 'retryOperation', 'toggleExperience', 'toggleBrowserDiagnostics', 'toggleSuperResolution', 'exportSuperResolutionComparison', 'text', 'export', 'traceExport', 'exportRuntimeTrace', 'powerOff', 'superResolution', 'retry', 'login'])
+const ACTIONS = new Set(['display', 'audio', 'sendText', 'pressNexus', 'longPressNexus', 'microphone', 'fullscreen', 'powerOffExit', 'exit', 'retryOperation', 'toggleExperience', 'toggleNativeDiagnostics', 'toggleSuperResolution', 'exportSuperResolutionComparison', 'text', 'export', 'traceExport', 'exportRuntimeTrace', 'powerOff', 'superResolution', 'retry', 'login'])
 const ACTION_ALIASES: Record<string, string> = { 'stream.failure.retry': 'retry', 'stream.failure.login': 'login', 'stream.failure.powerOff': 'powerOff', 'stream.failure.exit': 'exit', 'stream.failure.exportTrace': 'exportRuntimeTrace' }
 const DIRECTIONS = new Set(['up', 'down', 'left', 'right'])
 const EXPECTED_BLOCKS = new Set(['noCandidate', 'disabled', 'busy', 'outsideTopScope', 'cancelled'])

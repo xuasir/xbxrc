@@ -8,7 +8,7 @@ import type {
 
 export const STREAM_ENHANCEMENT_CONTRACTS: StreamEnhancementContract[] = [
   { id: 'experience' },
-  { id: 'browserDiagnostics' },
+  { id: 'nativeDiagnostics' },
   { id: 'microphone' },
 ]
 
@@ -16,13 +16,13 @@ interface ResolveStreamEnhancementsInput {
   lifecyclePhase: 'idle' | 'loading' | 'starting' | 'playing' | 'recovering' | 'stopped' | 'failed'
   connected: boolean
   experienceRequested: boolean
-  browserDiagnosticsRequested: boolean
+  nativeDiagnosticsRequested: boolean
 }
 
 /**
  * 增强模块统一挂载协议：新模块只需注册 id，并在这里定义 mounted/suspended 规则。
  *
- * experience / browserDiagnostics 沿用原 diagnostics 规则：
+ * experience / nativeDiagnostics 沿用原 diagnostics 规则：
  * 已连接或处于 recovering 时允许 mounted，便于恢复过程中仍查看遥测。
  */
 export function resolveStreamEnhancementMounts(
@@ -39,10 +39,10 @@ export function resolveStreamEnhancementMounts(
       recovering,
       input.experienceRequested,
     ),
-    browserDiagnostics: resolveDiagnosticsStyleMountState(
+    nativeDiagnostics: resolveDiagnosticsStyleMountState(
       playingReady,
       recovering,
-      input.browserDiagnosticsRequested,
+      input.nativeDiagnosticsRequested,
     ),
     microphone: resolveMicrophoneMountState(playingReady, recovering),
   }

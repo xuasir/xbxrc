@@ -1,0 +1,72 @@
+{
+  "date": "2026-12-12",
+  "branch": "native",
+  "baseline": "e67c5553ef05625ddbbff89edd35abafcdb3dcda",
+  "worktrees": 1,
+  "removedWorktree": "/Users/guo.xu/.codex/worktrees/macos-hybrid-present/xbxrc",
+  "preservedNativeLogFiles": 32,
+  "identity": "com.xuasir.xbxrc.native-wip",
+  "edition": {
+    "edition": "native-wip",
+    "developmentBranch": "native",
+    "releaseBranch": "release/native-wip",
+    "rollingTag": "native-wip"
+  },
+  "checks": {
+    "lintFix": "PASS",
+    "typecheck": "PASS",
+    "frontendProductionBuild": "PASS",
+    "frontendInitialRound": {
+      "files": 82,
+      "passedTests": 550,
+      "failedTests": 12,
+      "note": "修改 mock 权威映射声明与 trace 来源数后按受影响范围复验"
+    },
+    "frontendFinalTargeted": {
+      "files": 5,
+      "tests": 71,
+      "result": "PASS"
+    },
+    "nativeDefaultBinCheck": "PASS",
+    "nativeLinkedSmoke": {
+      "tests": 1,
+      "result": "PASS"
+    },
+    "releasePipeline": {
+      "tests": 5,
+      "result": "PASS"
+    },
+    "lifecycle": {
+      "tests": 4,
+      "result": "PASS"
+    },
+    "sdkVerify": "PASS",
+    "workflowYaml": "PASS",
+    "sourceAndWorktreeBoundary": "PASS"
+  },
+  "temporaryPaths": [
+    "/private/tmp/xbxrc-native-only"
+  ],
+  "preservedPaths": [
+    "runtime-logs",
+    "target/native",
+    "target/webrtc-prebuilt"
+  ],
+  "manualValidation": "macOS/Windows 登录、真实串流、手柄与实际更新由用户手动验收",
+  "remotePublication": "本轮执行本地迁移与提交；真实发行按 release-desktop 入口触发",
+  "artifacts": [
+    "cache-rebuild.txt",
+    "cargo-check.txt",
+    "cleanup.json",
+    "frontend-build.txt",
+    "frontend-retest.txt",
+    "frontend-tests.txt",
+    "lifecycle.txt",
+    "lint.txt",
+    "release-tests.txt",
+    "rust-smoke.txt",
+    "sdk-check.txt",
+    "summary.json",
+    "typecheck.txt"
+  ]
+}

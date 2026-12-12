@@ -8,7 +8,7 @@ export function resolveBundleRoot(root) {
     ? [resolve(process.env.RELEASE_BUNDLE_ROOT)]
     : process.env.CARGO_TARGET_DIR
       ? [resolve(root, process.env.CARGO_TARGET_DIR, 'release/bundle')]
-      : [resolve(root, 'target', readReleaseIdentity(root).edition, 'release/bundle')]
+      : [resolve(root, readReleaseIdentity(root).targetDirectory, 'release/bundle')]
   const hit = candidates.find(path => existsSync(path))
   if (!hit) {
     throw new Error(
@@ -156,7 +156,7 @@ export function validateCollectedManifest(dir, label, identity, commit) {
     || manifest.label !== label || JSON.stringify(manifest.features) !== JSON.stringify(identity.features))
     throw new Error(`${label} 产物清单的 edition、应用身份、features 或源码提交不符`)
   validateReleaseVersion(identity, manifest.version)
-  const allowedArchitectures = label === 'macos' ? ['aarch64', 'x86_64'] : ['x86_64']
+  const allowedArchitectures = label === 'macos' ? ['aarch64'] : ['x86_64']
   if (!allowedArchitectures.includes(manifest.architecture))
     throw new Error(`${label} 产物架构不符: ${manifest.architecture}`)
   const kinds = label === 'macos' ? ['installer', 'updater', 'signature'] : ['updater', 'signature']

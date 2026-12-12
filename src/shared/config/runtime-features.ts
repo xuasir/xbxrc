@@ -1,4 +1,4 @@
-export type StreamingEngineMode = 'browser' | 'native'
+export type StreamingEngineMode = 'native'
 
 export interface RuntimeFeatureCapabilities {
   nativeMedia: boolean
@@ -12,21 +12,14 @@ export interface RuntimeFeatureCapabilities {
   fallbackReason?: string | null
 }
 
-export const BROWSER_ONLY_FEATURES: RuntimeFeatureCapabilities = {
-  nativeMedia: false,
-  nativeVideo: false,
-  nativeGamepad: false,
-  nativeRtc: false,
-  pureNativeAvailable: false,
+export const NATIVE_FEATURES: RuntimeFeatureCapabilities = {
+  nativeMedia: true,
+  nativeVideo: true,
+  nativeGamepad: true,
+  nativeRtc: true,
+  pureNativeAvailable: true,
   engineSwitchAllowed: false,
-  requestedEngine: 'browser',
-  effectiveEngine: 'browser',
+  requestedEngine: 'native',
+  effectiveEngine: 'native',
   fallbackReason: null,
-}
-
-export function resolveEffectiveEngine(features?: RuntimeFeatureCapabilities | null): StreamingEngineMode {
-  if (features?.effectiveEngine === 'native' && features.pureNativeAvailable !== false) {
-    return 'native'
-  }
-  return 'browser'
 }

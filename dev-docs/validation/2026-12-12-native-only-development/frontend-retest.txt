@@ -1,0 +1,9 @@
+$ vitest run src/shared/gamepad/input-controller.test.ts src/shared/diagnostics/runtime-trace-transport.test.ts src/streaming/runtime/render-state.test.ts src/streaming/stream-panel-view-models.test.ts src/streaming/diagnostics.test.ts
+
+ RUN  v4.1.4 /Users/guo.xu/Documents/code/games/xbxrc
+
+
+ Test Files  5 passed (5)
+      Tests  71 passed (71)
+   Start at  22:52:50
+   Duration  338ms (transform 495ms, setup 0ms, import 616ms, tests 61ms, environment 1ms)

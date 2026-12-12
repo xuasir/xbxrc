@@ -2,8 +2,8 @@ import type { StreamPerformanceSnapshot, StreamSessionDiagnosticsSnapshot } from
 import { describe, expect, it } from 'vitest'
 import {
   buildDiagnosticClipboardSnapshot,
-  buildStreamBrowserDiagnosticsViewModel,
   buildStreamExperienceMetricsViewModel,
+  buildStreamNativeDiagnosticsViewModel,
   DIAGNOSTIC_GROUPS,
   diagnosticGroupRows,
   EXPERIENCE_METRIC_KEYS,
@@ -172,9 +172,9 @@ describe('buildStreamExperienceMetricsViewModel', () => {
   })
 })
 
-describe('buildStreamBrowserDiagnosticsViewModel', () => {
+describe('buildStreamNativeDiagnosticsViewModel', () => {
   it('moves milestones and detailed network information into groups and replaces unavailable rows with capability hints', () => {
-    const vm = buildStreamBrowserDiagnosticsViewModel({ snapshot: { pl: '3 (0.23%)', inboundBitrateKbps: 13100, transportPath: 'UDP direct' }, diagnostics: baseDiagnostics({ connectedMilestoneElapsedText: '1.3s', mediaReadyMilestoneElapsedText: '2.1s', serverHost: 'private-host' }), i18n: createI18n() })
+    const vm = buildStreamNativeDiagnosticsViewModel({ snapshot: { pl: '3 (0.23%)', inboundBitrateKbps: 13100, transportPath: 'UDP direct' }, diagnostics: baseDiagnostics({ connectedMilestoneElapsedText: '1.3s', mediaReadyMilestoneElapsedText: '2.1s', serverHost: 'private-host' }), i18n: createI18n() })
     const rows = DIAGNOSTIC_GROUPS.flatMap(group => diagnosticGroupRows(vm, group))
     expect(rows.find(row => row.key === 'totalBitrate')?.value).toBe('13.1 Mbps')
     expect(rows.find(row => row.key === 'connectedElapsed')?.value).toBe('1.3s')
@@ -192,7 +192,7 @@ describe('buildStreamBrowserDiagnosticsViewModel', () => {
     const snapshot: StreamPerformanceSnapshot = {
       transportState: 'connected',
       presentationMilestone: 'mediaReady',
-      renderPipelineType: 'webgl2',
+      renderPipelineType: 'metal',
       renderProcessing: 'cas',
       renderShaderPath: 'cas',
       frontEndProfileBaseline: 'homeLan',
@@ -215,20 +215,20 @@ describe('buildStreamBrowserDiagnosticsViewModel', () => {
       decisionDigest: 'digest',
     }
     const diagnostics = baseDiagnostics()
-    const vm = buildStreamBrowserDiagnosticsViewModel({
+    const vm = buildStreamNativeDiagnosticsViewModel({
       snapshot,
       diagnostics,
       i18n: createI18n(),
     })
     expect(vm.transportState).toBe('connected')
-    expect(vm.renderPipelineType).toBe('WebGL2')
+    expect(vm.renderPipelineType).toBe('VideoToolbox / Metal')
     expect(vm.controlChannelOpenRatio).toBe('42%')
     expect(vm.keyframeSuccessRate).toBe('90%')
     expect(vm.frameCauses).toBe('0 / 12 / 1 / 2')
   })
 
   it('shows the five stages, actual source/output and unavailable scanout independently', () => {
-    const vm = buildStreamBrowserDiagnosticsViewModel({
+    const vm = buildStreamNativeDiagnosticsViewModel({
       snapshot: { inboundVideoFps: 60, decodeFps: 55, videoPresentFps: 50, callbackFps: 30, rendererSubmitFps: 25, renderSourceWidth: 2560, renderSourceHeight: 1440, renderActualOutputWidth: 2560, renderActualOutputHeight: 1440, networkRttBaselineMs: 1500, networkRttDeltaMs: 0, renderDrawDurationMsAvg: 2, renderUploadDurationMsAvg: 1.5, renderSubmitDurationMsAvg: 0.5, statsSampleId: '1:10', statsObservationState: 'fresh' },
       diagnostics: baseDiagnostics(),
       i18n: createI18n(),
@@ -243,20 +243,20 @@ describe('buildStreamBrowserDiagnosticsViewModel', () => {
 
   it('shows bounded renderer and GPU tails while keeping scanout evidence independent', () => {
     const timing = { count: 100, retained: 100, capacity: 256, meanMs: 2, p95Ms: 3, p99Ms: 4 }
-    const vm = buildStreamBrowserDiagnosticsViewModel({
-      snapshot: { rendererTiming: { duration: timing, upload: timing, submit: timing, interval: { ...timing, p95Ms: 17, p99Ms: 32 } }, rendererGpuTiming: { source: 'EXT_disjoint_timer_query_webgl2', state: 'pending', disjointCount: 0, queryCount: 1, duration: timing } },
+    const vm = buildStreamNativeDiagnosticsViewModel({
+      snapshot: { rendererTiming: { duration: timing, upload: timing, submit: timing, interval: { ...timing, p95Ms: 17, p99Ms: 32 } }, fgGpuMs: 2 },
       diagnostics: baseDiagnostics(),
       i18n: createI18n(),
     })
     expect(vm.submitIntervalTail).toBe('17.0ms / 32.0ms')
     expect(vm.uploadTail).toBe('3.0ms / 4.0ms')
     expect(vm.gpuCost).toBe('2.0ms')
-    expect(vm.gpuTail).toBe('3.0ms / 4.0ms')
+    expect(vm.gpuTail).toBe('streamPage.diagnostics.values.unavailable')
     expect(vm.scanout).toBe('streamPage.diagnostics.values.unavailable')
   })
 
   it('exposes native six-dimensional supervision and FG metrics in diagnostics detail rows', () => {
-    const vm = buildStreamBrowserDiagnosticsViewModel({
+    const vm = buildStreamNativeDiagnosticsViewModel({
       snapshot: {
         renderPipelineType: 'metal',
         videoHealth: 'healthy',

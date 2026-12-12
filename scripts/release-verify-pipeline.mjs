@@ -23,7 +23,7 @@ try {
     config.version = version
     config.identifier = policy.identifier
     config.productName = policy.productName
-    config.plugins.updater.endpoints = [edition === 'browser' ? 'https://github.com/xuasir/xbxrc/releases/latest/download/latest.json' : 'https://github.com/xuasir/xbxrc/releases/download/native-wip/latest.json']
+    config.plugins.updater.endpoints = ['https://github.com/xuasir/xbxrc/releases/download/native-wip/latest.json']
     writeFileSync(join(root, 'src-tauri/tauri.conf.json'), JSON.stringify(config))
     git(['init', '--quiet', root])
     git(['-C', root, 'add', '.'])

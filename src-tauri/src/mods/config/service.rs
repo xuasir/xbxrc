@@ -214,7 +214,7 @@ impl ConfigProvider for ConfigService {
                 .and_then(Value::as_str)
                 .unwrap_or_default()
                 .to_string(),
-            // 原生媒体内部输入参数；浏览器采样由 rAF 驱动。
+            // 原生手柄使用独立 250Hz 采样线程。
             polling_rate: 250,
             vibration: normalized
                 .get("vibration")
@@ -225,7 +225,7 @@ impl ConfigProvider for ConfigService {
                 .and_then(Value::as_str)
                 .unwrap_or("realistic")
                 .to_string(),
-            stream_runtime_mode: "webrtc-direct".to_string(),
+            stream_runtime_mode: "rust-owned".to_string(),
             power_on: normalized
                 .get("power_on")
                 .and_then(Value::as_bool)

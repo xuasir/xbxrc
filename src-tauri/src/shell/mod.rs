@@ -197,7 +197,7 @@ async fn build_services(
         service.spawn_config_watcher();
         service
     };
-    #[cfg(all(feature = "native-rtc", feature = "native-hybrid"))]
+    #[cfg(all(feature = "native-rtc", feature = "native-video"))]
     if let Some(video_sessions) = app_handle.try_state::<mods::native_video::Sessions>() {
         mods::native_rtc::attach_native_video_pipeline(&native_rtc_service, &video_sessions);
     }
@@ -210,13 +210,8 @@ async fn build_services(
         ));
     #[cfg(feature = "native-gamepad")]
     let gamepad_service: mods::gamepad::GamepadServiceRef = {
-        // 测试版（pure-native）在默认纯浏览器模式下延迟启动原生采集线程，避免抢占物理手柄句柄；
-        // 非 pure-native 的单模块开发构建仍保持启动即开启。
-        let initial_enabled = if mods::config::runtime_features::is_pure_native_compiled() {
-            config_provider.get_requested_engine_mode() == mods::config::EngineMode::Native
-        } else {
-            true
-        };
+        // 原生手柄随应用启动，UI 与串流共用同一采样底座。
+        let initial_enabled = true;
         let service = Arc::new(mods::gamepad::GamepadService::new_with_initial_enabled(
             Some(app_handle.clone()),
             config_provider.clone(),

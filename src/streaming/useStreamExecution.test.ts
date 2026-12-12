@@ -73,7 +73,7 @@ vi.mock('./runtime/runtime-host', () => ({
       closeRuntime: harness.closeRuntime,
       startRuntime: harness.startRuntime,
       setExperienceMetricsEnabled: vi.fn(),
-      setBrowserDiagnosticsEnabled: vi.fn(),
+      setNativeDiagnosticsEnabled: vi.fn(),
       setRustDiagnosticsEnabled: vi.fn(),
       syncRenderControls: () => harness.applyRenderControls(options?.getRenderControls?.()),
     }

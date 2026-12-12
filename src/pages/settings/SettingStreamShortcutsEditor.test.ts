@@ -71,7 +71,7 @@ beforeEach(async () => {
   calls.input.configure(parseGamepadPreferences(config))
   sequence = 0
   await calls.input.start({
-    kind: 'browser',
+    kind: 'native',
     start: async (listener) => {
       accept = listener
     },

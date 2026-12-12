@@ -1,6 +1,6 @@
 import type { NativeRtcHostEvent, NativeRtcSnapshotResult, NativeRtcVideoDiagnosticsSummary } from '@shared/rpc/nativeRtc'
-import type { NativePresent, NativeVideoRenderConfigPayload } from '../../player/domain/hybrid-video'
-import type { StreamStats } from '../../player/domain/media'
+import type { StreamStats } from '../media'
+import type { NativePresent, NativeVideoRenderConfigPayload } from '../native-video'
 import type { RuntimeLaunchSpec } from '../types'
 import type { ConnectionRecoveryOperation } from './connection-recovery'
 import type {
@@ -18,7 +18,10 @@ import { recordStreamTrace } from '../../services/runtime-trace'
 import { inputController } from '../../shared/gamepad/runtime'
 import { monotonicNowMs } from '../clock'
 import { normalizeDisplayOptions } from '../utils'
-import { resolveSuperResolutionUserIntent } from './browser-render-policy'
+
+function resolveSuperResolutionUserIntent(input: { superResolutionPreference?: string, displaySuperResolutionExperimental?: boolean }): boolean {
+  return input.displaySuperResolutionExperimental ?? input.superResolutionPreference === 'fsr1Experimental'
+}
 
 const PRESENT_FPS_WINDOW_MS = 2_000
 const RESIZE_DEBOUNCE_MS = 150

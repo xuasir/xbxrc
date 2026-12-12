@@ -6,7 +6,7 @@ pub mod data;
 pub mod gamepad;
 #[cfg(feature = "native-rtc")]
 pub mod native_rtc;
-#[cfg(feature = "native-hybrid")]
+#[cfg(feature = "native-video")]
 pub mod native_video;
 pub mod runtime_trace;
 pub mod streaming;

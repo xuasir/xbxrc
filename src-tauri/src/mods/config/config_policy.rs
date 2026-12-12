@@ -332,7 +332,6 @@ fn normalize_device_mappings(value: Option<&Value>, buttons: &[&str]) -> Vec<Val
 fn normalize_value(key: &str, value: &Value, fallback: &Value) -> Value {
     match key {
         "startup_page" => normalize_string_enum(key, value, "xhome", &["xhome", "xcloud", "last"]),
-        "streaming_engine" => normalize_string_enum(key, value, "browser", &["browser", "native"]),
         "locale"
         | "theme"
         | "preferred_game_language"
@@ -893,16 +892,5 @@ mod tests {
         let mut source = Map::new();
         source.insert("xhome_resolution".to_owned(), json!(2160));
         assert_eq!(normalize_config(source)["xhome_resolution"], 1440);
-    }
-
-    #[test]
-    fn streaming_engine_defaults_to_browser_and_normalizes_enum() {
-        assert_eq!(normalize_config(Map::new())["streaming_engine"], "browser");
-        let mut valid = Map::new();
-        valid.insert("streaming_engine".to_owned(), json!("native"));
-        assert_eq!(normalize_config(valid)["streaming_engine"], "native");
-        let mut invalid = Map::new();
-        invalid.insert("streaming_engine".to_owned(), json!("hybrid"));
-        assert_eq!(normalize_config(invalid)["streaming_engine"], "browser");
     }
 }

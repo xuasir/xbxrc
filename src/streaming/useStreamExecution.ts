@@ -8,7 +8,6 @@ import type { PlayTarget } from '../shared/rpc/play'
 import type { StreamExecutionViewAction, StreamExecutionViewState } from './execution/view-state'
 import type { SessionHealthSnapshot } from './session'
 import type {
-  IceCandidatePolicySpec,
   RuntimeLaunchSpec,
   StreamConfigSnapshot,
   StreamEnhancementMountSnapshot,
@@ -60,8 +59,8 @@ import {
 } from './session'
 import { captureStreamFailure } from './stream-errors'
 import {
-  buildStreamBrowserDiagnosticsViewModel,
   buildStreamExperienceMetricsViewModel,
+  buildStreamNativeDiagnosticsViewModel,
 } from './stream-panel-view-models'
 
 interface UseStreamExecutionOptions {
@@ -73,30 +72,9 @@ interface UseStreamExecutionOptions {
 
 const STREAM_UI_HOST_RESET_EVENT = 'stream-ui-host-reset'
 
-type BrowserTimeout = number
+type WindowTimeout = number
 type SessionProgressSource = 'start' | 'subscription'
 
-function resolveIceCandidatePolicySpec(input: {
-  streamConfig: StreamConfigSnapshot
-  targetType: RuntimeLaunchSpec['targetType']
-}): IceCandidatePolicySpec {
-  return {
-    enabled: input.streamConfig.ice_policy_enabled ?? true,
-    preferIpv6: input.streamConfig.ice_policy_prefer_ipv6 ?? false,
-    preferUdp: input.streamConfig.ice_policy_prefer_udp ?? true,
-    allowTcpFallback: input.streamConfig.ice_policy_allow_tcp_fallback ?? true,
-    relayBias: input.streamConfig.ice_policy_relay_bias ?? 'neutral',
-    enableTeredoDerivation:
-      input.streamConfig.ice_policy_enable_teredo_derivation
-      ?? (input.targetType === 'home'),
-    enableFamilyMismatchGate: input.streamConfig.ice_policy_enable_family_mismatch_gate ?? true,
-    source: 'settings',
-  }
-}
-
-/**
- * 串流执行入口：直接收口 session orchestration、runtime host 和页面要消费的 execution view model。
- */
 export function useStreamExecution(options: UseStreamExecutionOptions) {
   const routeState = createStreamRouteState(options.route)
   const playPreferences = usePlayPreferences()
@@ -135,10 +113,10 @@ export function useStreamExecution(options: UseStreamExecutionOptions) {
   const sessionReportingEnabled = ref(false)
   const closing = ref(false)
   const experienceMetricsVisible = ref(false)
-  const browserDiagnosticsVisible = ref(false)
+  const nativeDiagnosticsVisible = ref(false)
   const warningVisible = ref(false)
   let warningDismissed = false
-  let warningTimer: BrowserTimeout | null = null
+  let warningTimer: WindowTimeout | null = null
   let disposeStartupEvents: (() => void) | null = null
   let executionGeneration = 0
   let disposed = false
@@ -261,7 +239,7 @@ export function useStreamExecution(options: UseStreamExecutionOptions) {
     () =>
       sessionExecution.value?.runtime.mode
       ?? streamConfig.value.stream_runtime_mode
-      ?? 'webrtc-direct',
+      ?? 'rust-owned',
   )
 
   const streamResolutionMode = computed(() =>
@@ -283,8 +261,8 @@ export function useStreamExecution(options: UseStreamExecutionOptions) {
       frameGenerationEnabled: renderControlsState.active.value.frameGenerationEnabled && !renderControlsState.active.value.compatibilityMode,
     }),
   )
-  const browserDiagnosticsViewModel = computed(() =>
-    buildStreamBrowserDiagnosticsViewModel({
+  const nativeDiagnosticsViewModel = computed(() =>
+    buildStreamNativeDiagnosticsViewModel({
       snapshot: runtimeHost.performanceSnapshot.value,
       diagnostics: diagnostics.value,
       i18n: streamPanelI18n.value,
@@ -295,7 +273,7 @@ export function useStreamExecution(options: UseStreamExecutionOptions) {
       lifecyclePhase: lifecyclePhase.value,
       connected: isConnected.value,
       experienceRequested: experienceMetricsVisible.value,
-      browserDiagnosticsRequested: browserDiagnosticsVisible.value,
+      nativeDiagnosticsRequested: nativeDiagnosticsVisible.value,
     })
   })
   const enhancementBindings = computed(() => bindStreamEnhancements(enhancements.value))
@@ -308,19 +286,11 @@ export function useStreamExecution(options: UseStreamExecutionOptions) {
       return null
     }
 
-    const iceCandidatePolicy = resolveIceCandidatePolicySpec({
-      streamConfig: streamConfig.value,
-      targetType: execution.session.targetType,
-    })
-
     return {
       sessionId: execution.session.id,
       targetType: execution.session.targetType,
       turnSource: execution.metadata.turnSource,
-      runtime: {
-        ...execution.runtime,
-        iceCandidatePolicy,
-      },
+      runtime: execution.runtime,
       render: projectRenderControls(execution.render, renderControlsState.active.value),
       clientExperimentalSuperResolution: renderControlsState.active.value.superResolution,
       frameGenerationEnabled: renderControlsState.active.value.frameGenerationEnabled,
@@ -821,8 +791,8 @@ export function useStreamExecution(options: UseStreamExecutionOptions) {
     experienceMetricsVisible.value = !experienceMetricsVisible.value
   }
 
-  function toggleBrowserDiagnostics(): void {
-    browserDiagnosticsVisible.value = !browserDiagnosticsVisible.value
+  function toggleNativeDiagnostics(): void {
+    nativeDiagnosticsVisible.value = !nativeDiagnosticsVisible.value
   }
 
   function setTextInputActive(active: boolean): void {
@@ -873,9 +843,9 @@ export function useStreamExecution(options: UseStreamExecutionOptions) {
       }
       resetExecutionWarning()
       experienceMetricsVisible.value = false
-      browserDiagnosticsVisible.value = false
+      nativeDiagnosticsVisible.value = false
       runtimeHost.setExperienceMetricsEnabled(false)
-      runtimeHost.setBrowserDiagnosticsEnabled(false)
+      runtimeHost.setNativeDiagnosticsEnabled(false)
     },
   )
 
@@ -888,9 +858,9 @@ export function useStreamExecution(options: UseStreamExecutionOptions) {
   )
 
   watch(
-    () => enhancements.value.browserDiagnostics.phase,
+    () => enhancements.value.nativeDiagnostics.phase,
     (phase) => {
-      runtimeHost.setBrowserDiagnosticsEnabled(phase === 'mounted')
+      runtimeHost.setNativeDiagnosticsEnabled(phase === 'mounted')
     },
     { immediate: true },
   )
@@ -913,7 +883,7 @@ export function useStreamExecution(options: UseStreamExecutionOptions) {
     resetDiagnosticsNoticeLatch()
     resetExecutionWarning()
     runtimeHost.setExperienceMetricsEnabled(false)
-    runtimeHost.setBrowserDiagnosticsEnabled(false)
+    runtimeHost.setNativeDiagnosticsEnabled(false)
     disposeStartupEventSubscription()
     void closeExecution({ reason: 'pageUnmount' })
   })
@@ -933,20 +903,9 @@ export function useStreamExecution(options: UseStreamExecutionOptions) {
       canPowerOffConsole,
       canSendText,
       canToggleExperienceMetrics: computed(() => runtimeControlsReady.value),
-      canToggleBrowserDiagnostics: computed(
-        () => runtimeControlsReady.value && (
-          streamRuntimeMode.value === 'webrtc-direct'
-          || runtimeHost.activeEngine.value === 'native'
-        ),
-      ),
+      canToggleNativeDiagnostics: computed(() => runtimeControlsReady.value),
       canOpenDisplaySettings: computed(() => runtimeControlsReady.value),
-      canExportSuperResolutionComparison: computed(() =>
-        runtimeControlsReady.value && (
-          sessionExecution.value?.runtime.mode
-          ?? streamConfig.value.stream_runtime_mode
-          ?? 'webrtc-direct'
-        ) === 'webrtc-direct',
-      ),
+      canExportSuperResolutionComparison: computed(() => runtimeControlsReady.value),
       canOpenAudioSettings: computed(
         () => isConnected.value && renderProjection.value?.enableAudioControl === true,
       ),
@@ -983,7 +942,7 @@ export function useStreamExecution(options: UseStreamExecutionOptions) {
       capabilities: sessionCapabilities,
       diagnostics,
       experienceMetricsViewModel,
-      browserDiagnosticsViewModel,
+      nativeDiagnosticsViewModel,
       enhancements,
       enhancementBindings,
       sessionHealth,
@@ -994,7 +953,7 @@ export function useStreamExecution(options: UseStreamExecutionOptions) {
       currentTitleId: runtimeHost.currentTitleId,
       pendingSystemUiTransaction: runtimeHost.pendingSystemUiTransaction,
       experienceMetricsVisible,
-      browserDiagnosticsVisible,
+      nativeDiagnosticsVisible,
       performanceSnapshot: runtimeHost.performanceSnapshot,
       audioVolume: runtimeHost.audioVolume,
       microphone: runtimeHost.microphoneState,
@@ -1018,7 +977,7 @@ export function useStreamExecution(options: UseStreamExecutionOptions) {
       pressNexus,
       longPressNexus,
       toggleExperienceMetrics,
-      toggleBrowserDiagnostics,
+      toggleNativeDiagnostics,
       captureStreamRenderedFrame: () => runtimeHost.captureRenderedFrame(),
       saveNativeStreamScreenshot: (input: { titleName: string, xboxTitleId?: string }) => runtimeHost.saveRenderedScreenshot(input),
       cancelSystemUiTransaction: () => runtimeHost.cancelSystemUiTransaction(),

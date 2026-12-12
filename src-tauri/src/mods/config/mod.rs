@@ -32,17 +32,9 @@ pub trait ConfigProvider: Send + Sync {
     fn subscribe_changes(&self) -> Option<watch::Receiver<ConfigSnapshot>> {
         None
     }
-    /// 读取用户请求的串流引擎模式（默认 `Browser`）。
+    /// native 开发线固定使用原生串流引擎。
     fn get_requested_engine_mode(&self) -> EngineMode {
-        self.get_by_keys(&["streaming_engine".to_string()])
-            .ok()
-            .and_then(|value| {
-                value
-                    .get("streaming_engine")
-                    .and_then(serde_json::Value::as_str)
-                    .map(|raw| EngineMode::parse(Some(raw)))
-            })
-            .unwrap_or(EngineMode::Browser)
+        EngineMode::Native
     }
 }
 

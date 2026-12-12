@@ -17,7 +17,7 @@ function fixture() {
     })
     return true
   })
-  const input = () => ({ owner: 'ui', backend: 'browser', activeDeviceId: 'private-controller', exclusiveCapture: false, sampling: { sampledAtMs: at, pollingHz: 300, publishedHz: 40, gap: { retained: 256, p95Ms: 4, p99Ms: 10, maxMs: 25 } } })
+  const input = () => ({ owner: 'ui', backend: 'native', activeDeviceId: 'private-controller', exclusiveCapture: false, sampling: { sampledAtMs: at, pollingHz: 300, publishedHz: 40, gap: { retained: 256, p95Ms: 4, p99Ms: 10, maxMs: 25 } } })
   const anomaly = vi.fn()
   dispose = inputUiTrace.attach({ enabled: () => true, write, input, anomaly })
   inputUiTrace.scope('stream.action-sheet', true)

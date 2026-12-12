@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { readReleaseIdentity, sourceCommit, verifyBrowserSource, verifyReleaseSource } from './release-edition.mjs'
+import { readReleaseIdentity, sourceCommit, verifyNativeSource, verifyReleaseSource } from './release-edition.mjs'
 
 try {
   const identity = readReleaseIdentity()
@@ -8,8 +8,7 @@ try {
   if (!process.argv.includes('--dependencies-only'))
     verifyReleaseSource(identity)
   const commit = sourceCommit()
-  if (identity.edition === 'browser' && !process.argv.includes('--source-only'))
-    verifyBrowserSource()
+  verifyNativeSource(undefined, !process.argv.includes('--source-only'))
   console.log(JSON.stringify({ ...identity, sourceCommit: commit }, null, 2))
 }
 catch (error) {

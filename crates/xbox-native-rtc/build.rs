@@ -115,9 +115,9 @@ fn build_libwebrtc_bridge() {
             .flag("-Wno-deprecated-declarations")
             .flag("-Wno-unused-parameter")
             .flag("-Wno-nullability-completeness");
-        // 与项目 macOS 最低系统版本保持一致；若环境未指定则默认至少 14.0 避免 C++20 库警告
+        // 与项目 macOS 最低系统版本保持一致；若环境未指定则默认 26.0
         if env::var("MACOSX_DEPLOYMENT_TARGET").is_err() {
-            build.flag("-mmacosx-version-min=14.0");
+            build.flag("-mmacosx-version-min=26.0");
         }
     } else if target_os == "windows" {
         build

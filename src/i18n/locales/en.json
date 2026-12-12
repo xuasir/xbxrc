@@ -180,10 +180,10 @@
       "iconButtonLabel": "Diagnostics & experiments",
       "showExperience": "Show runtime metrics",
       "hideExperience": "Hide runtime metrics",
-      "showBrowserDiagnostics": "Show diagnostics",
-      "hideBrowserDiagnostics": "Hide diagnostics",
       "exportRuntimeTrace": "Export this full stream log",
-      "exportingRuntimeTrace": "Exporting runtime trace…"
+      "exportingRuntimeTrace": "Exporting runtime trace…",
+      "showNativeDiagnostics": "Show diagnostics",
+      "hideNativeDiagnostics": "Hide diagnostics"
     },
     "experience": {
       "title": "Runtime metrics",
@@ -214,8 +214,44 @@
       }
     },
     "diagnosticsPanel": {
-      "browser": {
-        "title": "Diagnostics",
+      "rust": {
+        "title": "Engine diagnostics",
+        "fields": {
+          "transportState": "Transport",
+          "videoHealth": "Video health",
+          "primaryIssueChain": "Primary issue",
+          "latestDecision": "Latest decision",
+          "ownerState": "Owner state",
+          "ownerReason": "Owner reason",
+          "decoderState": "Decoder state",
+          "decoderEvent": "Decoder event",
+          "stallKind": "Stall kind",
+          "diagnosis": "Recovery diagnosis",
+          "recoveryRfcFaultDomain": "RFC fault domain",
+          "recoveryRfcStage": "RFC stage",
+          "recoveryRfcCeiling": "RFC ceiling",
+          "hostPresentTelemetry": "Host present telemetry"
+        }
+      },
+      "close": "Close diagnostics",
+      "groupsLabel": "Diagnostic groups",
+      "groups": {
+        "network": "Network",
+        "display": "Display",
+        "recovery": "Recovery",
+        "session": "Session"
+      },
+      "copy": "Copy metrics snapshot",
+      "copied": "Copied",
+      "failed": "Copy failed",
+      "hints": {
+        "network": "Loss uses a 5-second window. RTT measures network round trips. Video bitrate is received traffic; limits are requested or negotiated ceilings.",
+        "display": "FPS observes video advancement / renderer submissions. CPU draw duration measures cost; submit age measures freshness. GPU time and physical scanout are unavailable.",
+        "recovery": "Causes and action effects use existing diagnostic facts. Interpret keyframe success with requests and responses in the current window.",
+        "session": "Connection and first-frame durations are fixed milestones. Copies contain allowlisted metrics; full paths and decisions remain in this panel and trace."
+      },
+      "native": {
+        "title": "Native streaming diagnostics",
         "fields": {
           "receivedFps": "Received frames/s",
           "decodedFps": "Decoded frames/s",
@@ -291,42 +327,6 @@
           "awaiting-metadata": "Waiting for frame feedback",
           "metadata-unavailable": "Frame feedback unavailable"
         }
-      },
-      "rust": {
-        "title": "Engine diagnostics",
-        "fields": {
-          "transportState": "Transport",
-          "videoHealth": "Video health",
-          "primaryIssueChain": "Primary issue",
-          "latestDecision": "Latest decision",
-          "ownerState": "Owner state",
-          "ownerReason": "Owner reason",
-          "decoderState": "Decoder state",
-          "decoderEvent": "Decoder event",
-          "stallKind": "Stall kind",
-          "diagnosis": "Recovery diagnosis",
-          "recoveryRfcFaultDomain": "RFC fault domain",
-          "recoveryRfcStage": "RFC stage",
-          "recoveryRfcCeiling": "RFC ceiling",
-          "hostPresentTelemetry": "Host present telemetry"
-        }
-      },
-      "close": "Close diagnostics",
-      "groupsLabel": "Diagnostic groups",
-      "groups": {
-        "network": "Network",
-        "display": "Display",
-        "recovery": "Recovery",
-        "session": "Session"
-      },
-      "copy": "Copy metrics snapshot",
-      "copied": "Copied",
-      "failed": "Copy failed",
-      "hints": {
-        "network": "Loss uses a 5-second window. RTT measures network round trips. Video bitrate is received traffic; limits are requested or negotiated ceilings.",
-        "display": "FPS observes video advancement / renderer submissions. CPU draw duration measures cost; submit age measures freshness. GPU time and physical scanout are unavailable.",
-        "recovery": "Causes and action effects use existing diagnostic facts. Interpret keyframe success with requests and responses in the current window.",
-        "session": "Connection and first-frame durations are fixed milestones. Copies contain allowlisted metrics; full paths and decisions remain in this panel and trace."
       }
     },
     "display": {
@@ -1173,7 +1173,8 @@
           "statusError": "Update failed. Try again later.",
           "actionCheck": "Check for updates",
           "actionDownload": "Download and install",
-          "actionRelaunch": "Restart app"
+          "actionRelaunch": "Restart app",
+          "channelNativeWip": "Native WIP"
         }
       },
       "streamingExperience": {
@@ -1326,51 +1327,37 @@
         "label": "UI sound feedback",
         "description": "Play sound feedback during UI navigation and confirm actions."
       },
-      "streaming_engine": {
-        "label": "Streaming engine",
-        "description": "Switch between the stable browser pipeline and the pure native low-latency engine. Only available while not streaming; controller backend switches immediately and video/transport apply on next stream.",
-        "options": {
-          "browser": {
-            "label": "Pure Browser (Stable)",
-            "description": "Standard WebRTC, WebView playback, and browser gamepad"
-          },
-          "native": {
-            "label": "Pure Native (Beta)",
-            "description": "Rust libwebrtc, Metal/D3D11 direct present, and native gamepad"
-          }
-        }
-      },
       "resolution": {
         "label": "Cloud gaming max resolution",
         "options": {
-          "1440": {
-            "label": "1440p"
-          },
-          "1081": {
-            "label": "Auto · 1080p HQ"
+          "720": {
+            "label": "720p"
           },
           "1080": {
             "label": "1080p"
           },
-          "720": {
-            "label": "720p"
+          "1081": {
+            "label": "Auto · 1080p HQ"
+          },
+          "1440": {
+            "label": "1440p"
           }
         }
       },
       "xhome_resolution": {
         "label": "Console streaming max resolution",
         "options": {
-          "1440": {
-            "label": "1440p"
-          },
-          "1081": {
-            "label": "Auto · 1080p HQ"
+          "720": {
+            "label": "720p"
           },
           "1080": {
             "label": "1080p"
           },
-          "720": {
-            "label": "720p"
+          "1081": {
+            "label": "Auto · 1080p HQ"
+          },
+          "1440": {
+            "label": "1440p"
           }
         }
       },
@@ -1819,7 +1806,7 @@
       "update": {
         "current": "You are up to date on this channel.",
         "retryDownload": "Retry download and install",
-        "channelHelp": "Stable is for everyday use; beta offers early access to new features.",
+        "channelHelp": "This development line uses the Native WIP update channel.",
         "checkedAt": "Last checked · {time}",
         "releasedAt": "Released · {date}",
         "notes": "Release notes",

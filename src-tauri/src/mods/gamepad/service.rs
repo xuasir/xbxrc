@@ -1,7 +1,7 @@
 //! Tauri 原生手柄宿主服务：承载 `OhMyGamepadRuntime`、Tauri 事件推送、配置总线同步、
 //! 热启停（支持纯浏览器/纯原生双引擎切换）、进程内直连 Sink 槽与 1Hz Schema v3 trace。
 
-use crate::mods::config::{runtime_features, ConfigProviderRef, EngineMode};
+use crate::mods::config::ConfigProviderRef;
 use crate::mods::runtime_trace::RuntimeTraceRecorderRef;
 use ohmygamepad::{
     BackgroundPolicy, ButtonKey, GameControlSource, GameControls, GamepadPreferences, InputOwner,
@@ -181,7 +181,6 @@ impl GamepadService {
     }
 
     /// 供 `shell::build_services` 启动后台配置总线监听：
-    /// - 在 `pure-native` 测试版中随 `streaming_engine` 切换自动热启停原生手柄句柄；
     /// - 设置页修改手柄相关配置时自动同步到原生运行时。
     pub fn spawn_config_watcher(self: &Arc<Self>) {
         let Some(mut rx) = self.config.subscribe_changes() else {
@@ -194,15 +193,6 @@ impl GamepadService {
                     break;
                 };
                 let snapshot = rx.borrow().values.clone();
-                if runtime_features::is_pure_native_compiled() {
-                    let requested =
-                        EngineMode::parse(snapshot.get("streaming_engine").and_then(Value::as_str));
-                    let should_enable = requested == EngineMode::Native;
-                    if service.is_enabled() != should_enable {
-                        service.set_enabled(should_enable);
-                        continue;
-                    }
-                }
                 if service.is_enabled() {
                     let prefs = preferences_from_config_map(&snapshot);
                     service.configure(prefs);
@@ -211,7 +201,7 @@ impl GamepadService {
         });
     }
 
-    /// 热启停原生采集线程（切换纯浏览器/纯原生引擎时释放或重新接管 HID/WGI/GCController 句柄）。
+    /// 热启停原生采集线程，统一管理 HID/WGI/GCController 句柄。
     pub fn set_enabled(&self, enabled: bool) -> bool {
         let mut guard = self.runtime.lock();
         if enabled {

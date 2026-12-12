@@ -1,0 +1,14 @@
+$ node --test "tests/build/*.test.mjs"
+✔ native-wip: 开发、发行、PR与稳定tag来源 (0.739916ms)
+✔ native-wip: 版本和下载通道 (0.2255ms)
+✔ native-wip: manifest身份、哈希与目录闭包 (6.043875ms)
+✔ native-wip: 应用配置身份校验 (1.510709ms)
+✔ 发行夹具在 hooks、模板、忽略规则与 Git 环境干扰下完成原生版验证 (752.39475ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 828.678959

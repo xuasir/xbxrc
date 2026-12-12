@@ -43,7 +43,6 @@ export const CONFIG_FIELD_RPC_GROUP: Record<string, RpcConfigGroupKey> = {
   debug: 'app',
   runtime_trace_mode: 'app',
 
-  streaming_engine: 'streaming',
   resolution: 'streaming',
   xhome_resolution: 'streaming',
   video_format: 'streaming',
@@ -117,7 +116,6 @@ const PAGE_GENERAL: SettingSchemaSectionDef[] = [
 
 const PAGE_STREAMING: SettingSchemaSectionDef[] = [
   { key: 'engine', labelKey: 'setting.experience.sections.engine', items: [
-    { kind: 'field', fieldKey: 'streaming_engine' },
   ] },
   { key: 'menuShortcuts', labelKey: 'gamepadSettings.shortcutSection', items: [
     { kind: 'action', actionId: 'streamShortcuts' },
@@ -176,15 +174,12 @@ export function getSectionsForPage(pageKey: SettingPageKey): SettingSchemaSectio
   return PAGE_SECTIONS[pageKey]
 }
 
-/** 自动模式保留存储值，展示仅开放当前会消费的手动上限；引擎切换仅在允许双引擎构建中显示。 */
+/** 自动模式保留存储值，展示仅开放当前会消费的手动上限。 */
 export function isSettingFieldVisible(
   groups: Record<string, unknown> | null,
   fieldKey: string,
-  runtimeFeatures?: RuntimeFeatureCapabilities | null,
+  _runtimeFeatures?: RuntimeFeatureCapabilities | null,
 ): boolean {
-  if (fieldKey === 'streaming_engine') {
-    return runtimeFeatures?.engineSwitchAllowed === true
-  }
   const modeKeys: Record<string, string> = { xhome_bitrate: 'xhome_bitrate_mode', xcloud_bitrate: 'xcloud_bitrate_mode', audio_bitrate: 'audio_bitrate_mode' }
   const modeKey = modeKeys[fieldKey]
   return !modeKey || getConfigFieldValue(groups, modeKey) === 'Custom'

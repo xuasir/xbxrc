@@ -1,5 +1,5 @@
 [build]
-target-dir = "target/browser"
+target-dir = "target/native"
 
 # 应用与 CI 使用 macOS 26.0 部署目标。
 [env]

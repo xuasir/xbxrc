@@ -10,8 +10,8 @@ import type {
   StreamingTargetType,
   StreamingTurnServerConfig,
 } from '@shared/rpc/streaming'
-import type { BrowserPlaybackStats, VideoFrameSourceFpsUnavailableReason, VideoFrameTrackingSource } from '../player/domain/media'
 import type { FrameGenerationPreset, FrameGenerationResolution } from '../shared/config/render-controls'
+import type { StreamPlaybackStats, VideoFrameSourceFpsUnavailableReason, VideoFrameTrackingSource } from './media'
 
 export type StreamingSession = StreamingSessionSnapshot
 export type StreamingSessionExecution = StreamingSessionExecutionSnapshot
@@ -46,11 +46,9 @@ export interface RuntimeLaunchSpec {
   sessionId: string
   targetType: StreamingTargetType
   turnSource: StreamSessionMetadataProjection['turnSource']
-  runtime: StreamRuntimeProjection & {
-    iceCandidatePolicy?: IceCandidatePolicySpec
-  }
+  runtime: StreamRuntimeProjection
   render: StreamRenderProjection
-  /** 浏览器侧注入：实验性超分开关，不随 execution.render 下发。 */
+  /** 前端显示意图：实验性超分开关，不随 execution.render 下发。 */
   clientExperimentalSuperResolution?: boolean
   frameGenerationEnabled?: boolean
   frameGenerationPreset?: FrameGenerationPreset
@@ -59,18 +57,7 @@ export interface RuntimeLaunchSpec {
 
 export type DisplayOptionsValue = StreamingDisplayOptionsValue
 
-export interface IceCandidatePolicySpec {
-  enabled: boolean
-  preferIpv6: boolean
-  preferUdp: boolean
-  allowTcpFallback: boolean
-  relayBias: 'prefer' | 'neutral'
-  enableTeredoDerivation: boolean
-  enableFamilyMismatchGate: boolean
-  source: 'settings' | 'debugOverride'
-}
-
-export interface StreamPerformanceSnapshot extends BrowserPlaybackStats {
+export interface StreamPerformanceSnapshot extends StreamPlaybackStats {
   resolution?: string
   rtt?: string | number
   jit?: string | number
@@ -230,7 +217,7 @@ export interface StreamPerformanceSnapshot extends BrowserPlaybackStats {
   renderAdaptiveProfileDigest?: string
   renderHysteresisState?: 'steady' | 'holdDown' | 'holdUp'
   renderUpshiftBlockedReason?: string
-  renderPipelineType?: 'video' | 'webgl2' | 'webgl2_sr' | 'metal'
+  renderPipelineType?: 'metal'
   renderPolicySource?: 'auto' | 'userOverride' | 'capabilityFallback' | 'srFallback' | 'localFallback'
   /** 浏览器端锐化后处理类型；当前口径统一为 USM/CAS，不表示 FSR 超分。 */
   renderProcessing?: 'usm' | 'cas'
@@ -288,7 +275,7 @@ export interface StreamPerformanceSnapshot extends BrowserPlaybackStats {
   lastDisplayedAtMs?: number
 }
 
-export interface StreamSessionDiagnosticsSnapshot extends BrowserPlaybackStats {
+export interface StreamSessionDiagnosticsSnapshot extends StreamPlaybackStats {
   isActive: boolean
   streamLifecyclePhase?: string
   presentationMilestone?: string
@@ -380,7 +367,7 @@ export interface StreamSessionDiagnosticsSnapshot extends BrowserPlaybackStats {
   renderAdaptiveProfileDigest?: string
   renderHysteresisState?: 'steady' | 'holdDown' | 'holdUp'
   renderUpshiftBlockedReason?: string
-  renderPipelineType?: 'video' | 'webgl2' | 'webgl2_sr' | 'metal'
+  renderPipelineType?: 'metal'
   renderPolicySource?: 'auto' | 'userOverride' | 'capabilityFallback' | 'srFallback' | 'localFallback'
   /** 浏览器端锐化后处理类型；当前口径统一为 USM/CAS，不表示 FSR 超分。 */
   renderProcessing?: 'usm' | 'cas'
@@ -442,7 +429,7 @@ export interface StreamSessionDiagnosticsSnapshot extends BrowserPlaybackStats {
     | 'inactive'
 }
 
-/** 串流页共享体验指标（browser / rust 同版展示） */
+/** 串流页原生体验指标 */
 export interface StreamExperienceMetricsViewModel {
   observationState: 'fresh' | 'stale' | 'unavailable'
   notice?: 'noVideo' | 'displaySupplyLimited' | 'recovering' | 'sampling' | 'stale'
@@ -467,7 +454,7 @@ export interface StreamExperienceMetricsViewModel {
 }
 
 /** webrtc-direct 内部诊断面板 */
-export interface StreamBrowserDiagnosticsViewModel {
+export interface StreamNativeDiagnosticsViewModel {
   resolutionFeedback: string
   rtt: string
   jitter: string
@@ -552,7 +539,7 @@ export interface StreamMicrophoneSnapshot {
 }
 
 export type StreamEnhancementMountPhase = 'inactive' | 'mounted' | 'suspended'
-export type StreamEnhancementId = 'experience' | 'browserDiagnostics' | 'microphone'
+export type StreamEnhancementId = 'experience' | 'nativeDiagnostics' | 'microphone'
 
 export interface StreamEnhancementMountState {
   phase: StreamEnhancementMountPhase
@@ -572,7 +559,7 @@ export interface StreamEnhancementMountSnapshot {
   playingReady: boolean
   order: StreamEnhancementId[]
   experience: StreamEnhancementMountState
-  browserDiagnostics: StreamEnhancementMountState
+  nativeDiagnostics: StreamEnhancementMountState
   microphone: StreamEnhancementMountState
 }
 

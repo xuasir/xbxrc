@@ -33,18 +33,13 @@ pub fn validate_update_manifest(
                 && run.bytes().all(|byte| byte.is_ascii_digit())
         });
     let channel_valid = match (edition, channel) {
-        ("browser", "stable") => suffix.is_empty(),
-        ("browser", "beta") | ("native-wip", "native-wip") => preview_valid,
+        ("native-wip", "native-wip") => preview_valid,
         _ => false,
     };
     if !base_valid || !channel_valid {
         return Err("更新清单的版本与当前渠道不符".to_owned());
     }
-    let tag = if channel == "stable" {
-        format!("v{version}")
-    } else {
-        channel.to_owned()
-    };
+    let tag = channel;
     let prefix = format!("https://github.com/xuasir/xbxrc/releases/download/{tag}/");
     let platforms = manifest["platforms"]
         .as_object()
@@ -89,11 +84,7 @@ mod tests {
 
     #[test]
     fn accepts_each_editions_channel() {
-        for (edition, channel) in [
-            ("browser", "stable"),
-            ("browser", "beta"),
-            ("native-wip", "native-wip"),
-        ] {
+        for (edition, channel) in [("native-wip", "native-wip")] {
             assert!(validate_update_manifest(
                 &manifest(edition, channel),
                 channel,
@@ -106,18 +97,20 @@ mod tests {
 
     #[test]
     fn rejects_identity_and_version_mismatches() {
-        let valid = manifest("browser", "stable");
+        let valid = manifest("native-wip", "native-wip");
         for (field, value) in [
-            ("edition", "native-wip"),
+            ("edition", "browser"),
             ("identifier", "other"),
             ("sourceCommit", "unknown"),
             ("version", "0.1.0-beta.8"),
         ] {
             let mut changed = valid.clone();
             changed[field] = json!(value);
-            assert!(validate_update_manifest(&changed, "stable", "browser", "app-id").is_err());
+            assert!(
+                validate_update_manifest(&changed, "native-wip", "native-wip", "app-id").is_err()
+            );
         }
-        assert!(validate_update_manifest(&valid, "stable", "native-wip", "app-id").is_err());
+        assert!(validate_update_manifest(&valid, "beta", "native-wip", "app-id").is_err());
     }
 
     #[test]

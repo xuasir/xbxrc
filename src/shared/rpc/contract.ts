@@ -270,8 +270,8 @@ export interface XBoxRpcSchema {
     openExternal: RpcMethod<{ url: string }, void>
   }
   updater: {
-    getChannel: RpcMethod<void, { channel: 'stable' | 'beta' }>
-    setChannel: RpcMethod<{ channel: 'stable' | 'beta' }, { channel: 'stable' | 'beta' }>
+    getChannel: RpcMethod<void, { channel: 'native-wip' }>
+    setChannel: RpcMethod<{ channel: 'native-wip' }, { channel: 'native-wip' }>
     check: RpcMethod<
       void,
       {

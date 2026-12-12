@@ -1,0 +1,270 @@
+$ vitest run
+
+ RUN  v4.1.4 /Users/guo.xu/Documents/code/games/xbxrc
+
+ ❯ src/shared/gamepad/input-controller.test.ts (41 tests | 11 failed) 92ms
+     × routes distinct custom stream and diagnostics shortcuts once and consumes their output buttons 5ms
+     × projects nonstandard navigation, applies chords and rearms raw axes and analog buttons across capture 1ms
+     × uses a configured Menu/View chord as an Xbox output and keeps virtual targets independent 1ms
+     × routes physical Xbox swaps through stream ownership and rearms held Home after exclusive capture 1ms
+     × merges a rear Xbox binding with a remapped standard source and releases each independently 2ms
+     × routes rear buttons through game ownership, unions standard input and rearms held sources after capture/configuration 2ms
+     × ignores physical rear bindings while keyboard owns game input and releases on disconnection 2ms
+     × keeps unconfigured nonstandard sources selectable and raw samples observable 1ms
+     × suppresses remapped combination sources and supports keyboard menu requests 6ms
+     × recognizes Menu+View once and synchronously transfers ownership 0ms
+     × keeps UI standard and applies game remapping only in the game branch 2ms
+ ❯ src/shared/diagnostics/runtime-trace-transport.test.ts (4 tests | 1 failed) 21ms
+     × holds real batch slots through timeout, handles partial/missing dispositions and avoids retries 5ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 12 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/shared/diagnostics/runtime-trace-transport.test.ts > shared trace transport > holds real batch slots through timeout, handles partial/missing dispositions and avoids retries
+AssertionError: expected { inFlight: 3, …(6) } to match object { batches: 4, inFlight: 4, …(1) }
+(7 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "batches": 4,
+-   "inFlight": 4,
+-   "outstandingRows": 16,
++   "batches": 3,
++   "inFlight": 3,
++   "outstandingRows": 12,
+  }
+
+ ❯ src/shared/diagnostics/runtime-trace-transport.test.ts:75:34
+     73|     }
+     74|     await vi.advanceTimersByTimeAsync(2100)
+     75|     expect(transport.snapshot()).toMatchObject({ batches: 4, inFlight:…
+       |                                  ^
+     76|     for (const producer of sources)
+     77|       expect(producer.snapshot().ipcTimedOut).toBe(4)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/12]⎯
+
+ FAIL  src/shared/gamepad/input-controller.test.ts > inputController > routes distinct custom stream and diagnostics shortcuts once and consumes their output buttons
+AssertionError: expected [] to deeply equal [ [ 'menu' ] ]
+
+- Expected
++ Received
+
+- [
+-   [
+-     "menu",
+-   ],
+- ]
++ []
+
+ ❯ src/shared/gamepad/input-controller.test.ts:183:34
+    181|     send({ a: structuredClone(state) })
+    182|     send({ a: structuredClone(state) })
+    183|     expect(requested.mock.calls).toEqual([['menu']])
+       |                                  ^
+    184|     expect(c.getSnapshot().gameState.buttons).toMatchObject({ l1: 0, r…
+    185|     send({ a: neutralState() })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/12]⎯
+
+ FAIL  src/shared/gamepad/input-controller.test.ts > inputController > projects nonstandard navigation, applies chords and rearms raw axes and analog buttons across capture
+AssertionError: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ src/shared/gamepad/input-controller.test.ts:205:51
+    203|     raw.buttons[20] = 1
+    204|     send({ a: neutralState() }, { a: structuredClone(raw) }, 'raw', fa…
+    205|     expect(c.getSnapshot().uiState.buttons.south).toBe(1)
+       |                                                   ^
+    206|     c.setStreamReady(true)
+    207|     expect(c.getSnapshot().gameState.buttons.south).toBe(0)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/12]⎯
+
+ FAIL  src/shared/gamepad/input-controller.test.ts > inputController > uses a configured Menu/View chord as an Xbox output and keeps virtual targets independent
+AssertionError: expected { Object (south, east, ...) } to match object { home: 1, menu: +0, view: +0 }
+(14 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "home": 1,
+-   "menu": 0,
+-   "view": 0,
++   "home": 0,
++   "menu": 1,
++   "view": 1,
+  }
+
+ ❯ src/shared/gamepad/input-controller.test.ts:243:47
+    241|     state.buttons.view = 1
+    242|     send({ a: state }, { a: raw }, 'a')
+    243|     expect(c.getSnapshot().gameState.buttons).toMatchObject({ home: 1,…
+       |                                               ^
+    244|     expect(menu).not.toHaveBeenCalled()
+    245|     c.setVirtualState(pressed('south'))
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/12]⎯
+
+ FAIL  src/shared/gamepad/input-controller.test.ts > inputController > routes physical Xbox swaps through stream ownership and rearms held Home after exclusive capture
+AssertionError: expected { Object (south, east, ...) } to match object { south: 1, home: +0 }
+(15 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "home": 0,
+-   "south": 1,
++   "home": 1,
++   "south": 0,
+  }
+
+ ❯ src/shared/gamepad/input-controller.test.ts:256:47
+    254|     c.setStreamReady(true)
+    255|     send({ a: pressed('home') })
+    256|     expect(c.getSnapshot().gameState.buttons).toMatchObject({ south: 1…
+       |                                               ^
+    257|     expect(c.getSnapshot().physicalState.buttons.home).toBe(1)
+    258|     c.setUiCapture('capture', true, true)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/12]⎯
+
+ FAIL  src/shared/gamepad/input-controller.test.ts > inputController > merges a rear Xbox binding with a remapped standard source and releases each independently
+AssertionError: expected +0 to be 0.8 // Object.is equality
+
+- Expected
++ Received
+
+- 0.8
++ 0
+
+ ❯ src/shared/gamepad/input-controller.test.ts:288:52
+    286|     c.setStreamReady(true)
+    287|     send({ a: neutralState() }, { a: raw(0.8) })
+    288|     expect(c.getSnapshot().gameState.buttons.home).toBe(0.8)
+       |                                                    ^
+    289|     send({ a: pressed('south') }, { a: raw(0.8) })
+    290|     expect(c.getSnapshot().gameState.buttons.home).toBe(1)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/12]⎯
+
+ FAIL  src/shared/gamepad/input-controller.test.ts > inputController > routes rear buttons through game ownership, unions standard input and rearms held sources after capture/configuration
+AssertionError: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ src/shared/gamepad/input-controller.test.ts:306:52
+    304|     c.setStreamReady(true)
+    305|     send({ a: neutralState() }, { a: raw(1) })
+    306|     expect(c.getSnapshot().gameState.buttons.east).toBe(1)
+       |                                                    ^
+    307|     expect(c.getSnapshot().physicalState.buttons.east).toBe(0)
+    308|     expect(c.getSnapshot().physicalRaw?.buttons[17]).toBe(1)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/12]⎯
+
+ FAIL  src/shared/gamepad/input-controller.test.ts > inputController > ignores physical rear bindings while keyboard owns game input and releases on disconnection
+AssertionError: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ src/shared/gamepad/input-controller.test.ts:345:52
+    343|     raw.buttons[17] = 1
+    344|     send({ a: neutralState() }, { a: structuredClone(raw) })
+    345|     expect(c.getSnapshot().gameState.buttons.east).toBe(1)
+       |                                                    ^
+    346|     send({})
+    347|     expect(c.getSnapshot().gameState).toEqual(neutralState())
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/12]⎯
+
+ FAIL  src/shared/gamepad/input-controller.test.ts > inputController > keeps unconfigured nonstandard sources selectable and raw samples observable
+AssertionError: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ src/shared/gamepad/input-controller.test.ts:366:52
+    364|     raw.buttons[17] = 1
+    365|     send({ a: neutralState() }, { a: structuredClone(raw) })
+    366|     expect(c.getSnapshot().gameState.buttons.east).toBe(1)
+       |                                                    ^
+    367|     send({ a: neutralState() }, { a: structuredClone(raw) }, 'layout:1…
+    368|     expect(c.getSnapshot().activeDeviceId).toBe('a')
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/12]⎯
+
+ FAIL  src/shared/gamepad/input-controller.test.ts > inputController > suppresses remapped combination sources and supports keyboard menu requests
+AssertionError: expected "vi.fn()" to be called once, but got 0 times
+ ❯ src/shared/gamepad/input-controller.test.ts:390:21
+    388|     c.setKeyboardState(combo)
+    389|     c.setKeyboardState(combo)
+    390|     expect(request).toHaveBeenCalledOnce()
+       |                     ^
+    391|     expect(c.getSnapshot().gameState.buttons).toMatchObject({ south: 0…
+    392|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/12]⎯
+
+ FAIL  src/shared/gamepad/input-controller.test.ts > inputController > recognizes Menu+View once and synchronously transfers ownership
+AssertionError: expected "vi.fn()" to be called 1 times, but got 0 times
+ ❯ src/shared/gamepad/input-controller.test.ts:523:21
+    521|     send({ a: combo })
+    522|     send({ a: combo })
+    523|     expect(request).toHaveBeenCalledTimes(1)
+       |                     ^
+    524|     expect(c.getSnapshot().owner).toBe('ui')
+    525|     expect(c.getSnapshot().gameState).toEqual(neutralState())
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/12]⎯
+
+ FAIL  src/shared/gamepad/input-controller.test.ts > inputController > keeps UI standard and applies game remapping only in the game branch
+AssertionError: expected { south: 1, east: +0, west: +0, …(14) } to match object { south: +0, east: 1 }
+(15 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "east": 1,
+-   "south": 0,
++   "east": 0,
++   "south": 1,
+  }
+
+ ❯ src/shared/gamepad/input-controller.test.ts:542:47
+    540|     c.setStreamReady(true)
+    541|     send({ a: pressed('south') })
+    542|     expect(c.getSnapshot().gameState.buttons).toMatchObject({ south: 0…
+       |                                               ^
+    543|   })
+    544|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/12]⎯
+
+
+ Test Files  2 failed | 80 passed (82)
+      Tests  12 failed | 550 passed (562)
+   Start at  22:49:40
+   Duration  5.60s (transform 12.15s, setup 0ms, import 28.37s, tests 8.18s, environment 31ms)
+
+[ELIFECYCLE] Test failed. See above for more details.

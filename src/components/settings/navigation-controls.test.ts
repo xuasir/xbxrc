@@ -8,8 +8,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h, KeepAlive, nextTick, ref } from 'vue'
 import StreamActionSheet from '@/components/stream/StreamActionSheet.vue'
 import StreamAudioSheet from '@/components/stream/StreamAudioSheet.vue'
-import StreamBrowserDiagnosticsPanel from '@/components/stream/StreamBrowserDiagnosticsPanel.vue'
 import StreamExperiencePanel from '@/components/stream/StreamExperiencePanel.vue'
+import StreamNativeDiagnosticsPanel from '@/components/stream/StreamNativeDiagnosticsPanel.vue'
 import StreamTextSheet from '@/components/stream/StreamTextSheet.vue'
 import { enableClientTemplate, vueFocusFixture } from '@/navigation/core/__tests__/vue-focus'
 import { inputDispatcher, NavigationIntent } from '@/navigation/core/input'
@@ -17,7 +17,7 @@ import { Focusable, FocusScope } from '@/navigation/core/vue'
 import LibraryRefresh from '@/pages/library/LibraryRefresh.vue'
 import LibrarySelectControl from '@/pages/library/LibrarySelectControl.vue'
 import SettingSectionList from '@/pages/settings/SettingSectionList.vue'
-import { buildStreamBrowserDiagnosticsViewModel } from '@/streaming/stream-panel-view-models'
+import { buildStreamNativeDiagnosticsViewModel } from '@/streaming/stream-panel-view-models'
 import SettingDisplayOptionsSheet from './SettingDisplayOptionsSheet.vue'
 import SettingInlineSingleSelect from './SettingInlineSingleSelect.vue'
 import SettingInputControl from './SettingInputControl.vue'
@@ -51,7 +51,7 @@ const components = [
   [StreamAudioSheet, '../stream/StreamAudioSheet.vue'],
   [SettingDisplayOptionsSheet, './SettingDisplayOptionsSheet.vue'],
   [StreamExperiencePanel, '../stream/StreamExperiencePanel.vue'],
-  [StreamBrowserDiagnosticsPanel, '../stream/StreamBrowserDiagnosticsPanel.vue'],
+  [StreamNativeDiagnosticsPanel, '../stream/StreamNativeDiagnosticsPanel.vue'],
 ] as const
 for (const [component, path] of components) enableClientTemplate(component, new URL(path, import.meta.url))
 const fixtures: ReturnType<typeof vueFocusFixture>[] = []
@@ -286,14 +286,14 @@ describe('异步操作保持来源焦点', () => {
     const requests: Array<{ resolve: () => void, reject: (error: Error) => void }> = []
     const writeText = vi.fn(() => new Promise<void>((resolve, reject) => requests.push({ resolve, reject })))
     vi.stubGlobal('navigator', { clipboard: { writeText } })
-    const model = buildStreamBrowserDiagnosticsViewModel({
+    const model = buildStreamNativeDiagnosticsViewModel({
       snapshot: null,
       diagnostics: {} as StreamSessionDiagnosticsSnapshot,
       i18n: { t: key => key, te: () => false },
     })
     f.render(h(defineComponent(() => () => h(FocusScope, { id: 'page' }, () => [
       h(Focusable, { id: 'entry', as: 'button' }, () => '诊断'),
-      h(StreamBrowserDiagnosticsPanel, { visible: visible.value, mount: { phase: 'mounted' }, model, group: 'network', onClose: () => visible.value = false }),
+      h(StreamNativeDiagnosticsPanel, { visible: visible.value, mount: { phase: 'mounted' }, model, group: 'network', onClose: () => visible.value = false }),
     ]))))
     await settle()
     f.focus(f.find('entry'))

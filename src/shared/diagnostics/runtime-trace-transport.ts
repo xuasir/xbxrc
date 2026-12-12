@@ -15,7 +15,6 @@ export const TRACE_TRANSPORT_BUDGET = {
   batchDelayMs: 8,
   timeoutMs: 2000,
   producers: {
-    browser: { maxPendingRows: 32, maxPendingBytes: 262144, maxOutstandingRows: 36 },
     input: { maxPendingRows: 128, maxPendingBytes: 131072, maxOutstandingRows: 128 },
     execution: { maxPendingRows: 32, maxPendingBytes: 65536, maxOutstandingRows: 32 },
     runtimeHost: { maxPendingRows: 32, maxPendingBytes: 65536, maxOutstandingRows: 32 },

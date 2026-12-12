@@ -19,9 +19,6 @@ for (const identity of identities) {
     assert.throws(() => verifyReleaseSource(identity, { ref: `refs/heads/${identity.releaseBranch}`, isAncestor: () => false }))
     assert.throws(() => verifyReleaseSource(identity, { ref: 'refs/pull/9/merge', baseRef: 'wrong' }))
     assert.throws(() => verifyReleaseSource(identity, { ref: 'refs/heads/wrong' }))
-    if (identity.edition === 'browser')
-      verifyReleaseSource(identity, { ref: 'refs/tags/v0.1.0', isAncestor })
-    else
       assert.throws(() => verifyReleaseSource(identity, { ref: 'refs/tags/v0.1.0', isAncestor }))
     for (const tag of ['v0.1.0-beta.2', 'v0.1.0-native-wip.3', 'v0.1.1', 'v01.1.0'])
       assert.throws(() => verifyReleaseSource(identity, { ref: `refs/tags/${tag}`, isAncestor }))
@@ -32,17 +29,12 @@ for (const identity of identities) {
     assert.equal(validateReleaseVersion(identity, version), identity.rollingTag)
     validateDownloadBase(identity, version, `https://github.com/xuasir/xbxrc/releases/download/${identity.rollingTag}`)
     assert.throws(() => validateDownloadBase(identity, version, 'https://github.com/xuasir/xbxrc/releases/latest/download'))
-    const other = identity.edition === 'browser' ? 'native-wip' : 'beta'
+    const other = 'beta'
     assert.throws(() => validateReleaseVersion(identity, `0.1.0-${other}.8`))
     for (const bad of [`0.1.0-${identity.rollingTag}.0`, '01.1.0', '0.1.0-rc.1', '0.1.0+foo'])
       assert.throws(() => validateReleaseVersion(identity, bad))
-    if (identity.edition === 'browser') {
-      assert.equal(validateReleaseVersion(identity, '0.1.0'), 'stable')
-      validateDownloadBase(identity, '0.1.0', 'https://github.com/xuasir/xbxrc/releases/download/v0.1.0')
-    }
-    else {
-      assert.throws(() => validateReleaseVersion(identity, '0.1.0'))
-    }
+    assert.throws(() => validateReleaseVersion(identity, '0.1.0'))
+
   })
 
   test(`${identity.edition}: manifest身份、哈希与目录闭包`, () => {
@@ -80,7 +72,7 @@ for (const identity of identities) {
     try {
       mkdirSync(join(root, 'src-tauri'))
       const app = { edition: identity.edition, developmentBranch: identity.developmentBranch, releaseBranch: identity.releaseBranch, rollingTag: identity.rollingTag }
-      const config = { version: '0.1.0', identifier: identity.identifier, productName: identity.productName, bundle: { macOS: { minimumSystemVersion: '26.0' } }, plugins: { updater: { endpoints: [identity.edition === 'browser' ? 'https://github.com/xuasir/xbxrc/releases/latest/download/latest.json' : 'https://github.com/xuasir/xbxrc/releases/download/native-wip/latest.json'] } } }
+      const config = { version: '0.1.0', identifier: identity.identifier, productName: identity.productName, bundle: { macOS: { minimumSystemVersion: '26.0' } }, plugins: { updater: { endpoints: ['https://github.com/xuasir/xbxrc/releases/download/native-wip/latest.json'] } } }
       writeFileSync(join(root, 'app-edition.json'), JSON.stringify(app))
       writeFileSync(join(root, 'package.json'), JSON.stringify({ version: '0.1.0' }))
       writeFileSync(join(root, 'src-tauri/tauri.conf.json'), JSON.stringify(config))

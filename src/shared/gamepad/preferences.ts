@@ -124,7 +124,7 @@ export function parseGamepadPreferences(value: unknown): GamepadPreferences {
     return Array.isArray(buttons) && buttons.length <= 4 && buttons.every(button => BUTTON_KEYS.includes(button)) && new Set(buttons).size === buttons.length ? [...buttons] : fallback
   }
   return {
-    backend: 'browser',
+    backend: 'native',
     // 平台来源未知时保持消费；有效用户选择始终优先。
     backgroundPolicy: raw.gamepad_background_policy === 'follow-app' ? 'follow-app' : 'keep-active',
     controlSource: raw.gamepad_control_source === 'keyboard' ? 'keyboard' : 'gamepad',

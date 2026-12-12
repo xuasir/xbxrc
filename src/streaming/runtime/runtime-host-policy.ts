@@ -1,31 +1,8 @@
-import type { StreamStats } from '../../player'
-import type { RuntimeLaunchSpec } from '../types'
-
 interface RecoveryAttemptInput {
   runtimeAvailable: boolean
   sessionId: string | null
   isTokenActive: boolean
   connectionState: RTCPeerConnectionState
-}
-
-interface FallbackTurnRetryInput {
-  isTokenActive: boolean
-  launchSpec: RuntimeLaunchSpec | null
-  activeConnected: boolean
-  fallbackRetryConsumed: boolean
-  directPathExhausted: boolean
-}
-
-type DirectPathExhaustionSnapshot = Pick<
-  StreamStats,
-  | 'transportState'
-  | 'transportCandidatePair'
-  | 'inboundVideoPacketCountTotal'
-  | 'inboundVideoBytesTotal'
->
-
-interface DirectPathExhaustionInput {
-  snapshot: DirectPathExhaustionSnapshot | null
 }
 
 interface RecoveryArbiterInput {
@@ -49,70 +26,12 @@ export interface RecoveryGateState {
 }
 
 export const DEFAULT_RECOVERY_ARBITER_WINDOW_MS = 6_000
-export const DIRECT_FIRST_FALLBACK_LAUNCH_DELAY_MS = 120
-export const DEFAULT_RUNTIME_LAUNCH_DELAY_MS = 500
-
-export function shouldUseDirectFirstFallback(spec: RuntimeLaunchSpec): boolean {
-  return (spec.targetType === 'home' || spec.targetType === 'cloud')
-    && spec.turnSource === 'fallback'
-    && spec.runtime.turnServer !== null
-}
-
-export function resolveLaunchDelayMs(input: {
-  spec: RuntimeLaunchSpec
-  useFallbackTurn: boolean
-}): number {
-  if (input.useFallbackTurn && shouldUseDirectFirstFallback(input.spec)) {
-    return DIRECT_FIRST_FALLBACK_LAUNCH_DELAY_MS
-  }
-  return DEFAULT_RUNTIME_LAUNCH_DELAY_MS
-}
-
-export function buildRuntimeAttemptSpec(
-  spec: RuntimeLaunchSpec,
-  useFallbackTurn: boolean,
-): RuntimeLaunchSpec {
-  if (!shouldUseDirectFirstFallback(spec) || useFallbackTurn) {
-    return spec
-  }
-  return {
-    ...spec,
-    runtime: {
-      ...spec.runtime,
-      turnServer: null,
-    },
-  }
-}
 
 export function shouldAttemptRecovery(input: RecoveryAttemptInput): boolean {
   return input.runtimeAvailable
     && input.sessionId !== null
     && input.isTokenActive
     && (input.connectionState === 'failed' || input.connectionState === 'closed')
-}
-
-export function canRetryFallbackTurn(input: FallbackTurnRetryInput): boolean {
-  return input.directPathExhausted
-    && input.isTokenActive
-    && input.launchSpec !== null
-    && !input.activeConnected
-    && !input.fallbackRetryConsumed
-    && shouldUseDirectFirstFallback(input.launchSpec)
-}
-
-export function hasDirectPathExhausted(input: DirectPathExhaustionInput): boolean {
-  const snapshot = input.snapshot
-  if (snapshot === null) {
-    return false
-  }
-  const transportState = snapshot.transportState?.toLowerCase()
-  const hasCandidatePair = (snapshot.transportCandidatePair ?? '').trim() !== ''
-  const inboundVideoPackets = snapshot.inboundVideoPacketCountTotal ?? 0
-  const inboundVideoBytes = snapshot.inboundVideoBytesTotal ?? 0
-  return transportState === 'connecting'
-    && !hasCandidatePair
-    && inboundVideoPackets === 0
-    && inboundVideoBytes === 0
 }
 
 export function decideRecoveryArbiter(input: RecoveryArbiterInput): RecoveryArbiterDecision {

@@ -68,8 +68,7 @@ impl UpdaterService {
                 let channel = value
                     .as_str()
                     .ok_or_else(|| "update_channel must be a string".to_string())?;
-                UpdateChannel::parse(channel)
-                    .ok_or_else(|| format!("Unknown update channel: {channel}"))
+                Ok(UpdateChannel::parse(channel).unwrap_or_else(UpdateChannel::default_channel))
             }
             None => Ok(UpdateChannel::default_channel()),
         }

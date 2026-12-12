@@ -302,7 +302,8 @@ export class InputController {
   }
 
   private isAuthoritativeFromBackend(): boolean {
-    return this.backend?.authoritativeFromBackend === true || this.backend?.kind === 'native'
+    // 权威映射由后端能力合同声明，原生后端显式提供该能力。
+    return this.backend?.authoritativeFromBackend === true
   }
 
   private physical(): LogicalPadStateDto {

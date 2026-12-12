@@ -3,15 +3,10 @@ import { existsSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
 export const EDITION_POLICIES = {
-  browser: {
-    developmentBranch: 'main', releaseBranch: 'release/test', rollingTag: 'beta',
-    identifier: 'com.xuasir.xbxrc', productName: 'xbxrc', artifactPrefix: 'xbxrc',
-    features: [],
-  },
   'native-wip': {
-    developmentBranch: 'rust', releaseBranch: 'release/native-wip', rollingTag: 'native-wip',
+    developmentBranch: 'native', releaseBranch: 'release/native-wip', rollingTag: 'native-wip',
     identifier: 'com.xuasir.xbxrc.native-wip', productName: 'xbxrc Native WIP', artifactPrefix: 'xbxrc-native-wip',
-    features: ['native-media', 'native-gamepad'],
+    features: ['pure-native'], targetDirectory: 'target/native',
   },
 }
 
@@ -36,20 +31,15 @@ export function readReleaseIdentity(root = repositoryRoot) {
   if (config.bundle.macOS.minimumSystemVersion !== '26.0')
     throw new Error('应用最低 macOS 版本必须保持 26.0')
   const endpoint = config.plugins.updater.endpoints
-  const expectedEndpoint = manifest.edition === 'browser'
-    ? 'https://github.com/xuasir/xbxrc/releases/latest/download/latest.json'
-    : 'https://github.com/xuasir/xbxrc/releases/download/native-wip/latest.json'
+  const expectedEndpoint = 'https://github.com/xuasir/xbxrc/releases/download/native-wip/latest.json'
   if (endpoint.length !== 1 || endpoint[0] !== expectedEndpoint)
     throw new Error('应用更新源与 edition 不符')
   return { ...policy, edition: manifest.edition, version: pkg.version }
 }
 
 export function validateReleaseVersion(identity, version) {
-  if (BASE_VERSION.test(version)) {
-    if (identity.edition !== 'browser')
-      throw new Error('Native WIP 发行必须使用 native-wip 预览版本')
-    return 'stable'
-  }
+  if (BASE_VERSION.test(version))
+    throw new Error('Native WIP 发行必须使用 native-wip 预览版本')
   const suffix = `-${identity.rollingTag}.`
   const index = version.indexOf(suffix)
   if (index < 0 || !BASE_VERSION.test(version.slice(0, index)) || !/^[1-9]\d*$/.test(version.slice(index + suffix.length)))
@@ -87,35 +77,31 @@ export function verifyReleaseSource(identity, {
   if (ref === `refs/heads/${identity.developmentBranch}`)
     return
   const release = ref === `refs/heads/${identity.releaseBranch}`
-  const stable = identity.edition === 'browser' && ref === `refs/tags/v${identity.version}`
-  if (!release && !stable)
+  if (!release)
     throw new Error(`发行来源与 ${identity.edition} 不符: ${ref}`)
   if (!isAncestor(identity.developmentBranch))
     throw new Error(`发行提交必须来自 ${identity.developmentBranch}`)
 }
 
-export function verifyBrowserSource(root = repositoryRoot) {
-  const nativePaths = [
-    'crates/xbxengine', 'crates/ohmygamepad', 'src-tauri/resources/ffmpeg',
-    'src-tauri/src/mods/xbxengine', 'src-tauri/src/mods/native_video', 'src-tauri/src/mods/gamepad',
-    'src/shared/gamepad/native-backend.ts', 'src/streaming/runtime/rust-runtime.ts',
-    'scripts/with-ffmpeg-sdk.mjs',
-  ]
-  for (const path of nativePaths) {
+export function verifyNativeSource(root = repositoryRoot, dependencies = true) {
+  for (const path of ['src/player', 'src/streaming/runtime/browser-runtime.ts', 'src/shared/gamepad/browser-backend.ts', 'src-tauri/tauri.hybrid.json']) {
     if (existsSync(resolve(root, path)))
-      throw new Error(`Browser 源码边界包含原生 WIP: ${path}`)
+      throw new Error(`Native 源码包含已退役的 Browser 路径: ${path}`)
   }
+  if (!dependencies)
+    return
   const tree = execFileSync('cargo', ['tree', '-p', 'xbxrc', '--edges', 'normal', '--locked', '--offline', '--prefix', 'none'], {
     cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'],
   })
-  const forbidden = /^(?:xbxengine(?:-\S*)?|ohmygamepad-\S*|sdl\S*|wgpu\S*|ffmpeg\S*|cpal|opus\S*|rtc(?:-\S*)?)\s/m
-  if (forbidden.test(tree))
-    throw new Error(`Browser 依赖树包含原生 WIP: ${tree.match(forbidden)[0].trim()}`)
+  for (const crate of ['ohmygamepad', 'xbox-native-rtc']) {
+    if (!tree.split('\n').some(line => line.startsWith(`${crate} v`)))
+      throw new Error(`Native 默认依赖缺少 ${crate}`)
+  }
 }
 
 export function validateDownloadBase(identity, version, downloadBase) {
-  const channel = validateReleaseVersion(identity, version)
-  const tag = channel === 'stable' ? `v${version}` : identity.rollingTag
+  validateReleaseVersion(identity, version)
+  const tag = identity.rollingTag
   if (downloadBase !== `https://github.com/xuasir/xbxrc/releases/download/${tag}`)
     throw new Error(`更新下载地址必须归属 ${tag}`)
 }

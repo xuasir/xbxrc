@@ -4,21 +4,17 @@
 
 | 入口 | 用途 |
 | --- | --- |
-| `pnpm tauri dev` / `pnpm tauri build` | `with-ffmpeg-sdk.mjs` 装配当前 FFmpeg SDK 与本地运行库 |
-| `pnpm release:check-bundle` | 检查 Tauri 包内运行库和许可证 |
+| `pnpm dev:native` / `pnpm build:native` | 准备校验后的 libwebrtc SDK，默认装配原生媒体与手柄 |
+| `pnpm release:check-bundle` | 检查 Tauri 安装包与 updater 产物完整性 |
 | `pnpm release:check-collected` | 检查发布资产集合 |
-| `pnpm release:verify-pipeline` | 校验 beta/stable 工作流与资产合同 |
+| `pnpm release:verify-pipeline` | 校验 Native WIP 工作流与资产合同 |
 | `pnpm skills:verify` / `skills:lock` / `skills:sync` | 本地技能哈希、锁文件与同步 |
 | [production_trace_health_report.py](production_trace_health_report.py) | JSONL/完整会话ZIP的六维健康、覆盖、导出质量与结束验收 |
-| [browser_runtime_stability_report.py](browser_runtime_stability_report.py) | 浏览器共享观测、资源上限和退出清理报告 |
-| [measure-browser-runtime.mjs](measure-browser-runtime.mjs) | 对固定基线计算 TypeScript AST 复杂度 |
 | [official-xbox-capture.mjs](official-xbox-capture.mjs) | 官方 Xbox 网页的手动对照采样；显式传入 Chromium 浏览器路径并手动登录 |
 
 `release-bundle-lib.mjs`、`release-collect-assets.mjs`、`release-set-version.mjs` 和 `release-write-latest-json.mjs` 是发布内部工具，随上述入口及 CI 使用。
 
 ```sh
-python3 -B scripts/browser_runtime_stability_report.py TRACE
-node scripts/measure-browser-runtime.mjs dev-docs/validation/browser-runtime-optimization-baseline.json
 python3 -B -m unittest discover -s tests/runtime-trace -p 'test_*.py'
 node scripts/official-xbox-capture.mjs --browser-path /absolute/path/to/browser
 node scripts/official-xbox-capture.mjs --no-launch --port 9222

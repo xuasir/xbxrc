@@ -14,7 +14,7 @@ on:
 
 jobs:
   build:
-    name: browser-${{ matrix.label }}-${{ matrix.arch }}
+    name: native-${{ matrix.label }}-${{ matrix.arch }}
     permissions:
       contents: read
     strategy:
@@ -32,16 +32,16 @@ jobs:
     runs-on: ${{ matrix.os }}
     env:
       CARGO_INCREMENTAL: "0"
-      CARGO_TARGET_DIR: ${{ github.workspace }}/target/browser
+      CARGO_TARGET_DIR: ${{ github.workspace }}/target/native
     steps:
       - uses: actions/checkout@v5
         with:
           fetch-depth: 0
-      - name: Verify Browser edition and source branch
-        run: node scripts/check-release-edition.mjs browser --source-only
-      - name: Set beta version
+      - name: Verify Native edition and source branch
+        run: node scripts/check-release-edition.mjs native-wip --source-only
+      - name: Set Native WIP version
         id: preview
-        if: inputs.channel == 'beta'
+        if: inputs.channel == 'native-wip'
         run: node scripts/release-set-preview-version.mjs "${{ github.run_number }}"
       - name: pnpm
         uses: pnpm/action-setup@v6
@@ -60,8 +60,8 @@ jobs:
       - name: Rust cache
         uses: Swatinem/rust-cache@v2
         with:
-          workspaces: . -> target/browser
-          shared-key: xbxrc-browser-${{ matrix.label }}-${{ matrix.arch }}
+          workspaces: . -> target/native
+          shared-key: xbxrc-native-${{ matrix.label }}-${{ matrix.arch }}
           cache-all-crates: true
           cache-workspace-crates: true
       - name: Install JS dependencies
@@ -93,22 +93,24 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
+      - name: Prepare libwebrtc SDK
+        run: node scripts/prepare-native.mjs
       - name: Validate lifecycle and Rust contracts
         shell: bash
         run: |
           pnpm test:lifecycle
           cargo fmt --all -- --check
           cargo test -p xbox-streaming-protocol -p xbox-streaming -p xbxrc --lib --locked
-          node scripts/check-release-edition.mjs browser --dependencies-only
+          node scripts/check-release-edition.mjs native-wip --dependencies-only
       - name: Build development installer
         if: inputs.channel == 'development'
         shell: bash
-        run: pnpm tauri build --bundles "${{ matrix.bundle }}" --config '{"bundle":{"createUpdaterArtifacts":false}}'
+        run: pnpm build:native --bundles "${{ matrix.bundle }}" --config '{"bundle":{"createUpdaterArtifacts":false}}'
         env:
           CI: true
       - name: Build signed release artifacts
         if: inputs.channel != 'development'
-        run: pnpm tauri build --bundles ${{ matrix.bundle }}
+        run: pnpm build:native --bundles ${{ matrix.bundle }}
         env:
           CI: true
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
@@ -135,9 +137,9 @@ jobs:
         if: inputs.channel == 'development'
         uses: actions/upload-artifact@v7
         with:
-          name: xbxrc-browser-${{ matrix.label }}-${{ matrix.arch }}
+          name: xbxrc-native-wip-${{ matrix.label }}-${{ matrix.arch }}
           path: |
-            target/browser/release/bundle/dmg/*.dmg
-            target/browser/release/bundle/nsis/*.exe
+            target/native/release/bundle/dmg/*.dmg
+            target/native/release/bundle/nsis/*.exe
           compression-level: 0
           if-no-files-found: error

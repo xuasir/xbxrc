@@ -71,7 +71,7 @@ describe('串流弹层与父焦点域', () => {
         },
         input: () => ({
           owner: 'ui',
-          backend: 'browser',
+          backend: 'native',
           activeDeviceId: 'fixture',
           exclusiveCapture: false,
         }),

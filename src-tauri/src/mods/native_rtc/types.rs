@@ -60,7 +60,7 @@ pub struct NativeVideoDiagnosticsSummary {
     pub fg_last_gpu_ms: f64,
 }
 
-/// 进程内视频管线诊断数据源抽象（避免 `native_rtc` 强依赖 `native-hybrid` feature）。
+/// 进程内视频管线诊断数据源抽象（避免 `native_rtc` 强依赖 `native-video` feature）。
 pub trait NativeVideoDiagnosticsSource: Send + Sync {
     fn current_diagnostics(&self) -> Option<NativeVideoDiagnosticsSummary>;
 }

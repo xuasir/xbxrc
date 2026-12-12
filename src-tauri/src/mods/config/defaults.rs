@@ -1,6 +1,6 @@
 use serde_json::{json, Map, Value};
 
-pub const APP_CONFIG_KEYS: [&str; 51] = [
+pub const APP_CONFIG_KEYS: [&str; 50] = [
     "locale",
     "theme",
     "fullscreen",
@@ -51,7 +51,6 @@ pub const APP_CONFIG_KEYS: [&str; 51] = [
     "gamepad_keyboard_mapping",
     "dualsense_trigger_rumble_emulation",
     "gamepad_led_feedback",
-    "streaming_engine",
 ];
 
 pub fn default_config_map() -> Map<String, Value> {
@@ -117,8 +116,7 @@ pub fn default_config_map() -> Map<String, Value> {
         "gamepad_game_controls": { "buttons": {}, "leftDeadzone": 0.1, "rightDeadzone": 0.1, "invertLeftY": false, "invertRightY": false, "extraButtons": [], "deviceMappings": [] },
         "gamepad_keyboard_mapping": default_keyboard_mapping_value(),
         "dualsense_trigger_rumble_emulation": true,
-        "gamepad_led_feedback": true,
-        "streaming_engine": "browser"
+        "gamepad_led_feedback": true
     });
 
     let mut map = value.as_object().cloned().unwrap_or_default();

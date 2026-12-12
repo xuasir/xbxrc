@@ -3,7 +3,7 @@ import type { GamepadRumbleEffectDto, LogicalPadStateDto } from './contract'
 import type { GamepadPreferences } from './preferences'
 
 export interface InputSamplingObservation {
-  source: 'browserPoll' | 'native-rust'
+  source: 'native-rust'
   sampledAtMs: number
   pollCount: number
   publishedCount: number
@@ -23,7 +23,7 @@ export interface InputSamplingObservation {
   fseActive?: boolean
 }
 
-export type GamepadBackendKind = 'browser' | 'native'
+export type GamepadBackendKind = 'native'
 export type RumbleResult = 'applied' | 'unsupported' | 'failed'
 export type DeviceFamily = 'xbox-360' | 'xbox-one' | 'xbox-series' | 'xbox-elite' | 'dual-sense' | 'dual-sense-edge' | 'dual-shock4' | 'switch-pro' | 'joy-con' | 'generic'
 export type DeviceConnectionKind = 'usb' | 'bluetooth' | 'wireless-dongle' | 'builtin-handheld' | 'unknown'

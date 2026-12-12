@@ -7,7 +7,7 @@ fn main() {
     println!("cargo:rerun-if-changed=.git/HEAD");
     println!("cargo:rerun-if-changed=build.rs");
     emit_build_metadata();
-    #[cfg(feature = "native-hybrid")]
+    #[cfg(feature = "native-video")]
     if std::env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("macos") {
         let sources = [
             "src/mods/native_video/macos/surface_host.m",
@@ -69,7 +69,7 @@ fn emit_build_metadata() {
             .expect("valid app edition manifest");
     println!(
         "cargo:rustc-env=XBX_BUILD_EDITION={}",
-        if cfg!(feature = "native-hybrid") {
+        if cfg!(feature = "native-video") {
             "native-wip"
         } else {
             edition["edition"].as_str().expect("edition")
@@ -81,7 +81,7 @@ fn emit_build_metadata() {
     .expect("valid app config");
     println!(
         "cargo:rustc-env=XBX_APP_IDENTIFIER={}",
-        if cfg!(feature = "native-hybrid") {
+        if cfg!(feature = "native-video") {
             "com.xuasir.xbxrc.native-wip"
         } else {
             app["identifier"].as_str().expect("app identifier")
@@ -124,7 +124,6 @@ fn source_fingerprint() -> Option<String> {
         "src-tauri/src",
         "src-tauri/build.rs",
         "src-tauri/tauri.conf.json",
-        "src-tauri/tauri.hybrid.json",
         "src-tauri/Cargo.toml",
         "crates",
         "Cargo.toml",

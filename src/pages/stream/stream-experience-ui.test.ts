@@ -23,7 +23,7 @@ vi.mock('@/services/rpc', () => ({ rpc: { app: { getVersion: vi.fn(async () => '
 vi.mock('@shared/gamepad/runtime', () => ({ inputController: new InputController() }))
 vi.mock('@/navigation/core/haptics', () => ({ playNavSound: vi.fn(), triggerNavHaptic: vi.fn() }))
 vi.mock('@/components/stream/StreamExperiencePanel.vue', () => ({ default: { render: () => null } }))
-vi.mock('@/components/stream/StreamBrowserDiagnosticsPanel.vue', () => ({ default: { render: () => null } }))
+vi.mock('@/components/stream/StreamNativeDiagnosticsPanel.vue', () => ({ default: { render: () => null } }))
 vi.mock('@/components/stream/StreamMicrophoneStatus.vue', () => ({ default: { render: () => null } }))
 vi.mock('@/components/stream/StreamStatusNotice.vue', () => ({ default: { render: () => null } }))
 vi.mock('@/components/settings/SettingDisplayOptionsSheet.vue', () => ({ default: { render: () => null } }))
@@ -48,7 +48,7 @@ function mount(playing = false) {
   const controls = normalizeRenderControls({})
   harness.vm = {
     route: { targetType: ref('home'), displayName: ref('Xbox'), eyebrow: ref('home'), exitRoute: ref('/xhome') },
-    ability: Object.fromEntries(['canPowerOffConsole', 'canPressNexus', 'canLongPressNexus', 'canOpenDisplaySettings', 'canOpenAudioSettings', 'canToggleMicrophone', 'canSendText', 'canToggleExperienceMetrics', 'canToggleBrowserDiagnostics', 'canExportSuperResolutionComparison'].map(key => [key, ref(key === 'canPowerOffConsole' || (playing && ['canPressNexus', 'canLongPressNexus'].includes(key)))])),
+    ability: Object.fromEntries(['canPowerOffConsole', 'canPressNexus', 'canLongPressNexus', 'canOpenDisplaySettings', 'canOpenAudioSettings', 'canToggleMicrophone', 'canSendText', 'canToggleExperienceMetrics', 'canToggleNativeDiagnostics', 'canExportSuperResolutionComparison'].map(key => [key, ref(key === 'canPowerOffConsole' || (playing && ['canPressNexus', 'canLongPressNexus'].includes(key)))])),
     execution: {
       isConnected: connected,
       hasPresentedFrame: presented,
@@ -67,9 +67,9 @@ function mount(playing = false) {
       renderState: ref({ engine: 'passthrough' }),
       runtimeMode: ref('webrtc-direct'),
       experienceMetricsVisible: ref(false),
-      browserDiagnosticsVisible: ref(false),
+      nativeDiagnosticsVisible: ref(false),
       experienceMetricsViewModel: ref(null),
-      browserDiagnosticsViewModel: ref(null),
+      nativeDiagnosticsViewModel: ref(null),
       enhancementBindings: ref([]),
       sessionHealth: ref(null),
       sessionId: ref('session'),
@@ -83,7 +83,7 @@ function mount(playing = false) {
       microphone: ref({ desiredEnabled: false }),
       microphoneOpen: ref(false),
     },
-    actions: { disconnectStream: harness.disconnect, powerOffAndDisconnect: harness.powerOff, pressNexus: harness.shortPress, longPressNexus: harness.longPress, captureStreamRenderedFrame: harness.capture, saveNativeStreamScreenshot: vi.fn(async () => false), dismissWarning: vi.fn(), toggleBrowserDiagnostics: vi.fn() },
+    actions: { disconnectStream: harness.disconnect, powerOffAndDisconnect: harness.powerOff, pressNexus: harness.shortPress, longPressNexus: harness.longPress, captureStreamRenderedFrame: harness.capture, saveNativeStreamScreenshot: vi.fn(async () => false), dismissWarning: vi.fn(), toggleNativeDiagnostics: vi.fn() },
   }
   fixture = vueFocusFixture()
   Object.assign(document.body, { classList: { add: vi.fn(), remove: vi.fn() } })

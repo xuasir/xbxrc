@@ -21,7 +21,7 @@ describe('shared trace transport', () => {
         resolve({ results: records.map(() => enqueued) })
       }, 25))
     } })
-    const producer = transport.producer('browser', TRACE_TRANSPORT_BUDGET.producers.browser)
+    const producer = transport.producer('runtimeHost', TRACE_TRANSPORT_BUDGET.producers.runtimeHost)
     const params = { event: 'health', payload: { observedAtMs: 10 } }
     producer.noteConstruction(2)
     const ack = producer.enqueue(params, bytes(params))
@@ -29,7 +29,7 @@ describe('shared trace transport', () => {
     await ack
     expect(producer.snapshot()).toMatchObject({ submittedBytes: bytes(params), ackWaitMaxMs: 25, constructionCpuTotalMs: 2, constructionCpuMaxMs: 2, batchSendCpuMaxMs: 1 })
   })
-  it('retains all 64 input burst / 32 browser rows, source times, scopes and ordering through delayed IPC and flush', async () => {
+  it('retains all 64 input burst / 32 runtimeHost rows, source times, scopes and ordering through delayed IPC and flush', async () => {
     vi.useFakeTimers()
     const records: RuntimeTraceRecordEventParams[] = []
     const transport = createRuntimeTraceTransport({ writeBatch: ({ records: batch }) => new Promise((resolve) => {
@@ -38,11 +38,11 @@ describe('shared trace transport', () => {
         resolve({ results: batch.map(() => enqueued) })
       }, 25)
     }) })
-    const browser = transport.producer('browser', TRACE_TRANSPORT_BUDGET.producers.browser)
+    const runtimeHost = transport.producer('runtimeHost', TRACE_TRANSPORT_BUDGET.producers.runtimeHost)
     const input = transport.producer('input', TRACE_TRANSPORT_BUDGET.producers.input)
     const execution = transport.producer('execution', TRACE_TRANSPORT_BUDGET.producers.execution)
     const expected: RuntimeTraceRecordEventParams[] = []
-    for (const [producer, count, event] of [[browser, 32, 'renderExecutionObserved'], [input, 64, 'inputStateChanged']] as const) {
+    for (const [producer, count, event] of [[runtimeHost, 32, 'renderExecutionObserved'], [input, 64, 'inputStateChanged']] as const) {
       for (let i = 0; i < count; i++) {
         const params = { event, payload: { observedAtMs: i * 1000 / 60, clockDomain: 'monotonic', runtimeGeneration: i < 16 ? 1 : 2, sequence: i }, sessionId: 'session' }
         expected.push(params)
@@ -58,7 +58,7 @@ describe('shared trace transport', () => {
     for (const event of ['inputStateChanged', 'renderExecutionObserved', 'traceProducerDrainObserved'])
       expect(records.filter(row => row.event === event)).toEqual(expected.filter(row => row.event === event))
     expect(transport.snapshot()).toMatchObject({ batches: 7, outstandingRows: 0, outstandingBytes: 0 })
-    for (const producer of [input, browser, execution])
+    for (const producer of [input, runtimeHost, execution])
       expect(producer.snapshot()).toMatchObject({ dropped: 0, unknown: 0, qualityDegraded: false })
   })
 
@@ -72,7 +72,7 @@ describe('shared trace transport', () => {
         producer.enqueue({ event: 'fixture', payload: { sequence: i } }, 50)
     }
     await vi.advanceTimersByTimeAsync(2100)
-    expect(transport.snapshot()).toMatchObject({ batches: 4, inFlight: 4, outstandingRows: 16 })
+    expect(transport.snapshot()).toMatchObject({ batches: 3, inFlight: 3, outstandingRows: 12 })
     for (const producer of sources)
       expect(producer.snapshot().ipcTimedOut).toBe(4)
     const flush = transport.flush(100)
@@ -81,7 +81,7 @@ describe('shared trace transport', () => {
     resolvers.forEach(resolve => resolve({ results: [enqueued, { accepted: false, disposition: 'buffered' }, { accepted: false, disposition: 'queueFull' }] }))
     await vi.advanceTimersByTimeAsync(0)
     expect(await transport.flush()).toBe(true)
-    expect(transport.snapshot().batches).toBe(4)
+    expect(transport.snapshot().batches).toBe(3)
     for (const producer of sources)
       expect(producer.snapshot()).toMatchObject({ enqueued: 1, buffered: 1, queueFull: 1, ackMissing: 1, unknown: 1, qualityDegraded: true })
   })
@@ -90,18 +90,18 @@ describe('shared trace transport', () => {
     vi.useFakeTimers()
     const writeBatch = vi.fn(async ({ records }: { records: RuntimeTraceRecordEventParams[] }) => ({ results: records.map(() => enqueued) }))
     const transport = createRuntimeTraceTransport({ writeBatch })
-    const browser = transport.producer('browser', TRACE_TRANSPORT_BUDGET.producers.browser)
+    const runtimeHost = transport.producer('runtimeHost', TRACE_TRANSPORT_BUDGET.producers.runtimeHost)
     for (let i = 0; i < 32; i++)
-      expect(browser.enqueue({ event: 'health', payload: { sequence: i }, importance: 'key' }, 50)).toBeDefined()
-    expect(browser.enqueue({ event: 'overflow', payload: {} }, 50)).toBeUndefined()
+      expect(runtimeHost.enqueue({ event: 'health', payload: { sequence: i }, importance: 'key' }, 50)).toBeDefined()
+    expect(runtimeHost.enqueue({ event: 'overflow', payload: {} }, 50)).toBeUndefined()
     const input = transport.producer('input', TRACE_TRANSPORT_BUDGET.producers.input)
     for (let i = 0; i < 64; i++)
       expect(input.enqueue({ event: 'input', payload: { sequence: i } }, 50)).toBeDefined()
-    browser.enqueue({ event: 'rendererFailed', payload: {}, importance: 'essential' }, 50, true)
+    runtimeHost.enqueue({ event: 'rendererFailed', payload: {}, importance: 'essential' }, 50, true)
     const flush = transport.flush()
     await vi.advanceTimersByTimeAsync(0)
     expect(await flush).toBe(true)
-    expect(browser.snapshot()).toMatchObject({ dropped: 2, droppedEssential: 0, qualityDegraded: true })
+    expect(runtimeHost.snapshot()).toMatchObject({ dropped: 2, droppedEssential: 0, qualityDegraded: true })
     expect(input.snapshot()).toMatchObject({ enqueued: 64, dropped: 0 })
     expect(writeBatch.mock.calls.flatMap(([batch]) => batch.records).some(row => row.event === 'rendererFailed')).toBe(true)
   })

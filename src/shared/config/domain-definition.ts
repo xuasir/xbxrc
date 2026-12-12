@@ -24,11 +24,6 @@ export interface SettingFieldInputDefinition {
   step?: number
 }
 
-const STREAMING_ENGINE_OPTIONS = [
-  { value: 'browser', label: 'Pure Browser (Stable)', description: 'Standard WebRTC, WebView playback, and browser gamepad' },
-  { value: 'native', label: 'Pure Native (Beta)', description: 'Rust libwebrtc, Metal/D3D11 direct present, and native gamepad' },
-] as const satisfies readonly SettingSelectOptionDefinition[]
-
 const BITRATE_MODE_OPTIONS = [
   { value: 'Auto', label: 'Auto', description: 'Automatic' },
   { value: 'Custom', label: 'Manual', description: 'Use limit below' },
@@ -163,7 +158,6 @@ export const CONFIG_GROUP_DEFINITIONS: Record<string, SettingGroupDefinition> = 
         key: 'default',
         label: 'Default',
         keys: [
-          'streaming_engine',
           'resolution',
           'xhome_resolution',
           'preferred_game_language',
@@ -278,12 +272,6 @@ export const CONFIG_FIELD_DEFINITIONS: Record<string, SettingFieldDefinition> = 
       { value: 'xcloud', label: 'Cloud gaming' },
       { value: 'last', label: 'Last main page' },
     ],
-  },
-  streaming_engine: {
-    label: 'Streaming engine',
-    description: 'Choose between the stable browser pipeline and the pure native low-latency engine. Switching is only allowed while idle.',
-    control: 'singleSelect',
-    options: STREAMING_ENGINE_OPTIONS,
   },
   resolution: {
     label: 'Cloud gaming max resolution',
@@ -452,7 +440,7 @@ export const CONFIG_FIELD_DEFINITIONS: Record<string, SettingFieldDefinition> = 
   },
   super_resolution_experimental: {
     label: 'Super Resolution (Experimental)',
-    description: 'Browser FSR1 spatial upscale; may increase GPU load. Falls back to default rendering on failure.',
+    description: 'Native spatial upscale; may increase GPU load. Uses direct native presentation when unavailable.',
     control: 'toggle',
   },
   frame_generation_enabled: {

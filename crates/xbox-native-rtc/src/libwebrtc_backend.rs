@@ -596,7 +596,11 @@ impl LibWebRtcSession {
         };
         if config.audio.muted || (initial_volume - 1.0).abs() > 1e-4 {
             unsafe {
-                xbx_rtc_session_set_audio_output(raw, config.audio.muted, f64::from(initial_volume));
+                xbx_rtc_session_set_audio_output(
+                    raw,
+                    config.audio.muted,
+                    f64::from(initial_volume),
+                );
             }
         }
 
@@ -1524,7 +1528,9 @@ mod tests {
         *session_slot.lock() = Some(Arc::clone(&session));
 
         let initial_offer = session.create_offer(false).expect("initial offer");
-        session.set_local_offer(&initial_offer).expect("set local offer");
+        session
+            .set_local_offer(&initial_offer)
+            .expect("set local offer");
 
         let extract_ufrag = |sdp: &str| -> Option<String> {
             sdp.lines()
@@ -1534,7 +1540,10 @@ mod tests {
         let ufrag_before = extract_ufrag(&initial_offer).expect("ufrag before");
         let restart_offer = session.create_offer(true).expect("ice restart offer");
         let ufrag_after = extract_ufrag(&restart_offer).expect("ufrag after");
-        assert_ne!(ufrag_before, ufrag_after, "ice_restart=true 应生成新的 ice-ufrag");
+        assert_ne!(
+            ufrag_before, ufrag_after,
+            "ice_restart=true 应生成新的 ice-ufrag"
+        );
 
         let telem = session.audio_telemetry();
         assert!(telem.muted);

@@ -1,0 +1,21 @@
+   Compiling tauri v2.10.3
+   Compiling tauri-plugin-fs v2.4.5
+   Compiling tauri-plugin-updater v2.10.1
+   Compiling tauri-plugin-opener v2.5.3
+   Compiling tauri-plugin-process v2.3.1
+   Compiling tauri-plugin-store v2.4.2
+   Compiling tauri-plugin-keepawake v0.1.1
+   Compiling tauri-plugin-shell v2.3.5
+   Compiling xbox-streaming-protocol v0.1.0 (/Users/guo.xu/Documents/code/games/xbxrc/crates/xbox-streaming-protocol)
+   Compiling xbox-native-rtc v0.1.0 (/Users/guo.xu/Documents/code/games/xbxrc/crates/xbox-native-rtc)
+   Compiling xbxrc v0.1.0 (/Users/guo.xu/Documents/code/games/xbxrc/src-tauri)
+   Compiling ohmygamepad v0.2.0 (/Users/guo.xu/Documents/code/games/xbxrc/crates/ohmygamepad)
+   Compiling xbox-streaming v0.1.0 (/Users/guo.xu/Documents/code/games/xbxrc/crates/xbox-streaming)
+   Compiling xbox-auth-flow v0.1.0 (/Users/guo.xu/Documents/code/games/xbxrc/crates/xbox-auth-flow)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 23.23s
+     Running unittests src/lib.rs (target/native/debug/deps/xbxrc_lib-2b64ca2456640a75)
+
+running 1 test
+test mods::config::runtime_features::tests::native_only_runtime_keeps_native_active_for_legacy_preferences ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 246 filtered out; finished in 0.00s

@@ -22,7 +22,7 @@ async function fixture() {
   let accept!: (snapshot: GamepadSnapshot) => void
   let sequence = 0
   const backend: GamepadBackend = {
-    kind: 'browser',
+    kind: 'native',
     start: async (listener) => { accept = listener },
     stop: async () => {},
     rumble: async () => 'applied',

@@ -3,7 +3,7 @@ import type { StreamErrorKind } from './types'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { streamInputRouteController } from '../pages/stream/stream-input-route-controller'
 
-type BrowserTimeout = number
+type WindowTimeout = number
 
 export type StreamPageActiveSheet = 'none' | 'menu' | 'diagnosticsMenu' | 'diagnosticDetails' | 'display' | 'audio' | 'text' | 'warning' | 'exportError' | 'powerOffConfirm'
 export type StreamPageOverlayState = 'none' | 'loading' | 'error' | 'connecting'
@@ -63,7 +63,7 @@ function releaseReasonForSheet(sheet: Exclude<StreamPageActiveSheet, 'none'>): U
 export function useXStreamPageUi(options: UseXStreamPageUiOptions) {
   const activeSheet = ref<StreamPageActiveSheet>('none')
   const chromeVisible = ref(true)
-  const chromeTimer = ref<BrowserTimeout | null>(null)
+  const chromeTimer = ref<WindowTimeout | null>(null)
   const lastOpenedSheet = ref<Exclude<StreamPageActiveSheet, 'none'> | null>(null)
 
   const showFailedSheet = computed(

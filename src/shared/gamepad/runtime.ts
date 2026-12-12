@@ -1,8 +1,7 @@
 import type { RuntimeFeatureCapabilities } from '../config/runtime-features'
 import { getCurrentWindow } from '@tauri-apps/api/window'
 import { rpc } from '../../services/rpc'
-import { BROWSER_ONLY_FEATURES } from '../config/runtime-features'
-import { BrowserGamepadBackend } from './browser-backend'
+import { NATIVE_FEATURES } from '../config/runtime-features'
 import { InputController } from './input-controller'
 import { NativeGamepadBackend } from './native-backend'
 import { GAMEPAD_CONFIG_KEYS, parseGamepadPreferences } from './preferences'
@@ -10,9 +9,10 @@ import { GAMEPAD_CONFIG_KEYS, parseGamepadPreferences } from './preferences'
 export const inputController = new InputController()
 let initialized: Promise<void> | undefined
 let saved: Record<string, unknown> = {}
+let configReadError: string | null = null
 let saveQueue: Promise<void> = Promise.resolve()
 let backendSwitchQueue: Promise<void> = Promise.resolve()
-let activeBackendKind: 'browser' | 'native' | null = null
+let activeBackendKind: 'native' | null = null
 let lastKnownBackground: boolean | undefined
 let disposeFocus: (() => void) | undefined
 let disposeMenu: (() => void) | undefined
@@ -41,38 +41,26 @@ function applySavedConfig(): void {
 }
 
 async function applyBackendForFeatures(features: RuntimeFeatureCapabilities): Promise<void> {
-  const desired: 'browser' | 'native' = features.nativeGamepad ? 'native' : 'browser'
-  if (activeBackendKind === desired)
+  if (activeBackendKind === 'native')
     return
-
-  if (activeBackendKind !== null) {
-    await inputController.stop()
-    activeBackendKind = null
+  if (!features.nativeGamepad)
+    throw new Error('nativeGamepadUnavailable')
+  try {
+    await inputController.start(new NativeGamepadBackend())
+    activeBackendKind = 'native'
+    inputController.setInitializationError(configReadError)
+    inputController.setBackground(lastKnownBackground)
   }
-
-  if (desired === 'native') {
-    try {
-      await inputController.start(new NativeGamepadBackend())
-      activeBackendKind = 'native'
-      inputController.setInitializationError(null)
-      inputController.setBackground(lastKnownBackground)
-      return
-    }
-    catch (error) {
-      console.warn('[gamepad] native backend failed to start, falling back to browser backend', error)
-      inputController.setInitializationError(`nativeFallback: ${String(error)}`)
-    }
+  catch (error) {
+    inputController.setInitializationError(`nativeStartFailed: ${String(error)}`)
+    throw error
   }
-
-  await inputController.start(new BrowserGamepadBackend())
-  activeBackendKind = 'browser'
-  inputController.setBackground(lastKnownBackground)
 }
 
 export async function syncGamepadBackendForRuntimeFeatures(
   prefetched?: RuntimeFeatureCapabilities,
 ): Promise<RuntimeFeatureCapabilities> {
-  const features = prefetched ?? await rpc.config.getRuntimeFeatures().catch(() => BROWSER_ONLY_FEATURES)
+  const features = prefetched ?? await rpc.config.getRuntimeFeatures().catch(() => NATIVE_FEATURES)
   const task = backendSwitchQueue.then(async () => {
     await applyBackendForFeatures(features)
     applySavedConfig()
@@ -101,7 +89,8 @@ export function initializeGamepadInput(): Promise<void> {
     }
     catch (error) {
       // 配置读取失败仍可用默认输入；错误保留在高级诊断。
-      inputController.setInitializationError(`configReadFailed: ${String(error)}`)
+      configReadError = `configReadFailed: ${String(error)}`
+      inputController.setInitializationError(configReadError)
     }
     applySavedConfig()
     disposeMenu = inputController.onMenuRequested((target) => {
@@ -121,7 +110,7 @@ export function initializeGamepadInput(): Promise<void> {
       inputController.setBackground(lastKnownBackground)
     }
 
-    const features = await rpc.config.getRuntimeFeatures().catch(() => BROWSER_ONLY_FEATURES)
+    const features = await rpc.config.getRuntimeFeatures().catch(() => NATIVE_FEATURES)
     await applyBackendForFeatures(features)
   })()
   return initialized

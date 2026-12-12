@@ -42,8 +42,7 @@ pub fn split_config_groups(config: &Map<String, Value>) -> Value {
             "super_resolution_experimental",
             "frame_generation_enabled",
             "frame_generation_preset",
-            "frame_generation_resolution",
-            "streaming_engine"
+            "frame_generation_resolution"
         ]),
         "host": pick_group_values(config, &[]),
         // xcloud 组当前不承载策略字段，避免与 streaming policy 分组重复返回。

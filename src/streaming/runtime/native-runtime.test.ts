@@ -1,5 +1,5 @@
 import type { NativeRtcConnectionState, NativeRtcHostEvent, NativeRtcSnapshotResult } from '@shared/rpc/nativeRtc'
-import type { NativePresent } from '../../player/domain/hybrid-video'
+import type { NativePresent } from '../native-video'
 import type { RuntimeLaunchSpec } from '../types'
 import type { RuntimeEvent } from './runtime-contract'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'

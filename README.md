@@ -68,7 +68,7 @@ Get the available installers and release notes from **[GitHub Releases](https://
 | macOS | `.dmg` | Apple Silicon · macOS 26.0 or later |
 | Windows | `.exe` installer | x64 · Microsoft Edge WebView2 runtime |
 
-Choose the **Browser edition** for everyday use. **Native WIP** is a separate development edition for native streaming and controller work. Stable and beta update channels are available in the app's settings.
+The **native** branch develops **Native WIP** with Rust libwebrtc, native video presentation and native controller input. This edition uses the existing Native WIP installer identity and update channel.
 
 ### Start playing
 
@@ -112,29 +112,29 @@ Each upstream project's copyright and license terms apply to its own work. Depen
 <details>
 <summary><strong>Build and run locally</strong></summary>
 
-The desktop app uses **Tauri 2 + Vue 3 + TypeScript + Rust**. The `main` branch delivers the Browser edition using WebView WebRTC, media playback and the Browser Gamepad API. The `rust` branch develops Native WIP with shared authentication, Xbox API and session contracts.
+The desktop app uses **Tauri 2 + Vue 3 + TypeScript + Rust**. The `native` branch uses Rust libwebrtc, Metal/D3D11 video presentation and native controller input. Shared authentication, Xbox APIs and session contracts remain in Rust.
 
 Use **Node.js 24**, **pnpm 9** and the **Rust toolchain pinned in [rust-toolchain.toml](rust-toolchain.toml)**. Install the platform-specific [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/).
 
 ```bash
-git clone https://github.com/xuasir/xbxrc.git
+git clone --branch native https://github.com/xuasir/xbxrc.git
 cd xbxrc
 pnpm install
-pnpm tauri dev
+pnpm dev:native
 ```
 
-`pnpm tauri dev` starts the desktop app and its Vite frontend. Useful checks and builds:
+`pnpm dev:native` starts the desktop app and its Vite frontend. Useful checks and builds:
 
 ```bash
 pnpm lint
 pnpm typecheck
 pnpm test
-pnpm tauri build
+pnpm build:native
 ```
 
 | Directory | Contents |
 | --- | --- |
-| `src/` | Vue UI, controller navigation and browser streaming runtime. |
+| `src/` | Vue UI, geometric controller navigation and the native runtime adapter. |
 | `src-tauri/` | Tauri shell, native integration, configuration, updates and diagnostics. |
 | `crates/` | Shared Rust authentication, Xbox API, cloud catalog and streaming/session libraries. |
 

@@ -180,10 +180,10 @@
       "iconButtonLabel": "诊断与实验",
       "showExperience": "显示运行指标",
       "hideExperience": "隐藏运行指标",
-      "showBrowserDiagnostics": "显示诊断指标",
-      "hideBrowserDiagnostics": "隐藏诊断指标",
       "exportRuntimeTrace": "导出本次完整日志",
-      "exportingRuntimeTrace": "正在导出运行日志…"
+      "exportingRuntimeTrace": "正在导出运行日志…",
+      "showNativeDiagnostics": "显示诊断指标",
+      "hideNativeDiagnostics": "隐藏诊断指标"
     },
     "experience": {
       "title": "运行指标",
@@ -214,8 +214,44 @@
       }
     },
     "diagnosticsPanel": {
-      "browser": {
-        "title": "诊断指标",
+      "rust": {
+        "title": "引擎内部诊断",
+        "fields": {
+          "transportState": "传输",
+          "videoHealth": "视频健康",
+          "primaryIssueChain": "主因链",
+          "latestDecision": "最近决策",
+          "ownerState": "Owner 状态",
+          "ownerReason": "Owner 原因",
+          "decoderState": "解码器状态",
+          "decoderEvent": "解码器事件",
+          "stallKind": "卡顿类型",
+          "diagnosis": "恢复诊断",
+          "recoveryRfcFaultDomain": "RFC 故障域",
+          "recoveryRfcStage": "RFC 阶段",
+          "recoveryRfcCeiling": "RFC 上限",
+          "hostPresentTelemetry": "主机呈现遥测"
+        }
+      },
+      "close": "关闭诊断指标",
+      "groupsLabel": "诊断分组",
+      "groups": {
+        "network": "网络",
+        "display": "显示",
+        "recovery": "恢复",
+        "session": "会话"
+      },
+      "copy": "复制指标快照",
+      "copied": "已复制",
+      "failed": "复制失败",
+      "hints": {
+        "network": "丢包采用最近 5 秒窗口；RTT 表示网络往返。视频码率表示实际下行，上限表示请求或协商目标。",
+        "display": "FPS 使用视频推进 / 渲染提交观测。CPU 绘制耗时与提交距今分别表示执行成本与新鲜度；GPU 耗时和实际屏幕上屏当前能力不可用。",
+        "recovery": "恢复归因与动作效果来自既有诊断事实。关键帧成功率需结合当前窗口请求与响应情况判断。",
+        "session": "连接和首帧耗时固定在里程碑时刻。复制快照仅包含指标白名单，完整路径与决策可在当前详情和 trace 查看。"
+      },
+      "native": {
+        "title": "原生串流诊断",
         "fields": {
           "receivedFps": "接收帧 / 秒",
           "decodedFps": "解码帧 / 秒",
@@ -291,42 +327,6 @@
           "awaiting-metadata": "等待帧反馈能力",
           "metadata-unavailable": "当前帧反馈能力不可用"
         }
-      },
-      "rust": {
-        "title": "引擎内部诊断",
-        "fields": {
-          "transportState": "传输",
-          "videoHealth": "视频健康",
-          "primaryIssueChain": "主因链",
-          "latestDecision": "最近决策",
-          "ownerState": "Owner 状态",
-          "ownerReason": "Owner 原因",
-          "decoderState": "解码器状态",
-          "decoderEvent": "解码器事件",
-          "stallKind": "卡顿类型",
-          "diagnosis": "恢复诊断",
-          "recoveryRfcFaultDomain": "RFC 故障域",
-          "recoveryRfcStage": "RFC 阶段",
-          "recoveryRfcCeiling": "RFC 上限",
-          "hostPresentTelemetry": "主机呈现遥测"
-        }
-      },
-      "close": "关闭诊断指标",
-      "groupsLabel": "诊断分组",
-      "groups": {
-        "network": "网络",
-        "display": "显示",
-        "recovery": "恢复",
-        "session": "会话"
-      },
-      "copy": "复制指标快照",
-      "copied": "已复制",
-      "failed": "复制失败",
-      "hints": {
-        "network": "丢包采用最近 5 秒窗口；RTT 表示网络往返。视频码率表示实际下行，上限表示请求或协商目标。",
-        "display": "FPS 使用视频推进 / 渲染提交观测。CPU 绘制耗时与提交距今分别表示执行成本与新鲜度；GPU 耗时和实际屏幕上屏当前能力不可用。",
-        "recovery": "恢复归因与动作效果来自既有诊断事实。关键帧成功率需结合当前窗口请求与响应情况判断。",
-        "session": "连接和首帧耗时固定在里程碑时刻。复制快照仅包含指标白名单，完整路径与决策可在当前详情和 trace 查看。"
       }
     },
     "display": {
@@ -1173,7 +1173,8 @@
           "statusError": "更新失败，请稍后重试。",
           "actionCheck": "检查更新",
           "actionDownload": "下载并安装",
-          "actionRelaunch": "重启应用"
+          "actionRelaunch": "重启应用",
+          "channelNativeWip": "Native WIP"
         }
       },
       "streamingExperience": {
@@ -1326,51 +1327,37 @@
         "label": "界面音效反馈",
         "description": "在界面导航和确认操作时播放提示音。"
       },
-      "streaming_engine": {
-        "label": "串流引擎",
-        "description": "在稳定浏览器模式与纯原生低延迟模式之间切换。仅限未串流时切换；手柄后端即时生效，画面与传输将在下次串流生效。",
-        "options": {
-          "browser": {
-            "label": "纯浏览器（稳定）",
-            "description": "标准 WebRTC、WebView 播放与浏览器手柄"
-          },
-          "native": {
-            "label": "纯原生（Beta）",
-            "description": "Rust libwebrtc、Metal/D3D11 直出与原生手柄"
-          }
-        }
-      },
       "resolution": {
         "label": "云游戏最高分辨率",
         "options": {
-          "1440": {
-            "label": "1440p"
-          },
-          "1081": {
-            "label": "自动 · 1080p 高画质"
+          "720": {
+            "label": "720p"
           },
           "1080": {
             "label": "1080p"
           },
-          "720": {
-            "label": "720p"
+          "1081": {
+            "label": "自动 · 1080p 高画质"
+          },
+          "1440": {
+            "label": "1440p"
           }
         }
       },
       "xhome_resolution": {
         "label": "主机串流最高分辨率",
         "options": {
-          "1440": {
-            "label": "1440p"
-          },
-          "1081": {
-            "label": "自动 · 1080p 高画质"
+          "720": {
+            "label": "720p"
           },
           "1080": {
             "label": "1080p"
           },
-          "720": {
-            "label": "720p"
+          "1081": {
+            "label": "自动 · 1080p 高画质"
+          },
+          "1440": {
+            "label": "1440p"
           }
         }
       },
@@ -1819,7 +1806,7 @@
       "update": {
         "current": "当前通道已是最新版本。",
         "retryDownload": "重试下载并安装",
-        "channelHelp": "稳定版适合日常使用；测试版可提前体验新功能。",
+        "channelHelp": "此开发线使用 Native WIP 更新通道。",
         "checkedAt": "上次检查 · {time}",
         "releasedAt": "发布日期 · {date}",
         "notes": "更新内容",

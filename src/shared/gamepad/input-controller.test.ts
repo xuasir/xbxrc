@@ -10,7 +10,7 @@ function fixture() {
   let accept: (snapshot: GamepadSnapshot) => void = () => {}
   let sequence = 0
   const backend: GamepadBackend = {
-    kind: 'browser',
+    kind: 'native',
     start: vi.fn(async (listener) => { accept = listener }),
     stop: vi.fn(async () => {}),
     rumble: vi.fn(async () => 'applied' as const),
@@ -689,6 +689,7 @@ describe('native shortcut authority and cleanup', () => {
     let shortcut: ((target: 'menu' | 'diagnostics') => void) | undefined
     Object.assign(backend, {
       kind: 'native',
+      authoritativeFromBackend: true,
       start: vi.fn(async (onSnapshot: (snapshot: GamepadSnapshot) => void, onShortcut?: (target: 'menu' | 'diagnostics') => void) => {
         shortcut = onShortcut
         onSnapshot({ devices: [], samples: [], sequence: 0, observedAt: 0, error: null })

@@ -1,27 +1,20 @@
 <script setup lang="ts">
-import type { UpdateChannel } from '../../composables/useAppUpdater'
 import { computed, onDeactivated, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Focusable } from '@/navigation/core/vue'
 import ExportDiagnosticsButton from '../../components/common/ExportDiagnosticsButton.vue'
 import SettingConfirmSheet from '../../components/settings/SettingConfirmSheet.vue'
-import SettingInlineSingleSelect from '../../components/settings/SettingInlineSingleSelect.vue'
 import { useAppUpdater } from '../../composables/useAppUpdater'
 
 const props = defineProps<{ scopeId: string, navNodeBaseId: string }>()
 const { t, locale } = useI18n()
 const updater = useAppUpdater()
-const confirm = ref<'channel' | 'restart' | null>(null)
+const confirm = ref<'restart' | null>(null)
 const restarting = ref(false)
 onDeactivated(() => {
   confirm.value = null
 })
-const channelOptions = computed(() => [
-  { value: 'stable', label: t('setting.pages.general.appUpdate.channelStable') },
-  { value: 'beta', label: t('setting.pages.general.appUpdate.channelBeta') },
-])
 const busy = computed(() => updater.busy.value || updater.channelSaving.value || updater.channelLoading.value || restarting.value)
-const locked = computed(() => busy.value || !updater.channelReady.value || updater.state.value === 'installed')
 const primaryLabel = computed(() => {
   if (updater.state.value === 'error')
     return t(updater.targetVersion.value ? 'setting.experience.update.retryDownload' : 'setting.experience.retry')
@@ -45,18 +38,6 @@ function date(value: number | string | null) {
 function bytes(value: number) {
   return `${(value / 1024 / 1024).toFixed(1)} MB`
 }
-async function changeChannel(value: string | number) {
-  if (locked.value || value === updater.channel.value)
-    return
-  if (value === 'stable' && updater.channel.value === 'beta') {
-    confirm.value = 'channel'
-    return
-  }
-  try {
-    await updater.setChannel(value as UpdateChannel)
-  }
-  catch { /* 通道错误保留在卡片中。 */ }
-}
 async function primary() {
   if (busy.value || !updater.channelReady.value)
     return
@@ -71,19 +52,10 @@ async function primary() {
 async function confirmed() {
   if (updater.channelSaving.value || restarting.value)
     return
-  if (confirm.value === 'channel') {
-    try {
-      await updater.setChannel('stable')
-      confirm.value = null
-    }
-    catch { confirm.value = null }
-  }
-  else {
-    restarting.value = true
-    await updater.relaunch()
-    restarting.value = false
-    confirm.value = null
-  }
+  restarting.value = true
+  await updater.relaunch()
+  restarting.value = false
+  confirm.value = null
 }
 </script>
 
@@ -97,13 +69,12 @@ async function confirmed() {
     <div class="setting-app-update__card">
       <div class="setting-app-update__identity">
         <strong>{{ t('setting.pages.general.appUpdate.currentVersion', { version: updater.currentVersion.value || '—' }) }}</strong>
-        <span class="setting-app-update__meta">{{ t('setting.pages.general.appUpdate.channelLabel') }} · {{ updater.channelReady.value ? channelOptions.find(option => option.value === updater.channel.value)?.label : '—' }}</span>
+        <span class="setting-app-update__meta">{{ t('setting.pages.general.appUpdate.channelLabel') }} · {{ updater.channelReady.value ? t('setting.pages.general.appUpdate.channelNativeWip') : '—' }}</span>
       </div>
       <p v-if="updater.targetVersion.value" class="setting-app-update__status">
         {{ t('setting.experience.update.target', { version: updater.targetVersion.value }) }}
       </p>
       <div class="setting-app-update__channel">
-        <SettingInlineSingleSelect open :scope-id="props.scopeId" :row-node-id="`${props.navNodeBaseId}.channel`" :label="t('setting.pages.general.appUpdate.channelLabel')" :options="channelOptions" :current-value="updater.channel.value" :busy="busy" :disabled="!updater.channelReady.value || updater.state.value === 'installed'" @select="changeChannel" />
         <p class="setting-panel__status">
           {{ t('setting.experience.update.channelHelp') }}
         </p>
@@ -154,7 +125,7 @@ async function confirmed() {
         </div>
       </div>
     </div>
-    <SettingConfirmSheet :open="!!confirm" scope-id="setting.update.confirm" :title="t(confirm === 'channel' ? 'setting.experience.update.switchStable' : 'setting.experience.restartNow')" :message="t(confirm === 'channel' ? 'setting.experience.update.stableWarning' : 'setting.experience.restartHint')" :busy="updater.channelSaving.value || restarting" @close="confirm = null" @confirm="confirmed" />
+    <SettingConfirmSheet :open="!!confirm" scope-id="setting.update.confirm" :title="t('setting.experience.restartNow')" :message="t('setting.experience.restartHint')" :busy="updater.channelSaving.value || restarting" @close="confirm = null" @confirm="confirmed" />
   </section>
 </template>
 

@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "xbxrc",
+  "productName": "xbxrc Native WIP",
   "version": "0.1.0",
-  "identifier": "com.xuasir.xbxrc",
+  "identifier": "com.xuasir.xbxrc.native-wip",
   "build": {
     "beforeDevCommand": "pnpm dev",
     "devUrl": "http://localhost:1420",
@@ -12,7 +12,7 @@
   "app": {
     "windows": [
       {
-        "title": "xbxrc",
+        "title": "xbxrc Native WIP",
         "width": 1280,
         "height": 800,
         "minWidth": 960,
@@ -24,14 +24,17 @@
     ],
     "security": {
       "csp": null,
-      "assetProtocol": { "enable": true, "scope": [] }
+      "assetProtocol": {
+        "enable": true,
+        "scope": []
+      }
     }
   },
   "plugins": {
     "updater": {
       "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDE2MkNBNDE3NjA2NkMzOEMKUldTTXcyWmdGNlFzRmk3TDNKVXk5YitZMjNnOHRTeC9VSUZ1cDdFLzJrSzRXVmxYbnNBVU5KK00K",
       "endpoints": [
-        "https://github.com/xuasir/xbxrc/releases/latest/download/latest.json"
+        "https://github.com/xuasir/xbxrc/releases/download/native-wip/latest.json"
       ],
       "windows": {
         "installMode": "passive"

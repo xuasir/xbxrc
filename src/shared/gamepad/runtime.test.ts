@@ -3,21 +3,13 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const mocks = vi.hoisted(() => ({
   get: vi.fn(),
-  features: vi.fn(async (): Promise<RuntimeFeatureCapabilities> => ({ nativeMedia: false, nativeGamepad: false })),
+  features: vi.fn(async (): Promise<RuntimeFeatureCapabilities> => ({ nativeMedia: true, nativeGamepad: true })),
   set: vi.fn(),
-  startedBrowser: vi.fn(async () => {}),
   startedNative: vi.fn(async () => {}),
   focus: vi.fn(async () => () => {}),
 }))
 vi.mock('../../services/rpc', () => ({ rpc: { config: { get: mocks.get, set: mocks.set, getRuntimeFeatures: mocks.features } } }))
 vi.mock('@tauri-apps/api/window', () => ({ getCurrentWindow: () => ({ onFocusChanged: mocks.focus, isFocused: async () => true }) }))
-vi.mock('./browser-backend', () => ({ BrowserGamepadBackend: class {
-  kind = 'browser' as const
-  start = mocks.startedBrowser
-  stop = async () => {}
-  rumble = async () => 'applied' as const
-  stopRumble = async () => {}
-} }))
 vi.mock('./native-backend', () => ({ NativeGamepadBackend: class {
   kind = 'native' as const
   start = mocks.startedNative
@@ -30,7 +22,7 @@ beforeEach(() => {
   vi.resetModules()
   vi.clearAllMocks()
   mocks.get.mockResolvedValue({ ui_haptics: true })
-  mocks.features.mockResolvedValue({ nativeMedia: false, nativeGamepad: false })
+  mocks.features.mockResolvedValue({ nativeMedia: true, nativeGamepad: true })
 })
 
 describe('gamepad runtime configuration', () => {
@@ -39,20 +31,14 @@ describe('gamepad runtime configuration', () => {
     const runtime = await import('./runtime')
     await runtime.initializeGamepadInput()
     expect(mocks.startedNative).toHaveBeenCalledOnce()
-    expect(mocks.startedBrowser).not.toHaveBeenCalled()
     expect(runtime.inputController.getSnapshot()).toMatchObject({ backend: 'native' })
   })
 
-  it('falls back to browser backend when native startup fails', async () => {
-    mocks.features.mockResolvedValueOnce({ nativeMedia: false, nativeGamepad: true })
+  it('reports a native startup error through initialization diagnostics', async () => {
     mocks.startedNative.mockRejectedValueOnce(new Error('native unavailable'))
     const runtime = await import('./runtime')
-    await runtime.initializeGamepadInput()
-    expect(mocks.startedBrowser).toHaveBeenCalledOnce()
-    expect(runtime.inputController.getSnapshot()).toMatchObject({
-      backend: 'browser',
-      error: 'native unavailable',
-    })
+    await expect(runtime.initializeGamepadInput()).rejects.toThrow('native unavailable')
+    expect(runtime.inputController.getSnapshot().error).toContain('native unavailable')
   })
 
   it('notifies configuration listeners only on initialization and successful persistence', async () => {
@@ -76,12 +62,12 @@ describe('gamepad runtime configuration', () => {
     expect(listener).toHaveBeenCalledTimes(3)
   })
 
-  it('starts browser defaults with a visible diagnostic when config loading fails', async () => {
+  it('starts native defaults with a visible diagnostic when config loading fails', async () => {
     mocks.get.mockRejectedValueOnce(new Error('disk unavailable'))
     const runtime = await import('./runtime')
     await runtime.initializeGamepadInput()
-    expect(runtime.inputController.getSnapshot()).toMatchObject({ backend: 'browser', preferences: { backgroundPolicy: 'keep-active' }, error: 'configReadFailed: Error: disk unavailable' })
-    expect(mocks.startedBrowser).toHaveBeenCalledOnce()
+    expect(runtime.inputController.getSnapshot()).toMatchObject({ backend: 'native', preferences: { backgroundPolicy: 'keep-active' }, error: 'configReadFailed: Error: disk unavailable' })
+    expect(mocks.startedNative).toHaveBeenCalledOnce()
   })
 
   it('applies normalized saved values including DualSense and LED toggles', async () => {
@@ -99,50 +85,24 @@ describe('gamepad runtime configuration', () => {
       gamepad_led_feedback: false,
     })
     expect(runtime.inputController.getSnapshot()).toMatchObject({
-      backend: 'browser',
+      backend: 'native',
       preferences: {
-        backend: 'browser',
+        backend: 'native',
         backgroundPolicy: 'follow-app',
         uiHaptics: true,
         dualsenseTriggerRumbleEmulation: false,
         gamepadLedFeedback: false,
       },
     })
-    expect(mocks.startedBrowser).toHaveBeenCalledOnce()
+    expect(mocks.startedNative).toHaveBeenCalledOnce()
   })
 
-  it('hot-switches between browser and native backends when streaming engine changes', async () => {
+  it('keeps one native backend when runtime capabilities are refreshed', async () => {
     const runtime = await import('./runtime')
     await runtime.initializeGamepadInput()
-    expect(runtime.inputController.getSnapshot()).toMatchObject({ backend: 'browser' })
-
-    mocks.features.mockResolvedValueOnce({
-      nativeMedia: true,
-      nativeVideo: true,
-      nativeGamepad: true,
-      nativeRtc: true,
-      pureNativeAvailable: true,
-      engineSwitchAllowed: true,
-      requestedEngine: 'native',
-      effectiveEngine: 'native',
-    })
     await runtime.syncGamepadBackendForRuntimeFeatures()
     expect(mocks.startedNative).toHaveBeenCalledOnce()
     expect(runtime.inputController.getSnapshot()).toMatchObject({ backend: 'native' })
-
-    mocks.features.mockResolvedValueOnce({
-      nativeMedia: false,
-      nativeVideo: false,
-      nativeGamepad: false,
-      nativeRtc: false,
-      pureNativeAvailable: true,
-      engineSwitchAllowed: true,
-      requestedEngine: 'browser',
-      effectiveEngine: 'browser',
-    })
-    await runtime.syncGamepadBackendForRuntimeFeatures()
-    expect(mocks.startedBrowser).toHaveBeenCalledTimes(2)
-    expect(runtime.inputController.getSnapshot()).toMatchObject({ backend: 'browser' })
   })
 
   it('preserves effective settings on a failed save and allows the next save', async () => {

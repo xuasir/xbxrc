@@ -16,7 +16,7 @@ pub mod rpc;
 pub mod runtime_state;
 pub mod service;
 pub mod types;
-#[cfg(feature = "native-hybrid")]
+#[cfg(feature = "native-video")]
 pub mod video_bridge;
 
 pub use coordinator::NativeStreamCoordinator;
@@ -34,5 +34,5 @@ pub use types::{
     NativeVideoDiagnosticsSource, NativeVideoDiagnosticsSummary, NoopEncodedVideoSink,
     NoopInputBinarySink,
 };
-#[cfg(feature = "native-hybrid")]
+#[cfg(feature = "native-video")]
 pub use video_bridge::attach_native_video_pipeline;

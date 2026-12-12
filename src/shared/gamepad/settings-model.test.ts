@@ -118,8 +118,8 @@ describe('controller preferences', () => {
     expect(parseGameControls({ extraButtons: Array.from({ length: 200 }, (_, index) => ({ layout: `a${index}`, button: 17, target: 'south' })) }).extraButtons).toHaveLength(128)
   })
   it('defaults to browser, keep-active, physical controls and silent UI', () => {
-    expect(parseGamepadPreferences({})).toMatchObject({ backend: 'browser', backgroundPolicy: 'keep-active', controlSource: 'gamepad', vibration: true, uiHaptics: false })
-    expect(parseGamepadPreferences({ ui_haptics: true, gamepad_background_policy: 'follow-app' })).toMatchObject({ uiHaptics: true, backgroundPolicy: 'follow-app', backend: 'browser' })
+    expect(parseGamepadPreferences({})).toMatchObject({ backend: 'native', backgroundPolicy: 'keep-active', controlSource: 'gamepad', vibration: true, uiHaptics: false })
+    expect(parseGamepadPreferences({ ui_haptics: true, gamepad_background_policy: 'follow-app' })).toMatchObject({ uiHaptics: true, backgroundPolicy: 'follow-app', backend: 'native' })
   })
   it('swaps occupied bindings while preserving analog trigger roles', () => {
     const config = defaultGameControls()

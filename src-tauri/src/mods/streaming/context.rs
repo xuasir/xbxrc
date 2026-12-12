@@ -307,11 +307,11 @@ pub(super) fn map_context_data_error(error: DataError) -> SessionFlowError {
 
 pub(super) fn resolve_runtime_capabilities() -> DomainRuntimeCapabilities {
     DomainRuntimeCapabilities {
-        browser_webrtc: true,
-        rust_owned: false,
+        browser_webrtc: false,
+        rust_owned: true,
         native_mkb: false,
         touch_surface: false,
-        prefer_browser: true,
+        prefer_browser: false,
     }
 }
 

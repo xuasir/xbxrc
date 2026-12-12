@@ -16,9 +16,9 @@ import SettingDisplayOptionsSheet from '../components/settings/SettingDisplayOpt
 import StreamActionSheet from '../components/stream/StreamActionSheet.vue'
 import StreamAlertSheet from '../components/stream/StreamAlertSheet.vue'
 import StreamAudioSheet from '../components/stream/StreamAudioSheet.vue'
-import StreamBrowserDiagnosticsPanel from '../components/stream/StreamBrowserDiagnosticsPanel.vue'
 import StreamExperiencePanel from '../components/stream/StreamExperiencePanel.vue'
 import StreamMicrophoneStatus from '../components/stream/StreamMicrophoneStatus.vue'
+import StreamNativeDiagnosticsPanel from '../components/stream/StreamNativeDiagnosticsPanel.vue'
 import StreamStatusNotice from '../components/stream/StreamStatusNotice.vue'
 import StreamTextSheet from '../components/stream/StreamTextSheet.vue'
 import StreamXboxButton from '../components/stream/StreamXboxButton.vue'
@@ -70,11 +70,10 @@ const {
   renderControls,
   renderControlsSource,
   renderState,
-  runtimeMode,
   experienceMetricsVisible,
-  browserDiagnosticsVisible,
+  nativeDiagnosticsVisible,
   experienceMetricsViewModel,
-  browserDiagnosticsViewModel,
+  nativeDiagnosticsViewModel,
   enhancementBindings,
   sessionHealth,
   audioVolume,
@@ -173,15 +172,15 @@ const diagnosticGroup = ref<StreamDiagnosticGroup | null>(null)
 
 function closeDiagnosticDetails(): void {
   const wasOpen = isDiagnosticDetailsOpen.value
-  if (browserDiagnosticsVisible.value)
-    actions.toggleBrowserDiagnostics()
+  if (nativeDiagnosticsVisible.value)
+    actions.toggleNativeDiagnostics()
   closeSheet('diagnosticDetails')
   if (wasOpen && !pageHasError.value && !showWarningSheet.value)
     void moveStreamSpatialNavFocusToPostOverlaySink()
 }
 
 // 同一临时 UI owner 负责菜单到详情的切换，保持输入捕获连续。
-watch(browserDiagnosticsVisible, (visible) => {
+watch(nativeDiagnosticsVisible, (visible) => {
   if (visible) {
     diagnosticGroup.value ??= initialDiagnosticGroup(execution.diagnostics.value)
     openSheet('diagnosticDetails')
@@ -269,12 +268,12 @@ const experienceBinding = computed(() =>
   resolveEnhancementBinding(enhancementBindings.value, 'experience'),
 )
 
-const browserDiagnosticsBinding = computed(() =>
-  resolveEnhancementBinding(enhancementBindings.value, 'browserDiagnostics'),
+const nativeDiagnosticsBinding = computed(() =>
+  resolveEnhancementBinding(enhancementBindings.value, 'nativeDiagnostics'),
 )
 
-watch([isDiagnosticDetailsOpen, isConnected, pageHasError, showWarningSheet, browserDiagnosticsBinding], ([open, connected, failed, warning, binding]) => {
-  if (browserDiagnosticsVisible.value && (!open || failed || warning || (!connected && binding.phase !== 'mounted')))
+watch([isDiagnosticDetailsOpen, isConnected, pageHasError, showWarningSheet, nativeDiagnosticsBinding], ([open, connected, failed, warning, binding]) => {
+  if (nativeDiagnosticsVisible.value && (!open || failed || warning || (!connected && binding.phase !== 'mounted')))
     closeDiagnosticDetails()
 })
 
@@ -298,7 +297,7 @@ const exportSrComparisonErrorActions = computed(() => [
 const canUseDiagnosticsMenu = computed(
   () =>
     ability.canToggleExperienceMetrics.value
-    || ability.canToggleBrowserDiagnostics.value
+    || ability.canToggleNativeDiagnostics.value
     || ability.canExportSuperResolutionComparison.value,
 )
 
@@ -403,13 +402,13 @@ const diagnosticsMenuActions = computed<StreamMenuActionViewModel[]>(() => {
       value: t(execution.experienceMetricsVisible.value ? 'setting.values.on' : 'setting.values.off'),
     })
   }
-  if (ability.canToggleBrowserDiagnostics.value) {
+  if (ability.canToggleNativeDiagnostics.value) {
     items.push({
-      id: 'toggleBrowserDiagnostics',
-      label: execution.browserDiagnosticsVisible.value
-        ? t('streamPage.diagnosticsMenu.hideBrowserDiagnostics')
-        : t('streamPage.diagnosticsMenu.showBrowserDiagnostics'),
-      value: t(execution.browserDiagnosticsVisible.value ? 'setting.values.on' : 'setting.values.off'),
+      id: 'toggleNativeDiagnostics',
+      label: execution.nativeDiagnosticsVisible.value
+        ? t('streamPage.diagnosticsMenu.hideNativeDiagnostics')
+        : t('streamPage.diagnosticsMenu.showNativeDiagnostics'),
+      value: t(execution.nativeDiagnosticsVisible.value ? 'setting.values.on' : 'setting.values.off'),
     })
   }
   if (ability.canExportSuperResolutionComparison.value) {
@@ -1126,8 +1125,8 @@ async function handleDiagnosticsMenuAction(id: string): Promise<void> {
     closeDiagnosticsMenu()
     return
   }
-  if (id === 'toggleBrowserDiagnostics') {
-    actions.toggleBrowserDiagnostics()
+  if (id === 'toggleNativeDiagnostics') {
+    actions.toggleNativeDiagnostics()
     inputUiTrace.result('operationCompleted')
     return
   }
@@ -1181,11 +1180,10 @@ async function handleDiagnosticsMenuAction(id: string): Promise<void> {
         :render-state="renderState"
         :suppress-notice="Boolean(statusNotice)"
       />
-      <StreamBrowserDiagnosticsPanel
-        v-if="runtimeMode === 'webrtc-direct' || execution.activeEngine?.value === 'native'"
-        :visible="browserDiagnosticsVisible && isDiagnosticDetailsOpen"
-        :mount="browserDiagnosticsBinding"
-        :model="browserDiagnosticsViewModel"
+      <StreamNativeDiagnosticsPanel
+        :visible="nativeDiagnosticsVisible && isDiagnosticDetailsOpen"
+        :mount="nativeDiagnosticsBinding"
+        :model="nativeDiagnosticsViewModel"
         :group="diagnosticGroup ?? 'network'"
         @group-change="diagnosticGroup = $event"
         @close="closeDiagnosticDetails"

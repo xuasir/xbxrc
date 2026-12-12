@@ -1,0 +1,6 @@
+$ python3 -B tests/runtime-trace/test_streaming_session_lifecycle_gate.py
+....
+----------------------------------------------------------------------
+Ran 4 tests in 0.083s
+
+OK

@@ -80,7 +80,7 @@ describe('stream page operation feedback', () => {
         return true
       },
       anomaly: () => {},
-      input: () => ({ owner: 'ui', backend: 'browser', activeDeviceId: null, exclusiveCapture: false }),
+      input: () => ({ owner: 'ui', backend: 'native', activeDeviceId: null, exclusiveCapture: false }),
     })
     try {
       const actions = useStreamPageOperations(key => key)

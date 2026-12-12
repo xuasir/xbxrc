@@ -722,7 +722,8 @@ mod tests {
         for pkt in coord.on_channel_message(&ack) {
             coord.record_startup_send_result(&pkt, true, 2.0);
         }
-        let batch = coord.on_channel_state(XboxDataChannelKind::Control, DataChannelState::Open, 3.0);
+        let batch =
+            coord.on_channel_state(XboxDataChannelKind::Control, DataChannelState::Open, 3.0);
         assert_eq!(batch.len(), 2);
         // 仅首包 authorizationRequest 发送失败且调用方中止本批次后续发送
         coord.record_startup_send_result(&batch[0], false, 3.0);

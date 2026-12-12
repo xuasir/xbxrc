@@ -18,11 +18,11 @@
 ## 当前主线参考
 
 - [Rust 模块组织](../dev-docs/rust-mod-organization.md)、[几何手柄导航](../dev-docs/gamepad-navigation.md)。
-- [统一手柄输入 RFC](rfcs/2026-10-27-unified-gamepad-input.md)与[交付报告](reports/2026-10-27-unified-gamepad-input.md)：Browser/Native 后端、公共 owner、中性释放和 Windows/ROG 待验项。
-- [浏览器策略与供帧精简 RFC](rfcs/2026-10-28-browser-runtime-simplification-and-stability.md)：当前策略与 SR60fps 验收；[专项验证索引](../dev-docs/validation/README.md)。
+- [统一手柄输入 RFC](rfcs/2026-10-27-unified-gamepad-input.md)与[交付报告](reports/2026-10-27-unified-gamepad-input.md)：公共 owner、中性释放和 Windows/ROG 待验项。
+- [native 单引擎与工作区迁移 RFC](rfcs/2026-12-12-native-only-development.md)：当前开发、装配及发行入口；[专项验证索引](../dev-docs/validation/README.md)。
 - [串流公共可靠性 RFC](rfcs/2026-10-28-streaming-common-reliability-simplification.md)与[本地验收手册](../dev-docs/streaming-reliability-local-validation.md)。
 - [receive/恢复边界 RFC](rfcs/2026-06-02-webrtc-recovery-boundary-redesign.md)：ReferenceChain、RecoveryLedger、clean anchor 与显示闭环。
-- [FFmpeg SDK 构建说明](references/ffmpeg-sdk.md)。
+- [原生 libwebrtc SDK 与桥接 RFC](rfcs/2026-12-12-pc-native-webrtc-redesign.md)。
 
 ## 维护约定
 

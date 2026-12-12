@@ -39,11 +39,11 @@
 - 前端 UI 保持在 Vue 3 + TypeScript。
 - 桌面壳层、原生桥接、生命周期与系统集成保持在 Tauri + Rust。
 - `main` 负责 Browser Gamepad API、浏览器 WebRTC 与 WebView 音视频的稳定交付；公共认证、Xbox API、会话/信令、配置、更新、日志及系统集成保持 Rust。
-- `rust` 负责 Rust WebRTC/媒体及 Rust Gamepad WIP；原生源码、依赖、SDK与装配在该开发线演进。两条线复用公共协议与领域合同。
-- `release/test` 从 main 发行 Browser beta，正式 `vX.Y.Z` tag 来源 main；`release/native-wip` 从 rust 发行独立 Native WIP。分支、包身份与更新源依照[发行隔离 RFC](docs/rfcs/2026-11-02-main-rust-release-isolation.md)核验。
+- `native` 负责 Rust libwebrtc、Metal/D3D11 媒体与原生手柄；主目录固定在 native 开发，原生源码、依赖、SDK与装配在该开发线演进。公共协议与领域合同继续复用。
+- `release/test` 从 main 发行 Browser beta，正式 `vX.Y.Z` tag 来源 main；`release/native-wip` 从 native 发行既有 Native WIP。native 分支、包身份与更新源依照[当前原生开发与发行约定](dev-docs/desktop-editions.md)核验。
 - 应用及 FFmpeg 的 macOS 最低要求保持 26.0；实机启动、串流与长测由用户手动验收。
 - Gamepad navigation / focus routing / controller UX 继续使用 geometric pathfinding engine。参考 [`dev-docs/gamepad-navigation.md`](/Users/guo.xu/Documents/code/games/xbxrc/dev-docs/gamepad-navigation.md)。
-- main 直接装配 Browser GamepadBackend；rust 的 Native WIP 提供 Browser/Rust 两个输入后端与独立媒体开关。公共层决定 UI/串流归属，几何导航与输入路由共用；输入后端与媒体运行时分别装配。
+- native 直接装配 Native RTC、原生视频和 Native GamepadBackend；默认 Cargo 特性为 pure-native，构建目录 target/native。Vue UI、几何导航与公共输入归属保持；应用沿用 xbxrc Native WIP / com.xuasir.xbxrc.native-wip 身份和 native-wip 更新源。
 
 # Streaming / WebRTC Behavior Standard
 

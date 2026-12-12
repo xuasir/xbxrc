@@ -70,7 +70,7 @@ beforeEach(async () => {
   runtime.input = new InputController()
   runtime.input.configure(parseGamepadPreferences(runtime.config))
   await runtime.input.start({
-    kind: 'browser',
+    kind: 'native',
     start: async (listener) => {
       const snapshot: GamepadSnapshot = { devices: [{ id: 'pad', name: 'pad', standard: true, rumble: true, triggerRumble: true }], samples: [{ deviceId: 'pad', state: neutralState() }], sequence: 1, observedAt: 1, error: null }
       listener(snapshot)

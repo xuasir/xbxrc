@@ -54,7 +54,7 @@ describe('buildStreamDiagnosticsSnapshot', () => {
       renderAdaptiveProfileDigest: 'lv:displayL1|bw:stable|sp:clarityL2',
       renderHysteresisState: 'steady',
       renderUpshiftBlockedReason: '',
-      renderPipelineType: 'webgl2',
+      renderPipelineType: 'metal',
       renderPolicySource: 'auto',
       renderProcessing: 'cas',
       renderProcessingMode: 'quality',
@@ -122,7 +122,7 @@ describe('buildStreamDiagnosticsSnapshot', () => {
     expect(diagnostics.renderAdaptiveProfileDigest).toContain('lv:displayL1')
     expect(diagnostics.renderHysteresisState).toBe('steady')
     expect(diagnostics.renderUpshiftBlockedReason).toBeUndefined()
-    expect(diagnostics.renderPipelineType).toBe('webgl2')
+    expect(diagnostics.renderPipelineType).toBe('metal')
     expect(diagnostics.renderPolicySource).toBe('auto')
     expect(diagnostics.renderProcessing).toBe('cas')
     expect(diagnostics.renderProcessingMode).toBe('quality')
@@ -157,7 +157,7 @@ describe('buildStreamDiagnosticsSnapshot', () => {
     expect(diagnostics.mediaReadyMilestoneElapsedText).toBe('900ms')
   })
 
-  it('projects webgl2_sr pipeline without conflating standard sharpen path', () => {
+  it('projects native SR pipeline without conflating standard sharpen path', () => {
     const snapshot: StreamPerformanceSnapshot = {
       resolution: '1920x1080',
       rtt: '20ms',
@@ -167,7 +167,7 @@ describe('buildStreamDiagnosticsSnapshot', () => {
       jit: '2ms',
       decode: '3ms',
       transportState: 'connected',
-      renderPipelineType: 'webgl2_sr',
+      renderPipelineType: 'metal',
       renderPolicySource: 'auto',
       renderShaderPath: 'none',
       renderSharpenMode: 'fsr1_rcas',
@@ -180,7 +180,7 @@ describe('buildStreamDiagnosticsSnapshot', () => {
       lifecyclePhase: 'playing',
       warningVisible: false,
     })
-    expect(diagnostics.renderPipelineType).toBe('webgl2_sr')
+    expect(diagnostics.renderPipelineType).toBe('metal')
     expect(diagnostics.renderShaderPath).toBe('none')
     expect(diagnostics.renderSharpenMode).toBe('fsr1_rcas')
   })

@@ -1,6 +1,5 @@
-import type { StreamStats } from '../../player'
-import type { RendererFallbackReason } from '../../player/domain/media'
 import type { ColorPreset, FrameGenerationPreset, FrameGenerationResolution } from '../../shared/config/render-controls'
+import type { RendererFallbackReason, StreamStats } from '../media'
 import type {
   DisplayOptionsValue,
   RuntimeLaunchSpec,

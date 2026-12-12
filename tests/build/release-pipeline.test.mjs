@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { test } from 'node:test'
 
-test('发行夹具在 hooks、模板、忽略规则与 Git 环境干扰下完成两版型验证', () => {
+test('发行夹具在 hooks、模板、忽略规则与 Git 环境干扰下完成原生版验证', () => {
   const directory = mkdtempSync(join(tmpdir(), 'xbxrc-hostile-git-'))
   try {
     const hooks = join(directory, 'hooks')
@@ -62,7 +62,6 @@ test('发行夹具在 hooks、模板、忽略规则与 Git 环境干扰下完成
       },
     })
     assert.equal(result.status, 0, `${result.error ?? ''}\n${result.stdout}\n${result.stderr}`)
-    assert.match(result.stdout, /ok browser:/)
     assert.match(result.stdout, /ok native-wip:/)
   }
   finally { rmSync(directory, { recursive: true, force: true }) }

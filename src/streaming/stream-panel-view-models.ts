@@ -1,7 +1,7 @@
 import type { StreamPanelTranslate } from './stream-panel-formatters'
 import type {
-  StreamBrowserDiagnosticsViewModel,
   StreamExperienceMetricsViewModel,
+  StreamNativeDiagnosticsViewModel,
   StreamPerformanceSnapshot,
   StreamSessionDiagnosticsSnapshot,
 } from './types'
@@ -86,15 +86,14 @@ export function buildStreamExperienceMetricsViewModel(input: {
   }
 }
 
-export function buildStreamBrowserDiagnosticsViewModel(input: {
+export function buildStreamNativeDiagnosticsViewModel(input: {
   snapshot: StreamPerformanceSnapshot | null
   diagnostics: StreamSessionDiagnosticsSnapshot
   i18n: StreamPanelI18n
-}): StreamBrowserDiagnosticsViewModel {
+}): StreamNativeDiagnosticsViewModel {
   const { snapshot, diagnostics, i18n } = input
   const { t } = i18n
   const s = snapshot
-  const short = s?.browserStatsWindows?.short
   const unavailable = t('streamPage.diagnostics.values.unavailable')
 
   const openRatio = s?.controlChannelOpenRatio
@@ -103,7 +102,7 @@ export function buildStreamBrowserDiagnosticsViewModel(input: {
     : `${(openRatio * 100).toFixed(0)}%`
 
   return {
-    resolutionFeedback: s?.resolutionFeedbackState ? t(`streamPage.diagnosticsPanel.browser.feedbackStates.${s.resolutionFeedbackState}`) : unavailable,
+    resolutionFeedback: 'native-rtc',
     rtt: formatPanelMs(panelNumericValue(s?.networkRttMs ?? s?.rtt)),
     jitter: formatPanelMs(panelNumericValue(s?.networkJitterMs ?? s?.jit)),
     packetLoss: stringOrDash(s?.pl === undefined ? undefined : String(s.pl)),
@@ -113,23 +112,23 @@ export function buildStreamBrowserDiagnosticsViewModel(input: {
     transportPath: stringOrDash(diagnostics.transportPath ?? s?.transportPath),
     serverHost: stringOrDash(diagnostics.serverHost),
     sampleAge: formatPanelMs(s?.statsSampleAgeMs),
-    receivedFps: formatPanelFps(short ? short.inboundFpsAvg : s?.inboundVideoFps),
-    decodedFps: formatPanelFps(short ? short.decodeFpsAvg : s?.decodeFps),
-    videoAdvancementFps: formatPanelFps(short ? short.videoPresentFpsAvg : s?.videoPresentFps),
-    callbackDeliveryFps: formatPanelFps(short ? short.callbackFpsAvg : s?.callbackFps),
-    rendererSubmitFps: formatPanelFps(short ? short.rendererSubmitFpsAvg : s?.rendererSubmitFps),
-    frameWindow: short ? `${short.durationMs.toFixed(0)}ms / ${short.sampleCount}` : '--',
+    receivedFps: formatPanelFps(s?.inboundVideoFps),
+    decodedFps: formatPanelFps(s?.decodeFps),
+    videoAdvancementFps: formatPanelFps(s?.videoPresentFps),
+    callbackDeliveryFps: formatPanelFps(s?.callbackFps),
+    rendererSubmitFps: formatPanelFps(s?.rendererSubmitFps),
+    frameWindow: '--',
     observation: `${s?.statsObservationState ?? 'unavailable'} / ${s?.statsSampleId ?? '--'}`,
     sourceSize: formatPanelDimensions(s?.renderSourceWidth, s?.renderSourceHeight),
     outputSize: formatPanelDimensions(s?.renderActualOutputWidth, s?.renderActualOutputHeight),
     submitAge: formatPanelMs(s?.rendererSubmitAgeMs),
-    submitCost: formatPanelMs(short ? short.renderDrawDurationMsAvg : s?.renderDrawDurationMsAvg),
-    uploadCost: formatPanelMs(short ? short.renderUploadDurationMsAvg : s?.renderUploadDurationMsAvg),
-    glSubmitCost: formatPanelMs(short ? short.renderSubmitDurationMsAvg : s?.renderSubmitDurationMsAvg),
+    submitCost: formatPanelMs(s?.renderDrawDurationMsAvg),
+    uploadCost: formatPanelMs(s?.renderUploadDurationMsAvg),
+    glSubmitCost: formatPanelMs(s?.renderSubmitDurationMsAvg),
     submitIntervalTail: `${formatPanelMs(s?.rendererTiming?.interval.p95Ms)} / ${formatPanelMs(s?.rendererTiming?.interval.p99Ms)}`,
     uploadTail: `${formatPanelMs(s?.rendererTiming?.upload.p95Ms)} / ${formatPanelMs(s?.rendererTiming?.upload.p99Ms)}`,
-    gpuTail: s?.rendererGpuTiming?.duration.count ? `${formatPanelMs(s.rendererGpuTiming.duration.p95Ms)} / ${formatPanelMs(s.rendererGpuTiming.duration.p99Ms)}` : unavailable,
-    gpuCost: s?.rendererGpuTiming?.duration.count ? formatPanelMs(s.rendererGpuTiming.duration.meanMs) : unavailable,
+    gpuTail: unavailable,
+    gpuCost: s?.fgGpuMs === undefined ? unavailable : formatPanelMs(s.fgGpuMs),
     scanout: unavailable,
     renderCause: stringOrDash(s?.renderCause),
     renderEffect: stringOrDash(s?.renderActionEffect),
@@ -192,14 +191,14 @@ export interface StreamInternalDiagnosticsRow { key: string, value: string }
 export const DIAGNOSTIC_GROUPS = ['network', 'display', 'recovery', 'session'] as const
 export type StreamDiagnosticGroup = typeof DIAGNOSTIC_GROUPS[number]
 
-const DIAGNOSTIC_KEYS: Record<StreamDiagnosticGroup, readonly (keyof StreamBrowserDiagnosticsViewModel)[]> = {
+const DIAGNOSTIC_KEYS: Record<StreamDiagnosticGroup, readonly (keyof StreamNativeDiagnosticsViewModel)[]> = {
   network: ['rtt', 'rttBaseline', 'rttDelta', 'jitter', 'packetLoss', 'qualityObserved', 'totalBitrate', 'qualityRequested', 'qualityNegotiated', 'qualityEffect', 'bandwidthState', 'bandwidthAction', 'controlChannelState', 'controlChannelError', 'controlChannelOpenRatio', 'controlChannelBufferedTrend'],
   display: ['resolutionFeedback', 'receivedFps', 'decodedFps', 'videoAdvancementFps', 'rendererSubmitFps', 'callbackDeliveryFps', 'sourceSize', 'outputSize', 'submitAge', 'submitCost', 'uploadCost', 'glSubmitCost', 'submitIntervalTail', 'uploadTail', 'gpuCost', 'gpuTail', 'renderPipelineType', 'srRuntime', 'srSetting', 'fgRuntime', 'renderProcessing', 'renderShaderPath', 'renderCause', 'renderEffect', 'frameCauses'],
   recovery: ['presentationMilestone', 'videoHealth', 'presentationHealth', 'recoveryOwnerState', 'recoveryRfcFaultDomain', 'primaryIssueChain', 'lastRecoveryActionLevel', 'lastRecoveryReason', 'recoveryCause', 'recoveryEffect', 'keyframeSuccessRate'],
   session: ['connectedElapsed', 'mediaReadyElapsed', 'transportState', 'transportPath', 'serverHost', 'frameWindow', 'observation', 'sampleAge', 'frontEndProfileBaseline', 'frontEndProfileDynamic', 'frontEndPolicyPreset', 'qualityLadderLevel', 'senderPolicyCause', 'decisionDigest'],
 }
 
-export function diagnosticGroupRows(vm: StreamBrowserDiagnosticsViewModel, group: StreamDiagnosticGroup): StreamInternalDiagnosticsRow[] {
+export function diagnosticGroupRows(vm: StreamNativeDiagnosticsViewModel, group: StreamDiagnosticGroup): StreamInternalDiagnosticsRow[] {
   const required = new Set(['rtt', 'jitter', 'packetLoss', 'qualityObserved', 'totalBitrate', 'controlChannelState', 'receivedFps', 'decodedFps', 'videoAdvancementFps', 'rendererSubmitFps', 'sourceSize', 'outputSize', 'renderPipelineType', 'srRuntime', 'presentationMilestone', 'recoveryCause', 'recoveryEffect', 'keyframeSuccessRate', 'connectedElapsed', 'mediaReadyElapsed', 'frameWindow', 'observation', 'sampleAge'])
   return DIAGNOSTIC_KEYS[group].map(key => ({ key, value: vm[key] }))
     .filter(row => !['gpuCost', 'gpuTail'].includes(row.key) || /^\d/.test(row.value))
@@ -208,7 +207,7 @@ export function diagnosticGroupRows(vm: StreamBrowserDiagnosticsViewModel, group
 }
 
 /** 剪贴板只包含指标白名单，地址和完整内部决策继续留在当前详情与 trace。 */
-export function buildDiagnosticClipboardSnapshot(vm: StreamBrowserDiagnosticsViewModel): string {
+export function buildDiagnosticClipboardSnapshot(vm: StreamNativeDiagnosticsViewModel): string {
   const excluded = new Set(['serverHost', 'transportPath', 'decisionDigest', 'observation', 'controlChannelError'])
   return JSON.stringify(Object.fromEntries(DIAGNOSTIC_GROUPS.map(group => [group, Object.fromEntries(diagnosticGroupRows(vm, group).filter(row => !excluded.has(row.key)).map(row => [row.key, row.value]))])), null, 2)
 }

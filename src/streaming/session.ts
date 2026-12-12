@@ -51,7 +51,7 @@ interface SessionProgressSubscriptionInput {
   onMissing?: (sessionId: string) => void
 }
 
-type BrowserInterval = number
+type WindowInterval = number
 
 const SESSION_PROGRESS_POLL_INTERVAL_MS = 1_000
 
@@ -304,7 +304,7 @@ export function createStartupAttemptId(): string {
  * UI 侧 progress 订阅只负责轮询和回调，不承担策略语义。
  */
 export function createSessionProgressSubscription(input: SessionProgressSubscriptionInput) {
-  let timer: BrowserInterval | null = null
+  let timer: WindowInterval | null = null
   const polling = new Set<number>()
   let missingSince: number | null = null
   let subscriptionToken = 0

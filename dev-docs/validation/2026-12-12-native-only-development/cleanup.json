@@ -1,0 +1,17 @@
+{
+  "removedPath": "/Users/guo.xu/Documents/code/games/xbxrc/target/browser",
+  "allocatedBytesBefore": 16214945792,
+  "diskFreeBytesBefore": 25640960000,
+  "diskFreeBytesAfter": 40058880000,
+  "freeBytesIncrease": 14417920000,
+  "preserved": [
+    "target/native",
+    "target/webrtc-prebuilt",
+    "runtime-logs"
+  ],
+  "temporaryRemovedPath": "/private/tmp/xbxrc-native-only",
+  "temporaryRemovedBytes": 43872,
+  "temporaryPathAbsent": true,
+  "removedWorktreeParent": "/Users/guo.xu/.codex/worktrees/macos-hybrid-present",
+  "worktreeParentAbsent": true
+}

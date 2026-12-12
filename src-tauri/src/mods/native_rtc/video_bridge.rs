@@ -1,4 +1,4 @@
-//! `native_rtc` ↔ `native_video` 直连桥接层（需同时启用 `native-rtc` 与 `native-hybrid`）。
+//! `native_rtc` ↔ `native_video` 直连桥接层（需同时启用 `native-rtc` 与 `native-video`）。
 //!
 //! 职责：
 //! 1. 下行：将 `xbox-native-rtc` 透传出的 H.264 编码帧零阻塞转为 4 字节大端 AVCC 并直喂 `native_video::Sessions`；
