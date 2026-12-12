@@ -9,6 +9,7 @@ fn main() {
     println!("cargo:rerun-if-changed=webrtc-manifest.json");
     println!("cargo:rerun-if-changed=ffi/xbx_rtc_bridge.h");
     println!("cargo:rerun-if-changed=ffi/xbx_rtc_bridge.cpp");
+    println!("cargo:rerun-if-changed=ffi/webrtc/field_trials.cc");
     println!("cargo:rerun-if-env-changed=XBX_LIBWEBRTC_DIR");
 
     #[cfg(feature = "libwebrtc")]
@@ -120,8 +121,14 @@ fn build_libwebrtc_bridge() {
             build.flag("-mmacosx-version-min=26.0");
         }
     } else if target_os == "windows" {
+        // 固定 Windows SDK 未打包 FieldTrials 实现，补编同版本官方源码。
+        build.file(manifest_dir.join("ffi/webrtc/field_trials.cc"));
+        // 桥接源码含中文注释和错误消息，固定 UTF-8，避免 MSVC 按本地代码页误解析。
+        // 固定预编译 webrtc.lib 使用 /MT，桥接层必须匹配其 C++ 运行库。
         build
+            .static_crt(true)
             .flag("/std:c++20")
+            .flag("/utf-8")
             .flag("/EHsc")
             .flag("/DNOMINMAX")
             .flag("/DWIN32_LEAN_AND_MEAN")

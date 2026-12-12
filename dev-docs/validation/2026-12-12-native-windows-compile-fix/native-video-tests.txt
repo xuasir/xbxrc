@@ -1,0 +1,51 @@
+   Compiling xbxrc v0.1.0 (D:\Code\xbxrc\src-tauri)
+warning: unused import: `D3D_SRV_DIMENSION_TEXTURE2DARRAY`
+  --> src-tauri\src\mods\native_video\windows\d3d11_engine.rs:14:34
+   |
+14 |     D3D_SRV_DIMENSION_TEXTURE2D, D3D_SRV_DIMENSION_TEXTURE2DARRAY,
+   |                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+warning: unused import: `D3D11_TEX2D_ARRAY_SRV1`
+  --> src-tauri\src\mods\native_video\windows\d3d11_engine.rs:30:76
+   |
+30 |     D3D11_SHADER_RESOURCE_VIEW_DESC1_0, D3D11_SHADER_RESOURCE_VIEW_DESC_0, D3D11_TEX2D_ARRAY_SRV1,
+   |                                                                            ^^^^^^^^^^^^^^^^^^^^^^
+warning: unused import: `tauri::Manager`
+ --> src-tauri\src\shell\window.rs:1:5
+  |
+1 | use tauri::Manager;
+  |     ^^^^^^^^^^^^^^
+warning: `xbxrc` (lib test) generated 3 warnings (run `cargo fix --lib -p xbxrc --tests` to apply 3 suggestions)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 29.61s
+     Running unittests src\lib.rs (target/native\debug\deps\xbxrc_lib-4d11e71638d036e9.exe)
+
+running 25 tests
+test mods::native_rtc::video_bridge::tests::native_rtc_bridges_h264_to_native_video_feedback_and_pli ... ok
+test mods::native_video::core::tests::color_affine_matches_scalar_formula ... ok
+test mods::native_video::core::tests::cost_window_retains_confirmed_value_on_staleness_and_memory_budget_releases_on_drop ... ok
+test mods::native_video::core::tests::display_clock_requires_3_samples_and_presentation_clock_calibrates_both_modes ... ok
+test mods::native_video::core::tests::fg_bidirectional_reanchor_scene_cut_and_format_switch ... ok
+test mods::native_video::core::tests::fg_fixed_playout_30to60_and_60to120_wraparound_and_clean_disable ... ok
+test mods::native_video::core::tests::fg_governor_3s_downgrade_5s_upgrade_forced_degrade_and_receipt_separation ... ok
+test mods::native_video::core::tests::fg_source_only_probe_rejects_missing_cost_overrun_and_timeout ... ok
+test mods::native_video::core::tests::fg_source_only_reopens_after_cooldown_on_original_receipts ... ok
+test mods::native_video::core::tests::ingress_window_supports_latest_only_and_pinned_4_slot_rtp_window ... ok
+test mods::native_video::core::tests::render_plan_compiles_specialization_flags_and_aspect_modes ... ok
+test mods::native_video::core::tests::scheduler_tracks_epochs_overlay_switch_and_receipts ... ok
+test mods::native_video::core::tests::source_descriptor_handles_32bit_rtp_wraparound_and_cadence ... ok
+test mods::native_video::core::tests::sr_auto_fit_preserves_aspect_and_caps_at_4k_and_projects_diagnostics ... ok
+test mods::native_video::core::tests::sr_target_activates_only_on_upscale_within_budget ... ok
+test mods::native_video::screenshot_tests::encodes_rgba_capture_header_and_pixels_to_valid_png ... ok
+test mods::native_video::screenshot_tests::rejects_truncated_or_empty_capture_buffers ... ok
+test mods::native_video::windows::d3d11_engine::tests::frame_generation_shaders_compile_with_two_dimensional_nv12_planes ... ok
+test mods::native_video::windows::d3d11_engine::tests::nv12_copy_texture_is_reused_and_resized_without_stale_pixels ... ok
+test mods::native_video::windows::d3d11_engine::tests::nv12_decoder_array_uses_selected_subresource_without_shader_binding ... ok
+test mods::native_video::windows::d3d11_engine::tests::nv12_invalid_subresource_is_rejected_before_view_creation ... ok
+test mods::native_video::windows::d3d11_engine::tests::nv12_invalid_visible_extent_reports_safe_source_descriptor ... ok
+test mods::native_video::windows::d3d11_engine::tests::nv12_single_shader_resource_uses_two_dimensional_plane_views ... ok
+test mods::native_video::windows::d3d11_engine::tests::nv12_two_dimensional_sampling_preserves_all_shader_variants ... ok
+test mods::native_video::windows::d3d11_engine::tests::nv12_visible_extent_excludes_decoder_alignment_padding ... ok
+
+test result: ok. 25 passed; 0 failed; 0 ignored; 0 measured; 230 filtered out; finished in 1.96s
+

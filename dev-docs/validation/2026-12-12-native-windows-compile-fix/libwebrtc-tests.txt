@@ -1,0 +1,35 @@
+   Compiling xbox-native-rtc v0.1.0 (D:\Code\xbxrc\crates\xbox-native-rtc)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 7.04s
+     Running unittests src\lib.rs (target/native\debug\deps\xbox_native_rtc-852c24bfaed2c959.exe)
+
+running 21 tests
+test backend::tests::mock_session_executes_full_lifecycle_and_is_idempotent_on_close ... ok
+test channels::tests::ack_after_channels_open_bootstraps_once_and_retries_failed_sends ... ok
+test channels::tests::attaches_fresh_feedback_and_drops_expired_entries ... ok
+test channels::tests::authorization_request_send_failure_releases_in_flight_for_retry ... ok
+test channels::tests::channel_open_waits_for_message_ack_before_input_and_control_bootstrap ... ok
+test channels::tests::completes_xbox_four_channel_handshake_sequence ... ok
+test channels::tests::parses_titleinfo_transaction_and_input_binary_events_and_builds_helpers ... ok
+test controls::tests::defaults_keep_libwebrtc_standard_behavior_and_bluetooth_guard ... ok
+test controls::tests::validates_field_trials_syntax ... ok
+test diagnostics::tests::tracks_reference_chain_recovery_and_display_stable ... ok
+test libwebrtc_backend::tests::audio_output_volume_and_mute_apply_through_bridge_and_clamp ... ok
+test libwebrtc_backend::tests::bridge_validation_error_preserves_utf8 ... ok
+test libwebrtc_backend::tests::create_offer_supports_ice_restart_and_reentrant_callback_does_not_deadlock ... ok
+test libwebrtc_backend::tests::field_trials_validation_and_injection_work ... ok
+test libwebrtc_backend::tests::guarded_audio_device_module_blocks_recording_when_mic_disabled_and_toggles_safely ... ok
+test libwebrtc_backend::tests::real_libwebrtc_dual_peer_loopback_passes_h264_packet_infos_and_four_channels ... ok
+test libwebrtc_backend::tests::repeated_create_and_destroy_sessions_are_clean_and_safe ... ok
+test sdp::tests::filters_invalid_udp_tcptype_and_handles_end_of_candidates ... ok
+test sdp::tests::prioritizes_h264_with_rtx_and_sets_stereo_opus ... ok
+test types::tests::converts_annex_b_with_3_and_4_byte_start_codes ... ok
+test types::tests::packet_timing_calculates_assembly_span ... ok
+
+test result: ok. 21 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+
+   Doc-tests xbox_native_rtc
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

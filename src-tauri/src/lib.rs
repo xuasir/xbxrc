@@ -13,6 +13,11 @@ pub mod mods;
 pub mod settings_store;
 pub mod shell;
 
+// Tauri 默认仅为应用 bin 链接资源；Windows 库单测复用同一份 Common Controls v6 清单。
+#[cfg(all(test, target_os = "windows"))]
+#[link(name = "resource", kind = "static")]
+extern "C" {}
+
 // 重导出以保持兼容性
 pub use shell::state::{AppState, StartupFlagsState};
 

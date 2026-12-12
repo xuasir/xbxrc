@@ -56,7 +56,14 @@ fn main() {
         "CARGO_PKG_VERSION",
         config["version"].as_str().expect("app version"),
     );
-    tauri_build::build()
+    tauri_build::build();
+    if std::env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("windows") {
+        // 供 Windows 库单测按名称复用 Tauri 生成的资源，应用 bin 仍沿用原链接方式。
+        println!(
+            "cargo:rustc-link-search=native={}",
+            std::env::var("OUT_DIR").expect("build output directory")
+        );
+    }
 }
 
 fn emit_build_metadata() {

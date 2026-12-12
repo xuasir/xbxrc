@@ -1,0 +1,4 @@
+
+> xbxrc@0.1.0 typecheck D:\Code\xbxrc
+> vue-tsc --noEmit
+

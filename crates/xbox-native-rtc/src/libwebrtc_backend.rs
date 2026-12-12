@@ -1120,6 +1120,24 @@ mod tests {
         pred()
     }
 
+    #[test]
+    fn bridge_validation_error_preserves_utf8() {
+        let mut err_buf = [0 as c_char; 256];
+        let session = unsafe {
+            xbx_rtc_session_create(
+                std::ptr::null(),
+                std::ptr::null(),
+                err_buf.as_mut_ptr(),
+                err_buf.len(),
+            )
+        };
+        assert!(session.is_null());
+        let message = unsafe { CStr::from_ptr(err_buf.as_ptr()) }
+            .to_str()
+            .expect("C++ 桥接错误消息必须是有效 UTF-8");
+        assert_eq!(message, "cfg 或 callbacks 为空");
+    }
+
     fn loopback_config(session_id: &str) -> RtcSessionConfig {
         let mut cfg = RtcSessionConfig::default();
         cfg.session_id = session_id.to_string();

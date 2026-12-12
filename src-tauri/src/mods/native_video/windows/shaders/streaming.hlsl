@@ -499,8 +499,9 @@ cbuffer FgUniform : register(b2) {
     float uFgSceneCutThreshold;
 };
 
-Texture2DArray<float> fgCurrY : register(t3);
-Texture2DArray<float2> fgCurrUV : register(t4);
+// 两路 NV12 都由宿主适配为单张二维 plane SRV，与原帧采样合同保持一致。
+Texture2D<float> fgCurrY : register(t3);
+Texture2D<float2> fgCurrUV : register(t4);
 Texture2D<float> fgLumaPrev : register(t5);
 Texture2D<float> fgLumaCurr : register(t6);
 Texture2D<float2> fgFlowPrevF : register(t7);
@@ -545,10 +546,10 @@ void xbx_fg_pyramid_l0(uint3 gid : SV_DispatchThreadID) {
     float2 workF = float2(uFgWorkSize);
     float2 uv = (float2(gid.xy) + 0.5) / workF;
     float2 duv = 0.25 / workF;
-    float l0 = yTex.SampleLevel(linearSampler, float3(uv + float2(-duv.x, -duv.y), 0.0), 0.0);
-    float l1 = yTex.SampleLevel(linearSampler, float3(uv + float2( duv.x, -duv.y), 0.0), 0.0);
-    float l2 = yTex.SampleLevel(linearSampler, float3(uv + float2(-duv.x,  duv.y), 0.0), 0.0);
-    float l3 = yTex.SampleLevel(linearSampler, float3(uv + float2( duv.x,  duv.y), 0.0), 0.0);
+    float l0 = yTex.SampleLevel(linearSampler, uv + float2(-duv.x, -duv.y), 0.0);
+    float l1 = yTex.SampleLevel(linearSampler, uv + float2( duv.x, -duv.y), 0.0);
+    float l2 = yTex.SampleLevel(linearSampler, uv + float2(-duv.x,  duv.y), 0.0);
+    float l3 = yTex.SampleLevel(linearSampler, uv + float2( duv.x,  duv.y), 0.0);
     fgOutR[gid.xy] = 0.25 * (l0 + l1 + l2 + l3);
 }
 
@@ -804,9 +805,9 @@ void xbx_fg_hud_mask(uint3 gid : SV_DispatchThreadID) {
     fgOutR[gid.xy] = saturate(nextProb);
 }
 
-float3 fgSampleNv12Rgb(Texture2DArray<float> yPlane, Texture2DArray<float2> uvPlane, float2 uv) {
-    float y = yPlane.SampleLevel(linearSampler, float3(uv, 0.0), 0.0);
-    float2 cbcr = uvPlane.SampleLevel(linearSampler, float3(uv, 0.0), 0.0);
+float3 fgSampleNv12Rgb(Texture2D<float> yPlane, Texture2D<float2> uvPlane, float2 uv) {
+    float y = yPlane.SampleLevel(linearSampler, uv, 0.0);
+    float2 cbcr = uvPlane.SampleLevel(linearSampler, uv, 0.0);
     float3 yuv = float3(y, cbcr.x, cbcr.y) - uFgYuvOffset.xyz;
     return saturate(float3(
         dot(uFgYuvRow0.xyz, yuv),

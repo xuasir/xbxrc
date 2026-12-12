@@ -1,0 +1,80 @@
+
+> xbxrc@0.1.0 build D:\Code\xbxrc
+> vite build
+
+vite v7.3.1 building client environment for production...
+transforming...
+✓ 392 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                                                   0.61 kB │ gzip:   0.38 kB
+dist/assets/series-ctrl-transparent-DYIGnVj_.png                              1,036.42 kB
+dist/assets/series-s-transparent-CfenpugY.png                                 1,118.25 kB
+dist/assets/series-x-transparent-DR6Ofyxs.png                                 1,388.04 kB
+dist/assets/RefreshIcon-CHOiqTqj.css                                              0.33 kB │ gzip:   0.20 kB
+dist/assets/GameDetail-BzlCm2hQ.css                                               0.41 kB │ gzip:   0.24 kB
+dist/assets/RemoteImage-DBL1hwmN.css                                              0.61 kB │ gzip:   0.32 kB
+dist/assets/LibrarySelectControl-BJ4f1sFL.css                                     0.78 kB │ gzip:   0.37 kB
+dist/assets/LibraryBack-CP6xHDsv.css                                              0.81 kB │ gzip:   0.37 kB
+dist/assets/use-cloud-wait-GoysDimc.css                                           1.78 kB │ gzip:   0.59 kB
+dist/assets/GamepadToolPage-Cc6DaGMy.css                                          1.92 kB │ gzip:   0.60 kB
+dist/assets/SettingInlineSingleSelect-BJkn9NAy.css                                2.01 kB │ gzip:   0.57 kB
+dist/assets/SettingSidebar-D7wXoDeO.css                                           2.57 kB │ gzip:   0.73 kB
+dist/assets/SettingRow-DkHJQaS8.css                                               2.72 kB │ gzip:   0.77 kB
+dist/assets/Login-CPx6fJp-.css                                                    2.80 kB │ gzip:   0.84 kB
+dist/assets/AlbumPanel-mNZmtk1U.css                                               2.89 kB │ gzip:   0.96 kB
+dist/assets/GameCard-lZ5AxMdW.css                                                 4.16 kB │ gzip:   1.09 kB
+dist/assets/SettingToggleRow-DlRfOA5K.css                                         4.33 kB │ gzip:   0.99 kB
+dist/assets/BrandedLoading-BHMoDf1L.css                                           5.83 kB │ gzip:   1.69 kB
+dist/assets/SettingDisplayOptionsSheet-BpUcZxCO.css                               5.97 kB │ gzip:   1.24 kB
+dist/assets/SettingInputControl-BSKnW865.css                                      6.09 kB │ gzip:   1.31 kB
+dist/assets/SettingSingleSelectPopupSheet-BXwxqnFI.css                            6.33 kB │ gzip:   1.25 kB
+dist/assets/SettingStreamShortcutsEditor-DR_wevFQ.css                             7.89 kB │ gzip:   1.77 kB
+dist/assets/Controller-Dqg03Yt8.css                                               9.33 kB │ gzip:   1.90 kB
+dist/assets/XCloud-BUOTkj3b.css                                                   9.76 kB │ gzip:   1.97 kB
+dist/assets/library-DVds1ND3.css                                                 10.59 kB │ gzip:   2.12 kB
+dist/assets/Home-Bnvi0U4k.css                                                    10.90 kB │ gzip:   2.13 kB
+dist/assets/CloudGameDetail-TCAGgJls.css                                         12.57 kB │ gzip:   2.45 kB
+dist/assets/ControllerToolPage-BHFSJV0q.css                                      19.63 kB │ gzip:   3.57 kB
+dist/assets/Stream-RsqC5df9.css                                                  31.00 kB │ gzip:   4.79 kB
+dist/assets/Setting-BotLcyGm.css                                                 37.72 kB │ gzip:   3.17 kB
+dist/assets/index-DpWdHyOX.css                                                   65.38 kB │ gzip:  12.44 kB
+dist/assets/series-ctrl-transparent-B3MZSTV9.js                                   0.07 kB │ gzip:   0.09 kB
+dist/assets/detail-view-state-BxgPyreb.js                                         0.22 kB │ gzip:   0.17 kB
+dist/assets/RefreshIcon-Dqkzb2Pi.js                                               0.57 kB │ gzip:   0.40 kB
+dist/assets/stream-diagnostics-Bg9oGb7r.js                                        0.59 kB │ gzip:   0.33 kB
+dist/assets/LibraryBack-Ba93qrNl.js                                               0.69 kB │ gzip:   0.47 kB
+dist/assets/BrandedLoading-qAvXPfTd.js                                            0.79 kB │ gzip:   0.41 kB
+dist/assets/SettingSidebar-DCu830yJ.js                                            1.16 kB │ gzip:   0.62 kB
+dist/assets/use-console-CPzH8PYx.js                                               1.41 kB │ gzip:   0.75 kB
+dist/assets/SettingRow-DsFCAhXn.js                                                1.44 kB │ gzip:   0.69 kB
+dist/assets/SettingInlineSingleSelect-ejxr8e1I.js                                 1.47 kB │ gzip:   0.74 kB
+dist/assets/SettingToggleRow-jGEtxROF.js                                          1.55 kB │ gzip:   0.70 kB
+dist/assets/use-library-query-DdN6f13H.js                                         2.35 kB │ gzip:   1.16 kB
+dist/assets/LibrarySelectControl-D7algfpy.js                                      2.51 kB │ gzip:   1.19 kB
+dist/assets/SettingSingleSelectPopupSheet-SkicO0ke.js                             2.52 kB │ gzip:   1.11 kB
+dist/assets/RemoteImage-Dv_WTKG1.js                                               2.59 kB │ gzip:   1.37 kB
+dist/assets/GameCard-Bf947xov.js                                                  2.82 kB │ gzip:   1.12 kB
+dist/assets/GamepadToolPage-D7XPFYKo.js                                           3.09 kB │ gzip:   1.36 kB
+dist/assets/library-view-CcEKYuQ6.js                                              3.48 kB │ gzip:   1.65 kB
+dist/assets/FriendDetail-PrRSeV6M.js                                              4.26 kB │ gzip:   1.88 kB
+dist/assets/use-cloud-catalog-Db93KdVd.js                                         4.30 kB │ gzip:   1.48 kB
+dist/assets/use-cloud-wait-DKzDe0_0.js                                            5.31 kB │ gzip:   2.32 kB
+dist/assets/SettingStreamShortcutsEditor-fji7ogQf.js                              6.19 kB │ gzip:   2.46 kB
+dist/assets/Login-CHrJswOE.js                                                     6.53 kB │ gzip:   2.26 kB
+dist/assets/SettingInputControl-BwJYX16u.js                                       6.60 kB │ gzip:   2.36 kB
+dist/assets/ConsoleLibrary-12lqyrmx.js                                            7.67 kB │ gzip:   2.82 kB
+dist/assets/My-CSQGIEQ0.js                                                        7.74 kB │ gzip:   2.84 kB
+dist/assets/GameHistoryPanel.vue_vue_type_script_setup_true_lang-BpwqKWAh.js     10.58 kB │ gzip:   3.66 kB
+dist/assets/Controller-wLsPMFaJ.js                                               13.00 kB │ gzip:   4.09 kB
+dist/assets/SettingDisplayOptionsSheet-Buee6Hn-.js                               13.78 kB │ gzip:   3.29 kB
+dist/assets/Home-B5q_Q0GU.js                                                     15.87 kB │ gzip:   4.98 kB
+dist/assets/GameDetail-R0qjZSEa.js                                               16.41 kB │ gzip:   4.81 kB
+dist/assets/AlbumPanel-BjJGJp5T.js                                               19.02 kB │ gzip:   6.22 kB
+dist/assets/CloudGameDetail-D4pWbxiO.js                                          21.03 kB │ gzip:   6.40 kB
+dist/assets/XCloud-CwZRAwzp.js                                                   31.89 kB │ gzip:  10.93 kB
+dist/assets/ControllerToolPage-Cirv3qqw.js                                       37.69 kB │ gzip:  12.44 kB
+dist/assets/Setting-Rm7p5OvG.js                                                  59.86 kB │ gzip:  16.82 kB
+dist/assets/Stream-BJoo8xqR.js                                                  143.72 kB │ gzip:  41.05 kB
+dist/assets/index-CIrrIf8Z.js                                                   487.84 kB │ gzip: 165.91 kB
+✓ built in 6.60s

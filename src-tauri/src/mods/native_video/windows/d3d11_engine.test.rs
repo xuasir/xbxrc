@@ -124,7 +124,7 @@ fn nv12_single_shader_resource_uses_two_dimensional_plane_views() {
         assert_eq!(pixel[3], 255);
     }
     assert!(
-        engine.nv12_copy.is_none(),
+        engine.nv12_copies.iter().all(Option::is_none),
         "compatible source must remain directly sampled"
     );
 }
@@ -151,7 +151,7 @@ fn nv12_copy_texture_is_reused_and_resized_without_stale_pixels() {
             .capture_nv12(&white, &ShaderRenderParams::default())
             .unwrap(),
     );
-    let first = engine.nv12_copy.as_ref().unwrap().texture.clone();
+    let first = engine.nv12_copies[0].as_ref().unwrap().texture.clone();
     let black = nv12_frame(&engine, 64, 32, &[235, 16], D3D11_BIND_DECODER.0 as u32, 1);
     let capture = engine
         .capture_nv12(&black, &ShaderRenderParams::default())
@@ -162,7 +162,7 @@ fn nv12_copy_texture_is_reused_and_resized_without_stale_pixels() {
         .all(|pixel| pixel[..3].iter().all(|value| *value <= 2)));
     assert_eq!(
         first.as_raw(),
-        engine.nv12_copy.as_ref().unwrap().texture.as_raw()
+        engine.nv12_copies[0].as_ref().unwrap().texture.as_raw()
     );
     let larger = nv12_frame(&engine, 128, 64, &[16, 235], D3D11_BIND_DECODER.0 as u32, 1);
     assert_white(
@@ -172,10 +172,10 @@ fn nv12_copy_texture_is_reused_and_resized_without_stale_pixels() {
     );
     assert_ne!(
         first.as_raw(),
-        engine.nv12_copy.as_ref().unwrap().texture.as_raw()
+        engine.nv12_copies[0].as_ref().unwrap().texture.as_raw()
     );
-    assert_eq!(engine.nv12_copy.as_ref().unwrap().width, 128);
-    assert_eq!(engine.nv12_copy.as_ref().unwrap().height, 64);
+    assert_eq!(engine.nv12_copies[0].as_ref().unwrap().width, 128);
+    assert_eq!(engine.nv12_copies[0].as_ref().unwrap().height, 64);
 }
 
 #[test]
@@ -238,7 +238,15 @@ fn nv12_two_dimensional_sampling_preserves_all_shader_variants() {
         }
     }
     assert!(
-        engine.nv12_copy.is_none(),
+        engine.nv12_copies.iter().all(Option::is_none),
         "shader-readable single textures must remain zero-copy"
     );
+}
+
+#[test]
+fn frame_generation_shaders_compile_with_two_dimensional_nv12_planes() {
+    let mut engine = D3d11Engine::new().expect("hardware D3D11 device");
+    engine
+        .ensure_fg_shaders()
+        .expect("all frame-generation compute shaders must compile with 2D NV12 plane views");
 }

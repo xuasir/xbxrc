@@ -1,0 +1,4 @@
+
+> xbxrc@0.1.0 lint D:\Code\xbxrc
+> eslint src
+

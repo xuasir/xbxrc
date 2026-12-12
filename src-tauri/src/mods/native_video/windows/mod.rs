@@ -11,10 +11,10 @@ use tauri::WebviewWindow;
 use windows::Win32::System::Performance::{QueryPerformanceCounter, QueryPerformanceFrequency};
 
 use crate::mods::native_video::backend::NativeVideoBackend;
+use crate::mods::native_video::core::budget::DEFAULT_DESKTOP_TEXTURE_BUDGET_BYTES;
 use crate::mods::native_video::core::frame_generation::resolve_fg_work_size;
 use crate::mods::native_video::types::{
     CaptureFrame, DisplayClockSnapshot, EncodedAccessUnit, PresentReceipt, ShaderRenderParams,
-    DEFAULT_SR_BUDGET_BYTES,
 };
 
 use d3d11_engine::D3d11Engine;
@@ -227,7 +227,7 @@ impl NativeVideoBackend for WindowsBackend {
                                     let total_budget = if params.sr_budget_bytes > 0 {
                                         params.sr_budget_bytes
                                     } else {
-                                        DEFAULT_SR_BUDGET_BYTES
+                                        DEFAULT_DESKTOP_TEXTURE_BUDGET_BYTES
                                     };
                                     let fg_budget =
                                         total_budget.saturating_sub(st.engine.sr_pool_bytes());

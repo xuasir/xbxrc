@@ -56,6 +56,9 @@
 #include "rtc_base/logging.h"
 #include "rtc_base/ssl_adapter.h"
 #include "rtc_base/thread.h"
+#if defined(WEBRTC_WIN)
+#include "rtc_base/win32_socket_init.h"
+#endif
 
 namespace {
 
@@ -108,7 +111,14 @@ using webrtc::scoped_refptr;
 
 constexpr auto kAsyncOpTimeout = std::chrono::seconds(10);
 
-void EnsureSslInitialized() {
+int EnsureRtcInitialized() {
+#if defined(WEBRTC_WIN)
+  // 独立原生宿主必须自行初始化 Winsock，不能依赖其他模块先使用网络。
+  static webrtc::WinsockInitializer winsock;
+  if (winsock.error() != 0) {
+    return winsock.error();
+  }
+#endif
   static std::once_flag once;
   std::call_once(once, []() {
     webrtc::InitializeSSL();
@@ -125,6 +135,7 @@ void EnsureSslInitialized() {
       }
     }
   });
+  return 0;
 }
 
 void WriteError(char* err_buf, size_t err_cap, const std::string& msg) {
@@ -1183,7 +1194,10 @@ XbxRtcSession* xbx_rtc_session_create(const XbxRtcSessionConfig* cfg,
     return nullptr;
   }
 
-  EnsureSslInitialized();
+  if (const int error = EnsureRtcInitialized(); error != 0) {
+    WriteError(err_buf, err_cap, "WSAStartup failed: " + std::to_string(error));
+    return nullptr;
+  }
 
   auto session = std::make_unique<XbxRtcSession>();
   session->shared = std::make_shared<BridgeSharedState>();

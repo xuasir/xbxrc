@@ -1,0 +1,42 @@
+   Compiling xbxrc v0.1.0 (D:\Code\xbxrc\src-tauri)
+   Compiling xbox-native-rtc v0.1.0 (D:\Code\xbxrc\crates\xbox-native-rtc)
+warning: unused import: `D3D_SRV_DIMENSION_TEXTURE2DARRAY`
+  --> src-tauri\src\mods\native_video\windows\d3d11_engine.rs:14:34
+   |
+14 |     D3D_SRV_DIMENSION_TEXTURE2D, D3D_SRV_DIMENSION_TEXTURE2DARRAY,
+   |                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+warning: unused import: `D3D11_TEX2D_ARRAY_SRV1`
+  --> src-tauri\src\mods\native_video\windows\d3d11_engine.rs:30:76
+   |
+30 |     D3D11_SHADER_RESOURCE_VIEW_DESC1_0, D3D11_SHADER_RESOURCE_VIEW_DESC_0, D3D11_TEX2D_ARRAY_SRV1,
+   |                                                                            ^^^^^^^^^^^^^^^^^^^^^^
+warning: unused import: `tauri::Manager`
+ --> src-tauri\src\shell\window.rs:1:5
+  |
+1 | use tauri::Manager;
+  |     ^^^^^^^^^^^^^^
+warning: field `missing_product_ids` is never read
+  --> src-tauri\src\mods\data\cache_repository.rs:76:9
+   |
+71 | pub(crate) struct LoadedXcloudCatalogSnapshot {
+   |                   --------------------------- field in this struct
+...
+76 |     pub missing_product_ids: Vec<String>,
+   |         ^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `LoadedXcloudCatalogSnapshot` has derived impls for the traits `Clone` and `Debug`, but these are intentionally ignored during dead code analysis
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+warning: function `describe_json_value` is never used
+   --> src-tauri\src\mods\data\services\streaming_query_service.rs:492:4
+    |
+492 | fn describe_json_value(value: Option<&Value>) -> String {
+    |    ^^^^^^^^^^^^^^^^^^^
+warning: function `needs_remote_play_capability_review` is never used
+   --> src-tauri\src\mods\data\services\streaming_query_service.rs:504:4
+    |
+504 | fn needs_remote_play_capability_review(value: &Value) -> bool {
+    |    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+warning: `xbxrc` (lib) generated 6 warnings (run `cargo fix --lib -p xbxrc` to apply 3 suggestions)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 18.75s

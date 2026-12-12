@@ -1,0 +1,46 @@
+{
+    "branch":  "native",
+    "baseCommit":  "236b533f5b72b8446ca419794f45919387dafdb5",
+    "verifiedAt":  "2026-12-13T00:14:20.4189810+08:00",
+    "platform":  "x86_64-pc-windows-msvc",
+    "nativeBuild":  {
+                        "command":  "pnpm build:native --debug --no-bundle",
+                        "exitCode":  0
+                    },
+    "libwebrtcTests":  {
+                           "passed":  21,
+                           "failed":  0
+                       },
+    "nativeVideoTests":  {
+                             "passed":  25,
+                             "failed":  0
+                         },
+    "frontendTypecheckExitCode":  0,
+    "frontendBuildExitCode":  0,
+    "frontendLintExitCode":  0,
+    "cargoCheckExitCode":  0,
+    "cargoFmtCheckExitCode":  0,
+    "diffCheckExitCode":  0,
+    "sourceSha256":  "939234ee027657b885e2827291126ba05873e9d5679e3a8d5892c54de9fe0441",
+    "appPath":  "D:\\Code\\xbxrc\\target\\native\\debug\\xbxrc.exe",
+    "appSha256":  "e03de36bb59b4496d0bccc834227e40587583da8d3aff38af97f2abccc8339fe",
+    "remainingCompilerWarnings":  6,
+    "compileBlockers":  [
+
+                        ],
+    "notVerified":  [
+                        "macOS build",
+                        "real Xbox streaming",
+                        "release installers/signing"
+                    ],
+    "temporaryCleanup":  {
+                             "path":  "C:\\Users\\user\\.pi-desktop\\scratch\\e8eb2b2e-52ff-43a1-b460-4c1005f3e23a\\compile-fix",
+                             "status":  "completed",
+                             "preserved":  [
+                                               "target/native",
+                                               "target/webrtc-prebuilt",
+                                               "final application and evidence"
+                                           ],
+                             "removedBytes":  819672
+                         }
+}
