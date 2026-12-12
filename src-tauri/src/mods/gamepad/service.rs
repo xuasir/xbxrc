@@ -26,10 +26,23 @@ pub type StreamFrameSink = Arc<dyn Fn(&StreamGamepadFrame) + Send + Sync>;
 pub type DevicePresenceSink = Arc<dyn Fn(bool) + Send + Sync>;
 pub type ShortcutSink = Arc<dyn Fn(ShortcutTarget) + Send + Sync>;
 
+#[derive(Clone, Copy, Default, serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+struct InputRoutingObservation {
+    owner: InputOwner,
+    stream_ready: bool,
+    ui_capturing: bool,
+    exclusive_capture: bool,
+    physical_active: bool,
+    keyboard_active: bool,
+    game_active: bool,
+}
+
 struct TauriGamepadCallbacks {
     app_handle: Option<AppHandle>,
     runtime_trace: RuntimeTraceRecorderRef,
     stream_frame_sink: Mutex<Option<StreamFrameSink>>,
+    input_routing: Mutex<InputRoutingObservation>,
     device_presence_sink: Mutex<Option<DevicePresenceSink>>,
     shortcut_sink: Mutex<Option<ShortcutSink>>,
     has_active_device: AtomicBool,
@@ -41,6 +54,7 @@ impl TauriGamepadCallbacks {
             app_handle,
             runtime_trace,
             stream_frame_sink: Mutex::new(None),
+            input_routing: Mutex::new(InputRoutingObservation::default()),
             device_presence_sink: Mutex::new(None),
             shortcut_sink: Mutex::new(None),
             has_active_device: AtomicBool::new(false),
@@ -50,6 +64,15 @@ impl TauriGamepadCallbacks {
 
 impl RuntimeCallbacks for TauriGamepadCallbacks {
     fn on_snapshot(&self, snapshot: NativeInputSnapshot) {
+        *self.input_routing.lock() = InputRoutingObservation {
+            owner: snapshot.owner,
+            stream_ready: snapshot.stream_ready,
+            ui_capturing: snapshot.ui_capturing,
+            exclusive_capture: snapshot.exclusive_capture,
+            physical_active: snapshot.physical_state != LogicalPadState::neutral(),
+            keyboard_active: snapshot.keyboard_state != LogicalPadState::neutral(),
+            game_active: snapshot.game_state != LogicalPadState::neutral(),
+        };
         let now_present = snapshot.active_device_id.is_some();
         let prev_present = self.has_active_device.swap(now_present, Ordering::Relaxed);
         if now_present != prev_present {
@@ -66,9 +89,9 @@ impl RuntimeCallbacks for TauriGamepadCallbacks {
     fn on_stream_frame(&self, frame: StreamGamepadFrame) {
         let sink = self.stream_frame_sink.lock().clone();
         if let Some(sink) = sink {
+            // 已装配进程内串流直连时由原生 sink 消费持续采样。
             sink(&frame);
-        }
-        if let Some(ref handle) = self.app_handle {
+        } else if let Some(ref handle) = self.app_handle {
             let _ = handle.emit(EVENT_GAMEPAD_STREAM_FRAME, &frame);
         }
     }
@@ -90,12 +113,15 @@ impl RuntimeCallbacks for TauriGamepadCallbacks {
     }
 
     fn on_observation(&self, observation: SamplingObservation) {
-        self.runtime_trace.record_snapshot(
-            "input",
-            "sampling",
-            None,
-            serde_json::to_value(&observation).unwrap_or(Value::Null),
-        );
+        let mut payload = serde_json::to_value(&observation).unwrap_or(Value::Null);
+        if let Some(fields) = payload.as_object_mut() {
+            fields.insert(
+                "routing".to_string(),
+                serde_json::to_value(*self.input_routing.lock()).unwrap_or(Value::Null),
+            );
+        }
+        self.runtime_trace
+            .record_snapshot("input", "sampling", None, payload);
     }
 
     fn on_needs_resync(&self, reason: &'static str) {

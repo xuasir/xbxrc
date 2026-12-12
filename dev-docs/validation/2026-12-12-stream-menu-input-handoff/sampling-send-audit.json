@@ -1,0 +1,73 @@
+{
+  "round": "sampling-send",
+  "date": "2026-12-12",
+  "scope": "原生采样 → 业务归属 → 8ms节流 → 38B编码 → input通道提交",
+  "observations": {
+    "incidentTrace": "runtime-logs/runtime-trace-1797067686779-1.jsonl",
+    "nativeSampling": {
+      "seq": [
+        2631,
+        2843,
+        3054
+      ],
+      "pollingHz": [
+        206.380859375,
+        207.0,
+        205.5888214111328
+      ],
+      "publishedCount": [
+        207,
+        207,
+        206
+      ],
+      "meaning": "设备轮询与UI快照发布计数；游戏输入发包单独取inputPackets.sent"
+    },
+    "latestTrace": "runtime-logs/runtime-trace-1797070071471-1.jsonl",
+    "latestWindow": "启动界面；采样约9.6Hz空闲模式；owner=ui、streamReady=false、native-rtc healthSnapshot为0",
+    "limitation": "Xbox实流采样到发送效果待更新后新会话验收"
+  },
+  "confirmedGap": "业务层仅在状态变化时交付帧，8ms节流窗口内最后一次模拟轴变化会丢失，同值/中性状态缺少后续交付。",
+  "reproduction": {
+    "command": "cargo test -p ohmygamepad --lib stream_samples_preserve_steady_analog_held_and_neutral_states",
+    "beforeFix": "FAIL：108ms恒定状态没有交付stream_frame",
+    "afterFix": "PASS"
+  },
+  "changes": [
+    "串流owner每次采样交付最新逻辑态；UI/blocked沿现有归属与释放屏障。",
+    "stream归属在设备为空时保持4ms采样，覆盖键盘与虚拟输入；UI空闲沿100ms轮询。",
+    "8ms桥接节流保留；后续同值采样交付最后模拟轴变化，数字按键边沿与reset即时发送。",
+    "已装配原生sink时进程内消费持续采样；Tauri stream-frame事件沿无sink回退路径。",
+    "1Hz input.sampling增加routing：owner、streamReady、uiCapturing、exclusiveCapture及physical/keyboard/game活跃标志。"
+  ],
+  "validation": {
+    "sampler": {
+      "command": "cargo test -p ohmygamepad --lib",
+      "passed": 19,
+      "failed": 0
+    },
+    "bridge": {
+      "command": "cargo test -p xbxrc --features pure-native --lib bridges_upstream_gamepad_with_feedback_coalescing_rumble_and_hotplug",
+      "passed": 1,
+      "failed": 0,
+      "coverage": "权威控制器100ms状态发送，104ms轴微调节流，108ms同值采样入包，109ms数字边沿立即发送，111ms复位立即发送"
+    },
+    "fmt": "PASS",
+    "diffCheck": "PASS"
+  },
+  "dev": {
+    "status": "RUNNING",
+    "pid": 43847,
+    "lastBuildSeconds": 21.41,
+    "sessionId": 23037
+  },
+  "cleanup": {
+    "newTemporaryFiles": [],
+    "preserved": [
+      "运行中dev及其空.vite-temp",
+      "用户runtime日志",
+      "共享Cargo target与依赖"
+    ],
+    "availableDisk": "28GiB"
+  },
+  "acceptance": "重新进入原生串流。USB手柄/键盘操作时routing.owner为stream、gameActive随操作变化、inputPackets.sent递增；同时核对Xbox游戏响应。"
+}

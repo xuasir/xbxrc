@@ -1,4 +1,4 @@
-use std::sync::atomic::AtomicU64;
+use std::sync::atomic::{AtomicBool, AtomicU64};
 use std::sync::Arc;
 
 use parking_lot::Mutex;
@@ -9,8 +9,10 @@ use xbox_native_rtc::{
     XboxChannelCoordinator,
 };
 
+use crate::mods::native_rtc::coordinator::NativeStreamCoordinator;
 use crate::mods::native_rtc::types::{
-    EncodedVideoSink, InputBinarySink, NoopEncodedVideoSink, NoopInputBinarySink,
+    EncodedVideoSink, InputBinarySink, NativeSupervisionSnapshot, NativeVideoDiagnosticsSource,
+    NoopEncodedVideoSink, NoopInputBinarySink,
 };
 use crate::mods::streaming::clock;
 
@@ -21,8 +23,15 @@ pub struct ActiveNativeRtcSession {
     pub session: Arc<dyn NativeRtcSession>,
     pub channels: Mutex<XboxChannelCoordinator>,
     pub diagnostics: Mutex<RtcDiagnosticsTracker>,
+    pub coordinator: Mutex<NativeStreamCoordinator>,
+    pub last_supervision: Mutex<Option<NativeSupervisionSnapshot>>,
+    pub pending_decoder_error: AtomicBool,
     pub pending_local_ice: Mutex<Vec<IceCandidateInit>>,
     pub video_frames_forwarded: AtomicU64,
+    pub input_packets_attempted: AtomicU64,
+    pub input_packets_sent: AtomicU64,
+    pub input_packets_refused: AtomicU64,
+    pub input_packets_failed: AtomicU64,
     /// 会话启动时刻（锚定进程统一 `streaming::clock::monotonic_now_ms()` 基准）。
     pub started_at_ms: f64,
     /// 最近一次 `/titleinfo` 推送的游戏 TitleId（十六进制字符串）。
@@ -51,6 +60,7 @@ pub struct NativeRtcRuntimeState {
     pub backend: Arc<dyn NativeRtcBackend>,
     pub video_sink: Mutex<Arc<dyn EncodedVideoSink>>,
     pub input_binary_sink: Mutex<Arc<dyn InputBinarySink>>,
+    pub video_diagnostics_source: Mutex<Option<Arc<dyn NativeVideoDiagnosticsSource>>>,
     pub active_session: Mutex<Option<Arc<ActiveNativeRtcSession>>>,
 }
 
@@ -60,6 +70,7 @@ impl NativeRtcRuntimeState {
             backend,
             video_sink: Mutex::new(Arc::new(NoopEncodedVideoSink)),
             input_binary_sink: Mutex::new(Arc::new(NoopInputBinarySink)),
+            video_diagnostics_source: Mutex::new(None),
             active_session: Mutex::new(None),
         }
     }

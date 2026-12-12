@@ -8,6 +8,7 @@
 //!   并将可诊断健康快照写入 `runtime_trace`；
 //! - 保持全部 6 项可控切入点的保守默认策略，并提供运行期热更新与安全退出清理。
 
+pub mod coordinator;
 pub mod events;
 #[cfg(feature = "native-gamepad")]
 pub mod input_bridge;
@@ -18,16 +19,19 @@ pub mod types;
 #[cfg(feature = "native-hybrid")]
 pub mod video_bridge;
 
+pub use coordinator::NativeStreamCoordinator;
 #[cfg(feature = "native-gamepad")]
 pub use input_bridge::attach_native_gamepad_pipeline;
 pub use service::{NativeRtcService, NativeRtcServiceRef};
 pub use types::{
-    EncodedVideoSink, InputBinarySink, NativeRtcCapabilitiesResult, NativeRtcCloseParams,
-    NativeRtcCloseResult, NativeRtcGamepadChangedParams, NativeRtcRenderedFrameMetadata,
+    EncodedVideoSink, InputBinarySink, NativeRecoveryAction, NativeRecoveryLevel,
+    NativeRtcCapabilitiesResult, NativeRtcCloseParams, NativeRtcCloseResult,
+    NativeRtcGamepadChangedParams, NativeRtcRenderedFrameMetadata,
     NativeRtcReportRenderedFrameParams, NativeRtcRequestKeyframeParams, NativeRtcSendInputParams,
     NativeRtcSendTextParams, NativeRtcSendTransactionParams, NativeRtcSetMicParams,
     NativeRtcSnapshotResult, NativeRtcStartParams, NativeRtcStartResult,
-    NativeRtcUpdateControlsParams, NativeRtcUpdateViewportParams, NoopEncodedVideoSink,
+    NativeRtcUpdateControlsParams, NativeRtcUpdateViewportParams, NativeSupervisionSnapshot,
+    NativeVideoDiagnosticsSource, NativeVideoDiagnosticsSummary, NoopEncodedVideoSink,
     NoopInputBinarySink,
 };
 #[cfg(feature = "native-hybrid")]

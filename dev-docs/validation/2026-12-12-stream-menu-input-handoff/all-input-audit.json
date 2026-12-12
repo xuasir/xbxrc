@@ -1,0 +1,73 @@
+{
+  "date": "2026-12-12",
+  "worktree": "codex/macos-hybrid-present",
+  "runtime": "pure-native / libwebrtc",
+  "status": "Validation Pending",
+  "report": "all-input-audit.md",
+  "confirmedGaps": [
+    "独立 Home 包与 Rust 常规采样混用状态和序列",
+    "UI 捕获期间受控 Home 缺少持续交付和松开帧",
+    "原生快捷事件缺少监听",
+    "Rust 消费组合键后前端 UI 投影仍透出导航键",
+    "backend 捕获在停止时残留"
+  ],
+  "validation": {
+    "frontend": {
+      "passed": 91,
+      "failed": 0,
+      "files": 8,
+      "seconds": 1.6
+    },
+    "sampler": {
+      "passed": 20,
+      "failed": 0
+    },
+    "nativeHost": {
+      "passed": 11,
+      "failed": 0
+    },
+    "lintFix": "PASS",
+    "typecheck": "PASS",
+    "fmt": "PASS",
+    "diffCheck": "PASS"
+  },
+  "redCases": [
+    "holds Home 150/1000ms",
+    "system_home_survives_menu_capture_and_releases_with_a_neutral_frame",
+    "keeps Rust-consumed shortcut buttons out of UI navigation"
+  ],
+  "dev": {
+    "status": "RUNNING",
+    "sessionId": 88255,
+    "pid": 47329,
+    "features": [
+      "pure-native",
+      "native-gamepad"
+    ],
+    "buildSeconds": 21.96,
+    "viteUrl": "http://localhost:1420/",
+    "trace": "runtime-logs/runtime-trace-1797071904016-1.jsonl"
+  },
+  "capabilityBoundary": {
+    "nativeMkb": "既有 RFC G12/M5 待实现",
+    "keyboardEmulation": "controlSource=keyboard 经 Rust 同一手柄发送路径",
+    "remoteAcceptance": "Xbox 实机输入响应待验"
+  },
+  "cleanup": {
+    "temporaryScripts": [],
+    "removed": [
+      {
+        "path": "node_modules/.vite/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/results.json",
+        "bytes": 894
+      }
+    ],
+    "releasedBytes": 894,
+    "preserved": [
+      "运行中 dev 及 .vite-temp",
+      "原始 runtime trace",
+      "共享 target/依赖",
+      "最终证据"
+    ],
+    "availableDisk": "29 GiB"
+  }
+}

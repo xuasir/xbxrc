@@ -56,9 +56,62 @@ export interface NativeRtcXboxChannelsSnapshot {
 
 export interface NativeRtcAudioPlayoutTelemetry {
   recordingActive: boolean
+  localAudioTrackBound?: boolean
   muted: boolean
   volume: number
   playoutDelayMs?: number | null
+}
+
+export interface NativeRtcVideoDiagnosticsSummary {
+  renderEpoch: number
+  surfaceRevision: number
+  overlayVisible: boolean
+  srActiveBackend: string
+  sourceFpsEstimate?: number | null
+  sourceGapCount: number
+  displayRefreshHz: number
+  presentTailP95Ms: number
+  prepareCostP95Ms: number
+  allocatedTextureBytes: number
+  textureBudgetBytes: number
+  fgEnabled: boolean
+  fgMode: string
+  fgWorkHeight: number
+  fgDegradeLevel: number
+  fgGeneratedPresentedCount: number
+  fgOriginalPresentedCount: number
+  fgGeneratedFailedCount: number
+  fgLastGpuMs: number
+}
+
+export type NativeRtcRecoveryLevel = 'L0' | 'L1' | 'L2' | 'L3'
+
+export interface NativeRtcSupervisionSnapshot {
+  recoveryOwnerState: string
+  recoveryRfcFaultDomain: string
+  primaryIssueChain: string
+  videoHealth: string
+  presentationHealth: string
+  networkPressure: string
+  stallThresholdMs: number
+  decodePressureSustainedMs: number
+  hasInboundProgress: boolean
+  displayRecoveryActive: boolean
+  connectionRecoveryActive: boolean
+  connectionRecoveryExhausted: boolean
+  activeAudioJitterMinMs?: number | null
+  activeVideoJitterMinMs?: number | null
+  lastActionLevel?: NativeRtcRecoveryLevel | null
+  lastActionKind?: string | null
+  lastActionReason?: string | null
+  totalRecoveryActions: number
+  inboundFpsAvg?: number | null
+  decodeFpsAvg?: number | null
+  presentFpsAvg?: number | null
+  lossAvg?: number | null
+  rttMsAvg?: number | null
+  jitterMsAvg?: number | null
+  videoPipeline?: NativeRtcVideoDiagnosticsSummary | null
 }
 
 export interface NativeRtcStatsSnapshot {
@@ -100,12 +153,14 @@ export interface NativeRtcSnapshotResult {
   videoFramesForwarded: number
   droppedExpiredFeedback: number
   currentTitleId: string | null
+  supervision?: NativeRtcSupervisionSnapshot | null
 }
 
 export type NativeRtcHostEvent
   = | { kind: 'connectionStateChanged', sessionId: string, state: NativeRtcConnectionState }
     | { kind: 'dataChannelStateChanged', sessionId: string, channel: NativeRtcDataChannelKind, state: NativeRtcDataChannelState }
-    | { kind: 'healthSnapshot', sessionId: string, health: NativeRtcHealthSnapshot, channels: NativeRtcXboxChannelsSnapshot, videoFramesForwarded: number }
+    | { kind: 'healthSnapshot', sessionId: string, health: NativeRtcHealthSnapshot, channels: NativeRtcXboxChannelsSnapshot, videoFramesForwarded: number, supervision?: NativeRtcSupervisionSnapshot | null }
+    | { kind: 'reconnectRequested', sessionId: string, reason: string }
     | { kind: 'titleInfoChanged', sessionId: string, titleIdHex: string, titleId: number | null }
     | { kind: 'systemUiTransaction', sessionId: string, id: string, target: string, content: string }
     | { kind: 'warning', sessionId: string, code: string, message: string }

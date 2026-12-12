@@ -639,18 +639,25 @@ async function saveScreenshot(): Promise<void> {
   screenshotMessage.value = ''
   clearTimeout(screenshotNoticeTimer)
   try {
-    const frame = await captureFrameForSrExport()
-    const blob = await new Promise<Blob>((resolve, reject) => frame.toBlob(value => value ? resolve(value) : reject(new Error(t('streamPage.quickActions.captureFailed'))), 'image/png'))
-    const pngBase64 = await new Promise<string>((resolve, reject) => {
-      const reader = new FileReader()
-      reader.onload = () => resolve(String(reader.result).split(',', 2)[1] ?? '')
-      reader.onerror = () => reject(new Error(t('streamPage.quickActions.captureFailed')))
-      reader.readAsDataURL(blob)
+    const routeTitleId = typeof route.query.xboxTitleId === 'string' ? route.query.xboxTitleId : undefined
+    const effectiveTitleId = execution.currentTitleId.value ?? routeTitleId
+    const savedDirect = await actions.saveNativeStreamScreenshot({
+      titleName: displayName.value,
+      xboxTitleId: effectiveTitleId,
     })
-    if (!current())
-      return
-    const titleId = route.query.xboxTitleId
-    await rpc.data.saveStreamScreenshot({ pngBase64, titleName: displayName.value, xboxTitleId: typeof titleId === 'string' ? titleId : undefined })
+    if (!savedDirect) {
+      const frame = await captureFrameForSrExport()
+      const blob = await new Promise<Blob>((resolve, reject) => frame.toBlob(value => value ? resolve(value) : reject(new Error(t('streamPage.quickActions.captureFailed'))), 'image/png'))
+      const pngBase64 = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader()
+        reader.onload = () => resolve(String(reader.result).split(',', 2)[1] ?? '')
+        reader.onerror = () => reject(new Error(t('streamPage.quickActions.captureFailed')))
+        reader.readAsDataURL(blob)
+      })
+      if (!current())
+        return
+      await rpc.data.saveStreamScreenshot({ pngBase64, titleName: displayName.value, xboxTitleId: effectiveTitleId })
+    }
     if (current()) {
       screenshotError.value = false
       screenshotMessage.value = t('streamPage.quickActions.saved')
@@ -733,12 +740,25 @@ function openTextSheet(): void {
   actions.setTextInputActive(true)
 }
 
-function closeTextSheet(): void {
+function closeTextSheet(cancelPendingTransaction = true): void {
   operations.invalidate('text')
   closeSheet('text')
   actions.setTextInputActive(false)
+  if (cancelPendingTransaction && execution.pendingSystemUiTransaction.value !== null) {
+    void actions.cancelSystemUiTransaction().catch(() => {})
+  }
   void moveStreamSpatialNavFocusToPostOverlaySink()
 }
+
+watch(execution.pendingSystemUiTransaction, (tx) => {
+  if (!tx || pageDisposed || execution.closing.value)
+    return
+  const lower = tx.target.toLowerCase()
+  if (lower.includes('virtualkeyboard') || lower.includes('sendtext') || lower.includes('text')) {
+    if (!isTextSheetOpen.value)
+      openTextSheet()
+  }
+})
 
 async function disconnectStream(options?: { navigateBack?: boolean, reason?: string }): Promise<void> {
   await actions.disconnectStream(options)
@@ -776,7 +796,7 @@ async function handleWarningSheetAction(id: string): Promise<void> {
 }
 
 async function handleSendText(text: string): Promise<void> {
-  await operations.run('text', () => actions.sendText(text), closeTextSheet)
+  await operations.run('text', () => actions.sendText(text), () => closeTextSheet(false))
 }
 
 function handleDisplayPreview(value: RenderControlsValue): void {
@@ -1162,7 +1182,7 @@ async function handleDiagnosticsMenuAction(id: string): Promise<void> {
         :suppress-notice="Boolean(statusNotice)"
       />
       <StreamBrowserDiagnosticsPanel
-        v-if="runtimeMode === 'webrtc-direct'"
+        v-if="runtimeMode === 'webrtc-direct' || execution.activeEngine?.value === 'native'"
         :visible="browserDiagnosticsVisible && isDiagnosticDetailsOpen"
         :mount="browserDiagnosticsBinding"
         :model="browserDiagnosticsViewModel"

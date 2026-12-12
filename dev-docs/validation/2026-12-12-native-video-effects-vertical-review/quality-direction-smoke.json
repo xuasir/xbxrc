@@ -1,0 +1,35 @@
+{
+  "date": "2026-12-12 Asia/Shanghai",
+  "type": "direction_document_links_and_causal_arithmetic",
+  "localLinks": 3,
+  "missingLinks": [],
+  "causalModel": [
+    {
+      "sourceFps": 30,
+      "factor": 2,
+      "earliestPhase": 0.5,
+      "causalDelayPartMs": 16.666666666666668
+    },
+    {
+      "sourceFps": 30,
+      "factor": 4,
+      "earliestPhase": 0.25,
+      "causalDelayPartMs": 25.0
+    },
+    {
+      "sourceFps": 60,
+      "factor": 2,
+      "earliestPhase": 0.5,
+      "causalDelayPartMs": 8.333333333333334
+    },
+    {
+      "sourceFps": 60,
+      "factor": 4,
+      "earliestPhase": 0.25,
+      "causalDelayPartMs": 12.5
+    }
+  ],
+  "runtimeBenchmarkRun": false,
+  "temporaryArtifacts": [],
+  "diskFreeGiB": 25.13885498046875
+}

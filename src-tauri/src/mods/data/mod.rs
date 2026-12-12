@@ -134,6 +134,15 @@ pub trait DataProvider: Send + Sync {
     ) -> Result<LocalMedia, DataError> {
         Err("截图暂不可用".into())
     }
+    /// 原生视频在进程内保存 PNG 字节，复用本地相册实现。
+    async fn save_local_screenshot_bytes(
+        &self,
+        _png_bytes: &[u8],
+        _title: String,
+        _title_id: Option<String>,
+    ) -> Result<LocalMedia, DataError> {
+        Err("截图暂不可用".into())
+    }
     async fn download_media(
         &self,
         _kind: MediaKind,

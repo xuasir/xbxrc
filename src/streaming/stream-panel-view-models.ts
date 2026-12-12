@@ -70,9 +70,9 @@ export function buildStreamExperienceMetricsViewModel(input: {
     decodeFps: formatPanelFps(snapshot?.decodeFps),
     // 呈现 FPS 只认渲染侧实测值：回退到 `fps`（接收帧率）会把两个指标显示成同一个数。
     presentFps: formatPanelFps(usable?.presentFps),
-    genFps: genFpsVal !== undefined && genFpsVal > 0
+    genFps: input.frameGenerationEnabled === true || genFpsVal !== undefined
       ? formatPanelFps(genFpsVal)
-      : (usable !== null && input.frameGenerationEnabled === true ? '0' : undefined),
+      : undefined,
     frameLatency: frameLatencyVal !== undefined ? `${Math.round(frameLatencyVal)} ms` : undefined,
     packetLoss: formatRuntimeLoss(usable),
     videoBitrate: bitrate === undefined ? '--' : `${(bitrate / 1000).toFixed(1)} Mbps`,
@@ -167,6 +167,20 @@ export function buildStreamBrowserDiagnosticsViewModel(input: {
       diagnostics.keyframeRequestSuccessRate ?? s?.keyframeRequestSuccessRate,
     ),
     recoveryCause: stringOrDash(diagnostics.recoveryCause ?? s?.recoveryCause),
+    recoveryOwnerState: stringOrDash(diagnostics.recoveryOwnerState ?? s?.recoveryOwnerState),
+    recoveryRfcFaultDomain: stringOrDash(diagnostics.recoveryRfcFaultDomain ?? s?.recoveryRfcFaultDomain),
+    primaryIssueChain: stringOrDash(diagnostics.primaryIssueChain ?? s?.primaryIssueChain),
+    videoHealth: stringOrDash(diagnostics.videoHealth ?? s?.videoHealth),
+    presentationHealth: stringOrDash(s?.presentationHealth),
+    lastRecoveryActionLevel: stringOrDash(diagnostics.lastRecoveryActionLevel ?? s?.lastRecoveryActionLevel),
+    lastRecoveryReason: stringOrDash(diagnostics.lastRecoveryReason ?? s?.lastRecoveryReason),
+    fgRuntime: (s?.genFps !== undefined || s?.fgWorkHeight !== undefined || s?.fgGpuMs !== undefined)
+      ? [
+          s?.genFps !== undefined ? `${formatPanelFps(s.genFps)} fps` : null,
+          s?.fgWorkHeight !== undefined ? `${s.fgWorkHeight}p` : null,
+          s?.fgGpuMs !== undefined ? `${s.fgGpuMs.toFixed(1)}ms` : null,
+        ].filter(Boolean).join(' / ') || '--'
+      : '--',
     senderPolicyCause: stringOrDash(diagnostics.senderPolicyCause ?? s?.senderPolicyCause),
     qualityLadderLevel: stringOrDash(diagnostics.qualityLadderLevel ?? s?.qualityLadderLevel),
     decisionDigest: stringOrDash(diagnostics.decisionDigest ?? s?.decisionDigest),
@@ -180,8 +194,8 @@ export type StreamDiagnosticGroup = typeof DIAGNOSTIC_GROUPS[number]
 
 const DIAGNOSTIC_KEYS: Record<StreamDiagnosticGroup, readonly (keyof StreamBrowserDiagnosticsViewModel)[]> = {
   network: ['rtt', 'rttBaseline', 'rttDelta', 'jitter', 'packetLoss', 'qualityObserved', 'totalBitrate', 'qualityRequested', 'qualityNegotiated', 'qualityEffect', 'bandwidthState', 'bandwidthAction', 'controlChannelState', 'controlChannelError', 'controlChannelOpenRatio', 'controlChannelBufferedTrend'],
-  display: ['resolutionFeedback', 'receivedFps', 'decodedFps', 'videoAdvancementFps', 'rendererSubmitFps', 'callbackDeliveryFps', 'sourceSize', 'outputSize', 'submitAge', 'submitCost', 'uploadCost', 'glSubmitCost', 'submitIntervalTail', 'uploadTail', 'gpuCost', 'gpuTail', 'renderPipelineType', 'srRuntime', 'srSetting', 'renderProcessing', 'renderShaderPath', 'renderCause', 'renderEffect', 'frameCauses'],
-  recovery: ['presentationMilestone', 'recoveryCause', 'recoveryEffect', 'keyframeSuccessRate'],
+  display: ['resolutionFeedback', 'receivedFps', 'decodedFps', 'videoAdvancementFps', 'rendererSubmitFps', 'callbackDeliveryFps', 'sourceSize', 'outputSize', 'submitAge', 'submitCost', 'uploadCost', 'glSubmitCost', 'submitIntervalTail', 'uploadTail', 'gpuCost', 'gpuTail', 'renderPipelineType', 'srRuntime', 'srSetting', 'fgRuntime', 'renderProcessing', 'renderShaderPath', 'renderCause', 'renderEffect', 'frameCauses'],
+  recovery: ['presentationMilestone', 'videoHealth', 'presentationHealth', 'recoveryOwnerState', 'recoveryRfcFaultDomain', 'primaryIssueChain', 'lastRecoveryActionLevel', 'lastRecoveryReason', 'recoveryCause', 'recoveryEffect', 'keyframeSuccessRate'],
   session: ['connectedElapsed', 'mediaReadyElapsed', 'transportState', 'transportPath', 'serverHost', 'frameWindow', 'observation', 'sampleAge', 'frontEndProfileBaseline', 'frontEndProfileDynamic', 'frontEndPolicyPreset', 'qualityLadderLevel', 'senderPolicyCause', 'decisionDigest'],
 }
 

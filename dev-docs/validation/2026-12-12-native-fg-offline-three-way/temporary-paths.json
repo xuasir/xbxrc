@@ -1,0 +1,9 @@
+{
+  "task": "2026-12-12-native-fg-offline-three-way",
+  "created_paths": [
+    "/private/tmp/xbxrc-fg-offline-20261212.mbut9jsg"
+  ],
+  "cleanup_policy": "实验进程结束并归档最终结果后删除本目录及其依赖、模型、素材、构建与脚本",
+  "status": "cleaned",
+  "remaining_paths": []
+}

@@ -1,0 +1,43 @@
+{
+  "task_id": "2026-12-12-pc-native-parity-architecture-review",
+  "date": "2026-12-12",
+  "timezone": "Asia/Shanghai",
+  "result": "PASS",
+  "validation_scope": "document smoke only",
+  "engineering_status": "planned",
+  "hardware_acceptance": "pending",
+  "baseline": {
+    "head": "bd09e4dcba8a7e7211b8b5e921d38f8f8b5c138d",
+    "main": "b374d7659de9318e402c8d9d4d8ed808df34f3fa",
+    "main_is_ancestor": true,
+    "existing_worktree_changes_included": true
+  },
+  "checks": {
+    "required_sections": 13,
+    "browser_capabilities": 36,
+    "architecture_responsibilities": 12,
+    "findings": 17,
+    "resolvable_review_links": 40,
+    "task_row_unique": true,
+    "task_rfc_link_unique": true,
+    "existing_ledger_preserved": true,
+    "git_diff_check": "PASS",
+    "document_whitespace": "PASS",
+    "protected_file_hashes_unchanged": 57,
+    "head_unchanged": true
+  },
+  "cleanup": {
+    "temporary_paths": [],
+    "temporary_files_created": 0,
+    "build_artifacts_created": 0,
+    "released_bytes": 0,
+    "disk_free_bytes": 26925760512,
+    "retained": "existing source edits, task progress, evidence, runtime logs and shared build caches"
+  },
+  "artifacts": [
+    "docs/rfcs/2026-12-12-pc-native-parity-architecture-review.md",
+    "dev-docs/validation/2026-12-12-pc-native-parity-architecture-review/README.md",
+    "dev-docs/validation/2026-12-12-pc-native-parity-architecture-review/smoke-summary.json",
+    "docs/project-task.md"
+  ]
+}

@@ -1,0 +1,132 @@
+[
+  {
+    "path": "src-tauri/src/mods/native_video/backend.rs",
+    "sha256": "5db45ead02a7788a492d2239751e412d8f8e87416bed6c6d998870c2d4e45cbc",
+    "bytes": 1529
+  },
+  {
+    "path": "src-tauri/src/mods/native_video/core/budget.rs",
+    "sha256": "6072d526389c1e023c27cfd8f417bcdf14344c4f2983f97714687d7d80d9eb72",
+    "bytes": 3809
+  },
+  {
+    "path": "src-tauri/src/mods/native_video/core/clock.rs",
+    "sha256": "5caf6b5afab44025765bb81314f4a9db079fb0e5932cf01b08fee42b9a8fe63b",
+    "bytes": 5783
+  },
+  {
+    "path": "src-tauri/src/mods/native_video/core/frame_generation.rs",
+    "sha256": "057975b2d738630480d92837554dfbacfd51ec4bb5eb2fdef3e1711c09893725",
+    "bytes": 19321
+  },
+  {
+    "path": "src-tauri/src/mods/native_video/core/ingress.rs",
+    "sha256": "a88488cbd179298e12f959d514f5f53e1e761154f64b7367e291bd98f33ae663",
+    "bytes": 4266
+  },
+  {
+    "path": "src-tauri/src/mods/native_video/core/mod.rs",
+    "sha256": "b9e1c4490e2b2e571d696b7d353727f492c9015da39fdb1cab118aed1686061c",
+    "bytes": 320
+  },
+  {
+    "path": "src-tauri/src/mods/native_video/core/render_plan.rs",
+    "sha256": "602d258efd4870e00642e787e9cc016b691567175e9e38afd046229b488834aa",
+    "bytes": 8826
+  },
+  {
+    "path": "src-tauri/src/mods/native_video/core/scheduler.rs",
+    "sha256": "bcd4d89960cff09fee5cdfa0f1662b0e91692628d4a40716aebc52c79ba39a5d",
+    "bytes": 28843
+  },
+  {
+    "path": "src-tauri/src/mods/native_video/core/source_descriptor.rs",
+    "sha256": "85ef7b34a3f3cb269fc91f7f89a849e93fe0ef8544c0983a43a0f81352e3b479",
+    "bytes": 3815
+  },
+  {
+    "path": "src-tauri/src/mods/native_video/core/tests.rs",
+    "sha256": "9bd0aa4cedb2e4a3d3a310c9993f7e954caa6f12d44ead50b5c8bac827c3a3c6",
+    "bytes": 26407
+  },
+  {
+    "path": "src-tauri/src/mods/native_video/macos/decoder_vt.m",
+    "sha256": "c79fa78c7bfc95099414a0cdd8ec5e6ce1dac4d18b91497328e6f5f780fb3e66",
+    "bytes": 5197
+  },
+  {
+    "path": "src-tauri/src/mods/native_video/macos/internal.h",
+    "sha256": "4ff1b5c88a63ee9206ddf5998072e36a50a48f7fae4f15a018f7382604e1cc74",
+    "bytes": 10224
+  },
+  {
+    "path": "src-tauri/src/mods/native_video/macos/macos.h",
+    "sha256": "4f6c2a8af8b3635d5c8fdee60670a6163e24b2070d37cc43c23b27e101e93aff",
+    "bytes": 2298
+  },
+  {
+    "path": "src-tauri/src/mods/native_video/macos/metal_engine.m",
+    "sha256": "a93daf7a71945ef3d8a05fb8ebb92f92cce8783b8dbca308298cea8519f066a7",
+    "bytes": 83725
+  },
+  {
+    "path": "src-tauri/src/mods/native_video/macos/mod.rs",
+    "sha256": "25527e1c0d018716b3455279d5028b33f9e6ea9ce1aab5f641e8b1cecdd4c4f9",
+    "bytes": 6017
+  },
+  {
+    "path": "src-tauri/src/mods/native_video/macos/shaders/streaming.metal",
+    "sha256": "5d64786c4d5d80f65c92fbc92421e6e43d915b8bdb68c8e672fa7647527b122a",
+    "bytes": 43835
+  },
+  {
+    "path": "src-tauri/src/mods/native_video/macos/surface_host.m",
+    "sha256": "1f3a8037abbbe0f4d9ade124665e857943e955bb5808b29a952ff496667fa534",
+    "bytes": 12504
+  },
+  {
+    "path": "src-tauri/src/mods/native_video/macos/unity.m",
+    "sha256": "112919f54769bc800283e1c99ce0ae6e0587509674965ed2ff25e2c5b84aeff3",
+    "bytes": 73
+  },
+  {
+    "path": "src-tauri/src/mods/native_video/mod.rs",
+    "sha256": "d5118202623e75a97e0a8d2810394340c704b49fd8ea73d10b84f1667044914d",
+    "bytes": 19790
+  },
+  {
+    "path": "src-tauri/src/mods/native_video/types.rs",
+    "sha256": "63d461ba56186bb8432db10e89345eef7f77daca462988e7ed88fac83f83a257",
+    "bytes": 14158
+  },
+  {
+    "path": "src-tauri/src/mods/native_video/windows/d3d11_engine.rs",
+    "sha256": "1c278ac7a0ec34f98f3fcda166af821a53d17087e4acca62a2981b20711cf5b3",
+    "bytes": 83490
+  },
+  {
+    "path": "src-tauri/src/mods/native_video/windows/d3d11_engine.test.rs",
+    "sha256": "ade0a91a19b868ec879d9636d886177e52de0f0cc5f6774cf795ceef4e284896",
+    "bytes": 8044
+  },
+  {
+    "path": "src-tauri/src/mods/native_video/windows/decoder_mf.rs",
+    "sha256": "c6763483ee009279072cd3e2d6cd65c22dba8786da791070153c81eba5d2e687",
+    "bytes": 11335
+  },
+  {
+    "path": "src-tauri/src/mods/native_video/windows/mod.rs",
+    "sha256": "80b14a29cdd1c8e3d846b73e386f68e9df0e6e362f952aba1145581c5ddcc44b",
+    "bytes": 15305
+  },
+  {
+    "path": "src-tauri/src/mods/native_video/windows/shaders/streaming.hlsl",
+    "sha256": "87e8778c92ed1dee00c11787c5a9170c77fb213bb87737c61daffc2227b8371c",
+    "bytes": 37299
+  },
+  {
+    "path": "src-tauri/src/mods/native_video/windows/surface_host.rs",
+    "sha256": "998364bddc2bf0be0461d38fba4f8b3cb820a84642bd8719393f4597a5c02222",
+    "bytes": 9397
+  }
+]

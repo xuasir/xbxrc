@@ -3,7 +3,7 @@ import type { NativePresent } from '../../player/domain/hybrid-video'
 import type { RuntimeLaunchSpec } from '../types'
 import type { RuntimeEvent } from './runtime-contract'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { createNativeRuntime, encodeXboxHomeInputPacket } from './native-runtime'
+import { createNativeRuntime } from './native-runtime'
 
 function createSpec(id = 'native-session-1'): RuntimeLaunchSpec {
   return {
@@ -84,6 +84,7 @@ describe('createNativeRuntime', () => {
   function buildHarness() {
     const invokeMock = vi.fn(async () => undefined)
     const setStreamReadyMock = vi.fn()
+    const setSystemHomeMock = vi.fn()
     const nativeRtcRpc = {
       getCapabilities: vi.fn(),
       startSession: vi.fn(async () => ({
@@ -128,12 +129,13 @@ describe('createNativeRuntime', () => {
           }
         },
         setStreamReady: setStreamReadyMock,
+        setSystemHome: setSystemHomeMock,
         nowMs: () => nowValue,
         trace: vi.fn(),
       },
     })
     runtime.subscribe(evt => eventsEmitted.push(evt))
-    return { runtime, invokeMock, setStreamReadyMock, nativeRtcRpc, eventsEmitted }
+    return { runtime, invokeMock, setStreamReadyMock, setSystemHomeMock, nativeRtcRpc, eventsEmitted }
   }
 
   it('opens native_video surface, starts nativeRtc session, emits connected/mediaReady and cleans up on stop', async () => {
@@ -194,7 +196,7 @@ describe('createNativeRuntime', () => {
   })
 
   it('forwards display updates, audio volume, microphone toggle, keyframe retry, and home button pulse', async () => {
-    const { runtime, invokeMock, nativeRtcRpc } = buildHarness()
+    const { runtime, invokeMock, nativeRtcRpc, setSystemHomeMock } = buildHarness()
     await runtime.launch(createSpec())
 
     runtime.applyDisplayState({
@@ -226,16 +228,24 @@ describe('createNativeRuntime', () => {
     expect(nativeRtcRpc.requestKeyframe).toHaveBeenCalledWith({ reason: 'user-retry-rendering' })
 
     runtime.pressHome(100)
-    expect(nativeRtcRpc.sendInputPacket).toHaveBeenCalledTimes(1)
-    const firstPayload = (nativeRtcRpc.sendInputPacket.mock.calls[0] as unknown as [{ payload: number[] }])[0].payload
-    expect(firstPayload).toHaveLength(38)
-    expect(firstPayload[16]).toBe(2) // Home bitmask = 2
-
+    expect(setSystemHomeMock).toHaveBeenCalledWith(true)
+    expect(nativeRtcRpc.sendInputPacket).not.toHaveBeenCalled()
     await vi.advanceTimersByTimeAsync(100)
-    expect(nativeRtcRpc.sendInputPacket).toHaveBeenCalledTimes(2)
-    const secondPayload = (nativeRtcRpc.sendInputPacket.mock.calls[1] as unknown as [{ payload: number[] }])[0].payload
-    expect(secondPayload[16]).toBe(0) // Released
+    expect(setSystemHomeMock).toHaveBeenLastCalledWith(false)
 
+    await runtime.stop('done')
+  })
+
+  it.each([150, 1000])('holds Home for %dms through the shared native input controller', async (duration) => {
+    const { runtime, setSystemHomeMock, nativeRtcRpc } = buildHarness()
+    await runtime.launch(createSpec())
+    runtime.pressHome(duration)
+    expect(setSystemHomeMock).toHaveBeenCalledWith(true)
+    expect(nativeRtcRpc.sendInputPacket).not.toHaveBeenCalled()
+    await vi.advanceTimersByTimeAsync(duration - 1)
+    expect(setSystemHomeMock).toHaveBeenCalledTimes(1)
+    await vi.advanceTimersByTimeAsync(1)
+    expect(setSystemHomeMock).toHaveBeenLastCalledWith(false)
     await runtime.stop('done')
   })
 
@@ -298,17 +308,40 @@ describe('createNativeRuntime', () => {
     await runtime.stop('done')
   })
 
-  it('encodes 38-byte Xbox home packet matching protocol contract', () => {
-    const packet = encodeXboxHomeInputPacket(7, 123.5, true)
-    expect(packet).toHaveLength(38)
-    expect(packet[0]).toBe(2) // ReportType::Gamepad
-    expect(packet[1]).toBe(0)
-    expect(packet[2]).toBe(7) // sequence LE
-    expect(packet[14]).toBe(1) // gamepad count
-    expect(packet[16]).toBe(2) // Home button bit
+  it('extends repeated Home holds and clears them when stopping before the deadline', async () => {
+    const { runtime, setSystemHomeMock } = buildHarness()
+    runtime.pressHome(100)
+    expect(setSystemHomeMock).not.toHaveBeenCalled()
+    await runtime.launch(createSpec())
+    runtime.pressHome(1000)
+    await vi.advanceTimersByTimeAsync(100)
+    runtime.pressHome(150)
+    await vi.advanceTimersByTimeAsync(149)
+    expect(setSystemHomeMock.mock.calls).toEqual([[true], [true]])
+    await runtime.stop('user-exit')
+    expect(setSystemHomeMock.mock.calls).toEqual([[true], [true], [false]])
+    await vi.advanceTimersByTimeAsync(2000)
+    expect(setSystemHomeMock).toHaveBeenCalledTimes(3)
   })
 
-  it('forwards frame generation config and isolates generated receipts into genFps and frameLatencyMs', async () => {
+  it('reports original-only Gen FPS, keeps startup unmeasured and excludes failed receipts', async () => {
+    const { runtime } = buildHarness()
+    await runtime.launch({ ...createSpec(), frameGenerationEnabled: true })
+    expect((await runtime.snapshotStats()).genFps).toBeUndefined()
+    const frame = { rtp: 9000, ssrc: 1, width: 1920, height: 1080, decodedCount: 1, replacedCount: 0, submitCount: 1, status: 0, ingress: 1, decodeStart: 1, decoded: 1, submitted: 1, presented: 1, target: 1, frameKind: 0 }
+    for (let i = 0; i < 61; i++) {
+      nowValue += 1000 / 60
+      channelRef?.onmessage?.({ ...frame, rtp: 9000 + i * 1500, submitCount: i + 1 })
+    }
+    channelRef?.onmessage?.({ ...frame, frameKind: 1, status: -203 })
+    const stats = await runtime.snapshotStats()
+    expect(stats.presentFps).toBeCloseTo(60, 0)
+    expect(stats.genFps).toBeCloseTo(60, 0)
+    nowValue += 2100
+    expect((await runtime.snapshotStats()).genFps).toBe(0)
+  })
+
+  it('forwards frame generation config and reports total presented Gen FPS with original latency', async () => {
     const { runtime, invokeMock } = buildHarness()
     const spec = {
       ...createSpec(),
@@ -369,8 +402,8 @@ describe('createNativeRuntime', () => {
     const stats = await runtime.snapshotStats()
     expect(stats.presentFps).toBeGreaterThan(15)
     expect(stats.presentFps).toBeLessThan(26)
-    expect(stats.genFps).toBeGreaterThan(15)
-    expect(stats.genFps).toBeLessThan(26)
+    expect(stats.genFps).toBeGreaterThan(35)
+    expect(stats.genFps).toBeLessThan(46)
     expect(stats.frameLatencyMs).toBeCloseTo(17.4, 1)
     expect(stats.fgWorkHeight).toBe(720)
     expect(stats.fgGpuMs).toBe(2.3)
@@ -389,6 +422,178 @@ describe('createNativeRuntime', () => {
         frameGenerationResolution: 'auto',
       }),
     }))
+    await runtime.stop('done')
+  })
+
+  it('saves native screenshot directly without base64 and closes titleinfo / SystemUI text loop', async () => {
+    const { runtime, invokeMock, nativeRtcRpc, eventsEmitted } = buildHarness()
+    await runtime.launch(createSpec())
+
+    eventListener?.({
+      kind: 'titleInfoChanged',
+      sessionId: 'native-session-1',
+      titleIdHex: '1b849b2f',
+      titleId: 0x1B84_9B2F,
+    })
+    expect(eventsEmitted).toContainEqual({
+      type: 'titleInfoChanged',
+      titleIdHex: '1b849b2f',
+      titleId: 0x1B84_9B2F,
+    })
+
+    const saved = await runtime.saveRenderedScreenshot?.({ titleName: 'Halo Infinite' })
+    expect(saved).toBe(true)
+    expect(invokeMock).toHaveBeenCalledWith('native_video_save_screenshot', expect.objectContaining({
+      titleName: 'Halo Infinite',
+      xboxTitleId: '1b849b2f',
+    }))
+
+    eventListener?.({
+      kind: 'systemUiTransaction',
+      sessionId: 'native-session-1',
+      id: 'tx-vk-1',
+      target: '/streaming/systemUi/messages/ShowVirtualKeyboard',
+      content: '{}',
+    })
+    expect(eventsEmitted).toContainEqual({
+      type: 'systemUiTransaction',
+      id: 'tx-vk-1',
+      target: '/streaming/systemUi/messages/ShowVirtualKeyboard',
+      content: '{}',
+    })
+
+    const sent = await runtime.sendText?.('hello xbox')
+    expect(sent).toBe(true)
+    expect(nativeRtcRpc.sendText).toHaveBeenCalledWith({
+      id: 'tx-vk-1',
+      text: 'hello xbox',
+    })
+
+    const txSent = await runtime.sendTransaction?.('tx-2', { canceled: true })
+    expect(txSent).toBe(true)
+    expect(nativeRtcRpc.sendTransaction).toHaveBeenCalledWith({
+      id: 'tx-2',
+      data: { canceled: true },
+    })
+
+    await runtime.stop('done')
+  })
+
+  it('projects six-dimensional supervision, video pipeline P95/SR/FG metrics, and triggers reconnect on reconnectRequested', async () => {
+    const { runtime, nativeRtcRpc, eventsEmitted } = buildHarness()
+    await runtime.launch({ ...createSpec(), frameGenerationEnabled: true })
+
+    const snap = createHealthSnapshot('native-session-1')
+    snap.health!.stats.audioPlayout.localAudioTrackBound = false
+    snap.channels = {
+      input: 'open',
+      control: 'open',
+      chat: 'open',
+      message: 'open',
+      messageHandshakeSent: true,
+      messageHandshakeAcked: true,
+      controlAuthorized: true,
+      inputBootstrapped: true,
+    }
+    snap.supervision = {
+      recoveryOwnerState: 'degraded-serving',
+      recoveryRfcFaultDomain: 'displaySupply',
+      primaryIssueChain: 'display:supplyStarved',
+      videoHealth: 'displaySupplyStarved',
+      presentationHealth: 'degraded',
+      networkPressure: 'elevated',
+      stallThresholdMs: 1200,
+      decodePressureSustainedMs: 450,
+      hasInboundProgress: true,
+      displayRecoveryActive: true,
+      connectionRecoveryActive: false,
+      connectionRecoveryExhausted: false,
+      activeAudioJitterMinMs: 40,
+      activeVideoJitterMinMs: 60,
+      lastActionLevel: 'L2',
+      lastActionKind: 'rebuildDisplayPipeline',
+      lastActionReason: 'present-tail-stalled',
+      totalRecoveryActions: 2,
+      inboundFpsAvg: 59.8,
+      decodeFpsAvg: 58.2,
+      presentFpsAvg: 44.5,
+      lossAvg: 0.015,
+      rttMsAvg: 21,
+      jitterMsAvg: 3.2,
+      videoPipeline: {
+        renderEpoch: 2,
+        surfaceRevision: 3,
+        overlayVisible: true,
+        srActiveBackend: 'metalfx',
+        sourceFpsEstimate: 60,
+        sourceGapCount: 4,
+        displayRefreshHz: 120,
+        presentTailP95Ms: 8.4,
+        prepareCostP95Ms: 1.9,
+        allocatedTextureBytes: 33_554_432,
+        textureBudgetBytes: 134_217_728,
+        fgEnabled: true,
+        fgMode: 'balanced',
+        fgWorkHeight: 720,
+        fgDegradeLevel: 0,
+        fgGeneratedPresentedCount: 50,
+        fgOriginalPresentedCount: 100,
+        fgGeneratedFailedCount: 2,
+        fgLastGpuMs: 2.3,
+      },
+    }
+    nativeRtcRpc.getSnapshot.mockResolvedValueOnce(snap)
+
+    const stats = await runtime.snapshotStats()
+    expect(stats.recoveryOwnerState).toBe('degraded-serving')
+    expect(stats.recoveryRfcFaultDomain).toBe('displaySupply')
+    expect(stats.primaryIssueChain).toBe('display:supplyStarved')
+    expect(stats.videoHealth).toBe('displaySupplyStarved')
+    expect(stats.presentationHealth).toBe('degraded')
+    expect(stats.lastRecoveryActionLevel).toBe('L2')
+    expect(stats.lastRecoveryAction).toBe('rebuildDisplayPipeline')
+    expect(stats.lastRecoveryReason).toBe('present-tail-stalled')
+    expect(stats.recoveryCause).toBe('renderStarvation')
+    expect(stats.bandwidthState).toBe('warning')
+    expect(stats.bandwidthAction).toBe('playbackRebuild')
+    expect(stats.networkPacketLossRatio).toBeCloseTo(0.015, 4)
+    expect(stats.jitterBufferMs).toBe(60)
+    expect(stats.renderPipelineType).toBe('metal')
+    expect(stats.renderSuperResolutionActive).toBe(true)
+    expect(stats.renderSuperResolutionAlgorithm).toBe('metalfx')
+    expect(stats.renderDisplayRefreshHz).toBe(120)
+    expect(stats.rendererTiming?.interval.p95Ms).toBe(8.4)
+    expect(stats.fgWorkHeight).toBe(720)
+    expect(stats.latestDecisionSummary).toContain('displaySupply')
+    nowValue += 1000
+    snap.supervision.videoPipeline!.fgOriginalPresentedCount += 60
+    snap.supervision.videoPipeline!.fgGeneratedPresentedCount += 50
+    nativeRtcRpc.getSnapshot.mockResolvedValueOnce(snap)
+    const measured = await runtime.snapshotStats()
+    expect(measured.presentFps).toBe(60)
+    expect(measured.genFps).toBe(110)
+    expect(measured.rendererSubmitFps).toBe(110)
+    expect(measured.fgGpuMs).toBe(2.3)
+    nowValue += 1000
+    snap.supervision.videoPipeline!.surfaceRevision++
+    nativeRtcRpc.getSnapshot.mockResolvedValueOnce(snap)
+    expect((await runtime.snapshotStats()).genFps).toBeUndefined()
+
+    // G7: when localAudioTrackBound is false, setMicrophoneEnabled reports false
+    nativeRtcRpc.setMicrophoneEnabled.mockResolvedValueOnce(snap)
+    const micBoundFalse = await runtime.setMicrophoneEnabled(true)
+    expect(micBoundFalse).toBe(false)
+
+    // L3 reconnectRequested triggers reconnect once (deduplicated)
+    eventListener?.({ kind: 'reconnectRequested', sessionId: 'native-session-1', reason: 'ice-transport-failed' })
+    eventListener?.({ kind: 'reconnectRequested', sessionId: 'native-session-1', reason: 'ice-transport-failed' })
+    for (let i = 0; i < 12; i++) {
+      await Promise.resolve()
+    }
+    expect(eventsEmitted).toContainEqual({ type: 'phaseChanged', phase: 'reconnecting' })
+    expect(nativeRtcRpc.closeSession).toHaveBeenCalledTimes(1)
+    expect(nativeRtcRpc.startSession).toHaveBeenCalledTimes(2)
+
     await runtime.stop('done')
   })
 })

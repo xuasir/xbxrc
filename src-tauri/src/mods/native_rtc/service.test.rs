@@ -290,6 +290,19 @@ async fn native_rtc_service_wires_signaling_video_sink_channels_and_controls() {
             state: DataChannelState::Open,
         });
     }
+    let opened = backend.latest_sent_messages();
+    assert_eq!(opened.len(), 1);
+    assert_eq!(opened[0].0, XboxDataChannelKind::Message);
+    assert!(String::from_utf8_lossy(&opened[0].2).contains("Handshake"));
+    let mut early_input = vec![0u8; 38];
+    early_input[..2].copy_from_slice(&2u16.to_le_bytes());
+    early_input[14] = 1;
+    assert!(!service
+        .send_input_packet(NativeRtcSendInputParams {
+            payload: early_input
+        })
+        .unwrap());
+    assert_eq!(backend.latest_sent_messages().len(), 1);
     backend.emit_event_for_latest(RtcEvent::DataChannelMessage(DataChannelMessage {
         channel: XboxDataChannelKind::Message,
         is_binary: false,
@@ -332,6 +345,40 @@ async fn native_rtc_service_wires_signaling_video_sink_channels_and_controls() {
         })
         .expect("send_input_packet 应成功"));
 
+    let active = service.require_active().unwrap();
+    assert_eq!(
+        active
+            .input_packets_attempted
+            .load(std::sync::atomic::Ordering::Relaxed),
+        2
+    );
+    assert_eq!(
+        active
+            .input_packets_refused
+            .load(std::sync::atomic::Ordering::Relaxed),
+        1
+    );
+    assert_eq!(
+        active
+            .input_packets_sent
+            .load(std::sync::atomic::Ordering::Relaxed),
+        1
+    );
+    assert_eq!(
+        active
+            .input_packets_failed
+            .load(std::sync::atomic::Ordering::Relaxed),
+        0
+    );
+    let sent = backend.latest_sent_messages();
+    let registered: Vec<Value> = sent
+        .iter()
+        .filter(|(channel, _, _)| *channel == XboxDataChannelKind::Control)
+        .filter_map(|(_, _, payload)| serde_json::from_slice::<Value>(payload).ok())
+        .filter(|payload| payload["message"] == "gamepadChanged")
+        .collect();
+    assert_eq!(registered.len(), 1);
+    assert_eq!(registered[0]["wasAdded"], false);
     // 2. 模拟底层透传一帧 H.264 关键帧，验证 EncodedVideoSink 零拷贝转发与诊断更新
     let keyframe = EncodedVideoFrame {
         local_frame_id: 1,
@@ -509,6 +556,7 @@ fn native_rtc_host_event_serializes_struct_variant_fields_in_camel_case() {
         health: xbox_native_rtc::NativeRtcHealthSnapshot::default(),
         channels: xbox_native_rtc::XboxChannelStateSnapshot::default(),
         video_frames_forwarded: 42,
+        supervision: None,
     })
     .expect("serialize healthSnapshot");
     assert_eq!(health["kind"], "healthSnapshot");
@@ -609,6 +657,172 @@ async fn report_rendered_frame_advances_frames_presented_and_display_stable() {
     assert!(snap2.recovery.display_stable);
 
     service.shutdown().await;
+}
+
+#[test]
+fn native_layered_trace_records_stay_within_4096_byte_budget() {
+    use crate::mods::native_rtc::service::{
+        build_native_dynamic_health_payload, build_native_static_meta_payload,
+        NATIVE_TRACE_MAX_ROW_BYTES,
+    };
+    use crate::mods::runtime_trace::policy::{
+        default_trace_metadata, should_record_trace_event, RuntimeTraceProfile, TraceDimensionSet,
+    };
+    use xbox_native_rtc::{
+        AudioPlayoutTelemetry, NativeRtcHealthSnapshot, RecoveryLedgerSummary, RtcSessionConfig,
+        RtcStatsSnapshot,
+    };
+
+    let config = RtcSessionConfig::default();
+    let static_payload = build_native_static_meta_payload("libwebrtc", true, 2560, 1440, &config);
+
+    let health = NativeRtcHealthSnapshot {
+        connection_state: RtcConnectionState::Connected,
+        frames_delivered_to_decoder: 108_000,
+        frames_presented: 107_950,
+        last_rtp_timestamp: Some(9_000_000),
+        last_packet_count: 42,
+        last_assembly_span_ms: Some(1.4),
+        max_inter_frame_gap_ms: 18.2,
+        stats: RtcStatsSnapshot {
+            video_frames_received: 108_000,
+            video_frames_decoded: 107_980,
+            video_frames_dropped: 20,
+            video_key_frames_decoded: 30,
+            video_pli_count: 5,
+            video_nack_count: 140,
+            video_bytes_received: 2_500_000_000,
+            audio_bytes_received: 120_000_000,
+            video_packets_lost: 18,
+            video_jitter_ms: 3.45,
+            current_rtt_ms: Some(24.5),
+            available_incoming_bitrate_bps: Some(15_000_000.0),
+            audio_playout: AudioPlayoutTelemetry {
+                playout_active: true,
+                recording_initialized: true,
+                recording_active: true,
+                local_audio_track_bound: true,
+                muted: false,
+                volume: 0.85,
+                playout_delay_ms: 18,
+            },
+            ..RtcStatsSnapshot::default()
+        },
+        recovery: RecoveryLedgerSummary {
+            clean_anchor_committed: true,
+            display_stable: true,
+            total_key_frames_observed: 30,
+            decoder_error_reports: 2,
+            ..RecoveryLedgerSummary::default()
+        },
+    };
+    let sup = NativeSupervisionSnapshot {
+        recovery_owner_state: "degraded-serving".to_string(),
+        recovery_rfc_fault_domain: "displaySupply".to_string(),
+        primary_issue_chain: "display:supplyStarved".to_string(),
+        video_health: "displaySupplyStarved".to_string(),
+        presentation_health: "degraded".to_string(),
+        network_pressure: "elevated".to_string(),
+        stall_threshold_ms: 1200,
+        decode_pressure_sustained_ms: 400,
+        has_inbound_progress: true,
+        display_recovery_active: true,
+        connection_recovery_active: false,
+        connection_recovery_exhausted: false,
+        active_audio_jitter_min_ms: Some(40.0),
+        active_video_jitter_min_ms: Some(60.0),
+        last_action_level: Some(NativeRecoveryLevel::L2),
+        last_action_kind: Some("rebuildDisplayPipeline".to_string()),
+        last_action_reason: Some("present-tail-stalled".to_string()),
+        total_recovery_actions: 2,
+        inbound_fps_avg: Some(59.9),
+        decode_fps_avg: Some(59.5),
+        present_fps_avg: Some(58.8),
+        loss_avg: Some(0.0042),
+        rtt_ms_avg: Some(24.5),
+        jitter_ms_avg: Some(3.45),
+        video_pipeline: Some(NativeVideoDiagnosticsSummary {
+            render_epoch: 3,
+            surface_revision: 5,
+            overlay_visible: true,
+            sr_active_backend: "metalfx".to_string(),
+            source_fps_estimate: Some(60.0),
+            source_gap_count: 3,
+            display_refresh_hz: 120,
+            present_tail_p95_ms: 8.2,
+            prepare_cost_p95_ms: 1.7,
+            allocated_texture_bytes: 33_554_432,
+            texture_budget_bytes: 134_217_728,
+            fg_enabled: true,
+            fg_mode: "balanced".to_string(),
+            fg_work_height: 720,
+            fg_degrade_level: 0,
+            fg_generated_presented_count: 50_000,
+            fg_original_presented_count: 100_000,
+            fg_generated_failed_count: 0,
+            fg_last_gpu_ms: 2.1,
+        }),
+    };
+    let dynamic_payload = build_native_dynamic_health_payload(&health, &sup, 107_980, 450_000, 0);
+
+    // 验证静/动态严格分层：静态配置字段不得混入 1Hz 动态快照
+    assert_eq!(static_payload["layer"], "static");
+    assert_eq!(dynamic_payload["layer"], "dynamic");
+    assert!(dynamic_payload.get("decoderAckMode").is_none());
+    assert!(dynamic_payload.get("iceServerCount").is_none());
+
+    let dims = TraceDimensionSet::default_for_profile(RuntimeTraceProfile::Production);
+    for (category, event, payload) in [
+        ("event", "localOfferReady", static_payload),
+        ("state", "healthSnapshot", dynamic_payload),
+        (
+            "decision",
+            "supervisionAction",
+            json!({
+                "engine": "native",
+                "layer": "dynamic",
+                "level": "L2",
+                "action": "rebuildDisplayPipeline",
+                "renderEpoch": 3,
+                "reason": "present-tail-stalled",
+                "pliTriggered": true,
+            }),
+        ),
+    ] {
+        let meta = default_trace_metadata(category, "native-rtc", event, &payload);
+        assert!(
+            should_record_trace_event(
+                RuntimeTraceProfile::Production,
+                dims,
+                meta,
+                "native-rtc",
+                event,
+                10_000.0
+            ),
+            "production trace profile must retain native-rtc:{event}"
+        );
+        let row = json!({
+            "schemaVersion": 3,
+            "seq": 999_999,
+            "traceRunId": "1794116093651-10000",
+            "tsMs": 1794116093651_u64,
+            "traceProfile": "production",
+            "dimension": meta.dimension.as_str(),
+            "importance": meta.importance.as_str(),
+            "category": category,
+            "domain": "native-rtc",
+            "event": event,
+            "sessionId": "12345678-1234-1234-1234-123456789012",
+            "payload": payload,
+        });
+        let encoded = format!("{}\n", serde_json::to_string(&row).expect("serialize row"));
+        assert!(
+            encoded.len() <= NATIVE_TRACE_MAX_ROW_BYTES,
+            "native-rtc:{event} row length {} exceeded {}B budget",
+            encoded.len(),
+            NATIVE_TRACE_MAX_ROW_BYTES
+        );
+    }
 }
 
 #[cfg(feature = "native-rtc-libwebrtc")]

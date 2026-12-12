@@ -15,6 +15,7 @@ use xbox_native_rtc::EncodedVideoFrame;
 use crate::mods::native_rtc::service::{NativeRtcService, NativeRtcServiceRef};
 use crate::mods::native_rtc::types::{
     EncodedVideoSink, NativeRtcRenderedFrameMetadata, NativeRtcReportRenderedFrameParams,
+    NativeVideoDiagnosticsSource, NativeVideoDiagnosticsSummary,
 };
 use crate::mods::native_video::{clock_ms, NativeVideoIngressOutcome, Sessions};
 
@@ -98,6 +99,36 @@ pub fn attach_native_video_pipeline(native_rtc: &NativeRtcServiceRef, video_sess
         packet_arrivals: Arc::clone(&packet_arrivals),
     });
     native_rtc.set_video_sink(sink);
+
+    struct SessionsDiagnosticsSource(Sessions);
+    impl NativeVideoDiagnosticsSource for SessionsDiagnosticsSource {
+        fn current_diagnostics(&self) -> Option<NativeVideoDiagnosticsSummary> {
+            let d = self.0.active_diagnostics()?;
+            Some(NativeVideoDiagnosticsSummary {
+                render_epoch: d.epochs.session,
+                surface_revision: d.epochs.format,
+                overlay_visible: d.overlay_visible,
+                sr_active_backend: d.sr_active_backend.to_string(),
+                source_fps_estimate: d.source_fps_estimate,
+                source_gap_count: d.source_gap_count,
+                display_refresh_hz: d.display_refresh_hz,
+                present_tail_p95_ms: d.present_tail_p95_ms,
+                prepare_cost_p95_ms: d.prepare_cost_p95_ms,
+                allocated_texture_bytes: d.allocated_texture_bytes,
+                texture_budget_bytes: d.texture_budget_bytes,
+                fg_enabled: d.fg_enabled,
+                fg_mode: d.fg_mode.to_string(),
+                fg_work_height: d.fg_work_height,
+                fg_degrade_level: d.fg_degrade_level,
+                fg_generated_presented_count: d.fg_generated_presented_count,
+                fg_original_presented_count: d.fg_original_presented_count,
+                fg_generated_failed_count: d.fg_generated_failed_count,
+                fg_last_gpu_ms: d.fg_last_gpu_ms,
+            })
+        }
+    }
+    native_rtc
+        .set_video_diagnostics_source(Arc::new(SessionsDiagnosticsSource(video_sessions.clone())));
 
     let rtc_weak = Arc::downgrade(native_rtc);
     video_sessions.set_receipt_observer(Some(Arc::new(move |receipt| {
@@ -391,11 +422,26 @@ mod tests {
             .await
             .expect("start_session");
 
-        // 打开 input 通道以便后续验证 28B 帧反馈合并发送
+        // 完成 message 握手并打开 input，验证 28B 帧反馈合并发送。
+        backend.emit_event_for_latest(RtcEvent::DataChannelStateChanged {
+            channel: XboxDataChannelKind::Control,
+            state: DataChannelState::Open,
+        });
         backend.emit_event_for_latest(RtcEvent::DataChannelStateChanged {
             channel: XboxDataChannelKind::Input,
             state: DataChannelState::Open,
         });
+        backend.emit_event_for_latest(RtcEvent::DataChannelStateChanged {
+            channel: XboxDataChannelKind::Message,
+            state: DataChannelState::Open,
+        });
+        backend.emit_event_for_latest(RtcEvent::DataChannelMessage(
+            xbox_native_rtc::DataChannelMessage {
+                channel: XboxDataChannelKind::Message,
+                is_binary: false,
+                data: br#"{"type":"HandshakeAck","version":"messageV1"}"#.to_vec(),
+            },
+        ));
 
         let annex_b_frame = EncodedVideoFrame {
             local_frame_id: 1,

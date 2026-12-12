@@ -15,6 +15,8 @@ TERMINALS = {"operationFinished", "operationCancelled", "operationTimedOut"}
 RECOVERY_EVENTS = {"recoveryProposed", "recoveryGranted", "recoveryCommitted", "recoveryObserved"}
 COMMIT_EVENTS = {"recoveryCommitted", "exchangeOfferResult", "submitIceResult", "pollIceResult", "runtimeLaunchPortReady", "mutationCommitted"}
 PREPARATION_STAGES = {"startup", "sessionReady", "sessionPreparation", "waitingSessionReady", "preparation"}
+NATIVE_TRACE_MAX_ROW_BYTES = 4096
+NATIVE_SUPERVISION_REQUIRED_FIELDS = {"ownerState", "faultDomain", "issueChain", "videoHealth", "presentationHealth"}
 
 
 def audit(paths, *, require_recovery=False, require_cleanup=False, require_closed=False,
@@ -22,6 +24,8 @@ def audit(paths, *, require_recovery=False, require_cleanup=False, require_close
     issues, gaps = [], []
     counts = Counter()
     operations, cleanups, recoveries, resources, startup_sessions = {}, {}, {}, {}, {}
+    native_sessions = {}
+    native_stats = {"staticMetaEvents": 0, "healthSnapshots": 0, "supervisionActions": 0, "sessionClosedEvents": 0, "maxRowBytes": 0}
     builds = []
     drains = {}
     rows = []
@@ -49,6 +53,7 @@ def audit(paths, *, require_recovery=False, require_cleanup=False, require_close
                     issues.append({"code": "invalidJsonl", "file": str(path), "line": line_number})
                     continue
                 row["_file"] = str(path)
+                row["_lineBytes"] = len(line.encode("utf-8"))
                 rows.append(row)
                 run_order.setdefault(row.get("traceRunId", "legacy"), len(run_order))
 
@@ -70,6 +75,26 @@ def audit(paths, *, require_recovery=False, require_cleanup=False, require_close
         key = (run, None if stage == "startup" else session, op_id, stage, payload.get("runtimeGeneration"))
         if name == "runtimeBuildInfo":
             builds.append(payload.get("buildFingerprint", payload))
+        if row.get("domain") == "native-rtc" or payload.get("engine") == "native":
+            line_bytes = row.get("_lineBytes", 0)
+            native_stats["maxRowBytes"] = max(native_stats["maxRowBytes"], line_bytes)
+            if line_bytes > NATIVE_TRACE_MAX_ROW_BYTES:
+                issue("nativeTraceRowBudgetExceeded", row, bytes=line_bytes, maxBytes=NATIVE_TRACE_MAX_ROW_BYTES)
+            if name == "localOfferReady":
+                native_stats["staticMetaEvents"] += 1
+                if session:
+                    native_sessions[(run, session)] = {"closed": False, "start": row}
+            elif name == "healthSnapshot":
+                native_stats["healthSnapshots"] += 1
+                missing = sorted(field for field in NATIVE_SUPERVISION_REQUIRED_FIELDS if not payload.get(field))
+                if missing:
+                    issue("nativeSupervisionFieldsMissing", row, missing=missing)
+            elif name == "supervisionAction":
+                native_stats["supervisionActions"] += 1
+            elif name == "sessionClosed":
+                native_stats["sessionClosedEvents"] += 1
+                if session and (run, session) in native_sessions:
+                    native_sessions[(run, session)]["closed"] = True
         if name == "sessionResourceCreated":
             generation = payload.get("generation")
             if not session or generation is None:
@@ -181,6 +206,9 @@ def audit(paths, *, require_recovery=False, require_cleanup=False, require_close
     if not allow_active:
         for key, row in drains.items():
             issue("recoveryActionDrainUnfinished", row, operationId=key[2])
+        for (run, session), native_state in native_sessions.items():
+            if not native_state["closed"]:
+                issue("nativeSessionUnclosed", native_state["start"], sessionId=session)
     for key, operation in operations.items():
         if not operation["terminal"] and not allow_active:
             issue("operationUnfinished", operation["start"], operationId=key[2])
@@ -223,9 +251,12 @@ def audit(paths, *, require_recovery=False, require_cleanup=False, require_close
             actual = build.get("source_fingerprint_sha256") or build.get("sourceFingerprintSha256")
             if actual != expected_source_sha256:
                 gaps.append({"code": "buildSourceMismatch", "expected": expected_source_sha256, "actual": actual})
+    summary = {"pendingActionDrains": len(drains), "operations": len(operations), "recoveries": len(recoveries), "cleanups": len(cleanups), "resources": len(resources)}
+    if native_stats["maxRowBytes"] > 0:
+        summary["native"] = {**native_stats, "sessions": len(native_sessions)}
     return {"lifecycleGate": "PASS" if not issues and not gaps else "FAIL", "files": [str(path) for path in paths],
             "scope": "activeInspection" if allow_active else "completeLifecycle",
-            "summary": {"pendingActionDrains": len(drains), "operations": len(operations), "recoveries": len(recoveries), "cleanups": len(cleanups), "resources": len(resources)},
+            "summary": summary,
             "violations": issues, "evidenceGaps": gaps, "eventCounts": dict(counts)}
 
 

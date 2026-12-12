@@ -1,0 +1,275 @@
+{
+  "device" : "Apple M2 Pro",
+  "ending_allocated_bytes" : 1497202688,
+  "height" : 1440,
+  "input" : "NV12 GPU-resident; upload\/IO excluded",
+  "method" : "rife_fast",
+  "phase" : 0.5,
+  "primary_clock" : "CPU before encode to GPU complete; shader total uses one CB; RIFE includes RGB conversion and synchronous stream\/padding\/output",
+  "priming_ms" : [
+    3.7698333326261491,
+    3.9879583346191794,
+    4.5379583352769259
+  ],
+  "pyramid_policy" : "continuous previous pyramid\/features reused; native kernels unchanged; host is isolated optimized prototype",
+  "samples" : [
+    {
+      "allocated_bytes" : 785006592,
+      "conversion_gpu_ms" : 0.14100000043981709,
+      "cpu_stages_ms" : {
+        "crop_ms" : 1.1794166675827,
+        "padding_ms" : 0.69950000033713877
+      },
+      "first_cycle_with_compile_ms" : 183.58033333424828,
+      "gpu_clock_qualification" : "initial-CB GPU start through final-CB GPU end; includes CPU encode gaps between automatic MPS CBs",
+      "gpu_ms" : 13.854750002792571,
+      "inference_gpu_cbs_ms" : [
+        3.4708749990386423
+      ],
+      "inference_gpu_spans_ms" : [
+        13.713750002352754
+      ],
+      "inference_ready_ms" : 16.565500001888722,
+      "pair" : 0,
+      "ready_ms" : 16.891458333702758,
+      "scene" : "pan"
+    },
+    {
+      "allocated_bytes" : 800751616,
+      "conversion_gpu_ms" : 0.15091666864464059,
+      "cpu_stages_ms" : {
+        "crop_ms" : 1.1930833352380432,
+        "padding_ms" : 0.37225000050966628
+      },
+      "first_cycle_with_compile_ms" : 183.58033333424828,
+      "gpu_clock_qualification" : "initial-CB GPU start through final-CB GPU end; includes CPU encode gaps between automatic MPS CBs",
+      "gpu_ms" : 13.84604166742065,
+      "inference_gpu_cbs_ms" : [
+        3.4582083317218348
+      ],
+      "inference_gpu_spans_ms" : [
+        13.695124998776009
+      ],
+      "inference_ready_ms" : 16.2602499985951,
+      "pair" : 1,
+      "ready_ms" : 16.991041666187812,
+      "scene" : "pan"
+    },
+    {
+      "allocated_bytes" : 816496640,
+      "conversion_gpu_ms" : 0.14825000107521191,
+      "cpu_stages_ms" : {
+        "crop_ms" : 1.1759999979403801,
+        "padding_ms" : 0.38516666609211825
+      },
+      "first_cycle_with_compile_ms" : 183.58033333424828,
+      "gpu_clock_qualification" : "initial-CB GPU start through final-CB GPU end; includes CPU encode gaps between automatic MPS CBs",
+      "gpu_ms" : 13.830208336003125,
+      "inference_gpu_cbs_ms" : [
+        3.4542083340056706
+      ],
+      "inference_gpu_spans_ms" : [
+        13.681958334927913
+      ],
+      "inference_ready_ms" : 16.264999998384155,
+      "pair" : 2,
+      "ready_ms" : 17.033374999300577,
+      "scene" : "pan"
+    },
+    {
+      "allocated_bytes" : 832241664,
+      "conversion_gpu_ms" : 0.14508333333651535,
+      "cpu_stages_ms" : {
+        "crop_ms" : 1.2167499990027864,
+        "padding_ms" : 0.37400000292109326
+      },
+      "first_cycle_with_compile_ms" : 183.58033333424828,
+      "gpu_clock_qualification" : "initial-CB GPU start through final-CB GPU end; includes CPU encode gaps between automatic MPS CBs",
+      "gpu_ms" : 13.891083333874121,
+      "inference_gpu_cbs_ms" : [
+        3.4629166657396127
+      ],
+      "inference_gpu_spans_ms" : [
+        13.746000000537606
+      ],
+      "inference_ready_ms" : 16.346291668014601,
+      "pair" : 3,
+      "ready_ms" : 17.089791665057419,
+      "scene" : "pan"
+    },
+    {
+      "allocated_bytes" : 1081573376,
+      "conversion_gpu_ms" : 0.13954166570329107,
+      "cpu_stages_ms" : {
+        "crop_ms" : 1.2283333344385028,
+        "padding_ms" : 1.3121249976393301
+      },
+      "first_cycle_with_compile_ms" : 81.852791667188285,
+      "gpu_clock_qualification" : "initial-CB GPU start through final-CB GPU end; includes CPU encode gaps between automatic MPS CBs",
+      "gpu_ms" : 14.15149999957066,
+      "inference_gpu_cbs_ms" : [
+        3.5168750000593718
+      ],
+      "inference_gpu_spans_ms" : [
+        14.011958333867369
+      ],
+      "inference_ready_ms" : 17.702125001960667,
+      "pair" : 0,
+      "ready_ms" : 18.068375000439119,
+      "scene" : "fast_pan"
+    },
+    {
+      "allocated_bytes" : 1097318400,
+      "conversion_gpu_ms" : 0.14787500185775571,
+      "cpu_stages_ms" : {
+        "crop_ms" : 1.1825833353213966,
+        "padding_ms" : 0.44962500032852404
+      },
+      "first_cycle_with_compile_ms" : 81.852791667188285,
+      "gpu_clock_qualification" : "initial-CB GPU start through final-CB GPU end; includes CPU encode gaps between automatic MPS CBs",
+      "gpu_ms" : 13.783416667138226,
+      "inference_gpu_cbs_ms" : [
+        3.4625416665221564
+      ],
+      "inference_gpu_spans_ms" : [
+        13.635541665280471
+      ],
+      "inference_ready_ms" : 16.367541666113539,
+      "pair" : 1,
+      "ready_ms" : 17.142749999038642,
+      "scene" : "fast_pan"
+    },
+    {
+      "allocated_bytes" : 1148715008,
+      "conversion_gpu_ms" : 0.15587499729008414,
+      "cpu_stages_ms" : {
+        "crop_ms" : 1.6226250008912757,
+        "padding_ms" : 0.42475000009289943
+      },
+      "first_cycle_with_compile_ms" : 81.852791667188285,
+      "gpu_clock_qualification" : "initial-CB GPU start through final-CB GPU end; includes CPU encode gaps between automatic MPS CBs",
+      "gpu_ms" : 14.11987499523093,
+      "inference_gpu_cbs_ms" : [
+        3.5048749996349216
+      ],
+      "inference_gpu_spans_ms" : [
+        13.963999997940846
+      ],
+      "inference_ready_ms" : 17.019916667777579,
+      "pair" : 2,
+      "ready_ms" : 17.843875000835396,
+      "scene" : "fast_pan"
+    },
+    {
+      "allocated_bytes" : 1200111616,
+      "conversion_gpu_ms" : 0.15925000116112642,
+      "cpu_stages_ms" : {
+        "crop_ms" : 1.4106666676525492,
+        "padding_ms" : 0.46062500041443855
+      },
+      "first_cycle_with_compile_ms" : 81.852791667188285,
+      "gpu_clock_qualification" : "initial-CB GPU start through final-CB GPU end; includes CPU encode gaps between automatic MPS CBs",
+      "gpu_ms" : 14.066499999898952,
+      "inference_gpu_cbs_ms" : [
+        3.4782083348545711
+      ],
+      "inference_gpu_spans_ms" : [
+        13.907249998737825
+      ],
+      "inference_ready_ms" : 17.140375002782093,
+      "pair" : 3,
+      "ready_ms" : 17.972625002585119,
+      "scene" : "fast_pan"
+    },
+    {
+      "allocated_bytes" : 1470414848,
+      "conversion_gpu_ms" : 0.13641666737385094,
+      "cpu_stages_ms" : {
+        "crop_ms" : 1.2069999975210521,
+        "padding_ms" : 1.1517916682350915
+      },
+      "first_cycle_with_compile_ms" : 84.18441666799481,
+      "gpu_clock_qualification" : "initial-CB GPU start through final-CB GPU end; includes CPU encode gaps between automatic MPS CBs",
+      "gpu_ms" : 14.242208333598683,
+      "inference_gpu_cbs_ms" : [
+        3.4790416648320388
+      ],
+      "inference_gpu_spans_ms" : [
+        14.105791666224832
+      ],
+      "inference_ready_ms" : 17.425875001208624,
+      "pair" : 0,
+      "ready_ms" : 17.764208332664566,
+      "scene" : "occlusion_hud"
+    },
+    {
+      "allocated_bytes" : 1486159872,
+      "conversion_gpu_ms" : 0.15050000001792796,
+      "cpu_stages_ms" : {
+        "crop_ms" : 1.2010416685370728,
+        "padding_ms" : 0.3946249998989515
+      },
+      "first_cycle_with_compile_ms" : 84.18441666799481,
+      "gpu_clock_qualification" : "initial-CB GPU start through final-CB GPU end; includes CPU encode gaps between automatic MPS CBs",
+      "gpu_ms" : 13.896041666157544,
+      "inference_gpu_cbs_ms" : [
+        3.4665416678762995
+      ],
+      "inference_gpu_spans_ms" : [
+        13.745541666139616
+      ],
+      "inference_ready_ms" : 16.379041666368721,
+      "pair" : 1,
+      "ready_ms" : 17.133166667917976,
+      "scene" : "occlusion_hud"
+    },
+    {
+      "allocated_bytes" : 1537556480,
+      "conversion_gpu_ms" : 0.15583333515678532,
+      "cpu_stages_ms" : {
+        "crop_ms" : 1.345750002656132,
+        "padding_ms" : 0.39824999839765951
+      },
+      "first_cycle_with_compile_ms" : 84.18441666799481,
+      "gpu_clock_qualification" : "initial-CB GPU start through final-CB GPU end; includes CPU encode gaps between automatic MPS CBs",
+      "gpu_ms" : 14.315333337435732,
+      "inference_gpu_cbs_ms" : [
+        3.477250000287313
+      ],
+      "inference_gpu_spans_ms" : [
+        14.159500002278946
+      ],
+      "inference_ready_ms" : 16.976750001049368,
+      "pair" : 2,
+      "ready_ms" : 17.802083333663177,
+      "scene" : "occlusion_hud"
+    },
+    {
+      "allocated_bytes" : 1588953088,
+      "conversion_gpu_ms" : 0.1584999990882352,
+      "cpu_stages_ms" : {
+        "crop_ms" : 1.1946249978791457,
+        "padding_ms" : 0.42804166514542885
+      },
+      "first_cycle_with_compile_ms" : 84.18441666799481,
+      "gpu_clock_qualification" : "initial-CB GPU start through final-CB GPU end; includes CPU encode gaps between automatic MPS CBs",
+      "gpu_ms" : 14.18050000211224,
+      "inference_gpu_cbs_ms" : [
+        3.5037083362112753
+      ],
+      "inference_gpu_spans_ms" : [
+        14.022000003024004
+      ],
+      "inference_ready_ms" : 16.614916665275814,
+      "pair" : 3,
+      "ready_ms" : 17.415624999557622,
+      "scene" : "occlusion_hud"
+    }
+  ],
+  "split_diagnostics" : [
+
+  ],
+  "sr" : "disabled, same-size BGRA output for all three",
+  "starting_allocated_bytes" : 393216,
+  "width" : 2560
+}

@@ -134,7 +134,15 @@ describe('buildStreamExperienceMetricsViewModel', () => {
       frameGenerationEnabled: true,
       i18n: createI18n(),
     })
-    expect(fgPriming.genFps).toBe('0')
+    expect(fgPriming.genFps).toBe('--')
+    const zero = buildStreamExperienceMetricsViewModel({
+      snapshot: { presentFps: 0, genFps: 0 },
+      diagnostics: baseDiagnostics(),
+      runtimeMode: 'rust-owned',
+      frameGenerationEnabled: true,
+      i18n: createI18n(),
+    })
+    expect(zero.genFps).toBe('0.0')
     expect(runtimeMetricKeys(fgPriming)).toEqual(['resolution', 'presentFps', 'genFps', 'videoBitrate', 'rtt', 'frameLatency', 'packetLoss'])
     const stale = buildStreamExperienceMetricsViewModel({
       snapshot: { renderSourceWidth: 1920, renderSourceHeight: 1080, presentFps: 60, genFps: 60, frameLatencyMs: 28, statsObservationState: 'stale' },
@@ -245,5 +253,32 @@ describe('buildStreamBrowserDiagnosticsViewModel', () => {
     expect(vm.gpuCost).toBe('2.0ms')
     expect(vm.gpuTail).toBe('3.0ms / 4.0ms')
     expect(vm.scanout).toBe('streamPage.diagnostics.values.unavailable')
+  })
+
+  it('exposes native six-dimensional supervision and FG metrics in diagnostics detail rows', () => {
+    const vm = buildStreamBrowserDiagnosticsViewModel({
+      snapshot: {
+        renderPipelineType: 'metal',
+        videoHealth: 'healthy',
+        presentationHealth: 'healthy',
+        recoveryOwnerState: 'stable-serving',
+        recoveryRfcFaultDomain: 'none',
+        primaryIssueChain: 'steady:healthy',
+        lastRecoveryActionLevel: 'L1',
+        lastRecoveryReason: 'nack-burst',
+        genFps: 59.5,
+        fgWorkHeight: 720,
+        fgGpuMs: 2.1,
+      },
+      diagnostics: baseDiagnostics(),
+      i18n: createI18n(),
+    })
+    const recoveryRows = diagnosticGroupRows(vm, 'recovery')
+    const displayRows = diagnosticGroupRows(vm, 'display')
+    expect(recoveryRows).toContainEqual({ key: 'recoveryOwnerState', value: 'stable-serving' })
+    expect(recoveryRows).toContainEqual({ key: 'recoveryRfcFaultDomain', value: 'none' })
+    expect(recoveryRows).toContainEqual({ key: 'primaryIssueChain', value: 'steady:healthy' })
+    expect(recoveryRows).toContainEqual({ key: 'lastRecoveryActionLevel', value: 'L1' })
+    expect(displayRows).toContainEqual({ key: 'fgRuntime', value: '59.5 fps / 720p / 2.1ms' })
   })
 })

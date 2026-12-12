@@ -6,7 +6,7 @@ use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::Arc;
 use std::time::Instant;
 
-use parking_lot::Mutex;
+use parking_lot::{Mutex, RwLock};
 
 use crate::backend::{NativeRtcBackend, NativeRtcSession, RtcEventCallback};
 use crate::controls::{AudioDeviceMode, DecoderAckMode, RtcSessionConfig};
@@ -72,6 +72,7 @@ struct XbxAudioGuardState {
     recording_active: bool,
     playout_initialized: bool,
     playout_active: bool,
+    local_audio_track_bound: bool,
     blocked_recording_calls: u64,
 }
 
@@ -148,6 +149,7 @@ extern "C" {
 
     fn xbx_rtc_session_create_offer(
         session: *mut XbxRtcSessionOpaque,
+        ice_restart: bool,
         out_sdp: *mut *mut c_char,
         err_buf: *mut c_char,
         err_cap: usize,
@@ -216,6 +218,12 @@ extern "C" {
     fn xbx_rtc_session_set_microphone_enabled(
         session: *mut XbxRtcSessionOpaque,
         enabled: bool,
+    ) -> i32;
+
+    fn xbx_rtc_session_set_audio_output(
+        session: *mut XbxRtcSessionOpaque,
+        muted: bool,
+        volume: f64,
     ) -> i32;
 
     fn xbx_rtc_session_get_audio_guard_state(
@@ -339,11 +347,8 @@ extern "C" fn cb_video_frame(user_data: *mut c_void, raw: *const XbxEncodedVideo
     } else {
         -1.0
     };
-    let ingress_ms = if raw.receive_time_us > 0 {
-        raw.receive_time_us as f64 / 1000.0
-    } else {
-        ctx.elapsed_ms()
-    };
+    // 统一使用会话单调时钟域，避免与 `record_decoder_error`/`record_original_frame_presented` 时钟漂移。
+    let ingress_ms = ctx.elapsed_ms();
 
     let frame = EncodedVideoFrame {
         local_frame_id,
@@ -436,19 +441,19 @@ impl NativeRtcBackend for LibWebRtcBackend {
 struct HandleGuard {
     raw: *mut XbxRtcSessionOpaque,
     cb_ctx: *mut CallbackContext,
-    transceivers_ready: bool,
-    muted: bool,
-    volume: f32,
 }
 
-// 底层 C++ 对象内部线程安全且受 Mutex 串行化保护。
+// 底层 C++ 对象内部线程安全，读写锁保证常规 FFI 可并发重入且与 close() 互斥避免 UAF。
 unsafe impl Send for HandleGuard {}
+unsafe impl Sync for HandleGuard {}
 
 pub struct LibWebRtcSession {
     closed: AtomicBool,
     started_at: Instant,
     cb_ref: Arc<CallbackContext>,
-    inner: Mutex<HandleGuard>,
+    inner: RwLock<HandleGuard>,
+    transceivers_ready: Mutex<bool>,
+    audio_output: Mutex<(bool, f32)>,
 }
 
 impl LibWebRtcSession {
@@ -584,17 +589,27 @@ impl LibWebRtcSession {
         drop(cred_cstrings);
         drop(field_trials_c);
 
+        let initial_volume = if config.audio.volume.is_finite() {
+            config.audio.volume.clamp(0.0, 1.0)
+        } else {
+            1.0
+        };
+        if config.audio.muted || (initial_volume - 1.0).abs() > 1e-4 {
+            unsafe {
+                xbx_rtc_session_set_audio_output(raw, config.audio.muted, f64::from(initial_volume));
+            }
+        }
+
         Ok(Self {
             closed: AtomicBool::new(false),
             started_at,
             cb_ref: cb_arc,
-            inner: Mutex::new(HandleGuard {
+            inner: RwLock::new(HandleGuard {
                 raw,
                 cb_ctx: cb_raw,
-                transceivers_ready: false,
-                muted: config.audio.muted,
-                volume: config.audio.volume,
             }),
+            transceivers_ready: Mutex::new(false),
+            audio_output: Mutex::new((config.audio.muted, initial_volume)),
         })
     }
 
@@ -611,7 +626,7 @@ impl LibWebRtcSession {
         &self,
         offer_sdp: &str,
     ) -> NativeRtcResult<String> {
-        let guard = self.inner.lock();
+        let guard = self.inner.read();
         let raw = Self::ensure_open_raw(&guard)?;
         let sdp_type = to_c_string("offer")?;
         let sdp_c = to_c_string(offer_sdp)?;
@@ -667,7 +682,7 @@ impl LibWebRtcSession {
         is_keyframe: bool,
         rtp_timestamp: u32,
     ) -> NativeRtcResult<()> {
-        let guard = self.inner.lock();
+        let guard = self.inner.read();
         let raw = Self::ensure_open_raw(&guard)?;
         let mut err_buf = [0 as c_char; ERR_BUF_LEN];
         let rc = unsafe {
@@ -704,59 +719,68 @@ impl NativeRtcSession for LibWebRtcSession {
         "libwebrtc"
     }
 
-    fn create_offer(&self, _ice_restart: bool) -> NativeRtcResult<String> {
-        let mut guard = self.inner.lock();
+    fn create_offer(&self, ice_restart: bool) -> NativeRtcResult<String> {
+        let guard = self.inner.read();
         let raw = Self::ensure_open_raw(&guard)?;
         let mut err_buf = [0 as c_char; ERR_BUF_LEN];
 
-        if !guard.transceivers_ready {
-            // 对齐 Xbox WebRTC 主线：video recvonly + audio sendrecv + 4 条标准 DataChannel
-            let rc = unsafe {
-                xbx_rtc_session_add_recv_transceivers(
-                    raw,
-                    true,
-                    true,
-                    err_buf.as_mut_ptr(),
-                    ERR_BUF_LEN,
-                )
-            };
-            if rc != 0 {
-                return Err(NativeRtcError::NegotiationFailed(read_err_buf(&err_buf)));
-            }
-
-            let channel_specs: [(&str, &str, bool); 4] = [
-                ("input", "1.0", true),
-                ("control", "controlV1", true),
-                ("chat", "chatV1", true),
-                ("message", "messageV1", true),
-            ];
-            for (label, proto, ordered) in channel_specs {
-                let label_c = to_c_string(label)?;
-                let proto_c = to_c_string(proto)?;
+        {
+            let mut ready = self.transceivers_ready.lock();
+            if !*ready {
+                // 对齐 Xbox WebRTC 主线：video recvonly + audio sendrecv + 4 条标准 DataChannel
                 let rc = unsafe {
-                    xbx_rtc_session_create_data_channel(
+                    xbx_rtc_session_add_recv_transceivers(
                         raw,
-                        label_c.as_ptr(),
-                        proto_c.as_ptr(),
-                        ordered,
-                        -1,
+                        true,
+                        true,
                         err_buf.as_mut_ptr(),
                         ERR_BUF_LEN,
                     )
                 };
                 if rc != 0 {
-                    return Err(NativeRtcError::DataChannelFailed {
-                        channel: label.to_string(),
-                        reason: read_err_buf(&err_buf),
-                    });
+                    return Err(NativeRtcError::NegotiationFailed(read_err_buf(&err_buf)));
                 }
+
+                let channel_specs: [(&str, &str, bool); 4] = [
+                    ("input", "1.0", true),
+                    ("control", "controlV1", true),
+                    ("chat", "chatV1", true),
+                    ("message", "messageV1", true),
+                ];
+                for (label, proto, ordered) in channel_specs {
+                    let label_c = to_c_string(label)?;
+                    let proto_c = to_c_string(proto)?;
+                    let rc = unsafe {
+                        xbx_rtc_session_create_data_channel(
+                            raw,
+                            label_c.as_ptr(),
+                            proto_c.as_ptr(),
+                            ordered,
+                            -1,
+                            err_buf.as_mut_ptr(),
+                            ERR_BUF_LEN,
+                        )
+                    };
+                    if rc != 0 {
+                        return Err(NativeRtcError::DataChannelFailed {
+                            channel: label.to_string(),
+                            reason: read_err_buf(&err_buf),
+                        });
+                    }
+                }
+                *ready = true;
             }
-            guard.transceivers_ready = true;
         }
 
         let mut out_sdp: *mut c_char = ptr::null_mut();
         let rc = unsafe {
-            xbx_rtc_session_create_offer(raw, &mut out_sdp, err_buf.as_mut_ptr(), ERR_BUF_LEN)
+            xbx_rtc_session_create_offer(
+                raw,
+                ice_restart,
+                &mut out_sdp,
+                err_buf.as_mut_ptr(),
+                ERR_BUF_LEN,
+            )
         };
         if rc != 0 || out_sdp.is_null() {
             return Err(NativeRtcError::NegotiationFailed(read_err_buf(&err_buf)));
@@ -769,7 +793,7 @@ impl NativeRtcSession for LibWebRtcSession {
     }
 
     fn set_local_offer(&self, sdp: &str) -> NativeRtcResult<()> {
-        let guard = self.inner.lock();
+        let guard = self.inner.read();
         let raw = Self::ensure_open_raw(&guard)?;
         let sdp_type = to_c_string("offer")?;
         let sdp_c = to_c_string(sdp)?;
@@ -790,7 +814,7 @@ impl NativeRtcSession for LibWebRtcSession {
     }
 
     fn set_remote_answer(&self, sdp: &str) -> NativeRtcResult<()> {
-        let guard = self.inner.lock();
+        let guard = self.inner.read();
         let raw = Self::ensure_open_raw(&guard)?;
         let sdp_type = to_c_string("answer")?;
         let sdp_c = to_c_string(sdp)?;
@@ -817,7 +841,7 @@ impl NativeRtcSession for LibWebRtcSession {
                 return Ok(());
             }
         };
-        let guard = self.inner.lock();
+        let guard = self.inner.read();
         let raw = Self::ensure_open_raw(&guard)?;
         let cand_c = to_c_string(&normalized.candidate)?;
         let mid_c = to_c_string(normalized.sdp_mid.as_deref().unwrap_or("0"))?;
@@ -848,7 +872,7 @@ impl NativeRtcSession for LibWebRtcSession {
         data: &[u8],
         is_binary: bool,
     ) -> NativeRtcResult<()> {
-        let guard = self.inner.lock();
+        let guard = self.inner.read();
         let raw = Self::ensure_open_raw(&guard)?;
         let label_c = to_c_string(channel.label())?;
         let mut err_buf = [0 as c_char; ERR_BUF_LEN];
@@ -873,7 +897,7 @@ impl NativeRtcSession for LibWebRtcSession {
     }
 
     fn data_channel_buffered_amount(&self, channel: XboxDataChannelKind) -> u64 {
-        let guard = self.inner.lock();
+        let guard = self.inner.read();
         if guard.raw.is_null() {
             return 0;
         }
@@ -884,7 +908,7 @@ impl NativeRtcSession for LibWebRtcSession {
     }
 
     fn notify_video_decoder_error(&self) -> NativeRtcResult<bool> {
-        let guard = self.inner.lock();
+        let guard = self.inner.read();
         let raw = Self::ensure_open_raw(&guard)?;
         let rc = unsafe { xbx_rtc_session_request_keyframe(raw) };
         if rc != 0 {
@@ -901,7 +925,7 @@ impl NativeRtcSession for LibWebRtcSession {
         video_ms: Option<f64>,
         audio_ms: Option<f64>,
     ) -> NativeRtcResult<()> {
-        let guard = self.inner.lock();
+        let guard = self.inner.read();
         let raw = Self::ensure_open_raw(&guard)?;
         let v_val = video_ms.unwrap_or(-1.0);
         let a_val = audio_ms.unwrap_or(-1.0);
@@ -917,7 +941,7 @@ impl NativeRtcSession for LibWebRtcSession {
     }
 
     fn set_microphone_enabled(&self, enabled: bool) -> NativeRtcResult<()> {
-        let guard = self.inner.lock();
+        let guard = self.inner.read();
         let raw = Self::ensure_open_raw(&guard)?;
         let rc = unsafe { xbx_rtc_session_set_microphone_enabled(raw, enabled) };
         if rc != 0 {
@@ -930,33 +954,46 @@ impl NativeRtcSession for LibWebRtcSession {
     }
 
     fn set_audio_output(&self, muted: bool, volume: f32) -> NativeRtcResult<()> {
-        let mut guard = self.inner.lock();
-        let _ = Self::ensure_open_raw(&guard)?;
-        guard.muted = muted;
-        guard.volume = volume.clamp(0.0, 1.0);
+        let guard = self.inner.read();
+        let raw = Self::ensure_open_raw(&guard)?;
+        let clamped = if volume.is_finite() {
+            volume.clamp(0.0, 1.0)
+        } else {
+            1.0
+        };
+        let rc = unsafe { xbx_rtc_session_set_audio_output(raw, muted, f64::from(clamped)) };
+        if rc != 0 {
+            return Err(NativeRtcError::FfiError {
+                code: rc,
+                message: "更新远端音频播放音量或静音状态失败".to_string(),
+            });
+        }
+        *self.audio_output.lock() = (muted, clamped);
         Ok(())
     }
 
     fn audio_telemetry(&self) -> AudioPlayoutTelemetry {
-        let guard = self.inner.lock();
+        let guard = self.inner.read();
         let mut c_state = XbxAudioGuardState::default();
         if !guard.raw.is_null() {
             unsafe {
                 xbx_rtc_session_get_audio_guard_state(guard.raw, &mut c_state);
             }
         }
+        let (muted, volume) = *self.audio_output.lock();
         AudioPlayoutTelemetry {
             recording_initialized: c_state.recording_initialized,
             recording_active: c_state.recording_active,
+            local_audio_track_bound: c_state.local_audio_track_bound,
             playout_active: c_state.playout_active,
             playout_delay_ms: 0,
-            muted: guard.muted,
-            volume: guard.volume,
+            muted,
+            volume,
         }
     }
 
     fn collect_stats(&self) -> NativeRtcResult<RtcStatsSnapshot> {
-        let guard = self.inner.lock();
+        let guard = self.inner.read();
         let raw = Self::ensure_open_raw(&guard)?;
         let mut c_stats = XbxRtcStatsSnapshot::default();
         let mut err_buf = [0 as c_char; ERR_BUF_LEN];
@@ -976,6 +1013,7 @@ impl NativeRtcSession for LibWebRtcSession {
         let label_c = to_c_string(XboxDataChannelKind::Input.label())?;
         let input_buffered =
             unsafe { xbx_rtc_session_data_channel_buffered_amount(raw, label_c.as_ptr()) };
+        let (muted, volume) = *self.audio_output.lock();
 
         Ok(RtcStatsSnapshot {
             captured_at_ms: self.started_at.elapsed().as_secs_f64() * 1000.0,
@@ -1016,10 +1054,11 @@ impl NativeRtcSession for LibWebRtcSession {
             audio_playout: AudioPlayoutTelemetry {
                 recording_initialized: audio_state.recording_initialized,
                 recording_active: audio_state.recording_active,
+                local_audio_track_bound: audio_state.local_audio_track_bound,
                 playout_active: audio_state.playout_active,
                 playout_delay_ms: 0,
-                muted: guard.muted,
-                volume: guard.volume,
+                muted,
+                volume,
             },
             input_channel_buffered_bytes: input_buffered,
         })
@@ -1034,7 +1073,7 @@ impl NativeRtcSession for LibWebRtcSession {
             return;
         }
         let (raw, cb_ctx) = {
-            let mut guard = self.inner.lock();
+            let mut guard = self.inner.write();
             let raw = guard.raw;
             let cb_ctx = guard.cb_ctx;
             guard.raw = ptr::null_mut();
@@ -1204,10 +1243,11 @@ mod tests {
             for pkt in coord.on_channel_state(ch, DataChannelState::Open, 10.0) {
                 rx.send_data_channel(pkt.channel, &pkt.payload, pkt.is_binary)
                     .expect("发送握手报文失败");
+                coord.record_startup_send_result(&pkt, true, 10.0);
             }
         }
         let received_handshake =
-            wait_until(Duration::from_secs(5), || tx_messages.lock().len() >= 3);
+            wait_until(Duration::from_secs(5), || tx_messages.lock().len() >= 1);
         assert!(
             received_handshake,
             "对端未收到完整 Xbox 握手包: count={}",
@@ -1225,9 +1265,28 @@ mod tests {
             for pkt in coord.on_channel_message(&msg) {
                 rx.send_data_channel(pkt.channel, &pkt.payload, pkt.is_binary)
                     .expect("发送 post-handshake 失败");
+                coord.record_startup_send_result(&pkt, true, 20.0);
             }
         }
         assert!(coord.snapshot().message_handshake_acked);
+        for pkt in coord.poll_startup(20.0) {
+            rx.send_data_channel(pkt.channel, &pkt.payload, pkt.is_binary)
+                .expect("发送 control/input bootstrap 失败");
+            coord.record_startup_send_result(&pkt, true, 20.0);
+        }
+        assert!(coord.input_ready_for_gamepad_packets());
+        for pkt in coord.poll_startup(520.0) {
+            rx.send_data_channel(pkt.channel, &pkt.payload, pkt.is_binary)
+                .expect("发送延迟手柄注册失败");
+            coord.record_startup_send_result(&pkt, true, 520.0);
+        }
+        assert!(wait_until(Duration::from_secs(3), || {
+            tx_messages.lock().iter().any(|msg| {
+                msg.channel == XboxDataChannelKind::Control
+                    && serde_json::from_slice::<serde_json::Value>(&msg.data)
+                        .is_ok_and(|p| p["message"] == "gamepadChanged" && p["wasAdded"] == true)
+            })
+        }));
 
         coord.enqueue_frame_feedback(XboxStreamFrameMetadata {
             server_data_key: 0x0001_5F90,
@@ -1338,20 +1397,67 @@ mod tests {
 
         let t0 = session.audio_telemetry();
         assert!(
-            !t0.recording_initialized && !t0.recording_active,
-            "默认闭麦时绝不应初始化或开启物理录音设备"
+            !t0.recording_initialized && !t0.recording_active && !t0.local_audio_track_bound,
+            "默认闭麦时绝不应初始化或绑定本地录音音轨"
+        );
+
+        // 先创建标准 audio sendrecv transceiver，验证懒加载开麦时能绑定到发送轨
+        let _offer = session.create_offer(false).expect("生成 Offer 失败");
+        let t_pre = session.audio_telemetry();
+        assert!(
+            !t_pre.local_audio_track_bound && !t_pre.recording_initialized,
+            "仅建 Offer 未开麦时不应触发录音或绑定本地音轨"
         );
 
         session
             .set_microphone_enabled(true)
             .expect("开启麦克风开关失败");
+        let t_on = session.audio_telemetry();
+        assert!(
+            t_on.local_audio_track_bound,
+            "开麦后应按需创建并绑定本地上行 AudioTrack"
+        );
+
         session
             .set_microphone_enabled(false)
             .expect("关闭麦克风开关失败");
         let t1 = session.audio_telemetry();
-        assert!(!t1.recording_initialized && !t1.recording_active);
+        assert!(
+            !t1.recording_initialized && !t1.recording_active && !t1.local_audio_track_bound,
+            "闭麦后应解绑上行音轨并彻底停止录音会话"
+        );
 
         session.close();
+    }
+
+    #[test]
+    fn audio_output_volume_and_mute_apply_through_bridge_and_clamp() {
+        let cfg = loopback_config("audio-output");
+        let session =
+            LibWebRtcSession::create_internal(cfg, Arc::new(|_| {}), false).expect("创建会话失败");
+
+        session
+            .set_audio_output(true, 0.35)
+            .expect("静音与音量下发失败");
+        let t0 = session.audio_telemetry();
+        assert!(t0.muted);
+        assert!((t0.volume - 0.35).abs() < 1e-5);
+
+        session
+            .set_audio_output(false, 1.8)
+            .expect("取消静音并夹紧音量失败");
+        let t1 = session.audio_telemetry();
+        assert!(!t1.muted);
+        assert!((t1.volume - 1.0).abs() < 1e-5);
+
+        session
+            .set_audio_output(false, -0.5)
+            .expect("负音量夹紧失败");
+        let t2 = session.audio_telemetry();
+        assert!((t2.volume - 0.0).abs() < 1e-5);
+
+        session.close();
+        assert!(session.set_audio_output(false, 0.5).is_err());
     }
 
     #[test]
@@ -1388,6 +1494,51 @@ mod tests {
         let session = backend
             .create_session(ok_cfg, Arc::new(|_| {}))
             .expect("合法 FieldTrials 应成功创建会话");
+        session.close();
+    }
+
+    #[test]
+    fn create_offer_supports_ice_restart_and_reentrant_callback_does_not_deadlock() {
+        let session_slot: Arc<Mutex<Option<Arc<LibWebRtcSession>>>> = Arc::new(Mutex::new(None));
+        let slot_cb = Arc::clone(&session_slot);
+        let mut cfg = loopback_config("reentrant-test");
+        cfg.audio.muted = true;
+        cfg.audio.volume = 0.35;
+
+        let session = Arc::new(
+            LibWebRtcSession::create_internal(
+                cfg,
+                Arc::new(move |evt| {
+                    if let RtcEvent::DataChannelStateChanged { channel, .. } = evt {
+                        // 在 C++ RegisterChannel 回调中同步重入 session 方法，不得死锁
+                        if let Some(s) = slot_cb.lock().as_ref().cloned() {
+                            let _ = s.data_channel_buffered_amount(channel);
+                            let _ = s.send_data_channel(channel, b"probe", false);
+                        }
+                    }
+                }),
+                false,
+            )
+            .expect("create session"),
+        );
+        *session_slot.lock() = Some(Arc::clone(&session));
+
+        let initial_offer = session.create_offer(false).expect("initial offer");
+        session.set_local_offer(&initial_offer).expect("set local offer");
+
+        let extract_ufrag = |sdp: &str| -> Option<String> {
+            sdp.lines()
+                .find(|l| l.starts_with("a=ice-ufrag:"))
+                .map(|l| l.trim().to_string())
+        };
+        let ufrag_before = extract_ufrag(&initial_offer).expect("ufrag before");
+        let restart_offer = session.create_offer(true).expect("ice restart offer");
+        let ufrag_after = extract_ufrag(&restart_offer).expect("ufrag after");
+        assert_ne!(ufrag_before, ufrag_after, "ice_restart=true 应生成新的 ice-ufrag");
+
+        let telem = session.audio_telemetry();
+        assert!(telem.muted);
+        assert!((telem.volume - 0.35).abs() < 1e-4);
         session.close();
     }
 }

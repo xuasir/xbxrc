@@ -374,6 +374,16 @@ mod tests {
             state: DataChannelState::Open,
         });
 
+        backend.emit_event_for_latest(RtcEvent::DataChannelStateChanged {
+            channel: XboxDataChannelKind::Message,
+            state: DataChannelState::Open,
+        });
+        backend.emit_event_for_latest(RtcEvent::DataChannelMessage(DataChannelMessage {
+            channel: XboxDataChannelKind::Message,
+            is_binary: false,
+            data: br#"{"type":"HandshakeAck","version":"messageV1"}"#.to_vec(),
+        }));
+
         // 1. 排入 1 条原帧反馈，再推送首帧手柄输入：应合批为 38 + 1 + 28 = 67B
         native_rtc
             .report_rendered_frame(NativeRtcReportRenderedFrameParams {
@@ -387,9 +397,37 @@ mod tests {
             })
             .expect("report_rendered_frame");
 
+        let mut source = ohmygamepad::NativeInputController::new();
+        let device = ohmygamepad::InputDeviceInfo {
+            id: "source-1".to_string(),
+            standard: true,
+            ..Default::default()
+        };
+        source.ingest_hardware_snapshot(
+            vec![device.clone()],
+            vec![ohmygamepad::DeviceSample {
+                device_id: device.id.clone(),
+                state: LogicalPadState::neutral(),
+                raw: None,
+            }],
+            90,
+        );
+        source.set_stream_ready(true, 95);
+        let mut submit_sample = |state, at| {
+            let effects = source.ingest_hardware_snapshot(
+                vec![device.clone()],
+                vec![ohmygamepad::DeviceSample {
+                    device_id: device.id.clone(),
+                    state,
+                    raw: None,
+                }],
+                at,
+            );
+            gamepad.dispatch_stream_frame_for_test(effects.stream_frame.expect("采样应交付串流帧"));
+        };
         let before = backend.latest_sent_messages().len();
-        gamepad.dispatch_stream_frame_for_test(StreamGamepadFrame {
-            state: LogicalPadState {
+        submit_sample(
+            LogicalPadState {
                 buttons: LogicalButtonsState {
                     south: 1.0,
                     ..Default::default()
@@ -399,10 +437,8 @@ mod tests {
                 left_trigger: 0.5,
                 right_trigger: 0.0,
             },
-            sequence: 1,
-            sampled_at_ms: 100,
-            reset_reason: None,
-        });
+            100,
+        );
 
         let msgs = backend.latest_sent_messages();
         assert_eq!(msgs.len(), before + 1);
@@ -414,22 +450,32 @@ mod tests {
 
         // 2. 4ms 后仅模拟摇杆微调（数字键未变）：应被 8ms 合并窗口节流
         let before_coalesce = backend.latest_sent_messages().len();
-        gamepad.dispatch_stream_frame_for_test(StreamGamepadFrame {
-            state: LogicalPadState {
-                buttons: LogicalButtonsState {
-                    south: 1.0,
-                    ..Default::default()
-                },
-                left_stick: LogicalStick { x: 0.6, y: -1.0 },
+        let held = LogicalPadState {
+            buttons: LogicalButtonsState {
+                south: 1.0,
                 ..Default::default()
             },
-            sequence: 2,
-            sampled_at_ms: 104,
-            reset_reason: None,
-        });
+            left_stick: LogicalStick { x: 0.6, y: -1.0 },
+            ..Default::default()
+        };
+        submit_sample(held, 104);
         assert_eq!(backend.latest_sent_messages().len(), before_coalesce);
+        // 8ms 时同值采样把最后一次模拟轴变化送入通道；同时保持 south 持键。
+        submit_sample(held, 108);
+        assert_eq!(backend.latest_sent_messages().len(), before_coalesce + 1);
+        let flushed = backend.latest_sent_messages();
+        let (_, _, packet) = flushed.last().unwrap();
+        assert_eq!(packet.len(), 38);
+        assert_eq!(
+            u16::from_le_bytes(packet[16..18].try_into().unwrap()) & 16,
+            16
+        );
+        assert!(
+            i16::from_le_bytes(packet[18..20].try_into().unwrap())
+                > i16::from_le_bytes(payload[47..49].try_into().unwrap())
+        );
 
-        // 3. 5ms 后数字键边沿变化（松开 south）：必须立即刷新，不被 8ms 节流
+        // 3. 再过 1ms 数字键边沿变化（松开 south）：必须立即刷新，不被 8ms 节流
         gamepad.dispatch_stream_frame_for_test(StreamGamepadFrame {
             state: LogicalPadState {
                 buttons: LogicalButtonsState::default(),
@@ -437,17 +483,17 @@ mod tests {
                 ..Default::default()
             },
             sequence: 3,
-            sampled_at_ms: 105,
+            sampled_at_ms: 109,
             reset_reason: None,
         });
-        assert_eq!(backend.latest_sent_messages().len(), before_coalesce + 1);
+        assert_eq!(backend.latest_sent_messages().len(), before_coalesce + 2);
 
         // 4. 2ms 后携带 reset_reason 的中性帧：也必须立即刷新
         let before_reset = backend.latest_sent_messages().len();
         gamepad.dispatch_stream_frame_for_test(StreamGamepadFrame {
             state: LogicalPadState::neutral(),
             sequence: 4,
-            sampled_at_ms: 107,
+            sampled_at_ms: 111,
             reset_reason: Some(ResetReason::OwnerChanged),
         });
         assert_eq!(backend.latest_sent_messages().len(), before_reset + 1);
@@ -460,7 +506,7 @@ mod tests {
                 ..Default::default()
             },
             sequence: 5,
-            sampled_at_ms: 117,
+            sampled_at_ms: 121,
             reset_reason: None,
         });
         assert_eq!(backend.latest_sent_messages().len(), before_analog + 1);
@@ -500,6 +546,54 @@ mod tests {
         assert_eq!(*ch2, XboxDataChannelKind::Control);
         assert!(String::from_utf8_lossy(p1).contains("\"wasAdded\":true"));
         assert!(String::from_utf8_lossy(p2).contains("\"wasAdded\":false"));
+
+        // 8. 菜单 Home 与常规输入共用同一编码序列；持按样本保持 Home，松开即时复位。
+        let dispatch = |effects: ohmygamepad::StepEffects| {
+            gamepad
+                .dispatch_stream_frame_for_test(effects.stream_frame.expect("Home 应产生串流帧"));
+        };
+        dispatch(source.set_ui_capture("stream:menu".to_string(), true, false, 130));
+        dispatch(source.set_system_home(true, 131));
+        let home_start = backend.latest_sent_messages();
+        let first_home = &home_start.last().unwrap().2;
+        let first_sequence = u32::from_le_bytes(first_home[2..6].try_into().unwrap());
+        assert_eq!(
+            u16::from_le_bytes(first_home[16..18].try_into().unwrap()),
+            2
+        );
+        dispatch(source.ingest_hardware_snapshot(Vec::new(), Vec::new(), 139));
+        let held = backend.latest_sent_messages();
+        let held_packet = &held.last().unwrap().2;
+        assert_eq!(
+            u16::from_le_bytes(held_packet[16..18].try_into().unwrap()),
+            2
+        );
+        assert!(u32::from_le_bytes(held_packet[2..6].try_into().unwrap()) > first_sequence);
+        dispatch(source.set_system_home(false, 281));
+        let release = backend.latest_sent_messages();
+        assert_eq!(
+            u16::from_le_bytes(release.last().unwrap().2[16..18].try_into().unwrap()),
+            0
+        );
+        dispatch(source.set_system_home(true, 300));
+        dispatch(source.ingest_hardware_snapshot(Vec::new(), Vec::new(), 1299));
+        assert_eq!(
+            u16::from_le_bytes(
+                backend.latest_sent_messages().last().unwrap().2[16..18]
+                    .try_into()
+                    .unwrap()
+            ),
+            2
+        );
+        dispatch(source.set_system_home(false, 1300));
+        assert_eq!(
+            u16::from_le_bytes(
+                backend.latest_sent_messages().last().unwrap().2[16..18]
+                    .try_into()
+                    .unwrap()
+            ),
+            0
+        );
 
         native_rtc.shutdown().await;
     }

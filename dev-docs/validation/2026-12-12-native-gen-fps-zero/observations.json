@@ -1,0 +1,68 @@
+{
+  "previousGame": {
+    "trace": "runtime-logs/runtime-trace-1797070071471-1.jsonl",
+    "sha256": "7c3d750d670740969d174d0a5412ef9e9984a750a822bceded814841ce0bbfc0",
+    "lines": 39273,
+    "stableWindow": {
+      "firstSeq": 4103,
+      "lastSeq": 39181,
+      "durationSeconds": 205.5,
+      "framesForwardedDelta": 12234,
+      "sourceFps": 59.53,
+      "rttP50Ms": 3,
+      "rttP95Ms": 9,
+      "finalNackCount": 1,
+      "finalPliCount": 2,
+      "cleanAnchorCommitted": true,
+      "displayStable": true
+    },
+    "missing": [
+      "fgEnabled",
+      "fgMode",
+      "fgDegradeLevel",
+      "fgOriginalPresentedCount",
+      "fgGeneratedPresentedCount",
+      "fgGeneratedFailedCount",
+      "fgGpuMs",
+      "submit/present tails"
+    ],
+    "stopSeq": 39192,
+    "stopReason": "menuActionExit"
+  },
+  "probes": {
+    "displayClock": {
+      "screenMaximumHz": 120,
+      "sampleCount": 240,
+      "nominalHz": 120.001,
+      "nominalIntervalMs": 8.333
+    },
+    "metalFirstProbe": {
+      "offered": 150,
+      "originalPresented": 150,
+      "generatedPresented": 75,
+      "errorsUnclassified": 73,
+      "elapsedMs": 2500.348875,
+      "fgGpuMsLast": 6.163,
+      "allFgPipelines": true
+    },
+    "metalClassifiedProbe": {
+      "offered": 150,
+      "originalPresented": 150,
+      "generatedPresented": 74,
+      "errors": 63,
+      "errorStatuses": {
+        "generated:-203": 63
+      },
+      "elapsedMs": 2502.3204999994487,
+      "fgGpuMsLast": 4.199125000013737,
+      "screenMaximumHz": 120,
+      "displayIntervalMs": 8.333291666582227,
+      "sourceIntervalMs": 16.666666666666668,
+      "allFgPipelines": true,
+      "fgPoolBytes": 73465920,
+      "windowVisibleAtStart": true,
+      "windowVisibleAtEnd": true
+    },
+    "scope": "Direct Metal backend with 2560x1440 NV12 IOSurface / source60 / work540 / 2slots. Rust governor bypassed. Last GPU sample is not a percentile. Exit1 due generated presentation failures. Both windows closed."
+  }
+}

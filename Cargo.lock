@@ -7457,6 +7457,7 @@ dependencies = [
  "ohmygamepad",
  "p256",
  "parking_lot",
+ "png",
  "rand 0.10.0",
  "rand_core 0.10.0",
  "reqwest",

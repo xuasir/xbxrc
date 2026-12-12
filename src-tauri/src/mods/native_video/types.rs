@@ -448,4 +448,6 @@ pub struct PipelineDiagnosticsSnapshot {
     pub fg_scene_cut_count: u64,
     pub fg_generated_presented_count: u64,
     pub fg_original_presented_count: u64,
+    pub fg_generated_failed_count: u64,
+    pub fg_last_gpu_ms: f64,
 }

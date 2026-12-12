@@ -4,8 +4,8 @@
 
 ## Status
 
-- Completion: M1–M3 主干与双引擎切换已完成；M3.5–M6（缺口收口 / 监督统一 / 直显与系统治理 / 双端实机验收）planned
-- Current State: validation-pending (M1–M3) / in-progress (M3.5–M6)
+- Completion: M1–M4（含 M3.5 G1–G5 与 M4 G6–G9）全部工程落地并通过自动化门禁；M5–M6（四态直显/系统治理/MKB、双端 60s 实机 A/B 验收）planned
+- Current State: validation-pending (M1–M4) / planned (M5–M6)
 - Owner: 主窗口（单窗口直接执行）
 - Branch / Worktree: `codex/macos-hybrid-present`
 - Last Updated: 2026-12-12
@@ -134,14 +134,14 @@ M1–M3 完成后对全链路代码逐项审计，识别出 **12 项尚未收口
    - 设置页落地「串流引擎」（`streaming_engine`）单选开关与中英文 i18n（仅 `engineSwitchAllowed` 时可见，正式版彻底隐藏，保存后立即热切换手柄后端）；
    - 落地零 WebRTC 前端 `src/streaming/runtime/native-runtime.ts` 与 `src/streaming/runtime/runtime-host.ts` 双引擎路由，并新增 `pnpm dev:pure-native` / `pnpm build:pure-native` 脚本（显式关闭旧 `VITE_NATIVE_HYBRID`/`VITE_MAC_HYBRID` 确保纯浏览器完全隔离）。
 
-4. **M3.5 · 实机前高频体验与协议细节收口（planned · 覆盖 G1–G5）**
+4. **M3.5 · 实机前高频体验与协议细节收口（已完成 · 覆盖 G1–G5）**
    - **G1 真实音频播放音量与静音**：在 `crates/xbox-native-rtc/ffi/xbx_rtc_bridge.cpp` 新增 `xbx_rtc_session_set_audio_output(muted, volume)`，对已接收远端 `AudioTrackInterface` 实施真实 `set_enabled(!muted)` + `AudioSourceInterface::SetVolume(volume * 10.0)`（并在后续新音轨到达 `OnTrack` 时自动补施当前状态），打通 `LibWebRtcSession::set_audio_output`。
    - **G2 原生截图零 Base64 直写**：新增 Tauri 命令或 `nativeRtc` / `data` 联合命令 `save_native_video_screenshot(epoch, title_name, xbox_title_id)`：在 Rust 侧直接从 `native_video::Sessions` 读取捕获帧 → 进程内 PNG 编码 → 调用 `DataService::save_local_screenshot_bytes()` 落盘，`Stream.vue` 纯原生模式下直接调用该直写路径，彻底消除 Base64 序列化与双倍帧内存。
    - **G3 非标准手柄权威映射防双算**：`InputController` 新增 `authoritativeFromBackend` 标记，`NativeGamepadBackend` 激活时跳过前端 `applyGameControls` 二次轴/键映射，直接信任 `ohmygamepad` 权威输出。
    - **G4 帧生成（FG）参数透传**：在 `NativeRuntime::buildNativeVideoConfigFromDisplayState` 中补齐 `frameGenerationEnabled / frameGenerationPreset / frameGenerationResolution` 透传，并在测试版画质面板对齐开关与预设。
    - **G5 `/titleinfo` 与 SystemUI 事务闭环**：在 `NativeRuntime` 订阅 `titleInfoChanged` 与 `systemUiTransaction`，将实时 `currentTitleId` 透传至 `useStreamExecution`（供截图元数据与状态展示使用），并在收到远端系统输入请求时打通 `rpc.nativeRtc.sendText` / `sendTransaction` 响应闭环。
 
-5. **M4 · `NativeStreamCoordinator` 架构大收口（planned · 覆盖 G6–G9）**
+5. **M4 · `NativeStreamCoordinator` 架构大收口（已完成 · 覆盖 G6–G9）**
    - **G6 消灭恢复监督“两张皮”**：新增 Rust 侧 `src-tauri/src/mods/native_rtc/coordinator.rs`（`NativeStreamCoordinator`），以 250ms 内部监控 + 1Hz 监督节拍将 `native_rtc`（网络/RTP/TWCC/NACK/PLI/ICE）与 `native_video`（解码/提交/上屏/供给/FPS）真实观测事实统一喂入 `crates/xbox-streaming` 的权威 `RuntimeSupervisionState`；删除独立分叉的恢复判断，由统一监督结果闭环执行 L0–L3 动作（冷却门控 PLI、抖动缓冲动态调整、Surface/解码器重建、自动 ICE Restart 与会话重连）。
    - **G7 懒加载麦克风真实上行轨**：保持 `GuardedAudioDeviceModule` 默认零录音初始化（防蓝牙 HFP）；用户点击开麦时，在 C++ 桥接按需创建本地 `AudioTrack` 并通过 `RtpSender::SetTrack` / `ReplaceTrack` 绑定上行语音发送，关麦时立即解绑并 `StopRecording` 释放系统录音会话，返回真实录音状态回执。
    - **G8 原生六维诊断面板对齐**：将 `NativeStreamCoordinator` 输出的统一 `RuntimeSupervisionSnapshot`（含 `recoveryOwnerState`、`recoveryRfcFaultDomain`、`primaryIssueChain`、`videoHealth`、`presentationHealth`）及 `native_video` 分段延迟/超分/帧生成指标投影到 `StreamStats`，放开原生模式下的体验与诊断详情面板（不再受限于 `streamRuntimeMode === 'webrtc-direct'`）。
@@ -163,8 +163,8 @@ M1–M3 完成后对全链路代码逐项审计，识别出 **12 项尚未收口
 - [x] **M1 门禁**：`xbox-streaming-protocol` 输入编码/震动解码/消息协议向量单测全绿；`ConfigService` 响应式总线与串流中禁切 `streaming_engine` 单测全绿；`LocalMediaRepository::save_png_bytes` 单测通过；正式版默认构建锁定 `browser`。
 - [x] **M2 门禁**：`input_bridge` + `video_bridge` 端到端联调单测全绿（手柄输入 + 原帧 28B 反馈合批、3 种格式下行震动直驱 `GamepadService`、热插拔 `gamepadChanged`、配置与 TURN 自动映射、`/titleinfo` 与 `sendText`）；`pure-native`、`default`、`--no-default-features` 及 Windows `x86_64-pc-windows-msvc` 交叉编译检查全部通过。
 - [x] **M3 门禁**：`pnpm lint`、`pnpm typecheck`、`pnpm test`（156 文件 / 1329 用例，含 `native-runtime.test.ts`、`runtime-host.test.ts` 双引擎路由、`runtime.test.ts` 手柄热切、`setting-validation.test.ts` 引擎可见性）、`pnpm test:navigation-coverage`（237/237，0 violations）全绿；Rust `cargo fmt --check`、`cargo test -p xbxrc --lib`（220/220）、`--features pure-native` `mods::config`（17/17）与 `mods::native_rtc`（5/5）、`--no-default-features --bin xbxrc` 及 `--features pure-native --bin xbxrc` 编译检查全部通过。
-- [ ] **M3.5 门禁**：音频音量/静音 C++ 桥接与单测通过；原生截图零 Base64 直写端到端单测通过；`authoritativeFromBackend` 防二次映射单测通过；FG 参数透传与 `/titleinfo`/SystemUI 前端闭环单测全绿。
-- [ ] **M4 门禁**：`NativeStreamCoordinator` 与 `RuntimeSupervisionState` 联合仿真单测全绿（丢包/断流/硬解失败触发分级恢复 L0–L3）；懒加载麦克风开关验证不触发默认 HFP 且可正常启停采集；原生六维诊断投影与 Trace 4096B 预算/生命周期 Gate 全绿。
+- [x] **M3.5 门禁**：音频音量/静音 C++ 桥接与单测（`audio_output_volume_and_mute_apply_through_bridge_and_clamp`）通过；原生截图零 Base64 直写（`native_video_save_screenshot` → `DataProvider::save_local_screenshot_bytes` + `screenshot_tests`）通过；`authoritativeFromBackend` 防二次映射单测（`input-controller.test.ts`）通过；FG 参数透传与 `/titleinfo`/SystemUI 前端闭环（`native-runtime.test.ts`、`runtime-host.test.ts`、`Stream.vue`）全绿。
+- [x] **M4 门禁**：`NativeStreamCoordinator` 接入 `xbox_streaming::RuntimeSupervisionState` 联合仿真单测（L0/L1/L2/L3，12/12 `mods::native_rtc`）全绿；懒加载麦克风上行音轨（`local_audio_track_bound`、关麦解绑 + `StopRecording` 防蓝牙 HFP，18/18 `xbox-native-rtc --features libwebrtc`）全绿；原生六维诊断投影与体验/详情面板解锁（`pnpm test` 157 文件/1347 用例、`pnpm typecheck`、`pnpm lint`）全绿；静态/1Hz 动态分层 Trace 4096B 预算与自动化 Gate（`node scripts/validate-production-trace.mjs` 3/3、`tests/runtime-trace` 39/39、`cargo test -p xbxrc --lib --features pure-native` 与默认版型 `221/221`、双版型 `--bin xbxrc` check）全绿。
 - [ ] **M5 门禁**：四态 `OverlayCoordinator` 状态机与菜单零死锁唤醒验证通过；`keepawake` 随串流启停单测通过；MKB 协议编码与前端字节级向量对照单测全绿。
 - [ ] **M6 实机门禁**：macOS arm64 与 Windows x64（含掌机与 D3D11/MFT SRV 复核）测试版双模式一键切换与 60s 六维真流 A/B 对照由用户实机验收。
 
@@ -175,8 +175,8 @@ M1–M3 完成后对全链路代码逐项审计，识别出 **12 项尚未收口
 - [x] M1: 双引擎配置开关、响应式配置总线、协议与相册零 Base64 底座
 - [x] M2: 统一单调时钟、`GamepadService` 热启停/直连槽、`input_bridge`、`native_rtc` 配置/TURN/消息收口与 `shell` 装配
 - [x] M3: 前端 `NativeRuntime` 接入与设置页双引擎热切换（已具备 macOS 实机双模式测试条件）
-- [ ] M3.5: 实机前高频体验收口（真实音频音量/静音、零 Base64 截图直写、防手柄双算、FG 参数透传、`/titleinfo` 与 SystemUI 闭环）
-- [ ] M4: `NativeStreamCoordinator` 架构大收口（统一 `RuntimeSupervisionState` 六维监督、懒加载麦克风上行、原生六维诊断对齐、Trace 分层与 Gate）
+- [x] M3.5: 实机前高频体验收口（真实音频音量/静音、零 Base64 截图直写、防手柄双算、FG 参数透传、`/titleinfo` 与 SystemUI 闭环）
+- [x] M4: `NativeStreamCoordinator` 架构大收口（统一 `RuntimeSupervisionState` 六维监督、懒加载麦克风上行、原生六维诊断对齐、Trace 分层与 Gate）
 - [ ] M5: 四态 `OverlayCoordinator` 全屏直显、按需 `keepawake`/系统环境监听与原生 MKB 透传
 - [ ] M6: 双平台真机专项核验（含 Windows MSVC & D3D11/MFT 回归）与 60s 六维 A/B 验收
 
@@ -188,3 +188,5 @@ M1–M3 完成后对全链路代码逐项审计，识别出 **12 项尚未收口
 - Update: 基于三核心落地现状与用户确认（仅设置页非串流态可切、正式版锁浏览器、测试版支持浏览器/原生切换、在 `codex/macos-hybrid-present` 实施）定稿 RFC，完成 M1 + M2 + M3 端到端工程落地与全量自动化验证，已就绪供 macOS 实机双模式对比测试。
 - Date: 2026-12-12 | Status: audit-updated
 - Update: 完成 M3 后全链路代码审计，新增 `Gap Audit & Alignment Matrix`（G1–G13），将真实音量/静音、零 Base64 截图直写、防手柄双算、FG 透传、`/titleinfo`/SystemUI 闭环（M3.5），统一 `RuntimeSupervisionState` 消除监督两张皮、懒加载麦克风、原生六维诊断与 Trace Gate（M4），四态直显、按需 `keepawake` 与原生 MKB（M5），以及 Windows MSVC/D3D11 专项实机验收（M6）全部纳入正式里程碑与门禁。
+- Date: 2026-12-12 | Status: validation-pending
+- Update: 在 `codex/macos-hybrid-present` 工作树完成 M3.5（G1–G5）与 M4（G6–G9）全部工程落地：打通远端音轨音量/静音、零 Base64 原生 PNG 截图直写、`authoritativeFromBackend` 防手柄二次映射、FG 参数透传、`/titleinfo` 与 SystemUI 文本事务闭环；新增 `NativeStreamCoordinator` 统一接入 `xbox_streaming::RuntimeSupervisionState` 执行 L0–L3 闭环恢复；实现懒加载麦克风真实上行音轨（防蓝牙 HFP）；完成原生六维诊断投影并解锁纯原生体验/详情面板；落地静/动态分层 Trace 4096B 硬预算并扩展 `validate-production-trace.mjs` 与 `test_streaming_session_lifecycle_gate.py`。全量 Rust/TS/Python 自动化验证全绿。

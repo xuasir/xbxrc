@@ -296,6 +296,9 @@ pub struct AudioPlayoutTelemetry {
     pub recording_initialized: bool,
     /// 当前是否处于录音采集态。
     pub recording_active: bool,
+    /// 当前是否已按需创建并绑定本地上行麦克风 AudioTrack。
+    #[serde(default)]
+    pub local_audio_track_bound: bool,
     /// 当前播放管线是否激活。
     pub playout_active: bool,
     /// 音频设备模块上报的播放延迟（ms）。

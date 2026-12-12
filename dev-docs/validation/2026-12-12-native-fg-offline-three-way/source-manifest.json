@@ -1,0 +1,95 @@
+{
+  "date": "2026-12-12",
+  "worktree": "/Users/guo.xu/.codex/worktrees/macos-hybrid-present/xbxrc",
+  "branch": "codex/macos-hybrid-present",
+  "head": "bd09e4dcba8a7e7211b8b5e921d38f8f8b5c138d",
+  "native_shader": {
+    "path": "src-tauri/src/mods/native_video/macos/shaders/streaming.metal",
+    "sha256": "5d64786c4d5d80f65c92fbc92421e6e43d915b8bdb68c8e672fa7647527b122a"
+  },
+  "rife": {
+    "repository": "https://github.com/cinemore/rife-metal",
+    "commit": "ac6408022eb6bc1a53181f5b2716a9f5ded507c2",
+    "version": "0.1.8",
+    "model": "Practical-RIFE v4.25",
+    "quality": "fast, quarter internal grid, full resolution warp/blend",
+    "archive_sha256": "39cda1e114f4068a5769f7e9ee47932c6b06bb059787fa539b9cf815758a8261",
+    "weights_sha256": "ef29a643a76a9202600458a23dddce16919337ef01743d0fbe817684ec990f74",
+    "license": "runtime Apache-2.0; bundled model upstream MIT attribution"
+  },
+  "fidelityfx": {
+    "repository": "https://github.com/GPUOpen-LibrariesAndSDKs/FidelityFX-SDK",
+    "tag": "v1.1.4",
+    "commit": "c6efa6bf7f2027b3ec94f28578bb5965eabb9e55",
+    "component_version": "Optical Flow 1.1.2",
+    "license": "MIT",
+    "source_headers": [
+      {
+        "path": "sdk/include/FidelityFX/gpu/opticalflow/ffx_opticalflow_callbacks_glsl.h",
+        "sha256": "a6105db7ddfee06ab636dcd9a54e783d14e63980b844df64806f642eddce646b"
+      },
+      {
+        "path": "sdk/include/FidelityFX/gpu/opticalflow/ffx_opticalflow_callbacks_hlsl.h",
+        "sha256": "9161766e8f639d573591362822b4ff6a06dbbbda4e412ce80d6b7fb12504260b"
+      },
+      {
+        "path": "sdk/include/FidelityFX/gpu/opticalflow/ffx_opticalflow_common.h",
+        "sha256": "9d4b9466bf831e7d4a9c1c3e5e61af4977582c4e24439751eca8b866feadb33a"
+      },
+      {
+        "path": "sdk/include/FidelityFX/gpu/opticalflow/ffx_opticalflow_compute_luminance_pyramid.h",
+        "sha256": "c5cda3dbbceffe27b9837952b04440a3095fb16fbe15092f8568b5b78f6c6d69"
+      },
+      {
+        "path": "sdk/include/FidelityFX/gpu/opticalflow/ffx_opticalflow_compute_optical_flow_v5.h",
+        "sha256": "8360c1840cb067b47485cbef4853392eae5f8826e9de17fa50af746502acb7a0"
+      },
+      {
+        "path": "sdk/include/FidelityFX/gpu/opticalflow/ffx_opticalflow_compute_scd_divergence.h",
+        "sha256": "c254d8777507fccfaffdcaad304d5bd484473c0b19f38e35a3d05396537aa7b6"
+      },
+      {
+        "path": "sdk/include/FidelityFX/gpu/opticalflow/ffx_opticalflow_filter_optical_flow_v5.h",
+        "sha256": "b4818d2e0ad597d2dcfee9c3d4f2b513f483cebb94098012ececc01a7c126a61"
+      },
+      {
+        "path": "sdk/include/FidelityFX/gpu/opticalflow/ffx_opticalflow_generate_scd_histogram.h",
+        "sha256": "0c941d937d2dcb87e423016fb41fe24c39e6b4884c74445e41a276cb282f2351"
+      },
+      {
+        "path": "sdk/include/FidelityFX/gpu/opticalflow/ffx_opticalflow_prepare_luma.h",
+        "sha256": "6f3cec87a8ad0d68c2d8bd78e8b0862eea7143e708580946eea85cfbfe5a32a4"
+      },
+      {
+        "path": "sdk/include/FidelityFX/gpu/opticalflow/ffx_opticalflow_resources.h",
+        "sha256": "cbb2a75305c6bb45d8efd2dd5b4e471529afed9005a8003eed39a330f2cfa079"
+      },
+      {
+        "path": "sdk/include/FidelityFX/gpu/opticalflow/ffx_opticalflow_scale_optical_flow_advanced_v5.h",
+        "sha256": "8e1f3d2e2b98a25e836e1dadb97fcbba5b0b126a2113f1551be45cdc1e696d4d"
+      }
+    ]
+  },
+  "prototype_sources": [
+    {
+      "path": "fixture/generate-fixtures.py",
+      "sha256": "1c0936dc85c3eedba3fcc43a6a666d8623c3e424c79a7d52121182265bbb851a"
+    },
+    {
+      "path": "fixture/probe.swift",
+      "sha256": "f5f0d83fe0f074fdd6d057b8a1a3923fa819c6a050b1f86b61644d9964dc3f36"
+    },
+    {
+      "path": "fixture/rife-instrumentation.patch",
+      "sha256": "8c06bde67402e9683c780d348de17f85eef10a12e5fdc0f1dad7bb2dbf35ebef"
+    },
+    {
+      "path": "fixture/analyze.py",
+      "sha256": "705e667648dee0f383e8ea8976856f25a3f121c41605ee0dca3d1da118ef5e42"
+    },
+    {
+      "path": "fixture/ffx-port.metal",
+      "sha256": "41dfea51e4f62798c20eab26bc6e5a039e61ecda2ba0432e018de352f3f489cf"
+    }
+  ]
+}

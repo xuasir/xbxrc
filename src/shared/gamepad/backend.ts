@@ -87,11 +87,17 @@ export interface GamepadSnapshot {
   observedAt: number
   error: string | null
   sampling?: InputSamplingObservation
+  /** 后端已完成权威映射与死区处理时的游戏态输出，避免前端二次映射。 */
+  authoritativeGameState?: LogicalPadStateDto
+  /** 原生 UI 态已执行快捷键吸收与释放屏障。 */
+  authoritativeUiState?: LogicalPadStateDto
 }
 
 export interface GamepadBackend {
   readonly kind: GamepadBackendKind
-  start: (onSnapshot: (snapshot: GamepadSnapshot) => void) => Promise<void>
+  /** 若为 true，后端已负责权威设备映射与 gameControls 处理，前端跳过二次映射。 */
+  readonly authoritativeFromBackend?: boolean
+  start: (onSnapshot: (snapshot: GamepadSnapshot) => void, onShortcut?: (target: 'menu' | 'diagnostics') => void) => Promise<void>
   stop: () => Promise<void>
   rumble: (deviceId: string, effect: GamepadRumbleEffectDto) => Promise<RumbleResult>
   stopRumble: (deviceId: string) => Promise<void>

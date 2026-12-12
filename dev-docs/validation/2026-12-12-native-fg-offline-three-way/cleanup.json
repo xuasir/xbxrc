@@ -1,0 +1,16 @@
+{
+  "date": "2026-12-12",
+  "status": "completed",
+  "removed_paths": [
+    "/private/tmp/xbxrc-fg-offline-20261212.mbut9jsg"
+  ],
+  "removed_file_count": 938,
+  "removed_logical_bytes": 1878826379,
+  "removed_allocated_bytes_approx": 1885888512,
+  "free_bytes_before": 26670354432,
+  "free_bytes_after": 28556853248,
+  "free_bytes_delta": 1886498816,
+  "temporary_paths_remaining": 0,
+  "processes_finished_before_cleanup": true,
+  "retained": "native工作区最终报告、9组指标/逐帧质量、2张对照图、源码/模型身份、最小复现源码与许可归因；已有开发改动和共享缓存保留"
+}

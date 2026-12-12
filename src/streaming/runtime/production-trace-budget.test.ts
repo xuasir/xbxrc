@@ -209,4 +209,158 @@ describe('production trace full-path budgets', () => {
       dispose()
     }
   })
+
+  it('keeps pure-native layered static + 1Hz dynamic traces within 4096B per-row and per-minute budgets', () => {
+    const NATIVE_MAX_ROW_BYTES = 4096
+    const sessionId = '12345678-1234-1234-1234-123456789012'
+    const baseTs = 1794116093651
+    const nativeRows: Array<Record<string, unknown>> = []
+
+    // 1. 静态层：启动时写入一次
+    nativeRows.push({
+      schemaVersion: 3,
+      seq: 1,
+      traceRunId: '1794116093651-native',
+      tsMs: baseTs,
+      traceProfile: 'production',
+      dimension: 'lifecycle',
+      importance: 'key',
+      category: 'event',
+      domain: 'native-rtc',
+      event: 'localOfferReady',
+      sessionId,
+      payload: {
+        engine: 'native',
+        layer: 'static',
+        backend: 'libwebrtc',
+        autoSignal: true,
+        viewport: [2560, 1440],
+        decoderAckMode: 'onDecode',
+        microphoneEnabled: false,
+        videoJitterMinDelayMs: null,
+        audioJitterMinDelayMs: null,
+        hasFieldTrials: false,
+        iceServerCount: 2,
+        preventResolutionDrops: true,
+        maxVideoBitrateKbps: 15000,
+      },
+    })
+
+    // 2. 动态层：30 分钟 1Hz 六维健康增量快照 + 偶发恢复决策
+    for (let second = 1; second <= 1800; second++) {
+      nativeRows.push({
+        schemaVersion: 3,
+        seq: nativeRows.length + 1,
+        traceRunId: '1794116093651-native',
+        tsMs: baseTs + second * 1000,
+        traceProfile: 'production',
+        dimension: 'media_supply',
+        importance: 'key',
+        category: 'state',
+        domain: 'native-rtc',
+        event: 'healthSnapshot',
+        sessionId,
+        payload: {
+          engine: 'native',
+          layer: 'dynamic',
+          connectionState: 'connected',
+          ownerState: 'stable-serving',
+          faultDomain: 'none',
+          issueChain: 'steady:healthy',
+          videoHealth: 'healthy',
+          presentationHealth: 'healthy',
+          networkPressure: 'low',
+          displayStable: true,
+          cleanAnchorCommitted: true,
+          inboundFpsAvg: 59.9,
+          decodeFpsAvg: 59.8,
+          presentFpsAvg: 59.7,
+          lossAvg: 0.001,
+          framesReceived: second * 60,
+          framesDecoded: second * 60,
+          framesForwarded: second * 60,
+          framesPresented: second * 60,
+          packetsLost: 2,
+          videoPliCount: 1,
+          videoNackCount: 12,
+          rttMs: 18.4,
+          jitterMs: 2.1,
+          presentTailP95Ms: 7.8,
+          prepareCostP95Ms: 1.6,
+          srBackend: 'metalfx',
+          fgEnabled: true,
+          fgMode: 'balanced',
+          displayRefreshHz: 120,
+          sourceFpsEstimate: 60,
+          fgWorkHeight: 720,
+          fgDegradeLevel: 0,
+          fgOriginalPresentedCount: second * 60,
+          fgGeneratedPresentedCount: second * 60,
+          fgGeneratedFailedCount: 0,
+          fgGpuMs: 2.1,
+          recordingActive: false,
+          localAudioTrackBound: false,
+          recoveryActions: 1,
+          inputSent: second * 250,
+          inputRefused: 0,
+        },
+      })
+      if (second % 300 === 0) {
+        nativeRows.push({
+          schemaVersion: 3,
+          seq: nativeRows.length + 1,
+          traceRunId: '1794116093651-native',
+          tsMs: baseTs + second * 1000 + 5,
+          traceProfile: 'production',
+          dimension: 'recovery',
+          importance: 'key',
+          category: 'decision',
+          domain: 'native-rtc',
+          event: 'supervisionAction',
+          sessionId,
+          payload: {
+            engine: 'native',
+            layer: 'dynamic',
+            level: 'L1',
+            action: 'requestKeyframe',
+            reason: 'nack-burst',
+            pliTriggered: true,
+          },
+        })
+      }
+    }
+
+    nativeRows.push({
+      schemaVersion: 3,
+      seq: nativeRows.length + 1,
+      traceRunId: '1794116093651-native',
+      tsMs: baseTs + 1_801_000,
+      traceProfile: 'production',
+      dimension: 'lifecycle',
+      importance: 'key',
+      category: 'event',
+      domain: 'native-rtc',
+      event: 'sessionClosed',
+      sessionId,
+      payload: {
+        engine: 'native',
+        layer: 'lifecycle',
+        videoFramesForwarded: 108000,
+      },
+    })
+
+    let totalBytes = 0
+    for (const row of nativeRows) {
+      const bytes = encoder.encode(`${JSON.stringify(row)}
+`).length
+      expect(bytes, String(row.event)).toBeLessThanOrEqual(NATIVE_MAX_ROW_BYTES)
+      totalBytes += bytes
+    }
+    const staticRows = nativeRows.filter(row => (row.payload as Record<string, unknown>).layer === 'static')
+    const dynamicRows = nativeRows.filter(row => row.event === 'healthSnapshot')
+    expect(staticRows).toHaveLength(1)
+    expect(dynamicRows).toHaveLength(1800)
+    expect(dynamicRows.every(row => !Object.hasOwn(row.payload as Record<string, unknown>, 'decoderAckMode'))).toBe(true)
+    expect(totalBytes / 30).toBeLessThanOrEqual(327680)
+  })
 })

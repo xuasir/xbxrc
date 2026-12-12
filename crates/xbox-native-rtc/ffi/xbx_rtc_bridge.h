@@ -58,6 +58,7 @@ typedef struct XbxAudioGuardState {
   bool recording_active;
   bool playout_initialized;
   bool playout_active;
+  bool local_audio_track_bound;
   uint64_t blocked_recording_calls;
 } XbxAudioGuardState;
 
@@ -131,6 +132,7 @@ int32_t xbx_rtc_session_create_data_channel(XbxRtcSession* session,
                                             size_t err_cap);
 
 int32_t xbx_rtc_session_create_offer(XbxRtcSession* session,
+                                     bool ice_restart,
                                      char** out_sdp,
                                      char* err_buf,
                                      size_t err_cap);
@@ -180,6 +182,10 @@ int32_t xbx_rtc_session_request_keyframe(XbxRtcSession* session);
 
 int32_t xbx_rtc_session_set_microphone_enabled(XbxRtcSession* session,
                                                bool enabled);
+
+int32_t xbx_rtc_session_set_audio_output(XbxRtcSession* session,
+                                         bool muted,
+                                         double volume);
 
 int32_t xbx_rtc_session_get_audio_guard_state(XbxRtcSession* session,
                                               XbxAudioGuardState* out_state);

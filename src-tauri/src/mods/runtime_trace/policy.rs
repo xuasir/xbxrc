@@ -397,6 +397,16 @@ fn classify_dimension(domain: &str, event: &str) -> TraceDimension {
     if domain.contains("native_video") || domain == "native_video" {
         return TraceDimension::NativeVideo;
     }
+    if domain == "native-rtc" {
+        return match event {
+            "supervisionAction" | "keyframeRequested" | "videoDecodeErrorFeedback" => {
+                TraceDimension::Recovery
+            }
+            "healthSnapshot" => TraceDimension::MediaSupply,
+            "dataChannelStateChanged" | "channelProtocolSend" => TraceDimension::Network,
+            _ => TraceDimension::Lifecycle,
+        };
+    }
     if key.contains("gamepad") || key.contains("input") || key.contains("rumble") {
         return TraceDimension::Input;
     }

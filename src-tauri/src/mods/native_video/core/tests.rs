@@ -582,3 +582,108 @@ fn fg_governor_3s_downgrade_5s_upgrade_forced_degrade_and_receipt_separation() {
     assert_eq!(dirty.fg_degrade_level, 3);
     assert_eq!(dirty.fg_work_height, 0);
 }
+
+#[test]
+fn fg_source_only_reopens_after_cooldown_on_original_receipts() {
+    let mut sch = UnifiedPresentationScheduler::new(14);
+    let mut cfg = NativeVideoRenderConfig::default();
+    cfg.frame_generation_enabled = true;
+    cfg.frame_generation_resolution = Some("auto".to_owned());
+    sch.update_config(cfg);
+    assert!(!sch
+        .fg_governor
+        .observe(100.0, 6.0, 4.6, false, FrameGenerationResolution::Auto));
+    assert!(sch
+        .fg_governor
+        .observe(3_100.0, 6.0, 4.6, false, FrameGenerationResolution::Auto));
+    assert_eq!(sch.effective_shader_params().fg_work_height, 0);
+    seed_display_clock(&mut sch, 120, 8_100.0);
+    for i in 0..6 {
+        let now = 8_100.0 + f64::from(i) * (1000.0 / 60.0);
+        sch.display_clock.observe(now, now + (1000.0 / 120.0));
+        let mut original = PresentReceipt {
+            rtp: 1500 * (i + 1),
+            ssrc: 1,
+            width: 2560,
+            height: 1440,
+            submitted: now - 2.0,
+            gpu_completed: now - 1.0,
+            presented: now,
+            ..Default::default()
+        };
+        sch.observe_receipt(&mut original);
+    }
+    let params = sch
+        .take_dirty_shader_params()
+        .expect("probe must refresh platform params");
+    assert_eq!(params.fg_work_height, 540);
+    assert_eq!(params.fg_degrade_level, 2);
+    // 原帧只开启探测；两份真实合格生成回执才能恢复持续工作。
+    assert_eq!(sch.fg_governor.upgrade_count, 0);
+    let mut missing_cost = PresentReceipt {
+        rtp: 9000,
+        ssrc: 1,
+        width: 2560,
+        height: 1440,
+        frame_kind: 1,
+        submitted: 8_218.0,
+        gpu_completed: 8_219.0,
+        presented: 8_220.0,
+        target: 8_220.0,
+        fg_work_height: 540,
+        fg_gpu_ms: 0.0,
+        ..Default::default()
+    };
+    sch.observe_receipt(&mut missing_cost);
+    assert!(sch.fg_governor.is_source_only());
+    assert_eq!(sch.fg_governor.upgrade_count, 0);
+    assert!(sch
+        .fg_governor
+        .tick_recovery(13_220.0, true, FrameGenerationResolution::Auto));
+    for i in 0..2 {
+        let now = 13_240.0 + f64::from(i) * 16.7;
+        let mut generated = PresentReceipt {
+            rtp: 9000,
+            ssrc: 1,
+            width: 2560,
+            height: 1440,
+            frame_kind: 1,
+            submitted: now - 3.0,
+            gpu_completed: now - 1.0,
+            presented: now,
+            target: now,
+            fg_work_height: 540,
+            fg_gpu_ms: 2.0,
+            ..Default::default()
+        };
+        sch.observe_receipt(&mut generated);
+    }
+    assert_eq!(sch.fg_governor.upgrade_count, 1);
+    assert_eq!(sch.diagnostics(13_260.0).fg_generated_presented_count, 3);
+    assert_eq!(sch.diagnostics(13_260.0).fg_generated_failed_count, 0);
+    assert_eq!(sch.diagnostics(13_260.0).fg_last_gpu_ms, 2.0);
+}
+
+#[test]
+fn fg_source_only_probe_rejects_missing_cost_overrun_and_timeout() {
+    for (cost, missed) in [(0.0, false), (f64::NAN, false), (6.0, false), (2.0, true)] {
+        let mut gov = BudgetGovernor::default();
+        gov.reset_for_config(FrameGenerationResolution::Auto);
+        gov.observe(100.0, 6.0, 4.6, false, FrameGenerationResolution::Auto);
+        gov.observe(3_100.0, 6.0, 4.6, false, FrameGenerationResolution::Auto);
+        assert!(!gov.tick_recovery(8_099.0, true, FrameGenerationResolution::Auto));
+        assert!(gov.tick_recovery(8_100.0, true, FrameGenerationResolution::Auto));
+        assert!(gov.observe(8_120.0, cost, 4.6, missed, FrameGenerationResolution::Auto));
+        assert!(gov.is_source_only());
+        assert!(!gov.tick_recovery(13_119.0, true, FrameGenerationResolution::Auto));
+        assert!(gov.tick_recovery(13_120.0, true, FrameGenerationResolution::Auto));
+        assert!(gov.tick_recovery(13_370.0, true, FrameGenerationResolution::Auto));
+        assert!(gov.is_source_only());
+        gov.set_forced_degraded(true);
+        assert!(!gov.tick_recovery(20_000.0, true, FrameGenerationResolution::Auto));
+        assert_eq!(
+            gov.effective_work_height(FrameGenerationResolution::Auto, 1440),
+            0
+        );
+    }
+}

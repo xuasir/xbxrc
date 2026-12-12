@@ -1,0 +1,19 @@
+{
+  "seed": 20261212,
+  "scenes": [
+    "pan",
+    "fast_pan",
+    "occlusion_hud"
+  ],
+  "sizes": [
+    720,
+    1080,
+    1440
+  ],
+  "pairs_per_scene": 4,
+  "phase": 0.5,
+  "input": "30FPS H264 CRF22 veryfast BT709 limited NV12",
+  "truth": "analytical 60FPS odd frames, uncompressed BT709 limited NV12",
+  "scope": "synthetic texture/pan/occlusion/HUD; real game footage qualification separate",
+  "native_shader_sha256": "5d64786c4d5d80f65c92fbc92421e6e43d915b8bdb68c8e672fa7647527b122a"
+}

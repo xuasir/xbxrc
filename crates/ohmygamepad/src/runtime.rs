@@ -5,8 +5,8 @@ use crate::business::{
 };
 use crate::driver::{deduplicate_devices, InputDriver};
 use crate::types::{
-    GamepadPreferences, LogicalPadState, NativeInputSnapshot, RumbleEffect, RumbleResult,
-    RumbleSource, SamplingObservation, ShortcutTarget, StreamGamepadFrame,
+    GamepadPreferences, InputOwner, LogicalPadState, NativeInputSnapshot, RumbleEffect,
+    RumbleResult, RumbleSource, SamplingObservation, ShortcutTarget, StreamGamepadFrame,
 };
 use std::sync::{
     atomic::{AtomicBool, Ordering},
@@ -191,8 +191,12 @@ impl OhMyGamepadRuntime {
                         callbacks.on_observation(obs);
                     }
 
-                    // 6. 自适应休眠：有设备或定时器活跃时 250Hz，无设备空闲时 100ms
-                    let target_interval = if has_devices || controller.has_pending_timers() {
+                    // 串流归属维持 250Hz，键盘/虚拟输入同样持续交付；UI 无设备时空闲休眠。
+                    let target_interval = if has_devices
+                        || controller.owner() == InputOwner::Stream
+                        || controller.snapshot().game_state.buttons.home > 0.5
+                        || controller.has_pending_timers()
+                    {
                         ACTIVE_POLL_INTERVAL
                     } else {
                         IDLE_POLL_INTERVAL

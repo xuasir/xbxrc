@@ -640,4 +640,113 @@ describe('inputController', () => {
     late({ devices: [{ id: 'late', name: 'late', standard: true, rumble: false }], samples: [], sequence: 1, observedAt: 1, error: null })
     expect(c.getSnapshot().devices).toEqual([])
   })
+
+  it('skips frontend device mapping and gameControls double-mapping when backend is authoritative', async () => {
+    const c = new InputController()
+    let accept!: (snapshot: GamepadSnapshot) => void
+    const backend: GamepadBackend = {
+      kind: 'native',
+      authoritativeFromBackend: true,
+      start: vi.fn(async (listener) => { accept = listener }),
+      stop: vi.fn(async () => {}),
+      rumble: vi.fn(async () => 'applied' as const),
+      stopRumble: vi.fn(async () => {}),
+    }
+    await c.start(backend)
+    c.configure({
+      ...c.getSnapshot().preferences,
+      gameControls: {
+        ...c.getSnapshot().preferences.gameControls,
+        buttons: { ...c.getSnapshot().preferences.gameControls.buttons, south: 'east', east: 'south' },
+      },
+    })
+    c.setStreamReady(true)
+
+    const mappedByRust = pressed('east')
+    accept({
+      devices: [{ id: 'nonstd', name: 'NonStandard Pad', standard: false, rumble: false, layoutKey: 'raw-pad' }],
+      samples: [{
+        deviceId: 'nonstd',
+        state: pressed('south'),
+        raw: { buttons: [1, 0, 0, 0], axes: [0, 0, 0, 0] },
+      }],
+      authoritativeGameState: mappedByRust,
+      sequence: 1,
+      observedAt: 10,
+      error: null,
+    })
+
+    // 非标准手柄在 UI/物理态不做二次 applyDeviceMapping；游戏态直接信任后端权威输出，避免二次 south<->east 翻转抵消。
+    expect(c.getSnapshot().physicalState.buttons.south).toBe(1)
+    expect(c.getSnapshot().gameState.buttons.east).toBe(1)
+    expect(c.getSnapshot().gameState.buttons.south).toBe(0)
+  })
+})
+
+describe('native shortcut authority and cleanup', () => {
+  it('consumes native shortcut events once and ignores callbacks after stop', async () => {
+    const { controller, backend } = fixture()
+    let shortcut: ((target: 'menu' | 'diagnostics') => void) | undefined
+    Object.assign(backend, {
+      kind: 'native',
+      start: vi.fn(async (onSnapshot: (snapshot: GamepadSnapshot) => void, onShortcut?: (target: 'menu' | 'diagnostics') => void) => {
+        shortcut = onShortcut
+        onSnapshot({ devices: [], samples: [], sequence: 0, observedAt: 0, error: null })
+      }),
+      setStreamReady: vi.fn(async () => {}),
+      setUiCapture: vi.fn(async () => {}),
+    })
+    const requested = vi.fn()
+    controller.onMenuRequested(requested)
+    await controller.start(backend)
+    controller.configure(parseGamepadPreferences({ gamepad_control_source: 'keyboard' }))
+    controller.setStreamReady(true)
+    const combo = pressed('menu')
+    combo.buttons.view = 1
+    controller.setKeyboardState(combo)
+    expect(requested).not.toHaveBeenCalled()
+    shortcut?.('menu')
+    expect(requested).toHaveBeenCalledExactlyOnceWith('menu')
+    controller.setUiCapture('stream:menu', true)
+    await controller.stop()
+    expect(backend.setStreamReady).toHaveBeenLastCalledWith(false)
+    expect(backend.setUiCapture).toHaveBeenLastCalledWith('stream:menu', false)
+    shortcut?.('diagnostics')
+    expect(requested).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('native UI shortcut absorption', () => {
+  it('keeps Rust-consumed shortcut buttons out of UI navigation', async () => {
+    const c = new InputController()
+    let accept!: (snapshot: GamepadSnapshot) => void
+    const backend: GamepadBackend = {
+      kind: 'native',
+      start: vi.fn(async (listener) => { accept = listener }),
+      stop: vi.fn(async () => {}),
+      rumble: vi.fn(async () => 'applied' as const),
+      stopRumble: vi.fn(async () => {}),
+    }
+    await c.start(backend)
+    c.setStreamReady(true)
+    const sample = (state: LogicalPadStateDto, uiState: LogicalPadStateDto) => accept({
+      devices: [{ id: 'pad', name: 'Xbox', standard: true, rumble: false }],
+      samples: [{ deviceId: 'pad', state }],
+      authoritativeUiState: uiState,
+      sequence: 1,
+      observedAt: 1,
+      error: null,
+    })
+    sample(neutralState(), neutralState())
+    c.setUiCapture('stream:menu', true)
+    const combo = pressed('menu')
+    combo.buttons.view = 1
+    sample(combo, neutralState())
+    expect(c.getSnapshot().physicalState.buttons.menu).toBe(1)
+    expect(c.getSnapshot().uiState).toEqual(neutralState())
+    const action = pressed('south')
+    sample(action, action)
+    expect(c.getSnapshot().uiState.buttons.south).toBe(1)
+    await c.stop()
+  })
 })

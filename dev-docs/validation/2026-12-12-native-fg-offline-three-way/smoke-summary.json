@@ -1,0 +1,17 @@
+{
+  "date": "2026-12-12",
+  "status": "passed",
+  "configurations": 9,
+  "generated_quality_pairs": 108,
+  "samples_per_configuration": 12,
+  "artifact_byte_shapes": "passed",
+  "finite_ready_and_gpu_clocks": "passed",
+  "rife_cross_cb_spans": "passed",
+  "native_shader_fingerprint": "unchanged",
+  "prototype_source_fingerprints": "passed",
+  "local_links_checked": 20,
+  "git_diff_whitespace": "passed",
+  "main_tracked_changes": 0,
+  "gpu_processes_running": 0,
+  "validation_scope": "单次最终静态/结果冒烟；实流、持续热功耗及物理A-V另验"
+}

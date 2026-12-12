@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <atomic>
 #include <chrono>
+#include <cmath>
 #include <cstring>
 #include <deque>
 #include <future>
@@ -1001,20 +1002,44 @@ struct XbxRtcSession final : public PeerConnectionObserver {
   std::optional<double> video_jitter_min_delay_sec;
   std::optional<double> audio_jitter_min_delay_sec;
 
-  void RegisterChannelLocked(scoped_refptr<DataChannelInterface> dc) {
+  std::mutex audio_output_mu;
+  bool audio_muted = false;
+  double audio_volume = 1.0;
+
+  std::mutex stats_mu;
+  uint64_t prev_video_jb_emitted = 0;
+  double prev_video_jb_delay_sec = 0.0;
+  double prev_video_jb_target_sec = 0.0;
+  double prev_video_jb_min_sec = 0.0;
+  uint64_t prev_audio_jb_emitted = 0;
+  double prev_audio_jb_delay_sec = 0.0;
+
+  // 切入点 #5（G7）：懒加载本地麦克风上行音轨，默认未创建以防止蓝牙 HFP 降质。
+  std::mutex mic_mu;
+  scoped_refptr<webrtc::AudioSourceInterface> local_audio_source;
+  scoped_refptr<webrtc::AudioTrackInterface> local_audio_track;
+  scoped_refptr<webrtc::RtpSenderInterface> local_audio_sender;
+  std::atomic<bool> local_audio_track_bound{false};
+
+  void RegisterChannel(scoped_refptr<DataChannelInterface> dc) {
     const std::string label = dc->label();
-    auto it = channels.find(label);
-    if (it != channels.end() && it->second.dc) {
-      it->second.dc->UnregisterObserver();
+    int32_t state_code = 0;
+    {
+      std::lock_guard<std::mutex> lock(dc_mu);
+      auto it = channels.find(label);
+      if (it != channels.end() && it->second.dc) {
+        it->second.dc->UnregisterObserver();
+      }
+      auto obs = std::make_unique<ChannelObserverAdapter>(shared, dc);
+      dc->RegisterObserver(obs.get());
+      state_code = MapDataChannelState(dc->state());
+      channels[label] = ChannelEntry{dc, std::move(obs)};
     }
-    auto obs = std::make_unique<ChannelObserverAdapter>(shared, dc);
-    dc->RegisterObserver(obs.get());
-    channels[label] = ChannelEntry{dc, std::move(obs)};
+    // 释放 dc_mu 后再触发 Rust 回调，防止回调同步发包重入 dc_mu 造成死锁。
     if (shared->alive.load(std::memory_order_acquire) &&
         shared->callbacks.on_data_channel_state) {
       shared->callbacks.on_data_channel_state(
-          shared->callbacks.user_data, label.c_str(),
-          MapDataChannelState(dc->state()));
+          shared->callbacks.user_data, label.c_str(), state_code);
     }
   }
 
@@ -1039,6 +1064,36 @@ struct XbxRtcSession final : public PeerConnectionObserver {
     }
   }
 
+  static void ApplyAudioOutputToTrack(
+      const scoped_refptr<webrtc::MediaStreamTrackInterface>& track,
+      bool muted,
+      double volume) {
+    if (!track || track->kind() != webrtc::MediaStreamTrackInterface::kAudioKind) {
+      return;
+    }
+    auto* audio_track = static_cast<webrtc::AudioTrackInterface*>(track.get());
+    const double clamped = std::clamp(volume, 0.0, 1.0);
+    audio_track->set_enabled(!muted);
+    audio_track->SetVolume(muted ? 0.0 : clamped);
+  }
+
+  void ApplyAudioOutputToReceivers() {
+    if (!pc) {
+      return;
+    }
+    bool muted = false;
+    double volume = 1.0;
+    {
+      std::lock_guard<std::mutex> lock(audio_output_mu);
+      muted = audio_muted;
+      volume = audio_volume;
+    }
+    for (const auto& receiver : pc->GetReceivers()) {
+      if (!receiver || receiver->media_type() != MediaType::AUDIO) continue;
+      ApplyAudioOutputToTrack(receiver->track(), muted, volume);
+    }
+  }
+
   // PeerConnectionObserver 实现
   void OnSignalingChange(
       PeerConnectionInterface::SignalingState /*new_state*/) override {}
@@ -1047,8 +1102,7 @@ struct XbxRtcSession final : public PeerConnectionObserver {
     if (!shared->alive.load(std::memory_order_acquire) || !data_channel) {
       return;
     }
-    std::lock_guard<std::mutex> lock(dc_mu);
-    RegisterChannelLocked(std::move(data_channel));
+    RegisterChannel(std::move(data_channel));
   }
 
   void OnIceGatheringChange(
@@ -1093,11 +1147,27 @@ struct XbxRtcSession final : public PeerConnectionObserver {
     if (!shared->alive.load(std::memory_order_acquire) || !transceiver) return;
     auto receiver = transceiver->receiver();
     if (!receiver) return;
-    std::lock_guard<std::mutex> lock(jitter_mu);
+    std::optional<double> v_delay;
+    std::optional<double> a_delay;
+    {
+      std::lock_guard<std::mutex> lock(jitter_mu);
+      v_delay = video_jitter_min_delay_sec;
+      a_delay = audio_jitter_min_delay_sec;
+    }
     if (receiver->media_type() == MediaType::VIDEO) {
-      receiver->SetJitterBufferMinimumDelay(video_jitter_min_delay_sec);
+      receiver->SetJitterBufferMinimumDelay(v_delay);
     } else if (receiver->media_type() == MediaType::AUDIO) {
-      receiver->SetJitterBufferMinimumDelay(audio_jitter_min_delay_sec);
+      receiver->SetJitterBufferMinimumDelay(a_delay);
+    }
+    if (receiver->media_type() == MediaType::AUDIO) {
+      bool muted = false;
+      double volume = 1.0;
+      {
+        std::lock_guard<std::mutex> lock(audio_output_mu);
+        muted = audio_muted;
+        volume = audio_volume;
+      }
+      ApplyAudioOutputToTrack(receiver->track(), muted, volume);
     }
   }
 };
@@ -1294,6 +1364,19 @@ void xbx_rtc_session_destroy(XbxRtcSession* session) {
     session->channels.clear();
   }
 
+  {
+    std::lock_guard<std::mutex> lock(session->mic_mu);
+    if (session->local_audio_sender) {
+      session->local_audio_sender->SetTrack(nullptr);
+      session->local_audio_sender = nullptr;
+    }
+    if (session->local_audio_track) {
+      session->local_audio_track->set_enabled(false);
+      session->local_audio_track = nullptr;
+    }
+    session->local_audio_source = nullptr;
+    session->local_audio_track_bound.store(false, std::memory_order_release);
+  }
   if (session->pc) {
     session->pc->Close();
     session->pc = nullptr;
@@ -1386,12 +1469,12 @@ int32_t xbx_rtc_session_create_data_channel(XbxRtcSession* session,
                    dc_or_err.error().message());
     return -1;
   }
-  std::lock_guard<std::mutex> lock(session->dc_mu);
-  session->RegisterChannelLocked(dc_or_err.MoveValue());
+  session->RegisterChannel(dc_or_err.MoveValue());
   return 0;
 }
 
 int32_t xbx_rtc_session_create_offer(XbxRtcSession* session,
+                                     bool ice_restart,
                                      char** out_sdp,
                                      char* err_buf,
                                      size_t err_cap) {
@@ -1402,6 +1485,7 @@ int32_t xbx_rtc_session_create_offer(XbxRtcSession* session,
   auto obs = webrtc::make_ref_counted<SyncCreateSdpObserver>();
   auto fut = obs->Future();
   PeerConnectionInterface::RTCOfferAnswerOptions opts;
+  opts.ice_restart = ice_restart;
   session->pc->CreateOffer(obs.get(), opts);
 
   if (fut.wait_for(kAsyncOpTimeout) != std::future_status::ready) {
@@ -1524,6 +1608,7 @@ int32_t xbx_rtc_session_set_remote_description(XbxRtcSession* session,
     }
   }
   session->ApplyJitterDelaysToReceivers();
+  session->ApplyAudioOutputToReceivers();
   return 0;
 }
 
@@ -1640,14 +1725,123 @@ int32_t xbx_rtc_session_request_keyframe(XbxRtcSession* session) {
 int32_t xbx_rtc_session_set_microphone_enabled(XbxRtcSession* session,
                                                bool enabled) {
   if (!session || !session->guarded_adm) return -1;
-  session->guarded_adm->SetMicrophoneEnabled(enabled);
+  std::lock_guard<std::mutex> lock(session->mic_mu);
+
+  if (enabled) {
+    // 1. 先开启 Guarded ADM 门禁，仅在用户主动开麦时允许延迟初始化录音设备。
+    if (session->worker_thread) {
+      session->worker_thread->BlockingCall(
+          [&]() { session->guarded_adm->SetMicrophoneEnabled(true); });
+    } else {
+      session->guarded_adm->SetMicrophoneEnabled(true);
+    }
+
+    // 2. 懒加载创建本地语音源与音轨，并通过现有 AUDIO Transceiver Sender 替换/绑定发送。
+    if (!session->local_audio_track && session->factory) {
+      webrtc::AudioOptions opts;
+      opts.echo_cancellation = true;
+      opts.auto_gain_control = true;
+      opts.noise_suppression = true;
+      session->local_audio_source = session->factory->CreateAudioSource(opts);
+      if (session->local_audio_source) {
+        session->local_audio_track = session->factory->CreateAudioTrack(
+            "xbx_local_mic", session->local_audio_source.get());
+      }
+    }
+
+    bool bound = false;
+    if (session->local_audio_track) {
+      session->local_audio_track->set_enabled(true);
+      if (session->pc) {
+        for (const auto& transceiver : session->pc->GetTransceivers()) {
+          if (!transceiver || transceiver->media_type() != MediaType::AUDIO) {
+            continue;
+          }
+          auto sender = transceiver->sender();
+          if (!sender) continue;
+          if (transceiver->direction() == RtpTransceiverDirection::kRecvOnly) {
+            (void)transceiver->SetDirectionWithError(
+                RtpTransceiverDirection::kSendRecv);
+          }
+          if (sender->SetTrack(session->local_audio_track.get())) {
+            session->local_audio_sender = sender;
+            bound = true;
+            break;
+          }
+        }
+        if (!bound) {
+          auto added = session->pc->AddTrack(session->local_audio_track,
+                                             {"xbx_local_mic_stream"});
+          if (added.ok()) {
+            session->local_audio_sender = added.MoveValue();
+            bound = true;
+          }
+        }
+      }
+    }
+    session->local_audio_track_bound.store(bound, std::memory_order_release);
+    return 0;
+  }
+
+  // 闭麦：立即解绑上行发送轨、销毁本地采集源并在 worker 线程停止 ADM 录音会话（恢复蓝牙 A2DP）。
+  if (session->local_audio_sender) {
+    session->local_audio_sender->SetTrack(nullptr);
+    session->local_audio_sender = nullptr;
+  }
+  if (session->pc) {
+    for (const auto& transceiver : session->pc->GetTransceivers()) {
+      if (!transceiver || transceiver->media_type() != MediaType::AUDIO) {
+        continue;
+      }
+      if (auto sender = transceiver->sender()) {
+        if (sender->track() != nullptr) {
+          sender->SetTrack(nullptr);
+        }
+      }
+    }
+  }
+  if (session->local_audio_track) {
+    session->local_audio_track->set_enabled(false);
+    session->local_audio_track = nullptr;
+  }
+  session->local_audio_source = nullptr;
+  session->local_audio_track_bound.store(false, std::memory_order_release);
+
+  if (session->worker_thread) {
+    session->worker_thread->BlockingCall(
+        [&]() { session->guarded_adm->SetMicrophoneEnabled(false); });
+  } else {
+    session->guarded_adm->SetMicrophoneEnabled(false);
+  }
+  return 0;
+}
+
+int32_t xbx_rtc_session_set_audio_output(XbxRtcSession* session,
+                                         bool muted,
+                                         double volume) {
+  if (!session) return -1;
+  const double normalized =
+      std::isfinite(volume) ? std::clamp(volume, 0.0, 1.0) : 1.0;
+  {
+    std::lock_guard<std::mutex> lock(session->audio_output_mu);
+    session->audio_muted = muted;
+    session->audio_volume = normalized;
+  }
+  session->ApplyAudioOutputToReceivers();
   return 0;
 }
 
 int32_t xbx_rtc_session_get_audio_guard_state(XbxRtcSession* session,
                                               XbxAudioGuardState* out_state) {
   if (!session || !session->guarded_adm || !out_state) return -1;
-  *out_state = session->guarded_adm->SnapshotState();
+  if (session->worker_thread && !session->worker_thread->IsCurrent()) {
+    *out_state = session->worker_thread->BlockingCall(
+        [&]() { return session->guarded_adm->SnapshotState(); });
+  } else {
+    *out_state = session->guarded_adm->SnapshotState();
+  }
+  out_state->local_audio_track_bound =
+      session->local_audio_track_bound.load(std::memory_order_acquire);
   return 0;
 }
 
@@ -1673,6 +1867,13 @@ int32_t xbx_rtc_session_get_stats(XbxRtcSession* session,
     return 0;
   }
 
+  uint64_t total_video_jb_emitted = 0;
+  double total_video_jb_delay = 0.0;
+  double total_video_jb_target = 0.0;
+  double total_video_jb_min = 0.0;
+  uint64_t total_audio_jb_emitted = 0;
+  double total_audio_jb_delay = 0.0;
+
   for (const auto* inbound : report->GetStatsOfType<RTCInboundRtpStreamStats>()) {
     if (!inbound || !inbound->kind.has_value()) continue;
     const uint64_t emitted =
@@ -1692,20 +1893,10 @@ int32_t xbx_rtc_session_get_stats(XbxRtcSession* session,
       out_stats->video_bytes_received += inbound->bytes_received.value_or(0);
       out_stats->video_fps = inbound->frames_per_second.value_or(0.0);
       out_stats->video_jitter_ms = inbound->jitter.value_or(0.0) * 1000.0;
-      if (emitted > 0) {
-        out_stats->video_jitter_buffer_delay_ms =
-            (inbound->jitter_buffer_delay.value_or(0.0) /
-             static_cast<double>(emitted)) *
-            1000.0;
-        out_stats->video_jitter_buffer_target_delay_ms =
-            (inbound->jitter_buffer_target_delay.value_or(0.0) /
-             static_cast<double>(emitted)) *
-            1000.0;
-        out_stats->video_jitter_buffer_min_delay_ms =
-            (inbound->jitter_buffer_minimum_delay.value_or(0.0) /
-             static_cast<double>(emitted)) *
-            1000.0;
-      }
+      total_video_jb_emitted += emitted;
+      total_video_jb_delay += inbound->jitter_buffer_delay.value_or(0.0);
+      total_video_jb_target += inbound->jitter_buffer_target_delay.value_or(0.0);
+      total_video_jb_min += inbound->jitter_buffer_minimum_delay.value_or(0.0);
       out_stats->video_freeze_count += inbound->freeze_count.value_or(0);
       out_stats->video_total_freezes_duration_ms +=
           inbound->total_freezes_duration.value_or(0.0) * 1000.0;
@@ -1714,12 +1905,48 @@ int32_t xbx_rtc_session_get_stats(XbxRtcSession* session,
           inbound->packets_received.value_or(0);
       out_stats->audio_packets_lost += inbound->packets_lost.value_or(0);
       out_stats->audio_jitter_ms = inbound->jitter.value_or(0.0) * 1000.0;
-      if (emitted > 0) {
-        out_stats->audio_jitter_buffer_delay_ms =
-            (inbound->jitter_buffer_delay.value_or(0.0) /
-             static_cast<double>(emitted)) *
-            1000.0;
+      total_audio_jb_emitted += emitted;
+      total_audio_jb_delay += inbound->jitter_buffer_delay.value_or(0.0);
+    }
+  }
+
+  {
+    std::lock_guard<std::mutex> lock(session->stats_mu);
+    if (total_video_jb_emitted > 0) {
+      if (total_video_jb_emitted > session->prev_video_jb_emitted &&
+          total_video_jb_delay >= session->prev_video_jb_delay_sec) {
+        const double d_emitted =
+            static_cast<double>(total_video_jb_emitted - session->prev_video_jb_emitted);
+        out_stats->video_jitter_buffer_delay_ms =
+            ((total_video_jb_delay - session->prev_video_jb_delay_sec) / d_emitted) * 1000.0;
+        out_stats->video_jitter_buffer_target_delay_ms =
+            ((total_video_jb_target - session->prev_video_jb_target_sec) / d_emitted) * 1000.0;
+        out_stats->video_jitter_buffer_min_delay_ms =
+            ((total_video_jb_min - session->prev_video_jb_min_sec) / d_emitted) * 1000.0;
+      } else {
+        const double denom = static_cast<double>(total_video_jb_emitted);
+        out_stats->video_jitter_buffer_delay_ms = (total_video_jb_delay / denom) * 1000.0;
+        out_stats->video_jitter_buffer_target_delay_ms = (total_video_jb_target / denom) * 1000.0;
+        out_stats->video_jitter_buffer_min_delay_ms = (total_video_jb_min / denom) * 1000.0;
       }
+      session->prev_video_jb_emitted = total_video_jb_emitted;
+      session->prev_video_jb_delay_sec = total_video_jb_delay;
+      session->prev_video_jb_target_sec = total_video_jb_target;
+      session->prev_video_jb_min_sec = total_video_jb_min;
+    }
+    if (total_audio_jb_emitted > 0) {
+      if (total_audio_jb_emitted > session->prev_audio_jb_emitted &&
+          total_audio_jb_delay >= session->prev_audio_jb_delay_sec) {
+        const double d_emitted =
+            static_cast<double>(total_audio_jb_emitted - session->prev_audio_jb_emitted);
+        out_stats->audio_jitter_buffer_delay_ms =
+            ((total_audio_jb_delay - session->prev_audio_jb_delay_sec) / d_emitted) * 1000.0;
+      } else {
+        out_stats->audio_jitter_buffer_delay_ms =
+            (total_audio_jb_delay / static_cast<double>(total_audio_jb_emitted)) * 1000.0;
+      }
+      session->prev_audio_jb_emitted = total_audio_jb_emitted;
+      session->prev_audio_jb_delay_sec = total_audio_jb_delay;
     }
   }
 

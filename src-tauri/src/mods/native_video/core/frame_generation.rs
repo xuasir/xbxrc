@@ -285,6 +285,13 @@ pub struct PreparePairJob {
     pub submit_deadline_ms: f64,
 }
 
+#[derive(Clone, Debug)]
+struct RecoveryProbe {
+    started_ms: f64,
+    ladder_index: usize,
+    healthy_samples: u8,
+}
+
 /// 帧生成工作分辨率阶梯与 3s 降档 / 5s 升档预算治理器。
 #[derive(Clone, Debug)]
 pub struct BudgetGovernor {
@@ -292,6 +299,8 @@ pub struct BudgetGovernor {
     ladder_index: usize,
     over_budget_since_ms: Option<f64>,
     healthy_since_ms: Option<f64>,
+    source_only_since_ms: Option<f64>,
+    recovery_probe: Option<RecoveryProbe>,
     pub forced_degraded: bool,
     pub downgrade_count: u64,
     pub upgrade_count: u64,
@@ -300,6 +309,7 @@ pub struct BudgetGovernor {
 const AUTO_LADDER_HEIGHTS: [u32; 4] = [1080, 720, 540, 0];
 pub const GOVERNOR_DOWNGRADE_WINDOW_MS: f64 = 3_000.0;
 pub const GOVERNOR_UPGRADE_WINDOW_MS: f64 = 5_000.0;
+const RECOVERY_PROBE_WINDOW_MS: f64 = 250.0;
 
 impl Default for BudgetGovernor {
     fn default() -> Self {
@@ -308,6 +318,8 @@ impl Default for BudgetGovernor {
             ladder_index: 1,
             over_budget_since_ms: None,
             healthy_since_ms: None,
+            source_only_since_ms: None,
+            recovery_probe: None,
             forced_degraded: false,
             downgrade_count: 0,
             upgrade_count: 0,
@@ -326,10 +338,13 @@ impl BudgetGovernor {
         };
         self.over_budget_since_ms = None;
         self.healthy_since_ms = None;
+        self.source_only_since_ms = None;
+        self.recovery_probe = None;
     }
 
     pub fn set_forced_degraded(&mut self, degraded: bool) {
         self.forced_degraded = degraded;
+        self.recovery_probe = None;
         if degraded {
             self.over_budget_since_ms = None;
             self.healthy_since_ms = None;
@@ -340,11 +355,17 @@ impl BudgetGovernor {
         if self.forced_degraded {
             return 3;
         }
-        self.ladder_index as u8
+        self.effective_ladder_index() as u8
+    }
+
+    fn effective_ladder_index(&self) -> usize {
+        self.recovery_probe
+            .as_ref()
+            .map_or(self.ladder_index, |probe| probe.ladder_index)
     }
 
     pub fn is_source_only(&self) -> bool {
-        self.forced_degraded || self.ladder_index >= AUTO_LADDER_HEIGHTS.len() - 1
+        self.forced_degraded || self.effective_ladder_index() >= AUTO_LADDER_HEIGHTS.len() - 1
     }
 
     /// 结合用户分辨率偏好、当前治理档位与源图像高度，返回最终工作高度（0 表示仅直通原帧）。
@@ -357,13 +378,57 @@ impl BudgetGovernor {
             return 0;
         }
         let requested = match pref {
-            FrameGenerationResolution::Auto => AUTO_LADDER_HEIGHTS[self.ladder_index],
+            FrameGenerationResolution::Auto => AUTO_LADDER_HEIGHTS[self.effective_ladder_index()],
             manual => manual.work_height_hint(),
         };
         if requested == 0 {
             return 0;
         }
         requested.min(source_height) & !1
+    }
+
+    /// 原帧推进冷却时钟；SourceOnly 每 5s 给真实生成工作一次有界采样机会。
+    /// 两份合格生成回执决定恢复，原帧成本只提供时钟推进。
+    pub fn tick_recovery(
+        &mut self,
+        now_ms: f64,
+        can_probe: bool,
+        pref: FrameGenerationResolution,
+    ) -> bool {
+        if !now_ms.is_finite() || self.forced_degraded {
+            return false;
+        }
+        if self.recovery_probe.as_ref().is_some_and(|probe| {
+            !can_probe || now_ms - probe.started_ms >= RECOVERY_PROBE_WINDOW_MS
+        }) {
+            return self.finish_failed_probe(now_ms);
+        }
+        if can_probe
+            && self.ladder_index == 3
+            && self.recovery_probe.is_none()
+            && self
+                .source_only_since_ms
+                .is_some_and(|since| now_ms - since >= GOVERNOR_UPGRADE_WINDOW_MS)
+        {
+            let ladder_index = match pref {
+                FrameGenerationResolution::Auto | FrameGenerationResolution::P540 => 2,
+                FrameGenerationResolution::P720 => 1,
+                FrameGenerationResolution::P1080 => 0,
+            };
+            self.recovery_probe = Some(RecoveryProbe {
+                started_ms: now_ms,
+                ladder_index,
+                healthy_samples: 0,
+            });
+            return true;
+        }
+        false
+    }
+
+    fn finish_failed_probe(&mut self, now_ms: f64) -> bool {
+        self.recovery_probe = None;
+        self.source_only_since_ms = Some(now_ms);
+        true
     }
 
     /// 观测单次生成帧成本与期限达成情况，按 3s 降档 / 5s 升档窗口平滑演进。
@@ -377,6 +442,31 @@ impl BudgetGovernor {
         pref: FrameGenerationResolution,
     ) -> bool {
         if !now_ms.is_finite() || self.forced_degraded {
+            return false;
+        }
+        let healthy = gpu_ms.is_finite()
+            && gpu_ms > 0.0
+            && budget_ms.is_finite()
+            && budget_ms > 0.0
+            && gpu_ms <= budget_ms * 0.78
+            && !deadline_missed;
+        if self.ladder_index == 3 {
+            let Some(probe) = self.recovery_probe.as_mut() else {
+                return false;
+            };
+            if !healthy || now_ms - probe.started_ms >= RECOVERY_PROBE_WINDOW_MS {
+                return self.finish_failed_probe(now_ms);
+            }
+            probe.healthy_samples += 1;
+            if probe.healthy_samples >= 2 {
+                self.ladder_index = probe.ladder_index;
+                self.recovery_probe = None;
+                self.source_only_since_ms = None;
+                self.healthy_since_ms = Some(now_ms);
+                self.over_budget_since_ms = None;
+                self.upgrade_count += 1;
+                return true;
+            }
             return false;
         }
         let over = deadline_missed || (gpu_ms.is_finite() && gpu_ms > budget_ms);
@@ -394,6 +484,9 @@ impl BudgetGovernor {
                         max_idx
                     };
                     self.downgrade_count += 1;
+                    if self.ladder_index == max_idx {
+                        self.source_only_since_ms = Some(now_ms);
+                    }
                     return true;
                 }
             }
@@ -401,7 +494,6 @@ impl BudgetGovernor {
         }
 
         // 健康样本：GPU 耗时低于预算 78% 且无超期。
-        let healthy = !gpu_ms.is_finite() || gpu_ms <= budget_ms * 0.78;
         if healthy {
             self.over_budget_since_ms = None;
             let since = *self.healthy_since_ms.get_or_insert(now_ms);
@@ -422,6 +514,8 @@ impl BudgetGovernor {
                     return true;
                 }
             }
+        } else {
+            self.healthy_since_ms = None;
         }
         false
     }

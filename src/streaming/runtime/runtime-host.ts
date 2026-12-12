@@ -70,6 +70,9 @@ export function useStreamRuntimeHost(options: UseStreamRuntimeHostOptions) {
   const renderState = shallowRef<StreamRenderState>({ engine: null, superResolution: false, pending: false })
   const renderProjection = shallowRef<StreamRenderProjection | null>(null)
   const lastFrameAt = ref<number | null>(null)
+  const activeEngineRef = ref<StreamingEngineMode | null>(null)
+  const currentTitleId = ref<string | null>(null)
+  const pendingSystemUiTransaction = ref<{ id: string, target: string, content: string } | null>(null)
   let runtimeCleanup: (() => void) | null = null
   let runtimeToken = 0
   let launchGeneration = 0
@@ -229,6 +232,20 @@ export function useStreamRuntimeHost(options: UseStreamRuntimeHostOptions) {
 
       if (event.type === 'renderStateChanged') {
         renderState.value = event.state
+        return
+      }
+
+      if (event.type === 'titleInfoChanged') {
+        currentTitleId.value = event.titleIdHex || null
+        return
+      }
+
+      if (event.type === 'systemUiTransaction') {
+        pendingSystemUiTransaction.value = {
+          id: event.id,
+          target: event.target,
+          content: event.content,
+        }
         return
       }
 
@@ -399,6 +416,9 @@ export function useStreamRuntimeHost(options: UseStreamRuntimeHostOptions) {
     runtime.value = createRuntimePort(mode, engine)
     activeMode = mode
     activeEngine = engine
+    activeEngineRef.value = engine
+    currentTitleId.value = null
+    pendingSystemUiTransaction.value = null
     return runtime.value
   }
 
@@ -421,6 +441,9 @@ export function useStreamRuntimeHost(options: UseStreamRuntimeHostOptions) {
       activeSessionId = null
       activeMode = null
       activeEngine = null
+      activeEngineRef.value = null
+      currentTitleId.value = null
+      pendingSystemUiTransaction.value = null
       activeLaunchSpec = null
       activeConnected = false
       fallbackRetryConsumed = false
@@ -640,6 +663,9 @@ export function useStreamRuntimeHost(options: UseStreamRuntimeHostOptions) {
     microphoneState,
     performanceSnapshot,
     retryRendering: () => runtime.value?.retryRendering?.(),
+    activeEngine: activeEngineRef,
+    currentTitleId,
+    pendingSystemUiTransaction,
     renderState,
     lastFrameAt,
     closeRuntime,
@@ -692,6 +718,37 @@ export function useStreamRuntimeHost(options: UseStreamRuntimeHostOptions) {
         return Promise.resolve(null)
       }
       return current.captureRenderedFrame()
+    },
+    async saveRenderedScreenshot(input: { titleName: string, xboxTitleId?: string }): Promise<boolean> {
+      const current = runtime.value
+      if (current === null || typeof current.saveRenderedScreenshot !== 'function') {
+        return false
+      }
+      return await current.saveRenderedScreenshot({
+        titleName: input.titleName,
+        xboxTitleId: input.xboxTitleId ?? currentTitleId.value ?? undefined,
+      })
+    },
+    async sendText(text: string): Promise<boolean> {
+      const current = runtime.value
+      if (current === null || typeof current.sendText !== 'function') {
+        return false
+      }
+      const pending = pendingSystemUiTransaction.value
+      const sent = await current.sendText(text, pending?.id)
+      if (sent && pending) {
+        pendingSystemUiTransaction.value = null
+      }
+      return sent
+    },
+    async cancelSystemUiTransaction(): Promise<boolean> {
+      const current = runtime.value
+      const pending = pendingSystemUiTransaction.value
+      pendingSystemUiTransaction.value = null
+      if (!pending || current === null || typeof current.sendTransaction !== 'function') {
+        return false
+      }
+      return await current.sendTransaction(pending.id, {})
     },
   }
 

@@ -1,0 +1,55 @@
+{
+  "date": "2026-12-12",
+  "source_workspace": "/Users/guo.xu/Documents/code/games/xbxrc",
+  "target_workspace": "/Users/guo.xu/.codex/worktrees/macos-hybrid-present/xbxrc",
+  "target_branch": "codex/macos-hybrid-present",
+  "artifacts_transferred": 7,
+  "original_task_rows_transferred": 2,
+  "artifacts": [
+    {
+      "path": "docs/reports/2026-12-12-native-video-effects-vertical-review.md",
+      "sha256": "c27c8c81576da80af458bae9c1d2d2beabdbc85415852691e9973d54e4472746",
+      "archive_text_adjusted": true
+    },
+    {
+      "path": "docs/isu/2026-12-12-desktop-gpu-frame-generation-quality.md",
+      "sha256": "3b6bf05a7f078ea168014f2a204c2682464c2362b641cd1fc90cd0f94bf2c573",
+      "archive_text_adjusted": false
+    },
+    {
+      "path": "dev-docs/validation/2026-12-12-native-video-effects-vertical-review/README.md",
+      "sha256": "a20a3ec87ab87ba6a0dc2a7608b18ea1f953b5b604fe12e39a06d8785cea3404",
+      "archive_text_adjusted": true
+    },
+    {
+      "path": "dev-docs/validation/2026-12-12-native-video-effects-vertical-review/existing-solutions-smoke.json",
+      "sha256": "a30934ccb0cb8c7907ac171dd0574399b0c8a7e4bc973459e65658b2303b996c",
+      "archive_text_adjusted": false
+    },
+    {
+      "path": "dev-docs/validation/2026-12-12-native-video-effects-vertical-review/quality-direction-smoke.json",
+      "sha256": "a3e722ccc84f103ca7e1ca6f5a380095daf9b13ced5936eef4b1cf73b40252f1",
+      "archive_text_adjusted": false
+    },
+    {
+      "path": "dev-docs/validation/2026-12-12-native-video-effects-vertical-review/smoke-summary.json",
+      "sha256": "1bb5256acf9799afa691206934cc721ac41a8f19db42284cffeaf13736a02673",
+      "archive_text_adjusted": false
+    },
+    {
+      "path": "dev-docs/validation/2026-12-12-native-video-effects-vertical-review/source-manifest.json",
+      "sha256": "3dceb2fbe0ad0a921076fe8b554b6aa90b5857fd814d18eaa444ebc2e45e9f06",
+      "archive_text_adjusted": false
+    }
+  ],
+  "validation": {
+    "artifact_hashes": "passed",
+    "local_links_checked": 19,
+    "native_existing_ledger_preserved": "passed",
+    "main_ledger_matches_HEAD": "passed",
+    "main_artifacts_removed": "passed",
+    "both_diff_whitespace": "passed"
+  },
+  "temporary_artifacts": 0,
+  "preserved": "native已有任务记录与其他开发改动；main已有.pi目录"
+}

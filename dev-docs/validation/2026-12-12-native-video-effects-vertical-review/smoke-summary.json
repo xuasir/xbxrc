@@ -1,0 +1,100 @@
+{
+  "date": "2026-12-12 Asia/Shanghai",
+  "nativeWorktree": "/Users/guo.xu/.codex/worktrees/macos-hybrid-present/xbxrc",
+  "head": "bd09e4dcba8a7e7211b8b5e921d38f8f8b5c138d",
+  "nativeWorktreeDirty": true,
+  "evidenceType": "static_source_and_existing_reports",
+  "businessCodeChangedByThisReview": false,
+  "checkedSourceFiles": 26,
+  "checks": [
+    {
+      "id": "V01",
+      "check": "统一票据实际调用",
+      "productionCallCount": 0,
+      "calls": []
+    },
+    {
+      "id": "V02",
+      "check": "Windows 目标与呈现证据",
+      "immediatePresentCalls": 2,
+      "gpuUsesCurrentClock": true,
+      "presentUsesClockFallback": true
+    },
+    {
+      "id": "V03",
+      "check": "零预算与复用",
+      "macZeroUsesDefault": 2,
+      "windowsZeroBypassesCheck": true,
+      "srZeroBypassesCheck": true,
+      "windowsCacheReturnsBeforeBudgetCheck": true
+    },
+    {
+      "id": "V04",
+      "check": "生成 SR 成本回调",
+      "generatedSrGpuObserverCount": 0
+    },
+    {
+      "id": "V05",
+      "check": "源拷贝与金字塔重复入口",
+      "windowsNv12ViewCallSites": 3,
+      "macPreviousLumaEveryPair": true
+    },
+    {
+      "id": "V06",
+      "check": "源尺寸生成输出",
+      "macFullSourceAllocation": true,
+      "macFullSourceDispatch": true,
+      "windowsFullSourceDispatch": true
+    },
+    {
+      "id": "V07",
+      "check": "逻辑采样计量",
+      "usmRgbPoints": 9,
+      "casRgbPoints": 5,
+      "usmNv12LogicalSamples": 18,
+      "casNv12LogicalSamples": 10,
+      "scope": "源码逻辑点数；缓存/驱动实测待验"
+    },
+    {
+      "id": "V08",
+      "check": "候选成本身份",
+      "macUsesLastGpu": true,
+      "windowsUsesLastGpu": true
+    }
+  ],
+  "outputSizeArithmetic": [
+    {
+      "width": 2560,
+      "height": 1440,
+      "rgba16fBytesPerSlot": 29491200,
+      "MiBPerSlot": 28.125,
+      "outputPixelReductionVs1440pPercent": 0.0
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "rgba16fBytesPerSlot": 16588800,
+      "MiBPerSlot": 15.8203125,
+      "outputPixelReductionVs1440pPercent": 43.75
+    },
+    {
+      "width": 1280,
+      "height": 720,
+      "rgba16fBytesPerSlot": 7372800,
+      "MiBPerSlot": 7.03125,
+      "outputPixelReductionVs1440pPercent": 75.0
+    },
+    {
+      "width": 960,
+      "height": 540,
+      "rgba16fBytesPerSlot": 4147200,
+      "MiBPerSlot": 3.955078125,
+      "outputPixelReductionVs1440pPercent": 85.9375
+    }
+  ],
+  "runtimeBenchmarkRun": false,
+  "temporaryArtifactsCreated": [],
+  "temporaryArtifactsToClean": [],
+  "diskFreeBytes": 26951680000,
+  "sourceStableDuringSmoke": true
+}

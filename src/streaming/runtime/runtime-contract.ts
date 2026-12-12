@@ -61,6 +61,8 @@ export type RuntimeEvent
     | { type: 'microphoneStateChanged', capturing: boolean, paused: boolean }
     | { type: 'frameReady', fresh?: boolean }
     | { type: 'renderStateChanged', state: StreamRenderState }
+    | { type: 'titleInfoChanged', titleIdHex: string, titleId: number | null }
+    | { type: 'systemUiTransaction', id: string, target: string, content: string }
     | { type: 'error', error: unknown }
 
 /**
@@ -78,6 +80,12 @@ export interface RuntimePort {
   snapshotStats: () => Promise<StreamStats>
   /** webrtc-direct：下一帧渲染后读回；rust-owned 返回 null。 */
   captureRenderedFrame: () => Promise<HTMLCanvasElement | null>
+  /** 纯原生模式：零 Base64 在 Rust 进程内直接捕获编码 PNG 并写入本地相册。 */
+  saveRenderedScreenshot?: (input: { titleName: string, xboxTitleId?: string }) => Promise<boolean>
+  /** 纯原生模式：通过 MessageChannel 回复虚拟键盘文本输入事务或发送文本。 */
+  sendText?: (text: string, transactionId?: string) => Promise<boolean>
+  /** 纯原生模式：通过 MessageChannel 回复 SystemUI 事务。 */
+  sendTransaction?: (id: string, data: Record<string, unknown>) => Promise<boolean>
   retryRendering?: () => void
   subscribe: (listener: (event: RuntimeEvent) => void) => () => void
 }

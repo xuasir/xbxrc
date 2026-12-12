@@ -1,4 +1,4 @@
-use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Weak};
 use std::time::Duration;
 
@@ -8,12 +8,15 @@ use tauri::AppHandle;
 use tokio::sync::Notify;
 use xbox_native_rtc::{
     apply_offer_sdp_policy, IceCandidateInit, IceServerConfig, InboundChannelEvent,
-    NativeRtcBackend, NativeRtcError, RtcConnectionState, RtcDiagnosticsTracker, RtcEvent,
-    RtcSessionConfig, XboxChannelCoordinator, XboxDataChannelKind,
+    NativeRtcBackend, NativeRtcError, OutboundChannelPacket, RtcConnectionState,
+    RtcDiagnosticsTracker, RtcEvent, RtcSessionConfig, XboxChannelCoordinator, XboxDataChannelKind,
 };
 
 use crate::error::{AppError, AppResult};
 use crate::mods::config::ConfigProviderRef;
+use crate::mods::native_rtc::coordinator::{
+    CoordinatorTickInput, NativeStreamCoordinator, NATIVE_MONITOR_INTERVAL_MS,
+};
 use crate::mods::native_rtc::events;
 use crate::mods::native_rtc::runtime_state::{ActiveNativeRtcSession, NativeRtcRuntimeState};
 use crate::mods::native_rtc::types::*;
@@ -24,6 +27,65 @@ use crate::mods::streaming::{
 };
 
 pub type NativeRtcServiceRef = Arc<NativeRtcService>;
+
+fn send_protocol_packets(
+    active: &ActiveNativeRtcSession,
+    trace: &RuntimeTraceRecorderRef,
+    packets: Vec<OutboundChannelPacket>,
+) {
+    for packet in packets {
+        let result =
+            active
+                .session
+                .send_data_channel(packet.channel, &packet.payload, packet.is_binary);
+        active.channels.lock().record_startup_send_result(
+            &packet,
+            result.is_ok(),
+            active.elapsed_ms(),
+        );
+        let payload = serde_json::from_slice::<serde_json::Value>(&packet.payload).ok();
+        trace.record_event(
+            "native-rtc",
+            "channelProtocolSend",
+            Some(&active.session_id),
+            json!({
+                "channel": packet.channel.label(),
+                "bytes": packet.payload.len(),
+                "binary": packet.is_binary,
+                "kind": payload.as_ref().and_then(|p| p.get("type").or_else(|| p.get("message"))),
+                "wasAdded": payload.as_ref().and_then(|p| p.get("wasAdded")),
+                "sent": result.is_ok(),
+                "error": result.err().map(|err| err.to_string()),
+            }),
+        );
+    }
+}
+
+/// 静态元数据沿用既有配置摘要，ICE 仅记录数量（仅在会话启动写一次，避免随 1Hz 动态指标重复）。
+pub(crate) fn build_native_static_meta_payload(
+    backend: &str,
+    auto_signal: bool,
+    viewport_width: u32,
+    viewport_height: u32,
+    config: &RtcSessionConfig,
+) -> serde_json::Value {
+    json!({
+        "engine": "native",
+        "layer": "static",
+        "backend": backend,
+        "autoSignal": auto_signal,
+        "viewportWidth": viewport_width,
+        "viewportHeight": viewport_height,
+        "decoderAckMode": config.encoded_bridge.ack_mode,
+        "microphoneEnabled": config.audio.microphone_enabled,
+        "videoJitterMinDelayMs": config.jitter_and_trials.video_jitter_min_delay_ms,
+        "audioJitterMinDelayMs": config.jitter_and_trials.audio_jitter_min_delay_ms,
+        "hasFieldTrials": !config.jitter_and_trials.field_trials.is_empty(),
+        "iceServerCount": config.ice_servers.len(),
+        "preventResolutionDrops": config.sdp_and_feedback.prevent_resolution_drops,
+        "maxVideoBitrateKbps": config.sdp_and_feedback.max_video_bitrate_kbps,
+    })
+}
 
 /// 构造默认后端：启用 `native-rtc-libwebrtc` 时走真实预编译 `libwebrtc`，否则使用 `MockRtcBackend`。
 fn build_default_backend() -> Arc<dyn NativeRtcBackend> {
@@ -160,6 +222,11 @@ impl NativeRtcService {
     /// 挂载 `input` 通道二进制下行接收器（供 `input_bridge` 消费四路震动指令）。
     pub fn set_input_binary_sink(&self, sink: Arc<dyn InputBinarySink>) {
         *self.state.input_binary_sink.lock() = sink;
+    }
+
+    /// 装配 `native_video` 管线诊断数据源（供 `NativeStreamCoordinator` 进程内直读）。
+    pub fn set_video_diagnostics_source(&self, source: Arc<dyn NativeVideoDiagnosticsSource>) {
+        *self.state.video_diagnostics_source.lock() = Some(source);
     }
 
     /// 订阅配置总线变更，运行期热更新 `prevent_resolution_drops` 等可热切策略。
@@ -326,19 +393,7 @@ impl NativeRtcService {
                     if let Some(ref ctx) = active {
                         let now_ms = ctx.elapsed_ms();
                         let outbound = ctx.channels.lock().on_channel_state(channel, state, now_ms);
-                        for pkt in outbound {
-                            if let Err(err) = ctx.session.send_data_channel(
-                                pkt.channel,
-                                &pkt.payload,
-                                pkt.is_binary,
-                            ) {
-                                log::warn!(
-                                    "[native-rtc] 自动发送 {:?} 握手报文失败: {}",
-                                    pkt.channel,
-                                    err
-                                );
-                            }
-                        }
+                        send_protocol_packets(ctx, &runtime_trace, outbound);
                     }
                     if let Some(ref handle) = app_handle {
                         let _ = events::emit_native_rtc_event(
@@ -355,19 +410,9 @@ impl NativeRtcService {
                     if let Some(ref ctx) = active {
                         let (outbound, inbound_event) =
                             ctx.channels.lock().process_channel_message(&msg);
-                        for pkt in outbound {
-                            if let Err(err) = ctx.session.send_data_channel(
-                                pkt.channel,
-                                &pkt.payload,
-                                pkt.is_binary,
-                            ) {
-                                log::warn!(
-                                    "[native-rtc] 自动发送 {:?} post-handshake 报文失败: {}",
-                                    pkt.channel,
-                                    err
-                                );
-                            }
-                        }
+                        send_protocol_packets(ctx, &runtime_trace, outbound);
+                        let startup = ctx.channels.lock().poll_startup(ctx.elapsed_ms());
+                        send_protocol_packets(ctx, &runtime_trace, startup);
                         if let Some(event) = inbound_event {
                             match event {
                                 InboundChannelEvent::InputBinary(payload) => {
@@ -474,8 +519,15 @@ impl NativeRtcService {
             session: Arc::clone(&session),
             channels: Mutex::new(coordinator),
             diagnostics: Mutex::new(diagnostics),
+            coordinator: Mutex::new(NativeStreamCoordinator::new()),
+            last_supervision: Mutex::new(None),
+            pending_decoder_error: AtomicBool::new(false),
             pending_local_ice: Mutex::new(Vec::new()),
             video_frames_forwarded: AtomicU64::new(0),
+            input_packets_attempted: AtomicU64::new(0),
+            input_packets_sent: AtomicU64::new(0),
+            input_packets_refused: AtomicU64::new(0),
+            input_packets_failed: AtomicU64::new(0),
             started_at_ms: clock::monotonic_now_ms(),
             current_title_id: Mutex::new(None),
             stop_notify: Arc::new(Notify::new()),
@@ -500,18 +552,13 @@ impl NativeRtcService {
             "native-rtc",
             "localOfferReady",
             Some(&session_id),
-            json!({
-                "backend": session.backend_name(),
-                "autoSignal": params.auto_signal,
-                "decoderAckMode": config.encoded_bridge.ack_mode,
-                "microphoneEnabled": config.audio.microphone_enabled,
-                "videoJitterMinDelayMs": config.jitter_and_trials.video_jitter_min_delay_ms,
-                "audioJitterMinDelayMs": config.jitter_and_trials.audio_jitter_min_delay_ms,
-                "hasFieldTrials": !config.jitter_and_trials.field_trials.is_empty(),
-                "iceServerCount": config.ice_servers.len(),
-                "preventResolutionDrops": config.sdp_and_feedback.prevent_resolution_drops,
-                "maxVideoBitrateKbps": config.sdp_and_feedback.max_video_bitrate_kbps,
-            }),
+            build_native_static_meta_payload(
+                session.backend_name(),
+                params.auto_signal,
+                params.viewport_width,
+                params.viewport_height,
+                &config,
+            ),
         );
 
         // 2. 应用远端 Answer（自动走 StreamingService 信令，或接受调用方显式 Answer）
@@ -663,14 +710,25 @@ impl NativeRtcService {
         let diag_ctx = Arc::clone(active);
         let runtime_trace = Arc::clone(&self.runtime_trace);
         let app_handle = self.app_handle.clone();
-        let period = Duration::from_millis(interval_ms.clamp(100, 5_000));
+        let state_ref = Arc::clone(&self.state);
+        // 内部监控保持 250ms 高敏采样；当测试显式传入更短周期时兼容缩短。
+        let monitor_period =
+            Duration::from_millis(interval_ms.clamp(100, NATIVE_MONITOR_INTERVAL_MS));
 
         let handle = tokio::spawn(async move {
-            let mut ticker = tokio::time::interval(period);
+            let mut monitor_ticker = tokio::time::interval(monitor_period);
+            monitor_ticker.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
+            // 启动协议独立按 100ms 调度，500ms 手柄注册保持在诊断采样配置之外。
+            let mut startup_ticker = tokio::time::interval(Duration::from_millis(100));
+            startup_ticker.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
             loop {
                 tokio::select! {
                     _ = diag_ctx.stop_notify.notified() => break,
-                    _ = ticker.tick() => {
+                    _ = startup_ticker.tick() => {
+                        let startup = diag_ctx.channels.lock().poll_startup(diag_ctx.elapsed_ms());
+                        send_protocol_packets(&diag_ctx, &runtime_trace, startup);
+                    }
+                    _ = monitor_ticker.tick() => {
                         if let Ok(stats) = diag_ctx.session.collect_stats() {
                             let health = {
                                 let mut diag = diag_ctx.diagnostics.lock();
@@ -679,32 +737,63 @@ impl NativeRtcService {
                             };
                             let channels = diag_ctx.channels.lock().snapshot();
                             let forwarded = diag_ctx.video_frames_forwarded.load(Ordering::Relaxed);
-                            runtime_trace.record_state(
-                                "native-rtc",
-                                "healthSnapshot",
-                                Some(&diag_ctx.session_id),
-                                json!({
-                                    "connectionState": health.connection_state,
-                                    "displayStable": health.recovery.display_stable,
-                                    "cleanAnchorCommitted": health.recovery.clean_anchor_committed,
-                                    "framesReceived": health.stats.video_frames_received,
-                                    "framesForwarded": forwarded,
-                                    "videoPliCount": health.stats.video_pli_count,
-                                    "videoNackCount": health.stats.video_nack_count,
-                                    "rttMs": health.stats.current_rtt_ms,
-                                    "recordingActive": health.stats.audio_playout.recording_active,
-                                }),
-                            );
-                            if let Some(ref app) = app_handle {
-                                let _ = events::emit_native_rtc_event(
-                                    app,
-                                    &NativeRtcHostEvent::HealthSnapshot {
-                                        session_id: diag_ctx.session_id.clone(),
-                                        health,
-                                        channels,
-                                        video_frames_forwarded: forwarded,
-                                    },
+                            let video_pipeline = state_ref
+                                .video_diagnostics_source
+                                .lock()
+                                .as_ref()
+                                .and_then(|src| src.current_diagnostics());
+                            let pending_decoder_error = diag_ctx
+                                .pending_decoder_error
+                                .swap(false, Ordering::AcqRel);
+                            let now_ms = diag_ctx.elapsed_ms().max(0.0) as u64;
+
+                            let tick = diag_ctx.coordinator.lock().evaluate(&CoordinatorTickInput {
+                                now_ms,
+                                visible: true,
+                                is_closing: false,
+                                health: health.clone(),
+                                channels: channels.clone(),
+                                video_pipeline,
+                                pending_decoder_error,
+                            });
+                            *diag_ctx.last_supervision.lock() = Some(tick.snapshot.clone());
+
+                            // 闭环执行 L1–L3 权威监督动作
+                            for action in &tick.actions {
+                                execute_coordinator_action(
+                                    &diag_ctx,
+                                    &runtime_trace,
+                                    app_handle.as_ref(),
+                                    action,
                                 );
+                            }
+
+                            // 1Hz 分层动态增量 Trace 与前端健康快照推送（严格控制在 4096B 预算内）
+                            if tick.evaluated_supervision {
+                                runtime_trace.record_state(
+                                    "native-rtc",
+                                    "healthSnapshot",
+                                    Some(&diag_ctx.session_id),
+                                    build_native_dynamic_health_payload(
+                                        &health,
+                                        &tick.snapshot,
+                                        forwarded,
+                                        diag_ctx.input_packets_sent.load(Ordering::Relaxed),
+                                        diag_ctx.input_packets_refused.load(Ordering::Relaxed),
+                                    ),
+                                );
+                                if let Some(ref app) = app_handle {
+                                    let _ = events::emit_native_rtc_event(
+                                        app,
+                                        &NativeRtcHostEvent::HealthSnapshot {
+                                            session_id: diag_ctx.session_id.clone(),
+                                            health,
+                                            channels,
+                                            video_frames_forwarded: forwarded,
+                                            supervision: Some(tick.snapshot),
+                                        },
+                                    );
+                                }
                             }
                         }
                     }
@@ -741,6 +830,8 @@ impl NativeRtcService {
             "sessionClosed",
             Some(&closed_id),
             json!({
+                "engine": "native",
+                "layer": "lifecycle",
                 "videoFramesForwarded": active.video_frames_forwarded.load(Ordering::Relaxed),
             }),
         );
@@ -859,6 +950,11 @@ impl NativeRtcService {
     /// 切入点 #1：下游 `native_video` 硬解失败时上报解码异常，由冷却门控触发标准 RTCP PLI。
     pub fn report_video_decode_error(&self, reason: &str) -> AppResult<bool> {
         let active = self.require_active()?;
+        active
+            .diagnostics
+            .lock()
+            .record_decoder_error(active.elapsed_ms());
+        active.pending_decoder_error.store(true, Ordering::Release);
         let pli_triggered = active
             .session
             .notify_video_decoder_error()
@@ -902,11 +998,19 @@ impl NativeRtcService {
     /// 切入点 #4：发送手柄二进制报文，自动合批附带未过期的 28B 原帧反馈，并遵守发送水位线。
     pub fn send_input_packet(&self, params: NativeRtcSendInputParams) -> AppResult<bool> {
         let active = self.require_active()?;
+        active
+            .input_packets_attempted
+            .fetch_add(1, Ordering::Relaxed);
+        if !active.channels.lock().input_ready_for_gamepad_packets() {
+            active.input_packets_refused.fetch_add(1, Ordering::Relaxed);
+            return Ok(false);
+        }
         let high_watermark = active.config.lock().data_channel.input_high_watermark_bytes;
         let buffered = active
             .session
             .data_channel_buffered_amount(XboxDataChannelKind::Input);
         if buffered >= high_watermark {
+            active.input_packets_refused.fetch_add(1, Ordering::Relaxed);
             return Ok(false);
         }
 
@@ -915,11 +1019,19 @@ impl NativeRtcService {
             .channels
             .lock()
             .attach_pending_feedback_to_gamepad_packet(&params.payload, now_ms);
-        active
+        match active
             .session
             .send_data_channel(XboxDataChannelKind::Input, &merged, true)
-            .map_err(map_rtc_error)?;
-        Ok(true)
+        {
+            Ok(()) => {
+                active.input_packets_sent.fetch_add(1, Ordering::Relaxed);
+                Ok(true)
+            }
+            Err(error) => {
+                active.input_packets_failed.fetch_add(1, Ordering::Relaxed);
+                Err(map_rtc_error(error))
+            }
+        }
     }
 
     /// 通过 `control` 通道上报手柄连接/断开热插拔事件（`gamepadChanged`）。
@@ -1031,6 +1143,7 @@ impl NativeRtcService {
                     (guard.snapshot(), guard.dropped_expired_feedback())
                 };
                 let current_title_id = ctx.current_title_id.lock().clone();
+                let supervision = ctx.last_supervision.lock().clone();
                 NativeRtcSnapshotResult {
                     active_session_id: Some(ctx.session_id.clone()),
                     backend_name: ctx.session.backend_name().to_string(),
@@ -1040,6 +1153,7 @@ impl NativeRtcService {
                     video_frames_forwarded: ctx.video_frames_forwarded.load(Ordering::Relaxed),
                     dropped_expired_feedback: dropped_expired,
                     current_title_id,
+                    supervision,
                 }
             }
             None => NativeRtcSnapshotResult {
@@ -1051,7 +1165,203 @@ impl NativeRtcService {
                 video_frames_forwarded: 0,
                 dropped_expired_feedback: 0,
                 current_title_id: None,
+                supervision: None,
             },
+        }
+    }
+}
+
+/// 执行 `NativeStreamCoordinator` 产出的 L1–L3 闭环恢复动作并写入决策 Trace。
+/// 原生分层 Trace 单条 JSONL 记录字节硬上限（与 RFC G9 4096B 预算对齐）。
+#[allow(dead_code)]
+pub(crate) const NATIVE_TRACE_MAX_ROW_BYTES: usize = 4096;
+
+/// 分层动态层：1Hz 六维健康快照增量字段（严格控制在 4096B 单条预算内）。
+pub(crate) fn build_native_dynamic_health_payload(
+    health: &xbox_native_rtc::NativeRtcHealthSnapshot,
+    sup: &NativeSupervisionSnapshot,
+    frames_forwarded: u64,
+    input_sent: u64,
+    input_refused: u64,
+) -> serde_json::Value {
+    let vp = sup.video_pipeline.as_ref();
+    let payload = json!({
+        "engine": "native",
+        "layer": "dynamic",
+        "connectionState": health.connection_state,
+        "ownerState": sup.recovery_owner_state,
+        "faultDomain": sup.recovery_rfc_fault_domain,
+        "issueChain": sup.primary_issue_chain,
+        "videoHealth": sup.video_health,
+        "presentationHealth": sup.presentation_health,
+        "networkPressure": sup.network_pressure,
+        "displayStable": health.recovery.display_stable,
+        "cleanAnchorCommitted": health.recovery.clean_anchor_committed,
+        "inboundFpsAvg": sup.inbound_fps_avg,
+        "decodeFpsAvg": sup.decode_fps_avg,
+        "presentFpsAvg": sup.present_fps_avg,
+        "lossAvg": sup.loss_avg,
+        "framesReceived": health.stats.video_frames_received,
+        "framesDecoded": health.stats.video_frames_decoded,
+        "framesForwarded": frames_forwarded,
+        "framesPresented": health.frames_presented,
+        "packetsLost": health.stats.video_packets_lost,
+        "videoPliCount": health.stats.video_pli_count,
+        "videoNackCount": health.stats.video_nack_count,
+        "rttMs": health.stats.current_rtt_ms,
+        "jitterMs": health.stats.video_jitter_ms,
+        "presentTailP95Ms": vp.map(|v| v.present_tail_p95_ms),
+        "prepareCostP95Ms": vp.map(|v| v.prepare_cost_p95_ms),
+        "srBackend": vp.map(|v| v.sr_active_backend.as_str()),
+        "fgEnabled": vp.map(|v| v.fg_enabled),
+        "fgMode": vp.map(|v| v.fg_mode.as_str()),
+        "displayRefreshHz": vp.map(|v| v.display_refresh_hz),
+        "sourceFpsEstimate": vp.and_then(|v| v.source_fps_estimate),
+        "fgWorkHeight": vp.map(|v| v.fg_work_height),
+        "fgDegradeLevel": vp.map(|v| v.fg_degrade_level),
+        "fgOriginalPresentedCount": vp.map(|v| v.fg_original_presented_count),
+        "fgGeneratedPresentedCount": vp.map(|v| v.fg_generated_presented_count),
+        "fgGeneratedFailedCount": vp.map(|v| v.fg_generated_failed_count),
+        "fgGpuMs": vp.map(|v| v.fg_last_gpu_ms),
+        "recordingActive": health.stats.audio_playout.recording_active,
+        "localAudioTrackBound": health.stats.audio_playout.local_audio_track_bound,
+        "recoveryActions": sup.total_recovery_actions,
+        "inputSent": input_sent,
+        "inputRefused": input_refused,
+    });
+    debug_assert!(payload.to_string().len() < NATIVE_TRACE_MAX_ROW_BYTES);
+    payload
+}
+
+fn execute_coordinator_action(
+    active: &Arc<ActiveNativeRtcSession>,
+    runtime_trace: &RuntimeTraceRecorderRef,
+    app_handle: Option<&AppHandle>,
+    action: &NativeRecoveryAction,
+) {
+    match action {
+        NativeRecoveryAction::RequestKeyframe { reason } => {
+            if let Some(pkt) = active.channels.lock().build_control_keyframe_request() {
+                let _ = active
+                    .session
+                    .send_data_channel(pkt.channel, &pkt.payload, pkt.is_binary);
+            }
+            let pli = active.session.notify_video_decoder_error().unwrap_or(false);
+            runtime_trace.record_decision(
+                "native-rtc",
+                "supervisionAction",
+                Some(&active.session_id),
+                json!({
+                    "engine": "native",
+                    "layer": "dynamic",
+                    "level": "L1",
+                    "action": "requestKeyframe",
+                    "reason": reason,
+                    "pliTriggered": pli,
+                }),
+            );
+        }
+        NativeRecoveryAction::SetAudioJitterMinDelayMs { target_ms } => {
+            let (video_ms, audio_ms) = {
+                let mut cfg = active.config.lock();
+                cfg.jitter_and_trials.audio_jitter_min_delay_ms = *target_ms;
+                (
+                    cfg.jitter_and_trials.video_jitter_min_delay_ms,
+                    cfg.jitter_and_trials.audio_jitter_min_delay_ms,
+                )
+            };
+            let applied = active
+                .session
+                .set_jitter_buffer_min_delay_ms(video_ms, audio_ms)
+                .is_ok();
+            runtime_trace.record_decision(
+                "native-rtc",
+                "supervisionAction",
+                Some(&active.session_id),
+                json!({
+                    "engine": "native",
+                    "layer": "dynamic",
+                    "level": "L1",
+                    "action": "setAudioJitterMinDelayMs",
+                    "targetMs": target_ms,
+                    "applied": applied,
+                }),
+            );
+        }
+        NativeRecoveryAction::SetVideoJitterMinDelayMs { target_ms } => {
+            let (video_ms, audio_ms) = {
+                let mut cfg = active.config.lock();
+                cfg.jitter_and_trials.video_jitter_min_delay_ms = *target_ms;
+                (
+                    cfg.jitter_and_trials.video_jitter_min_delay_ms,
+                    cfg.jitter_and_trials.audio_jitter_min_delay_ms,
+                )
+            };
+            let applied = active
+                .session
+                .set_jitter_buffer_min_delay_ms(video_ms, audio_ms)
+                .is_ok();
+            runtime_trace.record_decision(
+                "native-rtc",
+                "supervisionAction",
+                Some(&active.session_id),
+                json!({
+                    "engine": "native",
+                    "layer": "dynamic",
+                    "level": "L1",
+                    "action": "setVideoJitterMinDelayMs",
+                    "targetMs": target_ms,
+                    "applied": applied,
+                }),
+            );
+        }
+        NativeRecoveryAction::RebuildDisplayPipeline {
+            render_epoch,
+            reason,
+        } => {
+            if let Some(pkt) = active.channels.lock().build_control_keyframe_request() {
+                let _ = active
+                    .session
+                    .send_data_channel(pkt.channel, &pkt.payload, pkt.is_binary);
+            }
+            let pli = active.session.notify_video_decoder_error().unwrap_or(false);
+            runtime_trace.record_decision(
+                "native-rtc",
+                "supervisionAction",
+                Some(&active.session_id),
+                json!({
+                    "engine": "native",
+                    "layer": "dynamic",
+                    "level": "L2",
+                    "action": "rebuildDisplayPipeline",
+                    "renderEpoch": render_epoch,
+                    "reason": reason,
+                    "pliTriggered": pli,
+                }),
+            );
+        }
+        NativeRecoveryAction::TriggerReconnect { reason } => {
+            runtime_trace.record_decision(
+                "native-rtc",
+                "supervisionAction",
+                Some(&active.session_id),
+                json!({
+                    "engine": "native",
+                    "layer": "dynamic",
+                    "level": "L3",
+                    "action": "triggerReconnect",
+                    "reason": reason,
+                }),
+            );
+            if let Some(app) = app_handle {
+                let _ = events::emit_native_rtc_event(
+                    app,
+                    &NativeRtcHostEvent::ReconnectRequested {
+                        session_id: active.session_id.clone(),
+                        reason: reason.clone(),
+                    },
+                );
+            }
         }
     }
 }

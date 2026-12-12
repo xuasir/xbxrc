@@ -1,0 +1,187 @@
+{
+  "worktree": "codex/macos-hybrid-present",
+  "path": "/Users/guo.xu/.codex/worktrees/macos-hybrid-present/xbxrc",
+  "date": "2026-12-12",
+  "runtime": "pure-native / libwebrtc",
+  "status": "Validation Pending",
+  "sourceTrace": {
+    "path": "runtime-logs/runtime-trace-1797067686779-1.jsonl",
+    "sha256": "936dca78b2a48fb603ba44a5628de3c71caef32c7c99765c28bc5e55889bcd63",
+    "rows": 3130,
+    "durationMs": 64442,
+    "channelTimeline": [
+      {
+        "seq": 169,
+        "elapsedMs": 10988,
+        "channel": "input",
+        "state": "connecting"
+      },
+      {
+        "seq": 170,
+        "elapsedMs": 10988,
+        "channel": "control",
+        "state": "connecting"
+      },
+      {
+        "seq": 171,
+        "elapsedMs": 10989,
+        "channel": "chat",
+        "state": "connecting"
+      },
+      {
+        "seq": 172,
+        "elapsedMs": 10989,
+        "channel": "message",
+        "state": "connecting"
+      },
+      {
+        "seq": 244,
+        "elapsedMs": 14803,
+        "channel": "input",
+        "state": "open"
+      },
+      {
+        "seq": 245,
+        "elapsedMs": 14803,
+        "channel": "control",
+        "state": "open"
+      },
+      {
+        "seq": 246,
+        "elapsedMs": 14804,
+        "channel": "chat",
+        "state": "open"
+      },
+      {
+        "seq": 247,
+        "elapsedMs": 14804,
+        "channel": "message",
+        "state": "open"
+      },
+      {
+        "seq": 248,
+        "elapsedMs": 14808,
+        "channel": "chat",
+        "state": "closing"
+      },
+      {
+        "seq": 250,
+        "elapsedMs": 14812,
+        "channel": "chat",
+        "state": "closed"
+      }
+    ],
+    "messageReceive": {
+      "seq": 255,
+      "event": "titleInfoChanged"
+    },
+    "finalObservedChannels": {
+      "input": "open",
+      "control": "open",
+      "chat": "closed",
+      "message": "open"
+    },
+    "evidenceGap": "旧 trace 缺少原生启动报文与游戏输入提交结果，Xbox 远端响应待新实流验收。"
+  },
+  "changes": [
+    "按 PC Browser 当前消费顺序，在 HandshakeAck 和六条 post-handshake 报文成功后引导 control/input。",
+    "control 授权后发送 gamepadChanged(false)，成功后 500ms 到期发送 true；独立 100ms tick 执行。",
+    "bootstrap 状态由实际本地提交成功确认；启动和 post-handshake 发送失败保留重试。",
+    "input 发送等待 ACK、control 与 input bootstrap；chat 关闭保持可选通道语义。",
+    "新增脱敏 channelProtocolSend 与 healthSnapshot.channels/inputPackets 证据。",
+    "补齐并发截图改动需要的 DataProvider 字节保存接口及公开 LocalMedia 路径。"
+  ],
+  "validation": {
+    "protocol": {
+      "command": "cargo test -p xbox-native-rtc --lib",
+      "passed": 13,
+      "failed": 0
+    },
+    "host": {
+      "command": "cargo test -p xbxrc --features pure-native --lib mods::native_rtc",
+      "passed": 7,
+      "failed": 0
+    },
+    "realLoopback": {
+      "command": "cargo test -p xbox-native-rtc --features libwebrtc --lib real_libwebrtc_dual_peer_loopback_passes_h264_packet_infos_and_four_channels",
+      "passed": 1,
+      "failed": 0,
+      "durationSeconds": 0.2
+    },
+    "totalPassed": 21,
+    "fmt": "PASS",
+    "diffCheck": "PASS"
+  },
+  "initialFailures": [
+    "原生宿主首次 6 passed / 1 failed：video_bridge 旧夹具仅打开 input；已补 control/message open 与 HandshakeAck 后通过。",
+    "补强发送事实后宿主编译遇到新增截图接口：私有 local_media 路径及 DataProvider 缺少 save_local_screenshot_bytes；已按现有服务补齐后通过。"
+  ],
+  "supersededUiWork": "本轮最初菜单 UI 修复已撤回；此前 22 项前端测试属于撤回方案。",
+  "dev": {
+    "status": "RUNNING",
+    "sessionId": 88255,
+    "pid": 47329,
+    "features": [
+      "pure-native",
+      "native-gamepad"
+    ],
+    "buildSeconds": 21.96,
+    "viteUrl": "http://localhost:1420/",
+    "trace": "runtime-logs/runtime-trace-1797071904016-1.jsonl"
+  },
+  "cleanup": {
+    "newTemporaryArtifacts": [],
+    "previousPhaseRemoved": [
+      "node_modules/.vite/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/results.json",
+      "node_modules/.vite-temp"
+    ],
+    "previousPhaseRemovedBytes": 15409,
+    "preserved": [
+      "正在启动的 dev",
+      "原始 runtime trace",
+      "共享 Cargo target 与依赖",
+      "开发进程创建的空 node_modules/.vite-temp"
+    ],
+    "availableDiskAtValidation": "28 GiB"
+  },
+  "manualAcceptance": "更新后的 dev 进入原生串流；出画后松开切换按键，再分别用 USB 手柄方向键/A 与已配置的键盘模拟输入确认 Xbox 游戏响应。新 trace 核对 ACK、authorizationRequest、wasAdded false→true 与 inputPackets.sent 增量。",
+  "samplingSendAudit": "sampling-send-audit.json",
+  "allInputAudit": "all-input-audit.json",
+  "latestValidation": {
+    "frontend": {
+      "passed": 91,
+      "failed": 0,
+      "files": 8,
+      "seconds": 1.6
+    },
+    "sampler": {
+      "passed": 20,
+      "failed": 0
+    },
+    "nativeHost": {
+      "passed": 11,
+      "failed": 0
+    },
+    "lintFix": "PASS",
+    "typecheck": "PASS",
+    "fmt": "PASS",
+    "diffCheck": "PASS"
+  },
+  "latestCleanup": {
+    "temporaryScripts": [],
+    "removed": [
+      {
+        "path": "node_modules/.vite/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/results.json",
+        "bytes": 894
+      }
+    ],
+    "releasedBytes": 894,
+    "preserved": [
+      "运行中 dev 及 .vite-temp",
+      "原始 runtime trace",
+      "共享 target/依赖",
+      "最终证据"
+    ],
+    "availableDisk": "29 GiB"
+  }
+}

@@ -288,6 +288,9 @@ impl NativeInputController {
             return effects;
         }
         if active {
+            if exclusive {
+                self.system_home = false;
+            }
             self.captures.insert(key, exclusive);
         } else {
             self.captures.remove(&key);
@@ -359,7 +362,10 @@ impl NativeInputController {
 
     pub fn set_system_home(&mut self, pressed: bool, now_ms: u64) -> StepEffects {
         let mut effects = StepEffects::default();
-        self.system_home = pressed;
+        self.system_home = pressed
+            && self.stream_ready
+            && self.owner != InputOwner::Blocked
+            && !self.captures.values().copied().any(|exclusive| exclusive);
         self.publish(now_ms, &mut effects);
         effects
     }
@@ -960,20 +966,23 @@ impl NativeInputController {
         self.current = self.build_snapshot();
         effects.snapshot_changed = self.current != prev_snapshot;
 
-        if self.owner == InputOwner::Stream {
+        if self.owner == InputOwner::Stream
+            || self.current.game_state.buttons.home > 0.5
+            || prev_snapshot.game_state.buttons.home > 0.5
+        {
+            // 菜单中的受控 Home 同样持续交付，松开后补一帧中性态；其他 UI 按键沿捕获规则隔离。
             self.digital_fifo.record(&self.current.game_state, now_ms);
             let stream_state = self
                 .digital_fifo
                 .pop_or_latest(&self.current.game_state, now_ms);
             let reset_reason = self.pending_reset_reason.take();
-            if stream_state != prev_snapshot.game_state || reset_reason.is_some() {
-                effects.stream_frame = Some(StreamGamepadFrame {
-                    state: stream_state,
-                    sequence: self.sequence,
-                    sampled_at_ms: now_ms,
-                    reset_reason,
-                });
-            }
+            // 每次采样交付最新逻辑态，串流桥统一节流；同值帧接住模拟轴末次变化与持键。
+            effects.stream_frame = Some(StreamGamepadFrame {
+                state: stream_state,
+                sequence: self.sequence,
+                sampled_at_ms: now_ms,
+                reset_reason,
+            });
         } else if let Some(reason) = self.pending_reset_reason.take() {
             if prev_snapshot.owner == InputOwner::Stream {
                 effects.stream_frame = Some(StreamGamepadFrame {
@@ -1105,6 +1114,84 @@ mod tests {
             state,
             raw,
         }
+    }
+
+    #[test]
+    fn stream_samples_preserve_steady_analog_held_and_neutral_states() {
+        let mut ctrl = NativeInputController::new();
+        let device = make_device("pad-1", true, DeviceFamily::XboxSeries);
+        ctrl.ingest_hardware_snapshot(
+            vec![device.clone()],
+            vec![make_sample("pad-1", LogicalPadState::neutral(), None)],
+            90,
+        );
+        ctrl.set_stream_ready(true, 95);
+        let mut state = LogicalPadState::neutral();
+        state.buttons.south = 1.0;
+        state.left_stick.x = 0.4;
+        let mut sample = |at, state| {
+            ctrl.ingest_hardware_snapshot(
+                vec![device.clone()],
+                vec![make_sample("pad-1", state, None)],
+                at,
+            )
+            .stream_frame
+            .expect("每次串流采样都应交付最新逻辑状态")
+        };
+        sample(100, state);
+        state.left_stick.x = 0.6;
+        let changed = sample(104, state);
+        let steady = sample(108, state);
+        assert_eq!(steady.state, changed.state);
+        assert_eq!(steady.state.buttons.south, 1.0);
+        assert_eq!(steady.sampled_at_ms, 108);
+        sample(112, LogicalPadState::neutral());
+        assert_eq!(
+            sample(116, LogicalPadState::neutral()).state,
+            LogicalPadState::neutral()
+        );
+        ctrl.set_ui_capture("menu".to_string(), true, false, 120);
+        let ui_sample = ctrl.ingest_hardware_snapshot(
+            vec![device],
+            vec![make_sample("pad-1", state, None)],
+            124,
+        );
+        assert!(ui_sample.stream_frame.is_none());
+    }
+
+    #[test]
+    fn system_home_survives_menu_capture_and_releases_with_a_neutral_frame() {
+        let mut ctrl = NativeInputController::new();
+        ctrl.set_stream_ready(true, 10);
+        ctrl.set_ui_capture("stream:menu".to_string(), true, false, 20);
+        assert_eq!(ctrl.owner(), InputOwner::Ui);
+        let pressed = ctrl
+            .set_system_home(true, 30)
+            .stream_frame
+            .expect("菜单中 Xbox 按下应交付");
+        assert_eq!(pressed.state.buttons.home, 1.0);
+        let held = ctrl
+            .ingest_hardware_snapshot(Vec::new(), Vec::new(), 500)
+            .stream_frame
+            .unwrap();
+        assert_eq!(held.state.buttons.home, 1.0);
+        let released = ctrl
+            .set_system_home(false, 1030)
+            .stream_frame
+            .expect("松键应交付复位帧");
+        assert_eq!(released.state, LogicalPadState::neutral());
+        assert!(ctrl
+            .ingest_hardware_snapshot(Vec::new(), Vec::new(), 1040)
+            .stream_frame
+            .is_none());
+        ctrl.set_ui_capture("text".to_string(), true, true, 1050);
+        assert!(ctrl.set_system_home(true, 1060).stream_frame.is_none());
+        assert_eq!(ctrl.snapshot().game_state, LogicalPadState::neutral());
+        ctrl.set_system_home(false, 1070);
+        ctrl.set_ui_capture("text".to_string(), false, true, 1080);
+        ctrl.set_system_home(true, 1090);
+        ctrl.set_stream_ready(false, 1100);
+        assert_eq!(ctrl.snapshot().game_state, LogicalPadState::neutral());
     }
 
     #[test]

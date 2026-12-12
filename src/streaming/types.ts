@@ -524,6 +524,14 @@ export interface StreamBrowserDiagnosticsViewModel {
   controlChannelBufferedTrend: string
   keyframeSuccessRate: string
   recoveryCause: string
+  recoveryOwnerState: string
+  recoveryRfcFaultDomain: string
+  primaryIssueChain: string
+  videoHealth: string
+  presentationHealth: string
+  lastRecoveryActionLevel: string
+  lastRecoveryReason: string
+  fgRuntime: string
   senderPolicyCause: string
   qualityLadderLevel: string
   decisionDigest: string

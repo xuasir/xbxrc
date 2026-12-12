@@ -99,6 +99,8 @@ function projectSnapshot(native: NativeInputSnapshotDto): GamepadSnapshot {
     observedAt: native.observedAtMs ?? 0,
     error: native.error ?? null,
     sampling: projectSampling(native.sampling),
+    authoritativeGameState: native.gameState,
+    authoritativeUiState: native.uiState,
   }
 }
 
@@ -120,11 +122,13 @@ function toRustPreferences(prefs: GamepadPreferences) {
 /** 原生 Rust 手柄驱动与权威业务引擎的前端瘦适配层。 */
 export class NativeGamepadBackend implements GamepadBackend {
   readonly kind = 'native' as const
+  readonly authoritativeFromBackend = true as const
   private unlistenSnapshot: UnlistenFn | undefined
   private unlistenResync: UnlistenFn | undefined
+  private unlistenShortcut: UnlistenFn | undefined
   private active = false
 
-  async start(onSnapshot: (snapshot: GamepadSnapshot) => void): Promise<void> {
+  async start(onSnapshot: (snapshot: GamepadSnapshot) => void, onShortcut?: (target: 'menu' | 'diagnostics') => void): Promise<void> {
     if (this.active)
       return
     this.active = true
@@ -132,6 +136,10 @@ export class NativeGamepadBackend implements GamepadBackend {
       this.unlistenSnapshot = await listen<NativeInputSnapshotDto>('gamepad:snapshot', (event) => {
         if (this.active && event.payload)
           onSnapshot(projectSnapshot(event.payload))
+      })
+      this.unlistenShortcut = await listen<'menu' | 'diagnostics'>('gamepad:shortcut', (event) => {
+        if (this.active && (event.payload === 'menu' || event.payload === 'diagnostics'))
+          onShortcut?.(event.payload)
       })
       this.unlistenResync = await listen('gamepad:needs-resync', async () => {
         if (!this.active)
@@ -159,8 +167,10 @@ export class NativeGamepadBackend implements GamepadBackend {
     this.active = false
     this.unlistenSnapshot?.()
     this.unlistenResync?.()
+    this.unlistenShortcut?.()
     this.unlistenSnapshot = undefined
     this.unlistenResync = undefined
+    this.unlistenShortcut = undefined
     await rpc.gamepad.stopRumble().catch(() => {})
   }
 

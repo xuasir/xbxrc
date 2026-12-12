@@ -83,6 +83,8 @@ pub struct UnifiedPresentationScheduler {
     pub fg_scene_cut_count: u64,
     pub fg_generated_presented_count: u64,
     pub fg_original_presented_count: u64,
+    fg_generated_failed_count: u64,
+    fg_last_gpu_ms: f64,
     params_dirty: bool,
 }
 impl UnifiedPresentationScheduler {
@@ -126,6 +128,8 @@ impl UnifiedPresentationScheduler {
             fg_scene_cut_count: 0,
             fg_generated_presented_count: 0,
             fg_original_presented_count: 0,
+            fg_generated_failed_count: 0,
+            fg_last_gpu_ms: 0.0,
             params_dirty: false,
         }
     }
@@ -544,11 +548,13 @@ impl UnifiedPresentationScheduler {
 
         if !is_generated {
             self.source.observe_decoded(receipt.ssrc, receipt.rtp);
-            if receipt.status == 0 {
+            if receipt.status == 0 && receipt.presented > 0.0 {
                 self.fg_original_presented_count += 1;
             }
-        } else if receipt.status == 0 {
+        } else if receipt.status == 0 && receipt.presented > 0.0 {
             self.fg_generated_presented_count += 1;
+        } else {
+            self.fg_generated_failed_count += 1;
         }
 
         if receipt.fg_scene_cut != 0 {
@@ -569,7 +575,15 @@ impl UnifiedPresentationScheduler {
         }
 
         let mode = self.resolve_mode(now_ms);
-        let mut ladder_changed = false;
+        let mut ladder_changed = !is_generated
+            && self.fg_governor.tick_recovery(
+                now_ms,
+                self.render_config.frame_generation_enabled
+                    && mode != FrameGenerationMode::Off
+                    && receipt.status == 0
+                    && receipt.presented > 0.0,
+                self.render_config.frame_generation_resolution(),
+            );
         if self.render_config.frame_generation_enabled && is_generated {
             if receipt.fg_work_height > 0 {
                 self.last_fg_work_height = receipt.fg_work_height;
@@ -588,23 +602,31 @@ impl UnifiedPresentationScheduler {
             } else {
                 0.0
             };
+            self.fg_last_gpu_ms = gpu_ms;
             let deadline_missed = receipt.status != 0
+                || receipt.presented <= 0.0
                 || (receipt.target > 0.0
                     && receipt.presented > 0.0
                     && receipt.presented > receipt.target + slot_ms * 0.75);
-            ladder_changed = self.fg_governor.observe(
+            // 恢复信用只取光流工作成本，最终绘制 CB 的低成本保留为诊断。
+            let governor_gpu_ms = if receipt.fg_gpu_ms > 0.0 && receipt.fg_gpu_ms.is_finite() {
+                f64::from(receipt.fg_gpu_ms)
+            } else {
+                f64::NAN
+            };
+            ladder_changed |= self.fg_governor.observe(
                 now_ms,
-                gpu_ms,
+                governor_gpu_ms,
                 fg_budget_ms,
                 deadline_missed,
                 self.render_config.frame_generation_resolution(),
             );
-            if ladder_changed {
-                self.render_plan.params = self.effective_shader_params();
-                self.params_dirty = true;
-            }
         } else if !self.render_config.frame_generation_enabled {
             self.last_fg_work_height = 0;
+        }
+        if ladder_changed {
+            self.render_plan.params = self.effective_shader_params();
+            self.params_dirty = true;
         }
         if receipt.format_epoch == 0 {
             receipt.format_epoch = self.epochs.format;
@@ -659,6 +681,8 @@ impl UnifiedPresentationScheduler {
             fg_scene_cut_count: self.fg_scene_cut_count,
             fg_generated_presented_count: self.fg_generated_presented_count,
             fg_original_presented_count: self.fg_original_presented_count,
+            fg_generated_failed_count: self.fg_generated_failed_count,
+            fg_last_gpu_ms: self.fg_last_gpu_ms,
         }
     }
 }

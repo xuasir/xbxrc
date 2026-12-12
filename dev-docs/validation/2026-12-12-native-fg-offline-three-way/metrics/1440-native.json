@@ -1,0 +1,114 @@
+{
+  "device" : "Apple M2 Pro",
+  "ending_allocated_bytes" : 393216,
+  "height" : 1440,
+  "input" : "NV12 GPU-resident; upload\/IO excluded",
+  "method" : "native",
+  "phase" : 0.5,
+  "primary_clock" : "CPU before encode to GPU complete; shader total uses one CB; RIFE includes RGB conversion and synchronous stream\/padding\/output",
+  "priming_ms" : [
+    0.15858333426876925,
+    2.3789166698406916,
+    2.5472083325439598
+  ],
+  "pyramid_policy" : "continuous previous pyramid\/features reused; native kernels unchanged; host is isolated optimized prototype",
+  "samples" : [
+    {
+      "allocated_bytes" : 336723968,
+      "gpu_ms" : 16.051083330239635,
+      "pair" : 0,
+      "ready_ms" : 19.781999999395339,
+      "scene" : "pan"
+    },
+    {
+      "allocated_bytes" : 336723968,
+      "gpu_ms" : 14.428541664528893,
+      "pair" : 1,
+      "ready_ms" : 14.670708333142102,
+      "scene" : "pan"
+    },
+    {
+      "allocated_bytes" : 336723968,
+      "gpu_ms" : 15.525874998274958,
+      "pair" : 2,
+      "ready_ms" : 16.183125000679865,
+      "scene" : "pan"
+    },
+    {
+      "allocated_bytes" : 336723968,
+      "gpu_ms" : 14.581250001356238,
+      "pair" : 3,
+      "ready_ms" : 15.171458333497867,
+      "scene" : "pan"
+    },
+    {
+      "allocated_bytes" : 336723968,
+      "gpu_ms" : 13.770749999821419,
+      "pair" : 0,
+      "ready_ms" : 17.740374998538755,
+      "scene" : "fast_pan"
+    },
+    {
+      "allocated_bytes" : 336723968,
+      "gpu_ms" : 14.856375000817934,
+      "pair" : 1,
+      "ready_ms" : 16.499875000590691,
+      "scene" : "fast_pan"
+    },
+    {
+      "allocated_bytes" : 336723968,
+      "gpu_ms" : 14.973041666962672,
+      "pair" : 2,
+      "ready_ms" : 15.303708332794486,
+      "scene" : "fast_pan"
+    },
+    {
+      "allocated_bytes" : 336723968,
+      "gpu_ms" : 12.718999998469371,
+      "pair" : 3,
+      "ready_ms" : 12.969166666152887,
+      "scene" : "fast_pan"
+    },
+    {
+      "allocated_bytes" : 336723968,
+      "gpu_ms" : 12.35274999999092,
+      "pair" : 0,
+      "ready_ms" : 15.909124998870539,
+      "scene" : "occlusion_hud"
+    },
+    {
+      "allocated_bytes" : 336723968,
+      "gpu_ms" : 16.485291667777346,
+      "pair" : 1,
+      "ready_ms" : 16.721916665119352,
+      "scene" : "occlusion_hud"
+    },
+    {
+      "allocated_bytes" : 336723968,
+      "gpu_ms" : 12.339250002696645,
+      "pair" : 2,
+      "ready_ms" : 12.605749998328974,
+      "scene" : "occlusion_hud"
+    },
+    {
+      "allocated_bytes" : 336723968,
+      "gpu_ms" : 12.356874998658895,
+      "pair" : 3,
+      "ready_ms" : 12.644749996979954,
+      "scene" : "occlusion_hud"
+    }
+  ],
+  "split_diagnostics" : [
+    {
+      "flow_gpu_ms" : 9.8617083313001785,
+      "gpu_ms" : 15.37958333210554,
+      "prepare_gpu_ms" : 0.15912500020931475,
+      "reconstruction_gpu_ms" : 5.3587500005960464,
+      "scene" : "pan",
+      "scope" : "separate-CB diagnostic; primary samples use one CB"
+    }
+  ],
+  "sr" : "disabled, same-size BGRA output for all three",
+  "starting_allocated_bytes" : 393216,
+  "width" : 2560
+}

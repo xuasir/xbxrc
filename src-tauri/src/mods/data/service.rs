@@ -901,6 +901,14 @@ impl DataProvider for DataService {
     ) -> Result<super::LocalMedia, DataError> {
         self.local_screenshot(png, title, title_id).await
     }
+    async fn save_local_screenshot_bytes(
+        &self,
+        png_bytes: &[u8],
+        title: String,
+        title_id: Option<String>,
+    ) -> Result<super::LocalMedia, DataError> {
+        DataService::save_local_screenshot_bytes(self, png_bytes, title, title_id).await
+    }
     async fn download_media(
         &self,
         kind: MediaKind,

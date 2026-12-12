@@ -275,7 +275,15 @@
           "serverHost": "服务器",
           "sampleAge": "采样距今",
           "senderPolicyCause": "发送策略归因",
-          "resolutionFeedback": "分辨率保持策略"
+          "resolutionFeedback": "分辨率保持策略",
+          "recoveryOwnerState": "Owner 状态",
+          "recoveryRfcFaultDomain": "RFC 故障域",
+          "primaryIssueChain": "主因链",
+          "videoHealth": "视频健康",
+          "presentationHealth": "呈现健康",
+          "lastRecoveryActionLevel": "恢复动作级别",
+          "lastRecoveryReason": "最近恢复原因",
+          "fgRuntime": "帧生成（运行态）"
         },
         "feedbackStates": {
           "disabled": "已关闭",

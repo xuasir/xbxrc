@@ -73,6 +73,8 @@ function mount(playing = false) {
       enhancementBindings: ref([]),
       sessionHealth: ref(null),
       sessionId: ref('session'),
+      currentTitleId: ref(null),
+      pendingSystemUiTransaction: ref(null),
       sessionUiPhase: ref('subscribing'),
       lifecyclePhase: ref('starting'),
       diagnostics: ref({}),
@@ -81,7 +83,7 @@ function mount(playing = false) {
       microphone: ref({ desiredEnabled: false }),
       microphoneOpen: ref(false),
     },
-    actions: { disconnectStream: harness.disconnect, powerOffAndDisconnect: harness.powerOff, pressNexus: harness.shortPress, longPressNexus: harness.longPress, captureStreamRenderedFrame: harness.capture, dismissWarning: vi.fn(), toggleBrowserDiagnostics: vi.fn() },
+    actions: { disconnectStream: harness.disconnect, powerOffAndDisconnect: harness.powerOff, pressNexus: harness.shortPress, longPressNexus: harness.longPress, captureStreamRenderedFrame: harness.capture, saveNativeStreamScreenshot: vi.fn(async () => false), dismissWarning: vi.fn(), toggleBrowserDiagnostics: vi.fn() },
   }
   fixture = vueFocusFixture()
   Object.assign(document.body, { classList: { add: vi.fn(), remove: vi.fn() } })

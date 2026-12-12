@@ -1,0 +1,27 @@
+{
+  "date": "2026-12-12",
+  "scope": "现成帧生成方案官方资料与仓库历史探针核对",
+  "recommendation": {
+    "embedded_quality_probe": "轻量 RIFE",
+    "motion_seed_probe": "FidelityFX Optical Flow + 现有重建",
+    "windows_external_reference": "LSFG",
+    "mac_conditional_reference": "MetalFX",
+    "later_integration": "完整 FSR Frame Generation"
+  },
+  "verified_boundaries": [
+    "FSR prepare 合同包含深度、运动矢量与相机信息；DX12/Vulkan 后端适配另计",
+    "FidelityFX 光流输出 8x8 块级运动与切镜事实；官方对应 SDK 许可允许修改/分发并保留声明",
+    "LSFG 为专有模型与 Windows 外部工具；公开可内嵌 SDK/再分发授权待确认",
+    "lsfg-vk 为 Linux Vulkan layer，当前许可 CC BY-NC-ND 4.0，依赖指定 Lossless Scaling 安装",
+    "RIFE 官方仓库 MIT；具体权重/移植许可与目标设备完整成本待核对",
+    "MetalFX 历史探针采用图像运动和实验性常量深度；输出资格、画质与持续成本分别核验"
+  ],
+  "validation": {
+    "local_markdown_links": "passed",
+    "candidate_and_source_presence": "passed",
+    "diff_whitespace": "passed",
+    "new_gpu_measurements": 0,
+    "temporary_artifacts": 0
+  },
+  "limitations": "本次补充形成选型建议；现有数据各有设备/输入/时序资格，当前桌面同场质量和预算收益待离屏实验。"
+}

@@ -170,6 +170,7 @@ pub fn run() {
             mods::native_video::native_video_config,
             mods::native_video::native_video_overlay,
             mods::native_video::native_video_capture,
+            mods::native_video::native_video_save_screenshot,
             mods::native_video::native_video_diagnostics,
             mods::native_video::native_video_close,
             mods::native_video::native_video_clock,

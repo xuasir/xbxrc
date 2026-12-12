@@ -97,6 +97,10 @@ export class InputController {
     this.starting = backend.start((snapshot) => {
       if (generation === this.generation)
         this.accept(snapshot)
+    }, (target) => {
+      if (generation === this.generation) {
+        for (const listener of this.menuListeners) this.notify(listener, target)
+      }
     })
     try {
       await this.starting
@@ -126,6 +130,7 @@ export class InputController {
     ++this.generation
     this.rumbleScheduler.cancel()
     const backend = this.backend
+    const captures = [...this.captures.keys()]
     this.backend = undefined
     this.raw = emptyGamepadSnapshot()
     this.selectedId = null
@@ -143,6 +148,9 @@ export class InputController {
     const starting = this.starting
     this.stopping = (async () => {
       await starting?.catch(() => {})
+      await backend?.setStreamReady?.(false).catch(error => console.warn('[gamepad] stream cleanup failed', error))
+      for (const key of captures)
+        await backend?.setUiCapture?.(key, false).catch(error => console.warn('[gamepad] capture cleanup failed', error))
       await backend?.stop()
     })()
     try {
@@ -293,8 +301,14 @@ export class InputController {
       await this.backend.stopRumble(this.selectedId)
   }
 
+  private isAuthoritativeFromBackend(): boolean {
+    return this.backend?.authoritativeFromBackend === true || this.backend?.kind === 'native'
+  }
+
   private physical(): LogicalPadStateDto {
     const sample = this.raw.samples.find(sample => sample.deviceId === this.selectedId)
+    if (this.isAuthoritativeFromBackend())
+      return sample?.state ?? neutralState()
     const device = this.raw.devices.find(device => device.id === this.selectedId)
     const mapping = this.preferences.gameControls.deviceMappings.find(item => item.layout === device?.layoutKey) ?? (device && !device.standard ? defaultDeviceMapping(device.layoutKey ?? '', false, this.preferences.gameControls.buttons) : undefined)
     return device && !device.standard && mapping ? applyDeviceMapping(sample?.state ?? neutralState(), sample?.raw, mapping, false) : sample?.state ?? neutralState()
@@ -363,9 +377,13 @@ export class InputController {
   }
 
   private checkMenuCombo(allowTrigger: boolean): void {
+    // 原生后端消费 Rust 快捷键事件，映射和组合吸收由同一次权威采样完成。
+    if (this.isAuthoritativeFromBackend())
+      return
     const device = this.raw.devices.find(device => device.id === this.selectedId)
     const raw = this.raw.samples.find(sample => sample.deviceId === this.selectedId)?.raw
-    const sources = [this.streamReady ? applyGameControls(this.physical(), this.preferences.gameControls, raw, device?.layoutKey, device?.standard) : this.physical()]
+    const authoritative = this.isAuthoritativeFromBackend()
+    const sources = [this.streamReady && !authoritative ? applyGameControls(this.physical(), this.preferences.gameControls, raw, device?.layoutKey, device?.standard) : (authoritative && this.streamReady && this.raw.authoritativeGameState ? this.raw.authoritativeGameState : this.physical())]
     if (this.preferences.controlSource === 'keyboard')
       sources.push(this.keyboard)
     for (const target of ['menu', 'diagnostics'] as const) {
@@ -385,11 +403,20 @@ export class InputController {
   private buildSnapshot(): InputSnapshot {
     const exclusive = [...this.captures.values()].some(Boolean)
     const physicalState = clonePadState(this.physical())
-    const ui = mergePadStates(this.uiBarrier.apply(physicalState), this.keyboardUiBarrier.apply(this.keyboardUiInput()))
+    const authoritative = this.isAuthoritativeFromBackend()
+    // 原生 UI 态已吸收快捷组合并经过释放屏障；公共层继续执行捕获和归属门禁。
+    const ui = authoritative && this.raw.authoritativeUiState
+      ? clonePadState(this.raw.authoritativeUiState)
+      : mergePadStates(this.uiBarrier.apply(physicalState), this.keyboardUiBarrier.apply(this.keyboardUiInput()))
     const gameInput = this.gameBarrier.apply(this.gameInput())
     const raw = this.raw.samples.find(sample => sample.deviceId === this.selectedId)?.raw
     const device = this.raw.devices.find(device => device.id === this.selectedId)
-    const game = mergePadStates(applyGameControls(gameInput, this.preferences.controlSource === 'keyboard' ? defaultGameControls() : this.preferences.gameControls, this.preferences.controlSource === 'gamepad' ? this.rawGameBarrier.apply(raw) : undefined, device?.layoutKey, device?.standard), this.virtualBarrier.apply(this.virtual))
+    const resolvedGameInput = authoritative
+      ? (this.preferences.controlSource === 'gamepad' && this.raw.authoritativeGameState
+          ? clonePadState(this.raw.authoritativeGameState)
+          : gameInput)
+      : applyGameControls(gameInput, this.preferences.controlSource === 'keyboard' ? defaultGameControls() : this.preferences.gameControls, this.preferences.controlSource === 'gamepad' ? this.rawGameBarrier.apply(raw) : undefined, device?.layoutKey, device?.standard)
+    const game = mergePadStates(resolvedGameInput, this.virtualBarrier.apply(this.virtual))
     const consumed = [...(this.comboHeld ? this.preferences.streamShortcuts.menu : []), ...(this.diagnosticsComboHeld ? this.preferences.streamShortcuts.diagnostics : [])]
     for (const key of consumed) {
       ui.buttons[key] = game.buttons[key] = 0

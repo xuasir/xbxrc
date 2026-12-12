@@ -165,6 +165,7 @@ impl MockRtcSession {
         let audio = AudioPlayoutTelemetry {
             recording_initialized: config.audio.microphone_enabled,
             recording_active: config.audio.microphone_enabled,
+            local_audio_track_bound: config.audio.microphone_enabled,
             playout_active: false,
             playout_delay_ms: 20,
             muted: config.audio.muted,
@@ -287,6 +288,7 @@ impl NativeRtcSession for MockRtcSession {
         let mut guard = self.inner.lock();
         guard.audio.recording_initialized = enabled;
         guard.audio.recording_active = enabled;
+        guard.audio.local_audio_track_bound = enabled;
         Ok(())
     }
 

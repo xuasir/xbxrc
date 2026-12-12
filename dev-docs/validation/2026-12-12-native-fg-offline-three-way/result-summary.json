@@ -1,0 +1,561 @@
+{
+  "rows": [
+    {
+      "method": "native",
+      "height": 720,
+      "samples": 12,
+      "ready_ms": {
+        "p50": 3.3537291656102752,
+        "p95": 4.131224999036931,
+        "max": 4.138374999456573
+      },
+      "gpu_ms": {
+        "p50": 2.694937500564265,
+        "p95": 2.8419583333743503,
+        "max": 2.8506666676548775
+      },
+      "ready_within_4.000ms": 9,
+      "ready_within_8.333ms": 12,
+      "ready_within_16.667ms": 12,
+      "quality": {
+        "full": {
+          "psnr_db": 14.193544740279641,
+          "mae_8bit": 29.160047140239197
+        },
+        "hud": {
+          "psnr_db": 29.25803271285599,
+          "mae_8bit": 2.5884322521279044
+        },
+        "crosshair": {
+          "psnr_db": 11.407162567421684,
+          "mae_8bit": 40.42703125
+        },
+        "occlusion": {
+          "psnr_db": 15.127478934588146,
+          "mae_8bit": 22.997191789215687
+        },
+        "ssim_mean": 0.38432866666666665
+      },
+      "per_scene": {
+        "pan": {
+          "psnr_db": 18.607672531955814,
+          "ready_p50_ms": 3.464020832325332
+        },
+        "fast_pan": {
+          "psnr_db": 11.37872916893761,
+          "ready_p50_ms": 3.300541666249046
+        },
+        "occlusion_hud": {
+          "psnr_db": 15.583406881895929,
+          "ready_p50_ms": 3.007687499120948
+        }
+      },
+      "allocated_bytes_max": 87588864,
+      "split_diagnostics": [
+        {
+          "flow_gpu_ms": 2.1984166669426486,
+          "gpu_ms": 2.8372916676744353,
+          "prepare_gpu_ms": 0.05841666643391363,
+          "reconstruction_gpu_ms": 0.5804583342978731,
+          "scene": "pan",
+          "scope": "separate-CB diagnostic; primary samples use one CB"
+        }
+      ]
+    },
+    {
+      "method": "ffx_port",
+      "height": 720,
+      "samples": 12,
+      "ready_ms": {
+        "p50": 9.569041667418787,
+        "p95": 12.38989166704414,
+        "max": 12.439208334399154
+      },
+      "gpu_ms": {
+        "p50": 8.302500000354485,
+        "p95": 11.74073541587859,
+        "max": 11.814916666480713
+      },
+      "ready_within_4.000ms": 0,
+      "ready_within_8.333ms": 3,
+      "ready_within_16.667ms": 12,
+      "quality": {
+        "full": {
+          "psnr_db": 21.336000854061027,
+          "mae_8bit": 8.764347481433257
+        },
+        "hud": {
+          "psnr_db": 28.0490124528235,
+          "mae_8bit": 3.1204922935357717
+        },
+        "crosshair": {
+          "psnr_db": 12.895055495135024,
+          "mae_8bit": 25.04032986111111
+        },
+        "occlusion": {
+          "psnr_db": 17.388575917455398,
+          "mae_8bit": 12.552251531862744
+        },
+        "ssim_mean": 0.80035275
+      },
+      "per_scene": {
+        "pan": {
+          "psnr_db": 30.997084004154843,
+          "ready_p50_ms": 9.726812500957749
+        },
+        "fast_pan": {
+          "psnr_db": 18.39811083030913,
+          "ready_p50_ms": 9.464625001783133
+        },
+        "occlusion_hud": {
+          "psnr_db": 21.67480359566364,
+          "ready_p50_ms": 10.834145830813213
+        }
+      },
+      "allocated_bytes_max": 54198272,
+      "split_diagnostics": [
+        {
+          "flow_gpu_ms": 8.086666668532416,
+          "gpu_ms": 8.664333334309049,
+          "prepare_gpu_ms": 0.0666250016365666,
+          "reconstruction_gpu_ms": 0.5110416641400661,
+          "scene": "pan",
+          "scope": "separate-CB diagnostic; primary samples use one CB"
+        }
+      ]
+    },
+    {
+      "method": "rife_fast",
+      "height": 720,
+      "samples": 12,
+      "ready_ms": {
+        "p50": 7.1029583323252155,
+        "p95": 7.710610416870622,
+        "max": 7.727041665930301
+      },
+      "gpu_ms": {
+        "p50": 5.9056250011053635,
+        "p95": 6.406208330190566,
+        "max": 6.4960416639223695
+      },
+      "ready_within_4.000ms": 0,
+      "ready_within_8.333ms": 12,
+      "ready_within_16.667ms": 12,
+      "quality": {
+        "full": {
+          "psnr_db": 19.103595248833876,
+          "mae_8bit": 12.922350290557485
+        },
+        "hud": {
+          "psnr_db": 17.385400461126192,
+          "mae_8bit": 9.985073613986657
+        },
+        "crosshair": {
+          "psnr_db": 12.942909685277987,
+          "mae_8bit": 24.84967013888889
+        },
+        "occlusion": {
+          "psnr_db": 17.181534901241015,
+          "mae_8bit": 17.450777267156862
+        },
+        "ssim_mean": 0.6269575
+      },
+      "per_scene": {
+        "pan": {
+          "psnr_db": 20.799289418456034,
+          "ready_p50_ms": 7.342020833675633
+        },
+        "fast_pan": {
+          "psnr_db": 19.268103988852356,
+          "ready_p50_ms": 7.634666666490375
+        },
+        "occlusion_hud": {
+          "psnr_db": 17.76687325152842,
+          "ready_p50_ms": 5.649895832902985
+        }
+      },
+      "allocated_bytes_max": 416497664,
+      "split_diagnostics": [],
+      "gpu_clock_qualification": "RIFE GPU pipeline span: initial CB GPU start to final CB GPU end, includes CPU supply gaps between MPS automatic CBs; shader GPU time is one CB",
+      "cpu_stages_p50_ms": {
+        "padding_ms": 0.12377083294268232,
+        "crop_ms": 0.29150000045774505
+      },
+      "inference_ready_p50_ms": 6.84981250014971,
+      "conversion_gpu_p50_ms": 0.03564583312254399
+    },
+    {
+      "method": "native",
+      "height": 1080,
+      "samples": 12,
+      "ready_ms": {
+        "p50": 9.247937498003012,
+        "p95": 12.554093750259199,
+        "max": 12.66879166723811
+      },
+      "gpu_ms": {
+        "p50": 8.432979167992016,
+        "p95": 10.39762499913195,
+        "max": 11.046625000744825
+      },
+      "ready_within_4.000ms": 0,
+      "ready_within_8.333ms": 1,
+      "ready_within_16.667ms": 12,
+      "quality": {
+        "full": {
+          "psnr_db": 14.711422701499792,
+          "mae_8bit": 25.88931955429098
+        },
+        "hud": {
+          "psnr_db": 32.584924462252715,
+          "mae_8bit": 1.9706791835091524
+        },
+        "crosshair": {
+          "psnr_db": 12.372644208469996,
+          "mae_8bit": 36.13179012345679
+        },
+        "occlusion": {
+          "psnr_db": 14.541693684107102,
+          "mae_8bit": 25.063610294117648
+        },
+        "ssim_mean": 0.4815555833333333
+      },
+      "per_scene": {
+        "pan": {
+          "psnr_db": 22.5994999916266,
+          "ready_p50_ms": 9.169937498882064
+        },
+        "fast_pan": {
+          "psnr_db": 11.28484395027339,
+          "ready_p50_ms": 9.322374999101157
+        },
+        "occlusion_hud": {
+          "psnr_db": 16.67561303509663,
+          "ready_p50_ms": 9.372979166073492
+        }
+      },
+      "allocated_bytes_max": 189349888,
+      "split_diagnostics": [
+        {
+          "flow_gpu_ms": 3.8512499995704275,
+          "gpu_ms": 5.201291663979646,
+          "prepare_gpu_ms": 0.09970833343686536,
+          "reconstruction_gpu_ms": 1.250333330972353,
+          "scene": "pan",
+          "scope": "separate-CB diagnostic; primary samples use one CB"
+        }
+      ]
+    },
+    {
+      "method": "ffx_port",
+      "height": 1080,
+      "samples": 12,
+      "ready_ms": {
+        "p50": 20.656374999816762,
+        "p95": 22.845391668306547,
+        "max": 23.618416667886777
+      },
+      "gpu_ms": {
+        "p50": 19.414249998590094,
+        "p95": 21.36276250002993,
+        "max": 21.37179166675196
+      },
+      "ready_within_4.000ms": 0,
+      "ready_within_8.333ms": 0,
+      "ready_within_16.667ms": 1,
+      "quality": {
+        "full": {
+          "psnr_db": 17.27229947711872,
+          "mae_8bit": 16.184403546703532
+        },
+        "hud": {
+          "psnr_db": 31.348541254310334,
+          "mae_8bit": 2.3546565365276546
+        },
+        "crosshair": {
+          "psnr_db": 13.58544611785971,
+          "mae_8bit": 27.64172839506173
+        },
+        "occlusion": {
+          "psnr_db": 12.563278248702003,
+          "mae_8bit": 26.326463507625274
+        },
+        "ssim_mean": 0.7101418333333334
+      },
+      "per_scene": {
+        "pan": {
+          "psnr_db": 31.37380487798163,
+          "ready_p50_ms": 20.755999999892083
+        },
+        "fast_pan": {
+          "psnr_db": 14.228487905882602,
+          "ready_p50_ms": 20.253270833563874
+        },
+        "occlusion_hud": {
+          "psnr_db": 17.515148580998968,
+          "ready_p50_ms": 20.950229167283396
+        }
+      },
+      "allocated_bytes_max": 117227520,
+      "split_diagnostics": [
+        {
+          "flow_gpu_ms": 19.985666665888857,
+          "gpu_ms": 21.350083330617053,
+          "prepare_gpu_ms": 0.1453749973734375,
+          "reconstruction_gpu_ms": 1.2190416673547588,
+          "scene": "pan",
+          "scope": "separate-CB diagnostic; primary samples use one CB"
+        }
+      ]
+    },
+    {
+      "method": "rife_fast",
+      "height": 1080,
+      "samples": 12,
+      "ready_ms": {
+        "p50": 12.339770832113572,
+        "p95": 12.837233333812037,
+        "max": 12.963000001036562
+      },
+      "gpu_ms": {
+        "p50": 9.401916666320176,
+        "p95": 9.552260416239733,
+        "max": 9.563374998833751
+      },
+      "ready_within_4.000ms": 0,
+      "ready_within_8.333ms": 0,
+      "ready_within_16.667ms": 12,
+      "quality": {
+        "full": {
+          "psnr_db": 21.52602539881052,
+          "mae_8bit": 8.812645265346365
+        },
+        "hud": {
+          "psnr_db": 16.7765830078685,
+          "mae_8bit": 10.36363799746952
+        },
+        "crosshair": {
+          "psnr_db": 13.30944689407115,
+          "mae_8bit": 24.57692901234568
+        },
+        "occlusion": {
+          "psnr_db": 18.368459369729806,
+          "mae_8bit": 13.959128404139433
+        },
+        "ssim_mean": 0.7649174166666667
+      },
+      "per_scene": {
+        "pan": {
+          "psnr_db": 25.42034851080566,
+          "ready_p50_ms": 12.114604165617493
+        },
+        "fast_pan": {
+          "psnr_db": 20.169754548675737,
+          "ready_p50_ms": 12.512958333900315
+        },
+        "occlusion_hud": {
+          "psnr_db": 20.642778976542434,
+          "ready_p50_ms": 12.527416665761848
+        }
+      },
+      "allocated_bytes_max": 1144242176,
+      "split_diagnostics": [],
+      "gpu_clock_qualification": "RIFE GPU pipeline span: initial CB GPU start to final CB GPU end, includes CPU supply gaps between MPS automatic CBs; shader GPU time is one CB",
+      "cpu_stages_p50_ms": {
+        "padding_ms": 0.5905208327021683,
+        "crop_ms": 0.6983125022088643
+      },
+      "inference_ready_p50_ms": 11.657916666081292,
+      "conversion_gpu_p50_ms": 0.07791666757839266
+    },
+    {
+      "method": "native",
+      "height": 1440,
+      "samples": 12,
+      "ready_ms": {
+        "p50": 15.606416665832512,
+        "p95": 18.659106248924218,
+        "max": 19.78199999939534
+      },
+      "gpu_ms": {
+        "p50": 14.504895832942566,
+        "p95": 16.246477082131605,
+        "max": 16.485291667777346
+      },
+      "ready_within_4.000ms": 0,
+      "ready_within_8.333ms": 0,
+      "ready_within_16.667ms": 9,
+      "quality": {
+        "full": {
+          "psnr_db": 15.394055498606816,
+          "mae_8bit": 21.450931547188464
+        },
+        "hud": {
+          "psnr_db": 35.113966744981454,
+          "mae_8bit": 1.4052527605244998
+        },
+        "crosshair": {
+          "psnr_db": 13.137196508155562,
+          "mae_8bit": 31.013233506944445
+        },
+        "occlusion": {
+          "psnr_db": 17.209976984789307,
+          "mae_8bit": 13.252054304534314
+        },
+        "ssim_mean": 0.6283895833333334
+      },
+      "per_scene": {
+        "pan": {
+          "psnr_db": 27.522632515338174,
+          "ready_p50_ms": 15.677291667088866
+        },
+        "fast_pan": {
+          "psnr_db": 11.224960451860177,
+          "ready_p50_ms": 15.901791666692588
+        },
+        "occlusion_hud": {
+          "psnr_db": 20.246881142898914,
+          "ready_p50_ms": 14.276937497925246
+        }
+      },
+      "allocated_bytes_max": 336723968,
+      "split_diagnostics": [
+        {
+          "flow_gpu_ms": 9.861708331300179,
+          "gpu_ms": 15.37958333210554,
+          "prepare_gpu_ms": 0.15912500020931475,
+          "reconstruction_gpu_ms": 5.3587500005960464,
+          "scene": "pan",
+          "scope": "separate-CB diagnostic; primary samples use one CB"
+        }
+      ]
+    },
+    {
+      "method": "ffx_port",
+      "height": 1440,
+      "samples": 12,
+      "ready_ms": {
+        "p50": 34.33345833400381,
+        "p95": 38.16206666670041,
+        "max": 38.554583334189374
+      },
+      "gpu_ms": {
+        "p50": 33.70781249941501,
+        "p95": 36.01089374860749,
+        "max": 36.12366666493472
+      },
+      "ready_within_4.000ms": 0,
+      "ready_within_8.333ms": 0,
+      "ready_within_16.667ms": 0,
+      "quality": {
+        "full": {
+          "psnr_db": 17.19897836589084,
+          "mae_8bit": 16.585592101297262
+        },
+        "hud": {
+          "psnr_db": 32.305405742360016,
+          "mae_8bit": 1.6966945594662985
+        },
+        "crosshair": {
+          "psnr_db": 13.525297932604538,
+          "mae_8bit": 27.738880208333335
+        },
+        "occlusion": {
+          "psnr_db": 15.132531858977691,
+          "mae_8bit": 16.75515984987745
+        },
+        "ssim_mean": 0.73176975
+      },
+      "per_scene": {
+        "pan": {
+          "psnr_db": 31.68607958464917,
+          "ready_p50_ms": 34.000458332229755
+        },
+        "fast_pan": {
+          "psnr_db": 13.362445078316025,
+          "ready_p50_ms": 35.56883333476435
+        },
+        "occlusion_hud": {
+          "psnr_db": 19.83249701789032,
+          "ready_p50_ms": 35.438229167993995
+        }
+      },
+      "allocated_bytes_max": 207880192,
+      "split_diagnostics": [
+        {
+          "flow_gpu_ms": 28.096958332753275,
+          "gpu_ms": 33.6805416700372,
+          "prepare_gpu_ms": 0.25670833565527573,
+          "reconstruction_gpu_ms": 5.32687500162865,
+          "scene": "pan",
+          "scope": "separate-CB diagnostic; primary samples use one CB"
+        }
+      ]
+    },
+    {
+      "method": "rife_fast",
+      "height": 1440,
+      "samples": 12,
+      "ready_ms": {
+        "p50": 17.279187499298132,
+        "p95": 18.01571250161942,
+        "max": 18.06837500043912
+      },
+      "gpu_ms": {
+        "p50": 13.981270833028248,
+        "p95": 14.275114585325355,
+        "max": 14.315333337435732
+      },
+      "ready_within_4.000ms": 0,
+      "ready_within_8.333ms": 0,
+      "ready_within_16.667ms": 0,
+      "quality": {
+        "full": {
+          "psnr_db": 26.727165760338856,
+          "mae_8bit": 3.4872906644844717
+        },
+        "hud": {
+          "psnr_db": 24.422118375042686,
+          "mae_8bit": 3.464646595353117
+        },
+        "crosshair": {
+          "psnr_db": 14.081030133703994,
+          "mae_8bit": 20.29480034722222
+        },
+        "occlusion": {
+          "psnr_db": 20.064217566325713,
+          "mae_8bit": 9.27783287377451
+        },
+        "ssim_mean": 0.9355079166666667
+      },
+      "per_scene": {
+        "pan": {
+          "psnr_db": 32.51087970166005,
+          "ready_p50_ms": 17.012208332744194
+        },
+        "fast_pan": {
+          "psnr_db": 27.645261217970152,
+          "ready_p50_ms": 17.908250001710257
+        },
+        "occlusion_hud": {
+          "psnr_db": 23.879398525114,
+          "ready_p50_ms": 17.589916666111094
+        }
+      },
+      "allocated_bytes_max": 1588953088,
+      "split_diagnostics": [],
+      "gpu_clock_qualification": "RIFE GPU pipeline span: initial CB GPU start to final CB GPU end, includes CPU supply gaps between MPS automatic CBs; shader GPU time is one CB",
+      "cpu_stages_p50_ms": {
+        "padding_ms": 0.42639583261916414,
+        "crop_ms": 1.2040208330290625
+      },
+      "inference_ready_p50_ms": 16.590208333582268,
+      "conversion_gpu_p50_ms": 0.14937500054656994
+    }
+  ],
+  "phase": 0.5,
+  "gpu": "Apple M2 Pro 16-core",
+  "samples_per_configuration": 12,
+  "source": "deterministic synthetic fixtures, H264 CRF22",
+  "qualification": "offline GPU-resident inputs; excludes decode/upload/IO/present/SR; synthetic quality and small-sample descriptive P95"
+}

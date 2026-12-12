@@ -275,7 +275,15 @@
           "serverHost": "Server",
           "sampleAge": "Sample age",
           "senderPolicyCause": "Sender policy cause",
-          "resolutionFeedback": "Resolution feedback"
+          "resolutionFeedback": "Resolution feedback",
+          "recoveryOwnerState": "Owner state",
+          "recoveryRfcFaultDomain": "RFC fault domain",
+          "primaryIssueChain": "Primary issue",
+          "videoHealth": "Video health",
+          "presentationHealth": "Presentation health",
+          "lastRecoveryActionLevel": "Recovery level",
+          "lastRecoveryReason": "Last recovery reason",
+          "fgRuntime": "Frame generation (runtime)"
         },
         "feedbackStates": {
           "disabled": "Off",

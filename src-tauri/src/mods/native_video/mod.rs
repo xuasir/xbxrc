@@ -180,6 +180,18 @@ impl Sessions {
         matches!(self.inner.active.lock().as_ref(), Some((_, Some(_))))
     }
 
+    /// 获取当前活跃原生视频管线的只读诊断快照（供 `NativeStreamCoordinator` 进程内直读）。
+    pub fn active_diagnostics(&self) -> Option<PipelineDiagnosticsSnapshot> {
+        let handle = {
+            let guard = self.inner.active.lock();
+            match guard.as_ref() {
+                Some((_, Some(handle))) => Some(Arc::clone(handle)),
+                _ => None,
+            }
+        }?;
+        Some(handle.diagnostics())
+    }
+
     /// 将 Rust 原生 WebRTC 透传出的 AVCC H.264 帧直接送入当前活跃的 `native_video` 硬解后端。
     pub fn submit_encoded_frame(
         &self,
@@ -426,6 +438,44 @@ pub async fn native_video_overlay(
         .map_err(|e| format!("overlay task failed: {e}"))?
 }
 
+/// 将原生视频管线捕获的 `[u32 width][u32 height][RGBA8...]` 原始字节在进程内直接编码为 PNG。
+pub fn encode_rgba_capture_to_png(raw: &[u8]) -> Result<Vec<u8>, String> {
+    if raw.len() < 8 {
+        return Err("原生截图数据头不完整".to_string());
+    }
+    let width = u32::from_le_bytes([raw[0], raw[1], raw[2], raw[3]]);
+    let height = u32::from_le_bytes([raw[4], raw[5], raw[6], raw[7]]);
+    if width == 0 || height == 0 {
+        return Err(format!("原生截图尺寸无效: {width}x{height}"));
+    }
+    let expected = (width as usize)
+        .checked_mul(height as usize)
+        .and_then(|pixels| pixels.checked_mul(4))
+        .ok_or_else(|| "原生截图尺寸溢出".to_string())?;
+    if raw.len() < 8 + expected {
+        return Err(format!(
+            "原生截图字节长度不足: 实际 {}，需要 {}",
+            raw.len(),
+            8 + expected
+        ));
+    }
+
+    let mut out = Vec::with_capacity((expected / 4).max(1024));
+    {
+        let mut encoder = png::Encoder::new(&mut out, width, height);
+        encoder.set_color(png::ColorType::Rgba);
+        encoder.set_depth(png::BitDepth::Eight);
+        encoder.set_compression(png::Compression::Fast);
+        let mut writer = encoder
+            .write_header()
+            .map_err(|e| format!("PNG 头部写入失败: {e}"))?;
+        writer
+            .write_image_data(&raw[8..8 + expected])
+            .map_err(|e| format!("PNG 像素编码失败: {e}"))?;
+    }
+    Ok(out)
+}
+
 #[tauri::command]
 pub async fn native_video_capture(
     window: WebviewWindow,
@@ -438,6 +488,32 @@ pub async fn native_video_capture(
         .await
         .map_err(|e| format!("capture task failed: {e}"))??;
     Ok(Response::new(bytes))
+}
+
+/// 零 Base64 原生截图直写：进程内捕获 RGBA → PNG 编码 → 直接写入本地相册。
+#[tauri::command]
+pub async fn native_video_save_screenshot(
+    window: WebviewWindow,
+    state: State<'_, Sessions>,
+    app_state: State<'_, crate::AppState>,
+    epoch: u32,
+    title_name: String,
+    xbox_title_id: Option<String>,
+) -> Result<crate::mods::data::LocalMedia, String> {
+    require_main(&window)?;
+    let handle = state.active_handle(epoch)?;
+    let png_bytes = tokio::task::spawn_blocking(move || {
+        let raw = handle.capture()?;
+        encode_rgba_capture_to_png(&raw)
+    })
+    .await
+    .map_err(|e| format!("screenshot task failed: {e}"))??;
+
+    app_state
+        .data
+        .save_local_screenshot_bytes(&png_bytes, title_name, xbox_title_id)
+        .await
+        .map_err(|e| e.to_string())
 }
 
 #[tauri::command]
@@ -473,4 +549,46 @@ pub async fn native_video_close(
         let _ = tokio::task::spawn_blocking(move || handle.close()).await;
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod screenshot_tests {
+    use super::encode_rgba_capture_to_png;
+
+    #[test]
+    fn encodes_rgba_capture_header_and_pixels_to_valid_png() {
+        let mut raw = Vec::new();
+        raw.extend_from_slice(&2u32.to_le_bytes());
+        raw.extend_from_slice(&2u32.to_le_bytes());
+        // 2x2 RGBA 像素
+        raw.extend_from_slice(&[
+            255, 0, 0, 255, 0, 255, 0, 255, 0, 0, 255, 255, 255, 255, 255, 255,
+        ]);
+
+        let encoded = encode_rgba_capture_to_png(&raw).expect("RGBA 转 PNG 失败");
+        assert!(encoded.starts_with(&[137, 80, 78, 71, 13, 10, 26, 10]));
+
+        let decoder = png::Decoder::new(encoded.as_slice());
+        let mut reader = decoder.read_info().expect("PNG 解码头部失败");
+        let mut pixels = vec![0u8; reader.output_buffer_size()];
+        let info = reader.next_frame(&mut pixels).expect("PNG 解码帧失败");
+        assert_eq!(info.width, 2);
+        assert_eq!(info.height, 2);
+        assert_eq!(&pixels[..16], &raw[8..24]);
+    }
+
+    #[test]
+    fn rejects_truncated_or_empty_capture_buffers() {
+        assert!(encode_rgba_capture_to_png(&[0, 1, 2]).is_err());
+        let mut zero_dims = Vec::new();
+        zero_dims.extend_from_slice(&0u32.to_le_bytes());
+        zero_dims.extend_from_slice(&2u32.to_le_bytes());
+        assert!(encode_rgba_capture_to_png(&zero_dims).is_err());
+
+        let mut truncated = Vec::new();
+        truncated.extend_from_slice(&4u32.to_le_bytes());
+        truncated.extend_from_slice(&4u32.to_le_bytes());
+        truncated.extend_from_slice(&[0u8; 10]);
+        assert!(encode_rgba_capture_to_png(&truncated).is_err());
+    }
 }

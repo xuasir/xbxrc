@@ -336,7 +336,9 @@ export function useStreamExecution(options: UseStreamExecutionOptions) {
       && routeState.controlConsoleId.value !== '',
   )
   const canSendText = computed(
-    () => routeState.targetType.value === 'home' && routeState.controlConsoleId.value !== '',
+    () =>
+      (routeState.targetType.value === 'home' && routeState.controlConsoleId.value !== '')
+      || (isConnected.value && runtimeHost.activeEngine.value === 'native'),
   )
 
   const progressSubscription = createSessionProgressSubscription({
@@ -569,7 +571,13 @@ export function useStreamExecution(options: UseStreamExecutionOptions) {
     if (normalizedText === '') {
       return false
     }
-    return await sendTextToRemoteConsole(routeState.controlConsoleId.value, normalizedText)
+    if (runtimeHost.activeEngine.value === 'native' && (runtimeHost.pendingSystemUiTransaction.value !== null || routeState.controlConsoleId.value === '')) {
+      return await runtimeHost.sendText(normalizedText)
+    }
+    if (routeState.controlConsoleId.value !== '') {
+      return await sendTextToRemoteConsole(routeState.controlConsoleId.value, normalizedText)
+    }
+    return await runtimeHost.sendText(normalizedText)
   }
 
   function handlePlayerConnected(statusTextKey = 'streamPage.status.connectedWaitingMedia'): void {
@@ -926,7 +934,10 @@ export function useStreamExecution(options: UseStreamExecutionOptions) {
       canSendText,
       canToggleExperienceMetrics: computed(() => runtimeControlsReady.value),
       canToggleBrowserDiagnostics: computed(
-        () => runtimeControlsReady.value && streamRuntimeMode.value === 'webrtc-direct',
+        () => runtimeControlsReady.value && (
+          streamRuntimeMode.value === 'webrtc-direct'
+          || runtimeHost.activeEngine.value === 'native'
+        ),
       ),
       canOpenDisplaySettings: computed(() => runtimeControlsReady.value),
       canExportSuperResolutionComparison: computed(() =>
@@ -979,6 +990,9 @@ export function useStreamExecution(options: UseStreamExecutionOptions) {
       sessionReportingEnabled,
       sessionUiPhase,
       sessionId,
+      activeEngine: runtimeHost.activeEngine,
+      currentTitleId: runtimeHost.currentTitleId,
+      pendingSystemUiTransaction: runtimeHost.pendingSystemUiTransaction,
       experienceMetricsVisible,
       browserDiagnosticsVisible,
       performanceSnapshot: runtimeHost.performanceSnapshot,
@@ -1006,6 +1020,8 @@ export function useStreamExecution(options: UseStreamExecutionOptions) {
       toggleExperienceMetrics,
       toggleBrowserDiagnostics,
       captureStreamRenderedFrame: () => runtimeHost.captureRenderedFrame(),
+      saveNativeStreamScreenshot: (input: { titleName: string, xboxTitleId?: string }) => runtimeHost.saveRenderedScreenshot(input),
+      cancelSystemUiTransaction: () => runtimeHost.cancelSystemUiTransaction(),
       setTextInputActive,
       dismissWarning: () => {
         warningVisible.value = false
