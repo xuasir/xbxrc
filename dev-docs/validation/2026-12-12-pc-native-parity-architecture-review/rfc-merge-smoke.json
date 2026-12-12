@@ -1,0 +1,170 @@
+{
+  "task_id": "2026-12-12-pc-native-rfc-consolidation",
+  "parent_task_id": "2026-12-12-pc-native-parity-architecture-review",
+  "date": "2026-12-12",
+  "timezone": "Asia/Shanghai",
+  "result": "PASS",
+  "validation_scope": "一次文档整合冒烟",
+  "document_status": "Done",
+  "engineering_status": "planned / current baseline reconciliation pending",
+  "hardware_acceptance": "pending",
+  "baseline": {
+    "branch": "native",
+    "head": "6c3ff78abfd2e5b7ec8f64e530de4124f3e3e0b5",
+    "source_review_head": "bd09e4dc",
+    "browser_reference": "b374d765"
+  },
+  "source_documents": {
+    "docs/reports/2026-12-12-pc-native-audit-remaining-fixes.md": {
+      "original_sha256": "9ef305269bae9a076f8ba7a925a0120366a9e34ee53e832780df4e32c22ae4e3",
+      "original_body_preserved": true
+    },
+    "docs/rfcs/2026-12-12-pc-native-parity-architecture-review.md": {
+      "original_sha256": "9413ba5947d36999865df34994c87a42bf71e1de242e62eea379624746052e05"
+    }
+  },
+  "checks": {
+    "report_items_and_severity": {
+      "result": "PASS",
+      "detail": {
+        "items": 32,
+        "severity": {
+          "P1": 19,
+          "P2": 5,
+          "P0": 8
+        }
+      }
+    },
+    "B_unique_complete": {
+      "result": "PASS",
+      "detail": {
+        "count": 36
+      }
+    },
+    "A_unique_complete": {
+      "result": "PASS",
+      "detail": {
+        "count": 12
+      }
+    },
+    "F_unique_complete": {
+      "result": "PASS",
+      "detail": {
+        "count": 18
+      }
+    },
+    "required_sections": {
+      "result": "PASS",
+      "detail": {
+        "count": 15
+      }
+    },
+    "issue_contract_links": {
+      "result": "PASS",
+      "detail": {
+        "issues": 32
+      }
+    },
+    "unique_primary_phase": {
+      "result": "PASS",
+      "detail": {
+        "issues": 32,
+        "phases": {
+          "M1": 11,
+          "M2": 7,
+          "M3": 5,
+          "M4": 8,
+          "M5": 1
+        }
+      }
+    },
+    "phase_consistency": {
+      "result": "PASS",
+      "detail": "逐项关联阶段与总计划一致"
+    },
+    "original_report_preserved": {
+      "result": "PASS",
+      "detail": {
+        "source_sha256": "9ef305269bae9a076f8ba7a925a0120366a9e34ee53e832780df4e32c22ae4e3"
+      }
+    },
+    "local_document_links": {
+      "result": "PASS",
+      "detail": {
+        "links": 19,
+        "missing": []
+      }
+    },
+    "task_status": {
+      "result": "PASS",
+      "detail": {
+        "document": "Done",
+        "engineering": "Planned"
+      }
+    },
+    "other_task_rows_preserved": {
+      "result": "PASS",
+      "detail": "其它账本内容保持"
+    },
+    "current_native_boundary": {
+      "result": "PASS",
+      "detail": "当前开发位置、默认特性、构建目录与发行身份一致"
+    },
+    "source_completion_separated": {
+      "result": "PASS",
+      "detail": "来源已完成与候选整改、文档完成分列"
+    },
+    "original_evidence_preserved": {
+      "result": "PASS",
+      "detail": "原 smoke-summary.json 保留"
+    },
+    "document_whitespace": {
+      "result": "PASS",
+      "detail": []
+    },
+    "git_diff_check": {
+      "result": "PASS",
+      "detail": ""
+    },
+    "changed_files_scope": {
+      "result": "PASS",
+      "detail": {
+        "changed": [
+          "dev-docs/validation/2026-12-12-pc-native-parity-architecture-review/README.md",
+          "dev-docs/validation/2026-12-12-pc-native-parity-architecture-review/rfc-merge-smoke.json",
+          "docs/project-task.md",
+          "docs/reports/2026-12-12-pc-native-audit-remaining-fixes.md",
+          "docs/rfcs/2026-12-12-pc-native-parity-architecture-review.md"
+        ],
+        "allowed_count": 5
+      }
+    },
+    "head_unchanged": {
+      "result": "PASS",
+      "detail": "native / 6c3ff78a"
+    }
+  },
+  "failures": [],
+  "cleanup": {
+    "temporary_paths": [],
+    "temporary_files_created": 0,
+    "build_or_export_processes_started": 0,
+    "temporary_artifacts_remaining": 0,
+    "released_bytes": 0,
+    "disk_free_bytes": 40058880000,
+    "retained": "来源报告正文、原审查证据、现有源码/日志/共享构建缓存"
+  },
+  "artifacts": [
+    "docs/rfcs/2026-12-12-pc-native-parity-architecture-review.md",
+    "docs/reports/2026-12-12-pc-native-audit-remaining-fixes.md",
+    "docs/project-task.md",
+    "dev-docs/validation/2026-12-12-pc-native-parity-architecture-review/README.md",
+    "dev-docs/validation/2026-12-12-pc-native-parity-architecture-review/rfc-merge-smoke.json"
+  ],
+  "artifact_sha256": {
+    "docs/rfcs/2026-12-12-pc-native-parity-architecture-review.md": "4f34b353e22274fc327b21b04878626fa57b335706e527a220f5b4b33ad2e343",
+    "docs/reports/2026-12-12-pc-native-audit-remaining-fixes.md": "c3b9ec28d9ef26ff8a8a91e982f32ad0eaa64e496cf1904670e0d0b878e3f735",
+    "docs/project-task.md": "23960fab374336a63ad4cc5698499263c453fa6c5da957bf22b2a6260e9bd07e",
+    "dev-docs/validation/2026-12-12-pc-native-parity-architecture-review/README.md": "ba13e8bf617c73ce3a08538a348f002606f3b26862137b37642b0596be2bd289"
+  }
+}

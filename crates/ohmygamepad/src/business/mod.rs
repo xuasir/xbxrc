@@ -921,6 +921,7 @@ impl NativeInputController {
         };
 
         NativeInputSnapshot {
+            native_keyboard_available: false,
             devices: self.devices.clone(),
             active_device_id: device.map(|d| d.id),
             owner: self.owner,

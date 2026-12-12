@@ -1,5 +1,7 @@
 # PC 原生侧全链路审查结论与剩余待改方案
 
+> **历史审查快照**：本文的已完成 RTC 修复与 32 项候选整改已融合至[统一整改 RFC](../rfcs/2026-12-12-pc-native-parity-architecture-review.md)。后续实施、进度与验收以融合 RFC 为入口；下文保留来源工作区、原编号与原测试记录。当前开发位置为 native 主目录，来源缺陷的当前状态在 RFC 的 M0 逐项对账。
+
 - **日期**：2026-12-12
 - **来源审查会话**：`7a30143c-3ad4-4250-81b0-510263ba98f9`
 - **目标代码库**：`/Users/guo.xu/.codex/worktrees/macos-hybrid-present/xbxrc`（分支 `codex/macos-hybrid-present`，保留既有未提交改动）

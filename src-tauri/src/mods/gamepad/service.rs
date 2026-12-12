@@ -24,7 +24,7 @@ pub const EVENT_GAMEPAD_NEEDS_RESYNC: &str = "gamepad:needs-resync";
 pub type GamepadServiceRef = Arc<GamepadService>;
 pub type StreamFrameSink = Arc<dyn Fn(&StreamGamepadFrame) + Send + Sync>;
 pub type DevicePresenceSink = Arc<dyn Fn(bool) + Send + Sync>;
-pub type ShortcutSink = Arc<dyn Fn(ShortcutTarget) + Send + Sync>;
+pub type ShortcutSink = Arc<dyn Fn(ShortcutTarget) -> bool + Send + Sync>;
 
 #[derive(Clone, Copy, Default, serde::Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -46,6 +46,7 @@ struct TauriGamepadCallbacks {
     device_presence_sink: Mutex<Option<DevicePresenceSink>>,
     shortcut_sink: Mutex<Option<ShortcutSink>>,
     has_active_device: AtomicBool,
+    native_keyboard_available: AtomicBool,
 }
 
 impl TauriGamepadCallbacks {
@@ -58,12 +59,17 @@ impl TauriGamepadCallbacks {
             device_presence_sink: Mutex::new(None),
             shortcut_sink: Mutex::new(None),
             has_active_device: AtomicBool::new(false),
+            native_keyboard_available: AtomicBool::new(false),
         }
     }
 }
 
 impl RuntimeCallbacks for TauriGamepadCallbacks {
-    fn on_snapshot(&self, snapshot: NativeInputSnapshot) {
+    fn monotonic_now_ms(&self) -> u64 {
+        crate::mods::streaming::clock::monotonic_now_ms() as u64
+    }
+    fn on_snapshot(&self, mut snapshot: NativeInputSnapshot) {
+        snapshot.native_keyboard_available = self.native_keyboard_available.load(Ordering::Relaxed);
         *self.input_routing.lock() = InputRoutingObservation {
             owner: snapshot.owner,
             stream_ready: snapshot.stream_ready,
@@ -99,7 +105,9 @@ impl RuntimeCallbacks for TauriGamepadCallbacks {
     fn on_shortcut(&self, target: ShortcutTarget) {
         let sink = self.shortcut_sink.lock().clone();
         if let Some(sink) = sink {
-            sink(target);
+            if sink(target) {
+                return;
+            }
         }
         if let Some(ref handle) = self.app_handle {
             let _ = handle.emit(EVENT_GAMEPAD_SHORTCUT, &target);
@@ -144,6 +152,10 @@ pub struct GamepadService {
     runtime: Mutex<Option<OhMyGamepadRuntime>>,
     callbacks: Arc<TauriGamepadCallbacks>,
     config: ConfigProviderRef,
+    keyboard_control_source: AtomicBool,
+    keyboard_mapper: Mutex<ohmygamepad::keyboard::KeyboardMapper>,
+    keyboard_editing: AtomicBool,
+    native_mkb_capturing: AtomicBool,
 }
 
 impl GamepadService {
@@ -173,6 +185,10 @@ impl GamepadService {
             runtime: Mutex::new(runtime),
             callbacks,
             config,
+            keyboard_control_source: AtomicBool::new(false),
+            keyboard_mapper: Mutex::new(ohmygamepad::keyboard::KeyboardMapper::default()),
+            keyboard_editing: AtomicBool::new(false),
+            native_mkb_capturing: AtomicBool::new(false),
         };
         if initial_enabled {
             service.sync_preferences_from_config();
@@ -196,6 +212,7 @@ impl GamepadService {
                 if service.is_enabled() {
                     let prefs = preferences_from_config_map(&snapshot);
                     service.configure(prefs);
+                    service.configure_keyboard_mapping(&snapshot);
                 }
             }
         });
@@ -260,6 +277,7 @@ impl GamepadService {
         let keys = [
             "gamepad_background_policy",
             "gamepad_control_source",
+            "gamepad_keyboard_mapping",
             "gamepad_game_controls",
             "vibration",
             "vibration_strength",
@@ -275,23 +293,103 @@ impl GamepadService {
             if let Some(map) = value.as_object() {
                 let prefs = preferences_from_config_map(map);
                 self.configure(prefs);
+                self.configure_keyboard_mapping(map);
             }
         }
     }
 
     pub fn snapshot(&self) -> NativeInputSnapshot {
-        self.runtime
+        let mut snapshot = self
+            .runtime
             .lock()
             .as_ref()
             .map(OhMyGamepadRuntime::snapshot)
-            .unwrap_or_default()
+            .unwrap_or_default();
+        snapshot.native_keyboard_available = self.native_keyboard_available();
+        snapshot
+    }
+
+    pub fn native_keyboard_available(&self) -> bool {
+        self.callbacks
+            .native_keyboard_available
+            .load(Ordering::Relaxed)
+    }
+    pub fn set_native_keyboard_available(&self, available: bool) {
+        self.callbacks
+            .native_keyboard_available
+            .store(available, Ordering::Relaxed);
+        self.clear_native_keyboard();
+        self.callbacks.on_snapshot(self.snapshot());
+    }
+    fn configure_keyboard_mapping(&self, config: &Map<String, Value>) {
+        let mapping = config
+            .get("gamepad_keyboard_mapping")
+            .cloned()
+            .and_then(|value| serde_json::from_value(value).ok())
+            .unwrap_or_default();
+        self.keyboard_mapper.lock().replace_mapping(mapping);
+        if self.native_keyboard_available() {
+            self.publish_native_keyboard();
+        }
+    }
+    fn publish_native_keyboard(&self) {
+        let (game, ui) = self.keyboard_mapper.lock().states();
+        if let Some(runtime) = self.runtime.lock().as_ref() {
+            runtime.set_keyboard_state(game, Some(ui));
+        }
+    }
+    pub fn clear_native_keyboard(&self) {
+        self.keyboard_mapper.lock().clear();
+        self.publish_native_keyboard();
+    }
+    pub fn set_native_keyboard_editing(&self, editing: bool) {
+        if self.keyboard_editing.swap(editing, Ordering::Relaxed) != editing {
+            self.clear_native_keyboard();
+        }
+    }
+    pub fn set_native_mkb_capturing(&self, capturing: bool) {
+        if self.native_mkb_capturing.swap(capturing, Ordering::Relaxed) != capturing {
+            self.clear_native_keyboard();
+        }
+    }
+    pub fn native_keyboard_key(&self, key: u8, pressed: bool, modifiers: bool) -> bool {
+        let snapshot = self.snapshot();
+        let enabled = self.native_keyboard_available()
+            && !modifiers
+            && !self.keyboard_editing.load(Ordering::Relaxed)
+            && !(self.native_mkb_capturing.load(Ordering::Relaxed)
+                && snapshot.owner == InputOwner::Stream)
+            && (!snapshot.exclusive_capture || snapshot.keyboard_observing)
+            && (self.keyboard_control_source.load(Ordering::Relaxed)
+                || snapshot.keyboard_observing)
+            && snapshot.is_background != Some(true);
+        let consumed = {
+            let mut mapper = self.keyboard_mapper.lock();
+            mapper.key(key, pressed, enabled);
+            enabled
+                && mapper.is_mapped(key, snapshot.owner == InputOwner::Ui)
+                && (snapshot.owner == InputOwner::Stream || !matches!(key, 9 | 13 | 27))
+        };
+        self.publish_native_keyboard();
+        consumed
     }
 
     pub fn current_owner(&self) -> InputOwner {
         self.snapshot().owner
     }
 
+    pub fn keyboard_controls_require_webview(&self) -> bool {
+        self.keyboard_control_source.load(Ordering::Relaxed)
+    }
+
     pub fn configure(&self, preferences: GamepadPreferences) {
+        if self.keyboard_control_source.swap(
+            preferences.control_source == GameControlSource::Keyboard,
+            Ordering::Relaxed,
+        ) != (preferences.control_source == GameControlSource::Keyboard)
+        {
+            self.clear_native_keyboard();
+        }
         if let Some(rt) = self.runtime.lock().as_ref() {
             rt.configure(preferences);
         }
@@ -304,6 +402,9 @@ impl GamepadService {
     }
 
     pub fn on_window_focused(&self, focused: bool) {
+        if !focused {
+            self.clear_native_keyboard();
+        }
         self.set_background(Some(!focused));
     }
 
@@ -340,6 +441,9 @@ impl GamepadService {
     }
 
     pub fn set_keyboard_state(&self, state: LogicalPadState, ui_state: Option<LogicalPadState>) {
+        if self.native_keyboard_available() {
+            return;
+        }
         if let Some(rt) = self.runtime.lock().as_ref() {
             rt.set_keyboard_state(state, ui_state);
         }

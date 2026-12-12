@@ -482,6 +482,9 @@ impl XboxChannelCoordinator {
         if self.pending_feedback.is_empty() {
             return gamepad_packet.to_vec();
         }
+        if !xbox_streaming_protocol::is_xbox_input_packet(gamepad_packet) {
+            return gamepad_packet.to_vec();
+        }
         let batch: Vec<XboxStreamFrameMetadata> = self.pending_feedback.drain(..).collect();
         append_xbox_stream_input_frame_metadata(
             gamepad_packet,

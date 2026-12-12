@@ -76,15 +76,16 @@
         idr |= (type == 5);
         offset += length;
     }
-    if (key) {
-        if (!idr || !sps || !pps) return kVTVideoDecoderBadDataErr;
-        OSStatus status = [self configureSPS:sps pps:pps];
-        if (status) return status;
-    } else if (sps && pps) {
-        OSStatus status = [self configureSPS:sps pps:pps];
+    (void)key;
+    if (sps) pendingSps = sps;
+    if (pps) pendingPps = pps;
+    if (pendingSps && pendingPps) {
+        OSStatus status = [self configureSPS:pendingSps pps:pendingPps];
+        pendingSps = nil; pendingPps = nil;
         if (status) return status;
     }
-    if (!decoder) return kVTInvalidSessionErr;
+    if (!decoder || !format) return kVTInvalidSessionErr;
+    (void)idr;
 
     // 复制压缩帧到独立 CMBlockBuffer，彻底避免潜在重排/异步引用造成的悬垂指针。
     CMBlockBufferRef block = NULL;
@@ -125,7 +126,9 @@
         }
     );
     CFRelease(sample);
-    if (status || outputStatus) {
+    OSStatus failure = status ?: outputStatus;
+    if (failure == kVTInvalidSessionErr || failure == kVTVideoDecoderMalfunctionErr ||
+        failure == kVTVideoDecoderUnsupportedDataFormatErr || failure == kVTVideoDecoderNotAvailableNowErr) {
         VTDecompressionSessionInvalidate(decoder);
         CFRelease(decoder);
         decoder = NULL;

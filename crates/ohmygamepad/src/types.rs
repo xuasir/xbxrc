@@ -707,6 +707,7 @@ pub struct SamplingObservation {
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", default)]
 pub struct NativeInputSnapshot {
+    pub native_keyboard_available: bool,
     pub devices: Vec<InputDeviceInfo>,
     pub active_device_id: Option<String>,
     pub owner: InputOwner,

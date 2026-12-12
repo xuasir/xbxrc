@@ -123,6 +123,15 @@ pub async fn handle_rpc(
             service.set_ui_capture(p.key, p.active, p.exclusive);
             Ok(Value::Null)
         }
+        "setNativeKeyboardEditing" => {
+            #[derive(Deserialize)]
+            struct Params {
+                editing: bool,
+            }
+            let payload: Params = parse_params(params)?;
+            service.set_native_keyboard_editing(payload.editing);
+            Ok(Value::Null)
+        }
         "setKeyboardObservation" => {
             let p: SetKeyboardObservationParams = parse_params(params)?;
             service.set_keyboard_observation(p.key, p.active);

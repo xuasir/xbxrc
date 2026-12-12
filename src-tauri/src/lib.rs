@@ -200,6 +200,22 @@ pub fn run() {
             let _ = webview.eval(shell::build_external_link_patch_script());
         })
         .on_window_event(|window, event| {
+            #[cfg(feature = "pure-native")]
+            if window.label() == "main"
+                && matches!(
+                    event,
+                    tauri::WindowEvent::Focused(_)
+                        | tauri::WindowEvent::Resized(_)
+                        | tauri::WindowEvent::CloseRequested { .. }
+                )
+            {
+                if let Some(host) = window
+                    .app_handle()
+                    .try_state::<shell::streaming_desktop::DesktopStreamHost>()
+                {
+                    host.window_changed();
+                }
+            }
             #[cfg(feature = "native-gamepad")]
             if window.label() == "main" {
                 if let tauri::WindowEvent::Focused(focused) = event {

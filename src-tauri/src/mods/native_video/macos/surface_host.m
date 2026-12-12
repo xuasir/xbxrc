@@ -4,8 +4,10 @@
 
 static char kSurfaceOwnerKey;
 
+extern double xbx_process_monotonic_clock_ms(void);
+
 double xbx_mac_clock(void) {
-    return CACurrentMediaTime() * 1000.0;
+    return xbx_process_monotonic_clock_ms();
 }
 
 static uint32_t xbx_screen_max_hz(NSWindow *window) {
@@ -313,6 +315,9 @@ void xbx_mac_close(void *session) {
     XbxMacSession *p = (__bridge_transfer XbxMacSession *)session;
     p.stopped = YES;
     [p stopDisplayClock];
+    if (p->decoder) { VTDecompressionSessionInvalidate(p->decoder); CFRelease(p->decoder); p->decoder = NULL; }
+    if (p->format) { CFRelease(p->format); p->format = NULL; }
+    p->pendingSps = nil; p->pendingPps = nil;
     @synchronized (p) {
         p.latest = nil;
         [p.fgQueue removeAllObjects];

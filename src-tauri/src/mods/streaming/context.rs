@@ -309,7 +309,7 @@ pub(super) fn resolve_runtime_capabilities() -> DomainRuntimeCapabilities {
     DomainRuntimeCapabilities {
         browser_webrtc: false,
         rust_owned: true,
-        native_mkb: false,
+        native_mkb: cfg!(feature = "pure-native"),
         touch_surface: false,
         prefer_browser: false,
     }

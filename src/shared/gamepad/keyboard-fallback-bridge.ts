@@ -4,8 +4,10 @@ import type {
   GamepadKeyboardMappingDto,
   LogicalPadStateDto,
 } from './contract'
+import { rpc } from '../../services/rpc'
 import defaultKeyboardMapping from './keyboard-defaults.json'
 import { parseKeyboardMapping } from './keyboard-mapping'
+import { hasNativeKeyboard } from './native-keyboard-context'
 import { inputController, subscribeGamepadConfig } from './runtime'
 import { neutralState } from './state'
 
@@ -94,6 +96,9 @@ export function installKeyboardFallbackBridge(): () => void {
   window.addEventListener('keyup', handleKeyUp, { capture: true })
   window.addEventListener('blur', clearPressedKeys)
   window.addEventListener('focusin', handleFocusIn)
+  window.addEventListener('focusout', handleFocusOut)
+  window.addEventListener('native-keyboard-owner-changed', handleNativeKeyboardOwnerChanged)
+  syncNativeKeyboardEditing()
   window.addEventListener('pointerdown', handlePointerDown, { capture: true })
   document.addEventListener('visibilitychange', handleVisibilityChange)
   const cleanup = () => {
@@ -104,6 +109,8 @@ export function installKeyboardFallbackBridge(): () => void {
     window.removeEventListener('keyup', handleKeyUp, { capture: true })
     window.removeEventListener('blur', clearPressedKeys)
     window.removeEventListener('focusin', handleFocusIn)
+    window.removeEventListener('focusout', handleFocusOut)
+    window.removeEventListener('native-keyboard-owner-changed', handleNativeKeyboardOwnerChanged)
     window.removeEventListener('pointerdown', handlePointerDown, { capture: true })
     document.removeEventListener('visibilitychange', handleVisibilityChange)
     clearPressedKeys()
@@ -118,7 +125,22 @@ function handleVisibilityChange(): void {
     clearPressedKeys()
 }
 
+function syncNativeKeyboardEditing(): void {
+  if (hasNativeKeyboard())
+    void rpc.gamepad.setNativeKeyboardEditing({ editing: isEditableTarget(document.activeElement) }).catch(() => {})
+}
+
+function handleFocusOut(): void {
+  queueMicrotask(syncNativeKeyboardEditing)
+}
+
+function handleNativeKeyboardOwnerChanged(): void {
+  clearPressedKeys()
+  syncNativeKeyboardEditing()
+}
+
 function handleFocusIn(event: FocusEvent): void {
+  syncNativeKeyboardEditing()
   if (isEditableTarget(event.target))
     clearPressedKeys()
 }
@@ -131,8 +153,18 @@ function handlePointerDown(event: PointerEvent): void {
 if (import.meta.hot)
   import.meta.hot.dispose(() => uninstall?.())
 
+let nativeMkbEnabled = false
+
+export function setNativeMkbEnabled(enabled: boolean): void {
+  if (nativeMkbEnabled !== enabled)
+    clearPressedKeys()
+  nativeMkbEnabled = enabled
+}
+
 function handleKeyDown(event: KeyboardEvent): void {
   const snapshot = inputController.getSnapshot()
+  if (nativeMkbEnabled && snapshot.owner === 'stream')
+    return
   if ((snapshot.preferences.controlSource !== 'keyboard' && !snapshot.keyboardObserving) || (snapshot.exclusiveCapture && !snapshot.keyboardObserving)
     || event.defaultPrevented || event.isComposing || event.ctrlKey || event.metaKey || event.altKey) {
     return
@@ -150,7 +182,7 @@ function handleKeyDown(event: KeyboardEvent): void {
     event.preventDefault()
   }
   // 保持浏览器默认动作抑制；持键重复等待真实松开与下一次按下。
-  if (event.repeat)
+  if (hasNativeKeyboard() || event.repeat)
     return
   if (!pressedKeys.has(key)) {
     pressedKeys.add(key)
@@ -159,6 +191,8 @@ function handleKeyDown(event: KeyboardEvent): void {
 }
 
 function handleKeyUp(event: KeyboardEvent): void {
+  if (hasNativeKeyboard())
+    return
   const key = KEY_CODE_TO_DTO[event.code]
   if (key && pressedKeys.delete(key)) {
     event.preventDefault()
@@ -175,6 +209,8 @@ function clearPressedKeys(): void {
 }
 
 function submitCurrentState(): void {
+  if (hasNativeKeyboard())
+    return
   inputController.setKeyboardState(buildState(mapping), buildState(DEFAULT_KEYBOARD_MAPPING))
 }
 

@@ -25,18 +25,12 @@ use types::{
 
 /// 跨平台高精单调时钟（毫秒）。
 pub fn clock_ms() -> f64 {
-    #[cfg(target_os = "macos")]
-    {
-        macos::clock_ms()
-    }
-    #[cfg(target_os = "windows")]
-    {
-        windows::clock_ms()
-    }
-    #[cfg(not(any(target_os = "macos", target_os = "windows")))]
-    {
-        0.0
-    }
+    crate::mods::streaming::clock::monotonic_now_ms()
+}
+
+#[no_mangle]
+pub extern "C" fn xbx_process_monotonic_clock_ms() -> f64 {
+    clock_ms()
 }
 
 /// 只读上屏回执观察者（例如供 `native_rtc` 将真实原帧回执自动回灌为 28B Xbox 帧反馈）。
@@ -83,6 +77,7 @@ extern "C" fn mac_release_trampoline(context: *const std::ffi::c_void) {
 struct SessionHandle {
     backend: Arc<dyn NativeVideoBackend>,
     scheduler: Arc<Mutex<UnifiedPresentationScheduler>>,
+    effects: Mutex<(NativeVideoRenderConfig, bool)>,
 }
 
 impl SessionHandle {
@@ -90,7 +85,12 @@ impl SessionHandle {
         backend: Arc<dyn NativeVideoBackend>,
         scheduler: Arc<Mutex<UnifiedPresentationScheduler>>,
     ) -> Arc<Self> {
-        Arc::new(Self { backend, scheduler })
+        let config = scheduler.lock().render_config.clone();
+        Arc::new(Self {
+            backend,
+            scheduler,
+            effects: Mutex::new((config, false)),
+        })
     }
 
     fn decode(&self, au: &EncodedAccessUnit) -> Result<(), String> {
@@ -118,6 +118,26 @@ impl SessionHandle {
     }
 
     fn update_config(&self, config: NativeVideoRenderConfig) -> Result<(), String> {
+        let mut effects = self.effects.lock();
+        effects.0 = config;
+        self.apply_effects(&effects)
+    }
+
+    fn set_environment_constrained(&self, constrained: bool) -> Result<(), String> {
+        let mut effects = self.effects.lock();
+        if effects.1 == constrained {
+            return Ok(());
+        }
+        effects.1 = constrained;
+        self.apply_effects(&effects)
+    }
+
+    fn apply_effects(&self, effects: &(NativeVideoRenderConfig, bool)) -> Result<(), String> {
+        let mut config = effects.0.clone();
+        if effects.1 {
+            config.super_resolution_enabled = false;
+            config.frame_generation_enabled = false;
+        }
         let params = {
             let mut sch = self.scheduler.lock();
             sch.update_config(config).map(|plan| plan.params)
@@ -174,6 +194,33 @@ impl Sessions {
     /// 注册或清除上屏回执观察者（回调在释放内部锁后执行）。
     pub fn set_receipt_observer(&self, observer: Option<PresentReceiptObserver>) {
         *self.inner.receipt_observer.lock() = observer;
+    }
+
+    pub fn set_active_overlay_visible(&self, visible: bool) -> Result<bool, String> {
+        let handle = self
+            .inner
+            .active
+            .lock()
+            .as_ref()
+            .and_then(|(_, handle)| handle.clone());
+        match handle {
+            Some(handle) => handle.set_overlay_visible(visible),
+            None => Ok(false),
+        }
+    }
+
+    pub fn set_environment_constrained(&self, constrained: bool) {
+        let handle = self
+            .inner
+            .active
+            .lock()
+            .as_ref()
+            .and_then(|(_, handle)| handle.clone());
+        if let Some(handle) = handle {
+            if let Err(error) = handle.set_environment_constrained(constrained) {
+                log::warn!("Native effect constraint failed: {error}");
+            }
+        }
     }
 
     pub fn has_active_session(&self) -> bool {

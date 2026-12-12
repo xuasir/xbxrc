@@ -75,13 +75,13 @@ impl MacosGcDriver {
         }
     }
 
-    fn controller_id(controller: &GCController, index: usize) -> String {
+    fn controller_id(controller: &GCController) -> String {
         let vendor = unsafe { controller.vendorName() }
             .map(|s| s.to_string())
             .unwrap_or_else(|| "Controller".to_string());
         let category = unsafe { controller.productCategory() }.to_string();
         let ptr = controller as *const GCController as usize;
-        format!("macos-gc:{ptr:x}:{index}:{category}:{vendor}")
+        format!("macos-gc:{ptr:x}:{category}:{vendor}")
     }
 
     fn is_sony_controller(controller: &GCController, name: &str) -> bool {
@@ -245,7 +245,7 @@ impl InputDriver for MacosGcDriver {
         let mut samples = Vec::new();
         let mut seen_ids = std::collections::HashSet::new();
 
-        for (index, controller) in controllers.iter().enumerate() {
+        for controller in controllers.iter() {
             let name = unsafe { controller.vendorName() }
                 .map(|s| s.to_string())
                 .filter(|s| !s.is_empty())
@@ -259,7 +259,7 @@ impl InputDriver for MacosGcDriver {
                 continue;
             };
 
-            let id = Self::controller_id(&controller, index);
+            let id = Self::controller_id(&controller);
             seen_ids.insert(id.clone());
 
             if !self.tracked.contains_key(&id) {

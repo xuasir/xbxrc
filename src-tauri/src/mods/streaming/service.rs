@@ -64,6 +64,7 @@ pub struct StreamingService {
 }
 
 struct StreamingServiceInner {
+    mkb_sessions: Mutex<BTreeMap<String, bool>>,
     flow: SessionFlowService<StreamingSessionSnapshot, TauriSessionFlowProvider>,
     fallback_turn_provider: tokio::sync::Mutex<FallbackTurnProvider>,
 }
@@ -744,6 +745,7 @@ impl StreamingService {
             data_provider,
             runtime_trace,
             inner: Arc::new(StreamingServiceInner {
+                mkb_sessions: Mutex::new(BTreeMap::new()),
                 flow: SessionFlowService::new(flow_provider),
                 fallback_turn_provider: tokio::sync::Mutex::new(FallbackTurnProvider::new()),
             }),
@@ -753,6 +755,15 @@ impl StreamingService {
 
 #[async_trait::async_trait]
 impl crate::mods::streaming::StreamingProvider for StreamingService {
+    fn session_supports_mkb(&self, session_id: &str) -> bool {
+        self.inner
+            .mkb_sessions
+            .lock()
+            .unwrap()
+            .get(session_id)
+            .copied()
+            .unwrap_or(false)
+    }
     async fn start_session(
         &self,
         params: StreamingStartSessionParams,
@@ -855,6 +866,10 @@ impl crate::mods::streaming::StreamingProvider for StreamingService {
                 metadata: metadata.into(),
                 capabilities: capabilities.into(),
             };
+            self.inner.mkb_sessions.lock().unwrap().insert(
+                execution.session.id.clone(),
+                execution.capabilities.effective_title_supports_mkb,
+            );
             self.runtime_trace.record_state(
                 "streaming",
                 "sessionExecutionStarted",
@@ -966,6 +981,11 @@ impl crate::mods::streaming::StreamingProvider for StreamingService {
             serde_json::json!({ "closed": closed }),
         );
 
+        self.inner
+            .mkb_sessions
+            .lock()
+            .unwrap()
+            .remove(&params.session_id);
         Ok(StreamingCloseSessionResult { closed })
     }
 
@@ -1220,6 +1240,7 @@ impl crate::mods::streaming::StreamingProvider for StreamingService {
 
     async fn shutdown(&self) {
         self.inner.flow.shutdown().await;
+        self.inner.mkb_sessions.lock().unwrap().clear();
     }
 }
 

@@ -145,6 +145,9 @@
       "provisioning": "准备"
     },
     "actions": {
+      "mouseKeyboard": "键鼠输入（Ctrl+Shift+M 打开菜单）",
+      "mouseKeyboardOn": "开启",
+      "mouseKeyboardOff": "关闭",
       "menu": "串流菜单",
       "fullscreen": "切换全屏",
       "display": "显示设置",
@@ -1009,15 +1012,15 @@
   "setting": {
     "title": "设置",
     "renderControls": {
-      "title": "渲染与画面",
+      "title": "画面效果",
       "defaultRendering": "原画",
       "useDefaultRendering": "恢复原画",
-      "selected": "所选：{mode}",
-      "sr": "SR（实验性）",
-      "srHint": "提升低分辨率画面的细节，可与锐化和风格同时使用。",
+      "selected": "当前：{mode}",
+      "sr": "超分辨率 (SR)",
+      "srHint": "重建低分辨率画面细节，原画已达目标分辨率时自动直通。",
       "fgShort": "帧生成",
       "frameGeneration": "帧生成（实验性）",
-      "frameGenerationHint": "使用原生双向光流插帧提升流畅度（30→60 / 60→120），会引入少量固定前瞻延迟，可与 SR、锐化与风格同时使用。",
+      "frameGenerationHint": "使用原生双向光流插帧提升流畅度（30→60 / 60→120），会引入少量固定前瞻延迟。",
       "frameGenerationPreset": "帧生成前瞻档位",
       "frameGenerationPresetHint": "低延迟采用 1 帧前瞻响应更快；均衡采用 2 帧前瞻兼顾稳定；流畅采用 3 帧前瞻减少抖动。",
       "frameGenerationPresets": {
@@ -1036,7 +1039,7 @@
       "debanding": "去色带",
       "debandingHint": "减轻暗部与渐变中的色阶条带。",
       "sharpening": "锐化",
-      "sharpeningHint": "柔和轻度增强轮廓，清晰增强更多细节；可与 SR 和风格同时使用。",
+      "sharpeningHint": "柔和轻度增强轮廓，清晰增强更多细节。",
       "choices": {
         "off": "关闭",
         "clear": "清晰",
@@ -1605,18 +1608,52 @@
         "label": "紧凑性能浮层"
       },
       "super_resolution_experimental": {
-        "label": "超分辨率（实验）",
-        "description": "提升画面细节，可能增加渲染负载；失败时使用默认渲染。"
+        "label": "超分辨率 (SR)",
+        "description": "重建低分辨率画面细节，原画已达目标分辨率时自动直通。"
+      },
+      "picture_sharpening": {
+        "label": "锐化",
+        "description": "柔和轻度增强轮廓，清晰增强更多细节。",
+        "options": {
+          "off": {
+            "label": "关闭"
+          },
+          "soft": {
+            "label": "柔和"
+          },
+          "clear": {
+            "label": "清晰"
+          }
+        }
+      },
+      "picture_color_style": {
+        "label": "色彩风格",
+        "description": "选择串流画面的默认色彩风格。",
+        "options": {
+          "standard": {
+            "label": "标准"
+          },
+          "clear": {
+            "label": "鲜明"
+          },
+          "soft": {
+            "label": "柔和"
+          }
+        }
+      },
+      "picture_debanding": {
+        "label": "去色带",
+        "description": "减轻暗部与渐变中的色阶条带。"
       },
       "frame_generation_enabled": {
-        "label": "帧生成（实验）",
-        "description": "使用原生双向光流与固定前瞻生成中间帧，提升画面流畅度。"
+        "label": "帧生成（实验性）",
+        "description": "使用原生双向光流插帧提升流畅度（30→60 / 60→120），会引入少量固定前瞻延迟。"
       },
       "frame_generation_preset": {
         "label": "帧生成前瞻档位",
         "description": "在输入响应与画面平滑度之间权衡。",
         "options": {
-          "lowLatency": {
+          "lowlatency": {
             "label": "低延迟",
             "description": "1 帧前瞻"
           },
@@ -1780,9 +1817,11 @@
         "startup": "启动",
         "feedback": "界面反馈",
         "engine": "串流引擎",
-        "resolution": "分辨率",
+        "resolution": "分辨率与画幅",
         "picture": "画面",
-        "sound": "声音",
+        "pictureEnhancement": "画面增强",
+        "frameGeneration": "流畅度增强",
+        "sound": "声音与快捷操作",
         "streamingAdvanced": "高级 · 编码与码率",
         "cloudPreferences": "云游戏偏好",
         "network": "连接策略",

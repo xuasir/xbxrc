@@ -119,6 +119,7 @@ impl ConfigProvider for FakeConfigProvider {
 
 struct FakeStreamingProvider {
     offered_sdps: Mutex<Vec<String>>,
+    offered_restarts: Mutex<Vec<bool>>,
     fallback_turn: Mutex<Option<StreamingTurnServerConfig>>,
 }
 
@@ -126,6 +127,7 @@ impl FakeStreamingProvider {
     fn new() -> Self {
         Self {
             offered_sdps: Mutex::new(Vec::new()),
+            offered_restarts: Mutex::new(Vec::new()),
             fallback_turn: Mutex::new(None),
         }
     }
@@ -165,6 +167,7 @@ impl StreamingProvider for FakeStreamingProvider {
         params: StreamingExchangeOfferParams,
     ) -> AppResult<StreamingExchangeOfferResult> {
         self.offered_sdps.lock().push(params.sdp);
+        self.offered_restarts.lock().push(params.restart);
         Ok(StreamingExchangeOfferResult {
             answer: StreamingAnswerPayload {
                 sdp: "v=0\r\no=- 1 1 IN IP4 127.0.0.1\r\ns=-\r\nt=0 0\r\n".to_string(),
@@ -837,4 +840,40 @@ fn libwebrtc_feature_wires_real_libwebrtc_backend() {
     let caps = service.capabilities();
     assert_eq!(caps.backend_name, "libwebrtc");
     assert!(caps.libwebrtc_linked);
+}
+
+#[tokio::test]
+async fn environment_restart_preserves_native_session_and_uses_restart_signaling() {
+    let streaming = Arc::new(FakeStreamingProvider::new());
+    let service = Arc::new(NativeRtcService::with_backend(
+        Arc::new(MockRtcBackend::new()),
+        streaming.clone(),
+        Arc::new(FakeConfigProvider::default_test()),
+        Arc::new(RuntimeTraceRecorder::new_with_config("off", None).unwrap()),
+    ));
+    service
+        .start_session(NativeRtcStartParams {
+            session_id: "environment-session".into(),
+            channel: Some("xhome".into()),
+            viewport_width: 1920,
+            viewport_height: 1080,
+            auto_signal: true,
+            remote_answer_sdp: None,
+            config: None,
+        })
+        .await
+        .unwrap();
+    service.request_environment_restart("network-roaming");
+    service.request_environment_restart("system-wake");
+    for _ in 0..10 {
+        tokio::task::yield_now().await;
+    }
+    assert_eq!(*streaming.offered_restarts.lock(), vec![false, true]);
+    assert_eq!(
+        service.snapshot().active_session_id.as_deref(),
+        Some("environment-session")
+    );
+    service
+        .close_session(NativeRtcCloseParams { session_id: None })
+        .unwrap();
 }

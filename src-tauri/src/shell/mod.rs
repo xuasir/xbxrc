@@ -11,6 +11,8 @@ use crate::mods::auth::events as auth_events;
 pub mod cli;
 pub mod rpc;
 pub mod state;
+#[cfg(feature = "pure-native")]
+pub mod streaming_desktop;
 pub mod window;
 
 pub use cli::parse_startup_flags;
@@ -267,14 +269,23 @@ async fn bind_background_tasks(app_handle: &AppHandle, state: &AppState) -> AppR
         }
     });
 
-    let _ = app_handle.tauri_plugin_keepawake().start(
-        app_handle,
-        Some(tauri_plugin_keepawake::KeepAwakeConfig {
-            display: true,
-            idle: false,
-            sleep: false,
-        }),
-    );
+    #[cfg(feature = "pure-native")]
+    {
+        streaming_desktop::DesktopStreamHost::install(app_handle);
+        let app = app_handle.clone();
+        state
+            .gamepad
+            .set_shortcut_sink(Some(Arc::new(move |target| {
+                app.try_state::<streaming_desktop::DesktopStreamHost>()
+                    .is_some_and(|host| {
+                        host.wake_menu(if target == ohmygamepad::ShortcutTarget::Diagnostics {
+                            "diagnostics"
+                        } else {
+                            "menu"
+                        })
+                    })
+            })));
+    }
 
     Ok(())
 }
@@ -311,6 +322,10 @@ pub async fn terminate(app_handle: &AppHandle) {
     #[cfg(feature = "native-gamepad")]
     state.gamepad.shutdown();
     state.streaming.shutdown().await;
+    #[cfg(feature = "pure-native")]
+    if let Some(host) = app_handle.try_state::<streaming_desktop::DesktopStreamHost>() {
+        host.shutdown();
+    }
 
     let _ = app_handle.tauri_plugin_keepawake().stop(app_handle);
 

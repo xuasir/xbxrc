@@ -13,6 +13,8 @@ pub enum NativeRtcCommand {
     StartSession(NativeRtcStartParams),
     CloseSession(#[serde(default)] NativeRtcCloseParams),
     GetSnapshot,
+    #[cfg(feature = "pure-native")]
+    UpdateDesktopUi(crate::shell::streaming_desktop::DesktopUiFacts),
     UpdateControls(NativeRtcUpdateControlsParams),
     SetMicrophoneEnabled(NativeRtcSetMicParams),
     SendInputPacket(NativeRtcSendInputParams),
@@ -47,6 +49,12 @@ pub async fn handle_rpc(
         }
         NativeRtcCommand::CloseSession(payload) => {
             Ok(serde_json::to_value(service.close_session(payload)?)?)
+        }
+        #[cfg(feature = "pure-native")]
+        NativeRtcCommand::UpdateDesktopUi(facts) => {
+            let host = app_handle.state::<crate::shell::streaming_desktop::DesktopStreamHost>();
+            let overlay = host.update_ui(facts).map_err(AppError::Streaming)?;
+            Ok(json!({ "state": overlay }))
         }
         NativeRtcCommand::GetSnapshot => Ok(serde_json::to_value(service.snapshot())?),
         NativeRtcCommand::UpdateControls(payload) => {

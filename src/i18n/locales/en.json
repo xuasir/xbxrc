@@ -145,6 +145,9 @@
       "provisioning": "Provisioning"
     },
     "actions": {
+      "mouseKeyboard": "Mouse and keyboard (Ctrl+Shift+M for menu)",
+      "mouseKeyboardOn": "On",
+      "mouseKeyboardOff": "Off",
       "menu": "Menu",
       "fullscreen": "Toggle Fullscreen",
       "display": "Display Settings",
@@ -1009,15 +1012,15 @@
   "setting": {
     "title": "Settings",
     "renderControls": {
-      "title": "Rendering and picture",
+      "title": "Picture effects",
       "defaultRendering": "Original picture",
-      "useDefaultRendering": "Restore original picture",
-      "selected": "Selected: {mode}",
-      "sr": "SR (Experimental)",
-      "srHint": "Reconstructs lower resolution details. Works with sharpening and color styles.",
+      "useDefaultRendering": "Restore original",
+      "selected": "Current: {mode}",
+      "sr": "Super Resolution (SR)",
+      "srHint": "Reconstructs lower resolution details; passes through automatically once at target.",
       "fgShort": "FG",
       "frameGeneration": "Frame Generation (Experimental)",
-      "frameGenerationHint": "Synthesizes intermediate frames (30→60 / 60→120) with native bidirectional optical flow and fixed lookahead. Works with SR, sharpening, and color styles.",
+      "frameGenerationHint": "Synthesizes intermediate frames (30→60 / 60→120) with native bidirectional optical flow and fixed lookahead.",
       "frameGenerationPreset": "Frame generation lookahead",
       "frameGenerationPresetHint": "Low latency uses 1-frame lookahead for faster response; Balanced uses 2-frame lookahead; Smooth uses 3-frame lookahead for steadier pacing.",
       "frameGenerationPresets": {
@@ -1036,7 +1039,7 @@
       "debanding": "Debanding",
       "debandingHint": "Reduces visible color bands in shadows and gradients.",
       "sharpening": "Sharpening",
-      "sharpeningHint": "Soft lightly enhances edges; Clear adds stronger detail. Works with SR and color styles.",
+      "sharpeningHint": "Soft lightly enhances edges; Clear adds stronger detail.",
       "choices": {
         "off": "Off",
         "clear": "Clear",
@@ -1605,18 +1608,52 @@
         "label": "Compact performance overlay"
       },
       "super_resolution_experimental": {
-        "label": "Super Resolution (Experimental)",
-        "description": "Enhances picture detail and may increase rendering load. Uses default rendering on failure."
+        "label": "Super Resolution (SR)",
+        "description": "Reconstructs lower resolution details; passes through automatically once at target."
+      },
+      "picture_sharpening": {
+        "label": "Sharpening",
+        "description": "Soft lightly enhances edges; Clear adds stronger detail.",
+        "options": {
+          "off": {
+            "label": "Off"
+          },
+          "soft": {
+            "label": "Soft"
+          },
+          "clear": {
+            "label": "Clear"
+          }
+        }
+      },
+      "picture_color_style": {
+        "label": "Color style",
+        "description": "Choose the default color look for streaming video.",
+        "options": {
+          "standard": {
+            "label": "Standard"
+          },
+          "clear": {
+            "label": "Vivid"
+          },
+          "soft": {
+            "label": "Soft"
+          }
+        }
+      },
+      "picture_debanding": {
+        "label": "Debanding",
+        "description": "Reduces visible color bands in shadows and gradients."
       },
       "frame_generation_enabled": {
         "label": "Frame Generation (Experimental)",
-        "description": "Synthesizes intermediate frames with native bidirectional optical flow and fixed lookahead."
+        "description": "Synthesizes intermediate frames (30→60 / 60→120) with native bidirectional optical flow and fixed lookahead."
       },
       "frame_generation_preset": {
         "label": "Frame generation lookahead",
         "description": "Balance input responsiveness and smoothness.",
         "options": {
-          "lowLatency": {
+          "lowlatency": {
             "label": "Low latency",
             "description": "1-frame lookahead"
           },
@@ -1780,9 +1817,11 @@
         "startup": "Startup",
         "feedback": "Interface feedback",
         "engine": "Streaming engine",
-        "resolution": "Resolution",
+        "resolution": "Resolution & display",
         "picture": "Picture",
-        "sound": "Audio",
+        "pictureEnhancement": "Picture enhancement",
+        "frameGeneration": "Frame generation",
+        "sound": "Audio & shortcuts",
         "streamingAdvanced": "Advanced · Codec and bitrate",
         "cloudPreferences": "Cloud gaming preferences",
         "network": "Connection policy",

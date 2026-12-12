@@ -12,6 +12,7 @@ import type { GamepadRumbleEffectDto, LogicalPadStateDto } from './contract'
 import type { GamepadPreferences } from './preferences'
 import { listen } from '@tauri-apps/api/event'
 import { rpc } from '../../services/rpc'
+import { setNativeKeyboardAvailable } from './native-keyboard-context'
 
 interface NativeSamplingObservationDto {
   source: string
@@ -33,6 +34,7 @@ interface NativeSamplingObservationDto {
 }
 
 export interface NativeInputSnapshotDto {
+  nativeKeyboardAvailable?: boolean
   devices: InputDevice[]
   activeDeviceId: string | null
   owner: 'ui' | 'stream' | 'blocked'
@@ -134,8 +136,10 @@ export class NativeGamepadBackend implements GamepadBackend {
     this.active = true
     try {
       this.unlistenSnapshot = await listen<NativeInputSnapshotDto>('gamepad:snapshot', (event) => {
-        if (this.active && event.payload)
+        if (this.active && event.payload) {
+          setNativeKeyboardAvailable(event.payload.nativeKeyboardAvailable === true)
           onSnapshot(projectSnapshot(event.payload))
+        }
       })
       this.unlistenShortcut = await listen<'menu' | 'diagnostics'>('gamepad:shortcut', (event) => {
         if (this.active && (event.payload === 'menu' || event.payload === 'diagnostics'))
@@ -146,16 +150,20 @@ export class NativeGamepadBackend implements GamepadBackend {
           return
         try {
           const fresh = await rpc.gamepad.getSnapshot()
-          if (this.active)
+          if (this.active) {
+            setNativeKeyboardAvailable(fresh.nativeKeyboardAvailable === true)
             onSnapshot(projectSnapshot(fresh))
+          }
         }
         catch (error) {
           console.warn('[gamepad][native] resync fetch failed', error)
         }
       })
       const initial = await rpc.gamepad.getSnapshot()
-      if (this.active)
+      if (this.active) {
+        setNativeKeyboardAvailable(initial.nativeKeyboardAvailable === true)
         onSnapshot(projectSnapshot(initial))
+      }
     }
     catch (error) {
       await this.stop()
@@ -165,6 +173,7 @@ export class NativeGamepadBackend implements GamepadBackend {
 
   async stop(): Promise<void> {
     this.active = false
+    setNativeKeyboardAvailable(false)
     this.unlistenSnapshot?.()
     this.unlistenResync?.()
     this.unlistenShortcut?.()

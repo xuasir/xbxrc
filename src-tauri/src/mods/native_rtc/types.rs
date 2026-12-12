@@ -355,6 +355,10 @@ pub enum NativeRtcHostEvent {
         code: String,
         message: String,
     },
+    MenuWakeRequested {
+        session_id: String,
+        target: String,
+    },
     SessionClosed {
         session_id: String,
     },

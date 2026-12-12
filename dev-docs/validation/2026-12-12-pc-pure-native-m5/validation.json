@@ -1,0 +1,139 @@
+{
+  "task": "2026-12-12-pc-pure-native-m5",
+  "date": "2026-12-12",
+  "branch": "native",
+  "baseCommit": "6c3ff78abfd2e5b7ec8f64e530de4124f3e3e0b5",
+  "engineering": "completed",
+  "machineValidation": "M6 pending",
+  "checks": [
+    {
+      "name": "protocol",
+      "command": "cargo test -p xbox-streaming-protocol",
+      "exitCode": 0,
+      "passed": 15,
+      "evidence": "logs/protocol.txt"
+    },
+    {
+      "name": "keyboard",
+      "command": "cargo test -p ohmygamepad keyboard",
+      "exitCode": 0,
+      "passed": 1,
+      "evidence": "logs/keyboard.txt"
+    },
+    {
+      "name": "desktop",
+      "command": "cargo test -p xbxrc --lib shell::streaming_desktop",
+      "exitCode": 0,
+      "passed": 3,
+      "evidence": "logs/desktop.txt"
+    },
+    {
+      "name": "nativeRtc",
+      "command": "cargo test -p xbxrc --lib mods::native_rtc",
+      "exitCode": 0,
+      "passed": 13,
+      "evidence": "logs/nativeRtc.txt"
+    },
+    {
+      "name": "frontend",
+      "command": "pnpm test src/streaming/xstream-page-ui.test.ts src/shared/gamepad/keyboard-fallback-bridge.test.ts src/shared/gamepad/native-backend.test.ts src/streaming/runtime/native-runtime.test.ts",
+      "exitCode": 0,
+      "passed": 33,
+      "evidence": "logs/frontend.txt"
+    },
+    {
+      "name": "lint",
+      "command": "pnpm lint:fix",
+      "exitCode": 0,
+      "passed": null,
+      "evidence": "logs/lint.txt"
+    },
+    {
+      "name": "typecheck",
+      "command": "pnpm typecheck",
+      "exitCode": 0,
+      "passed": null,
+      "evidence": "logs/typecheck.txt"
+    },
+    {
+      "name": "nativeCompile",
+      "command": "cargo check -p xbxrc --bin xbxrc; final native library compile covered by desktop test",
+      "exitCode": 0,
+      "passed": null,
+      "evidence": "logs/nativeCompile.txt"
+    },
+    {
+      "name": "noDefault",
+      "command": "cargo check -p xbxrc --no-default-features --bin xbxrc",
+      "exitCode": 0,
+      "passed": null,
+      "evidence": "logs/noDefault.txt"
+    },
+    {
+      "name": "trace",
+      "command": "node scripts/validate-production-trace.mjs",
+      "exitCode": 0,
+      "passed": 1,
+      "evidence": "logs/trace.txt"
+    },
+    {
+      "name": "restart",
+      "command": "cargo test -p xbxrc --lib environment_restart_preserves_native_session",
+      "exitCode": 0,
+      "passed": 1,
+      "evidence": "logs/restart.txt"
+    },
+    {
+      "name": "windowsSyntax",
+      "command": "xcrun clang --driver-mode=cl --target=x86_64-pc-windows-msvc /std:c++17 /EHsc /Zs [cached Windows SDK include paths] src-tauri/src/shell/streaming_desktop/windows.cpp",
+      "exitCode": 0,
+      "passed": null,
+      "evidence": "logs/windowsSyntax.txt"
+    }
+  ],
+  "formatAndDiff": {
+    "cargoFmtCheck": 0,
+    "gitDiffCheck": 0
+  },
+  "temporaryManifest": [
+    "/private/tmp/xbxrc-m5-20261212/browser-encoder.ts",
+    "/private/tmp/xbxrc-m5-20261212/cargo-check.log",
+    "/private/tmp/xbxrc-m5-20261212/desktop-tests.log",
+    "/private/tmp/xbxrc-m5-20261212/frontend-tests.log",
+    "/private/tmp/xbxrc-m5-20261212/generate-vectors.cjs",
+    "/private/tmp/xbxrc-m5-20261212/keyboard-tests.log",
+    "/private/tmp/xbxrc-m5-20261212/lint.log",
+    "/private/tmp/xbxrc-m5-20261212/native-rtc-tests.log",
+    "/private/tmp/xbxrc-m5-20261212/no-default-check.log",
+    "/private/tmp/xbxrc-m5-20261212/protocol-tests.log",
+    "/private/tmp/xbxrc-m5-20261212/restart-smoke.log",
+    "/private/tmp/xbxrc-m5-20261212/trace-gate.log",
+    "/private/tmp/xbxrc-m5-20261212/typecheck.log",
+    "/private/tmp/xbxrc-m5-20261212/windows-syntax.log"
+  ],
+  "cleanup": {
+    "path": "/private/tmp/xbxrc-m5-20261212",
+    "removed": true,
+    "logicalBytes": 21682,
+    "allocatedBytes": 61440,
+    "freeBytesAfter": 38666240000,
+    "retained": [
+      "repository evidence",
+      "shared target/native build cache",
+      "existing cached Windows SDK",
+      "MKB browser wire fixture"
+    ]
+  },
+  "correctedFailures": [
+    "Option channel / Manager trait compile errors",
+    "native keyboard ownership guard and focus context format",
+    "trace entry referenced removed browser budget test",
+    "Windows ProcessorInformation result ABI declaration"
+  ],
+  "manualAcceptance": [
+    "macOS direct display and millisecond menu wake",
+    "Windows full MSVC/libwebrtc linkage, Raw Input, Independent Flip/VRR and MFT NV12 SRV",
+    "sleep/wake/roaming and compute-pressure SR/FG restoration",
+    "60s six-dimensional A/B"
+  ]
+}

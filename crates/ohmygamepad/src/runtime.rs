@@ -13,7 +13,7 @@ use std::sync::{
     mpsc, Arc, Mutex,
 };
 use std::thread::{self, JoinHandle};
-use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
+use std::time::{Duration, Instant};
 
 const ACTIVE_POLL_INTERVAL: Duration = Duration::from_millis(4);
 const IDLE_POLL_INTERVAL: Duration = Duration::from_millis(100);
@@ -22,6 +22,9 @@ const MAX_BURST_COMMANDS_PER_TICK: usize = 256;
 
 /// 运行时向外推送的回调集合（Tauri 宿主或原生 WebRTC 消费者均可直接挂载）。
 pub trait RuntimeCallbacks: Send + Sync + 'static {
+    fn monotonic_now_ms(&self) -> u64 {
+        now_epoch_ms()
+    }
     fn on_snapshot(&self, _snapshot: NativeInputSnapshot) {}
     fn on_stream_frame(&self, _frame: StreamGamepadFrame) {}
     fn on_shortcut(&self, _target: ShortcutTarget) {}
@@ -99,7 +102,7 @@ impl OhMyGamepadRuntime {
             .spawn(move || {
                 let mut drivers = driver_factory();
                 let mut controller = NativeInputController::new();
-                let mut metrics = WindowMetrics::new(now_epoch_ms());
+                let mut metrics = WindowMetrics::new(callbacks.monotonic_now_ms());
                 let mut last_poll_instant = Instant::now();
 
                 while run_ref.load(Ordering::Relaxed) {
@@ -107,7 +110,7 @@ impl OhMyGamepadRuntime {
                     let gap_ms =
                         poll_start.duration_since(last_poll_instant).as_secs_f32() * 1000.0;
                     last_poll_instant = poll_start;
-                    let now_ms = now_epoch_ms();
+                    let now_ms = callbacks.monotonic_now_ms();
 
                     // 1. 排空控制命令（超过 256 突发则触发 needsResync 保护）
                     let mut cmd_count = 0usize;
@@ -206,7 +209,7 @@ impl OhMyGamepadRuntime {
                         // 在空闲长睡时允许被命令立即唤醒
                         if target_interval >= IDLE_POLL_INTERVAL {
                             if let Ok(cmd) = rx.recv_timeout(rem) {
-                                let wake_ms = now_epoch_ms();
+                                let wake_ms = callbacks.monotonic_now_ms();
                                 if handle_command(
                                     cmd,
                                     &mut controller,
@@ -231,7 +234,7 @@ impl OhMyGamepadRuntime {
                     &shutdown_cmds,
                     &mut drivers,
                     &mut metrics,
-                    now_epoch_ms(),
+                    callbacks.monotonic_now_ms(),
                 );
                 for drv in drivers.iter_mut() {
                     drv.shutdown();
@@ -541,10 +544,12 @@ fn update_latest_snapshot(
 }
 
 fn now_epoch_ms() -> u64 {
-    SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .map(|d| d.as_millis() as u64)
-        .unwrap_or(0)
+    static ORIGIN: std::sync::OnceLock<Instant> = std::sync::OnceLock::new();
+    ORIGIN
+        .get_or_init(Instant::now)
+        .elapsed()
+        .as_millis()
+        .min(u128::from(u64::MAX)) as u64
 }
 
 struct WindowMetrics {

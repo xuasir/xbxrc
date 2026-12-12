@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import type { SettingFieldDefinition, SettingSelectOptionDefinition } from '@shared/config/domain-definition'
-import type { RenderControlsValue } from '@shared/config/render-controls'
+import type { ColorPreset, FrameGenerationPreset, FrameGenerationResolution, RenderControlsValue, SharpeningChoice } from '@shared/config/render-controls'
 import type { RuntimeFeatureCapabilities } from '@shared/config/runtime-features'
 import type { SettingTabKey } from '../navigation/spatial-nav.constants'
 import type { SettingPageKey } from './settings/setting-page-schema'
 import type { SettingIndexedRow, SettingIndexedSection, SettingSectionEntry, SettingTabNavItem } from './settings/setting-types'
 import { CONFIG_FIELD_DEFINITIONS } from '@shared/config/domain-definition'
-import { normalizeRenderControls, renderControlsLabel, renderControlsPatch } from '@shared/config/render-controls'
+import { normalizeRenderControls, renderControlsPatch, selectColorPreset, selectSharpening, setDebanding } from '@shared/config/render-controls'
 import { NATIVE_FEATURES } from '@shared/config/runtime-features'
 import { gamepadConfig, saveGamepadConfig } from '@shared/gamepad/runtime'
 import { computed, nextTick, onActivated, onDeactivated, onMounted, onUnmounted, ref } from 'vue'
@@ -21,7 +21,6 @@ import ExportDiagnosticsButton from '../components/common/ExportDiagnosticsButto
 import UiMotionTransition from '../components/common/UiMotionTransition.vue'
 import { useShellPageHints } from '../components/layout/shell-context'
 import SettingConfirmSheet from '../components/settings/SettingConfirmSheet.vue'
-import SettingDisplayOptionsSheet from '../components/settings/SettingDisplayOptionsSheet.vue'
 import SettingInputControl from '../components/settings/SettingInputControl.vue'
 import SettingSingleSelectPopupSheet from '../components/settings/SettingSingleSelectPopupSheet.vue'
 import SettingValueSheet from '../components/settings/SettingValueSheet.vue'
@@ -63,8 +62,6 @@ const restartPending = ref(false)
 const restartConfirm = ref(false)
 const activeSingleSelectRow = ref<SettingIndexedRow | null>(null)
 const activeValueEditorRow = ref<SettingIndexedRow | null>(null)
-const renderSheetOpen = ref(false)
-let renderEditorGeneration = 0
 const customTurnOpen = ref(false)
 const panelRef = ref<HTMLElement | null>(null)
 const searchKeyword = ref('')
@@ -290,8 +287,8 @@ function formatConfigValue(
   value: unknown,
   options?: readonly SettingSelectOptionDefinition[],
 ): string {
-  if (key === 'display_options')
-    return renderControlsLabel(renderControls.value, t)
+  if (key === 'picture_color_style' && value === 'custom')
+    return t('setting.renderControls.colors.custom')
   if (key === 'locale' && typeof value === 'string' && options !== undefined) {
     const resolvedLocale = resolveUiLocale(value)
     const matchedLocaleOption = options.find(option => option.value === resolvedLocale)
@@ -395,6 +392,24 @@ async function handleTabChange(key: string) {
   if (activeTabKey.value === key && panelRef.value)
     panelRef.value.scrollTop = scrollPositions.get(key) ?? 0
 }
+function buildRenderControlsPatch(key: string, value: string | number | boolean): Record<string, unknown> | null {
+  const current: RenderControlsValue = renderControls.value
+  if (key === 'picture_sharpening')
+    return renderControlsPatch(selectSharpening(current, value as SharpeningChoice))
+  if (key === 'picture_color_style')
+    return renderControlsPatch(selectColorPreset(current, value as ColorPreset))
+  if (key === 'picture_debanding')
+    return renderControlsPatch(setDebanding(current, value === true))
+  if (key === 'super_resolution_experimental')
+    return renderControlsPatch({ ...current, superResolution: value === true })
+  if (key === 'frame_generation_enabled')
+    return renderControlsPatch({ ...current, frameGenerationEnabled: value === true })
+  if (key === 'frame_generation_preset')
+    return renderControlsPatch({ ...current, frameGenerationPreset: value as FrameGenerationPreset })
+  if (key === 'frame_generation_resolution')
+    return renderControlsPatch({ ...current, frameGenerationResolution: value as FrameGenerationResolution })
+  return null
+}
 async function persistRowValue(row: SettingIndexedRow, value: string | number | boolean): Promise<boolean> {
   if (pendingActionKey.value || row.value === value)
     return false
@@ -405,8 +420,10 @@ async function persistRowValue(row: SettingIndexedRow, value: string | number | 
   try {
     if (row.key === 'ui_haptics')
       await saveGamepadConfig({ ui_haptics: value })
-    const saved = row.key === 'ui_haptics' ? gamepadConfig() : await rpc.config.set({ patch: { [row.key]: value } }) as Record<string, unknown>
-    // 使用写入返回的规范化结果同步展示，保存结果与第二次读取相互独立。
+    const renderPatch = buildRenderControlsPatch(row.key, value)
+    const saved = row.key === 'ui_haptics'
+      ? gamepadConfig()
+      : await rpc.config.set({ patch: renderPatch ?? { [row.key]: value } }) as Record<string, unknown>
     if (groupState.value) {
       groupState.value = Object.fromEntries(Object.entries(groupState.value).map(([group, bucket]) => [group, Object.fromEntries(Object.keys(bucket as object).map(key => [key, saved[key]]))])) as SettingGroupMap
     }
@@ -451,10 +468,6 @@ async function handleRowConfirm(row: SettingIndexedRow) {
     if (pageActive && editorGeneration === selectEditorGeneration && generation === regionsGeneration && activeTabKey.value === 'connectionHost')
       activeSingleSelectRow.value = cloudRegionRow()
   }
-  else if (row.key === 'display_options') {
-    renderEditorGeneration++
-    renderSheetOpen.value = true
-  }
   else if (row.control === 'toggle') {
     await persistRowValue(row, !row.value)
   }
@@ -466,32 +479,6 @@ async function handleRowConfirm(row: SettingIndexedRow) {
   }
 }
 
-async function saveRenderDefault(value: RenderControlsValue): Promise<void> {
-  if (pendingActionKey.value)
-    return
-  const generation = renderEditorGeneration
-  pendingActionKey.value = 'display_options'
-  statusError.value = false
-  statusMessage.value = t('setting.experience.saving')
-  try {
-    const saved = await rpc.config.set({ patch: renderControlsPatch(value) }) as Record<string, unknown>
-    if (!pageActive || generation !== renderEditorGeneration)
-      return
-    if (groupState.value) {
-      groupState.value = Object.fromEntries(Object.entries(groupState.value).map(([group, bucket]) => [group, Object.fromEntries(Object.keys(bucket as object).map(key => [key, saved[key]]))])) as SettingGroupMap
-    }
-    renderSheetOpen.value = false
-    statusMessage.value = t('setting.experience.saved.nextConnection')
-  }
-  catch (error) {
-    if (pageActive && generation === renderEditorGeneration) {
-      statusIssueId.value = diagnosticIssueId(error)
-      statusError.value = true
-      statusMessage.value = t('setting.experience.saveFailed')
-    }
-  }
-  finally { pendingActionKey.value = null }
-}
 async function selectRow(row: SettingIndexedRow, value: string | number) {
   const saved = await persistRowValue(row, value)
   if (saved || row.value === value)
@@ -518,8 +505,6 @@ async function restart() {
 }
 function closeEditors() {
   selectEditorGeneration++
-  renderEditorGeneration++
-  renderSheetOpen.value = false
   activeSingleSelectRow.value = null
   activeValueEditorRow.value = null
   customTurnOpen.value = false
@@ -613,7 +598,7 @@ usePageFocus(() => pageRef.value, () => activeTabKey.value, () => SPATIAL_NAV_NO
             </section>
           </div>
           <template v-else>
-            <div v-if="statusError && !activeSingleSelectRow && !activeValueEditorRow && !renderSheetOpen" class="setting-panel__feedback">
+            <div v-if="statusError && !activeSingleSelectRow && !activeValueEditorRow" class="setting-panel__feedback">
               <p role="alert">
                 {{ statusMessage }}
               </p>
@@ -639,7 +624,6 @@ usePageFocus(() => pageRef.value, () => activeTabKey.value, () => SPATIAL_NAV_NO
       </section>
     </div>
     <SettingValueSheet :key="activeValueEditorRow?.nodeId" :open="!!activeValueEditorRow" :scope-id="`setting.editor.${activeValueEditorRow?.key ?? 'idle'}`" :title="activeValueEditorRow?.label ?? ''" :hint="activeValueEditorRow?.description" :mode="activeValueEditorRow?.control === 'numberInput' ? 'number' : 'text'" :current-value="(activeValueEditorRow?.value as string | number) ?? null" :min="activeValueEditorRow?.input?.min" :max="activeValueEditorRow?.input?.max" :step="activeValueEditorRow?.input?.step" :busy="!!pendingActionKey" :diagnostic-issue-id="statusIssueId" :error="statusError ? statusMessage : ''" @close="activeValueEditorRow = null" @submit="submitValue" />
-    <SettingDisplayOptionsSheet :open="renderSheetOpen" scope-id="setting.render-sheet" :title="t('setting.renderControls.title')" :hint="t('setting.renderControls.defaultHint')" :current-value="renderControls" :loading="pendingActionKey === 'display_options'" :diagnostic-issue-id="statusIssueId" :error="statusError ? statusMessage : ''" @close="renderSheetOpen = false" @submit="saveRenderDefault" />
     <SettingSingleSelectPopupSheet :key="activeSingleSelectRow?.nodeId" :open="!!activeSingleSelectRow" :scope-id="`${SPATIAL_NAV_SCOPE_IDS.settingSingleSelect}.${activeSingleSelectRow?.key ?? 'idle'}`" :title="activeSingleSelectRow?.label ?? ''" :hint="activeSingleSelectRow?.description" :options="activeSingleSelectRow?.options ?? []" :current-value="(activeSingleSelectRow?.value as string | number) ?? null" :busy="!!pendingActionKey" :diagnostic-issue-id="activeSingleSelectRow?.key === 'xcloud_region_name' ? regionsIssueId : statusIssueId" :error="activeSingleSelectRow?.key === 'xcloud_region_name' ? regionsError : (statusError ? statusMessage : '')" @close="activeSingleSelectRow = null" @select="value => activeSingleSelectRow && selectRow(activeSingleSelectRow, value)" />
     <SettingCustomTurnSheet :open="customTurnOpen" :config="turnConfig" @close="customTurnOpen = false" @saved="refreshConfig" />
     <SettingConfirmSheet :open="restartConfirm" scope-id="setting.restart.confirm" :title="t('setting.experience.restartNow')" :message="t('setting.experience.restartHint')" :busy="pendingActionKey === '__restart__'" @close="restartConfirm = false" @confirm="restart" />

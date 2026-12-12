@@ -1,0 +1,34 @@
+   Compiling proc-macro2 v1.0.106
+   Compiling quote v1.0.45
+   Compiling syn v2.0.117
+   Compiling serde_derive v1.0.228
+   Compiling serde v1.0.228
+   Compiling xbox-streaming-protocol v0.1.0 (/Users/guo.xu/Documents/code/games/xbxrc/crates/xbox-streaming-protocol)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.14s
+     Running unittests src/lib.rs (target/native/debug/deps/xbox_streaming_protocol-7f64c4c5ed19ce85)
+
+running 15 tests
+test frame_feedback::tests::clarity_policy_preserves_observations_and_render_delay_at_thresholds ... ok
+test input_packet::tests::decodes_pre_v8_v8_and_legacy_rumble_packets ... ok
+test frame_feedback::tests::metadata_precedes_gamepad_and_preserves_sequence_and_release_payload ... ok
+test remote_profile::tests::dynamic_subprofile_string_contract_is_stable ... ok
+test input_packet::tests::encodes_38_byte_gamepad_packet_with_inverted_y_and_feedback_compatibility ... ok
+test frame_feedback::tests::timestamps_wrap_after_adjustment_and_invalid_facts_are_rejected ... ok
+test remote_profile::tests::home_target_defaults_to_home_lan_without_transport_path ... ok
+test remote_profile::tests::cloud_target_overrides_transport_path ... ok
+test remote_profile::tests::effective_profile_label_composes_baseline_and_dynamic ... ok
+test remote_profile::tests::home_target_uses_relay_path_as_refinement ... ok
+test input_packet::tests::mkb_matches_browser_encoder_vectors_and_preserves_frame_feedback ... ok
+test stream_data_channel::tests::handshake_ack_parser_and_dimensions_are_bounded ... ok
+test stream_data_channel::tests::parses_titleinfo_transaction_and_builds_transaction_complete ... ok
+test touch_controls::tests::touch_commands_require_known_targets_and_message_envelopes ... ok
+test stream_data_channel::tests::profile_and_bootstrap_payloads_match_xbox_contract ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests xbox_streaming_protocol
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

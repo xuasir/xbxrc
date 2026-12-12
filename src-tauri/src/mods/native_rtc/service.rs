@@ -4,7 +4,7 @@ use std::time::Duration;
 
 use parking_lot::Mutex;
 use serde_json::json;
-use tauri::AppHandle;
+use tauri::{AppHandle, Manager};
 use tokio::sync::Notify;
 use xbox_native_rtc::{
     apply_offer_sdp_policy, IceCandidateInit, IceServerConfig, InboundChannelEvent,
@@ -515,6 +515,7 @@ impl NativeRtcService {
 
         let active = Arc::new(ActiveNativeRtcSession {
             session_id: session_id.clone(),
+            closed: AtomicBool::new(false),
             config: Mutex::new(config.clone()),
             session: Arc::clone(&session),
             channels: Mutex::new(coordinator),
@@ -524,6 +525,10 @@ impl NativeRtcService {
             pending_decoder_error: AtomicBool::new(false),
             pending_local_ice: Mutex::new(Vec::new()),
             video_frames_forwarded: AtomicU64::new(0),
+            input_sequence: std::sync::atomic::AtomicU32::new(0),
+            restart_pending: AtomicBool::new(false),
+            signal_channel: params.channel.clone(),
+            auto_signal: params.auto_signal,
             input_packets_attempted: AtomicU64::new(0),
             input_packets_sent: AtomicU64::new(0),
             input_packets_refused: AtomicU64::new(0),
@@ -599,6 +604,17 @@ impl NativeRtcService {
         // 3. 启动周期性统计与诊断观测任务（切入点 #6，只读不干预）
         self.spawn_diagnostics_task(&active, u64::from(config.diagnostics.stats_interval_ms));
 
+        #[cfg(feature = "pure-native")]
+        if let Some(app) = &self.app_handle {
+            if let Some(host) =
+                app.try_state::<crate::shell::streaming_desktop::DesktopStreamHost>()
+            {
+                host.start_session(
+                    &session_id,
+                    self.streaming.session_supports_mkb(&session_id),
+                );
+            }
+        }
         Ok(NativeRtcStartResult {
             session_id,
             backend_name: session.backend_name().to_string(),
@@ -823,6 +839,14 @@ impl NativeRtcService {
         };
 
         let closed_id = active.session_id.clone();
+        #[cfg(feature = "pure-native")]
+        if let Some(app) = &self.app_handle {
+            if let Some(host) =
+                app.try_state::<crate::shell::streaming_desktop::DesktopStreamHost>()
+            {
+                host.close_session(&closed_id);
+            }
+        }
         active.stop_and_close();
 
         self.runtime_trace.record_event(
@@ -996,7 +1020,7 @@ impl NativeRtcService {
     }
 
     /// 切入点 #4：发送手柄二进制报文，自动合批附带未过期的 28B 原帧反馈，并遵守发送水位线。
-    pub fn send_input_packet(&self, params: NativeRtcSendInputParams) -> AppResult<bool> {
+    pub fn send_input_packet(&self, mut params: NativeRtcSendInputParams) -> AppResult<bool> {
         let active = self.require_active()?;
         active
             .input_packets_attempted
@@ -1014,6 +1038,13 @@ impl NativeRtcService {
             return Ok(false);
         }
 
+        if params.payload.len() >= 14 {
+            let sequence = active
+                .input_sequence
+                .fetch_add(1, Ordering::Relaxed)
+                .wrapping_add(1);
+            params.payload[2..6].copy_from_slice(&sequence.to_le_bytes());
+        }
         let now_ms = active.elapsed_ms();
         let merged = active
             .channels
@@ -1032,6 +1063,74 @@ impl NativeRtcService {
                 Err(map_rtc_error(error))
             }
         }
+    }
+
+    /// 系统唤醒/网络漫游复用现有会话与信令，失败交给既有重连闭环。
+    pub fn request_environment_restart(self: &Arc<Self>, reason: &str) {
+        let Ok(active) = self.require_active() else {
+            return;
+        };
+        if !active.auto_signal || active.restart_pending.swap(true, Ordering::Relaxed) {
+            return;
+        }
+        let service = Arc::downgrade(self);
+        let context = active.clone();
+        let reason = reason.to_owned();
+        let task = tokio::spawn(async move {
+            let Some(service) = service.upgrade() else {
+                return;
+            };
+            if context.closed.load(Ordering::Relaxed) {
+                return;
+            }
+            let result: AppResult<()> = async {
+                let raw = context.session.create_offer(true).map_err(map_rtc_error)?;
+                let offer = apply_offer_sdp_policy(&raw, &context.config.lock().sdp_and_feedback);
+                context
+                    .session
+                    .set_local_offer(&offer)
+                    .map_err(map_rtc_error)?;
+                let answer = service
+                    .streaming
+                    .exchange_offer(StreamingExchangeOfferParams {
+                        session_id: context.session_id.clone(),
+                        sdp: offer,
+                        channel: context.signal_channel.clone(),
+                        restart: true,
+                    })
+                    .await?;
+                if service
+                    .state
+                    .active_session
+                    .lock()
+                    .as_ref()
+                    .is_some_and(|current| Arc::ptr_eq(current, &context))
+                {
+                    context
+                        .session
+                        .set_remote_answer(&answer.answer.sdp)
+                        .map_err(map_rtc_error)?;
+                }
+                Ok(())
+            }
+            .await;
+            context.restart_pending.store(false, Ordering::Relaxed);
+            if context.closed.load(Ordering::Relaxed) {
+                return;
+            }
+            service.runtime_trace.record_event("native-rtc", "environmentIceRestart", Some(&context.session_id), json!({ "engine": "native", "layer": "dynamic", "reason": reason, "applied": result.is_ok() }));
+            if result.is_err() {
+                execute_coordinator_action(
+                    &context,
+                    &service.runtime_trace,
+                    service.app_handle.as_ref(),
+                    &NativeRecoveryAction::TriggerReconnect { reason },
+                );
+            }
+        });
+        let mut tasks = active.bg_tasks.lock();
+        tasks.retain(|task| !task.is_finished());
+        tasks.push(task);
     }
 
     /// 通过 `control` 通道上报手柄连接/断开热插拔事件（`gamepadChanged`）。

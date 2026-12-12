@@ -8,7 +8,7 @@ use std::sync::{Arc, OnceLock};
 
 use parking_lot::Mutex;
 use tauri::WebviewWindow;
-use windows::Win32::System::Performance::{QueryPerformanceCounter, QueryPerformanceFrequency};
+use windows::Win32::System::Performance::QueryPerformanceFrequency;
 
 use crate::mods::native_video::backend::NativeVideoBackend;
 use crate::mods::native_video::core::budget::DEFAULT_DESKTOP_TEXTURE_BUDGET_BYTES;
@@ -39,14 +39,7 @@ pub fn qpc_to_ms(qpc: i64) -> f64 {
 }
 
 pub fn clock_ms() -> f64 {
-    unsafe {
-        let mut counter = 0i64;
-        if QueryPerformanceCounter(&mut counter).is_ok() {
-            qpc_to_ms(counter)
-        } else {
-            0.0
-        }
-    }
+    crate::mods::streaming::clock::monotonic_now_ms()
 }
 
 struct WindowsPipelineState {
