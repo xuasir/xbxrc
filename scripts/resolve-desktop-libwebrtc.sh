@@ -102,7 +102,8 @@ if [[ "${ACTUAL_SHA}" != "${EXPECTED_SHA256}" ]]; then
 fi
 
 mkdir -p "${EXTRACT_PARENT}"
-unzip -q -o "${ARCHIVE_PATH}" -d "${EXTRACT_PARENT}"
+echo "正在解压 ${ARCHIVE_NAME}（约 4 万个文件，Windows 下可能需要数分钟）..." >&2
+unzip -o "${ARCHIVE_PATH}" -d "${EXTRACT_PARENT}" | awk 'NR % 5000 == 0 { printf "已解压 %d 个条目\n", NR }'
 
 if [[ ! -f "${SDK_ROOT}/${LIB_REL}" || ! -f "${SDK_ROOT}/webrtc.ninja" ]]; then
   echo "解压后缺少关键产物: ${SDK_ROOT}/${LIB_REL} 或 webrtc.ninja" >&2
